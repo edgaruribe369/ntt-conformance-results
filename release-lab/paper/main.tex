@@ -1,0 +1,232 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Signed Agreement Profiles for Language Model Releases},pdfauthor={Edgar Uribe},pdfsubject={Policy sensitivity, precision allocation and authenticated release checking}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Signed agreement profiles for language model releases}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\mins}{\operatorname{mincut}}
+\newcommand{\sref}{\mathrm{ref}}
+\newcommand{\unit}{2^{-20}}
+\newcommand{\bits}{\{4,8,16\}}
+\newcommand{\note}[1]{\par\smallskip{\noindent\small #1\par}}
+\newcommand{\src}[2]{\href{https://github.com/edgaruribe369/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Signed Agreement Profiles for Language Model Releases\par}\vspace{10pt}
+{\large Edgar Uribe}\par\smallskip
+{\small Working paper $\cdot$ 22 December 2026}
+\end{center}
+
+\begin{abstract}
+A model publisher knows the average fraction of next-token predictions preserved by a new export. A customer wants to know how many individual texts fall below a specified level of agreement. We derive sharp limits on what the average implies and implement a signed summary that answers either question at any integer parts-per-million threshold. In published measurements on 18 small-model adapter pairs, all ordinary bfloat16 merges exceeded 99\% agreement overall, while 231 of 1,728 adapter--text blocks fell below that level. Column-wise merging reduced that count to 129, and ordinary float16 reduced it to six. On a separate 35-billion-parameter mixture of experts, four of five adapter comparisons reversed preference at different thresholds. We distinguish these observations from local experiments with trained routers and synthetic processing benchmarks. The practical result is a reusable release check whose policy is chosen by the consumer.
+\end{abstract}
+
+\section{One export, two decisions}
+A release engineer testing an adapter for Austrian German observes 320 changed top-token predictions after ordinary bfloat16 merging and 276 after column-wise merging. The latter looks preferable. But if each 240-position text must reach 99\% agreement, the number of texts below target increases from 42 to 44 out of 52. At 98\%, the order reverses again. These figures come from the \emph{habnix} adapter in Fair Merge \cite{fair}. Neither export reaches 99\% overall on this adapter.
+
+A model owner and a downstream operator may have good reasons to care about different thresholds. A signed pass flag fixes one choice in advance. A signed average preserves options for a pooled test, but discards the distribution across texts. We instead preserve a compact table of lengths and disagreement counts, which permits an operator to apply a previously chosen rule locally.
+
+\paragraph{Scope of the claim.}
+The observable is top-token agreement with a designated full-precision reference on identical, teacher-forced contexts. A disagreement can be an improvement. We combine public adapter measurements, a labeled replay on locally trained models and performance tests of signed records. The adapter results were reanalyzed from published records. The local benchmark used smaller models and synthetic inputs. The software implements a release pilot with existing signature primitives.
+
+\secstart{What information must survive evaluation?}
+Let example $i$ contain $n_i>0$ scored positions, of which $m_i$ differ from the reference. Write $N=\sum_i n_i$, $M=\sum_i m_i$ and $E$ for the number of examples. For cutoff $t\in\{0,\ldots,S\}$, $S=10^6$, define
+\[
+ u_i=\left\lfloor S(n_i-m_i)/n_i\right\rfloor,\quad
+ B(t)=\#\{i:u_i<t\},\qquad G=\lfloor S(N-M)/N\rfloor .
+\]
+The pooled rule requires $G\ge t$. The per-example rule requires $B(t)=0$. Both require enough total observations. In practice an owner may allow some exceptions and retain a separate rule for particularly consequential cases.
+
+\begin{proposition}
+If all lengths equal $L$ and a block can tolerate $h=\lfloor L(S-t)/S\rfloor<L$ changes, then the sharp bounds for fixed $M$ are
+\[
+ \max\left(0,\left\lceil\frac{M-Eh}{L-h}\right\rceil\right)
+ \le B(t)\le
+ \min\left(E,\left\lfloor\frac{M}{h+1}\right\rfloor\right).
+\]
+\end{proposition}
+\begin{proof}
+For $b$ failing blocks the smallest possible total is $b(h+1)$. The largest is $bL+(E-b)h$. Each block can take every integer between its own minimum and maximum, so every intermediate total is attainable. Solving both inequalities for integer $b$ gives the result.
+\end{proof}
+At $E=96,L=192,t=990000$, one change is allowed per block. A release with 96 differences can pass on every block or miss on 48. Both have the same pooled score. At $t=0$ no block can fail.
+
+\paragraph{An exact reusable summary.}
+Let $H(v)=\#\{i:u_i=v\}$. Then $B(t)=\sum_{v<t}H(v)$. Conversely $H(v)=B(v+1)-B(v)$ for $v<S$ and $H(S)=E-B(S)$. Thus answering every integer cutoff exactly determines the histogram given $E$. This identifies necessary information, without claiming a minimum byte encoding.
+
+We also store counts of distinct $(n_i,m_i)$ pairs. These reconstruct $N,M,H$ exactly and permit consistency checks. They discard example order. To compare two methods across all cutoffs, evaluate just the union of their occupied levels plus one, excluding $S+1$. Between consecutive jumps the comparison is constant. A strict advantage somewhere and no loss anywhere establishes empirical first-order dominance for the specified examples.
+
+\secstart{Does the first adapter result transfer?}
+Fair Merge \cite{fair} reports per-text measurements for 18 base--adapter pairs spanning six base identifiers. Each pair uses 96 texts of 192 positions, for 331,776 positions per method counting repeated inputs. We checked the source hashes, excluded the practice adapter and retained the original distinction between twelve gentle and six strong updates. The column-wise method rescales each input column's update before rounding, and is labeled \texttt{bf16 loud} in the data. The earlier \texttt{bf16 fair} label denotes another method.
+
+The original analysis covered 13 pairs. For the other five, we set a local transfer criterion after learning the files existed, before the lead calculation read the new scores. We required fewer below-target blocks for column-wise bfloat16 on at least four of the five additions at 99\%. All five additions are strong updates. Their measurements were already public. This is a retrospective check with a recorded analysis plan, without external registration.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Cohort & Blocks & Ordinary bf16 & Column bf16 & Random bf16 & fp16\\\midrule
+First 13 &1,248&153&59&128.3&1\\
+Additional 5 &480&78&70&108.3&5\\
+All 18 &1,728&231&129&236.7&6\\\midrule
+Gentle 12 &1,152&148&53&179&1\\
+Strong 6 &576&83&76&57.7&5\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 1. Blocks below 99\% agreement. Random rounding averages three counts after thresholding each run. The last two rows repartition the same sample. Ordinary fp16 has the lowest count in every row. Its exponent range and runtime requirements differ from bf16.}
+
+\paragraph{Transfer fell short.}
+Column-wise rounding beat ordinary bf16 on three additions, tied on one and lost on one. The reduction in affected blocks shrank from 61.4\% on the first 13 to 10.3\% on the additions. At 98\% the additional pairs went from seven below-target texts to nine. All 18 pairs met the pooled 99\% target in both bf16 arms. Only one ordinary and two column-wise merges met it on every block.
+
+\paragraph{Where the improvement concentrates.}
+Across the completed sample the decline of 102 affected blocks includes 95 from gentle updates. On one base, Qwen3-0.6B, the count increased from 25 to 26. Across all integer cutoffs, column-wise rounding dominated ordinary bf16 on 14 pairs, the reverse held on one, and three comparisons crossed. These are sample descriptions. The repeated texts, shared bases and selective composition of the additions rule out an independent-trials interpretation.
+
+\secstart{Four ranking reversals on a larger model}
+A separate comparison on Qwen4-35B-A3B \cite{large} covers five adapters on one model with routed experts. Each adapter uses 52 texts of 240 positions. The paired reference is the unrounded fine-tune. We read the final, full-run measurements. None of these adapters modifies expert matrices directly. The records cannot link a specific routing decision to a specific changed prediction.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrcrrcrr@{}}
+\toprule
+&\multicolumn{2}{c}{Ordinary bf16}&&\multicolumn{2}{c}{Column bf16}&&\multicolumn{2}{c}{Ordinary fp16}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}\cmidrule(l){8-9}
+Owner & Changes & Below && Changes & Below && Changes & Below\\\midrule
+AtomicChat &1&0&&1&0&&1&0\\
+harness-hub &345&45&&312&42&&179&25\\
+yanauto &500&51&&431&48&&303&39\\
+habnix &320&42&&276&44&&137&23\\
+dymoo &295&44&&296&42&&171&28\\\midrule
+Total &1,461&182&&1,316&176&&791&115\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 2. Changes count top-token disagreements out of 12,480 positions per adapter. Below counts texts missing 99\%, permitting two changes per text. Only AtomicChat meets the pooled threshold under these three methods. All comparisons concern the evaluated sample.}
+
+\definecolor{warm}{HTML}{A44925}
+\newcommand{\bars}[3]{#1\% & \textcolor{ink}{\rule{#2mm}{5pt}}\,#2 & \textcolor{warm}{\rule{#3mm}{5pt}}\,#3\\}
+\begin{center}
+\small
+\begin{tabular}{@{}rl l@{}}
+\toprule
+Target & Ordinary bf16 & Column bf16\\\midrule
+\bars{96.5}{16}{5}
+\bars{97.5}{23}{14}
+\bars{98.0}{32}{31}
+\bars{98.5}{39}{39}
+\bars{99.0}{42}{44}
+\bars{99.5}{49}{50}
+\bottomrule
+\end{tabular}
+\end{center}
+\note{Figure 1. Texts below the selected threshold for habnix, on one common scale of one millimeter per text. Shorter bars indicate fewer texts below target.}
+
+For four adapters the preferred bf16 method changes somewhere over the full cutoff range. AtomicChat ties at every cutoff. Only one of four gentle adapters meets the upstream target of a one-third reduction in reported KL, against a goal of three. The lone qualifier has negative numerical KL estimates on 14 ordinary and 23 column-wise texts. True KL is nonnegative. Small differences there warrant caution. Ordinary fp16 has lower reported aggregate KL than both bf16 methods for all five adapters.
+
+\secstart{Which changes matter to task correctness?}
+An experiment with ground truth can distinguish useful changes from errors. We revisited twelve small character models from the router studies \cite{routers,release}. Each was trained separately on Tiny Shakespeare, with a 16-character context, a 64-dimensional hidden layer, six experts and two selected by the router. Each seed sees the same 16,384 test targets. For the release replay we group these into 128 consecutive blocks of 128 positions. These analysis blocks differ from the original text examples of Sections 3 and 4.
+
+\paragraph{From allocation to score differences.}
+An earlier search over 141 equal-byte row allocations per model failed to improve held-out KL consistently \cite{release}. The follow-up keeps six bits fixed. A common shift $W\mapsto W-\mathbf1c^\top$ subtracts $c^\top h$ from every expert score, preserving ranking and normalized top-two votes in exact arithmetic. Contrast uses a shared step $s$ and fits bounded integers $q$ per column $w$ to minimize
+\[
+ \big\|(I-\mathbf1\mathbf1^\top/6)(w-sq)\big\|_2^2,\qquad q_i\in\{0,\ldots,63\}.
+\]
+Row uses one symmetric step per expert. Against Row, Contrast reduced both expert changes and forward KL on eleven seeds. Against a midpoint-centered alternative it did so on five. Prior work covers both softmax shifts and projected quantization \cite{shift,quant}.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Method & Changed & Fixed & Broken & Both wrong & Correct & Below\\\midrule
+Row &1,222&203&225&794&77,926&290\\
+Contrast &841&135&157&549&77,926&175\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 3. Totals across 196,608 predictions per method. Fixed and Broken respectively change wrong to correct and correct to wrong. Both wrong counts changes between two incorrect answers. Below counts blocks missing 99\% agreement out of 1,536.}
+
+Both methods lose 22 correct answers relative to FP32. Contrast removes 68 harmful changes and 68 helpful ones in net counts. The aggregate tie masks five seeds with higher accuracy, six with lower accuracy and one tie. No across-the-board accuracy improvement follows.
+
+\paragraph{End-to-end replay.}
+Each of 24 exports was decoded and rescored. The evaluator bound its model and protocol identifiers to hashed streams, issued a signed agreement profile and checked both signatures. Counts matched the archived results. Eleven Row and twelve Contrast exports passed the pooled rule. Neither passed every block on any seed. Correctness categories were calculated separately and are absent from the signed agreement record.
+
+\secstart{What the release service signs}
+\paragraph{Workflow.}
+A trusted evaluation service fixes the model artifacts, data roster, tokenizer and inference protocol. It records predictions in roster order as unsigned 32-bit little-endian identifiers. The performance path requires contiguous scored positions within each example. A different tokenizer requires a new evaluation. The trusted plan must define masking, arithmetic, context truncation, ordering and tie rules. The raw streams cannot prove these properties themselves.
+
+The service reads the two streams in chunks of 262,144 positions and checks their SHA-256 digests against expected values. It compares the exact bytes hashed, accumulating counts across chunk boundaries. No result is returned before both final digests agree. The optional worker updates the reference hash while the calling thread hashes the candidate and scores the chunk. Neither path changes the hash function or its byte order.
+
+\paragraph{Receipt.}
+The signed body contains the schema, generation, evaluation and tokenizer identifiers, SHA-256 digests for both model identities, the protocol, roster and both streams, plus the profile. A canonical compact JSON encoding and fixed domain prefix define the message. The consumer requires both Ed25519 \cite{ed} and ML-DSA-65 \cite{ml} signatures on this message under independently provisioned keys.
+
+The verifier compares the complete expected scope, reconstructs the totals and ppm histogram from the length--count table, then applies its own minimum sample size, cutoff and choice of pooled or per-example rule. Reassessing the same trusted statement for a different operator is cheap. Selecting a threshold retrospectively to approve a particular artifact would invalidate a prospective acceptance claim.
+
+\paragraph{Cost and disclosure.}
+With $D$ distinct length--change pairs and $U$ occupied ppm levels, the two tables contain $D+U$ rows. They can be small for repeated lengths and large when every length is distinctive. A 1 GiB synthetic input with 132,096 examples had only 19 classes and eight levels, producing a 4,421-byte signed receipt. An ordered 32-bit count per example with the same scope and signature budget would require about 532 kB. This is an illustrative representation comparison. The ordered alternative retains information that the profile discards.
+
+\paragraph{Trust boundary.}
+Signatures identify an issuer under trusted keys. They cannot establish truthful inference, representativeness or correct model execution. Profiles reveal exact lengths, counts, identifiers and digests. Rare lengths may identify examples. Access controls still apply. The format provides no confidentiality, key distribution, trusted clock or durable freshness store. The consumer pins the exact generation externally.
+
+\secstart{Testing the processing cost}
+\paragraph{Prediction streams.}
+On a shared Linux x86-64 CPU host we generated clustered differences in paired unsigned integer streams. The workload deliberately passes the pooled test while failing on some examples. Its largest case has $2^{27}$ paired positions, 1,048,576 disagreements and 8,192 of 132,096 examples below 99\%. A separate scalar implementation reproduced all aggregates. These fixtures measure local processing. They contain no language-model outputs.
+
+A first study compared the bounded serial reader with loading both streams fully into memory, including parsing, digest checks and profile construction. At 1 GiB of paired streams the bounded reader was faster in six of six pairs, with median paired ratio 1.32. The first invocation had already benefited from file generation and reference checking. These are warm-cache measurements.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Paired input & Mapped & Serial & Worker & Mapped / Worker & Wins\\\midrule
+64 MiB &108.94&108.24&93.42&1.21&11/12\\
+1 GiB &1,853.18&1,888.80&1,487.98&1.26&12/12\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 4. Post-hoc challenge. Times are median milliseconds. Ratios are medians within matched trials, which can differ from ratios of medians. Wins count trials where Worker was faster than Mapped.}
+
+The challenge added a vectorized memory mapping of fixed immutable inputs and a bounded reader with one extra hash worker. Two processes each ran all six method orderings. The worker uses more CPU concurrency. The mapped baseline requires stability between hashing and scoring. We checked all results for equality. The comparison omits inference, storage transfer, key provisioning and signing. At 1 GiB the separate median receipt verification time was 0.62 ms over 17 trials.
+
+\paragraph{Encrypted components.}
+A second benchmark used the existing release reader \cite{release} with the same manifest, two signatures, keys and ciphertexts in both paths. One path invoked the complete reader for each selected component. The other validated the manifest and policy once per transaction. Both checked every requested length, digest and AES-GCM tag before returning the selected plaintext.
+
+For eight 1 MiB components the transaction path won 30 of 32 pairs with a median paired ratio of 1.45. For eight 4 KiB records the ratio was 9.22 and depended on run order. One-slot reads showed no consistent gain. The improvement removes repeated work in this reader. It does not imply a faster cryptographic primitive or a gain over loaders that already verify one manifest per transaction.
+
+\secstart{Prior work and a deployment decision}
+Compression studies document changes in correctness even at similar aggregate accuracy \cite{dutta}. Model cards advocate disaggregated evaluation \cite{cards}. Performance profiles and stochastic dominance have precedent in benchmark comparisons \cite{agarwal}. Here the unit is a text under a specific model export. Our empirical question is whether a decision about a precision format survives movement of an operational threshold.
+
+Signed evaluation results are an active area of work \cite{eval,ietf}. OpenSSF Model Signing specifies how to verify the declared model resources \cite{oms}. A quality profile and a check of selected components have narrower scope. Neither demonstrates full manifest conformance. Implementation research addresses the speed of primitives \cite{fast}. We used the installed cryptographic library unchanged. The contribution is the combination of a precisely queryable aggregate, a cross-model study of ranking reversals and an operational cost comparison.
+
+\paragraph{Recommendation.}
+For a shadow trial, choose thresholds before collecting data. Freeze an independent roster of complete prompts and track labeled task outcomes, false holds, latency and resource costs on the intended serving systems. Retain a high-risk subset with its own decision rule. Test float16 where feasible. The current measurements support a pilot. They leave production utility, independent hardware replication and the value of the gate for free-running answers unresolved.
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{fair} E. Uribe. \src{fair-merge/tree/e53bcd42782d0595d01eac2cd629a3789c4d347e/exam}{Fair Merge, exam results}, 2026. Measurements \copyright\ Edgar Uribe, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Added paired thresholds and frequency summaries.
+\bibitem{large} E. Uribe. \src{fair-merge/tree/e53bcd42782d0595d01eac2cd629a3789c4d347e/exam/qwen4}{Qwen4 adapter results and evaluation plan}. Same revision and terms.
+\bibitem{routers} E. Uribe. \src{ntt-conformance-results/blob/c80543d7fc001d4f9a767982a19fafe199f5a8c9/trained-router/paper/Contrast-Rounding.pdf}{Quantizing Expert Score Differences on a Shared Grid}. Working paper, 2026.
+\bibitem{release} E. Uribe. \src{ntt-conformance-results/blob/c80543d7fc001d4f9a767982a19fafe199f5a8c9/trained-router/paper/Model-Release-Gates.pdf}{When Fewer Routing Changes Fail a Model Release}. Working paper, 2026.
+\bibitem{shift} A. Kadav et al. \href{https://arxiv.org/abs/2609.31291}{Softmax Reparameterization for Output-Head Quantization}. 2026.
+\bibitem{quant} R. G. McKilliam et al. \href{https://doi.org/10.1109/TIT.2008.928280}{An Algorithm to Compute the Nearest Point in the Lattice $A_n^*$}. 2008.
+\bibitem{ed} S. Josefsson and I. Liusvaara. \href{https://www.rfc-editor.org/rfc/rfc8032}{Edwards-Curve Digital Signature Algorithm}. RFC 8032, 2017.
+\bibitem{ml} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\bibitem{dutta} A. Dutta et al. \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/e0e956681b04ac126679e8c7dd706b2e-Abstract-Conference.html}{Accuracy is Not All You Need}. NeurIPS, 2024.
+\bibitem{cards} M. Mitchell et al. \href{https://arxiv.org/abs/1810.03993}{Model Cards for Model Reporting}. 2019.
+\bibitem{agarwal} R. Agarwal et al. \href{https://proceedings.neurips.cc/paper/2021/file/f514cec81cb148559cf475e7426eed5e-Paper.pdf}{Deep Reinforcement Learning at the Edge of the Statistical Precipice}. 2021.
+\bibitem{eval} in-toto. \href{https://github.com/in-toto/attestation/issues/565}{Evaluation result predicate proposal}, issue 565, 2026.
+\bibitem{ietf} K. Gruszka. \href{https://datatracker.ietf.org/doc/html/draft-gruszka-signed-evaluation-receipts-07}{Signed Evaluation Receipts}. Individual Internet-Draft, version 07, 2026.
+\bibitem{oms} OpenSSF. \href{https://github.com/ossf/model-signing-spec/blob/main/spec/v1.0.md}{Model Signing Specification v1.0}, section 8.4.
+\bibitem{fast} Anthropic. \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa/README.md}{Fast ML-KEM, ML-DSA and SHA-3}. Working note 000003.
+\end{thebibliography}}
+\noindent{\small\src{ntt-conformance-results/tree/main/release-lab}{Source, evaluation design, test data summaries and benchmark samples}}
+\end{document}

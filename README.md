@@ -2,11 +2,13 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · [All citations](research.bib) · [Study archive](studies/)
 
-**New working papers** · [When Fewer Routing Changes Fail a Model Release](trained-router/paper/Model-Release-Gates.pdf) · [Quantizing Expert Score Differences on a Shared Grid](trained-router/paper/Contrast-Rounding.pdf)
+## [Signed Agreement Profiles for Language Model Releases](release-lab/paper/Signed-Agreement-Profiles.pdf)
 
-On one trained model a compressed router changed fewer expert choices and had lower average prediction divergence, yet failed a 99% next-character agreement requirement. [Try the offline prediction gate](trained-router/gate-cli/) or [reproduce both studies](trained-router/).
+A model update can change fewer tokens overall and still miss a customer's agreement target on more texts. On four of five Qwen4 adapters, the preferred bf16 method depended on the threshold. Explore the 18 smaller pairs and the five larger-model evaluations separately.
 
-**[Product pilot for per-example checks](https://github.com/edgaruribe369/ntt-conformance-results/tree/7e8601a3387f2e9d306847205daad5280dcb183e/trained-router/per-example)** · In published Fair Merge measurements, all 13 ordinary bf16 merges met 99% agreement overall. Of 1,248 text blocks, 153 fell below that threshold with ordinary bf16, 59 with column-wise bf16 and one with ordinary fp16. These counts describe fidelity on fixed inputs.
+[Read the consolidated study](release-lab/) · [Download the offline pilot and explorer](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/release-lab/release-pilot.zip) · [Test your own export](release-lab/PILOT.md) · [Encrypted loading benchmarks](release-lab/session/)
+
+**Background** · [When Fewer Routing Changes Fail a Model Release](trained-router/paper/Model-Release-Gates.pdf) · [Quantizing Expert Score Differences on a Shared Grid](trained-router/paper/Contrast-Rounding.pdf) · [Initial 13-pair pilot](https://github.com/edgaruribe369/ntt-conformance-results/tree/7e8601a3387f2e9d306847205daad5280dcb183e/trained-router/per-example)
 
 **Earlier work** · [How Many Bits Preserve the Experts?](private-router/paper/Private-Routers.pdf) · [Expert vote stability](private-router/quality/) · [Signed model components](private-router/bundle/)
 
@@ -14,6 +16,7 @@ On one trained model a compressed router changed fewer expert choices and had lo
 
 | Research area | Start here | Paper or results | Reproduce |
 | --- | --- | --- | --- |
+| Signed release checks | [Model release lab](release-lab/) | [Consolidated paper](release-lab/paper/Signed-Agreement-Profiles.pdf) | [Benchmark](release-lab/benchmark.py) · [All cohorts](release-lab/analysis.json) |
 | Model release quality | [Prediction gate](trained-router/gate-cli/) | [Release paper](trained-router/paper/Model-Release-Gates.pdf) | [111 comparisons](trained-router/gate-replay.json) · [Adapter analysis](trained-router/fair-report/) |
 | Trained expert routers | [Rounding experiment](trained-router/) | [Quantization paper](trained-router/paper/Contrast-Rounding.pdf) | [Follow-up results](trained-router/contrast.json) · [Checks](trained-router/contrast-review/) |
 | LLMs and cryptography | [Encrypted expert routers](private-router/) | [Working paper](private-router/paper/Private-Routers.pdf) | [Loader](private-router/deployment.py) · [All tests](private-router/reproduce.py) |
