@@ -6,6 +6,8 @@ An export can preserve more routing decisions, move the average prediction distr
 
 [Model release paper](paper/Model-Release-Gates.pdf) · [Quantization paper](paper/Contrast-Rounding.pdf) · [Pilot instructions](gate-cli/) · [Portable Python ZIP](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/trained-router/gate-cli/prediction-gate.zip)
 
+**Product branch** · [Check individual examples as well as the global average](per-example/). On the Fair Merge snapshot all 13 ordinary bf16 merges met 99% global agreement. Of 1,248 individual text blocks, 153 fell below that level. Column-wise merging reduced this count to 59. The retrospective comparison uses existing per-text measurements.
+
 ## Start with a practical check
 
 The [offline prediction gate](gate-cli/) compares two local prediction logs against a separately supplied roster. A model team can run it before shipping an adapter merge, a new quantization format or a runtime update. It uses the Python 3.12 standard library and outputs counts. Inputs stay local. No model weights are required by the comparison tool.
