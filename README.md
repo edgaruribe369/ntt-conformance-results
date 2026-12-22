@@ -6,6 +6,8 @@
 
 On one trained model a compressed router changed fewer expert choices and had lower average prediction divergence, yet failed a 99% next-character agreement requirement. [Try the offline prediction gate](trained-router/gate-cli/) or [reproduce both studies](trained-router/).
 
+**[Product pilot for per-example checks](https://github.com/edgaruribe369/ntt-conformance-results/tree/7e8601a3387f2e9d306847205daad5280dcb183e/trained-router/per-example)** · In published Fair Merge measurements, all 13 ordinary bf16 merges met 99% agreement overall. Of 1,248 text blocks, 153 fell below that threshold with ordinary bf16, 59 with column-wise bf16 and one with ordinary fp16. These counts describe fidelity on fixed inputs.
+
 **Earlier work** · [How Many Bits Preserve the Experts?](private-router/paper/Private-Routers.pdf) · [Expert vote stability](private-router/quality/) · [Signed model components](private-router/bundle/)
 
 ## Projects
