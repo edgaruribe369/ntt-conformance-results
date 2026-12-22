@@ -1,0 +1,9 @@
+# Evaluation design for the completed adapter roster
+
+Edgar Uribe · 22 December 2026
+
+The original product pilot used the first 13 eligible Fair Merge pairs at e5c11056bf6d8d142813033a959b435241abc10f. The pinned follow-up is e53bcd42782d0595d01eac2cd629a3789c4d347e. This is an internal analysis plan written after learning the additional files exist and before the lead analysis read their numbers. The observations were already public. There is no preregistration or independent replication of model training.
+
+Consider every pair in the original roster and exclude the practice pair. Keep the five added pairs apart as a transfer check. Verify hashes of the earlier results. Report changes in recorded top-1 decisions and in the count of 192-position text blocks below 99% agreement with the full-precision reference. The primary question is whether column-wise bf16 has fewer below-target blocks than ordinary bf16 in at least four of the five new pairs. Include ties and losses. Also compare nearest fp16 and randomized bf16 when available. Report how often pooled acceptance masks one or more below-target texts, per-base results and sensitivity at 98%, 99%, 99.5% and 100%. Include the new Qwen evaluation separately only to the extent that it has comparable observations. Do not assume independent positions or equate agreement with accuracy. Use analytic summaries that can be reproduced offline.
+
+For the product, benchmark equal-input scoring of packed little-endian uint32 top predictions, including an optimized in-memory array baseline and a bounded reader. Include signature and trusted-digest validation costs separately. Record one cold invocation followed by alternating paired warm trials. Include small, medium and 8,388,608-position cases. Check every aggregate against an independent implementation. The synthetic workload measures local processing only. Use ephemeral keys. No user model files, secrets or inference traces are to be published.
