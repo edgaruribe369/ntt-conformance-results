@@ -4,7 +4,18 @@
 
 [Author profile](https://github.com/edgaruribe369) · Preliminary findings from one machine
 
-**New studies by Edgar Uribe** · [Can a resumed TLS connection change groups?](studies/2026-12-22/tls-study/) · [Can four passes hide a missing test?](studies/2026-12-22/retry-study/) · [Results and reproducible examples](studies/2026-12-22/)
+## Research papers and local test suites
+
+| White paper by Edgar Uribe | What changes in practice |
+| --- | --- |
+| [When the percentage is right and the connection is wrong](studies/2026-12-22/TLS-Connection-Evidence.pdf) · 10 pages | Two workloads showed 99% hybrid connections on each hop. Shared request coverage was 95% in one and 90% in the other. |
+| [What four passing tests leave out](studies/2026-12-22/Test-Report-Evidence.pdf) · 4 pages | A final pass can hide a required retry. Test which reporting fields preserve your release decision. |
+
+[Reproduce the findings](studies/2026-12-22/) · [Engineering bulletin](studies/2026-12-22/BULLETIN.md) · [Citations](studies/2026-12-22/research.bib)
+
+These are controlled local studies. The published percentages describe deliberately chosen workloads.
+
+## Original transform study
 
 The last comparison in a test can be fast while the job that feeds it stays slow. In a study of 24 compiled builds, the final basis check took less than 1% of elapsed time in every measured job configuration, by median. The largest repeatable saving came from changing how the test driver moved public inputs and outputs.
 

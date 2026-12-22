@@ -4,6 +4,29 @@
 
 Two decisions depend on information that a summary can discard. A migration team wants to know which connections used hybrid key exchange. A release team wants to know whether every required case produced acceptable results. The tests below show how a dashboard can give the same answer for two different histories.
 
+## White papers
+
+- [When the percentage is right and the connection is wrong](TLS-Connection-Evidence.pdf) · TLS, proxies, request coverage and client compatibility.
+- [What four passing tests leave out](Test-Report-Evidence.pdf) · How missing information changes release decisions.
+- [Short engineering bulletin](BULLETIN.md) · [Cite the papers](research.bib)
+
+## A rollout decision that changes at 93%
+
+The same 99% hybrid connection rate on each side of an HTTPS proxy can hide different outcomes. In a controlled comparison, both hops carried 950 of 1,000 requests over hybrid connections. When the 50 exceptions overlapped, 950 requests met a two-hop rule. When they affected different requests, only 900 did. A 93% target separates the workloads. This target is illustrative.
+
+| Local study | What to look for |
+| --- | --- |
+| [Pooled HTTPS](pool-study/) | Reproduce all four workloads with 4,000 requests. |
+| [HTTP/2 cutover](h2-study/) | A single new hybrid handshake can coexist with 10% or 90% hybrid request traffic. |
+| [Client compatibility](eligibility-study/) | Success-only coverage rose to 100% with no extra hybrid completions. |
+| [Fresh HTTPS proxy](hops-study/) | Check each network hop against the intended rule. |
+| [Session resumption](tls-study/) | Compare actual current groups with the earlier session labels. |
+| [Dashboard audit](rollup-study/) | Keep overcounts, undercounts and missing observations separate. |
+| [Bounds calculator](bounds-study/) | Evaluate an all-hop requirement when only matched group totals are available. |
+| [Test-report audit](retry-study/) | Exhibit identical summaries with different release decisions. |
+
+Run `python3 -B verify.py` from this folder to check the included tables, synthetic examples and offline controls. The full resumption rerun requires a separate local build. Follow each study's instructions for fresh live measurements. The repository does not schedule any hosted jobs.
+
 ## 1. Record the current TLS exchange
 
 **A resumed connection can use a different group.** In each of two runs, 64 resumed connections went from classical to hybrid and 64 went from hybrid to classical. All 512 connections per run used the same TLS 1.3 cipher suite. The current server key share and both endpoint reports agreed in every case.
