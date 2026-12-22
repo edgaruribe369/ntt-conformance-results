@@ -1,0 +1,340 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Many Bits Preserve the Experts? Exact Precision Allocation for Encrypted Router Releases},pdfauthor={Edgar Uribe},pdfsubject={Mixed-precision model deployment and top-k stability}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Precision allocation for encrypted router releases}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\mins}{\operatorname{mincut}}
+\newcommand{\sref}{\mathrm{ref}}
+\newcommand{\unit}{2^{-20}}
+\newcommand{\bits}{\{4,8,16\}}
+\newcommand{\note}[1]{\par\smallskip{\noindent\small #1\par}}
+\newcommand{\src}[2]{\href{https://github.com/edgaruribe369/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries How Many Bits Preserve the Experts?\par}
+\vspace{4pt}
+{\Large\bfseries Exact Precision Allocation for Encrypted Router Releases\par}
+\vspace{12pt}
+{\large Edgar Uribe\par}
+\vspace{4pt}
+{\small Working paper \quad$\cdot$\quad 22 December 2026}
+\end{center}
+\begin{abstract}
+A mixture-of-experts router can change its selected experts when a row of weights is rounded. We ask how few bytes suffice to preserve one top-$k$ set over a box of activations, even when any row may later be rebuilt at a higher allowed precision. A finite table of pairwise margins characterizes this requirement exactly. The minimum payload follows from one directed minimum cut. Requiring a single plan across regions with changing winners can instead encode minimum vertex cover. We apply the distinction to encrypted releases whose private row plans may differ while their visible lengths agree. In 100 synthetic routers, whole-row certification used 17,776 weight bytes in aggregate, compared with 31,104 for the best uniform widths. A two-order greedy rule tied the optimum throughout that sweep. We also derive the minimum expected record length subject to a specified total variation bound over repeated independent releases. Five larger synthetic routers passed and loaded from equal-length, authenticated records. Three failed even at reference precision. The guarantee concerns expert membership in declared regions. All deployment measurements use synthetic weights.
+\end{abstract}
+
+\section{The decision a publisher must make}
+A publisher distributes several editions of an expert router. One client may support four-bit storage in some rows, another may rebuild those rows at eight bits, and a third may retain their original values. A request can take a different path through the model if a small score change moves an expert across the selection boundary. Keeping every row at high precision is an expensive response when only a few comparisons are close.
+
+The publisher faces a second choice. A common file length can conceal how much storage each edition requires. Does that force every edition to use the same precision for each row? The answer depends on what the loader can read inside the encrypted record. A loader that reads a private plan can separate numerical optimization from visible length. A loader that hard-codes the plan must solve a joint problem.
+
+For example, a four-bit row may beat its rival at every activation today and tie it after an eight-bit rebuild. A signature can authenticate either file. The missing step is a mathematical condition for authorizing that change.
+
+We study both choices. Sections~\ref{sec:margin}--\ref{sec:joint} establish the optimization result and its limits. Sections~\ref{sec:release}--\ref{sec:tv} give the record format and the exact length tradeoff under repeated independent releases. Sections~\ref{sec:small}--\ref{sec:scale} test the claims and simple alternatives. The release uses existing cryptographic libraries. Its new research question concerns which numerical properties a publisher can promise about the protected artifact.
+
+\secstart{What should survive a precision change?}\label{sec:margin}
+Let $W\in\mathbb R^{n\times d}$ be a bias-free linear router. Its scores are $Wx$. Fix a desired set $S\subset\{1,\ldots,n\}$ of size $0<k<n$ and a closed activation box
+$\X=\prod_{r=1}^{d}[l_r,u_r]$. We require every selected row to beat every excluded row strictly. A tie across the boundary fails. Internal ordering, normalized gate weights and expert outputs can change.
+
+Let $\B=\bits$ and let $Q_b$ round a row coordinatewise to signed fixed point with step $2^{1-b}$, nearest value, ties to even. Reject overflow. Write $Q_{\sref}(w)=w$ and put $\sref$ above 16 in the ordering. For a minimum width $b$, row $i$ may be any member of
+\begin{equation}
+ \Q_i(b)=\{Q_a(W_i):a\in\B\cup\{\sref\},\ a\ge b\}.
+ \label{eq:menu}
+\end{equation}
+Each row makes one choice for all its coordinates. A higher width requires the reference row to rebuild from. Widening an already rounded file cannot recover discarded precision. Equation~\eqref{eq:menu} describes permitted rebuilds, each separately authorized.
+
+\begin{proposition}[Exact pair test]\label{prop:margin}
+For $i\in S$, $j\notin S$ and minimum widths $b,c$, define
+\begin{equation}
+ M_{ij}(b,c)=\min_{v\in\Q_i(b),\,w\in\Q_j(c)}
+ \sum_{r=1}^{d}\min\{(v_r-w_r)l_r,(v_r-w_r)u_r\}.
+ \label{eq:margin}
+\end{equation}
+A plan $b_1,\ldots,b_n$ preserves the set over all allowed rebuilds and all $x\in\X$ exactly when every $M_{ij}(b_i,b_j)>0$.
+\end{proposition}
+\begin{proof}
+For fixed rows subtract their scores before minimizing. The same activation enters both scores. The difference is linear in each coordinate and the box permits each endpoint independently. This gives the sum in~\eqref{eq:margin}. A nonpositive entry supplies a pair of rows and an activation witnessing failure. Extend these choices arbitrarily to the other rows. Conversely, if all minima are positive, every required comparison is strict for any simultaneous choice.
+\end{proof}
+
+\paragraph{Why keep the activation shared?}
+Take rows $(2/4,1/4)$ and $(1/4,1/4)$ and a box $[1/2,1]\times[-1,1]$. The selected row can score as little as zero, while its rival can score as much as $1/2$. Comparing those extremes would reject the pair. Yet their difference is exactly $x_1/4\ge1/8$. The apparent conflict requires two different inputs for a single decision.
+
+\paragraph{Why include higher widths?}
+Consider a single active coordinate equal to one, with weights $65/1024$ and $63/1024$. At four bits they round to $1/8$ and zero. At eight bits both round to $1/16$. A fixed-width check accepts the former pair, although rebuilding both at higher precision produces a tie. The sets in~\eqref{eq:menu} shrink under promotion even when individual rounding errors change sign. Consequently $M_{ij}$ is nondecreasing in both arguments. That property drives the optimization.
+
+\secstart{Minimum payload for a fixed expert set}
+We charge packed weight bytes $C(b)=d\sum_i b_i/8$ for even $d$, with the same metadata allowance for each plan. A fixed header, length padding and signature costs will be added later. Uniform precision, the usual simple comparison, restricts all $b_i$ to a single value.
+
+\begin{theorem}[A single cut]\label{thm:cut}
+Given the pair tables of Proposition~\ref{prop:margin}, a feasible plan of least cost or a certificate of infeasibility can be obtained by one directed minimum $s$--$t$ cut. The graph has $2n+2$ vertices and at most $3n+9k(n-k)$ arcs before combining parallel arcs.
+\end{theorem}
+\begin{proof}
+For every row use two vertices $v_{i,4},v_{i,8}$ for the statements $b_i>4$ and $b_i>8$. Place a true vertex on the sink side for a selected row and the source side for an excluded row. Set $H=1+3nd/2$, one byte above the entire possible upgrade cost. The following arcs charge the upgrades and enforce their order. The entries show direction and capacity.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Purpose & Selected $i$ & Excluded $j$\\
+\midrule
+Promote beyond four & $s\to v_{i,4}$,\ $d/2$ & $v_{j,4}\to t$,\ $d/2$\\
+Promote beyond eight & $s\to v_{i,8}$,\ $d$ & $v_{j,8}\to t$,\ $d$\\
+Require earlier promotion & $v_{i,4}\to v_{i,8}$,\ $H$ & $v_{j,8}\to v_{j,4}$,\ $H$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each $M_{ij}(a,c)\le0$, monotonicity excludes the entire lower rectangle. Its complement is the clause $b_i>a$ or $b_j>c$. Add an arc of capacity $H$ from $v_{i,a}$ to $v_{j,c}$. Interpret $v_{i,16}=s$ and $v_{j,16}=t$, since promotion beyond 16 is impossible. The arc crosses forward precisely when both alternatives are false.
+
+A cut of cost below $H$ therefore chooses consistent widths satisfying every clause. Conversely every feasible assignment avoids all $H$ arcs. The remaining cut cost counts each promotion exactly once. Thus a cut of value at least $H$ certifies infeasibility. Otherwise the optimum is
+\begin{equation}
+ C^\star=nd/2+\mins(s,t).
+\end{equation}
+\end{proof}
+
+\paragraph{Cost of building the tables.}
+With $L$ allowed widths, evaluate $(L+1)^2$ exact row pairs per comparison. A suffix minimum in each dimension gives all threshold entries in $O(k(n-k)(L+1)^2d)$ total work. The compact reference code scans each suffix directly for $L=3$. The reference code uses integer capacities and shortest augmenting paths. This use of threshold nodes follows established graph-cut methods~\cite{picard,kolmogorov}. The reduction depends on the opposite meanings of the cut sides for the two classes.
+
+\paragraph{A checkable optimum.} A publisher with the reference can retain a feasible cut and a flow of equal value. Flow conservation and capacity checks then suffice to verify the lower bound independently. The loader demo reports feasibility and sizes. It does not export such a flow.
+
+\secstart{What happens when the winning experts change?}\label{sec:joint}
+For multiple boxes with the same desired set, take the minimum of each pair's table over boxes. The theorem still applies. More generally, if all compared pairs form a bipartite graph, choose a consistent partition, transpose the tables of reversed pairs and apply the same construction. The roles of the cut sides follow the partition. A different question arises when an arbitrary collection of regions requires one common width vector.
+
+\begin{theorem}[A limitation of common plans]\label{thm:hard}
+Minimum payload for a single shared plan over boxes with different winning sets is NP-hard even for top one, a fixed matrix across all boxes, and singleton boxes.
+\end{theorem}
+\begin{proof}
+Given a graph $G$ with $n$ vertices and at least one edge, use one row per vertex, one coordinate per edge, and a zero padding coordinate if necessary to make $d$ even. Orient each edge $e=(i,j)$ arbitrarily. Put $+1/32$ in row $i$, $-1/32$ in row $j$, and $-1/4$ elsewhere in column $e$. On the singleton containing unit vector $e_e$, require row $i$ to win.
+
+At four bits the two endpoint entries can both round to zero. Their reference values and the higher-width values are exact. If either endpoint has minimum width at least eight, the worst allowed selected score strictly exceeds the worst competing score. Every other score stays at $-1/4$. The comparison for this box therefore passes exactly when the promoted vertices include an endpoint of this edge. Sixteen bits offer no further benefit. With $\tau(G)$ the minimum vertex-cover size, the optimal number of bytes is
+\begin{equation}
+ C^\star_{\rm shared}=(n+\tau(G))d/2.
+\end{equation}
+This is a polynomial reduction from vertex cover~\cite{karp}.
+\end{proof}
+
+\paragraph{A distinction that matters for releases.}
+A model with a single stored weight matrix used for every token must meet all promised regions at once. Independently solving one box per token would silently change that contract. Separate plans make sense for separately authorized editions, specialized deployments with distinct input contracts, or distinct artifacts. A shared policy for one router remains a distinct optimization problem.
+
+\paragraph{Finite check.}
+One $4\times8$ matrix contains all six possible edge columns, a harmless always-safe column and padding. Selecting subsets of boxes represents all 64 labelled graphs on four vertices. For each subset we checked all $3^4$ plans against the endpoint condition, giving 5,184 comparisons. The check holds for both the row model and the stronger coordinate model described below. It tests the construction at small size. The reduction establishes the general result.
+
+\paragraph{A practical distinction.} A team may still use different input regions with a common plan when the comparison graph stays bipartite. In that setting the graph partitions should be computed from all regions together before choosing the cut orientation. Testing the regions separately can understate the storage requirement.
+
+\secstart{Equal-length encrypted releases}\label{sec:release}
+A distributor holds a family of independently deployable editions with identical dimensions. Each has its own reference, box and approved winners. The storage observer sees one record length. A trusted worker has the expected release context, reference-policy digest, dimensions, capacity, decryption key and both verification keys from outside the record. It may read the weights. An independent numerical auditor additionally needs the source rows and the box.
+
+\begin{proposition}[Capacity under a fixed record format]\label{prop:cap}
+For each feasible edition $e$, let $C_e^\star$ denote its least certified packed payload. If the row plan is inside a fixed-size private header, the minimum common payload capacity using this encoding and padding alone is
+\begin{equation}
+ P^\star=\max_e C_e^\star \ \le\ \min_{b\,:\, b\ {\rm feasible\ for\ all}\ e} C(b).
+ \label{eq:cap}
+\end{equation}
+\end{proposition}
+\begin{proof}
+A common capacity must fit the largest minimum. Independently optimize each edition and pad its packed data to that value. Any shared plan is feasible individually, proving the inequality.
+\end{proof}
+
+\paragraph{Implementation.}
+The encrypted part contains a 32-byte SHA-256 digest of the reference and numerical policy, one width byte per row, the packed weights and zero padding. The demonstration uses AES-256-GCM with a fresh key per record, a 12-byte nonce and a 16-byte tag~\cite{gcm}. A fixed domain and an externally agreed 32-byte context are authenticated. Ed25519 and ML-DSA-65 separately sign the same domain, context, nonce and authenticated ciphertext. Both checks must pass~\cite{ed,fips,rfc}. Each component is mandatory. The total serialized length in bytes is
+\begin{equation}
+ L(P,n)=P+\underbrace{32+n}_{\text{private header}}
+ +\underbrace{12+16}_{\text{AEAD}}+\underbrace{64+3309}_{\text{two signatures}}.
+ \label{eq:length}
+\end{equation}
+Public keys, key delivery and trusted context are external costs. This is a local two-signature experiment. It implements neither a hybrid key exchange nor an interoperable composite signature format.
+
+\paragraph{What the checks mean.}
+The worker checks the prescribed length, signatures, authenticated decryption, expected digest, widths and padding before using the rows. It relies on the publisher for the numerical claim. The auditor can recompute the margins and compare the bytes with its own rebuild. Neither path proves global optimality from a signature. Length equality only equalizes this one observable within the family. Version control, replay prevention, revocation, timing and access patterns require independent controls.
+
+
+\secstart{The exact price of hiding length across releases}\label{sec:tv}
+Suppose the observer sees only the byte lengths of $T\ge1$ independent packages of the \emph{same} edition. For edition $e$ let $a_e$ be its minimum feasible complete length in the chosen format and $A=\max_e a_e$. The publisher may only add padding, so the length law $P_e$ has support on integers at least $a_e$. Require
+\begin{equation}
+ \max_{e,f}\operatorname{TV}(P_e^{\otimes T},P_f^{\otimes T})\le\delta,
+ \qquad \operatorname{TV}(P,Q)=\sup_E|P(E)-Q(E)|.
+\end{equation}
+The bound measures differences in event probabilities. A guessing probability also depends on the prior. The family, release count, and format are public. This calculation specializes established one-sided padding bounds~\cite{case} and the total variation formulation of approximate privacy~\cite{geng} to a family in which every pair must be covered. The product-law assumption is essential.
+
+\begin{proposition}[Independent repeated lengths]\label{prop:tv}
+For $0\le\delta\le1$, the smallest expected length per release of edition $e$ is
+\begin{equation}
+ a_e+(A-a_e)(1-\delta)^{1/T}.
+ \label{eq:trade}
+\end{equation}
+A single family of padding laws attains all these minima simultaneously.
+\end{proposition}
+\begin{proof}
+Pick a largest edition. It can never emit a record shorter than $A$. If $p_e=P_e[L<A]$, the event that at least one of $T$ records is shorter than $A$ has probability $1-(1-p_e)^T$ for edition $e$ and zero for that largest edition. Hence $1-p_e\ge(1-\delta)^{1/T}$. Length is at least $a_e$ on the short event for a single draw, and at least $A$ otherwise. This proves the lower bound.
+
+Set $q=(1-\delta)^{1/T}$. Independently emit length $A$ with probability $q$ and length $a_e$ otherwise. Every pair of transcript laws has common probability mass at least $q^T$ at $(A,\ldots,A)$. Their total variation is at most $1-q^T=\delta$, and the means attain~\eqref{eq:trade}.
+\end{proof}
+
+\paragraph{A numerical decision.}
+For payload minima 128, 160 and 208 bytes, the header cost cancels in differences. With $\delta=1/8$ and $T=1$, the smallest edition can save ten bytes on average. Reusing that rule independently eight times gives a worst-pair distance $1-(7/8)^8=0.6564$. Holding the \emph{eight-release} distance to $1/8$ permits only $80[1-(7/8)^{1/8}]\approx1.32$ bytes per release. Our loader uses fixed length, $\delta=0$.
+
+\paragraph{Check and scope.}
+For one draw we enumerated 405 triples of probability laws on these lengths, in units of $1/8$, at nine budgets. All componentwise optima were attained jointly. Correlating padding across releases, changing the family, or observing execution time changes the experiment. A common random choice across the entire transcript, for example, removes the independence step above.
+\secstart{Comparing three numerical contracts}\label{sec:small}
+\paragraph{Fixed, row, and coordinate.}
+A fixed-only check tests the one deployed rounded pair, without later rebuilds. The row test in~\eqref{eq:margin} allows any complete row from its menu. A stronger coordinate test uses intervals $I_{ir}(b)$ spanning every value of coordinate $r$ in $\Q_i(b)$. Write $[A_r,B_r]= I_{ir}(b)-I_{jr}(c)$. The exact minimum for this larger product set is
+\begin{equation}
+ M^{\rm hull}_{ij}(b,c)=\sum_r\min\{A_rl_r,A_ru_r,B_rl_r,B_ru_r\}.
+ \label{eq:hull}
+\end{equation}
+Each coordinate can choose its own weight and activation endpoint. Set inclusion gives
+$M^{\rm hull}\le M\le M^{\rm fixed}$ and the reverse ordering for minimum costs. Only the first two uncertainty sets are guaranteed to nest as widths increase. We enumerate the fixed-only baseline exhaustively.
+
+\paragraph{A strict gap.}
+Let all six inputs equal one. The winner consists of $(5/16,3/16)$ repeated three times. Its rival has five entries $1/4$ and one $1/8$. Every whole-row choice keeps the first sum at $3/2$ and the second at $11/8$. The margin is $1/8$. The coordinate hull permits choosing $1/4$ and $3/16$ independently in each pair, reducing the first sum to $21/16$. That mixed row is outside the actual rebuild menu. Rejecting it is useful only when a loader really can mix coordinate precisions that way.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Synthetic case & Fixed only & Row optimum & Row greedy & Row uniform & Hull optimum\\
+\midrule
+A &176&208&208&512&256\\
+B &128&128&128&128&192\\
+C &144&160&160&256&320\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\parbox{.96\linewidth}{\small \textbf{Table 1.} Weight bytes for three $8\times32$ routers selecting three experts. Each case has 6,561 possible width vectors. The uniform and greedy columns use the whole-row requirement.}
+\end{center}
+The common private-plan capacity is 208 bytes. Joint enumeration gives a shared vector $(16,8,4,8,8,4,4,4)$ costing 224. Under the same format, complete records are 3,649 and 3,665 bytes, respectively. The difference is only $0.44\%$. If a hard-coded common plan omits all eight width bytes, the difference shrinks to eight bytes. An apparent $7.14\%$ capacity improvement has little impact at this scale.
+
+All three encrypted records passed the reference audit. Each also passed seven negative-control expectations covering changed content, each signature, truncation, mismatched context, a different symmetric key and a different reference. These are functional checks of the implementation.
+
+\secstart{When does optimization earn its cost?}\label{sec:controls}
+We generated 100 synthetic $8\times32$ top-three routers with consecutive seeds 31000--31099. The generator sets nominal scores on either side of a boundary, then solves for the first coefficient of each row. The remaining coefficients are sampled independently on a dyadic grid. This construction intentionally controls the margins. It does not estimate a distribution of trained routers.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rule & Total bytes & Median bytes & Cases larger than row cut\\
+\midrule
+Fixed only, exhaustive &16,304&160&0\\
+Whole rows, minimum cut &17,776&176&0\\
+Whole rows, greedy &17,776&176&0\\
+Whole rows, uniform &31,104&256&89\\
+Independent coordinate hull &27,696&264&99\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\parbox{.96\linewidth}{\small\textbf{Table 2.} All 100 cases were feasible. Each objective was checked against all $3^8$ plans for its own contract. Totals exclude packaging.}
+\end{center}
+
+The row certificate cost 9.03\% more in aggregate than checking only the released values. It used 42.85\% fewer bytes than uniform precision under the same requirement. Its 35.82\% reduction from the coordinate hull comes from excluding impossible mixtures. That advantage vanishes as a justification if deployment permits those mixtures.
+
+\paragraph{Two strong controls.}
+First give every other row 16 bits and find the lowest feasible width for each row in isolation. If the resulting vector is feasible, it attains a componentwise lower bound and is optimal. This worked in 85 cases. Second, start at each feasible uniform precision and lower rows as far as possible, once in forward order and once in reverse, retaining the best plan. This greedy rule tied the cut on all 100.
+
+\paragraph{A family where order matters.}
+For an explicit counterexample, three winners score $+1/32$, two close competitors score $-1/32$, and three distant competitors score $-1/4$ at the reference input $x_1=1$. Only the first coordinate matters and $x_1\in[3/4,1]$. A four-bit close pair can tie. Promoting the two close competitors costs 160 total bytes, while promoting all three winners costs 176. Among 560 placements of these roles, greedy costs 176 exactly when the two outermost positions among the five close rows are both competitors. This occurs in $1/\binom{5}{2}=10\%$ of placements. Enumeration found 56 such cases. This is a designed stress test, not an estimate of their frequency in real models.
+
+\secstart{Larger routers and the cost of a failed promise}\label{sec:scale}
+We increased the router to 256 rows of dimension 128, selecting eight experts. The activation box has center $z$ and common radius $\rho$. For a reference difference $\delta=W_i-W_j$ its worst score gap is
+\begin{equation}
+ \min_{\|x-z\|_\infty\le\rho}\delta^\top x
+     =\delta^\top z-\rho\|\delta\|_1.
+\end{equation}
+The reference is itself a permitted choice. If any such gap is nonpositive, increasing precision cannot certify the contract. With integer coordinates in units of $2^{-20}$, use integer differences $D$ and center $Z$. The largest safe integer radius is
+\begin{equation}
+ R_{\rm ref}=\min_{i\in S,j\notin S}
+ \left\lfloor\frac{D_{ij}^{\top}Z-1}{\|D_{ij}\|_1}\right\rfloor
+ \quad \text{for nonzero differences}.
+\end{equation}
+A zero difference itself forbids strict separation. Subtracting one enforces strictness for integer scores. This bound is necessary for the rebuild guarantee.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Seed & Radius & $R_{\rm ref}$ & Row bytes & Hull bytes & Signed record\\
+\midrule
+42000&8&172&26,240&51,456&29,929\\
+42001&128&249&24,384&48,640&29,929\\
+42002&8&179&25,024&50,752&29,929\\
+42003&512&242&---&---&withheld\\
+42004&32&171&24,192&47,488&29,929\\
+42005&512&171&---&---&withheld\\
+42006&512&175&---&---&withheld\\
+42007&8&245&24,384&48,768&29,929\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\parbox{.96\linewidth}{\small\textbf{Table 3.} Every attempted case is shown. Radii are multiples of $2^{-20}$. The last column includes the encrypted header, padding, nonce, tag and both signatures.}
+\end{center}
+
+The five accepted records used $P=26{,}240$ bytes. Each decrypted to 32,768 correctly decoded weights and reproduced the target set at the center. The proof covers the entire box under exact arithmetic. Uniform precision needed 65,536 weight bytes in all five cases. Applying~\eqref{eq:length} gives 69,225 bytes, or 68,970 if one width byte replaces 256. Against the latter calculated baseline the actual records use 56.61\% less space. The comparison excludes model experts, runtime buffers and external credentials.
+
+Both simple controls reached the optimum on every feasible large case. These cases test dimensions, decoding and failure handling. They offer little evidence that a graph solver is necessary for typical networks.
+
+\secstart{Implications for model deployment}
+\paragraph{Which part carries over from earlier work?}
+\emph{Rounded Away, Not Gone} studies the intervals implied by stored weights~\cite{rounded}. Here we start with an authorized master and enumerate forward rebuilds. \emph{Close Calls} motivates using selection boundaries~\cite{close}. \emph{Where the Next Bit Should Go} motivates accounting for bytes at equal functionality~\cite{next}. The question changes from predicting damage on a corpus to specifying a property that a publisher can check before release.
+
+\paragraph{Prior art.}
+Lechner et al.\ study quantization-aware interval propagation~\cite{ibp}. Yang et al.\ optimize mixed precision with certified robustness objectives~\cite{arq}. Park et al.\ directly address routing consistency in mixture-of-experts quantization~\cite{park}. The narrow contribution examined here is an exact, upgrade-closed row contract for a specified expert set and its reduction to a cut. The building blocks have precedents. No priority claim follows from this comparison.
+
+Padding and size privacy also have a substantial literature~\cite{padme,reed}. Our family-wide maximum solves only a fixed-length design with a fixed encoding. It exposes the family capacity. Private inference systems such as the attested adapter design of Li et al.~\cite{tdx} address who can use a decrypted artifact. We assume that the worker is trustworthy. The record cannot keep weights secret from a recipient who is allowed to load them into ordinary memory.
+
+\paragraph{When would the certificate be useful?}
+Consider a specialized deployment with a known input region, an approved reference, and workers that consume different row widths. The publisher can certify a minimum plan once and sign each authorized rebuild. To transfer the result to a numerical kernel, let $e_i$ bound its absolute error on score $i$ over every permitted row and activation. Replace each strict test by $M_{ij}>e_i+e_j$. The same reduction applies when these bounds are fixed across widths. This extension follows by subtraction and was not benchmarked. Without verified bounds the integer experiment cannot certify a floating-point implementation.
+
+\paragraph{The next decisive test.}
+Freeze a trained router, input collection and reference preprocessing before choosing boxes. Measure the fraction of held-out tokens covered, report every unclassified token, and include a fallback for inputs outside certified regions. Compare the row rule, the two-order greedy procedure and the existing production format using identical gates, bytes, latency and downstream quality. Multiple desired sets may force a shared-plan study. In that case Theorem~\ref{thm:hard} rules out assuming the single-set solution transfers.
+
+\paragraph{Conclusion.}
+The exact result is a bound on storage for a restricted decision. Its strongest practical use is to identify promises that the source router already violates and to avoid paying for combinations of weights the loader will never construct. A smaller artifact alone says nothing about output quality or the confidentiality of a running model.
+
+\clearpage
+\section*{Reproducibility}
+The \src{ntt-conformance-results/tree/main/private-router}{public code and numerical tables} include the exact margin and cut routines, the generators, exhaustive controls and a local record loader. Both sweeps use Python's seeded \texttt{Random}. Coordinates lie on the $\unit$ grid, with exact integer comparisons in units of $2^{-40}$. No model download is required. The packaging experiment used Python 3.12.16 and \texttt{cryptography} 50.0.0 with its OpenSSL 4.0.1 backend on Linux x86-64. Keys are freshly generated in memory. Reruns compare lengths, decisions and decoded rows, never ciphertext equality.
+
+\noindent\textbf{Primary artifacts.} \texttt{study.json} records the small sweep, \texttt{controls.json} the simple baselines, \texttt{scale.json} the larger plans and \texttt{deployment.json} all eight release decisions. The test suite includes a separate rational-arithmetic calculation on small boxes and all monotone two-edge tables over three widths. These are local checks. Independent hardware replication and external review remain open.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+\bibitem{picard} J.-C. Picard. \href{https://doi.org/10.1287/mnsc.22.11.1268}{Maximal Closure of a Graph and Applications to Combinatorial Problems}. \emph{Management Science} 22(11), 1268--1272, 1976.
+\bibitem{kolmogorov} V. Kolmogorov and R. Zabih. \href{https://doi.org/10.1109/TPAMI.2004.1262177}{What Energy Functions Can Be Minimized via Graph Cuts?} \emph{IEEE TPAMI} 26(2), 147--159, 2004.
+\bibitem{karp} R. M. Karp. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility Among Combinatorial Problems}. In \emph{Complexity of Computer Computations}, 85--103, 1972.
+\bibitem{gcm} M. Dworkin. \href{https://doi.org/10.6028/NIST.SP.800-38D}{Galois/Counter Mode (GCM) and GMAC}. NIST SP 800-38D, 2007.
+\bibitem{ed} S. Josefsson and I. Liusvaara. \href{https://www.rfc-editor.org/rfc/rfc8032.html}{Edwards-Curve Digital Signature Algorithm (EdDSA)}. RFC 8032, 2017.
+\bibitem{fips} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\bibitem{rfc} IETF. \href{https://www.rfc-editor.org/rfc/rfc9794.html}{Terminology for Post-Quantum Traditional Hybrid Schemes}. RFC 9794, 2025.
+\bibitem{rounded} E. Uribe. \src{rounded-away/blob/b3e04eb43e07a0e1df87012c44210270a7d736d3/paper/rounded-away.pdf}{Rounded Away, Not Gone: How Much of a Swallowed Fine-Tune Can Come Back}. Working paper, 2026.
+\bibitem{close} E. Uribe. \src{weight-lab/blob/80880297a23ac0ba36b73c5206d68ebc61e06800/papers/close-calls.pdf}{Close Calls: Why Mixture-of-Experts Models Overreact to Small Weight Errors}. Working paper, 2026.
+\bibitem{next} E. Uribe. \src{weight-lab/blob/80880297a23ac0ba36b73c5206d68ebc61e06800/papers/next-bit.pdf}{Where the Next Bit Should Go: Equal-Size Tests on a Mixture-of-Experts Model}. Working paper, 2026.
+\bibitem{case} B. M. Case, J. Honaker and M. Movahedi. \href{https://arxiv.org/abs/2110.08177}{The Privacy-preserving Padding Problem}. arXiv:2110.08177, 2021.
+\bibitem{geng} Q. Geng and P. Viswanath. \href{https://arxiv.org/abs/1305.1330}{Optimal Noise Adding Mechanisms for Approximate Differential Privacy}. arXiv:1305.1330, 2013.
+\bibitem{ibp} M. Lechner et al. \href{https://arxiv.org/abs/2211.16187}{Quantization-aware Interval Bound Propagation for Training Certifiably Robust Quantized Neural Networks}. arXiv:2211.16187, 2022.
+\bibitem{arq} Y. Yang et al. \href{https://arxiv.org/abs/2410.24214}{ARQ: A Mixed-Precision Quantization Framework for Accurate and Certifiably Robust DNNs}. arXiv:2410.24214, 2024.
+\bibitem{park} H. Park, G. Lee, T. Piao and T.-H. Kim. \href{https://arxiv.org/abs/2606.05688}{Value-and-Structure Alignment for Routing-Consistent Quantization of Mixture-of-Experts Models}. arXiv:2606.05688, 2026.
+\bibitem{padme} K. Nikitin et al. \href{https://doi.org/10.2478/popets-2019-0056}{Reducing Metadata Leakage from Encrypted Files and Communication with PURBs}. \emph{PoPETs} 2019(4), 6--33.
+\bibitem{reed} A. C. Reed and M. K. Reiter. \href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}. arXiv:2108.01753, 2021.
+\bibitem{tdx} X. Li, M. Ma and D. Yan. \href{https://arxiv.org/abs/2611.04311}{Bilateral Protection for Private LoRA Inference with Intel TDX}. arXiv:2611.04311, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

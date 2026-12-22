@@ -4,6 +4,12 @@
 
 [Author profile](https://github.com/edgaruribe369) · Preliminary findings from one machine
 
+## Encrypted model releases
+
+**[How Many Bits Preserve the Experts?](private-router/paper/Private-Routers.pdf)** · 11-page working paper · [Run the experiments](private-router/) · [LaTeX](private-router/paper/main.tex)
+
+An exact precision rule preserves a specified set of experts over a declared input region. Five larger synthetic routers loaded from equal-length encrypted packages with both Ed25519 and ML-DSA-65 signatures. Three other cases failed even at reference precision. The paper also derives the expected length required to limit differences across repeated releases.
+
 ## Software and experiments
 
 - [PQ migration audit](pq-migration-audit/) · Audit a TLS rollout using request-level CSVs or a local AWS ALB export. Generate JSON and an offline HTML report.
