@@ -1,0 +1,9 @@
+# Frozen experiment design
+
+Edgar Uribe · 22 December 2026 · Exploratory CPU study
+
+We will train three small character language models from scratch on Tiny Shakespeare with seeds 101, 211 and 307. Each uses 16 characters of context, a learned hidden layer, six linear experts and a two-winner softmax router. The alphabet is fixed from the corpus. Model weights are fitted only on characters 0 to 999,999. Calibration uses the next contiguous region beginning at 1,000,000. The test region begins at 1,060,000. Each region supplies all its own contexts. Use 4,096 calibration and 16,384 test predictions. Retain every trained seed. No model or hyperparameter selection on test results.
+
+The primary question is whether a per-row 4/6/8-bit plan chosen for minimum calibration next-character forward KL beats uniform six bits on held-out forward KL at the same byte budget for all three seeds. Use exactly 36 total row bits, 64 coefficients per row and the same metadata allowance in each layout. Deterministic ties use ascending lexicographic width vectors. Also compare selection-only calibration (minimum fraction of altered top-two sets), uniform four and eight bits, and full precision. Report differences in top prediction, route membership and held-out cross entropy. All forward KL values compare distributions with the reference model as the first argument. Report natural-log units.
+
+The simulations are on a single CPU host with teacher forcing. An operational release pilot will separately require measured next-character agreement of at least 99% over at least 4,096 observations under a policy fixed independently of the delivery keys. Package a plan that passes the policy or record a refusal. Refuse underqualified inputs. Tests cannot establish unseen-input quality or honest reporting by a dishonest publisher. This is a local plan fixed before inspecting the new measurements, without external preregistration.

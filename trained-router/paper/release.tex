@@ -1,0 +1,179 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Fewer Routing Changes Fail a Model Release},pdfauthor={Edgar Uribe},pdfsubject={A paired evaluation of precision allocation, decision margins and signed model releases}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When fewer routing changes fail a model release}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\mins}{\operatorname{mincut}}
+\newcommand{\sref}{\mathrm{ref}}
+\newcommand{\unit}{2^{-20}}
+\newcommand{\bits}{\{4,8,16\}}
+\newcommand{\note}[1]{\par\smallskip{\noindent\small #1\par}}
+\newcommand{\src}[2]{\href{https://github.com/edgaruribe369/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries When Fewer Routing Changes Fail a Model Release\par}\vspace{10pt}
+{\large Edgar Uribe}\par\smallskip
+{\small Working paper $\cdot$ 22 December 2026}
+\end{center}
+
+\begin{abstract}
+An export of a trained mixture-of-experts language model changed fewer routing decisions than uniform six-bit weights and had lower mean prediction divergence. It nevertheless exceeded a 1\% next-character disagreement budget. On 16,188 positions where both exports retained the original expert pair, the mixed-width export made 63 additional changes on net. We explain the discrepancy using the cost in forward KL of crossing a prediction boundary, then ask how much information survives aggregation. We test a local release check on 111 configurations and an authenticated loader on the accepted subset. A separate analysis of 13 published language-model adapter evaluations shows similar disagreements in metric direction. The operational recommendation is to name and measure the promised behavior explicitly and bind that measurement to the exact export.
+\end{abstract}
+
+\section{A release decision with two plausible answers}
+A publisher can ask whether a compressed model calls the same experts, whether it assigns similar probabilities to the vocabulary, or whether it gives the same most likely answer. In one controlled release these tests point in different directions.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Export & Bytes & Pair changes & KL $\times10^6$ & Top-1 flips & Decision\\\midrule
+Uniform six &318&161&738.22&109&Load\\
+Route-selected &318&143&608.92&171&Withhold\\
+KL-selected &318&263&1071.94&144&Load\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 1. Seed 307, 16,384 held-out positions. Bytes cover the packed router and all its row metadata. Each comparison uses the same FP32 reference. KL is in nats per position.}
+
+\paragraph{What was promised?}
+For $N\ge4096$ scored predictions, require at least $\lceil 0.99N\rceil$ exact matches to the reference's top character. With $N=16{,}384$ that allows 163 disagreements. The route-selected export missed by eight. Its 6,776 correct characters versus 6,785 for uniform six answer a different question, since the reference itself can be wrong.
+
+\paragraph{Three sources of evidence.}
+The initial three-seed experiment tests a calibration hypothesis. A twelve-seed follow-up \cite{contrast} supplies additional candidate exports for the release process. A separate retrospective study of published adapter results examines whether the two prediction measures disagree more broadly. We keep the populations separate throughout.
+
+\secstart{What the equal-budget search selected}
+\paragraph{Local plan.}
+Train one 42,832-parameter model per seed on the first million bytes of Tiny Shakespeare \cite{tiny}. A 16-character context with 16-dimensional embeddings feeds a 64-dimensional tanh layer. A linear top-two router mixes six linear expert heads. Training draws batches of 512 windows for 1,200 Adam steps per seed. All downstream weights remain fixed during export. The companion paper \cite{contrast} gives optimizer and architecture details. The data, seeds and decision rule were fixed locally before the pilot. There was no external preregistration.
+
+For six rows of 64 weights, let $b_i\in\{4,6,8\}$ with $\sum_i b_i=36$. There are 141 vectors, the coefficient of $x^6$ in $(1+x+x^2)^6$. Each uses 288 packed bytes, six width bytes and six FP32 scales. Each row is symmetrically scaled to its largest absolute value and rounded to nearest with even ties.
+
+On 4,096 windows starting at byte 1,000,000, minimize either altered unordered expert pairs or mean forward prediction KL. Break ties lexicographically. Evaluate on 16,384 new windows starting at byte 1,060,000. All predictions use true preceding characters. Each region supplies its own contexts.
+
+\begin{center}\small
+\begin{tabular}{@{}r l rrr rrr@{}}
+\toprule
+& &\multicolumn{3}{c}{KL $\times10^6$}&\multicolumn{3}{c}{Top-1 flips}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Seed & Widths, route / KL & U6 & Route & KL & U6 & Route & KL\\\midrule
+101 & 666666 / 666684 &346.18&346.18&733.31&69&69&84\\
+211 & 648468 / 666666 &457.35&1112.28&457.35&75&90&75\\
+307 & 466668 / 668646 &738.22&608.92&1071.94&109&171&144\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 2. One digit per row. U6 means uniform six bits. The planned prediction that KL-selected would improve held-out KL for every seed failed with two losses and one tie.}
+
+\paragraph{Isolating the discrepancy.}
+Restrict seed 307 to the 16,188 positions where both Route and U6 keep the reference pair. Both disagree with the reference character on 66 positions. Route alone disagrees on 83, U6 alone on 20, and neither on 16,019. This accounts for $83-20=63$ extra flips in a total gap of 62. The complement offsets one flip.
+
+With expert logits $z_i,z_j$ fixed, the logit difference between characters $a,b$ is affine in the vote $\lambda$,
+\[
+ \lambda(z_{ia}-z_{ib})+(1-\lambda)(z_{ja}-z_{jb}).
+\]
+It can change sign with no change of experts. This is a post-hoc common subset. The overlapping contexts preclude interpreting these as independent trials.
+
+\secstart{How much can a single mean score certify?}
+For positive probability vectors $p,q$ let $a,b$ be the two largest entries of $p$, in descending order. Define the distance in forward KL to a top-decision boundary by
+\[
+ T(p)=a\log\frac{2a}{a+b}+b\log\frac{2b}{a+b}.
+\]
+This quantity depends on the reference alone. It is closely related to the binary reduction used in multiclass classification calibration \cite{cal}. We use it to assess what information a release record discards.
+
+\begin{proposition}
+If the winning token changes, $D_{\rm KL}(p\|q)\ge T(p)$. For $N$ references order their thresholds $T_{(1)}\le\cdots\le T_{(N)}$. Given only a total forward KL budget $B$, an upper bound on changed decisions is
+\[
+ K(B)=\max\left\{k\in\{0,\ldots,N\}:\ \sum_{j=1}^k T_{(j)}\le B\right\}.
+\]
+\end{proposition}
+\begin{proof}
+Fix a competitor with reference mass $c\le b$. Partition into the winner--competitor pair and its complement. The chain rule for KL separates the divergence of the two group masses and the conditional divergences within the groups. Preserve both group masses and all other probabilities. To meet or exceed the winner, the competitor must take at least half of the conditional mass. The optimal constrained binary distribution splits the pair equally, by convexity with unconstrained winner fraction $a/(a+c)\ge1/2$.
+
+The resulting cost has derivative $\log(2c/(a+c))\le0$ in $c$, so the runner-up is cheapest. Any $k$ changed decisions cost at least the sum of the $k$ smallest thresholds. With independently adjustable output distributions this sum is also the infimum. Strict flips may require arbitrarily small additional cost, and a shared network can restrict which adjustments are possible.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Record used & U6, 307 & Route, 307 & KL plan, 307 & Cleared / 111\\\midrule
+Total KL and reference thresholds &5,352&5,054&5,972&0\\
+Positionwise KL and thresholds &578&831&755&2\\
+Paired top decisions &109&171&144&59\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 3. Upper bounds on possible changes, then measured changes. A count at most 163 clears the gate. The positionwise rule counts $D_i+10^{-12}\ge T_i$. The total rule adds the same slack per position. The slack is numerical, without a formal interval guarantee.}
+
+Across all 111 cases the positionwise diagnostic flagged 117,088 positions, including every one of 23,695 flips. The two conservative checks often abstained. If the release promise concerns top decisions, counting them directly avoids that loss of information.
+
+\secstart{From a measured result to an authenticated release}
+\paragraph{Consumer-side replay.}
+A standalone command reads two sorted streams of top-token identifiers for identical teacher-forced contexts. It requires paired example and position keys, evaluation and tokenizer identifiers, strict order and an independently supplied expected count. It emits aggregate counts and a decision. The caller establishes the origin of both files and the intended roster. Matching labels cannot establish either. Temporary logs in the experiment are discarded.
+
+We regenerated predictions for 15 pilot and 96 follow-up configurations. The command agreed with every recorded load or hold across 1,818,624 paired rows. The counts include repeated contexts and some identical plans. This checks software agreement on one host. The confidence of a prospective deployment remains unmeasured.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Follow-up format & Four bits loaded & Six bits loaded & Six-bit package, bytes\\\midrule
+Row &0/12&11/12&176,161\\
+Midpoint &0/12&12/12&176,166\\
+Shared &0/12&12/12&176,144\\
+Contrast &1/12&12/12&176,146\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 4. Sizes for accepted releases include the signed manifest and all five sealed components. Keys and transport framing are excluded. The pilot separately loaded 11 of 15 configurations.}
+
+\paragraph{What the signature covers.}
+An offline publisher binds the policy, algorithm and format settings, measured counts, generation and encrypted component inventory in one manifest. Consumers require both Ed25519 and ML-DSA-65 signatures \cite{rfc,fips} and check the caller's expected policy and minimum generation. Each component uses a fresh AES-256-GCM key \cite{gcm}. The loader checks the selected record's length, digest and associated data. For every accepted run we restored all five tensors, compared bytes and reproduced the planned log probabilities.
+
+\paragraph{Where the savings went.}
+Contrast saves 20 router bytes versus Row at six bits. The longer algorithm name uses five more manifest bytes. The resulting 15-byte difference is under 0.01\% of a complete package. Shared costs two bytes less than Contrast and clears exactly as often at six bits. No full-model efficiency claim follows.
+
+\paragraph{Trust boundary.}
+A valid signature authenticates an issuer's statement. It cannot verify a reported score or prevent an authorized recipient from seeing plaintext. Metadata are visible. The prototype uses ephemeral local keys. Production requires key distribution, durable generation tracking, independently pinned artifact and evaluation identities, and atomic activation. A selected read has narrower coverage than full manifest verification \cite{ossf}.
+
+\secstart{Do the metrics disagree on larger models?}
+A separate analysis of the published Fair Merge snapshot \cite{fair} compares a column-wise bfloat16 adapter merge with ordinary bfloat16 rounding on 13 of 18 planned model--adapter pairs. Each pair has 96 records with 192 scored positions each. We sum reported KL and divide by total positions, and separately sum top-token disagreements. The reference is the source study's full-precision fine-tune. These are published observations. No large model was retrained or evaluated here.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Adapter owner & KL ratio & Ordinary flips & Column-wise flips\\\midrule
+Santhosh-14146 &1.516&34&31\\
+makireddyvighnesh &0.764&34&36\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 5. Two directional reversals. Ratios below one favor the column-wise method. The small differences in flips do not establish operational significance.}
+
+Column-wise merging improved each measure on 12 of 13 pairs. The exceptions occurred on different pairs. Relative to the better of ordinary and three-seed mean randomized bfloat16 rounding selected per pair with hindsight, median KL fell 51.0\%. Ordinary float16 had lower KL on all 13 pairs. Equal nominal width leaves different dynamic range and runtime constraints. Where float16 is available and suitable it deserves a direct comparison.
+
+\paragraph{Limitations and deployment rule.}
+All twelve gentle adapters and just one of six strong adapters had results at the snapshot. Seven pairs share one base. The observations concern fixed contexts, with some divergences near the measurement floor. They do not test the router format in the companion study. Before deployment, fix separate tolerances for distribution drift, exact decisions and task quality. Test the exact export on new prompts and each supported arithmetic path. Preserve counts, source identities and the decision rule. Record missing evaluations as unresolved.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{contrast} E. Uribe. \src{ntt-conformance-results/blob/main/trained-router/paper/Contrast-Rounding.pdf}{Quantizing Expert Score Differences on a Shared Grid}. Companion paper, 2026.
+\bibitem{tiny} A. Karpathy. \href{https://github.com/karpathy/char-rnn/blob/6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e/data/tinyshakespeare/input.txt}{Tiny Shakespeare}, char-rnn snapshot 6f9487a.
+\bibitem{cal} B. \'Avila Pires and C. Szepesv\'ari. \href{https://arxiv.org/abs/1609.06385}{Multiclass Classification Calibration Functions}. 2016.
+\bibitem{rfc} S. Josefsson and I. Liusvaara. \href{https://www.rfc-editor.org/rfc/rfc8032}{Edwards-Curve Digital Signature Algorithm}. RFC 8032, 2017.
+\bibitem{fips} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\bibitem{gcm} NIST. \href{https://doi.org/10.6028/NIST.SP.800-38D}{Galois/Counter Mode (GCM) and GMAC}. SP 800-38D, 2007.
+\bibitem{ossf} OpenSSF. \href{https://github.com/ossf/model-signing-spec/blob/main/spec/v1.0.md}{Model Signing Specification v1.0}, section 8.4.
+\bibitem{fair} E. Uribe. \src{fair-merge/tree/e5c11056bf6d8d142813033a959b435241abc10f}{Fair Merge, snapshot e5c1105}. Measurements \copyright\ 2026 Edgar Uribe, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. This analysis adds paired ratios and disagreement comparisons.
+\end{thebibliography}}
+\noindent{\small\src{ntt-conformance-results/tree/main/trained-router}{Software, independent rechecks, pinned reanalysis and complete release records}}
+\end{document}

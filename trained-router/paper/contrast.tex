@@ -1,0 +1,197 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Quantizing Expert Score Differences on a Shared Grid},pdfauthor={Edgar Uribe},pdfsubject={Finite codebooks and fidelity in trained top-two routers}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Quantizing expert score differences}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\mins}{\operatorname{mincut}}
+\newcommand{\sref}{\mathrm{ref}}
+\newcommand{\unit}{2^{-20}}
+\newcommand{\bits}{\{4,8,16\}}
+\newcommand{\note}[1]{\par\smallskip{\noindent\small #1\par}}
+\newcommand{\src}[2]{\href{https://github.com/edgaruribe369/#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Quantizing Expert Score Differences on a Shared Grid\par}\vspace{10pt}
+{\large Edgar Uribe}\par\smallskip
+{\small Working paper $\cdot$ 22 December 2026}
+\end{center}
+
+\begin{abstract}
+A linear mixture-of-experts router is indifferent to an equal shift in every score. Can a compact weight format exploit this freedom without seeing activations? We give a bounded-code implementation of projected integer rounding and test it in twelve separately trained character language models. At six bits, the median paired reductions relative to symmetric rowwise rounding were 31.7\% in changes to the selected pair of experts and 30.6\% in forward prediction divergence. Both measures improved on eleven seeds. Against a stronger midpoint-centered control, only five seeds improved on both. The ordinary rowwise and projected methods achieved exactly the same aggregate number of correct next-character predictions. The practical case is narrower than the headline reduction suggests. The method offers a small, calibration-free format for preserving model behavior, with no demonstrated task accuracy or throughput gain.
+\end{abstract}
+
+\section{Which errors matter to a router?}
+Consider a router that scores three experts at $(8,7,4)$. A compressed model that scores them at $(3,2,-1)$ changes every entry appreciably. Its winners and normalized weights are identical. A second model scoring $(8,6,4)$ is closer in raw squared error yet gives the first winner a larger share. When experts disagree, that difference can change the output.
+
+For a matrix $W\in\mathbb R^{n\times d}$, scores $Wh$ and vector $c\in\mathbb R^d$, the matrix $W-\mathbf1 c^\top$ subtracts $c^\top h$ from every score. Under stable tie handling this preserves ranking and a softmax over any selected set in exact arithmetic. We use this symmetry at export time. The decoder needs no input-dependent correction.
+
+\paragraph{Research question.}
+The earlier precision-allocation study \cite{uribe} asks how many bits keep the chosen experts fixed. Here we keep the number of bits fixed and ask which rounding errors to tolerate. We distinguish a geometric target from two behavioral outcomes and one task outcome. The target admits an exact finite solution. Its usefulness for the other outcomes is an empirical question.
+
+\paragraph{Scope.}
+The work concerns linear routers with normalized top-two weights. Absolute thresholds, independent sigmoid gates, load-dependent capacity limits and downstream uses of unnormalized scores can invalidate the invariance. The method changes only the router in a small trained network.
+
+\secstart{A bounded representation for score differences}
+Write $P=I-\mathbf1\mathbf1^\top/n$, $L=2^b-1$ and let $s>0$ be a single step for the matrix. For a column $w$ with range at most $Ls$, choose $q\in\{0,\ldots,L\}^n$ to minimize
+\begin{equation}
+ C(q)=\|P(w-sq)\|_2^2
+ =\frac1n\sum_{i<j}[(w_i-w_j)-s(q_i-q_j)]^2 .
+ \label{eq:cost}
+\end{equation}
+The identity follows by expanding both sides. Summing over columns gives the squared Frobenius norm of projected matrix error. With unbounded codes the projected grid is the classical $A_{n-1}^{*}$ quantizer \cite{mc,linear}. We give the finite-range argument to specify exactly when the same construction fits a packed weight format.
+
+\begin{proposition}
+Set $x_i=(w_i-\min w)/s=k_i+f_i$, where $k_i=\lfloor x_i\rfloor$ and $0\le f_i<1$. A minimizer of (\ref{eq:cost}) is among the at most $n$ candidates
+\[
+ q_i(t)=k_i+\mathbf1\{f_i>t\},\qquad t\in\{f_1,\ldots,f_n\}.
+\]
+All candidates fit in $b$ bits. The bounded and unrestricted minima agree.
+\end{proposition}
+\begin{proof}
+First allow arbitrary integer codes. Translation by an integer multiple of $\mathbf1$ preserves cost. Fixing one code to zero leaves only finitely many choices below any cost bound by (\ref{eq:cost}), so an optimum exists.
+
+Minimizing over integer $q$ and a real offset $a$ gives the equivalent normalized objective $\sum_i(q_i-x_i-a)^2$, with optimal $a$ the mean of $q_i-x_i$. For fixed $a$ every $q_i$ must be a nearest integer to $x_i+a$. No half-integer tie can occur at an optimum. Switching just that tied entry keeps the fixed-offset cost unchanged, then refitting the mean reduces it by $1/n$.
+
+One entry of $x$ is zero, hence $a$ cannot be a half-integer. Translate $q$ and $a$ together to put $a$ in $(-1/2,1/2)$. Since $0\le x_i\le L$, the nearest integers now lie in $[0,L]$. An entry rounds up precisely when $f_i>1/2-a$. Replacing this threshold by the largest observed fraction at or below it gives the same codes. Zero is available. Every candidate respects the upper endpoint because $k_i=L$ forces $f_i=0$.
+\end{proof}
+
+\paragraph{Implementation.}
+For a sorted sweep start with floors. Raising a group of $m$ equal fractions $f$ adds $m$ to the sum of residuals $q_i-x_i$ and $m(1-2f)$ to their sum of squares. This gives $O(n\log n)$ arithmetic per column. The six-row reference directly scores each candidate with exact integer comparisons on binary inputs and takes the lexicographically smallest minimizer.
+
+\secstart{What a geometric guarantee can buy}
+\begin{proposition}
+At fixed step the sharp column bound is
+\[
+ \min_q C(q)\ \le\ s^2\frac{n^2-1}{12n}.
+\]
+\end{proposition}
+\begin{proof}
+Choose one threshold uniformly on $[0,1]$. For fractional gap $u=|f_i-f_j|$ the threshold separates the pair with probability $u$. Its expected squared residual difference in step units is $u(1-u)$. Order the fractions increasingly, set $c_i=2i-n-1$ for $i=1,\ldots,n$, and write $\bar f$ for their mean. Summing over pairs gives
+\begin{align*}
+ \sum_{i<j} u_{ij}(1-u_{ij})
+ &=\sum_i c_i f_i-n\sum_i(f_i-\bar f)^2\\
+ &=\frac{\sum_i c_i^2}{4n}
+ -n\sum_i\left(f_i-\bar f-\frac{c_i}{2n}\right)^2
+ \le\frac{n^2-1}{12}.
+\end{align*}
+The minimum is bounded by the expectation. Restore $s^2/n$ from (\ref{eq:cost}). For $x_i=(i-1)/n$ each cut yields $n$ consecutive residuals spaced by $1/n$, achieving equality.
+\end{proof}
+
+\paragraph{From weights to choices.}
+With $E=P(sQ-W)$ and any rows $i,j$, the change of their score difference is at most $\sqrt 2\|E\|_F\|h\|_2$ by Cauchy--Schwarz. For $n=6,d=64$ we get $\|E\|_F^2\le(280/9)s^2$. A strict gap between second and third scores exceeding the first bound protects membership. A direct per-pair evaluation can be far tighter. For fixed winners the derivative of the logistic mixing weight is at most $1/4$, giving a vote error of at most $\sqrt 2\|E\|_F\|h\|_2/4$. Even this may matter if output logits are nearly tied.
+
+\paragraph{Scale and finite precision.}
+We take the largest column range divided by $L$, cast to binary32, then advance one representable step toward $+\infty$. For all-constant columns we use $s=1$ and zero codes. This choice covers observed ranges. It need not minimize distortion over steps. For $w=(0,1,5)$ and $L=3$, $s=5/3$ gives optimum $8/27$, while $s=12/7$ and $q=(0,1,3)$ give $2/7$.
+
+The decoder stores one binary32 step and reconstructs $s(q-L/2)$ in binary32. Subtracting the common midpoint reduces score magnitudes. The exact result precedes this final arithmetic. Empirical outcomes below use the decoded weights.
+
+\secstart{Training and comparison design}
+\paragraph{Data and architecture.}
+Use the 65-symbol sorted byte alphabet of Tiny Shakespeare \cite{tiny}. Each example embeds 16 successive characters into 16 coordinates each. A flattened 256-vector feeds a biased 64-unit tanh layer. A bias-free $6\times64$ router chooses two of six linear experts, breaking ties by lower index. For expert logits $z_i,z_j$ and scores $r_i,r_j$, the model predicts
+\[
+ p=\operatorname{softmax}\big(\lambda z_i+(1-\lambda)z_j\big),
+ \qquad \lambda=(1+\exp(r_j-r_i))^{-1}.
+\]
+The network has 42,832 parameters including 384 router weights. All experts are computed for convenience. The experiment measures neither sparse execution nor kernel speed.
+
+\paragraph{Protocol.}
+After an exploratory mixed-width trial \cite{release}, we fixed a follow-up plan locally, without external registration. Seeds 401--412 each train from scratch in binary32 for 1,200 Adam steps, drawing 512 windows per step with replacement from the first million bytes. Rates are 0.004 through step 900 and 0.0015 thereafter, with $(\beta_1,\beta_2,\epsilon)=(0.9,0.999,10^{-8})$. Evaluation uses 16,384 consecutive teacher-forced predictions with contexts starting at byte 1,083,000. The first target is 16 bytes later. The text is shared across seeds and disjoint from the pilot test.
+
+\paragraph{Comparators.}
+\emph{Row} uses a symmetric signed range with scale $\max|w_i|/(2^{b-1}-1)$ per row and nearest-even rounding. \emph{Midpoint} first subtracts the column midrange, then uses Row. \emph{Shared} subtracts column minima and rounds to nearest on the proposed grid, breaking half ties downward. \emph{Contrast} uses the optimized cuts. At six bits each method packs 288 code bytes. Row and Midpoint store six scales, totaling 312 bytes. Shared and Contrast total 292. Width is external for all four.
+
+We added two descriptive controls motivated by output-head work \cite{kadav}. Subtract $\alpha$ times each column mean before Row, with $\alpha=1$ or with $\alpha$ chosen from $\{0,.25,.5,.75,1,1.25,1.5,2\}$ by lowest forward KL on 4,096 windows at offset 1,000,000. Ties favor smaller $\alpha$. These adapt a principle to routers.
+
+\paragraph{Decision rule.}
+For each seed count altered unordered expert sets and compute mean $D_{\rm KL}(p_{\rm FP32}\|p_{\rm decoded})$ in nats with double-precision log normalization. At six bits require lower median paired relative change than Row on both measures and strict simultaneous improvements on at least nine seeds. All other comparisons are descriptive.
+
+\secstart{Fidelity improved more consistently than accuracy}
+\begin{center}
+\small
+\begin{tabular}{@{}r rr rr rr rr@{}}
+\toprule
+&\multicolumn{2}{c}{Pair changes}&\multicolumn{2}{c}{KL $\times10^6$}&\multicolumn{2}{c}{Top-1 flips}&\multicolumn{2}{c}{Text correct}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Seed&Row&Contrast&Row&Contrast&Row&Contrast&Row&Contrast\\\midrule
+401 & 247 & 164 & 433.4 & 153.6 & 111 & 62 & 6525 & 6521 \\
+402 & 95 & 63 & 153.6 & 100.6 & 51 & 45 & 6400 & 6400 \\
+403 & 98 & 91 & 188.4 & 138.3 & 104 & 76 & 6567 & 6568 \\
+404 & 165 & 104 & 388.3 & 295.4 & 101 & 70 & 6540 & 6527 \\
+405 & 139 & 92 & 471.8 & 299.4 & 93 & 47 & 6530 & 6524 \\
+406 & 192 & 122 & 386.0 & 156.0 & 105 & 46 & 6454 & 6452 \\
+407 & 143 & 132 & 466.3 & 398.5 & 80 & 84 & 6379 & 6377 \\
+408 & 123 & 110 & 400.3 & 375.3 & 131 & 83 & 6566 & 6583 \\
+409 & 126 & 61 & 503.0 & 205.7 & 95 & 82 & 6359 & 6354 \\
+410 & 265 & 186 & 896.5 & 485.6 & 88 & 73 & 6552 & 6555 \\
+411 & 141 & 128 & 921.8 & 682.2 & 187 & 104 & 6558 & 6564 \\
+412 & 154 & 170 & 421.1 & 460.4 & 76 & 69 & 6496 & 6501 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 1. Six-bit results on the same 16,384 targets per seed. The first three pairs of columns measure change from each model's own FP32 reference. The last compares to text.}
+
+The primary comparison met the rule. Only seed 412 lost on both primary metrics. Its top prediction still changed less often. Seed 407 improved on both primary metrics while changing four more top predictions. These cases illustrate why one cannot read a decision error rate directly from distributional divergence.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrcrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Six bits}&&\multicolumn{3}{c}{Four bits}\\
+\cmidrule(lr){2-4}\cmidrule(l){6-8}
+Control & Pairs & KL & Joint && Pairs & KL & Joint\\\midrule
+Row &31.7&30.6&11&&30.1&26.3&9\\
+Midpoint &1.1&12.8&5&&23.9&30.8&9\\
+Shared &17.0&19.9&7&&16.1&23.3&10\\
+Mean &23.5&26.1&8&&19.5&30.8&9\\
+Tuned mean &5.1&20.5&6&&15.9&20.0&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 2. Each reduction is $100(1-\operatorname{median}_i[C_i/B_i])$ in percent, where $C_i$ is Contrast and $B_i$ the indicated baseline. Joint counts strict simultaneous wins out of twelve.}
+
+\paragraph{The stronger control matters.}
+At six bits the reduction in projected weight error versus Midpoint was 19.8\% in the paired median. Only five seeds improved jointly on the two behavioral outcomes. An exporter already centering each column has a weaker reason to switch. Against Shared the code layout and step are identical. The seven joint wins isolate how much the choice of cuts can matter.
+
+\secstart{Practical interpretation and reproducibility}
+Across $12\times16{,}384$ predictions, Row and Contrast each got 77,926 characters right at six bits, compared with 77,948 for FP32 and 77,936 for Midpoint. Row disagreed with its reference on 1,222 positions and Contrast on 841. In 1,032 and 717 cases respectively the expert pair stayed fixed. Preserving a decision about which experts run leaves substantial scope for drift in how they vote.
+
+\paragraph{Verification.}
+An independent calculation enumerated 2,485,120 code assignments on 2,689 small columns. A separate export check confirmed the exact projected optimum for all 1,536 trained columns across 24 four- and six-bit exports. Maximum observed relative change in projected squared error after FP32 decoding was $5.81\times10^{-7}$. A second implementation reproduced the primary six-bit outcomes on the same CPU host. This checks the evaluation on frozen weights. Replication on different hardware remains open.
+
+\paragraph{Position and next test.}
+Projection and nearest-point rounding have established solutions \cite{mc,linear}. AdaRound learns rounding decisions from data \cite{ada}, and recent research explicitly studies routing consistency \cite{park}. The contribution here is a bounded, easily checked application and a paired evaluation against shifted and identical-format controls. No claim of priority for the geometric algorithm is made.
+
+For a production trial, freeze the router and tokenizer of a trained multi-layer model, split by complete prompts, and evaluate against Midpoint and a tuned activation-aware baseline. Record full-sequence task scores, load imbalance, bytes, and tail latency on the target hardware. The small model shares its corpus across seeds, has only one routing layer and uses teacher forcing. Counting positions as independent trials would overstate the evidence.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{uribe} E. Uribe. \src{ntt-conformance-results/tree/main/private-router}{How Many Bits Preserve the Experts?} Working paper, 2026.
+\bibitem{mc} R. G. McKilliam, I. V. L. Clarkson and B. G. Quinn. \href{https://doi.org/10.1109/TIT.2008.928280}{An Algorithm to Compute the Nearest Point in the Lattice $A_n^*$}. IEEE Trans. Inf. Theory 54, 4378--4381, 2008.
+\bibitem{linear} R. G. McKilliam, I. V. L. Clarkson and W. D. Smith. \href{https://doi.org/10.1109/ISITA.2008.4895596}{A Linear-Time Nearest Point Algorithm for the Lattice $A_n^*$}. ISITA, 2008.
+\bibitem{tiny} A. Karpathy. \href{https://github.com/karpathy/char-rnn/blob/6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e/data/tinyshakespeare/input.txt}{Tiny Shakespeare}, char-rnn snapshot 6f9487a.
+\bibitem{release} E. Uribe. \src{ntt-conformance-results/blob/main/trained-router/paper/Model-Release-Gates.pdf}{When Fewer Routing Changes Fail a Model Release}. Companion paper, 2026.
+\bibitem{kadav} A. Kadav et al. \href{https://arxiv.org/abs/2609.31291}{Softmax Reparameterization for Output-Head Quantization}. 2026.
+\bibitem{ada} M. Nagel et al. \href{https://proceedings.mlr.press/v119/nagel20a.html}{Up or Down? Adaptive Rounding for Post-Training Quantization}. ICML, 2020.
+\bibitem{park} Park et al. \href{https://arxiv.org/abs/2606.05688}{Value-and-Structure Alignment for Routing-Consistent Quantization of Mixture-of-Experts Models}. 2026.
+\end{thebibliography}}
+\noindent{\small\src{ntt-conformance-results/tree/main/trained-router}{Source, experiment plans, full measurements and independent checks}}
+\end{document}
