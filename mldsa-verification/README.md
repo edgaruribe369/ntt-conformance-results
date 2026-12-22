@@ -1,5 +1,7 @@
 # Scheduling ML-DSA verification with a small public-key cache
 
+[Project index](../) · [Citation](CITATION.cff)
+
 Edgar Uribe · 22 December 2026 · [MIT](LICENSE)
 
 **The planner reduced repeated public-key decoding in two changing workloads. The timing data show no stable wall-clock speedup.** Against an alternating scan, the planner reduced imports from 88 to 84 on one profile and from 88 to 80 on another. It tied the scan on both controls. Every run still verified 192 signatures individually with OpenSSL.

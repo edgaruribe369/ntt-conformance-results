@@ -1,5 +1,7 @@
 # PQ migration audit
 
+[Project index](../) · [Citation](CITATION.cff) · [TLS white paper](../studies/2026-12-22/TLS-Connection-Evidence.pdf) · [Laboratory studies](../studies/2026-12-22/)
+
 Edgar Uribe · v0.1.0 · [MIT](LICENSE) · Python 3.10+ · Offline pilot
 
 **How many requests used an approved hybrid key exchange on every required TLS hop?** Two pools can each show 99 hybrid connections out of 100 while serving very different amounts of traffic. This command starts with the requests that should have been observed. It matches each request across hops and reports the lowest and highest coverage consistent with the supplied observations.

@@ -1,5 +1,7 @@
 # How many bits preserve the experts?
 
+[Project index](../) · [Citation](CITATION.cff)
+
 **Edgar Uribe** · 22 December 2026 · Working paper
 
 [Read the 11-page paper](paper/Private-Routers.pdf) · [LaTeX source](paper/main.tex) · [Small cases](study.json) · [Larger cases](scale.json) · [Encrypted load results](deployment.json)
