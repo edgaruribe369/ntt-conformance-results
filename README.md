@@ -1,0 +1,38 @@
+# What makes a faster conformance test for ML-KEM and ML-DSA transforms?
+
+**Edgar Uribe** · Research note · 22 December 2026
+
+[Author profile](https://github.com/edgaruribe369) · Preliminary findings from one machine
+
+The last comparison in a test can be fast while the job that feeds it stays slow. In a study of 24 compiled builds, the final basis check took less than 1% of elapsed time in every measured job configuration, by median. The largest repeatable saving came from changing how the test driver moved public inputs and outputs.
+
+## Where the time went
+
+The study checked number-theoretic transforms (NTTs) used in ML-KEM and ML-DSA. Each job evaluated 256 basis inputs and 64 dense inputs in each direction for each build. That makes **15,360 evaluations**. The test harness had to start processes, exchange data, account for different output layouts and compare results.
+
+For the timing comparison, the checker stayed fixed. The original Go driver handled the two transform directions separately. The revised driver buffered rows and combined the two directions in one call. Each row below compares complete jobs within 24 paired blocks.
+
+| Measurement | Round | Median time saved | Blocks in which the revised job finished sooner |
+| --- | ---: | ---: | ---: |
+| Initial run | 1 | 51.9% | 24 of 24 |
+| Initial run | 2 | 55.4% | 24 of 24 |
+| Repeat on the same host | 1 | 54.0% | 24 of 24 |
+| Repeat on the same host | 2 | 52.2% | 24 of 24 |
+
+Time saved is one minus the median of the paired ratios of revised to original elapsed time. The driver comparison was a follow-up experiment. Buffering and call count changed together. On the repeat, the evidence for combining calls **beyond buffering alone** was inconclusive.
+
+## Why the baseline matters
+
+An arithmetic recurrence checked the answers faster than a simple table-by-table comparison in all 24 configuration and round combinations in each run. Giving the cached comparison the same traversal order changed the result. The recurrence had a lower median in 18 of 24 comparisons initially and 15 of 24 on repeat.
+
+The study also required at least a 10% median reduction and a ratio below one at rank 18 of 24 sorted pairs. Only one comparison qualified in each run, and it was a different one each time.
+
+## What a maintainer can use
+
+Measure collection and checking separately before replacing a verifier. If the check occupies 0.9% of a 200 ms job, even removing it entirely would save just 1.8 ms. Start by measuring buffering with the existing process boundaries, then consider combining calls if the isolation requirements allow it.
+
+These timings describe a test harness on one machine. They give no estimate of production encryption or signature speed. Agreement on this public corpus establishes neither security nor certification.
+
+## Citation
+
+Edgar Uribe. *What Makes a Faster Conformance Test for ML-KEM and ML-DSA Transforms?* Research note, 22 December 2026. This summary reports selected findings from an unpublished study and has not undergone peer review.
