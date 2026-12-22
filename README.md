@@ -4,6 +4,8 @@
 
 [Author profile](https://github.com/edgaruribe369) · Preliminary findings from one machine
 
+**New studies by Edgar Uribe** · [Can a resumed TLS connection change groups?](studies/2026-12-22/tls-study/) · [Can four passes hide a missing test?](studies/2026-12-22/retry-study/) · [Results and reproducible examples](studies/2026-12-22/)
+
 The last comparison in a test can be fast while the job that feeds it stays slow. In a study of 24 compiled builds, the final basis check took less than 1% of elapsed time in every measured job configuration, by median. The largest repeatable saving came from changing how the test driver moved public inputs and outputs.
 
 ## Where the time went

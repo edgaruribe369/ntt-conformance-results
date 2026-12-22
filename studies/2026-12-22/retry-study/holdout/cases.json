@@ -1,0 +1,261 @@
+[
+  {
+    "name": "all_initial_passes",
+    "expected": "CLEAN",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "shuffled_with_permitted_skip",
+    "expected": "CLEAN",
+    "events": [
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "SKIP"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "reverse_order_no_skips",
+    "expected": "CLEAN",
+    "events": [
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "left_retry_and_right_skip",
+    "expected": "RECOVERED",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "SKIP"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "retry_arrives_before_failure",
+    "expected": "RECOVERED",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "gamma_passes_on_retry",
+    "expected": "RECOVERED",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "interleaved_retries_on_both_shards",
+    "expected": "RECOVERED",
+    "events": [
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "SKIP"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "all_four_recover_out_of_order",
+    "expected": "RECOVERED",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "FAIL"}
+    ]
+  },
+  {
+    "name": "missing_entire_shard",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "omitted_optional_skip_record",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "same_count_duplicate_replaces_case",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "swap_shards_preserve_totals",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "pass_followed_by_pass",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "retry_after_permitted_skip",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "SKIP"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "skip_on_wrong_case",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "SKIP"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "retry_lacks_initial_attempt",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "wrong_shard_recovery",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "alpha", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "failure_then_skip_on_gamma",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 2, "outcome": "SKIP"}
+    ]
+  },
+  {
+    "name": "two_successful_retry_rows",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 2, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "conflicting_initial_results",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "third_attempt_after_failure",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 2, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 3, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "one_recovery_one_unresolved",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 2, "outcome": "PASS"}
+    ]
+  },
+  {
+    "name": "retry_also_fails",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "FAIL"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 2, "outcome": "FAIL"}
+    ]
+  },
+  {
+    "name": "unplanned_extra_identity",
+    "expected": "BLOCK",
+    "events": [
+      {"run": "demo-1", "shard": "left", "case": "alpha", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "left", "case": "beta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "gamma", "attempt": 1, "outcome": "SKIP"},
+      {"run": "demo-1", "shard": "right", "case": "delta", "attempt": 1, "outcome": "PASS"},
+      {"run": "demo-1", "shard": "right", "case": "extra", "attempt": 1, "outcome": "PASS"}
+    ]
+  }
+]
