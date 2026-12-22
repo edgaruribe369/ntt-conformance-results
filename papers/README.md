@@ -1,0 +1,33 @@
+# Edgar Uribe · Research papers
+
+[Author profile](https://github.com/edgaruribe369) · [Release announcement](ANNOUNCEMENT.md) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Machine-readable catalog](index.json)
+
+## What should a model release promise?
+
+[Signed Agreement Profiles for Language Model Releases](../release-lab/paper/Signed-Agreement-Profiles.pdf) studies a release rule that a customer can set after evaluation. Ordinary bf16 merges met 99% overall next-token agreement for all 18 smaller model and adapter pairs. Only one met it on every text. The larger-adapter study asks how the choice of method changes with the threshold.
+
+[Read the pilot guide](../release-lab/PILOT.md) · [Explore measured results offline](../release-lab/Explorer.html) · [Original eight-page version](https://github.com/edgaruribe369/ntt-conformance-results/blob/6bd6dd19b322ffb4a3f87d244238f239ca64a47f/release-lab/paper/Signed-Agreement-Profiles.pdf)
+
+## Papers by Edgar Uribe
+
+22 December 2026 · 9 PDFs covering 8 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
+
+| Paper | Version and length | Project | Cite |
+| --- | --- | --- | --- |
+| [Signed Agreement Profiles for Language Model Releases](../release-lab/paper/Signed-Agreement-Profiles.pdf) | Working paper · Revision 2 · 10 pp. | [Model releases](../release-lab/) | [BibTeX](cite/Signed-Agreement-Profiles.bib) · [RIS](cite/Signed-Agreement-Profiles.ris) |
+| [Which Paired Counts Must a Release Keep? Exact Decisions for Model Updates, Two-Hop TLS and Test Retries](../release-lab/decision-counts/Paired-Counts.pdf) | Working paper · 10 pp. | [Release policies](../release-lab/decision-counts/) | [BibTeX](cite/Paired-Counts.bib) · [RIS](cite/Paired-Counts.ris) |
+| [How Many Bits Preserve the Experts? Exact Precision Allocation for Encrypted Router Releases](../private-router/paper/Private-Routers.pdf) | Working paper · 11 pp. | [Precision allocation](../private-router/) | [BibTeX](cite/Private-Routers.bib) · [RIS](cite/Private-Routers.ris) |
+| [When the percentage is right and the connection is wrong](../studies/2026-12-22/TLS-Connection-Evidence.pdf) | Field study · 10 pp. | [Post-quantum TLS](../pq-migration-audit/) | [BibTeX](cite/TLS-Connection-Evidence.bib) · [RIS](cite/TLS-Connection-Evidence.ris) |
+| [When Fewer Routing Changes Fail a Model Release](../trained-router/paper/Model-Release-Gates.pdf) | Working paper · 5 pp. | [Model releases](../trained-router/) | [BibTeX](cite/Model-Release-Gates.bib) · [RIS](cite/Model-Release-Gates.ris) |
+| [Quantizing Expert Score Differences on a Shared Grid](../trained-router/paper/Contrast-Rounding.pdf) | Working paper · 6 pp. | [Quantization](../trained-router/) | [BibTeX](cite/Contrast-Rounding.bib) · [RIS](cite/Contrast-Rounding.ris) |
+| [Where Reuse Saves Time in Cross-Implementation Tests of ML-KEM and ML-DSA Transforms](../ntt-transforms/paper/NTT-Conformance.pdf) | Review draft · Revision 3 · 29 pp. | [Implementation testing](../ntt-transforms/) | [BibTeX](cite/NTT-Conformance.bib) · [RIS](cite/NTT-Conformance.ris) |
+| [What Makes a Faster Conformance Test for ML-KEM and ML-DSA Transforms?](../ntt-transforms/paper/NTT-Tool-Brief.pdf) | Companion brief · Review draft · 4 pp. | [Implementation testing](../ntt-transforms/) | [BibTeX](cite/NTT-Tool-Brief.bib) · [RIS](cite/NTT-Tool-Brief.ris) |
+| [What four passing tests leave out](../studies/2026-12-22/Test-Report-Evidence.pdf) | Field study · 4 pp. | [Software testing](../test-report-quality/) | [BibTeX](cite/Test-Report-Evidence.bib) · [RIS](cite/Test-Report-Evidence.ris) |
+
+These are author-posted research drafts. The transform papers describe a separate replication package and demonstration, which are outside this collection. No venue acceptance is implied. For a result, use the paper-specific record. To identify an exact copy, include its Git commit. Run `sha256sum -c papers/SHA256SUMS` from the public repository root to check the [PDF checksums](SHA256SUMS).
+
+## Related research on language models
+
+[Weight Lab](https://github.com/edgaruribe369/weight-lab) · [Fair Merge](https://github.com/edgaruribe369/fair-merge) · [Rounded Away](https://github.com/edgaruribe369/rounded-away) · [Birthday Test](https://github.com/edgaruribe369/birthday-test)
+
+The original test-code licenses apply to code. The manuscripts are separate works by Edgar Uribe.

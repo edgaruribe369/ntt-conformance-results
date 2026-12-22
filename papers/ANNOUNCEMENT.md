@@ -17,7 +17,13 @@ The [offline pilot](https://github.com/edgaruribe369/ntt-conformance-results/raw
 
 **Try it.** Extract the ZIP and open `release-lab/Explorer.html`. Select the habnix adapter and move the threshold from 96.5% to 99%. The explorer uses recorded results and runs offline. For a local export, follow the [pilot guide](https://github.com/edgaruribe369/ntt-conformance-results/blob/6bd6dd19b322ffb4a3f87d244238f239ca64a47f/release-lab/PILOT.md).
 
-### Working papers
+### Decision rules for the same texts
+
+[Revision 2, pages 8–9](../release-lab/paper/Signed-Agreement-Profiles.pdf) follows the same text blocks through both merges. The smaller-model cohort went from 231 below target to 129. It had 143 recoveries and 41 new misses. Matching relied on source order and a common reference statistic. The paired analysis is separate from the signed pilot.
+
+A new paper, [Which Paired Counts Must a Release Keep?](../release-lab/decision-counts/Paired-Counts.pdf), asks which extra counts suffice to reconstruct the result. The [offline kit](../release-lab/decision-counts/) includes 33 tests and reproduces five reports covering model updates, two-hop TLS and test retries.
+
+### Original working papers
 
 - [Signed Agreement Profiles for Language Model Releases](https://github.com/edgaruribe369/ntt-conformance-results/blob/6bd6dd19b322ffb4a3f87d244238f239ca64a47f/release-lab/paper/Signed-Agreement-Profiles.pdf)
 - [When Fewer Routing Changes Fail a Model Release](https://github.com/edgaruribe369/ntt-conformance-results/blob/6bd6dd19b322ffb4a3f87d244238f239ca64a47f/trained-router/paper/Model-Release-Gates.pdf)

@@ -6,6 +6,10 @@ Edgar Uribe · 22 December 2026 · Research pilot 0.2.0
 
 [Ten-page working paper · Revision 2](paper/Signed-Agreement-Profiles.pdf) · [LaTeX source](paper/main.tex) · [Portable pilot](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/release-lab/release-pilot.zip) · [Offline explorer](Explorer.html) · [Study design](PLAN.md)
 
+## Which paired counts must a release keep?
+
+The [companion working paper](decision-counts/Paired-Counts.pdf) connects paired model changes, two-hop TLS and retry histories. Given both score distributions, 101 extra counts recovered all common-threshold tables across 23 comparisons. Just 16 were needed for a zero-new-failures policy at 99%. [Proofs and 33 offline tests](decision-counts/)
+
 ## What changed in revision 2
 
 Pages 8–9 ask which previously passing texts fall below the target after a change. Across the smaller adapters, **41 blocks newly fell below 99% and 143 recovered**. These are paired changes in agreement with a reference. The pairing uses source order and a shared reference statistic, since the source lacks stable text IDs.

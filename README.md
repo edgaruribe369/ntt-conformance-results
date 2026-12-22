@@ -1,6 +1,6 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [Research papers](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## [Signed Agreement Profiles for Language Model Releases](release-lab/paper/Signed-Agreement-Profiles.pdf)
 
@@ -11,6 +11,12 @@ A model update can change fewer tokens overall and still miss a customer's agree
 **Background** · [When Fewer Routing Changes Fail a Model Release](trained-router/paper/Model-Release-Gates.pdf) · [Quantizing Expert Score Differences on a Shared Grid](trained-router/paper/Contrast-Rounding.pdf) · [Initial 13-pair pilot](https://github.com/edgaruribe369/ntt-conformance-results/tree/7e8601a3387f2e9d306847205daad5280dcb183e/trained-router/per-example)
 
 **Earlier work** · [How Many Bits Preserve the Experts?](private-router/paper/Private-Routers.pdf) · [Expert vote stability](private-router/quality/) · [Signed model components](private-router/bundle/)
+
+## [Which Paired Counts Must a Release Keep?](release-lab/decision-counts/Paired-Counts.pdf)
+
+How much pairing information does a team need to preserve its release rules? This mathematical companion connects model updates, two-hop TLS and retry histories. With both marginal histograms known, just 16 additional counts settled a 99% zero-new-failures rule across 23 adapter comparisons. Preserving every transition table took 101.
+
+[Read the proofs and results](release-lab/decision-counts/) · [Download 33 offline tests](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/release-lab/decision-counts/convergence-kit.zip) · [Faster multi-record loading](release-lab/activation/)
 
 ## Projects
 
