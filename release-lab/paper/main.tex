@@ -4,7 +4,7 @@
 \geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
 \definecolor{ink}{HTML}{214C64}
 \usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
-\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Signed Agreement Profiles for Language Model Releases},pdfauthor={Edgar Uribe},pdfsubject={Policy sensitivity, precision allocation and authenticated release checking}}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Signed Agreement Profiles for Language Model Releases},pdfauthor={Edgar Uribe},pdfsubject={Revision 2. Policy sensitivity, paired text transitions, precision allocation and signed release checks}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\itshape Signed agreement profiles for language model releases}
 \fancyhead[R]{\small Edgar Uribe}
@@ -30,13 +30,13 @@
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-{\LARGE\bfseries Signed Agreement Profiles for Language Model Releases\par}\vspace{10pt}
+{\LARGE\bfseries Signed Agreement Profiles\\for Language Model Releases\par}\vspace{10pt}
 {\large Edgar Uribe}\par\smallskip
-{\small Working paper $\cdot$ 22 December 2026}
+{\small Working paper $\cdot$ Revision 2 $\cdot$ 22 December 2026}
 \end{center}
 
 \begin{abstract}
-A model publisher knows the average fraction of next-token predictions preserved by a new export. A customer wants to know how many individual texts fall below a specified level of agreement. We derive sharp limits on what the average implies and implement a signed summary that answers either question at any integer parts-per-million threshold. In published measurements on 18 small-model adapter pairs, all ordinary bfloat16 merges exceeded 99\% agreement overall, while 231 of 1,728 adapter--text blocks fell below that level. Column-wise merging reduced that count to 129, and ordinary float16 reduced it to six. On a separate 35-billion-parameter mixture of experts, four of five adapter comparisons reversed preference at different thresholds. We distinguish these observations from local experiments with trained routers and synthetic processing benchmarks. The practical result is a reusable release check whose policy is chosen by the consumer.
+A model publisher knows the average fraction of next-token predictions preserved by a new export. A customer wants to know how many individual texts fall below a specified level of agreement. We derive sharp limits on what the average implies and implement a signed summary that answers either question at any integer parts-per-million threshold. In published measurements on 18 small-model adapter pairs, all ordinary bfloat16 merges exceeded 99\% agreement overall, while 231 of 1,728 adapter--text blocks fell below that level. Column-wise merging reduced that count to 129, and ordinary float16 reduced it to six. On a separate 35-billion-parameter mixture of experts, four of five adapter comparisons reversed preference at different thresholds. On 14 small-model pairs, column-wise merging yielded no more failures at any cutoff and fewer at some cutoff. Yet nine of those 14 pairs lost a previously passing text at 99\%. This post-hoc comparison uses unsigned rows aligned by order. We bound the number of new failures consistent with separate profiles, replay the release check on locally trained models and benchmark its processing cost.
 \end{abstract}
 
 \section{One export, two decisions}
@@ -201,10 +201,88 @@ A second benchmark used the existing release reader \cite{release} with the same
 
 For eight 1 MiB components the transaction path won 30 of 32 pairs with a median paired ratio of 1.45. For eight 4 KiB records the ratio was 9.22 and depended on run order. One-slot reads showed no consistent gain. The improvement removes repeated work in this reader. It does not imply a faster cryptographic primitive or a gain over loaders that already verify one manifest per transaction.
 
-\secstart{Prior work and a deployment decision}
-Compression studies document changes in correctness even at similar aggregate accuracy \cite{dutta}. Model cards advocate disaggregated evaluation \cite{cards}. Performance profiles and stochastic dominance have precedent in benchmark comparisons \cite{agarwal}. Here the unit is a text under a specific model export. Our empirical question is whether a decision about a precision format survives movement of an operational threshold.
+\secstart{Which passing texts fall below target?}
+On 14 of the 18 small-model pairs, the column-wise merge had at most as many failing texts as ordinary bf16 at \emph{every} cutoff and fewer at some cutoff. Yet at 99\% agreement, \textbf{9 of those 14 pairs lost at least one previously passing text}. A distribution can improve while individual texts move in both directions.
 
-Signed evaluation results are an active area of work \cite{eval,ietf}. OpenSSF Model Signing specifies how to verify the declared model resources \cite{oms}. A quality profile and a check of selected components have narrower scope. Neither demonstrates full manifest conformance. Implementation research addresses the speed of primitives \cite{fast}. We used the installed cryptographic library unchanged. The contribution is the combination of a precisely queryable aggregate, a cross-model study of ranking reversals and an operational cost comparison.
+\paragraph{How the rows were paired.}
+This post-hoc analysis uses the unsigned per-text records in \cite{fair,large}. Within each adapter we compare ordinary and column-wise bf16 against the same unrounded fine-tune. The collectors append results for both methods in a common loop. We aligned rows by order alone. As a check, the second recorded statistic, computed independently of the merge method, matched exactly across the original and both methods and was unique within each adapter run. The files contain no independent text identifiers. All paired results depend on this alignment.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Below 99\%} & \multicolumn{2}{c}{Matched transitions}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Cohort & Blocks & Ordinary & Column & Pass $\to$ fail & Fail $\to$ pass\\\midrule
+First 13 &1,248&153&59&27&121\\
+Additional 5 &480&78&70&14&22\\
+\textbf{All 18} &\textbf{1,728}&\textbf{231}&\textbf{129}&\textbf{41}&\textbf{143}\\
+\quad Of these, 14 with dominance &1,344&175&74&29&130\\\midrule
+Qwen4, 5 pairs &260&182&176&11&17\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 5. Each block is one adapter--text occurrence. A pass permits one disagreement in 192 positions for the small models or two in 240 positions for Qwen4. The dominance row is a subset.}
+
+\paragraph{A tie hides 18 transitions.}
+For \emph{abdoul-A}, total disagreements fell from 71 to 60. Each method missed the target on 13 of 96 texts. Just four texts failed both times. Nine texts that passed under ordinary bf16 failed under column-wise bf16, and nine moved the other way.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\emph{abdoul-A}, 99\% & Column passes & Column fails & Total\\\midrule
+Ordinary passes &74&\textcolor{warm}{\textbf{9}}&83\\
+Ordinary fails &\textcolor{ink}{\textbf{9}}&4&13\\\midrule
+Total &83&13&96\\\bottomrule
+\end{tabular}
+\end{center}
+
+The opening \emph{habnix} example went from 42 to 44 failures because six texts newly failed and four recovered. Even equality at every cutoff can conceal a change. On AtomicChat, each method had a single disagreement, on different texts. At 99\% all 52 texts pass. At 99.6\%, a single disagreement in 240 positions is enough to fail, so one text newly fails and one recovers.
+
+Negative flips in model updates typically concern correct predictions becoming incorrect \cite{yan}. The transitions here measure fidelity to a reference. The published counts reveal neither the affected token positions nor whether the answers became more useful.
+
+\secstart{What two separate profiles can establish}
+Write $a_i,b_i$ for the ordinary and column-wise agreement scores on the same text, in integer ppm as in Section 2. At cutoff $t$, let $A$ and $B$ count scores below $t$ under the two methods. Define the number of new failures $R_t$ and recoveries $G_t$ by
+\[
+ R_t=\#\{i:b_i<t\le a_i\},\qquad G_t=\#\{i:a_i<t\le b_i\}.
+\]
+The change $B-A=R_t-G_t$ fixes only the difference. In Table 5, 102 fewer failures on the small models came from 143 recoveries and 41 new failures.
+
+\begin{proposition}[Fixed-cutoff bounds]
+For $E$ texts with only the marginal counts $A,B$ known, the sharp range is
+\[
+ \max(0,B-A)\ \le R_t\le\ \min(B,E-A).
+\]
+\end{proposition}
+\begin{proof}
+Let $J$ count texts failing both methods. The two failing sets can overlap on any integer number of texts from $\max(0,A+B-E)$ to $\min(A,B)$. Choose $J$ of the $A$ prior failures and $B-J$ of the $E-A$ prior passes. Then $R_t=B-J$, giving the two-event Fr\'echet bounds \cite{nelsen}.
+\end{proof}
+For \emph{abdoul-A} the two counts alone permit zero through 13 new failures. When the adapter and block length are known, calculate each bound separately for every adapter and length, then sum the bounds. Matches stay within those groups.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{New failures at 99\%}&\multicolumn{2}{c}{All integer cutoffs}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Cohort & Minimum & Observed & Maximum & $\sum_t R_t$ & $\sum_t G_t$\\\midrule
+Small, 18 pairs &3&41&129&781,300&2,651,165\\
+Qwen4, 5 pairs &2&11&26&650,000&1,254,165\\\bottomrule
+\end{tabular}
+\end{center}
+\note{Table 6. Endpoints use separate marginals for each adapter and length. The paired rows give the observed count and both areas. Areas count block--cutoff combinations.}
+
+\paragraph{Area across cutoffs.}
+Each text with $a_i>b_i$ contributes one new failure for exactly $a_i-b_i$ cutoffs, from $b_i+1$ through $a_i$. Reversing the roles gives recoveries. Thus, with $x_+=\max(x,0)$,
+\[
+ \sum_{t=1}^{S} R_t=\sum_i(a_i-b_i)_+,\qquad
+ \sum_{t=1}^{S} G_t=\sum_i(b_i-a_i)_+.
+\]
+These sums are exact for the rounded scores and weight all cutoffs equally. A release team can preselect one threshold and cap new failures on a defined suite. A cap of zero at 99\% would have held back 13 of 18 small-model pairs and three of five Qwen4 pairs.
+
+The unsigned companion stores frequencies of triples containing the length and both disagreement counts. These support the paired calculations without retaining text order. The signed profiles of Section 6 preserve only separate counts and cannot authenticate this pairing.
+
+\secstart{Prior work and a deployment decision}
+Compression studies document changes in correctness even at similar aggregate accuracy \cite{dutta}. Model cards advocate disaggregated evaluation \cite{cards}. Performance profiles summarize benchmark outcomes \cite{agarwal}. Prior work uses stochastic dominance to compare language models with statistical tests \cite{nitsure}. We describe empirical distributions on a fixed roster and examine how often individual texts change status.
+
+Signed evaluation results are an active area of work \cite{eval,ietf}. Laminator uses hardware attestations for model properties \cite{laminator}. Our profiles rely on a trusted evaluator. OpenSSF specifies verification of declared resources \cite{oms}. Checking selected components leaves full manifest conformance unresolved. Research on primitive speed \cite{fast} addresses a different cost. Our reader uses the installed library unchanged.
 
 \paragraph{Recommendation.}
 For a shadow trial, choose thresholds before collecting data. Freeze an independent roster of complete prompts and track labeled task outcomes, false holds, latency and resource costs on the intended serving systems. Retain a high-risk subset with its own decision rule. Test float16 where feasible. The current measurements support a pilot. They leave production utility, independent hardware replication and the value of the gate for free-running answers unresolved.
@@ -220,11 +298,15 @@ For a shadow trial, choose thresholds before collecting data. Freeze an independ
 \bibitem{quant} R. G. McKilliam et al. \href{https://doi.org/10.1109/TIT.2008.928280}{An Algorithm to Compute the Nearest Point in the Lattice $A_n^*$}. 2008.
 \bibitem{ed} S. Josefsson and I. Liusvaara. \href{https://www.rfc-editor.org/rfc/rfc8032}{Edwards-Curve Digital Signature Algorithm}. RFC 8032, 2017.
 \bibitem{ml} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\bibitem{yan} S. Yan et al. \href{https://openaccess.thecvf.com/content/CVPR2021/papers/Yan_Positive-Congruent_Training_Towards_Regression-Free_Model_Updates_CVPR_2021_paper.pdf}{Positive-Congruent Training: Towards Regression-Free Model Updates}. CVPR, 2021.
+\bibitem{nelsen} R. B. Nelsen. \href{https://doi.org/10.1007/0-387-28678-0}{An Introduction to Copulas}. 2nd ed., Springer, 2006.
 \bibitem{dutta} A. Dutta et al. \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/e0e956681b04ac126679e8c7dd706b2e-Abstract-Conference.html}{Accuracy is Not All You Need}. NeurIPS, 2024.
 \bibitem{cards} M. Mitchell et al. \href{https://arxiv.org/abs/1810.03993}{Model Cards for Model Reporting}. 2019.
 \bibitem{agarwal} R. Agarwal et al. \href{https://proceedings.neurips.cc/paper/2021/file/f514cec81cb148559cf475e7426eed5e-Paper.pdf}{Deep Reinforcement Learning at the Edge of the Statistical Precipice}. 2021.
+\bibitem{nitsure} A. Nitsure et al. \href{https://proceedings.mlr.press/v235/nitsure24a.html}{Risk Aware Benchmarking of Large Language Models}. ICML, 2024.
 \bibitem{eval} in-toto. \href{https://github.com/in-toto/attestation/issues/565}{Evaluation result predicate proposal}, issue 565, 2026.
 \bibitem{ietf} K. Gruszka. \href{https://datatracker.ietf.org/doc/html/draft-gruszka-signed-evaluation-receipts-07}{Signed Evaluation Receipts}. Individual Internet-Draft, version 07, 2026.
+\bibitem{laminator} V. Duddu et al. \href{https://doi.org/10.1145/3714393.3726492}{Laminator: Verifiable ML Property Cards using Hardware-assisted Attestations}. CODASPY, 2025.
 \bibitem{oms} OpenSSF. \href{https://github.com/ossf/model-signing-spec/blob/main/spec/v1.0.md}{Model Signing Specification v1.0}, section 8.4.
 \bibitem{fast} Anthropic. \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa/README.md}{Fast ML-KEM, ML-DSA and SHA-3}. Working note 000003.
 \end{thebibliography}}

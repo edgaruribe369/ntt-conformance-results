@@ -1,0 +1,305 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Which Paired Counts Must a Release Keep?},pdfauthor={Edgar Uribe},pdfsubject={Exact Decisions for Model Updates, Two-Hop TLS and Test Retries}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Which paired counts must a release keep?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+\newcommand{\code}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/release-lab/#1}{#2}}
+\newcommand{\ct}{\mathcal C}
+\newcommand{\rs}{\mathcal R}
+\newcommand{\emphline}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Which Paired Counts Must a Release Keep?\par}
+\vspace{5pt}
+{\large Exact Decisions for Model Updates, Two-Hop TLS and Test Retries\par}
+\vspace{9pt}
+{\large Edgar Uribe\par}
+\vspace{3pt}
+Working paper \(\cdot\) 22 December 2026
+\end{center}
+\begin{abstract}
+Two model exports can each miss an agreement target on thirteen texts, yet nine of the original passes can become failures. Which paired measurements must an evaluator retain to answer a downstream policy question? Given fixed marginal histograms, we characterize all attainable integer sequences of cumulative overlaps. We prove that the coordinates which can move individually form the unique least set of exact counts that determines the sequence. Preserving a list of binary decisions instead reduces to hitting intervals. In a retrospective analysis of 23 adapter comparisons, the first rule retains 101 of 135 interior coordinates. The policy requiring zero new failures at 99\% agreement needs sixteen. Two further studies of proxy requests and test retries show how aggregation can leave a policy undecidable. The guarantee concerns the supplied records under explicit pairing assumptions. It does not authenticate their origin or predict performance on future inputs.
+\end{abstract}
+\section{The decision that survives aggregation}
+A model team changes how it merges an adapter. The new export satisfies an overall target. A downstream team has a narrower question. Did any text that passed its previous check now fail? For one 96-text evaluation the two ways to merge each missed the 99\% target on thirteen texts. Only four misses were shared \cite{profiles}. A team allowing zero new misses would hold the release.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+& New pass & New miss & Total\\\midrule
+Old pass & 74 & \textbf{9} & 83\\
+Old miss & 9 & 4 & 13\\\midrule
+Total & 83 & 13 & 96\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} The credit-fr adapter. Each text has 192 scored positions. A pass means at least 99\% agreement with that adapter's full-precision reference on the recorded contexts.}
+
+\emphline{The object of study.} A publisher can preserve the full paired table. We ask how much of its diagonal must remain available if two separate histograms already exist. A consumer may require an exact transition count at every common threshold, or only the answers to a list of release rules. Sections 2--5 distinguish these contracts. Sections 6--9 compare the predictions to recorded measurements and controlled workloads.
+
+\np{From paired scores to a finite path}
+Let $N>0$ objects carry before and after scores $X_i,Y_i$ in a common totally ordered scale. The records are paired before aggregation. A score at least $t$ passes. Write $s_1<\dots<s_m$ for the union of occupied levels and use empty prefixes at index 0. For $1\le j\le m$ set
+\[
+ A_j=\#\{X_i\le s_j\},\quad B_j=\#\{Y_i\le s_j\},\quad
+ C_j=\#\{X_i\le s_j,\ Y_i\le s_j\}.
+\]
+Let $D_j=A_j+B_j$ and $d_j=D_j-D_{j-1}$. Deleting jointly empty levels ensures $d_j>0$, even if just one histogram changes at a level. Find the largest $j$ with $s_j<t$, taking $j=0$ if none exists. Then the complete decision table is
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& $Y\ge t$ & $Y<t$\\\midrule
+$X\ge t$ & $N-D_j+C_j$ & $B_j-C_j$\\
+$X<t$ & $A_j-C_j$ & $C_j$\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Equal scores at the cutoff pass. The rightmost entry of the first row counts newly failing objects. A maximum of $k$ new failures asks whether $C_j\ge B_j-k$.}
+
+\emphline{Three one-dimensional distributions.}
+The diagonal counts form the cumulative distribution of $\max(X,Y)$ multiplied by $N$. The corresponding counts for $\min(X,Y)$ are $D_j-C_j$. Thus either extreme, together with both margins, suffices. Conversely all common-cutoff tables identify these three distributions by first differences. These are standard identities for order statistics. The diagonal here is in the original score scale. When the two margins differ it need not be the equal-quantile diagonal of a copula \cite{copulas}.
+
+\emphline{What the consumer learns.}
+Compare two lists of score pairs,
+\[
+ \{(0,1/2),(1/2,1)\},\qquad
+ \{(0,1),(1/2,1/2)\}.
+\]
+Both have the same two marginal histograms and the same minimum histogram. They agree at every common cutoff. Requiring $X\ge1/2$ and $Y\ge1$ admits one pair in the first list and none in the second. Independent cutoffs need additional information. Neither a count table nor its diagonal identifies a named text.
+
+\emphline{Disclosure model.}
+The consumer knows the margins and level order. A disclosure fixes a coordinate $C_j$ to its observed integer value. All pairings compatible with these facts remain possible. A chosen index conveys only that equality. We exclude encoders that signal other information by choosing one index instead of another. The cost is the number of equalities. Byte length, privacy and producer trust are separate questions.
+
+\np{Which integer paths can occur?}
+Let $L_j=\max(0,D_j-N)$ and $U_j=\min(A_j,B_j)$. The usual two-set overlap bounds give an immediate range at a single level \cite{nelsen}. Across levels, successive overlaps cannot drop or increase by more than the number of new observations.
+
+\begin{theorem}[Finite realizability]
+With fixed integer margins, an integer sequence $C$ is realized by some pairing exactly when $C_0=0$, $C_m=N$, and for all $1\le j\le m$,
+\[
+ L_j\le C_j\le U_j,\qquad 0\le C_j-C_{j-1}\le d_j. \tag{1}
+\]
+\end{theorem}
+\begin{proof}
+The margin bounds follow from inclusion and exclusion. Every new pair in the prefix uses at least one observation arriving at level $j$, proving necessity.
+
+Process the levels in ascending order, retaining unmatched observations. Just before step $j$, the old unmatched populations have sizes $p=A_{j-1}-C_{j-1}$ and $q=B_{j-1}-C_{j-1}$. Let $x,y$ be the new left and right masses. The desired increment $k=C_j-C_{j-1}$ satisfies
+\[
+ 0\le k\le\min(p+x,q+y,x+y).
+\]
+Match $r=\min(p,y,k)$ old left observations to new right observations. Next match $s=\min(q,x,k-r)$ old right observations to new left observations. Finally match $h=k-r-s$ new observations on each side.
+
+For the last step, $k-r\le x$ by the first and third upper bounds, so $h\le x-s$. If $h>0$, then $s=\min(q,x)$ and $k-s\le y$ by the other two bounds. Hence $h\le y-r$. No old observations are matched to one another. Earlier prefix counts are unchanged. Carry the remainder to the next level. At $m$ all $N$ pairs have been formed.
+\end{proof}
+
+\emphline{Why integrality matters.}
+The construction uses whole observations and allows ties and missing levels on one side. A fractional coupling alone would leave open whether an observed deployment roster can realize the proposed sequence. Requiring particular links between individual objects can shrink the feasible set. If matches may only occur within known groups, apply the construction separately to each group with known margins.
+
+\emphline{Small example.}
+Both marginal mass vectors are $(1,1,2)$. A pairing with both early observations matched across the final level has $C=(0,0,0,4)$. The first two nonempty prefixes individually allow more than one value. Revealing $C_2=0$ determines $C_1=0$ by monotonicity. Revealing only $C_1=0$ still allows $C_2=1$. The distinction suggests looking at what a single coordinate can change.
+
+\np{The least set of exact overlap counts}
+Fix a feasible sequence $C$. Revealed indices $a<b$, including the known endpoints when appropriate, constrain each intermediate coordinate. For $a\le j\le b$ define
+\[
+ \ell_j=\max(L_j,C_a,C_b-D_b+D_j),\quad
+ u_j=\min(U_j,C_b,C_a+D_j-D_a). \tag{2}
+\]
+\begin{proposition}[Tight envelopes]
+The lower and upper sequences in (2) are feasible completions on the segment. The segment is forced exactly when $\ell_j=u_j$ at every interior index.
+\end{proposition}
+\begin{proof}
+Sum (1) forward and backward to bound any completion. Every term in either envelope is nondecreasing with increment at most $d_j$. A maximum or minimum preserves both properties. The observed sequence is between them, so the lower envelope respects $U$ and the upper respects $L$. Both match the endpoints. Each splices into the original path and is realizable by Theorem 1.
+\end{proof}
+
+\begin{theorem}[Unique least set for an observed path]
+For each $0<j<m$, use (2) with $a=j-1,b=j+1$. Retain the set $S$ of indices with $\ell_j<u_j$. Revealing $C$ on $S$ determines the entire diagonal. Every determining set contains $S$.
+\end{theorem}
+\begin{proof}
+At each selected coordinate another integer value is possible with all other coordinates unchanged. Omitting that equality therefore allows a distinct feasible path.
+
+For sufficiency suppose another feasible $C'$ agrees on $S$. Let $P$ consist of indices where $C'_j>C_j$. At each such index there is room below $U_j$ to increase by one. A saturated incoming step $C_j-C_{j-1}=d_j$ forces $j-1$ into $P$. Draw an arrow to it. A zero outgoing step forces $j+1$ into $P$. Draw that arrow as well. Endpoints are fixed. A cycle on the line would require opposite arrows across the same step, making it both zero and saturated. This contradicts $d_j>0$.
+
+If $P$ were nonempty, a sink would admit a one-unit increase alone. That index would belong to $S$, a contradiction. For decreases, reverse the blocking conditions. A zero incoming step forces the left neighbor to decrease and a saturated outgoing step forces the right neighbor to decrease. Again a sink would contradict agreement on $S$.
+\end{proof}
+
+After sorting, selecting coordinates and reconstructing by (2) each take $O(m)$ time. An independent reference solver joins indices $a,b$ by a directed edge exactly when their segment is forced. A shortest path from 0 to $m$ minimizes revealed interior coordinates. Testing every segment directly takes $O(m^3)$ time. The two solvers agree on all tested cases.
+
+\np{When the consumer only needs yes or no}
+Suppose a customer specifies a list of questions $C_j\ge b$, allowing a different integer $b$ for each $j$. Fixing the answer to each question can require fewer equalities than revealing the entire path. Remove questions settled by $L_j\ge b$ or $U_j<b$. For the rest write $E_a=D_a-C_a$. Both $C_a$ and $E_a$ are nondecreasing. Define $I(j,b)$ as the internal indices $a$ whose single observed count would force the correct answer.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Observed answer & Witness to the left, $a\le j$ & Witness to the right, $a\ge j$\\\midrule
+Yes & $C_a\ge b$ & $E_a\le D_j-b$\\
+No & $E_a>D_j-b$ & $C_a<b$\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 3.} The inequalities include the queried index itself. A no answer requires a strict upper bound because equality would pass.}
+
+\begin{theorem}[Decision lists]
+Each $I(j,b)$ is an interval containing $j$. A set determines all observed answers exactly when it intersects every remaining interval. Choosing the smallest right endpoint of an unhit interval until none remain minimizes the number of disclosed coordinates.
+\end{theorem}
+\begin{proof}
+Equation (2) gives the four tests in Table 3. Monotonicity makes the left part a suffix ending at $j$ and the right part a prefix beginning at $j$. Any one witness suffices. Conversely, suppose a question has no selected witness. If $j$ itself were selected it would witness the answer. Between the nearest selected endpoints, the applicable envelope thus fails to certify it. Because the extrema are attainable, there exists a completion changing that answer while respecting every selected value. This proves necessity for preservation of the full list.
+
+For the last claim, place a point at the smallest remaining right endpoint. Remove all intervals containing it. Every remaining interval starts strictly to its right. The intervals chosen as witnesses at successive rounds are disjoint, so every solution needs at least one point per round. The construction attains that bound.
+\end{proof}
+
+\emphline{Cost and scope.}
+For $q$ questions, binary searches in $C,E$ followed by sorting the endpoints cost $O(m+q\log m+q\log q)$ after the level order is known. The greedy step is classical interval piercing. The reduction depends on single-coordinate questions. A single verdict for the entire list may need still less information. A consumer able to trust an arbitrary reported answer could ask for a Boolean directly. The result instead allows independent recomputation from exact counts under known constraints.
+
+\np{How many counts did the release rules need?}
+We reused the paired profiles of \cite{profiles} from the published Fair Merge evaluations \cite{fair}. Each of eighteen smaller-model adapter pairs covers 96 text blocks of 192 positions. Each of five Qwen4 pairs covers 52 blocks of 240. The two cohorts use different text collections. A block of length $n$ with $r$ next-token differences from the unrounded reference receives score $\lfloor10^6(n-r)/n\rfloor$. Rounding precedes thresholding. Comparisons stay inside an adapter.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Information requested & Smaller models & Qwen4 & Total\\\midrule
+All internal coordinates before inference &66&69&135\\
+Coordinates unresolved by margins &46&65&111\\
+Exact table at every common threshold &44&57&\textbf{101}\\\midrule
+Zero new failures at 99\% &13&3&\textbf{16}\\
+Zero at each occupied score &38&40&78\\
+Zero on the 51-point grid &38&35&73\\
+At most one on the grid &36&33&69\\
+At most two on the grid &33&35&68\\
+All three caps on the grid &43&45&88\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 4.} Additional equalities summed over adapters. Each policy row is optimized independently. The grid runs from 95.0\% through 100.0\% in steps of 0.1 percentage point. Occupied cutoffs include the lowest score in each adapter.}
+
+\emphline{Reading the contrast.}
+Of 135 internal coordinates, the margins fixed 24 and ten more followed from neighboring disclosures. Among 1,173 zero-cap questions on the regular grid, margins decided 795. A further 73 equalities sufficed for the other 378 decisions. At 99\% alone, sixteen adapter comparisons needed pairing. Of these, twelve violated the zero cap and four met it. A newly failing example measures a loss in agreement, which can coincide with an improvement in task accuracy.
+
+\emphline{Pairing assumption.}
+The source collectors used a common order. Their reference statistic matched by position and was unique within each adapter. Explicit text identifiers were absent. The result assumes this alignment. A new deployment should check stable example identifiers and the exact scored positions before aggregation. No inference run was added in this analysis.
+
+\emphline{Exhaustive control.}
+For one to five observations and up to four occupied levels, direct enumeration covered 2,794 marginal grids, 49,077 arrangements of the second arm and 8,338 feasible diagonals. The local criterion agreed with the determining-set test on 61,135 subsets. For binary questions we checked 59,187 informative lists against exhaustive search.
+
+\np{A proxy with two indistinguishable dashboards}
+A request passing through an HTTPS proxy may use two distinct TLS connections. In a previous controlled local study \cite{tls}, each side had 99 hybrid connections and one classical connection. Different allocation of requests to those connections produced different joint coverage. We replayed the archived labels. No external endpoint was contacted. The unit is one request, observed on both hops, and the label is the recorded hybrid key-exchange classification on its connection.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Schedule & Front & Back & Feasible both & Observed & Rule at 930\\\midrule
+Light &999&999&998--999&999&Pass\\
+Aligned &950&950&900--950&950&Pass\\
+Separated &950&950&900--950&900&Hold\\
+Split &500&500&0--500&0&Hold\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 5.} Hybrid request counts out of 1,000 per schedule. The feasible interval uses only front and back totals. The last column uses the paired observations. The threshold is illustrative.}
+
+\emphline{An exact ambiguity.}
+Write $a,b$ for the hybrid request counts. A policy requiring $K$ joint successes passes from totals alone if $\max(0,a+b-N)\ge K$. A hold follows if $\min(a,b)<K$. Otherwise a join or another summary is required. For aligned and separated workloads, even perfect knowledge of both one-hop percentages leaves the decision unresolved. A separate 32-request trace with sixteen successes per side had eight joint successes, within the feasible interval $[0,16]$.
+
+\emphline{Can smaller buckets substitute for a join?}
+Assign zero-based request $i$ on both hops to $\lfloor(i+p)/w\rfloor$. Sum per-bucket lower and upper bounds over exactly aligned buckets. Test all phases $0\le p<w$. With $w=41$, every phase resolved all four decisions. The aligned sequence has one boundary between 950 joint successes and 50 joint misses. Only the straddling bucket can lose information. If it contains $r$ successes and $s$ misses, its lower-bound deficit is
+\[
+ r-\max(0,r-s)=\min(r,s)\le\lfloor w/2\rfloor.
+\]
+The twenty-request slack covers that loss at width 41. At width 42 one phase gave a lower bound of 929. At width 50 nine phases were unresolved.
+
+\emphline{Order control.}
+Replace the $i$th intact pair by the pair at $(37i)\bmod 1000$. This permutation preserves every one-hop and joint count. At width 41 both borderline workloads now remain unresolved in all 41 phases. The advantage is specific to the original ordering. A reviewer should require a declared common ordering before interpreting any such buckets.
+
+\np{Retry histories and the price of forgetting}
+A test pipeline splits a planned run across two shards. A shard reports a clean completion, a valid completion after recovery, or a block. Apply the archived rules to the 24 held-out histories of \cite{tests}. The rule checks the planned case identities and per-case attempt sequences, including duplicate outcomes and the allowed conditional skip. This is a finite set of constructed examples. Its class proportions are properties of that design.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Left passes & Right passes & Feasible both & Both observed\\\midrule
+Allow valid retries &16&14&6--14&8\\
+Require clean results &12&11&0--11&3\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 6.} One observation is a whole report. Counts are over both shard decisions for that report. The intervals use only aggregate shard pass totals.}
+
+\emphline{Two intersections suffice for three labels.}
+Let $P$ be the number passing with retries allowed, and $Q$ the number with both shards clean. Because clean implies acceptable, the counts are
+\[
+ \mathrm{clean}=Q,\quad \mathrm{recovered}=P-Q,\quad
+ \mathrm{blocked}=N-P.
+\]
+The archived data give 3 clean, 5 recovered and 16 blocked reports. The joined shard calculation agrees with all 24 reference labels. Counts alone do not locate a particular report.
+
+\emphline{Loss from final-state aggregation.}
+Thirteen reports show four final passes. Among them two were clean, three recovered and eight blocked. Four other reports show three final passes and the allowed skip. Their true labels were one clean, two recovered and one blocked. Under the policy permitting valid retries, a classifier that sees only these two final views must make at least $\min(5,8)+\min(3,1)=6$ binary errors across the fixtures. This is an information loss on the recorded examples. Production error rates require representative histories.
+
+\emphline{Intermediates between totals and complete logs.}
+If shard acceptance counts remain available within each common final view, summing the nine group intervals tightens the feasible range for $P$ to $[6,11]$. Grouping instead by the multiset of shard and outcome pairs gives eighteen strata and range $[7,8]$. Joining by report gives eight exactly. These groupings are alternative measurements. They assume that both sides share a partition and that all groups cover the same reports.
+
+\emphline{Common operational rule.}
+For TLS the conjunction is the event of two hybrid hops. For retries it is two acceptable shards. For a model update choose a baseline pass and a candidate failure. The same count answers all three questions, but its meaning and the correct unit of pairing come from the deployment contract.
+
+\np{Storage and a reproducible deployment check}
+The number of additional coordinates in Table 4 assumes two margins are already known. To measure an actual representation, we separately serialized two complete alternatives. A joint row has two disagreement counts and their frequency. A shared-axis row has one disagreement count and frequencies for the old, new and maximum disagreement counts. On equal-length blocks this maximum corresponds to the minimum agreement. Both layouts know the length and roster size. The joint table supports a wider family of questions.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Representation & Joint table & Three distributions & Difference\\\midrule
+Byte fields, observed &1,032&632&$-400$\\
+Packed, smaller-model cohort &289&279&$-10$\\
+Packed, Qwen4 cohort &251&168&$-83$\\\midrule
+Packed, observed total &540&447&$-93$\\
+Packed, frequencies multiplied by 16 &708&685&$-23$\\
+Packed, frequencies multiplied by 256 &884&921&$+37$\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 7.} Bytes summed over the separately encoded adapters. Positive differences favor the joint table. The repetitions widen count fields without introducing new observations.}
+
+\emphline{Matched accounting.}
+The packed formats record two one-byte widths per adapter, one for coordinates and one for frequencies. A round trip checked each byte stream. In the observed sample, the three distributions cost less for nine pairs, tied for five and cost more for nine. Five larger-model adapters contributed 83 of the 93 bytes saved overall. Scope, identities, transport headers and signatures are excluded. Neither representation implements the minimum-coordinate schedule as a wire format. An index list and its values have their own cost.
+
+\emphline{Exact checks without a million iterations per adapter.}
+Each transition count is constant between consecutive changes, which occur one part per million above an occupied score. Checking 159 intervals covers all $23\times 1{,}000{,}001$ adapter--threshold choices. Across variable-length blocks these histograms need not preserve the position-weighted mean. Store lengths and disagreement totals separately if a service promises a pooled target.
+
+\emphline{Reproduction.}
+The \code{artifact}{offline kit builder} assembles the exact fixtures, five computations and their unit tests from a public checkout. Run the following at the repository root with Python 3.10 or later.
+\begin{center}\small\ttfamily
+python3 -B release-lab/artifact/build\_kit.py --output replay.zip
+\end{center}
+The builder extracts a clean copy, checks file hashes and compares five regenerated reports with their committed versions. The optional Fair Merge input check reconstructs the paired rows from the upstream archive. No trained weights, private prompts or signing secrets are required.
+
+\np{Interpretation and prior work}
+\emphline{What the proofs add.}
+The two-set bounds and identities for extremes are classical. Nelsen et al.\ study sharp bounds with given margins and partial joint data \cite{nelsen}. Fern\'andez-S\'anchez and \'Ubeda-Flores review diagonal sections and constraints along increasing tracks \cite{copulas}. The increment condition in (1) has a close continuous counterpart. The finite construction handles integer masses with ties. Felsner and Knauer describe local moves for feasible potentials in a broader lattice framework \cite{bond}. Our path argument specializes this logic to a concrete disclosure question. The greedy solution for intervals is standard. The useful step here is identifying the interval of single counts that can certify each release decision. We make no claim of priority for the underlying mathematics.
+
+\emphline{A practical boundary.}
+A producer still needs correctly paired observations to calculate these counts. If no reliable join exists, publish the feasible range and return an unresolved result when it straddles the threshold. If complete records are small and permitted, retaining them supports additional investigations. For a frozen policy list a recipient can use Table 3 to check exact answers without retaining the full table. Any change in reference, ordering, roster, score definition or policy calls for a new scope check.
+
+\emphline{What remains untested.}
+The current extensions are unsigned offline analyses. The earlier signing pilot covers a single-method profile \cite{profiles}. Signing an issuer's report would bind a claim to a key. It cannot validate the example linkage, ensure an honest evaluation or protect the confidentiality of rare events. Before operational use, freeze a roster and thresholds, retain a separate full join and compare every decision on unseen releases. Measure false holds, missed failures, total processing time and record size including metadata. This study supplies no throughput, security-strength or population-level guarantee.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{profiles} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/695364a4445e2d9d36cad2d3c8604722ea2239b5/release-lab/paper/Signed-Agreement-Profiles.pdf}{Signed Agreement Profiles for Language Model Releases}. Revision 2, 2026.
+\bibitem{fair} E. Uribe. \href{https://github.com/edgaruribe369/fair-merge/tree/e53bcd42782d0595d01eac2cd629a3789c4d347e/exam}{Fair Merge, exam measurements}. Revision \texttt{e53bcd4}, 2026. Counts regrouped under CC BY 4.0.
+\bibitem{copulas} J. Fern\'andez-S\'anchez and M. \'Ubeda-Flores. \href{https://doi.org/10.1515/demo-2018-0009}{Constructions of copulas with given diagonal (and opposite diagonal) sections and some generalizations}. Dependence Modeling 6, 139--155, 2018.
+\bibitem{nelsen} R. B. Nelsen et al. \href{https://doi.org/10.1016/j.jmva.2003.09.002}{Best-possible bounds on sets of bivariate distribution functions}. J. Multivar. Anal. 90, 348--358, 2004.
+\bibitem{tls} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/bc257a90f9dd498e7da88b9ec1b855264b900210/studies/2026-12-22/pool-study}{When the percentage is right and the connection is wrong}. TLS study and proxy schedules, 2026.
+\bibitem{tests} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/bc257a90f9dd498e7da88b9ec1b855264b900210/studies/2026-12-22/retry-study/holdout}{What four passing tests leave out}. Retry study and held-out fixtures, 2026.
+\bibitem{bond} S. Felsner and K. Knauer. \href{https://doi.org/10.1017/S0963548309010001}{ULD-Lattices and $\Delta$-Bonds}. Combinatorics, Probability and Computing. \href{https://arxiv.org/abs/0807.1217}{arXiv:0807.1217}.
+\end{thebibliography}
+\endgroup
+\end{document}

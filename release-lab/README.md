@@ -4,7 +4,23 @@ Edgar Uribe · 22 December 2026 · Research pilot 0.2.0
 
 **Which model update would you ship?** On one Qwen4 adapter, column-wise bf16 merging changed 276 token predictions versus 320 for ordinary bf16. At 99% minimum agreement per text, 44 texts fell short versus 42. At 96.5% the counts were five versus 16. A publisher can sign one distribution of outcomes and let different consumers check their own requirements.
 
-[Eight-page working paper](paper/Signed-Agreement-Profiles.pdf) · [LaTeX source](paper/main.tex) · [Portable pilot](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/release-lab/release-pilot.zip) · [Offline explorer](Explorer.html) · [Study design](PLAN.md)
+[Ten-page working paper · Revision 2](paper/Signed-Agreement-Profiles.pdf) · [LaTeX source](paper/main.tex) · [Portable pilot](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/release-lab/release-pilot.zip) · [Offline explorer](Explorer.html) · [Study design](PLAN.md)
+
+## Which paired counts must a release keep?
+
+The [companion working paper](decision-counts/Paired-Counts.pdf) connects paired model changes, two-hop TLS and retry histories. Given both score distributions, 101 extra counts recovered all common-threshold tables across 23 comparisons. Just 16 were needed for a zero-new-failures policy at 99%. [Proofs and 33 offline tests](decision-counts/)
+
+## What changed in revision 2
+
+Pages 8–9 ask which previously passing texts fall below the target after a change. Across the smaller adapters, **41 blocks newly fell below 99% and 143 recovered**. These are paired changes in agreement with a reference. The pairing uses source order and a shared reference statistic, since the source lacks stable text IDs.
+
+| Decision | Experiment | What to keep in mind |
+| --- | --- | --- |
+| Cap new misses on the same texts | [Paired assessment and tests](paired/) | The paired companion is unsigned. The original signed profile answers one-method questions. |
+| Choose what to store | [Representation comparison](size-study/) | On these short blocks, ordered one-byte counts were smaller than the pilot JSON in 45 of 46 comparisons. |
+| Reduce startup time | [Overlapped record checks](activation/) | A same-host follow-up measured a 1.72× paired speedup for eight 4 MiB records. Single-record loads were slower. |
+
+The [original working paper](https://github.com/edgaruribe369/ntt-conformance-results/blob/6bd6dd19b322ffb4a3f87d244238f239ca64a47f/release-lab/paper/Signed-Agreement-Profiles.pdf) and the 0.2.0 ZIP remain available. Use this checkout for the later research supplements.
 
 ## Try it
 
