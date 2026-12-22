@@ -6,6 +6,8 @@
 
 Can an encrypted model update use fewer bytes while keeping the same expert choices? Read the [11-page working paper](private-router/paper/Private-Routers.pdf), inspect the [proofs](private-router/paper/main.tex), or [run the experiments](private-router/).
 
+**New experiments** · [Expert vote stability](private-router/quality/) · [Signed model components](private-router/bundle/)
+
 ## Projects
 
 | Research area | Start here | Paper or results | Reproduce |

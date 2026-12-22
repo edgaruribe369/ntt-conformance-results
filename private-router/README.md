@@ -10,6 +10,14 @@ A mixture-of-experts model has a router that picks which experts to use. Roundin
 
 We can solve that problem exactly with one minimum cut when the same experts must win. A single plan that has to satisfy arbitrary different winning sets can encode minimum vertex cover. That distinction matters when a model serves more than one type of request.
 
+## Follow-up experiments
+
+**[How much influence do the same experts retain?](quality/)** The membership-only plans moved more than 1% of the normalized vote at the test input in 46 of 100 synthetic cases. Requiring both membership and a 1% vote-shift bound cost a median 16 extra weight bytes. Reissuing five larger eligible encrypted records cost 320 more bytes each. These are local gate guarantees. No end-to-end answer accuracy was measured.
+
+**[Sign each record or one index?](bundle/)** Under one release authority, a signed list of digests saved 50,045 bytes and 30 signature verification calls for a full 16-component load. A one-component cold read cost 550 more bytes. Each requested record still required its own key and authenticated decryption.
+
+The working paper predates these follow-ups. Use the [quality scripts and data](quality/) and the [two signing runs](bundle/) for their methods, assumptions and prior art. Run the commands in those folders to repeat the new experiments. The main reproducer below covers the original paper.
+
 ## What ran
 
 | Test | Result | Interpretation |
