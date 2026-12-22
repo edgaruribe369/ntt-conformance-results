@@ -1,8 +1,13 @@
-# What makes a faster conformance test for ML-KEM and ML-DSA transforms?
+# Post-quantum engineering and model deployment
 
 **Edgar Uribe** · Research note · 22 December 2026
 
 [Author profile](https://github.com/edgaruribe369) · Preliminary findings from one machine
+
+## Software and experiments
+
+- [PQ migration audit](pq-migration-audit/) · Audit a TLS rollout using request-level CSVs or a local AWS ALB export. Generate JSON and an offline HTML report.
+- [ML-DSA verification scheduling](mldsa-verification/) · Measure the cost of importing public keys across batches. The planner reduced imports on two workloads. Timings varied in both directions.
 
 ## Research papers and local test suites
 
