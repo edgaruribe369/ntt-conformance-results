@@ -1,0 +1,397 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What Trust Store Snapshots Miss},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, PKI, certificate bundles, trust stores, software security, separating systems},pdfsubject={Certificate membership across three software histories}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape What Trust Store Snapshots Miss}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Public key infrastructure \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries What Trust Store Snapshots Miss\par}
+\vspace{6pt}
+{\large Certificate membership across three software histories\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/trust-history}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Trust-History.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+Two certificate bundles can start and end a quarter in agreement even when one changed weeks before the other. We reconstruct 103 public source files from Certifi, Node.js and pip. Quarterly comparisons retained 549 of 561 individual certificate membership changes, yet only 684 of 1,122 changes in pairwise agreement. Of 403 completed disagreements lasting at least 30 days, 84 fell entirely between quarterly observations. A selector that processes every source event needs 30 interior checkpoints to witness all 403. A stronger requirement, preserving every certificate's sequence of joint membership states, needs 57. We prove the archive criteria and give a sharp lower bound for fixed Boolean tests that each read at most two sources, allowing nonlinear functions and missing test channels. The study concerns archived source files. No client exposure or TLS acceptance rate is estimated.
+\end{abstract}
+
+\section{The incident report that two dates cannot tell}
+
+On October 18, 2026 the Certifi source bundle removed four certificates. An October 20 commit restored three. The project advisory describes a broad removal after an intermediate certificate incident followed by restoration of unaffected roots \cite{advisory,restore}. In that same month the three files in our study underwent 21 individual membership changes. Comparing October 1 to November 1 gives nine. All three pairs have exactly the same disagreement sets at the two boundaries, despite 42 intervening pair transitions.
+
+Imagine two teams crossing a change off a shared list. Both were pending in January and both finished by April. Those two observations cannot tell a reviewer whether one team finished in February and the other in March. Even a perfect count of each team's completions can miss the interval between them.
+
+For an incident responder, three questions follow. How many changes did each source record? Was there ever a difference between sources? Which records preserve the history needed to answer later questions? We separate the three objectives, derive their costs and give an offline tool for the last one.
+
+\secstart{Which histories are being compared?}
+
+\topic{Observation unit.}
+Fix $m\ge2$ sources and an identity set $C$. Write $x_c(t)\in\{0,1\}^m$ for membership of identity $c$ in the sources at an ordered observation $t=0,\ldots,n$. Initially a certificate present in two of three sources might have vector $(1,0,1)$. Inclusion means its bytes occur in the input under the chosen identity rule. An archive $A=(0=a_0<\cdots<a_q=n)$ retains whole joint states. It can drop observations, but it cannot introduce new ones or change their order.
+
+For a Boolean test $f$ on a vector let
+\[
+ N_f(A)=\sum_{c\in C}\sum_{h=1}^q
+      |f(x_c(a_h))-f(x_c(a_{h-1}))|.
+\]
+Write $F$ for all observations. Set $S(A)=\sum_i N_{x_i}(A)$ and
+$P(A)=\sum_{i<j}N_{x_i\oplus x_j}(A)$. Here $x_i$ denotes the $i$th coordinate test. A disagreement changes when the pair switches between equality and inequality. Starting and ending a disagreement therefore count twice. Define
+\[
+ V(A)=\sum_{c\in C}\sum_{h=1}^q
+  \mathbf{1}\{x_c(a_h)\ne x_c(a_{h-1})\}.
+\]
+These counts use identities and pairs, so four roots moving together can contribute four units to $S$ at one time.
+
+\topic{Three different promises.}
+For the path $(0,0)\to(1,0)\to(1,1)$, dropping the middle state preserves $S=2$, lowers $V$ from two to one and lowers $P$ from two to zero. A simultaneous $(0,0)\to(1,1)$ also has $S=2$, but $P=0$ even before any reduction. We explicitly distinguish one-source events from simultaneous events.
+
+\begin{lemma}
+$N_f(A)\le N_f(F)$ for every Boolean test. Equality of a sum of positively weighted test counts implies equality for every test, identity and archive gap in that sum.
+\end{lemma}
+\begin{proof}
+In one gap with $T$ toggles the endpoint count is $T\bmod 2$. The loss $2\lfloor T/2\rfloor$ is nonnegative. Sum over gaps and identities. A positive weighted sum can vanish only when each term vanishes.
+\end{proof}
+
+\topic{Scope.}
+The criterion $V(A)=V(F)$ preserves each identity's ordered sequence after adjacent duplicates are collapsed. It permits two different identities to appear to change simultaneously. Durations, absolute times and the order of changes across identities need separate records.
+
+\secstart{Where the missing pair transitions go}
+
+Assume that for each identity at most one source changes in a single observation step. Multiple certificates may move in the same source. Within one archive gap and one identity, let $T_i$ count flips of source $i$, $T=\sum_i T_i$, $b_i=T_i\bmod2$ and $r=\sum_i b_i$. Put $O=\{i:b_i=1\}$. Take any graph of source comparisons with edge weights $w_{ij}\ge0$ and weighted degrees $d_i$.
+
+\begin{theorem}[Loss by cause]
+The difference between full and archived weighted pair counts in this gap is
+\[
+ \boxed{\quad L=\sum_i d_i(T_i-b_i)+2\!\!\!\sum_{\{i,j\}\subseteq O,\ i<j}\!\!\! w_{ij}.\quad}
+\]
+Missing edges have weight zero. For unit weights on all pairs,
+\[
+ L=(m-1)(T-r)+r(r-1).
+\]
+\end{theorem}
+\begin{proof}
+One source moves at a time, so pair $ij$ flips $T_i+T_j$ times. Only $b_i+b_j-2b_i b_j$ remains at the endpoints. Subtract and collect terms by vertex and edge. In the complete graph $d_i=m-1$ and twice the number of edges inside $O$ is $r(r-1)$.
+\end{proof}
+
+The first term counts changes lost even inside one source, with multiplicity for incident pairs. The second counts changes lost because two distinct sources moved in the same archive gap. Each can be present without the other. Revisiting a starting value in just one source gives the first. Two different sources changing once each gives the second.
+
+\begin{corollary}
+Under the one-source condition and all unit-weight pairs, $P(A)=P(F)$ if and only if $V(A)=V(F)$.
+\end{corollary}
+\begin{proof}
+Each summand of the loss is nonnegative. Zero requires $T=r$ and $r\le1$, so each identity changes at most once in each gap. Conversely, a gap with at most one vector change leaves every Boolean count unchanged.
+\end{proof}
+
+\topic{When the formula changes.}
+If $C_{ij}$ counts steps in which $i$ and $j$ both flip for this identity, replace $L$ above by $L-2\sum_{i<j}w_{ij}C_{ij}$. Each simultaneous pair flip leaves its XOR unchanged. This correction explains why collapsing timestamps can alter the reference total itself.
+
+\secstart{A sharp bound for tests of one or two sources}
+
+A reporting interface may expose only counts from fixed Boolean tests. Call a family universal if equality of its total toggle count on $A$ and $F$ forces $V(A)=V(F)$ on every history. Each test is applied separately to each identity, then summed. We allow arbitrary simultaneous changes. If direct comparison of entire vectors is available, $V$ already answers the question. The restriction below is on the inputs each Boolean test may read.
+
+\begin{lemma}[Two jumps]
+Universality is equivalent to the following condition. For every state $x$ and nonzero $u,v\in\{0,1\}^m$, some test $f$ satisfies
+\[
+ f(x\oplus u)=f(x\oplus v)\ne f(x).
+\]
+The two jumps may be identical.
+\end{lemma}
+\begin{proof}
+If the condition fails, retain only the endpoints of $x\oplus u,x,x\oplus v$. Each test changes at most once, yet two changes became at most one. Conversely, whenever a gap contains at least two vector changes of the same identity, apply the condition at the middle of the first two changes. One test flips twice in the gap. Later events cannot cancel the positive loss from Lemma 1.
+\end{proof}
+
+\begin{theorem}[Local Boolean tests]
+For $m\ge2$, among fixed universal families in which each Boolean test depends on at most two sources, the exact minimum number of tests is
+\[
+ B_m=m+\binom{m}{2}.
+\]
+Up to permutation and output complements the unique minimum consists of all coordinate tests and all pair XORs. If any $e$ test channels can be erased from both reports, with copies allowed, the minimum is $(e+1)B_m$. Equality requires precisely $e+1$ copies of each type up to complements.
+\end{theorem}
+
+\begin{proof}[Proof of achievability]
+If the supports of $u,v$ intersect, any coordinate in the intersection changes on both jumps. Otherwise choose $i$ in the first support and $j$ in the second. The XOR of these two coordinates changes on both jumps. With $e+1$ copies, every such witness survives $e$ erasures.
+\end{proof}
+
+For three sources the construction uses six tests, or twelve channels if one arbitrary channel may disappear. In the one-source model the three pair XORs already suffice by the preceding corollary. The distinction matters when a single import can update several stores.
+
+\secstart{Why nonlinear two-input tests cannot improve the bound}
+
+\begin{proof}[Proof of the lower bound and equality case]
+Let $e_i$ be a coordinate vector and $\mathbf 1$ the vector of all ones. From the two-jump condition select the $B_m$ demands
+\[
+ A_{ij}=(e_i,e_j)\quad(i<j),\qquad
+ B_i=(e_i,\mathbf 1)\quad(1\le i\le m).
+\]
+For each demand, average over all $2^m$ middle states $x$, counting one unit whenever a test changes on both incident jumps. A family surviving $e$ erasures must have at least $e+1$ such tests at every demand and center. Otherwise erasing its witnesses defeats that path. Total required mass is at least $(e+1)B_m$.
+
+There are only four classes of truth tables up to complements and input labels.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Test & Mass on $A$ & Mass on $B$ & Total\\
+\midrule
+Constant & 0 & 0 & 0\\
+Coordinate $i$ & 0 & 1 & 1\\
+Pair XOR $ij$ & 1 & 0 & 1\\
+One minority corner on $ij$ & $1/4$ & $1/2$ & $3/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A balanced two-bit table has its two ones on a side or a diagonal, giving a coordinate or a parity up to complement. A coordinate covers only $B_i$. A parity covers only $A_{ij}$ because flipping both inputs preserves parity.
+
+For any remaining nonconstant table one of the four input patterns has a unique output. Only $A_{ij}, B_i, B_j$ can contribute. For each of these three demands the two projected outer corners are distinct from each other and from the middle. Both outputs differ from the middle exactly when the middle is the minority corner. This occurs on one quarter of centers, giving total mass $3/4$.
+
+Every test supplies at most one unit. Equality excludes constants and all minority-corner tables. Each remaining type covers only its designated demand, forcing $e+1$ copies of each.
+\end{proof}
+
+\topic{Comparison with coding theory.}
+Separation of triples and intersecting supports have a long history \cite{sep}. The linear construction is the cut representation of a complete graph with a fixed extra vertex \cite{cut}. The counting argument above includes nonlinear Boolean tables under a two-input restriction. It bounds neither arbitrary encodings nor the minimum for a particular recorded trace.
+\secstart{A minimum archive with one previous state}
+
+\topic{Goal.}
+A joint checkpoint is a snapshot of the current membership of all sources. We charge one unit per checkpoint, including the first and last. The collector observes every change in order and may keep the immediately preceding state in a buffer. It does not know what will change next.
+
+For each identity $c$, list the observation indices at which its vector changes. If $a<b$ are consecutive entries, make an interval $[a,b-1]$ of possible checkpoint indices. A checkpoint in that interval sees the state between those changes. For preserving individual source histories, use a separate list for each $(c,i)$.
+
+\begin{proposition}
+The smallest number of interior checkpoints preserving $V$ equals the maximum number of pairwise disjoint intervals in the first construction. For $S$, use the second construction. Both minima can be attained on a stream with the preceding state available.
+\end{proposition}
+\begin{proof}
+Missing any interval places two changes in the same gap. Conversely, any gap with two changes of one tracked item contains a consecutive pair without an intervening checkpoint. Preservation thus requires hitting every interval.
+
+Read intervals by increasing right endpoint. For the first interval not hit, select its right endpoint. Record the triggering interval as a witness. Every later unhit interval must start strictly after that point, because it ends no earlier and avoids the point. The witnesses are disjoint, forcing at least one distinct checkpoint each. The construction attains this lower bound.
+
+When update $b$ arrives, intervals ending at $b-1$ become known. The buffered state at $b-1$ is just the one needed. Equivalently, remember the items changed since the last checkpoint. If any of them moves again, emit the previous state, clear that set and then register the current changes.
+\end{proof}
+
+This is the classical rule for hitting intervals and a special case of monotone segmentation \cite{interval,segment}. The accompanying program exports the indices and disjoint witnesses. It requires space for the identities, the working snapshot and a buffer. Archive size excludes this workspace.
+
+\topic{Why the buffer matters.}
+Without the option to retain the preceding state, an irrevocable collector that must work for every continuation must retain any interior observation that changes an identity. The next step could immediately reverse it, making the current state indispensable. On a stream where each identity moves only once, such a collector can retain arbitrarily many states where two suffice.
+
+\secstart{A fixed budget and a duration threshold}
+
+\topic{What can a limited archive record?}
+Let $s(i,j)$ and $p(i,j)$ count individual changes and pair changes from comparing states $i,j$ directly. Let $s^*(i,j)$ be the sum of individual changes on all steps between those states. When individual history is mandatory, allow an edge $i\to j$ only for $i<j$ with $s(i,j)=s^*(i,j)$. Otherwise allow all forward edges.
+
+\begin{proposition}
+With $k$ retained snapshots, including both endpoints, the largest attainable pair count is $D_k(n)$, where
+\[
+ D_1(0)=0,\qquad D_k(j)=\max_{i\to j}\{D_{k-1}(i)+p(i,j)\}.
+\]
+Unreachable states have value $-\infty$. Reversing the optimization gives the smallest attainable count.
+\end{proposition}
+\begin{proof}
+Split any archive at its penultimate state. The last edge contributes exactly its endpoint count. By Lemma 1 the individual constraint holds globally exactly when every edge satisfies it. A better prefix would therefore give a better complete archive, and appending an allowed edge to an optimal prefix realizes its candidate value. Induct on $k$.
+\end{proof}
+After tabulating costs the recurrence needs $O(kn^2)$ time. This calculation uses the full history. A deployed collector lacking the future may not attain the same budget frontier.
+
+\topic{A different objective for incident review.}
+For a fixed certificate and pair, call a maximal run of disagreement a completed episode when the transition into and out of it are both in the record. Its duration is measured between those commit times. For a threshold $\tau$, require one observation inside every completed episode lasting at least $\tau$.
+
+The feasible positions for a run beginning at $a$ and ending when sources agree again at $b$ are $[a,b-1]$. Retain only intervals meeting the time threshold. The proof in Section 6 gives the minimum number of interior checkpoints. Even though the duration is known only at closure, processing intervals in order of closure still works with the preceding state buffered.
+
+One witness proves that disagreement occurred at a sampled instant. It cannot establish duration on its own. Two episodes may also appear as one if the intervening agreement was discarded. The complete stream or a separately retained timestamp log is needed for those questions.
+
+\secstart{Reconstructing the public histories}
+
+We used the public commit histories for three files. For each path we selected the last change before January 1, 2019 as a baseline and all returned changes from then to December 22, 2026 at 00:00 UTC, exclusive. The baseline is the study's initial state. A final observation after the last commit uses that last state. The manifest pins each commit and file digest.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrl}
+\toprule
+File series & Files & Initial roots & Final roots & Last change in 2026\\
+\midrule
+Certifi & 42 & 134 & 113 & Nov 20\\
+Node.js & 28 & 135 & 113 & Dec 15\\
+pip vendored copy & 33 & 128 & 118 & Oct 25\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Identity.}
+We decode PEM blocks, joining the literal strings in the Node.js header first. The primary identity is the SHA-256 digest of a complete DER certificate. For sensitivity, group by the digest of the public key serialized as SubjectPublicKeyInfo (SPKI). Two certificates can represent the same public key with different names, dates or constraints. These conventions yield 214 and 208 distinct identities respectively. We compare sets, ignoring ordering, comments and repeated copies.
+
+\topic{Time.}
+The three initial files and 100 subsequent file revisions produce 101 joint states including the baseline. One revision changes no DER membership. The 100 UTC commit timestamps are distinct. We advance only the changed source, carrying the others forward. This reconstruction uses committer timestamps from the selected repository paths, which can differ from merge dates, package versions, upload dates, installation or first use. A source revision may precede a release or never ship.
+
+\topic{Dependence.}
+The pip file is a vendored copy of Certifi. The files share upstream influences. We treat them as related publication paths. We also repeat the comparison on Certifi and Node.js alone. Calendar observations use midnight UTC on the first day of the relevant months plus the final cutoff. A repeated observation with no change contributes zero.
+
+\topic{Measurement boundary.}
+Node.js distinguishes its bundled certificates from the active CA selection \cite{node}. Modern pip configurations may combine Certifi with system certificates \cite{pip}. Browsers can distribute separate revocation information \cite{moz}. No certificate validation, client behavior or host inventory is inferred from these files.
+
+\secstart{What the calendar lost}
+
+Each number in the final three columns is a count of transitions across the same DER identities. Repeated calendar observations are included in the second column. The initial and final snapshots count toward every archive size.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Rule & Snapshots & Individual $S$ & Vector $V$ & Pair $P$\\
+\midrule
+Every source revision &101&561&561&1,122\\
+Monthly &97&549&477&948\\
+Quarterly &33&549&388&684\\
+Yearly &9&539&230&198\\
+First and last &2&419&145&24\\
+\midrule
+Greedy for individual histories &10&561&270&344\\
+Greedy for joint histories &59&561&561&1,122\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Quarterly comparisons retain $549/561=97.86\%$ of individual membership changes but just $684/1122=60.96\%$ of changes in pair agreement. The loss formula gives
+\[
+ 438=\underbrace{2(561-549)}_{\text{within one source}}
+       +\underbrace{414}_{\text{different sources moving within a gap}} .
+\]
+The second term accounts for $94.52\%$ of the missing pair transitions. Monthly reporting loses the same 12 individual changes. Its second term falls to 150. The comparisons count transitions. They provide no estimate of affected users or security incidents.
+
+\topic{Check before the incident.}
+Stopping at October 1, 2026 gives 530 individual changes and 1,060 pair changes. Quarterly reporting captures all 530 individual changes and only 674 pair changes. This retrospective check uses a subset of the same history.
+
+\topic{The October sequence.}
+In October, the three source histories record seven revisions. Certifi and the pip copy each remove four identities, add three, then remove two. Node.js removes three. This produces 21 individual changes. Three identities move in all three sources on net. The fourth returns to its earlier state. The 42 pair transitions leave zero endpoint difference in pair status. Several changes share the same underlying event. Nothing in the arithmetic implies 42 distinct incidents or 42 revocations.
+
+The GitHub advisory distinguishes the package labeled 2026.10.19 from 2026.10.18 \cite{advisory}. We date the restoration by its October 20 source commit \cite{restore}. Mozilla also documented separate OneCRL and NSS responses \cite{moz}.
+\secstart{Two ways to spend the same archive budget}
+
+The event collector retains 59 snapshots to preserve every joint membership history. The 57 disjoint forcing intervals in the archived calculation certify optimality. A monthly calendar asks for 97 observations, of which 64 refer to distinct event indices. It still misses 174 pair transitions. The event collector has access to every input revision, a resource a monthly poller lacks.
+
+\begin{center}
+\input{frontier.tex}
+\end{center}
+{\small\noindent\textbf{Figure 1.} Maximum pair count by archive size. The {\color{copper}orange} curve permits any omissions. The {\color{ink}blue} curve requires all 561 individual changes. Each dot on a curve denotes an attainable budget indicated in the text. Curves connect integer budgets and coincide from 59 onward. The quarterly point is a calendar baseline.\par}
+
+\topic{What ten snapshots can do.}
+Ten snapshots are necessary and sufficient for all individual changes. Among all such minimum archives, the number of pair changes retained ranges from 96 to 394. Even the best loses $728/1122=64.88\%$. The specific greedy archive retains 344. Focusing on pair changes alone raises the ten-snapshot maximum to 598.
+
+\topic{What 33 snapshots can do.}
+At the quarterly budget, the best archive preserving individual changes reaches 998 pair transitions, against 684 for the calendar. It retains 504 vector changes. Relaxing the individual constraint raises the pair total to 1,002, at the price of missing ten individual changes. Those archives are selected with hindsight. Their exact indices and all integer-budget optima are provided with the replay.
+
+\secstart{How long did the disagreements last?}
+
+A change lasting minutes and a difference lasting months have equal weight in a transition count. To distinguish them, we use the completed episodes of Section 7. Every observation inside a disagreement counts as a witness, including its starting event and excluding its closing event.
+
+There were 547 completed DER episodes, 18 already open at the start and 10 still open at the end. No episode crossed both boundaries. The accounting identity is $2(547)+18+10=1,122$. Only completed episodes enter the duration results. The thresholds are descriptive choices and carry no claim about an incident response deadline.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Minimum & Completed & \multicolumn{2}{c}{Episodes missed} & Minimum interior\\
+days & episodes & Monthly & Quarterly & checkpoints\\
+\midrule
+0 & 547 & 87 & 219 & 54\\
+1 & 540 & 80 & 212 & 53\\
+7 & 493 & 34 & 166 & 41\\
+30 & 403 & 0 & 84 & 30\\
+90 & 167 & 0 & 0 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Matched storage comparison.}
+A 33-observation quarterly calendar misses $84/403=20.84\%$ of completed episodes lasting at least 30 days. Applying the interval rule to these episodes uses 30 interior checkpoints, or 32 snapshots including the study endpoints. It witnesses all 403. Thirty pairwise disjoint intervals certify the lower bound. The selector learns of eligibility at closure, so the result is suitable for archiving and retrospective review. It provides no guarantee about when someone receives an alert.
+
+\topic{Duration weighting.}
+Completed episodes contribute 3,670,856,467 seconds summed over certificate--pair combinations. Episodes with no quarterly witness contribute 426,652,311 seconds, or 11.62\%. Those without a monthly witness contribute 64,670,213 seconds, or 1.76\%. Overlapping episodes are counted separately. These totals are neither wall-clock downtime nor time during which clients were at risk.
+
+Here the monthly sampler witnesses every completed run lasting 30 days. This is an empirical fact about the chosen dates. A month may last 31 days, so a universal 30-day calendar guarantee would require a different spacing rule.
+
+\secstart{Sensitivity and checks}
+
+\topic{How much depends on the calendar?}
+We move the recurring midnight observation to each day from 1 through 28, retaining both study endpoints. For quarterly schedules we also shift the starting month to January, February or March. The resulting 28 monthly schedules retain 916 to 978 pair transitions. The 84 quarterly schedules retain 554 to 714. Endpoint spacing can change the observation count. These are deterministic ranges over a specified set of calendars.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Alternative reconstruction & Full $P$ & Quarterly $P$ & Joint minimum\\
+\midrule
+DER, three files &1,122&684&59\\
+SPKI, three files &1,050&614&59\\
+DER, Certifi and Node.js only &369&229&28\\
+DER, grouped by UTC day &1,100&684&56\\
+DER, grouped by seven days &1,078&684&51\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Grouped rows retain the last state of each nonempty bin, effective at the last second of the bin. Bins start on January 1, 2019 with the final bin truncated at the study end. Grouping can merge multiple sources into one vector change. These rows use the general vector rule, not the one-source formula. They illustrate sensitivity to the choice of clock.
+
+\topic{Reproduction.}
+The full extraction checks the SHA-256 digests of all 103 files before computing either identity stream. The offline replay needs only the supplied membership events. We checked individual and pair totals and minimum archive sizes with a separate DER parser and shortest-path calculation. The packaged tests enumerate all 4,096 four-step paths for two identities and two sources after fixing the initial state by translation. They compare greedy choices with every possible archive on those paths.
+
+The tests also check the budget recurrence on 256 small paths, the loss formula on small flip counts, and all 16 two-input truth tables at dimensions two through eight. For both identity conventions a separate streaming implementation produces the same joint indices as the integer-mask replay. The episode selector also matched exhaustive optima on 128 seven-state paths at three durations. The general results follow from the proofs.
+
+\secstart{Implications for security teams and prior work}
+
+\topic{What to retain.}
+An organization tracking a certificate change across base images, runtimes and managed devices can collect authenticated configuration revisions as they occur. Preserve original evidence and its provenance under the applicable retention policy. Compare the derived inventories by identity. For a small review file, the joint selector retains the sequence of memberships for every certificate. A separate change log must retain timestamps when a response deadline matters.
+
+A periodic scan can describe the current inventory. It cannot recreate a missing reversal. The same distinction matters during a post-quantum transition when an organization tracks the introduction of a new trust anchor and the retirement of an old one. Membership alone cannot show which chain a verifier accepted. A test of actual policy needs controlled validation, operating system settings and the relevant runtime configuration.
+
+\topic{What previous studies establish.}
+Ma et al.\ traced the relationships and timing of root store providers \cite{ma}. Korzhitskii and Carlsson studied changes in certificate transparency log roots and compared them with vendor root stores \cite{ct}. Larisch et al.\ discuss the limits of coarse trust decisions and the consequences of removing roots \cite{larisch}. Incident reporting has already highlighted the importance of finding embedded certificate bundles \cite{endor}. Our question is how much of a known event history a retained sequence can certify.
+
+The trajectory segmentation and interval selection algorithms have established precedents \cite{segment,interval}. Separating systems and graph cuts give relevant constructions for the Boolean result \cite{sep,cut}. The candidate contributions for independent review are the weighted loss attribution in this setting, the tight classification for nonlinear two-input tests and the reproducible comparison between per-source and joint retention. The literature review does not establish priority.
+
+\topic{Limits and follow-up.}
+The source paths are a convenience sample. Changes can be editorial, routine or incident-driven. The archive contains no usage weights and no observations of customer systems. An efficient delta log can be smaller in bytes than materialized snapshots. We optimize the number of retained states. Byte cost depends on encoding and collection overhead. The next useful validation would pair approved inventory changes with actual rollout times in a consenting organization, keeping operational data separate from this public record.
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{5pt}
+\bibitem{advisory} GitHub Advisory Database. \href{https://github.com/advisories/GHSA-6q48-6c7w-9gw2}{GHSA-6q48-6c7w-9gw2, CVE-2026-144304}. Certifi and the emSign intermediate CA incident. Published 20 October 2026, updated 3 December 2026.
+\bibitem{restore} Certifi. \href{https://github.com/certifi/python-certifi/pull/440}{Restore unaffected emSign roots}. Pull request 440, merged 20 October 2026.
+\bibitem{moz} Mozilla Security. \href{https://blog.mozilla.org/security/2026/10/20/protecting-firefox-users-following-the-compromise-of-emudhra-intermediate-certificates/}{Protecting Firefox users following the compromise of eMudhra intermediate certificates}. 20 October 2026, with 21 October update.
+\bibitem{pip} Python Packaging Authority. \href{https://pip.pypa.io/en/stable/topics/https-certificates/}{HTTPS Certificates}. pip documentation, system certificate stores. Accessed 23 December 2026.
+\bibitem{node} Node.js. \href{https://nodejs.org/api/tls.html\#tlsrootcertificates}{TLS, rootCertificates and getCACertificates}. Node.js documentation, accessed 23 December 2026.
+\bibitem{ma} Z. Ma, J. Austgen, J. Mason, Z. Durumeric and M. Bailey. \href{https://zanema.com/papers/imc21_roots.pdf}{Tracing Your Roots: Exploring the TLS Trust Anchor Ecosystem}. ACM Internet Measurement Conference, 2021.
+\bibitem{ct} N. Korzhitskii and N. Carlsson. \href{https://arxiv.org/abs/2001.04319}{Characterizing the Root Landscape of Certificate Transparency Logs}. IFIP Networking, 2020.
+\bibitem{larisch} J. Larisch et al. \href{https://conferences.sigcomm.org/hotnets/2023/papers/hotnets23_larisch.pdf}{No Root Store Left Behind}. ACM HotNets, 2023.
+\bibitem{endor} Endor Labs. \href{https://www.endorlabs.com/learn/emudhra-intermediate-ca-compromise-the-trust-stores-you-patched-and-the-ones-you-didnt-know-you-had}{eMudhra CA Compromise: The Trust Stores You Didn't Patch}. Incident analysis, October 2026.
+\bibitem{segment} M. Buchin, A. Driemel, M. van Kreveld and V. Sacrist\'an. \href{https://doi.org/10.5311/JOSIS.2011.3.66}{Segmenting trajectories: A framework and algorithms using spatiotemporal criteria}. Journal of Spatial Information Science 3, 33--63 (2011), Theorem 4.
+\bibitem{interval} Datta Krupa R, A. Basu Roy, M. De and S. Govindarajan. \href{https://web.iitd.ac.in/~minati/archive/HitCover.pdf}{Demand hitting and covering of intervals}. Section 2, interval hitting.
+\bibitem{sep} H. Randriambololona. \href{https://arxiv.org/abs/1010.5764}{(2,1)-separating systems beyond the probabilistic bound}. Israel Journal of Mathematics 195, 171--186 (2013).
+\bibitem{cut} X. Xie, M. Wang and T. Wu. \href{https://arxiv.org/abs/2610.35372}{Minimality of Binary Codes From Weight Layers and Graph Cut Spaces}. Preprint, October 2026.
+\end{thebibliography}
+\smallnote{\textbf{Data and source.} The \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/trust-history/manifest.json}{manifest} identifies all observations by public repository, path, Git commit, timestamp and SHA-256. The \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/trust-history}{project} contains the compact inventory, replay, streaming selector, tests, figure and source of this paper.}
+\end{document}
