@@ -1,0 +1,290 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When One Tool Check Supports Both Answers},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, tool verification, stopping rules, Boolean functions, language model harnesses},pdfsubject={Exact stopping for weighted checklists with shared predicates}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When One Tool Check Supports Both Answers}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\II}{\mathsf I}
+\newcommand{\KL}{\mathsf D}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\ball}{\mathcal B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\refstart}{\begingroup\small\begin{thebibliography}{99}\setlength{\itemsep}{1pt}}
+\newcommand{\refend}{\end{thebibliography}\endgroup}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Agent computation \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries When One Tool Check Supports Both Answers\par}
+\vspace{6pt}
+{\large Exact stopping for weighted checklists with shared predicates\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/shared-checks}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Shared-Checks.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A language-model harness can rank answers by the total weight of proposed traces whose tool checks all pass. Because several traces may depend on the same fact, separate score intervals can request facts that cannot affect the winner. We study a capacity matching bound between rival and leading traces. We characterize exactly when it recovers the worst possible score difference for every weighting, both at a fixed state and after arbitrary observations. The second characterization gives a graph whose vertex covers suffice for exact evaluation by hypothetical branching. On a family of guarded votes, matching uses fewer than four expected calls under independent fair facts, while identical-term cancellation alone requires at least half as many calls as there are guards. In a small document router, the improvement over cancellation was two calls out of 531 under one fixed order. The gap between these results identifies a structural opportunity and a practical limitation.
+\end{abstract}
+
+\section{One fact can settle several claims}
+
+Suppose a basic recommendation earns a vote when a document has an approved source. A competing recommendation earns a vote when the same document has an approved source \emph{and} a recent date. The second vote cannot occur without the first. If a tie favors the basic recommendation and these are the only votes, neither lookup is needed.
+
+A cache prevents repeated calls for the same fact. This example asks whether the first call is necessary at all. With many documents, different weights and several possible conclusions, the correct comparison can be hard to see from the trace list alone.
+
+\topic{Scope.}
+We assume a finite roster frozen before verification. The model may propose the roster or consume the winning answer. All reported experiments concern the verifier stage. We make no inference about neural generation quality, elapsed time or the truth of a decision rule's conclusion.
+
+\secstart{The verification contract}
+
+Let $V$ be the finite set of tool calls. For each $i\in V$, a stable Boolean result says whether the check passes. The calls may be evaluated in any order and have no side effects. A trace $T\subseteq V$ supports an answer if all its checks pass. For a set of passed calls $X$ the answer score is
+\[
+  S_c(X)=k_c+\sum_{T\in\mathcal T_c}w_{cT}\one_{\{T\subseteq X\}},
+  \qquad w_{cT}\ge0 .
+\]
+The fixed priority order of answers settles ties. Traces with the same answer and same prerequisites are combined by adding weights. An empty trace contributes to the known score $k_c$.
+
+\topic{Partial observations.}
+When a check fails, discard every trace requiring it. When it passes, remove that requirement. Combine duplicates, move newly empty traces into the known score and retain the remaining unknown calls as $V$. These reductions preserve all scores on every compatible completion. We permit every subset of the remaining calls as a possible set of passes. If additional logical relations hold, the resulting guarantees remain safe but optimality may change.
+
+Let $A$ be the winner when all unknown checks fail. If any answer is already forced it must be $A$, since this completion is allowed. Against a particular rival $B$, denote the remaining families by $\mathcal A,\mathcal B$ with weights $a_T,b_U$ and write
+\[
+ L=\max_{X\subseteq V}\left\{
+   \sum_{U\subseteq X}b_U-\sum_{T\subseteq X}a_T\right\}.
+\]
+Each sum ranges over the appropriate family. We have $L\ge0$ by the empty completion. The winner $A$ is forced precisely when every such $L$ is at most $k_A-k_B$, requiring a strict inequality if $B$ has priority. Any upper bound on $L$ yields a sufficient test with the same convention.
+
+\topic{Two comparison policies.}
+The separate interval rule uses $\sum_U b_U$. The cancellation rule removes equal masses on identical residual terms across the two answers, then applies the interval rule. Both reuse all available facts and prune failed traces. They differ in how they handle the dependencies that remain.
+
+\secstart{Moving weight along implications}
+
+A rival vote at $U$ entails a leading vote at $T$ whenever $T\subseteq U$. Credit part of the rival's weight against this guaranteed vote. For each such pair allow a nonnegative amount $f_{UT}$ with
+\[
+ \sum_{T\subseteq U} f_{UT}\le b_U,\qquad
+ \sum_{U\supseteq T} f_{UT}\le a_T.
+\]
+The matching bound $R$ is total rival mass minus the maximum total credit. Write $b(F)=\sum_{U\in F}b_U$ and $a(E)=\sum_{T\in E}a_T$. For $F\subseteq\mathcal B$ put
+\[
+ N(F)=\{T\in\mathcal A:\text{some }U\in F\text{ contains }T\}.
+\]
+
+\begin{proposition}\label{bound}
+For any nonnegative weights,
+\[
+ L\le R=\max_{F\subseteq\mathcal B}\big[b(F)-a(N(F))\big].
+\]
+The bound is at least as strong as identical-term cancellation.
+\end{proposition}
+\begin{proof}
+On any completion, every satisfied rival term pays its matched portion from satisfied leading terms. No leading term is charged more than its mass. Only unmatched rival mass remains as possible advantage.
+
+This is the maximum-weight closure reduction \cite{picard}. For equality build a network from a source to rivals with capacities $b_U$, from rivals to entailed leaders with capacities exceeding the combined mass of both sides, and from leaders to the sink with capacities $a_T$. For a cut retaining rivals $F$ on the source side, every entailed leader must stay there in any minimum cut. Other leaders can be moved to the sink side. The least cut value for this $F$ is $b(\mathcal B)-b(F)+a(N(F))$. Subtract from total rival mass and apply max-flow min-cut \cite{flow}. Identical terms are eligible matching edges, so the matching optimum can always credit at least the cancellation amount.
+\end{proof}
+
+\topic{A computational convention.}
+Our implementation first cancels identical terms and then matches. This preserves $R$. If an identical pair at $S$ has unused direct capacity, reroute credit from $U\supseteq S$ into $T\subseteq S$ while moving the corresponding mass directly across $S$. The edge $U\to T$ exists by transitivity. When one side is slack, move credit only on the other side. This saturates the smaller identical weight without decreasing the total.
+
+\secstart{When does the bound lose nothing?}
+Associate a family of rival traces to each check,
+\[
+ D_i=\{U\in\mathcal B:i\in U\}.
+\]
+These are sets of traces, whereas $N(F)$ in Section 3 is a set of leading traces. A least member of a family under inclusion must lie inside \emph{all} its members.
+
+\begin{theorem}[Exactness at one state]\label{fixed}
+For fixed nonempty trace supports, $R=L$ for every nonnegative weighting exactly when each $T\in\mathcal A$ contains an $i$ with $D_i\subseteq D_j$ for every $j\in T$.
+\end{theorem}
+\begin{proof}
+Assume the stated condition. For any $F\subseteq\mathcal B$, form the completion $X=\bigcup_{U\in F}U$. Every term in $F$ passes. If $T\subseteq X$, take its distinguished $i$. Some $U\in F$ contains $i$. Since $D_i\subseteq D_j$ for all $j\in T$, this same $U$ contains all of $T$. Thus the satisfied leaders are precisely $N(F)$. The completion gives advantage at least $b(F)-a(N(F))$. Choose a maximizing $F$ and use Proposition~\ref{bound}.
+
+Conversely, if $T$ has no such $i$, for each $i\in T$ choose a rival $U_i$ containing $i$ and missing some $j\in T$. Let $F$ be the set of these choices with duplicates removed. Assign unit weight to each member of $F$ and to $T$, with all other masses zero. No member of $F$ contains $T$, hence $R=|F|$. Yet satisfying all members forces $T$ to pass. Any other completion earns at most $|F|-1$ rival votes. Taking the union attains $L=|F|-1$.
+\end{proof}
+
+\topic{Smallest obstruction.}
+The leader needs both $i,j$, while two rival traces require just $i$ and just $j$. With unit weights the bound is two but the true advantage is one. A weighted matching of individual implications can overlook the implication of a \emph{collection} of votes.
+
+\smallnote{A check with $D_i=\varnothing$ is a valid least member. A leader containing that check need never pass in the maximizing union. All weights may include zero, so this is a statement about a fixed roster of possible traces.}
+
+\secstart{What survives after arbitrary observations?}
+Call this property \emph{hereditary exactness} if every partial observation leaves a residual instance exact for all nonnegative weights. The definition includes the initial state. It concerns the bound before any optimization for a particular numerical weighting.
+
+\begin{theorem}\label{chain}
+Hereditary exactness holds if and only if the sets $\{D_i:i\in T\}$ form a chain under inclusion for every $T\in\mathcal A$.
+\end{theorem}
+\begin{proof}
+Deleting rival traces that fail restricts every $D_i$ to a common subfamily. Dropping passed checks then maps each surviving rival to its residual support. For still-unknown checks, incidence in the residual support is unchanged from incidence before the map. Taking images under this map preserves inclusions even when traces coalesce. Each remaining leading trace therefore retains a chain, which has a least member if nonempty. Apply Theorem~\ref{fixed}.
+
+If $D_i,D_j$ are incomparable inside some $T$, choose a rival $U$ containing $i$ but missing $j$ and a rival $W$ containing $j$ but missing $i$. Mark every check in $T\setminus\{i,j\}$ as passed and leave the rest unobserved. The leading trace becomes $\{i,j\}$. The two rivals still witness incomparability and so the residual state fails Theorem~\ref{fixed}. The unit weights in that proof can be assigned to the selected original traces.
+\end{proof}
+
+\topic{Why the stronger condition is necessary.}
+A leader requiring $\{i,j,k\}$ against rivals $\{i\},\{j\}$ meets the fixed criterion through $D_k=\varnothing$. The tool for $k$ can return true, exposing the two-check obstruction. Testing only the initial graph would miss that possibility.
+
+\topic{Multiple competing answers.}
+The comparison is directed. Reversing the answers changes which traces supply the sets $D_i$. If any answer might lead after more observations, apply the test to all ordered pairs of interest. Individual worst rival advantages may occur on different completions. This poses no problem since the winner must withstand each rival on every completion.
+
+\secstart{Choosing probes or branching without a call}
+Construct an undirected graph on the calls. Join $i$ and $j$ exactly when they occur together in some leading trace and their rival families $D_i,D_j$ are incomparable. Give each call a fixed nonnegative cost. The task in this section is to restore hereditary exactness of the residual matching test, for all weightings.
+
+\begin{theorem}\label{cover}
+The least worst-case cost of preliminary calls for this task equals the minimum cost of a vertex cover of the graph, even if preliminary calls may be chosen adaptively. For a fixed cover $C$, exact $L$ can instead be computed without a preliminary call using at most $2^{|C|}$ residual matching problems.
+\end{theorem}
+\begin{proof}
+Check a cover. Every pair of unknown checks co-occurring in a surviving leading trace was comparable originally. Restriction and projection preserve this comparison as in Theorem~\ref{chain}. Thus any outcome of the cover leaves hereditary exactness.
+
+Conversely consider the branch where every requested result is true. If an edge remains uncovered, the witnessing leader still contains both endpoints. The two rivals witnessing incomparability still distinguish them. The residual graph therefore violates Theorem~\ref{chain}. Every successful policy must check a cover on this branch, proving the lower bound.
+
+To avoid actual preliminary calls, enumerate all hypothetical patterns on $C$. For each pattern reduce the rosters, add the newly resolved rival score minus the newly resolved leader score to the matching bound, and maximize over patterns. This partitions all completions by their restriction to $C$. The residual bound is exact on every part.
+\end{proof}
+
+\topic{Limits.}
+This theorem does not compute the fewest calls needed to decide a particular instance. A large known margin can settle the decision with no calls. The cover is a guarantee for all later restrictions and weights. A small cover may be supplied directly. The reference implementation searches for a minimum cardinality cover by branching on each endpoint of an uncovered edge, a method intended for small instances. Finding the cover has a cost of its own.
+
+\smallnote{To obtain a single preliminary set for multiple ordered pairs, take the union of their edge sets before solving the cover problem. An uncovered edge still has a witness in its original ordered pair.}
+
+\secstart{A separation in expected tool calls}
+Consider $n\ge1$ independent review items. Each has a guard $G_i$ and detail $H_i$. A separate Boolean trigger $D$ supplies one more rival vote. The scores and tie order are
+\[
+  S_A=\sum_{i=1}^n G_i,\qquad S_B=D+\sum_{i=1}^n G_i H_i,
+  \qquad A\text{ wins ties}.
+\]
+All $2n+1$ results are independent fair bits for the expectation calculation.
+
+\begin{theorem}\label{sep}
+The matching test in order $D,G_1,H_1,\dots,G_n,H_n$, skipping irrelevant calls, uses
+\[
+ 1+3\left[1-(3/4)^n\right]<4
+\]
+expected calls. Every policy restricted to certification by intervals after identical-term cancellation requires at least $\lceil n/2\rceil$ calls on every input, even with adaptive ordering.
+\end{theorem}
+\begin{proof}
+Each rival pair implies its guard. In the reverse comparison, $H_i$ occurs in no opposing trace. Both orientations satisfy the chain condition. Hence the matching test stops precisely when the available facts force the winner.
+
+When $D=0$, $A$ is forced immediately. When $D=1$, $B$ wins exactly when there is no witness $G_i=1,H_i=0$. Before the first witness, each untouched pair can still supply one, and a completion without witnesses remains possible. The probability of reaching pair $i$ conditional on $D=1$ is $(3/4)^{i-1}$. Its expected number of calls on arrival is $1+1/2$. Weight the geometric sum by $\Pr(D=1)=1/2$ and add the trigger.
+
+For the restricted policies, after touching $k$ different pairs, each untouched pair still contributes one possible unmatched rival vote. Each touched pair gives the leader at most one certain vote. The trigger can only favor $B$. Thus certifying $A$ requires $k\ge n-k$. Certifying $B$ with any untouched pair is impossible because that pair could witness a tie or a win for $A$.
+\end{proof}
+
+\smallnote{This is a separation from two specified score relaxations. A dedicated implementation can rewrite this particular election into the same Boolean witness test directly. The example demonstrates what shared implications can achieve even without a bespoke rewrite.}
+
+\secstart{Exhaustive and weighted checks}
+The program \texttt{verification.py} checks the proof statements using small finite instances. With three unknown calls there are seven nonempty possible traces per side and $2^7$ choices of each family.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Count\\
+\midrule
+Ordered pairs of support families & 16,384\\
+Strict gaps with unit weights & 1,575\\
+Exact for all weights by the fixed criterion & 5,440\\
+Hereditary exactness & 5,056\\
+Family pairs with a specified partial observation & 442,368\\
+Candidate preliminary sets across family pairs & 131,072\\
+Random weighted pairs, three through eight calls & 480\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each support pair, compare flow against enumeration of the eight worlds. A subset closure over the failure table then tests whether any zero-one weighting fails. This checks both sides of the fixed criterion because Section 4 gives a zero-one witness whenever it fails. Enumerate all $3^3$ partial observations per support pair. For every preliminary set, check whether it hits every edge and independently whether a failing observation could still arise after testing that set.
+
+The weighted cases sample integer masses from 1 to 11 with random seed 823533. Direct enumeration of all worlds matched the exact hypothetical-branch result in every case. Each cover was checked against enumeration of all subsets. These tests leave the general proof responsible for arbitrary dimensions and real-valued masses.
+
+\topic{A full distribution at five pairs.}
+All 2,048 assignments of the guarded example were evaluated under two product laws. The trigger remained fair. With independent guard and detail success probabilities of $1/2$, mean counts were $7497/1024$ for interval and cancellation and $3367/1024$ for matching. Raising both probabilities to $9/10$ gave 9.5934 versus 4.9685 calls. For the latter law the visit probability decays more slowly since the witness probability is only 0.09.
+
+\smallnote{On the special path $D=0$ and all guards and details true, our alternating order used $2n$ calls for each interval variant and one for matching. This path is a diagnostic example rather than a typical-case estimate.}
+
+\secstart{An applied routing task}
+To probe a less favorable workload we use the 51 numbered sections of three public papers \cite{data}. Each hidden section is routed to one of the three papers. A local read-only tool answers whether a specified word occurs in that section. The target for early stopping is the answer of the full weighted router. The true source paper is a separate measure of routing quality.
+
+\topic{Features and labels.}
+The 14, 18 and 19 sections are numbered separately within their source. The zero-based section number modulo four assigns the held-out fold. On training sections remove references and selected typesetting commands, displayed mathematics, and a fixed list of common words. Extract runs of at least four English letters in lower case. Apply the same preprocessing to held-out sections. Tokens are literal words without stemming. The executable extraction rules in \texttt{routing.py} fix all details.
+
+For each word compute its training document frequency within each of the three classes, normalized by that class's training count. Choose the $m$ words with the largest range between these frequencies, breaking ties alphabetically. For every nonempty combination $T$ of at most $d$ selected words, the score weight for paper $c$ is
+\[
+  w_{cT}=\frac{\#\{\text{training sections of }c\text{ containing }T\}}
+                   {\#\{\text{training sections of }c\}}.
+\]
+Multiply by the product of the three denominators to obtain integer comparisons. Zero weights are omitted. Favor the earlier paper in series order on ties. The resulting rule is a small learned classifier whose evidence traces are verified conjunctions.
+
+\topic{Controls.}
+Order the calls by decreasing total incident weight across all classes, breaking ties by vocabulary rank. Each method skips calls no longer required by any active trace. The complete baseline queries each distinct selected word once. The interval, cancellation, flow and literal-completion methods use identical order and skip logic. The literal method enumerates all completions to find the first forced decision at that position. No policy uses source labels at inference time.
+
+\smallnote{This is a controlled retrieval experiment. Both the model and labels come from a narrow corpus. It does not replay requests made by an external language model. Training and evaluation sections can share notation, authorship and vocabulary.}
+
+\secstart{How many lookups did the bounds remove?}
+\begin{center}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$m$ & $d$ & Full & Interval & Cancel & Flow & Exact & Correct\\
+\midrule
+8 & 2 & 408 & 351 & 346 & 344 & 344 & 32/51\\
+12 & 2 & 612 & 535 & 531 & 530 & 530 & 39/51\\
+12 & 3 & 612 & 547 & 531 & 529 & 529 & 39/51\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Total calls over 51 held-out decisions per row. Exact means the earliest certificate in this order. Correct counts the full router's agreement with the source paper. Every stopping policy returned the full router's answer on every row.}
+
+\topic{The marginal contribution.}
+At width 12 and degree three, matching saved 83 calls relative to full verification. Of these, interval stopping already saved 65. Identical-term cancellation saved another 16. Matching saved only two more, both on the same section. Assigning the full gain to implication matching would overstate its contribution.
+
+\topic{Sensitivity to order.}
+We repeated the width-12, degree-three comparison with 12 deterministic permutations obtained by sorting a digest of the order index, fold and one-bit mask. Across $12\cdot51=612$ routing cases, counts were 7,344 full, 6,645 interval, 6,128 cancellation and 5,918 matching. Literal completion also used 5,918. These are repeated orderings on the same records. They do not provide 612 independent source documents.
+
+\topic{When is the work worthwhile?}
+If the average price of a call is $c$ and all calls have the same cost, the additional total coordination cost of matching over cancellation must be below $2c$ in the main width-12, degree-three comparison to pay off. At the shuffled orders the corresponding pooled allowance is $210c$. A local set membership check is exceptionally cheap. The experiment measures call counts without establishing a wall-clock speedup. A single batched read of the document invalidates the per-word cost model.
+
+\smallnote{The files \texttt{word-facts.json} and \texttt{routing-results.json} preserve the extracted Boolean facts and per-section decisions. Raw source checksums distinguish the exact public edition used.}
+
+\secstart{Relation to earlier work and open questions}
+Adaptive consistency for language models changes the number of generated samples \cite{asc}. Our roster is fixed before verification. Stochastic Boolean evaluation and AND-OR decision trees already study ordering, adaptive querying and short-circuiting \cite{dnf,gap,andor}. In particular, the guarded example has an immediate Boolean implementation. The separation in Section 7 concerns the information retained by score relaxations.
+
+Transporting mass to contained sets appears in monotone coupling and the specialization ordering for belief functions \cite{flow,belief}. With zero empty-set mass and unit total mass this score is a belief function. A coupling supported on inclusions implies the corresponding pointwise order. Our deficit compares the largest violation of a principal-set inequality with that of the more general transport inequalities. The one-state criterion asks for equality of their violations under \emph{all} weights on fixed supports.
+
+The reduction of structural conditioning to a graph cover has precedents in strong backdoor methods for Boolean formula classes \cite{coverref}. The candidate contribution here is the least-neighborhood condition, its hereditary version and the specific incomparability graph for the weighted two-answer comparison. A targeted search found no identical statement. A result in ordered random sets or relational query optimization could subsume part of it. No priority claim follows from this search.
+
+\topic{Next test.}
+Evaluate on frozen traces from an actual agent with immutable, separately billed checks. Preserve the original dependencies and include specialized rewrites, query planning, batching and an exact solver where practical. Ambiguous tool identity, state changes, new traces generated in response to observations, and stochastic retries can all break the model.
+
+\refstart
+\bibitem{asc} P. Aggarwal, A. Madaan, Y. Yang and Mausam. \href{https://aclanthology.org/2023.emnlp-main.761/}{Let's Sample Step by Step. Adaptive-Consistency for Efficient Reasoning and Coding with LLMs}. EMNLP, 2023.
+\bibitem{dnf} S. R. Allen et al. \href{https://www.cs.cmu.edu/afs/cs/user/srallen/www/papers/dnfeval.pdf}{Evaluation of Monotone DNF Formulas}, 2015 manuscript.
+\bibitem{gap} L. Hellerstein et al. \href{https://arxiv.org/abs/2208.03810}{Adaptivity Gaps for the Stochastic Boolean Function Evaluation Problem}, 2022.
+\bibitem{andor} R. Greiner, R. Hayward and M. Molloy. \href{https://cdn.aaai.org/AAAI/2002/AAAI02-109.pdf}{Optimal Depth-First Strategies for And-Or Trees}. AAAI, 2002.
+\bibitem{picard} J.-C. Picard. \href{https://doi.org/10.1287/mnsc.22.11.1268}{Maximal Closure of a Graph and Applications to Combinatorial Problems}. Management Science 22, 1976.
+\bibitem{flow} \href{https://galton.uchicago.edu/~lalley/Courses/313/Matching.pdf}{Monotone Coupling and the Ising Model}. University of Chicago lecture notes.
+\bibitem{belief} T. Den{\oe}ux. \href{https://www.hds.utc.fr/~tdenoeux/dokuwiki/_media/en/bfta2023_lecture1.pdf}{Introduction to Belief Functions}. BFTA, 2023, informational ordering.
+\bibitem{coverref} N. Nishimura, P. Ragde and S. Szeider. \href{https://www.satisfiability.org/SAT04/programme/51.pdf}{Detecting Backdoor Sets with Respect to Horn and Binary Clauses}. SAT, 2004.
+\bibitem{data} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/10f12a2fc989ddd41652ab7d933b1d5b9c76063e/public-disclosure}{Information and Privacy Across Public Disclosures}. Public source edition, 2026.
+\refend
+\end{document}

@@ -1,0 +1,496 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={The Price of Causal Padding},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, information theory, privacy, traffic shaping, total variation, causal padding},pdfsubject={A binary traffic model, conditional identity and exact bandwidth bounds}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The Price of Causal Padding}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\II}{\mathsf I}
+\newcommand{\KL}{\mathsf D}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\ball}{\mathcal B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\refstart}{\begingroup\small\begin{thebibliography}{99}\setlength{\itemsep}{1pt}}
+\newcommand{\refend}{\end{thebibliography}\endgroup}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information and privacy \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries The Price of Causal Padding\par}
+\vspace{6pt}
+{\large A binary traffic model, conditional identity and exact bandwidth bounds\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/causal-padding}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Causal-Padding.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A service must send each response before it learns the next response size. How much bandwidth would knowledge of the future save? We study a fixed schedule with one variable payload at an unknown position. The observer sees the length vector. Every input's length law must lie within total variation $\varepsilon$ of one common simulator. If the final payload increment is at least the sum of the earlier increments, an exact minimax solution reduces to a scalar concave recursion and a conditionally identically distributed simulator. For $k$ earlier slots, the causal premium is strictly positive exactly when $1/(k+1)<\varepsilon<k/(k+1)$. Moving that dominant increment first eliminates this premium. For any fixed dominant position, placing the smallest increments before it in increasing order is optimal. We report 780 numerical linear-program comparisons and 3,715 authenticated frame round trips. In one synthetic workload, reordering reduced the worst conditional mean from 1,010 to 882 bytes. These are exact model costs and measured frame sizes under a specified observer.
+\end{abstract}
+
+\section{A short response is a decision}
+Suppose three tools report in fixed slots. Exactly one returns extra data. The first two can add 512 and 256 bytes respectively. The last can add 768. A small reply can be padded to the size of a large one in its own slot. Each reply must leave immediately. When the first reply is small, should the sender spend the 512 bytes?
+
+A sender that already knows which tool will return data can choose differently for the two remaining possibilities. A sender seeing the replies in sequence must make the same randomized decision in both cases. This simple restriction imposes a cost even when both senders may use arbitrary correlated randomness.
+
+\topic{Road map.}
+Sections 2--5 formalize the problem and solve three slots directly. Sections 6--10 derive the general optimum, identify the interval of strict loss and give an exact numerical procedure. Sections 11--13 test a working encoder. Section 14 solves the ordering problem. Section 15 covers prior work.
+
+\smallnote{The model fixes message count and order in advance. It asks how much the length field reveals. The conclusions do not cover timings, system logs or the contents of the messages.}
+
+\secstart{The observer and the scheduler}
+Write $H=k+1$ for the final slot, $k\ge1$. There is one active slot $X\in\{1,\ldots,H\}$. All responses have a fixed base length. Input $X=i$ requires an extra $w_i$ units in slot $i$ and zero units elsewhere. Every $w_i$ is positive. Set $w_H=c$ and $W=\sum_{i=1}^k w_i$. We assume $c\ge W$ unless stated otherwise. The first $k$ slots are called light and the distinguished slot heavy.
+
+The sender emits a mask $Y\in\bits^H$, where $Y_j=1$ selects the longer length in slot $j$. It must have $Y_i=1$ when $X=i$. Let $P_i$ be the conditional law of $Y$. The observer sees the mask through the public lengths. Subject to feasibility, minimize
+\[
+ C(P)=\max_i\EE_{P_i}\sum_{j=1}^H w_jY_j,\qquad
+ \rho(P)=\min_Q\max_i\TV(P_i,Q)\le\varepsilon .
+\]
+Here $0\le\varepsilon\le1$, $Q$ ranges over all probability laws on masks, and $\TV(P,Q)=\tfrac12\sum_y|P(y)-Q(y)|$. No prior on $X$ is required. A radius of zero means that this particular observer sees identical distributions. For any prior $\pi$ and length-only guess $g$, $\Pr[g(Y)=X]\le\sum_i\pi_i Q(g(Y)=i)+\varepsilon\le\max_i\pi_i+\varepsilon$, by applying the variation bound to each success event and averaging, including over any independent coins. For three equally likely positions at $\varepsilon=1/2$, this permits up to $5/6$ success.
+
+\topic{Causality.}
+The offline optimum $C_{\rm off}$ allows advance knowledge of $X$. The causal optimum $C_{\rm on}$ also requires
+\[
+ P_i(Y_{<i}=u)=P_H(Y_{<i}=u)\qquad(i<H,\ u\in\bits^{i-1}).
+\]
+Necessity follows because the active slot has yet to appear in either case. For sufficiency, use the conditional law of row $H$ before activation. At activation in slot $i$, condition row $i$ on the prefix already emitted and finish the sequence from that law. The displayed equalities give exactly the intended row. Conditional choices on zero-probability histories can be arbitrary.
+
+\topic{Scope of the binary assumption.}
+Allowing arbitrary nonnegative padding with increasing length cost cannot improve the optimum if a base record fits at the base length and a large record requires the full increment. Round each slot down to its last feasible public tier. This deterministic projection preserves causal implementability and cannot increase total variation.
+
+\secstart{Main results}
+Define
+\[
+ d=(1-2\varepsilon)_+,\qquad
+ h_k=\big[\min\{(k+1)\varepsilon-1,\ k-(k+1)\varepsilon\}\big]_+,
+\]
+where $z_+=\max(0,z)$. A binary law $Q$ is \emph{conditionally identically distributed} with respect to the observed past if for each $i$ all remaining bits have the same conditional marginal given $Y_{<i}$ \cite{berti}. The bits need not be independent or exchangeable. Write $\mathcal D(p)$ for such laws with marginal $p$.
+
+\begin{theorem}[Causal cost]\label{main}
+Under the assumptions in Section 2,
+\begin{align*}
+ C_{\rm off} &= c+Wd,\\
+ C_{\rm on} &= c+\min_{Q\in\mathcal D(1-\varepsilon)}
+                    \EE_Q\left[Y_H\sum_{i=1}^k w_iY_i\right]\\
+ &= c+\max_{A\ge0}\{(1-\varepsilon)G_1(A)-\varepsilon A\}.
+\end{align*}
+Starting with $G_{k+1}(A)=0$, the functions satisfy
+\[
+ G_i(A)=\max_{0\le b\le A}
+   \min\{b+G_{i+1}(A),\ w_i+G_{i+1}(A-b)\}.
+\]
+\end{theorem}
+
+\begin{theorem}[Strict interval and three slots]\label{gap}
+With the heavy slot last,
+\[
+ C_{\rm on}-C_{\rm off}\ \ge\
+ h_k\min_{1\le i\le k}\frac{w_i}{k+1-i}.
+\]
+The gap is zero wherever $h_k=0$. For $k=2$ the displayed inequality is an equality for all budgets. With the heavy slot moved first and weights otherwise unchanged, the causal optimum equals the offline optimum for every budget.
+\end{theorem}
+
+\topic{A reason to separate the results.}
+The second theorem tells a designer when reordering can help without solving for the optimal channel. The first also gives the magnitude for a longer schedule and identifies a class of simulators sufficient for optimality. The causal constructions use only the responses already seen. Reordering must be independently permissible for the application.
+
+\secstart{The value of advance knowledge}
+For any row $P_i$ and any feasible simulator $Q$, legality gives $Q(Y_i=1)\ge1-\varepsilon$. Applying the event bound again gives $P_H(Y_i=1)\ge d$ for each light $i$. The heavy row thus costs at least $c+Wd$. This applies to every ordering, even offline.
+
+\topic{An optimal offline law.}
+Identify each mask with its set of ones. Let $L$ denote the set of all light slots and let $U=L\cup\{H\}$. Use the simulator
+\[
+ Q=d\,\delta_U+\frac{1-d}{2}\delta_L+\frac{1-d}{2}\delta_{\{H\}},
+\]
+where $\delta_S$ denotes unit mass at $S$. In row $i$ keep every mask containing $i$ unchanged, and move the incompatible mass to $\{i\}$. The altered mass is $(1-d)/2\le\varepsilon$. When $i=H$ the resulting row costs exactly $c+Wd$. For $i\in L$, its cost is
+\[
+ d(c+W)+\frac{1-d}{2}(W+w_i)\ \le\ d(c+W)+(1-d)c .
+\]
+This proves the first identity in Theorem~\ref{main}.
+
+\topic{When the largest response is first.}
+Order the heavy slot first. Draw the same public-mask proposal privately. A proposal of $U$ is always emitted. Otherwise the first input distinguishes the heavy activity from all light possibilities. If the heavy input is active, emit just the heavy slot. If it is inactive, an $L$ proposal pads every light slot, and a heavy-only proposal pads none beyond the true active slot. The latter command can be executed as responses arrive without knowing which light slot will be active. These are the exact offline rows above.
+
+\topic{Two endpoints.}
+At zero error every slot has to be padded because any slot can be active. At $\varepsilon\ge k/(k+1)$ each row can emit its true singleton and use the uniform simulator over singletons. The largest row then costs $c$. A high allowance permits this deterministic disclosure. The cost criterion does not impose any separate bound on rare revealing events.
+
+\smallnote{The comparison prescribes a public order independent of the active slot. Choosing the order after inspecting the secret could itself add an observable field.}
+
+\secstart{Three slots by direct counting}
+Call the two light slots $A,B$ with increments $a,b$. Use letters such as $AB$ to denote masks. Write $u=P_H(Y_A=1)=P_B(Y_A=1)$ by causality and $v=P_H(Y_B=1)$. Both are at least $d$. In row $B$, with probability $1-u$ the output belongs to $\{B,BH\}$. In row $H$, with probability at least $1-u-v$ it equals $H$ alone. The three named masks omit $A$ and therefore have joint $Q$-mass at most $\varepsilon$. Applying the two event bounds gives
+\[
+ 2u+v\ge2-3\varepsilon,\qquad
+ a(u-d)+b(v-d)\ge \min(a/2,b)\,h_2 .
+\]
+The heavy row attains the lower bound if the extra mass is placed on the cheaper of the two coefficients.
+
+\topic{Witnesses.}
+At zero error pad all slots. At $1/3$ use $Q$ uniform over pairs and row $i$ uniform over its singleton and its two pairs. After $A$ is observed inactive, rows $B$ and $H$ give the same law for its emitted bit. The heavy row is worst since $c\ge a+b$. At $2/3$ use true singletons. It remains to describe budget $1/2$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Law & $a\le2b$ & $a>2b$\\
+\midrule
+$Q$ & $B,AB,H,AH$ & $A,BH$\\
+$P_A$ & $A,A,AB,AH$ & $A$\\
+$P_B$ & $B,B,B,AB$ & $B,BH$\\
+$P_H$ & $H,H,H,AH$ & $H,BH$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Each list is uniform over entries, including repetitions. In either column all rows share at least half of their mass with $Q$, and $P_B,P_H$ agree on the first bit.}
+
+The heavy costs are $c+a/4$ and $c+b/2$ respectively. In the first column the light costs are $a+(b+c)/4$ and $b+a/4$, both no larger than $c+a/4$. In the second they are $a$ and $b+c/2$, both no larger than $c+b/2$. Mix adjacent witnesses with the same mixing probabilities for their simulators. Convexity of total variation and the piecewise affine lower bound give equality throughout.
+
+\secstart{Building a causal law from conditional identity}
+Write $p=1-\varepsilon$. Given $Q\in\mathcal D(p)$, retain the full mask whenever it includes the true index. Move the residual $\varepsilon$ to the true singleton. In measure notation,
+\[
+ P_i(y)=Q(y)\one_{\{y_i=1\}}+\varepsilon\one_{\{y=\{i\}\}}.
+\]
+The rows are legal and each is within $\varepsilon$ of $Q$. This formula specifies a distribution with reference to the complete input. We must still prove that a sender can realize it in sequence.
+
+For every $i<H$ and prefix $u$ of length $i-1$, the corresponding mass is
+\[
+ P_i(Y_{<i}=u)
+ =Q(Y_{<i}=u,Y_i=1)+\varepsilon\one_{\{u=0\}}.
+\]
+By conditional identity the joint term is unchanged on replacing $Y_i$ by $Y_H$. Thus the expression equals the prefix mass in row $H$. Section 2 gives a causal implementation.
+
+\topic{Which row controls cost?}
+Put $q_{ij}=\EE_Q[Y_iY_j]$. Since each marginal is $p$,
+\[
+ d\le q_{ij}\le p,\qquad p-d\le\varepsilon .
+\]
+Row $H$ costs $c+\sum_{j=1}^k w_j q_{jH}$. Subtracting this from the cost of any light row $i$ gives
+\begin{align*}
+ &(w_i-c)(1-q_{iH})+\sum_{j\le k,\ j\ne i} w_j(q_{ij}-q_{jH})\\
+ &\hspace{1em}\le(w_i-c)(1-q_{iH})+(W-w_i)\varepsilon
+ \le (W-c)\varepsilon\le0.
+\end{align*}
+The last comparison uses $1-q_{iH}\ge\varepsilon$. Thus the heavy row is a worst row, giving the upper bound of Theorem~\ref{main}.
+
+\topic{What still requires proof.}
+The set $\mathcal D(p)$ is nonempty because independent Bernoulli draws are admissible. The optimization is a finite linear program over a compact set. The observer's original optimization over $Q$ did not impose conditional identity. Restricting it could in principle be suboptimal. To prove the matching lower bound we first solve the restricted problem in dual form.
+
+\secstart{A dual program on a binary tree}
+For each $i\le k$ and prefix $u$ impose
+\[
+ \EE_Q[(Y_i-Y_H)\one_{\{Y_{<i}=u\}}]=0 .
+\]
+Together with $\EE_Q Y_H=p$, these equations characterize $\mathcal D(p)$. In fact for $j\ge i$ the equation at $j$ can be summed over all extensions of $u$ to length $j-1$. Thus every remaining bit has the same conditional marginal on $u$. Zero-probability prefixes impose no restriction.
+
+By finite linear programming duality, minimizing the light contribution in Section 6 is equivalent to maximizing $-A+\beta p$ over real $A,\beta$ and real bids $b_i(u)$ such that, for every binary path,
+\[
+ -A+\beta y_H+\sum_{i=1}^k b_i(y_{<i})(y_i-y_H)
+ \ \le\ y_H\sum_{i=1}^k w_i y_i .
+\]
+Writing $K=\beta-A$ and suppressing prefix arguments, the two possible values of $y_H$ give
+\[
+ \sum_i b_i y_i\le A,\qquad
+ \sum_i [w_i y_i+b_i(1-y_i)]\ge K .
+\]
+The objective becomes $pK-(1-p)A$. The all-zero path requires $A\ge0$.
+
+\topic{An equivalent decision problem.}
+At a node with remaining budget $a$, choose a bid $b$. The zero branch collects $b$ and leaves the budget unchanged. The one branch collects $w_i$ and spends $b$. The greatest amount assured against every path is $G_i(a)$.
+
+A bid greater than $a$ is infeasible because a one followed by all zeros would overspend. Negative bids cannot improve the guarantee. Their zero branch earns less than the continuation value at $a$, while bidding zero guarantees at least that value. Backward induction therefore yields exactly the recurrence of Theorem~\ref{main}. This establishes the equivalence of its two optimization expressions.
+
+\smallnote{The bids are dual variables used in the proof. The actual encoder sends only padded records. No auction, transfer or economic interaction is required.}
+
+\secstart{Why the restriction costs nothing}
+The functions $G_i$ are nonnegative, nondecreasing, continuous and concave. To see this, start at the zero terminal function. Increasing budget enlarges the feasible bid interval and does not reduce either continuation. Mixing feasible bids and budgets preserves feasibility. Both branch rewards are jointly concave, so their minimum is concave and its maximum over the feasible bid interval is concave in budget. Continuity follows by writing the bid as a proportion of the budget and maximizing over the fixed compact interval $[0,1]$.
+
+\topic{A monotone bid.}
+At budget $a$, choose the largest $b\in[0,a]$ satisfying
+\[
+ b+G_{i+1}(a)-G_{i+1}(a-b)\le w_i.
+\]
+This is optimal since the zero reward strictly increases with $b$ and the one reward weakly decreases. At the chosen bid the zero reward attains the minimum, hence $b=G_i(a)-G_{i+1}(a)$. For fixed $b$, concavity makes the displayed increment nonincreasing in $a$. Thus the chosen bid is nondecreasing in available budget.
+
+Fix initial budget $A$ and follow these choices along every light path. The adaptive bids satisfy $0\le b_i\le B_i=G_i(A)-G_{i+1}(A)$, because the remaining budget never grows. Also $\sum_i B_i=G_1(A)$.
+
+\begin{proof}[Converse for Theorem~\ref{main}]
+Take any feasible causal rows and any accompanying simulator $Q$. Prefix consistency and legality give
+\[
+ \EE_{P_H}b_i=\EE_{P_i}b_i=\EE_{P_i}b_iY_i
+ \le \EE_Q b_iY_i+\varepsilon B_i .
+\]
+The inequality uses the TV event bound integrated over the level sets of a function in $[0,B_i]$. Since $0\le\sum_i b_iY_i\le A$ pathwise,
+\[
+ \EE_{P_H}\sum_i b_iY_i\ge\EE_Q\sum_i b_iY_i-\varepsilon A .
+\]
+Subtracting gives $\EE_{P_H}\sum_i b_i(1-Y_i)\le\varepsilon(G_1(A)+A)$. The pathwise reward guarantee then gives $\EE_{P_H}\sum_i w_iY_i\ge(1-\varepsilon)G_1(A)-\varepsilon A$. Maximize over $A$ and apply Sections 6--7.
+\end{proof}
+
+\secstart{When the premium is strictly positive}
+\begin{proof}[Proof of the general gap in Theorem~\ref{gap}]
+Set $p_i=P_H(Y_i=1)=d+s_i$ for light $i$, so $s_i\ge0$. Let $A_i$ be the event $Y_i=0$. For each input $j$ choose a measure $T_j$ of mass $1-\varepsilon$ dominated by both $Q$ and $P_j$, trimming the pointwise minimum if needed.
+
+Suppose $\varepsilon\le1/2$. For $i<j\le H$ we have
+\[
+ T_j(A_i)\ge1-\varepsilon-p_i=\varepsilon-s_i,\qquad
+ T_j(A_j)=0,\qquad Q(A_i)\le\varepsilon .
+\]
+The first inequality uses prefix consistency and the second uses legality. Thus $Q(A_i\cap A_j)\le s_i$. Inclusion-exclusion through the pair terms on $T_H$ now gives
+\[
+ 1-\varepsilon\ge T_H\left(\bigcup_{i=1}^k A_i\right)
+ \ge k\varepsilon-\sum_{i=1}^k(k+1-i)s_i .
+\]
+
+Suppose $\varepsilon\ge1/2$. Now $d=0$. Under $P_j$, the first one occurs at $j$ with probability at least $1-\sum_{i<j}p_i$. Under $Q$ subtract at most $\varepsilon$ from each such bound. These events are disjoint across $j=1,\ldots,H$, so
+\[
+ 1\ge(k+1)(1-\varepsilon)-\sum_{i=1}^k(k+1-i)s_i .
+\]
+Together the two estimates force $\sum_i(k+1-i)s_i\ge h_k$. The heavy-row excess is $\sum_i w_i s_i$, proving the stated lower bound.
+
+For $\varepsilon\le1/(k+1)$ let $Q$ omit each individual position with probability $\varepsilon$ on disjoint events and emit all ones otherwise. In row $i$ redirect just the mask missing $i$ to singleton $i$. Before activation every unresolved input moves the same mass from an all-one prefix to an all-zero prefix. This is causal. Any inactive bit is one with probability $1-2\varepsilon$, making the heavy row worst and attaining the offline bound. Section 4 covers the opposite endpoint.
+\end{proof}
+
+\smallnote{This argument proves strict separation on the full intermediate interval. For more than two light positions the quantitative lower bound need not equal the exact premium.}
+
+\secstart{An exact one-dimensional computation}
+Let $F(a)=a+G_{i+1}(a)$ for one backward step. This is continuous, strictly increasing from zero and unbounded. The optimal bid satisfies $F(a)-F(a-b)\le w_i$ with equality unless $b=a$. Hence
+\[
+ b=a-F^{-1}\big((F(a)-w_i)_+\big),\qquad
+ G_i(a)=F(a)-F^{-1}\big((F(a)-w_i)_+\big).
+\]
+This gives a direct algorithm on rational breakpoints. Include the origin among the knots of each function.
+
+\begin{proposition}
+For rational increments the new knots occur among the old knots $t$ and $F^{-1}(F(t)+w_i)$. Each step has at most twice as many knots as the previous one. All $G_i$ have a flat final ray and the dual maximum is achieved at a knot of $G_1$.
+\end{proposition}
+\begin{proof}
+On each old affine interval $F$ is affine with strictly positive slope. Its inverse can change slope only at the images of old knots. The positive part first changes at the shifted image of zero. Substituting in the update therefore gives the claimed list, using rational interpolation. If the next function is constant in the tail then $F$ has slope one there. For large $a$ the inverse argument also lies on that tail, so $G_i=w_i+G_{i+1}$ there. Induct from $G_{k+1}=0$. The objective is affine between knots and nonincreasing on the final ray.
+\end{proof}
+
+\topic{Examples for equal increments.}
+Use $w_i=1$ and $c=k$. The table shows remaining knots after removing collinear interior points, and cost at $\varepsilon=1/2$.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Light slots & Knots & Offline & Causal & Gap\\
+\midrule
+1 & 2 & 1 & 1 & 0\\
+2 & 4 & 2 & $9/4$ & $1/4$\\
+3 & 7 & 3 & $7/2$ & $1/2$\\
+4 & 14 & 4 & $33/7$ & $5/7$\\
+5 & 28 & 5 & $167/28$ & $27/28$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{The state variable is scalar. The representation can still grow exponentially. Computing the value and recovering the full transmitting law are different tasks.}
+
+\secstart{Cross-checking the optimization}
+The program \texttt{padding.py} compares three computations on synthetic inputs. First, it evaluates the breakpoint recursion using rational numbers. Second, it solves the conditional-identity program by linear programming, converts numerical probabilities to fractions and verifies every linear equality, prefix law, radius bound and cost exactly. If rational reconstruction fails, the experiment raises an error. No uniform guarantee about reconstructing arbitrary floating-point solutions is needed.
+
+\topic{An unrestricted comparator.}
+Independently, introduce variables $P_i(y)$ for every legal mask, arbitrary $Q(y)$ on all masks, and $z_{iy}\ge0$ satisfying
+\[
+ z_{iy}\le P_i(y),\quad z_{iy}\le Q(y),\quad
+ \sum_{y:\,y_i=1} z_{iy}\ge1-\varepsilon .
+\]
+Normalize each probability law. Bound each expected cost by a common variable and minimize it. For causal cases add only Section 2's prefix equations. This direct program does not use conditional identity, the heavy-row simplification or the dual recursion.
+
+\topic{Grid and outcomes.}
+Use $\varepsilon=j/12$ for $0\le j\le12$. The twelve ordered light-weight vectors are
+\begin{align*}
+ &(1),\ (1,1),\ (2,1),\ (1,3),\ (3,1),\ (1,1,1),\\
+ &(5,3,1),\ (1,2,3),\ (1,1,1,1),\ (4,2,3,1),\\
+ &(1,1,1,1,1),\ (1,3,2,5,4).
+\end{align*}
+Set $c=W$. All 156 reconstructed witnesses matched the exact dual values. The unrestricted programs ran separately for offline, causal heavy-last and causal heavy-first order at every grid point. All 468 numerical comparisons agreed with their predicted optima to absolute tolerance $10^{-7}$ in variable length units.
+
+\topic{Reproduction.}
+Run \texttt{python3 -B padding.py} and compare the JSON with \texttt{results.json}. The reference run used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and \texttt{cryptography} 50.0.0. An optimized interpreter rerun reproduced the report. Other LP versions may return different optimal witnesses and ticket counts. The mathematical optimum is the comparable quantity.
+
+\secstart{A byte-level experiment}
+Three generated workloads have light weights $(2,1)$, $(1,1)$ and $(1,1,1,1)$ with $c=W$. Each unit is 256 bytes. Each slot includes eight bytes of ordinary payload. The active slot adds its required increment. The sender prepends a two-byte big-endian length inside the protected body, adds zero padding to the chosen capacity and encrypts with the library's AES-GCM implementation \cite{aead}. The reader verifies and decodes every frame.
+
+\topic{Accounting.}
+A fresh 256-bit key is generated for the run. A 12-byte counter supplies a distinct nonce for each frame across all sessions under this key. The fixed number of slots and the public slot index are associated data known to both parties. There are 12 transmitted nonce bytes and 16 tag bytes. Each frame therefore has measured length
+\[
+ 8+2+12+16+256w_iY_i=38+256w_iY_i .
+\]
+This excludes transport headers, connection management and any separate framing bytes. The prototype operates in memory and assumes complete frame boundaries.
+
+\topic{How a causal sender samples the law.}
+Give all rational rows a common ticket denominator. Repeat each mask according to its integer numerator and sort each row lexicographically in transmission order. Draw one uniform ticket in advance. Until the active slot appears, read the ticket in the final row. At activation use the same ticket in the newly identified row. Equal prefix distributions mean each prefix occupies identical integer intervals in the two sorted rows. No past bit has to be changed. The experiment enumerates every ticket instead of estimating frequencies by sampling.
+
+\topic{Protocol scope.}
+The program checks correct recovery, actual serialized size and the consistency of the realized online masks. The TV calculation is for a projection that keeps frame lengths alone. It does not calculate statistical distance between ciphertext distributions, inspect the cryptographic primitive or assess an implementation's resistance to side channels. The mathematical theorem is independent of the library.
+
+\smallnote{Five budgets and three policies per workload give 45 comparisons of frame costs, covering 875 enumerated sessions and 3,715 authenticated round trips. No plaintext, key or ciphertext is stored in the report.}
+
+\secstart{Interpreting the measured difference}
+For the $(2,1,3)$ schedule, the heavy-last sender sometimes has to pad an early response because it cannot yet tell whether the large response is coming. Compare the policies by maximum expected bytes over the three possible active positions. Each expectation averages the exact ticket counts for that position.
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+TV budget & Offline & Heavy last & Heavy first & Saving from order\\
+\midrule
+0 & 1,650 & 1,650 & 1,650 & 0\\
+$1/10$ & 1,496.4 & 1,496.4 & 1,496.4 & 0\\
+$1/3$ & 1,138 & 1,138 & 1,138 & 0\\
+$1/2$ & 882 & 1,010 & 882 & 128\\
+$2/3$ & 882 & 882 & 882 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Worst conditional mean serialized bytes per session. We map row labels back to their original tool identities for comparison. The order itself is fixed before seeing any payload.}
+
+\topic{Why a worst-case metric matters.}
+At $1/2$ the chosen heavy-last witness cost 882, 498 and 1,010 bytes on the three individual rows. The heavy-first policy, mapped back to those original tool identities, cost 754, 626 and 882. The second tool's row grew even as the maximum dropped. The minimax theorem does not imply improvement for every input or every empirical distribution.
+
+\topic{A practical decision.}
+Moving the large slot first saved $128/1{,}010\approx12.67\%$ at this one budget. At a stricter allowance of $1/10$ it saved nothing. The benefit is a reason to check the order of independent tool responses if the single-active-slot assumption fits. It gives no basis for loosening a privacy requirement to obtain an apparent gain.
+
+\topic{Where to test next.}
+Real workloads can have several large responses, uncertain size increments, adaptive stops and queueing delays. A next study could fit those dimensions on a held-out trace with an explicit dependency graph, then compare a feasible ordering against the fixed-order optimum. Controls should include a different representation of the same response. A compact record can dominate an elaborate padding strategy if changing the format is allowed.
+
+\secstart{Ordering the responses}\label{app:order}
+Let $C(\mathbf w)$ denote the optimal causal cost at the fixed budget $\varepsilon$ for the listed order of increments. The dominant increment $c$ still satisfies $c\ge W$, where $W$ is the sum of all other increments. Its position is now arbitrary. Subscripts on bits and laws identify slots even when weights coincide.
+
+\begin{theorem}[Reduction to a final dominant slot]\label{thm:suffix}
+Let $\mathbf a$ be a possibly empty prefix of light slots and $\mathbf u$ a nonempty list of remaining lights with $v=\sum_t u_t$. Then
+\[
+ C(\mathbf a,c,\mathbf u)=C(\mathbf a,v,c).
+\]
+Moving $c$ later while preserving the order of lights cannot decrease cost. The last and penultimate positions give equal cost.
+\end{theorem}
+
+\begin{proof}
+First allow $c$ anywhere after $\mathbf a$, including between members of $\mathbf u$. Write $h$ for the dominant slot. Project to the order $(\mathbf a,v,c)$ by keeping the prefix, picking one remaining light $t$ with probability $\lambda_t=u_t/v$, and appending $Y_t,Y_h$ in that order. Write $D_t$ for this deterministic projection at fixed $t$, acting also on laws. For the simulator and the prefix and dominant rows use
+\[
+ Q'=\sum_t\lambda_t D_tQ,\qquad
+ P'_i=\sum_t\lambda_t D_tP_i.
+\]
+For the virtual light use $P'_v=\sum_t\lambda_t D_tP_t$. Legality holds. For each row the distance to $Q'$ is at most $\varepsilon$ by convexity and contraction of TV.
+
+For any prefix slot $i$, its row and the dominant row agree before $i$ because neither could have become active then. Similarly, each $P_t$ agrees with $P_h$ on the entire prefix $\mathbf a$. Thus $P'_v$ agrees with $P'_h$ before the virtual light. These are all the reduced prefix constraints, even when $h$ originally separated two of the remaining lights.
+
+The projected dominant mean equals its original mean since $v\sum_t\lambda_t\EE_{P_h}Y_t=\sum_tu_t\EE_{P_h}Y_t$. The converse in Section 8 lower-bounds the mean of this one row by $C(\mathbf a,v,c)$ for every feasible reduced channel. We need no comparison between the cost of the virtual row and the original light rows.
+
+For the reverse inequality put $c$ immediately after $\mathbf a$. Take an optimal reduced law, place the dominant bit after the prefix and copy the virtual bit into every tail slot. Apply this map to the simulator and every row, using the virtual row for each tail input. Costs are preserved and TV cannot increase. Until the dominant slot, its row and the virtual row agree on the prefix. At that slot the sender knows if the active input is in the tail. All tail inputs then use the same law. This proves causality. The earlier lower bound for arbitrary interleaving proves monotonicity. A one-element tail gives equality for the last two positions.
+\end{proof}
+
+\clearpage
+\subsection*{An adjacent exchange inequality}
+The scalar recursion also resolves how to order the light slots. The comparison holds for every budget, including those where many orders tie.
+
+\begin{theorem}[Ordering the lights]\label{thm:lights}
+With $c$ last, exchanging adjacent light weights $(a,b)$ for $(b,a)$ when $a\le b$ cannot decrease the causal cost. Increasing order therefore minimizes the cost and decreasing order maximizes it among orders with $c$ last.
+\end{theorem}
+
+\begin{proof}
+Fix the continuation after the pair, with recursion value $G$. Put $F(x)=x+G(x)$ for $x\ge0$ and extend $f=F^{-1}$ by zero on negative arguments. Then $f$ is convex, nondecreasing and $1$-Lipschitz because $F$ is concave, $F(0)=0$ and $F(y)-F(x)\ge y-x$ for $y\ge x$. For $w>0$ define on the real line
+\[
+ \delta_w(z)=f(z)-f(z-w),\qquad L_w(z)=z+\delta_w(z).
+\]
+Convexity makes $\delta_w$ nondecreasing. Thus $L_w$ is a continuous strictly increasing bijection, equal to the identity below zero.
+
+Write $T_wF$ for the new function $x+G_{\rm new}(x)$ after prepending weight $w$. With $t=F(x)$, Section 10 gives
+\[
+ (T_wF)(x)=x+t-f(t-w)=L_w(t).
+\]
+Its inverse, extended by zero, is $f\circ L_w^{-1}$. Set
+\[
+ s=L_b^{-1}(L_b(t)-a)=t-a+d_s,\qquad
+ r=L_a^{-1}(L_a(t)-b)=t-b+d_r .
+\]
+Here $d_s=\delta_b(t)-\delta_b(s)\ge0$ since $s\le t$, and similarly $d_r=\delta_a(t)-\delta_a(r)\ge0$. For any $d\ge0$,
+\begin{align*}
+ &[\delta_b(t)-\delta_b(t-a+d)]-[\delta_a(t)-\delta_a(t-b+d)]\\
+ &\quad=f(t-a)-f(t-b)-f(t-a+d)+f(t-b+d)\le0
+\end{align*}
+by convexity and $a\le b$. The two brackets are nonincreasing functions of $d$ with fixed points $d_s,d_r$ respectively. Consequently $d_s\le d_r$, since the reverse strict inequality would make the first bracket at $d_s$ at most the second at $d_r$.
+
+Substituting the extended inverses gives
+\begin{align*}
+ (T_aT_bF)(x)-(T_bT_aF)(x)
+ &=\delta_b(t)-\delta_a(t)-f(s)+f(r)\\
+ &=d_s-d_r+f(r-a)-f(s-b)\le0 .
+\end{align*}
+The last inequality uses $(r-a)-(s-b)=d_r-d_s\ge0$ and the Lipschitz bound. Each earlier recursion preserves pointwise order by its max--min definition. Maximizing the dual objective preserves this inequality as well. Repeated adjacent exchanges prove the extrema.
+\end{proof}
+
+\clearpage
+\subsection*{Optimal order when a slot is fixed}
+
+\begin{corollary}\label{cor:fixed}
+For any prescribed position of $c$, a minimizing order places the smallest light weights before $c$, in increasing order. The remaining lights may follow in any order. Over all permutations a maximum is attained by decreasing light weights followed by $c$.
+\end{corollary}
+
+\begin{proof}
+The extreme positions follow from Theorems~\ref{thm:suffix} and~\ref{thm:lights}. For an interior position reduce the tail to one light of weight $v$, then sort the preceding lights increasingly using Theorem~\ref{thm:lights}. Suppose the largest preceding light $a$ exceeds a weight $u$ in the original tail. Exchanging these actual slots replaces the final two reduced lights $(a,v)$ by $(u,B)$ with $B=a+v-u$.
+
+For fixed earlier lights and fixed $c$, the value as a function of these two weights is concave on their constant-sum segment. Indeed Theorem~\ref{main} expresses it as a minimum of affine functions over a common set of simulators. Since $u\le a,v\le B$, the old pair lies between $(u,B)$ and $(B,u)$. Concavity bounds the old value below by the lesser of the endpoint values, which is attained at $(u,B)$ by Theorem~\ref{thm:lights}. Thus the exchange and subsequent sorting cannot increase cost. Each such exchange strictly decreases the sum of preceding weights, so finitely many exchanges suffice. The global maximum follows by moving $c$ last and then sorting the lights decreasingly.
+\end{proof}
+
+\topic{When does the cost exceed the offline optimum?}
+If $j$ of $k$ light slots precede $c$, put $m=\min(k,j+1)$. Reduction preserves $c$ and $W$, hence the offline value. Theorem~\ref{gap} with $m$ effective lights gives a strict premium exactly for $1/(m+1)<\varepsilon<m/(m+1)$.
+
+\topic{Example.}
+Fix $c=10$ and $\varepsilon=1/2$. Insert $c$ after $j$ lights in either listed order. The entries are exact variable costs from the scalar recursion. Only the increasing row is claimed to be optimal at every fixed position.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Light order & $j=0$ & $j=1$ & $j=2$ & $j=3$ & $j=4$\\
+\midrule
+$(1,2,3,4)$ & 10 & $41/4$ & $43/4$ & $23/2$ & $23/2$\\
+$(4,3,2,1)$ & 10 & 11 & $35/3$ & 12 & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Reproduction.}
+Compare the output of \texttt{swap.py} with \texttt{swap-results.json}. For every permutation of $(1,\ldots,k)$, $k=3,4,5$, we compared the two rational curves at all merged knots for each ordered adjacent pair. This covers all affine intervals and the flat tails in 282 comparisons. At $c=W$ and $\varepsilon=i/20$, $1\le i\le19$, we checked 2,850 last-position extrema, 10,716 interior-position minima and 13,566 adjacent moves of $c$ using the reduced recursion.
+
+Separately, for seven light lists given in the script, $c=W+1$, all positions except last and $\varepsilon=i/12$, $0\le i\le12$, the original unrestricted causal LP agreed with the reduced value in all 312 comparisons to absolute tolerance $10^{-7}$.
+
+\secstart{Relation to earlier work}
+Variable packet sizes and their information cost were already studied in BIT-TRAPS \cite{bit}. Reed and Reiter optimize object-size padding \cite{reed}, while Jain, Reed and Reiter address dependencies among retrievals \cite{jain}. Traffic shaping for infinite streams and explicit event privacy appears in Xiong et al. \cite{xiong}. NetShaper addresses network-level differential privacy and congestion \cite{net}. Our finite problem fixes the release times, allows no deferral, measures a worst-input TV radius and compares two different information sets at the sender.
+
+The common-simulator viewpoint has roots in the comparison of experiments \cite{rag}. Hard support constraints are standard in privacy optimization \cite{liao}. The author's earlier work \cite{prior} asked whether one simulator could be optimal at several horizons for a fixed label experiment. Here the sender's causal constraints are central and the comparison is at one fixed terminal horizon. Conditional identity is an established probabilistic concept \cite{berti}. The specific mathematical link examined here is the equality between the unrestricted causal padding value, a conditional-identity optimization and a scalar budget recursion.
+
+A targeted search of the neighboring literatures did not settle whether the same value representation is known in another formulation. The finite tests establish consistency of the formulas and implementations within the listed cases. This working paper makes no assertion of priority.
+
+\refstart
+\bibitem{bit} S. Mathur and W. Trappe. \href{https://www.winlab.rutgers.edu/~suhas/BITTRAP_TIFS_2col.pdf}{BIT-TRAPS. Building Information-Theoretic Traffic Privacy into Packet Streams}.
+\bibitem{reed} A. C. Reed and M. K. Reiter. \href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}, 2021 preprint.
+\bibitem{jain} P. Jain, A. C. Reed and M. K. Reiter. \href{https://www.usenix.org/conference/usenixsecurity24/presentation/jain}{Near-Optimal Constrained Padding for Object Retrievals with Dependencies}. USENIX Security, 2024.
+\bibitem{xiong} S. Xiong, A. D. Sarwate and N. B. Mandayam. \href{https://arxiv.org/abs/2111.14992}{Network Traffic Shaping for Enhancing Privacy in IoT Systems}, 2021 preprint.
+\bibitem{net} A. Sabzi et al. \href{https://www.usenix.org/conference/usenixsecurity24/presentation/sabzi}{NetShaper. A Differentially Private Network Side-Channel Mitigation System}. USENIX Security, 2024.
+\bibitem{rag} M. Raginsky. \href{https://maxim.ece.illinois.edu/pubs/raginsky_ISIT11.pdf}{Shannon Meets Blackwell and Le Cam. Channels, Codes, and Statistical Experiments}. ISIT, 2011.
+\bibitem{liao} J. Liao, O. Kosut, L. Sankar and F. P. Calmon. \href{https://arxiv.org/abs/1806.00063}{Privacy Under Hard Distortion Constraints}, 2018.
+\bibitem{prior} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/10f12a2fc989ddd41652ab7d933b1d5b9c76063e/public-disclosure/Proof-and-Metadata.pdf}{What the Proof Leaves Public}. Working paper, 2026.
+\bibitem{berti} P. Berti, L. Pratelli and P. Rigo. \href{https://doi.org/10.1214/009117904000000676}{Limit Theorems for a Class of Identically Distributed Random Variables}. Annals of Probability, 2004.
+\bibitem{aead} Python Cryptographic Authority. \href{https://cryptography.io/en/stable/hazmat/primitives/aead/}{Authenticated encryption, AESGCM API}.
+\refend
+\end{document}

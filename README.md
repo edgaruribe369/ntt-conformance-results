@@ -2,6 +2,14 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · [Research papers](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
+## [Exact decisions and metadata privacy in model systems](inference-lab/)
+
+- [Two Rounds to Route a Request](inference-lab/two-round/Two-Rounds.pdf) · An exact two-round query law for hierarchical routing and tests on three trained intent classifiers. A separate margin guard gave the CPU speedup.
+- [The Price of Causal Padding](inference-lab/causal-padding/Causal-Padding.pdf) · Optimal bandwidth and ordering under a length-only observer with one active slot and a dominant response increment. The test covers 3,715 authenticated frame round trips.
+- [When One Tool Check Supports Both Answers](inference-lab/shared-checks/Shared-Checks.pdf) · When can a fixed set of weighted checklists be decided without evaluating every shared tool result? The document-routing experiment saved two calls over cancellation.
+
+[Cite these papers](inference-lab/CITATION.md) · [Download the research kit](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/inference-lab/Inference-Research-Kit.zip) · [Compare prior work](inference-lab/PRIOR-ART.md)
+
 ## [Information and privacy across public disclosures](public-disclosure/)
 
 Three working papers by Edgar Uribe cover sequential disclosure, Hamming-code layouts and statistical simulation. The package contains full proofs, LaTeX sources, 16 reproducible experiments and five additional tests.
@@ -32,6 +40,7 @@ How much pairing information does a team need to preserve its release rules? Thi
 
 | Research area | Start here | Paper or results | Reproduce |
 | --- | --- | --- | --- |
+| Routing, verification and privacy | [Inference lab](inference-lab/) | [Working papers](inference-lab/CITATION.md) | [Test suite](inference-lab/verify.py) |
 | Information theory and privacy | [Public disclosures](public-disclosure/) | [Three papers](public-disclosure/CITATION.md) | [Experiments](public-disclosure/atlas/) |
 | Signed release checks | [Model release lab](release-lab/) | [Consolidated paper](release-lab/paper/Signed-Agreement-Profiles.pdf) | [Benchmark](release-lab/benchmark.py) · [All cohorts](release-lab/analysis.json) |
 | Model release quality | [Prediction gate](trained-router/gate-cli/) | [Release paper](trained-router/paper/Model-Release-Gates.pdf) | [111 comparisons](trained-router/gate-replay.json) · [Adapter analysis](trained-router/fair-report/) |

@@ -1,0 +1,465 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Two Rounds to Route a Request},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, LLM harnesses, hierarchical classification, parallel queries, minimax scheduling},pdfsubject={Exact scheduling for hierarchical tool selection}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Two Rounds to Route a Request}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Algorithms and inference \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Two Rounds to Route a Request\par}
+\vspace{6pt}
+{\large Exact scheduling for hierarchical tool selection\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/two-round}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Two-Rounds.bib}{BibTeX}}
+\end{center}
+\begin{abstract}
+A router can evaluate several conditional models in parallel. How many unnecessary evaluations does it incur if it must return the exact best action after two rounds? We prove an exact minimax law for additive work above an optimal sequential certificate. With $H$ plausible branches the worst expected excess is
+\[
+ \frac{H-1/2}{1+\exp(\pi/(3\sqrt3))}-\frac12+O(H^{-1}).
+\]
+An optimal randomized first batch follows from a recursion on two moments of the number of deferred branches. Even an optimal randomized prefix can be suboptimal. We extend the game to multiple rounds and identify a computational boundary for repeated action labels. On three small trained intent routers the minimax strategy rarely needed a second round, yet a simpler strategy used less work on average. A separate root-margin shortcut matched all exhaustive decisions and reduced median time by factors of 1.45--1.68 in NumPy and 3.70--3.96 in C++ on one CPU. These timings measure routing alone.
+\end{abstract}
+
+\section{What a harness can safely skip}
+A request arrives. Its router scores ten families of tools. A second model inside each family scores fifteen actions. Committing to the highest-ranked family can be wrong. Its fifteen actions might split the vote, while the runner-up puts almost everything on one action.
+
+One may ask about families in sequence until no remaining family can win. A harness with a short deadline might instead have time for only two batches. The question here concerns the price of that restriction, in extra model evaluations per request. A probe reads a distribution. It never executes the corresponding action.
+
+The strongest theoretical result is the two-round law in Sections 5--8. The fastest measured rule is the elementary shortcut in Section 14. The distinction matters when deciding which idea to implement.
+
+\secstart{A query model for conditional scores}
+Let $p_i$ be the root probability of domain $i$, with $p_1>\cdots>p_D>0$ after sorting and $\sum_i p_i=1$. A probe of domain $i$ reveals its entire conditional distribution $q_i$ on $m\ge2$ actions. Unseen rows vary independently over closed simplexes. Action identities are disjoint across domains until Section 11. The router is a two-level scoring oracle, even if its actual implementation shares parameters.
+
+Award one unit for a correct action, $\lambda$ for another action in the correct domain and zero otherwise, where $0\le\lambda<1$. The model's expected utility and its row maximum are
+\[
+ u_{ia}=p_i[\lambda+(1-\lambda)q_{ia}],\qquad
+ s_i=\max_a u_{ia},\qquad s=\max_i s_i.
+\]
+Write $\alpha=\lambda+(1-\lambda)/m$. Then $\alpha p_i\le s_i\le p_i$, and every value in this interval is attainable. Give one action a probability between $1/m$ and one, distributing the rest equally. Hence $s\ge\alpha p_1$ and only
+\[
+ H=\#\{i:p_i>\alpha p_1\}
+\]
+heads can matter when no bound equals the threshold. The root is common to all methods and excluded from the query count. Each later probe costs one. Calls in a round are chosen before any reply from that round is seen.
+
+\topic{Guarantee.}
+Use the smallest original action index to settle ties. Algorithms must be exact on every completion. For the cost theorem consider strict root bounds with no threshold tie, and instances where no losing head's upper bound equals $s$. Ties within the winning head are allowed. The implementation retains a bound near equality and can do additional work. Claims of exactness concern the declared score, not whether the model understands the request.
+
+\topic{Why a worst case?}
+The harness can fix a policy before seeing the second-stage distributions. We seek a bound without estimating their joint law. An input is fixed before random choices are drawn. An observer choosing the input after seeing the schedule would define a different game. A small family of difficult inputs will suffice for the converse.
+
+\secstart{Serial certificates and a family of difficult inputs}
+\begin{proposition}
+The least possible number of probes on a given instance is $K=\#\{i:p_i\ge s\}$. Decreasing bound order achieves it without knowing $s$ in advance.
+\end{proposition}
+\begin{proof}
+A winning head has to be read. Otherwise changing the identity of its largest action, by putting all its mass on a different action, can change the answer. Every losing head with $p_i>s$ must also be read, since concentrating its row can beat the reported answer. These are precisely the required ranks. Conversely stop when every unread upper bound is strictly below the best revealed score. This reads the first $K$ ranks, including the winner, and stops. The count remains valid if $s$ attains the winner's own bound.
+\end{proof}
+
+The argument is the interval minimum certificate with signs reversed \cite{round}. The hierarchical score supplies both the initial pruning bound and a way to realize many different stopping ranks at the same root.
+
+\topic{Default completion.}
+Give every head a uniform row. The best score is $\alpha p_1$, so all $H$ plausible heads are necessary. For each $j\le H$ keep this default except at $j$. With $p_{D+1}=0$ choose its maximum strictly between
+\[
+ \max\{p_{j+1},\alpha p_1\}\quad\text{and}\quad p_j .
+\]
+The interval is nonempty by construction. The simplex argument of Section 2 realizes it. The winner is in row $j$ and the serial count is exactly $j$. Until a probe reads that row, every observation agrees with default.
+
+\topic{A small illustration.}
+Take $m=3$, $\lambda=0$ and root probabilities $(.40,.30,.18,.12)$. Here $H=3$. A uniform root-leading head scores only $.40/3$. A third head with maximum conditional probability $.9$ scores $.162$ and can beat the first two uniform heads. A first batch containing ranks 1 and 3 has already learned about that possibility. It still needs rank 2 because $.30>.162$. Extra work depends on the ranks read beyond the winning certificate.
+
+\secstart{An exact game on ordered batches}
+Allow $R$ parallel rounds of unrestricted width. Empty rounds are harmless. Restrict $1\le R\le H$ since $H$ rounds suffice. Write $r_i\in\{1,\ldots,R\}$ for a proposed round for rank $i$. Define
+\[
+ L_j(r)=\#\{i>j:r_i\le r_j\},\qquad
+ \opt=\inf_{\mathcal A}\sup_q \E[\,N_{\mathcal A}(q)-K(q)\,].
+\]
+Here $N$ counts probes after the root, and the supremum uses the cost convention of Section 2.
+\begin{theorem}\label{game}
+For any fixed admissible root,
+\[
+ \opt=\min_{\mathcal L(r)}\max_{1\le j\le H}\E L_j(r).
+\]
+\end{theorem}
+\begin{proof}
+Fix an algorithm's random tape and run it on the default. Each rank must be read. Let $r_i$ record its first round. On difficult input $j$ the entire batch reading $j$ is selected before any difference can be observed. Thus every rank counted in $L_j$ is read in addition to the necessary first $j$ ranks. This yields the lower bound after averaging over tapes and choosing a worst row. If correctness is almost sure, only finitely many default, difficult and single-row witness completions are needed for this bound, so their common correctness event still has probability one.
+
+Conversely draw an assignment and follow it, omitting scheduled heads whose bounds have already lost. For an arbitrary winning rank $j$, that head is still competitive at its scheduled turn. By the end of its round the best score equals $s$. No rank beyond $K$ can be read later. Every extra probe therefore has index $i>K\ge j$ and $r_i\le r_j$. This bounds the excess by $L_j$. Existence of a minimizing distribution follows from continuity on a finite simplex.
+\end{proof}
+
+This reduction is why the values can depend on $H$ alone. It uses the full range of unseen rows. Correlations known to the algorithm could make some difficult inputs impossible and reduce the value. Arbitrary execution times, batch width limits and different per-head charges are outside this game.
+
+\secstart{Why the first batch can skip a higher rank}
+Set $R=2$, write $S$ for the first batch and $V_H=V_{H,2}$, with $V_1=0$. The loss becomes
+\[
+ \ell_j(S)=H-j-\mathbf1_{\{j\in S\}}\#\{i>j:i\notin S\}.
+\]
+On a hit the excess is the number of selected ranks beyond $j$. On a miss it is $H-j$. Adding rank 1 to $S$ cannot raise any loss.
+
+\begin{proposition}
+The optimal deterministic excess is $\lfloor(H-1)/2\rfloor$. At $H=4$ the randomized optimum is $4/5$, strictly below the optimal randomized prefix value $5/6$.
+\end{proposition}
+\begin{proof}
+For a nonempty proper set of size $k$, the first selected rank loses $k-1$ and the first omitted rank loses at least $H-k-1$. The first $k$ ranks attain the larger bound. Minimizing over $k$ gives the stated value. Empty and full sets both have worst loss $H-1$.
+
+For four ranks, the following nonprefix mixture attains the row costs shown.
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+$S$ & Probability & $\ell_1$ & $\ell_2$ & $\ell_3$ & $\ell_4$\\
+\midrule
+$\{1\}$ & $1/5$ & 0&2&1&0\\
+$\{1,2\}$ & $3/5$ & 1&0&1&0\\
+$\{1,3\}$ & $1/5$ & 1&2&0&0\\
+\midrule
+Mean & & $4/5$ & $4/5$ & $4/5$ & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a matching lower bound solve for weights making all three sets indifferent. The equations $2w_2+w_3=w_1+w_3=w_1+2w_2$ give $w=(2,1,2,0)/5$. Each displayed set costs $4/5$. Adding rank 4 only increases earlier losses, and $\{1,2,3\}$ costs one. This exhausts undominated possibilities.
+
+For prefixes of lengths $1,2,3$, probabilities $(1/3,1/2,1/6)$ give $5/6$ on each nonfinal row. Weights $(1/3,1/6,1/2)$ on rows $1,2,3$ yield $5/6$ against each prefix. Full and empty cannot improve the value.
+\end{proof}
+
+\secstart{Two suffix moments solve the game}
+Read ranks backwards. After $i=H-j$ later ranks have been assigned, let $Z_i$ count those deferred to round two. Write $Q=1$ if rank $j$ joins round one, so $Z_{i+1}=Z_i+1-Q$. To keep expected loss below or equal to $t\ge0$, the next decision must satisfy
+\[
+ \E[QZ_i]\ge R_i=(i-t)_+ .
+\]
+Set $\mu_i=\E Z_i$, $B(z)=z(z-1)/2$ and $A_i=\E B(Z_i)$. Since $B(z+1)-B(z)=z$, feasibility requires
+\[
+ \mu_i\ge R_i,\qquad A_{i+1}\le A_i+\mu_i-R_i.
+\]
+For every nonnegative integer $z$ and integer $k\ge1$,
+$B(z)-kz+k(k+1)/2=(z-k)(z-k-1)/2\ge0$. Thus
+\[
+ \mu_i\le\Psi(A_i),\qquad
+ \Psi(a)=\min_{k\ge1}\left((k+1)/2+a/k\right).
+\]
+On $B(k)\le a\le B(k+1)$, mixing $k$ and $k+1$ realizes equality, proving which line attains the minimum.
+
+\begin{theorem}\label{mom}
+Start with $A_1=0$, $\mu_1=1$. At each $i=1,\ldots,H-1$ reject if $\mu_i<R_i$. Otherwise use
+\[
+ A_{i+1}=A_i+\mu_i-R_i,\qquad \mu_{i+1}=\Psi(A_{i+1}).
+\]
+The procedure succeeds exactly for feasible targets. A feasible law needs at most $H$ first batches.
+\end{theorem}
+\begin{proof}
+Defer rank $H$, maximizing both initial moments. Given support $\{k,k+1\}$ for the count, select first on atoms with count $k+1$, then $k$, stopping at $\E[QZ_i]=R_i$. Split only the final atom as needed. If some larger atoms remain deferred, all smaller ones advance and the new support lies in $\{k+1,k+2\}$. Otherwise it lies in $\{k,k+1\}$. This realizes both equalities, with at most one extra atom per step. Conversely the two inequalities and monotonicity of $\Psi$ imply by induction that no feasible competitor has either moment larger. Failure therefore certifies infeasibility.
+\end{proof}
+
+\secstart{Finite rational inversion}
+Put $n=H-1\ge1$. Extend $\Psi(a)=1+a$ to $a<0$ and continue the moment recursion even after failure. This extension agrees with the minimum of lines. Use the scalar residual
+\[
+ g(t)=t+\Psi(A_n(t))-n.
+\]
+\begin{theorem}
+$V_H$ is the unique nonnegative root of $g$. Repeatedly intersecting the right tangent with the horizontal axis, starting at zero, finds it in $O(H^2)$ rational steps, each using $O(H)$ recurrence evaluations.
+\end{theorem}
+\begin{proof}
+If a quota fails, the next $A$ decreases, $\Psi$ cannot increase and the positive quotas thereafter strictly increase. Failure persists to the last comparison. With no failure the final residual is nonnegative, including when $t>n$. Thus $g\ge0$ is equivalent to feasibility.
+
+Inductively $A_i(t)$ is continuous, nondecreasing, concave and piecewise affine. Indeed $a+\Psi(a)$ is increasing and concave, and $-(i-t)_+$ is concave and nondecreasing in $t$. Therefore $g$ shares these properties and is strictly increasing by the explicit $t$. We have $g(0)\le0$ since a feasible $\mu_n$ cannot exceed $n$, and $g(n)\ge0$. This proves the root claim.
+
+At a negative residual replace $t$ by $t-g(t)/g'_+(t)$. The right tangent dominates the concave function, so the new point does not overshoot. Each nonterminal step passes a slope change. At stage $i$ the only additional knots arise from $t=i$ or crossings of $B(k)$ by $A_i(t)$. Monotonicity permits one upward crossing per level. Since $A_i(t)\le B(i)$ by comparison with zero quotas, there are $O(i)$ new knots. All lines and updates are rational. This counts arithmetic operations, excluding growth in bit lengths.
+\end{proof}
+
+\topic{Example.}
+At $H=10$ the answer is $5890/2051\simeq2.87177$ with seven possible first batches. This reduces worst expected excess by $28.2\%$ relative to the deterministic value 4. The restricted prefix program gives $2.98690$. These are excess counts, not percentage reductions in total inference time.
+
+\secstart{The asymptotic constant and the half-step}
+\begin{theorem}\label{asym}
+As $H\to\infty$,
+\[
+ V_H=\frac{H-1/2}{1+\exp(\pi/(3\sqrt3))}-\frac12+O(H^{-1}).
+\]
+\end{theorem}
+\begin{proof}
+Write $t=V_H$. Summing losses over ranks, a fixed set $S$ saves at most $|S|(H-|S|)\le H^2/4$ from $H(H-1)/2$. Averaging gives $t\ge(H-2)/4$, while the deterministic bound gives $t\le(H-1)/2$. At the root $\mu_n=n-t$, and all $\mu_i$ are nondecreasing for the feasible construction.
+
+Set $y'=1-x/y$ with $y(0)=1$. For $v=x/y$,
+\[
+ \frac{dv}{dx}=\frac{1-v+v^2}{y},\qquad
+ \frac{d\log y}{dv}=\frac{1-v}{1-v+v^2}.
+\]
+Integrating the last expression from zero to one gives $\pi/(3\sqrt3)$. Indeed its numerator is half minus half the denominator's derivative, the log term vanishes, and completing the square gives the arctangent integral. Thus $y(E)=E$, $y'(E)=0$ for $E=\exp(\pi/(3\sqrt3))$. Parameterization by $v$ gives a smooth positive solution on a neighborhood of $[0,E+\eta]$ for some $\eta>0$, with $y(E+\eta)<E+\eta$. The crossing is unique there because $v$ increases.
+
+Put $T=t+1/2$, $M(s)=T y((s-T)/T)$, $b=\lceil t\rceil$. Through index $b$ all previous quotas vanish, so $\mu_b=b$, $A_b=B(b)$. Since $M(T)=T$ and $M'(T)=1$, Taylor expansion gives $M(b)=b+O(T^{-1})$ and $A_b-B(M(b))=O(1)$. Up to $\min(n,\lfloor T(1+E+\eta)\rfloor)$ we have $M=\Omega(T)$ and $M''=O(T^{-1})$.
+\[
+ \frac{d}{ds}B(M(s))=M(s)-(s-T)-M'(s)/2.
+\]
+Integrate over $[i,i+1]$, replacing the integral of $M$ by its trapezoid with error $O(T^{-1})$. The derivative term cancels the endpoint difference. Consequently
+\[
+ B(M(i+1))-B(M(i))=M(i)-(i-t)+O(T^{-1}).
+\]
+
+\clearpage
+\noindent{\large\bfseries Controlling the discrete error}\par\medskip
+For $i\ge b$ the actual increment is $\mu_i-(i-t)$. Since the greedy count is supported on adjacent integers, $A_i-B(\mu_i)=\mathrm{Var}(Z_i)/2\le1/8$. Both $\mu_i\ge b$ and $M(i)$ are bounded below by positive multiples of $T$. Applying the mean value theorem to $B$ yields
+\[
+ |\mu_i-M(i)|\le C\big(|A_i-B(M(i))|+1\big)/T.
+\]
+Thus the absolute moment error plus one grows by a factor at most $1+C'/T$ per step. Over $O(T)$ steps its initial bounded value remains bounded, since $(1+C'/T)^{O(T)}=O(1)$. The mean error is uniformly $O(T^{-1})$.
+
+If $n$ reached $\lfloor T(1+E+\eta)\rfloor$ infinitely often, feasibility at that index would imply $y(E+\eta)\ge E+\eta$ in the limit, a contradiction. The estimate therefore holds through $n$ for large $H$. Put $x_n=(n-T)/T$. Since $\mu_n=n-t$, we obtain
+\[
+ y(x_n)-x_n=\frac{1}{2T}+O(T^{-2}).
+\]
+The unique crossing and compactness force $x_n\to E$. The derivative of $y(x)-x$ there is $-1$. Inverting by Taylor expansion gives $x_n=E-1/(2T)+O(T^{-2})$. Consequently $n+1/2=(1+E)T+O(T^{-1})$. Substitution of $n=H-1$ and $T=t+1/2$ proves the asserted expression.
+\end{proof}
+
+\topic{Finite checks.}
+The exact rational solver enumerates its support and checks every row loss through $H=16$. Independently, a full first-batch linear program with rank 1 included verifies matching primal and dual values through $H=14$ (the first two cases are trivial). Floating bisection illustrates the rate without using the asymptotic formula.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$H$ & 32 & 128 & 512 & 2,048 & 8,192\\
+\midrule
+$V_H/(H-1)$ & .343167 & .350766 & .352660 & .353134 & .353253\\
+\bottomrule
+\end{tabular}
+\end{center}
+The limiting coefficient is $.3532920412$ compared with $.5$ deterministically. These large-$H$ numbers are numerical checks only. The constant follows from the proof above.
+
+\secstart{More rounds and a sharp change of regime}
+Write $B(H,R)$ for $\sum_{i=1}^R\binom{n_i}{2}$ with $H$ objects split as evenly as possible into $R$ parts. Assume $2\le R\le H$.
+\begin{theorem}
+\[
+ \frac{B(H,R)}{H-1}\le \opt\le \frac{B(H,R-1)}{H}.
+\]
+The lower bound is attained exactly when $2R>H$. In that regime $\opt=(H-R)/(H-1)$. If $q=\lfloor H/R\rfloor\ge2$, one can add $(q-1)/[(q+1)(H-1)]$ to the lower bound.
+\end{theorem}
+\begin{proof}
+For any assignment, the loss sum equals all within-round pairs plus the number $I$ of inversions, i.e., $i<j$ with $r_i>r_j$. Balancing minimizes the pair count. Rank $H$ loses zero, proving the lower bound. For the upper bound arrange $R-1$ balanced blocks around a circle, rotate uniformly and cut at the boundary between $H$ and 1, splitting at most one block. Process the linear blocks in order. Each rank loses at most its circular forward distance to the end of its original block. Averaging over rotations gives the upper bound.
+
+When $2R>H$, set $d=H-R$. Uniformly rotate $\{1,3,\ldots,2d-1\}$ on the $H-1$ possible pair starts, using the empty set if $d=0$. Since $2d\le H-1$, selected starts stay nonadjacent. Process each selected adjacent pair together and all others singly in order. Each nonfinal rank incurs unit loss with probability $d/(H-1)$, attaining the bound.
+
+Otherwise let $e=(q-1)/(q+1)$. Give the nonfinal ranks weights one except for $1+e,1-e$ at ranks 1 and 2. Put $D_i=(n_i-q)(n_i-q-1)/2\ge0$. Expansion shows the unweighted excess over $B(H,R)$ is $I+\sum_i D_i$. If $r_1\ge r_2$, then $L_1-L_2\ge1$. Else write $a=r_1<b=r_2$ and let $z$ count ranks after 2 strictly between these rounds. We have $I\ge n_a-1+z$ and $L_1-L_2=-(n_b-1+z)$. Since $n_a-1+D_a\ge q-1$ and $n_b-1\le q+D_b$ by integer arithmetic, weighted excess is at least $q-1-eq=e$. Divide by total weight $H-1$.
+\end{proof}
+
+\secstart{A finite solver for many rounds}
+Read ranks in order $H,H-1,\ldots,1$. The state $z\in\mathbb N^R$ counts how many already assigned ranks are in each round. At depth $i=\sum_t z_t$ the move to $z+e_t$ assigns rank $H-i$ to round $t$, costing that rank exactly $c(z,t)=\sum_{u\le t}z_u$.
+
+\begin{proposition}
+Send one unit of flow from zero through this graph to depth $H$. Minimize $v$ subject to conservation, nonnegativity and, at each depth $i<H$,
+\[
+ \sum_{|z|=i}\sum_{t=1}^R c(z,t) f(z,t)\le v .
+\]
+The optimum equals $\opt$, with at most $R\binom{H+R-1}{R}$ transition variables.
+\end{proposition}
+\begin{proof}
+An assignment gives a path. Averaging its edge indicators gives a feasible flow with the stated expected row losses. Conversely any such flow is a mixture of paths. At a reached state choose outgoing edges proportionally to their flows. Induction on depth recovers the edge marginals. Stars and bars counts the states of total at most $H-1$, giving the bound.
+\end{proof}
+
+Moving the current assignment one round later when that later round is empty in the suffix leaves its cost unchanged and can only lower costs of earlier ranks for any fixed continuation. Applying this operation at each depth justifies pruning those transitions. An unrestricted dynamic program independently checks the minimum weighted path for the solver's dual row weights. Since the maximum expected loss dominates any weighted average with probability weights, this supplies a lower check independent of pruning.
+
+\topic{Results.}
+All 55 programs with $1\le R\le H\le10$ passed both checks to $10^{-8}$. For 27 small games an explicit program over all assignments agreed. The nine two-round values agree with rational inversion. At $H=6,R=3$, the value is approximately $.730769$ versus a balanced average of $.6$. For $R=1$ every head is read and the value is $H-1$.
+
+Since $B(H,R)=H^2/(2R)-H/2+O(R)$ by balancing, the two bounds in Section 9 give $\opt\sim H/(2R)$ when $R\to\infty$ and $H/R\to\infty$. The formula need not be extrapolated to fixed $R$.
+
+\secstart{Repeated action names change the problem}
+Suppose paths can end at the same action. Sum their joint probabilities, with $\lambda=0$. Within a head each label occurs once. Each head has at least two choices. Consider an offline question given all actual rows and a unique winning action $c$. What is the smallest subset whose observed values certify $c$ strictly for every completion of unseen rows? Head totals here need not be distinct.
+
+\begin{theorem}
+With at most two appearances per label, minimum certificate size is computable in linear arithmetic work for binary heads, given the incidence lists. Deciding whether a certificate of size at most $k$ exists is NP-complete for ternary heads with rational masses.
+\end{theorem}
+\begin{proof}
+The guaranteed mass of $c$ is its observed mass. A rival's largest mass is its observed mass plus the totals of unseen heads containing it. For any single rival these two bounds can be attained together, allocating to that rival whenever possible and otherwise avoiding $c$. Thus strict pairwise tests are necessary and sufficient. They verify a proposed subset in polynomial time.
+
+Enumerate the at most four query patterns on the heads containing $c$. Its lower bound is now fixed. Each rival constraint is a monotone Boolean condition on at most two further query indicators. Its truth table is constant, forces one or both variables, or requires their disjunction. Reject impossible patterns, enforce forced choices and remove satisfied constraints. Remaining disjunctions form a vertex cover problem of maximum degree two because each binary head touches at most two rivals. On a path of $n$ vertices take alternate vertices for $\lfloor n/2\rfloor$ choices, optimal by disjoint edges. A cycle needs $\lceil n/2\rceil$ by edge counting and admits that many by alternation. Take the least feasible total.
+
+Reduce from vertex cover on graphs of maximum degree three \cite{cover}. Each vertex has a unit head split equally over incident edge labels, padded to three with fresh private labels. A special head of mass two assigns $3/2$ to $c$ and $1/4$ to each of two private labels. Normalize all masses together. The special head is necessary. An edge with both endpoints unseen can receive two units. One queried endpoint reduces that upper bound to at most $4/3$. Private labels cannot challenge $c$ once the special head is read. Thus the minimum is one plus the vertex cover number.
+\end{proof}
+
+\secstart{A trained two-level router}
+The example uses the ten domains and 150 in-scope intents of CLINC150 \cite{larson,data}. Regard each intent as an action that could be handed to a tool dispatcher. The test asks which action wins. It does not actually call a bank, calendar or other service. We exclude out-of-scope requests. A real dispatcher would require rejection handling and separate authorization.
+
+\topic{Splits.}
+Use the published 15,000 training, 3,000 validation and 4,500 test utterances. Lowercase and scan for runs of English letters or digits. Append adjacent bigrams, retain features seen twice in training, keep the first 36 feature IDs, use a fallback for empty inputs and mask padding. The resulting vocabulary has 12,133 entries including reserved IDs. Some utterances share features. In particular, 93 test arrays also occur among training arrays. Split accuracy should be interpreted accordingly.
+
+\topic{Model.}
+For feature embeddings $E_\ell\in\mathbb R^{64}$ in the request, each head $h=0,\ldots,10$ produces
+\[
+ a_{h\ell}=\frac{\exp(Q_h^\top E_\ell)}
+ {\sum_b \exp(Q_h^\top E_b)},\qquad
+ z_h=W_h^\top\sum_{\ell}a_{h\ell} E_\ell+b_h .
+\]
+The root has ten logits. Each domain has fifteen. Apply softmax to $z_h/T$ separately. $T$ here denotes inference temperature. The model is a small attention classifier with shared embeddings. A language-model harness could expose the same interface through locally normalized constrained choices, provided each query returns all probabilities over the stipulated choices.
+
+\topic{Training.}
+At temperature one, minimize the sum of root and true-domain cross-entropies using Adam, learning rate $.011$, moments $.9,.999$, stabilization $10^{-8}$, 100 shuffled minibatches per epoch and 12 epochs. Choose the lowest validation joint negative log-likelihood, selecting epochs 3, 3 and 2 for seeds 17, 41 and 79 respectively. Embeddings and output weights start as centered Gaussians of standard deviation $.09$, queries at $.04$, biases at zero. Training and evaluation use double precision.
+
+\secstart{Exact decisions versus average work}
+A one-batch policy asks all $H$ plausible heads. The two-round policies ask rank 1 alone, a first half of size $\max(1,\lfloor H/2\rfloor)$, an optimal randomized prefix, or the unrestricted minimax batch. All then ask remaining competitive heads in parallel. Average calls below integrate over the full schedule distribution, so no Monte Carlo approximation is needed for that column comparison.
+
+\begin{center}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$T$ & $\lambda$ & Serial & One batch & First 1 & Half & Prefix mix & Minimax\\
+\midrule
+1 & 0  & 1.0153 & 1.1392 & 1.0187 & 1.0287 & 1.0328 & 1.0321\\
+1 & .4 & 1.0071 & 1.0307 & 1.0076 & 1.0077 & 1.0085 & 1.0085\\
+2 & 0  & 1.0774 & 1.6773 & 1.0996 & 1.2049 & 1.2054 & 1.2006\\
+2 & .4 & 1.0288 & 1.0697 & 1.0307 & 1.0302 & 1.0316 & 1.0316\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Mean conditional probes per request, root excluded. Each row uses the same 4,500 requests for three training seeds. Exhaustive scoring always uses ten.}
+
+At $T=1,\lambda=0$, 12,395 of 13,500 seed--request pairs had $H=1$. The minimax schedule averaged 1.0076 rounds. Its purpose is to protect the worst row. Asking rank 1 first and then filtering used fewer probes on average. With $T=2,\lambda=0$, $H=1$ fell to 10,227 pairs and the average advantage of that simple policy grew to .1010 probes over minimax. Temperature two is a sensitivity check, not a calibrated forecast.
+
+\topic{Quality.}
+On the base objective, exhaustive scoring gave 11,574 correct decisions (85.73\%). Unconditionally committing to the root winner gave 11,559, with 100 different decisions overall. Exact agreement with the exhaustive model is a computational guarantee, independent of the correctness of the model itself.
+
+For each of four settings, three seeds and 4,500 requests we replayed five online policies against exhaustive scoring. All 270,000 comparisons agreed. We checked expected-policy supports separately. These comparisons reuse inputs and cannot be treated as independent evidence about generalization.
+
+\secstart{An inexpensive decision before dispatch}
+For $T=1$, $\lambda=0$ and $m=15$, compare the highest and second-highest root logits, $z_{(1)},z_{(2)}$. Then
+\[
+ z_{(1)}-z_{(2)}>\log 15
+ \quad\Longleftrightarrow\quad
+ p_1/15>p_2.
+\]
+On this event even the least concentrated winning-domain row has a better action than any other domain can supply. Score just that row. Otherwise score all rows. The guard is a direct consequence of Section 2. It avoids sorting and general-purpose scheduling. Unlike a blind root commitment it always has an exhaustive fallback.
+
+\begin{center}
+\includegraphics[width=.985\linewidth]{figure.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} Bars show the median across timed passes. Points show each pass's mean time per request. The two panels have different vertical scales. Each pair sees the same 4,500 pretokenized inputs in shuffled order.}
+
+\begin{center}
+\begin{tabular}{rrrrrrrr}
+\toprule
+ & &\multicolumn{3}{c}{NumPy} &\multicolumn{3}{c}{C++}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Seed & Exits & Full & Guard & Ratio & Full & Guard & Ratio\\
+\midrule
+17 & 4,157 & 61.78 & 36.78 & 1.68 & 13.10 & 3.31 & 3.96\\
+41 & 4,160 & 61.24 & 42.13 & 1.45 & 17.11 & 4.62 & 3.71\\
+79 & 4,078 & 62.38 & 37.04 & 1.68 & 13.00 & 3.51 & 3.70\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Microseconds per request. Ratios divide unrounded medians. Every timed prediction matched the saved exhaustive reference. Both kernels compute the root and all required conditional scores. Exits count requests that needed just one conditional head.}
+
+\secstart{What the timings leave unresolved}
+\topic{The slower controller.}
+A preliminary comparison on 600 seed-17 test requests revealed a performance reversal. Across seven timed passes, the vectorized exhaustive implementation took a median $84.31\,\mu$s per request, the general minimax controller $108.00\,\mu$s, the serial controller $102.84\,\mu$s and a loop over all domains $396.95\,\mu$s. Python control, indexing and small array operations can dominate the saved arithmetic. Choosing the loop alone as the baseline would exaggerate the benefit.
+
+\topic{Matched comparison.}
+After this exploratory result we specialized both full and guarded computation. For each domain with logits $z$, the log of its best conditional probability is $-\log\sum_a \exp(z_a-\max_b z_b)$. Adding the root logit suffices to compare domains. The full path evaluates this quantity across domains. The guarded path skips the normalization on a certified single head because only its argmax matters.
+
+Use one thread on an AMD EPYC 9V74, FP64, one warmup pass and randomized order within each paired pass. NumPy processes the heads of a request together in the full path. The C++17 implementation loops over domains using the same head function on both paths, compiled with GCC 14.2.0 at \texttt{-O3 -march=native}. The guarded path won 20 of 21 NumPy pairs and 33 of 33 native pairs. Timing uses a monotonic nanosecond clock around each entire pass. The scope includes the embedding lookup, root, scheduling and final choice. It excludes training, tokenization, I/O and external service latency.
+
+\topic{Limits.}
+These are measurements from one shared CPU environment with variable load. The second implementation reuses the trained weights and inputs. There is no independent hardware replication. Large batched matrix products, persistent model state or remote requests can change the answer. We chose the optimization after inspecting the initial run. A prospective test should specify the fallback, baseline and hardware in advance.
+
+The controllers keep a $10^{-13}$ probability margin at pruning boundaries. The specialized kernels require a logit gap exceeding $\log 15+10^{-12}$. Both are engineering tolerances, without a universal floating-point error proof. A certified numerical service would need error intervals or a higher-precision fallback near ties.
+
+\secstart{The boundary at two ranks per round}
+The discrete change in Section 9 has a more precise local law. Put $d=H-2R$, $0\le d\le R-2$, $m_0=d+1$ and $a=\lfloor(R+d)/m_0\rfloor\ge2$.
+\begin{theorem}
+\[
+ \frac12+\frac{3m_0}{2(H+1)}\le\opt\le \frac{a+1}{2a-1}.
+\]
+Thus for $0\le d=o(H)$ the value is $\frac12+\frac{3(d+1)}{2H}+O((d+1)^2/H^2)$. On the other side $d\le-1$ the exact value is $\frac12+\frac{d+1}{2(H-1)}$.
+\end{theorem}
+\begin{proof}
+Now $B(H,R)=R+2d$ and every singleton round adds at least one through the $D_i$ of Section 9. If $L_1=0$, rank 1 occupies a singleton round. If $L_{H-1}=0$ then $r_H>r_{H-1}$. The last round occupied by rank $H$ is either a distinct singleton or has an earlier occupant making an inversion with rank $H-1$. Therefore total loss is at least $R+2d+\mathbf1_{\{L_1=0\}}+\mathbf1_{\{L_{H-1}=0\}}$. If row means are bounded by $t$, each zero event has probability at least $1-t$. Thus $(H-1)t\ge R+2d+2-2t$.
+
+For the upper bound choose $m_0$ integers $b$ equal to $a$ or $a+1$ summing to $R+d$. Each component uses $2b$ ranks in $b$ consecutive blocks. Join successive components by identifying the last rank of one with the first of the next and merging their incident blocks. This gives $H$ ranks and $R$ rounds.
+
+With probability $p=1/(2a-1)$ use only pairs throughout. Otherwise choose one common fair orientation. Each component has one singleton at the indicated end, one triple placed uniformly among the other $b-1$ blocks and pairs elsewhere. At a join one incident block is a singleton, so in this latter case previous ranks incur no extra loss. The shared rank takes its loss from the right component. With all pairs, a join adds one to the left penultimate rank only.
+
+\clearpage
+\noindent{\large\bfseries Counting the losses across the join}\par\medskip
+Number the triple positions by $k=0,\ldots,b-2$, the number of pairs preceding the triple. In the two orientations the triple starts at $2k+2$ and $2k+1$ respectively. A pair contributes losses $(1,0)$, a triple $(2,1,0)$ and a singleton zero. Adding both orientations for fixed $k$ gives one everywhere except $2k+1$, $2k+2$ and $2b$, where the sums are $2,3,0$. This follows by adding the alternating pair patterns on either side and checking the four ranks from $2k+1$ through $2k+4$.
+
+Averaging over $k$ and orientation, the odd and even ranks through $2b-2$ have conditional means $b/[2(b-1)]$ and $(b+1)/[2(b-1)]$. The penultimate rank has mean $1/2$. The final rank is either shared or costs zero. Therefore the unconditional means are bounded respectively by
+\[
+ p+(1-p)\frac{a}{2(a-1)},\quad (1-p)\frac{a+1}{2(a-1)},
+ \quad 2p+(1-p)/2 .
+\]
+All three equal $(a+1)/(2a-1)$. The expansion follows since $a=H/(2m_0)+O(1)$. The opposite side follows from Section 9.
+\end{proof}
+
+\topic{Interpretation.}
+The leading correction to one half changes slope by a factor of three near the point where a schedule consisting entirely of pairs becomes possible. This concerns additive work above serial. It does not imply a threefold change in program speed. In the smallest boundary example $H=4,R=2$ the lower bound gives $.8$, attained by the nonprefix mixture of Section 5.
+
+\topic{Checks.}
+The transition script checked all 331 admissible pairs through $H=64$ with integer-weight witnesses. A shared uniform phase modulo the least common multiple of the $b-1$ values gives the required uniform marginals. Dependence across triple positions does not affect the proof. Ten smaller cases were also checked by unrestricted dynamic programming and a flow program, four by explicit enumeration of the assignment matrix. At $H=7,R=3$ the bounds are $.875$ and $1$, and the numerical optimum is $.921569$.
+
+\secstart{What if the number of aliases is unbounded?}
+The binary result in Section 11 depends on the number of appearances as well as the arity. Here is the complementary hardness statement.
+
+\begin{proposition}
+With unrestricted label multiplicity, strict offline certificate size is NP-complete to decide even for binary heads with positive rational masses.
+\end{proposition}
+\begin{proof}
+Use the cardinality version of subset sum with positive or zero integers $v_1,\ldots,v_n$, target $t$ and $1\le k\le n$. It is NP-hard since an ordinary subset-sum instance on $N$ items \cite{karp} can be padded with $N$ zeros and assigned cardinality $N$. Put
+\[
+ d_i=kv_i-t,\qquad \gamma=\frac1{4(1+\sum_i|d_i|)},\qquad
+ \theta=n-k/2+\gamma/2 .
+\]
+Give a special head mass $\theta$ on $c$ and $\theta/2$ on a private label. Each other head $i$ has mass $1/2+\gamma d_i$ on label $A$ and $1/2-\gamma d_i$ on $B$. Normalize globally. Each mass is positive and has polynomial bit length. We may restrict to the padded instances with $n=2k$. Then both rivals have actual mass at most $n/2+1/4<\theta$, so $c$ wins uniquely.
+
+The special head is necessary. Querying it and an index set $S$ gives worst rival mass
+\[
+ n-|S|/2+\gamma\left|\sum_{i\in S}d_i\right|.
+\]
+With fewer than $k$ ordinary heads this exceeds $\theta$. At exactly $k$ it lies strictly below $\theta$ precisely when the integer sum is zero, equivalently $\sum_{i\in S}v_i=t$. A certificate of size at most $k+1$ thus decides subset sum. Polynomial verification follows as in Section 11.
+\end{proof}
+
+\topic{Checks on both alias results.}
+The alias suite checked 51,348 query subsets on 843 labeled graphs of maximum degree three, including 148 direct enumerations of alternative completions. The binary algorithm matched exhaustive minima on 3,602 unique-winner path and cycle examples. A further 6,237 subset checks exercised the unrestricted multiplicity construction. These are offline certificates. They do not construct an efficient online dispatcher for arbitrary aliases.
+
+\secstart{Relationship to earlier work}
+Exact label-tree prediction already prunes by path probability. Jasi\'nska \cite{batch} studies batching across examples, and Wydmuch et al.\ \cite{tree} give exact search with additional label weights. Hierarchical credit has a separate classification literature \cite{cao}. We take the decision utility as given. BEAVER \cite{beaver} also exploits prefix probabilities in deterministic language-model verification.
+
+The closest conceptual comparison is query uncertainty \cite{round}. That work studies the number of rounds at fixed parallel capacity. Here a single request has a fixed round budget and an unrestricted batch size. We minimize additive excess over an instance-specific serial certificate. Reversing these resources changes the question. We make no priority claim for the interval certificate, probability bound, graph cover technique or margin shortcut.
+
+The candidates for further scrutiny are the exact suffix-moment reduction, its asymptotic correction, the near-pairing law and the specific label-multiplicity boundaries. Searches across parallel uncertainty queries, label trees, batched search, structured verification and minimum certificates found adjacent work. They cannot rule out an equivalent theorem under different terminology. An important next test is a frozen language model that exposes exact constrained scores, measured against optimized batching on independently provisioned hardware.
+
+\begingroup\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{batch} K. Jasi\'nska. \href{https://www.cs.put.poznan.pl/kjasinska/pubs/www-workshop.pdf}{Efficient Exact Batch Prediction for Label Trees}. Extended abstract, 2018.
+\bibitem{tree} M. Wydmuch et al. \href{https://www.cs.put.poznan.pl/mwydmuch/pdf/2021_psplt_sigir_paper\%2Bsupp.pdf}{Propensity-scored Probabilistic Label Trees}. SIGIR, 2021.
+\bibitem{cao} Y. Cao, L. Feng and B. An. \href{https://proceedings.mlr.press/v238/cao24a.html}{Consistent Hierarchical Classification with a Generalized Metric}. AISTATS, 2024.
+\bibitem{beaver} N. Wadhwa, T. Suresh, D. Banerjee and G. Singh. \href{https://arxiv.org/abs/2512.05439}{BEAVER. An Efficient Deterministic LLM Verifier}. arXiv 2512.05439.
+\bibitem{round} T. Erlebach, M. Hoffmann and M. S. de Lima. \href{https://arxiv.org/abs/2101.05032}{Round-Competitive Algorithms for Uncertainty Problems with Parallel Queries}. 2021.
+\bibitem{cover} P. Alimonti and V. Kann. \href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Some APX-completeness Results for Cubic Graphs}. Theoretical Computer Science 237, 2000.
+\bibitem{karp} R. M. Karp. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility Among Combinatorial Problems}. Complexity of Computer Computations, 1972.
+\bibitem{larson} S. Larson et al. \href{https://aclanthology.org/D19-1131/}{An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction}. EMNLP-IJCNLP, 2019.
+\bibitem{data} CLINC. \href{https://github.com/clinc/oos-eval/tree/828f8093932c8fe6ca7936c3d2e52903b1c523de}{Original CLINC150 repository and license}. Revision 828f8093, CC BY 3.0. Data are retrieved separately.
+\end{thebibliography}\endgroup
+\end{document}
