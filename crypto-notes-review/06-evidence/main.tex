@@ -1,0 +1,274 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What Finite Checks Establish in a Collection of 222 Research Notes},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, replication, edge weighting, enumeration},pdfsubject={Two list rules on all labelled four- and five-vertex graphs}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape What finite checks establish}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\note}[2]{\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/#1/README.md}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Graph theory and replication \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries What Finite Checks Establish in a Collection of 222 Research Notes\par}
+\vspace{7pt}
+{\large Two list rules on all labelled four- and five-vertex graphs\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/crypto-notes-review}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Finite-Evidence.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+We revisit a collection of working notes on cryptography and mathematics
+released in December 2026. We distinguish the coverage of an inventory
+from the evidence for individual claims. A case study asks how to test a
+universal existence statement on a finite domain without confusing the
+frequency of valid witnesses with the fraction of instances admitting one.
+For two edge-list rules on all 1,024 labelled five-vertex graphs, the same
+959 graphs admit witnesses. The corresponding numbers of valid weighted
+graphs are 329,196 and 779,241. The ordering reverses on graphs with
+exactly two edges. We derive the latter counts directly and give a
+reproducible enumeration. The calculation illustrates why the unit of
+analysis matters both for mathematical replications and for software
+conformance reports.
+\end{abstract}
+
+\section{Source and review protocol}
+The snapshot of Anthropic's \emph{crypto-notes} dated 22 December 2026
+contains an introduction numbered zero and entries 1 through 222
+\cite{repo}. The repository describes preliminary work. We use the
+entry number as the unit of coverage. Individual entries can include
+multiple manuscripts, programs or formalizations. Entry 17 is itself
+a reading guide. Counting entries as independent discoveries would
+inflate the apparent size of the evidence.
+
+The accompanying \texttt{note-index.csv} contains a description and
+review level for each positive entry. We compared all directory names
+with their README headings. For the first 17 entries we examined longer
+extracts, including the collection guide. For another 154 we sampled
+opening passages. The other 51 received heading classifications only.
+This is a purposive sample of topics with measurable implications,
+so we make no statistical estimate of how many results in the entire
+collection are correct.
+
+\begin{table}[ht]
+\centering
+\caption{Editorial grouping by entry number. The bins describe subject
+matter and confer no assurance level.}
+\begin{tabular}{lrl}
+\toprule
+Entries&Count&Primary emphasis\\
+\midrule
+1--16&16&Implementations, interfaces and applications\\
+17&1&Guide to the theoretical notes\\
+18--93&76&Public-key constructions and models\\
+94--138&45&Primitives, private computation and definitions\\
+139--177&39&Computational and proof complexity\\
+178--196&19&Algorithms, algebra and decidability\\
+197--222&26&Randomness, coding, combinatorics and information\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Three kinds of evidence}
+A report is easiest to assess when its quantifiers are visible. The
+following examples from the opening sections illustrate our classification.
+They remain attributed claims. We have neither rebuilt their Lean proofs
+nor assessed priority.
+
+\paragraph{A construction under conditions.}
+Note 30 describes evaluating a circuit over encrypted data with the depth
+specified during setup. Its authors explicitly flag the size of the proposed
+construction as a barrier to running it \cite{constructions}. A feasibility
+statement supplies neither a throughput figure nor implementation advice.
+Notes 118 and 120 concern share sizes. One asks about demanding access
+structures for short secrets, the other about per-bit costs for exceptionally
+long secrets. The seemingly opposed conclusions use different populations
+and denominators.
+
+\paragraph{A mathematical statement in a specified model.}
+Note 139 reports a superlinear circuit-size lower bound for a problem in
+polynomial time. Note 140 studies how many input queries are needed to
+estimate an acceptance probability on typical inputs. For one stated
+guarantee it asks for an error of at most one percentage point on 99\% of
+input strings. Neither claim is a timing estimate for a particular program.
+Note 169 concerns the size of proofs under specified inference rules
+\cite{complexity}. A separate claim in Note 142 concerns the impossibility
+of recognizing a four-dimensional sphere in full generality. Failure of
+a finite search on selected examples could not establish that impossibility.
+
+\paragraph{A property of an artifact.}
+Notes 7, 14 and 15 link standards, executable definitions and a processor
+model \cite{models}. An engineer needs to identify the particular bytes,
+machine behavior and assumptions covered by any theorem. A successful
+test of a library implementing the same standard cannot transfer the
+proof to a different binary. Similarly, Note 197's two-source randomness
+claim presupposes independence. Two responses from an API do not by
+themselves establish independent sources. Note 220 describes an inequality
+for the entropy of many quantum subsystems \cite{information}. It supplies
+no setting for a deployed encryption library.
+
+\section{A finite question with two denominators}
+We now examine a property one can actually enumerate. The original
+1-2-3 question asks for edge weights from $\{1,2,3\}$ that distinguish
+neighboring vertex sums on a graph without an isolated edge. Keusch
+proved the common-list result \cite{keusch}. Entry 214 reports an
+argument for arbitrary three-element lists \cite{list}. We do not assume
+the latter statement in our checks.
+
+Let $V=\{0,\ldots,n-1\}$, let $D$ contain its $N=\binom n2$ possible
+edges, and give each $e\in D$ a three-element list $L_e$. For
+$G=(V,E)$ define
+\[
+ W_L(G)=\#\left\{w\in\prod_{e\in E}L_e:
+ \sum_{e\ni u}w_e\ne\sum_{e\ni v}w_e\quad(uv\in E)\right\}.
+\]
+There is one empty assignment. An edge with two degree-one endpoints
+always has equal endpoint sums. Isolated vertices impose no constraints.
+Consider the two statistics
+\[
+ P_L=2^{-N}\sum_{E\subseteq D}{\bf1}\{W_L(G)>0\},\qquad
+ R_L=4^{-N}\sum_{E\subseteq D} W_L(G).
+\]
+$P_L$ weights every labelled graph equally. $R_L$ weights every graph
+together with a choice of weights equally. The latter experiment includes
+each possible edge independently with probability $3/4$. Indeed, one
+of four choices omits an edge and the other three include it. Therefore
+$R_L$ can also be written as
+\[
+ \sum_{E\subseteq D}(3/4)^{|E|}(1/4)^{N-|E|}\,
+             \frac{W_L(G)}{3^{|E|}} .
+\]
+This gives more mass to dense graphs than a uniformly sampled edge set.
+A claim about whether a witness exists concerns the indicator in $P_L$.
+Its interpretation differs from the success rate of a random assignment.
+
+\section{Two list rules and an exact reversal}
+The uniform rule $U$ uses $\{1,2,3\}$ everywhere. The varying rule $V'$
+uses $\{-i,0,i\}$ on the $i$th edge in lexicographic order of all of
+$D$, with ranks starting at one. A zero-weight edge remains present.
+The varying rule is intentionally a single deterministic family of lists.
+It depends on the vertex labels.
+
+\begin{theorem}
+Over labelled graphs with exactly two edges, the numbers of valid
+weighted graphs under $U$ and $V'$ are respectively
+$9n\binom{n-1}{2}$ and $4n\binom{n-1}{2}$. On any fixed triangle with
+all remaining vertices isolated, the corresponding counts are 6 and 20.
+\end{theorem}
+\begin{proof}
+Disjoint edges cannot have valid weights. Two incident edges form a
+path with edge weights $x,y$ and sums $x,x+y,y$. Both comparisons
+hold exactly when $x$ and $y$ are nonzero. Choose the central vertex
+and then its two neighbors. This gives the first assertion. On a
+triangle, cancel the common weight from each comparison. The three
+edge weights must be pairwise distinct. The common list permits $3!$
+orders. The varying lists intersect only in zero, so all $2^3$
+nonzero assignments and exactly $3\cdot2^2$ assignments with a single
+zero are valid.
+\end{proof}
+
+A general count of the exceptions gives a second independent check.
+An isolated edge component fixes the edge and forbids every other edge
+incident to its endpoints. If $j$ designated edges are disjoint, there
+are $2^{\binom{n-2j}{2}}$ ways to choose the remaining graph. Intersecting
+designations cannot both be isolated. Inclusion--exclusion thus gives
+the number of graphs with \emph{no} isolated edge as
+\[
+ A_n=\sum_{j=0}^{\lfloor n/2\rfloor}(-1)^j
+       \frac{n!}{2^j j!(n-2j)!}\,2^{\binom{n-2j}{2}} .
+\]
+For $n=5$ this is $1024-10\cdot8+15=959$. This calculation rules out
+65 graphs. It makes no existence assertion for the remaining 959.
+
+\section{Enumeration and replication}
+We used one loop over four states per potential edge, reserving a
+separate absence marker distinct from the integer zero. For each word
+we accumulated the vertex sums, tested each present edge, and incremented
+a counter indexed by its graph whenever all comparisons passed. Finally
+we checked each graph for isolated edges independently of its weights.
+The enumeration takes $O(N4^N)$ operations and $O(2^N)$ counters.
+The bounds explain the modest size of the experiment.
+
+\begin{table}[ht]
+\centering
+\caption{Independent finite check. The valid count includes the empty graph.
+The last column restricts that count to exactly two present edges.}
+\begin{tabular}{llrrrr}
+\toprule
+$n$ & Rule & Graphs with witnesses & Words & Valid & Two edges\\
+\midrule
+4 & Uniform & 55/64 & 4,096 & 1,861 & 108\\
+4 & Varying & 55/64 & 4,096 & 3,041 & 48\\
+5 & Uniform & 959/1,024 & 1,048,576 & 329,196 & 270\\
+5 & Varying & 959/1,024 & 1,048,576 & 779,241 & 120\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The varying rule yields more valid words overall, yet fewer in the
+two-edge stratum. At five vertices, graphs with six through nine edges
+account for 680,514 valid words under the varying rule. The shape of the
+input distribution therefore matters to a performance or coverage claim.
+The count of graphs admitting a witness equals $A_n$ for every row.
+This is a finite observation for the two stated list rules.
+
+\paragraph{Reproduction.}
+Run \texttt{python3 finite.py --check} in this paper's directory to
+recompute all four rows and the edge-count strata in \texttt{finite.json}.
+The earlier four-vertex baseline in \texttt{lab/tests/test\_graphs.py}
+instead visits graphs first and verifies each accepted witness using
+an incidence calculation. It agrees on both four-vertex totals.
+The five-vertex extension is separate from the archived 52 checks.
+
+\section{Limits and next questions}
+A finite sample of real-valued list choices cannot quantify over every
+list, and agreement on small graphs cannot establish a theorem for all
+orders. The varying family changes several features at once, including
+access to zero and the overlap of the lists. A controlled comparison
+could fix their sizes and vary only where one common restriction is
+placed. The companion paper on cycles develops that question.
+For software evaluations, the analogous reporting discipline is to state
+both how many distinct configurations were exercised and how many
+executions succeeded. Repeating a narrow configuration can increase the
+latter denominator without extending the former.
+
+\paragraph{Disclosure.} ChatGPT assisted with the review, drafting and
+code. This is a working paper pending author review.
+
+\begin{thebibliography}{9}
+\bibitem{repo} Anthropic. \href{https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9}{\emph{crypto-notes}}, 22 December 2026.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000017-index-of-encryption-and-complexity-notes/README.md}{Entry 17, reading guide}. All numbered links below refer to this snapshot.
+\bibitem{constructions} Claude. \note{000030-fhe-from-sparse-lpn}{30, leveled computation},
+\note{000118-secret-sharing-superlinear-shares}{118, share length} and
+\note{000120-long-secrets-cheap-sharing}{120, long secrets}.
+\bibitem{complexity} Claude. \note{000139-p-needs-superlinear-circuits}{139, circuits},
+\note{000140-aaronson-ambainis-proof}{140, query complexity},
+\note{000142-four-sphere-recognition-undecidable}{142, recognition} and
+\note{000169-frege-superquadratic-lower-bound}{169, proof length}.
+\bibitem{models} Claude. \note{000007-verified-ml-dsa}{7, machine code},
+\note{000014-standards}{14, specifications} and \note{000015-processor-model}{15, processor models}.
+\bibitem{information} Claude. \note{000197-two-source-extractors-negligible-error}{197, independent sources}
+and \note{000220-quantum-entropy-new-inequality}{220, quantum entropy}.
+\bibitem{keusch} R. Keusch. A solution to the 1-2-3 conjecture.
+\emph{Journal of Combinatorial Theory, Series B} 166 (2024), 183--202.
+\href{https://arxiv.org/abs/2303.02611}{arXiv:2303.02611}.
+\bibitem{list} Claude. \note{000214-list-1-2-3-conjecture}{214, Nonzero permanents and the List 1-2-3 Conjecture}.
+\end{thebibliography}
+\end{document}

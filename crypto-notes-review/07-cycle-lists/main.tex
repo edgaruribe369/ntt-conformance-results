@@ -1,0 +1,322 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Where to Restrict Edge Weights on a Cycle},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, graph theory, extremal combinatorics, list coloring},pdfsubject={Exact counts, extremal placements and an overlap threshold}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Where to restrict edge weights on a cycle}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Extremal graph theory \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Where to Restrict Edge Weights on a Cycle\par}
+\vspace{7pt}
+{\large Exact counts, extremal placements and an overlap threshold\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/crypto-notes-review}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Cycle-Lists.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A cycle has $q$ possible edge weights. A fixed number of its edges must
+use the same smaller set of $s$ weights, where $2\le s<q$. Which positions
+preserve the most assignments in which adjacent vertices have different
+incident sums? We give the maximum and minimum and count all labelled
+placements attaining them. On an odd cycle the relevant gaps are measured
+by steps of two edges. Below half density, maximizing placements concentrate
+all excess length in a single gap while every other gap has length two.
+With four two-element restrictions and three available weights, the
+13-cycle admits 682 assignments at the minimum and 2,294 at the maximum.
+A separate enumeration of vertex sums checks the formulas on 4,272
+placements. We propose an extension to two distinct restricted palettes.
+\end{abstract}
+
+\section{The placement question}
+Let $e_i=v_iv_{i+1}$ be the edges of a labelled simple cycle $C_n$,
+with indices modulo $n\ge3$. Choose $q$ distinct real weights forming
+a set $Q$, and a subset $S$ of size $s$. For a placement
+$M\subseteq E(C_n)$, a weighting $w$ takes its values in $S$ on $M$
+and in $Q$ elsewhere. An unmarked edge may still use a weight from $S$.
+Among assignments respecting these lists, count
+\[
+ F(M)=\#\{w:\sigma_i\ne\sigma_{i+1}\ \text{for all }i\},
+ \qquad \sigma_i=w(e_{i-1})+w(e_i).
+\]
+We fix $|M|=k$ and optimize $F$, distinguishing placements related
+by rotations or reflections.
+
+Keusch's 1-2-3 theorem gives existence with a common set of three
+weights on graphs without isolated edges \cite{keusch}. The list question
+in Note~214 of \emph{crypto-notes} \cite{note} motivates our change of
+objective. We count assignments on cycles with two nested lists, including
+lists of size two. No result here depends on the general list conjecture
+or the argument reported in the note.
+
+Brown, Erey and Li \cite{bel} and Brown and Erey \cite{be} study extremal
+restrained colorings. Their questions include fixing the number of colors
+forbidden at each vertex and varying which colors are forbidden.
+Here the forbidden set is fixed and its support moves, subject to a
+budget. We treat finite $q$. The method is elementary and we make no
+claim of priority for equivalent formulations of the result.
+
+\section{A gap formula}
+Cancelling a common summand yields
+\[
+ \sigma_i\ne\sigma_{i+1}\quad\Longleftrightarrow\quad
+ w(e_{i-1})\ne w(e_{i+1}).
+\]
+Reading indices by repeated addition of two therefore gives
+$g=\gcd(n,2)$ cyclic orders of length $m=n/g$. Call each order a
+component. For odd $n$ there is one component. For even $n$ the even
+and odd indices separate. When $n=4$ the components have length two,
+and testing the same inequality in both directions imposes one constraint.
+
+In a component with $r>0$ marks, let $d_1,\ldots,d_r$ be the positive
+distances to successive marks along this order. They sum to $m$. One
+mark gives a single gap $m$. Put
+\[
+ H_d=\frac{s(q-1)^d+(q-s)(-1)^d}{q}.
+\]
+For $(q,s)=(3,2)$ the first five values are $1,3,5,11,21$.
+
+\begin{theorem}[Component count]\label{th:count}
+The number of valid assignments in a marked component is
+\begin{equation}\label{eq:gap}
+ B_m(d_1,\ldots,d_r)=\prod_{i=1}^r H_{d_i}+(s-1)(-1)^m.
+\end{equation}
+An unmarked component contributes
+$B_m(\varnothing)=(q-1)^m+(q-1)(-1)^m$.
+The product of component counts is $F(M)$.
+\end{theorem}
+\begin{proof}
+Let $A=J_q-I_q$ with $J_q$ the all-ones matrix. Each transition
+has weight one exactly when the endpoint colors differ. Thus
+$(A^d)_{ab}$ counts all choices at the $d-1$ interior positions
+given endpoint colors $a,b$. The constant vector and its orthogonal
+complement give
+\[
+ A^d=(-1)^d I_q+\frac{(q-1)^d-(-1)^d}{q}J_q.
+\]
+Restrict rows and columns of this power to $S$, obtaining $T_d$ of
+size $s$. This leaves interior positions unrestricted. On the constant
+vector $T_d$ has eigenvalue $H_d$, while on the other $s-1$ dimensions
+its eigenvalue is $(-1)^d$. These spaces are common to all gaps because
+every mark uses the same list. Summing over successive mark colors
+gives $\tr(T_{d_1}\cdots T_{d_r})$. Evaluating the trace proves
+\eqref{eq:gap}, including $r=1$. Without marks use $\tr(A^m)$.
+Different components use disjoint variables.
+\end{proof}
+
+\section{Sharp extrema and all ties}
+For fixed $m$ and positive $r$, the second term of \eqref{eq:gap} is
+constant. Each factor $H_d$ is positive since it is a row sum of $T_d$,
+with $H_1=s-1\ge1$ and positive counts for $d\ge2$.
+
+\begin{lemma}[Two-gap exchange]\label{lem:exchange}
+For $i,j\ge2$, we have $H_iH_j>H_1H_{i+j-1}$.
+For $j>2$ and $i\ge1$ with $i\ne2$, we have $H_iH_j<H_2H_{i+j-2}$.
+\end{lemma}
+\begin{proof}
+Put $x=-1/(q-1)$ and $c=(q-s)/s$. Dividing
+$H_iH_j-H_aH_{i+j-a}$ by $(s/q)^2(q-1)^{i+j}$ leaves
+\[
+ (1+cx^i)(1+cx^j)-(1+cx^a)(1+cx^{i+j-a})
+ =c(x^i-x^a)(1-x^{j-a}).
+\]
+For $j>a$ the last factor is positive. Among $x^d$ with $d\ge1$,
+the smallest value occurs uniquely at exponent one and the largest
+uniquely at exponent two. Take $a=1$ and $a=2$ respectively.
+\end{proof}
+
+\begin{theorem}[Extremal gap multisets]\label{th:extrema}
+For $1\le r\le m$ the following are exactly the extremizers.
+Superscripts in square brackets denote multiplicities.
+\[
+\begin{array}{lll}
+ \text{minimum}& 1^{[r-1]},\ m-r+1 & \text{all } r,\\
+ \text{maximum}& 2^{[r-1]},\ m-2r+2 & m\ge2r,\\
+ \text{maximum}& 1^{[2r-m]},\ 2^{[m-r]} & m<2r .
+\end{array}
+\]
+Order the entries arbitrarily and substitute in \eqref{eq:gap}.
+\end{theorem}
+\begin{proof}
+Two gaps of length at least two can be replaced by a unit gap and
+the remaining length, strictly decreasing the product by
+Lemma~\ref{lem:exchange}. Thus a minimum has at most one nonunit gap.
+At a maximum, if a gap exceeds two every other gap must equal two,
+since any other pair involving the long gap permits a strict increase.
+If no gap exceeds two, counting ones and twos yields the last row
+or the all-two boundary. Every positive composition of $m$ occurs
+by choosing a start and walking the indicated distances. The finite
+set has extrema, and all permutations of each prescribed multiset
+give the same product. This proves sufficiency as well.
+\end{proof}
+
+\begin{corollary}[Multiplicity]\label{cor:ties}
+If a fixed optimal multiset has $b_d$ instances of gap $d$,
+its number of labelled placements is
+$\frac{m}{r}\,r!/\prod_d b_d!$. The empty placement occurs once.
+\end{corollary}
+\begin{proof}
+Distinguish a marked position in $m$ ways and order the gaps in
+$r!/\prod b_d!$ ways. Each placement is counted $r$ times, even
+when it has rotational symmetry.
+\end{proof}
+
+\section{Even cycles and the zero case}
+For an even cycle of length $2m$, let $L_j,U_j$ be the component
+extrema with $j$ marks and $\ell_j,u_j$ their multiplicities.
+Over $\max(0,k-m)\leq j\leq\min(k,m)$, the global extrema are
+\[
+    \min_j L_jL_{k-j},\qquad \max_j U_jU_{k-j}.
+\]
+For a fixed split the two placements are independent. A positive optimum
+requires both factors to attain their respective optimum. Multiply the
+two multiplicities and add across all tied splits. The components are
+labelled, so no division by two occurs.
+
+For a zero minimum set $z_j=\ell_j$ when $L_j=0$ and $z_j=0$
+otherwise. Write $P_j=\binom mj$. The number of placements at this split
+giving zero is
+\[
+ P_jP_{k-j}-(P_j-z_j)(P_{k-j}-z_{k-j}).
+\]
+When the maximum at a split vanishes, all its placements attain
+that maximum. For example, $C_6$ with $q=3,s=2,k=3$ has two ways to
+restrict a whole triangle in the step-two order. Each gives zero valid
+assignments. The other 18 placements give eight assignments apiece.
+
+\section{Example and independent enumeration}
+For $n=13$, $k=4$, $q=3$ and $s=2$, read the edge indices in order
+$0,2,4,6,8,10,12,1,3,5,7,9,11$. Table~\ref{tab:example} exhibits a
+more than threefold difference. Distributing the gaps as evenly as
+possible misses the maximum. There are 13 minimizing placements and
+13 maximizing placements among $\binom{13}4=715$ possibilities.
+\begin{table}[ht]
+\centering
+\caption{Three placements for $C_{13}$. The second column uses the
+original edge numbering.}\label{tab:example}
+\begin{tabular}{llrr}
+\toprule
+Gaps & Restricted edges & Product of $H_d$ & $F(M)$\\
+\midrule
+$1,1,1,10$ & $0,2,4,6$ & 683 & 682\\
+$3,3,3,4$ & $0,6,12,5$ & 1375 & 1374\\
+$2,2,2,7$ & $0,4,8,12$ & 2295 & 2294\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Independent calculation.}
+The supplied Python program visits every assignment in
+$\{1,\ldots,q\}^n$ for the ranges in Table~\ref{tab:check}. It computes
+all incident sums directly in the original edge order. For each valid
+assignment it records the set $T$ of positions whose weights lie in
+$\{1,\ldots,s\}$. That assignment contributes to every $M\subseteq T$.
+A superset sum over the resulting histogram yields all placement counts
+without invoking Theorem~\ref{th:count}. We check each count and, at each
+budget, both extrema and both multiplicities.
+\begin{table}[ht]
+\centering
+\caption{Checks over $3\le n\le n_{\max}$ and $2\le s<q$.
+Each budget is one $(n,q,s,k)$ combination.}\label{tab:check}
+\begin{tabular}{rrrrr}
+\toprule
+$q$ & $n_{\max}$ & Assignments visited & Placements & Budgets\\
+\midrule
+3&10&88,560&2,040&60\\
+4&8&174,720&1,008&78\\
+5&7&292,875&744&90\\
+6&6&223,776&480&88\\
+\midrule
+Total&&779,931&4,272&316\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+There were zero discrepancies across 51 triples $(n,q,s)$. The assignment
+total counts separate visits for different $s$. Table~\ref{tab:example}
+is a formula calculation outside this enumeration range.
+Run \texttt{python3 cycles.py --check} to compare the enumeration with
+\texttt{enumeration.json}. Running without the flag prints a fresh record.
+
+\section{A change of optimizer for different lists}
+The common-list hypothesis has a measurable consequence. Suppose exactly
+two marked positions in one component use sets $S_1,S_2$ of equal size
+$s$ with $t=|S_1\cap S_2|$. Let their gaps be $d,e$ with $d+e=m$.
+
+\begin{theorem}[Overlap threshold]\label{th:overlap}
+If $qt>s^2$, the optimizing gap multisets are those in
+Theorem~\ref{th:extrema} with $r=2$. If $qt<s^2$, the roles of the
+maximum and minimum reverse. When $qt=s^2$, every placement has the
+same count.
+\end{theorem}
+\begin{proof}
+Put $\lambda=q-1$, $a_j=(\lambda^j+\lambda(-1)^j)/q$ and
+$b_j=(\lambda^j-(-1)^j)/q$. These are the diagonal and off-diagonal
+entries of $A^j$. Of the $s^2$ ordered pairs of mark colors exactly
+$t$ are equal. The count is
+$t a_da_e+(s^2-t)b_db_e$. Expanding, the only term varying with the
+split is
+\[
+ \frac{qt-s^2}{q^2}
+ \left(\lambda^d(-1)^e+\lambda^e(-1)^d\right).
+\]
+Its coefficient is positive for identical lists ($t=s$). Comparing
+the sign to that case proves the assertion, including any ties.
+\end{proof}
+
+For $Q=\{1,2,3\}$, $S_1=\{1,2\}$ and $S_2=\{2,3\}$, one has
+$qt-s^2=-1$. A component of length five gives 15 assignments for
+gaps $(1,4)$ and 13 for gaps $(2,3)$. Thus first choosing the gaps
+as if all lists were equal and only then assigning the two types can
+lose solutions even on $C_5$. The companion \texttt{palettes.py}
+enumerates the cyclic words and checks this example using a direct
+recurrence over the last color with a fixed first color.
+
+\section{Research proposal}
+With three or more marked positions of two types, fix $q,s,t$ and
+the count of each type. Characterize the cyclic words maximizing the
+number of completions. The transfer between unlike lists has different
+row and column labels. Common invariant spaces no longer follow from
+the preceding argument. An initial test is to compare the best order
+for a fixed gap multiset with the best order subject to keeping all
+marks of one type consecutive among the marks. A strict difference
+would rule out that ordering rule. A finite search with no difference
+would leave the general problem open. A second question is whether
+an exact polynomial-time algorithm exists for fixed $q$ and two types.
+The arguments here establish neither claim.
+
+\paragraph{Disclosure.}
+ChatGPT assisted with the mathematical derivation, text and code.
+The manuscript is a working paper pending author review.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{keusch} R. Keusch. A solution to the 1-2-3 conjecture.
+\emph{Journal of Combinatorial Theory, Series B} 166 (2024), 183--202.
+\href{https://arxiv.org/abs/2303.02611}{arXiv:2303.02611}.
+\bibitem{note} Claude. Nonzero permanents and the List 1-2-3 Conjecture.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000214-list-1-2-3-conjecture/README.md}{Anthropic, crypto-notes, Note 214}, 22 December 2026.
+\bibitem{bel} J. I. Brown, A. Erey and J. Li. Extremal restraints for graph
+colourings. \href{https://arxiv.org/abs/1611.08920}{arXiv:1611.08920}, 2016.
+\bibitem{be} J. Brown and A. Erey. Restraints permitting the largest number
+of colourings. \href{https://arxiv.org/abs/1611.09536}{arXiv:1611.09536}, 2016.
+\end{thebibliography}
+\end{document}

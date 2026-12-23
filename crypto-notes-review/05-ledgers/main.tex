@@ -1,0 +1,206 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Payment rights and shared proof costs in ledger migration studies},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, ledgers, authorization, batching},pdfsubject={Independent exits, deadlines and batch sizes}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Payment rights and shared proof costs}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{proposition}{Proposition}
+\newcommand{\noteurl}[2]{\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/#1/README.md}{#2}}
+\newcommand{\pathcode}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Ledger migration \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Payment rights and shared proof costs in ledger migration studies\par}
+\vspace{7pt}
+{\large Independent exits, deadlines and batch sizes\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/crypto-notes-review}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Payment-Rights.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+For a payment system changing its cryptographic interfaces, two practical questions concern the rights retained by each participant and the bytes paid for by each transaction. We study them independently using two working notes on Bitcoin and Zcash. A finite authorization model requires every pre-existing right to have a timely route with the same approvals. We characterize this policy by a minimum completion time for each right. Enumeration of 512 synthetic route sets gives exactly 36 passing sets, in agreement with a direct count. A separate accounting model uses reported proof sizes to quantify the effect of batching. For a fixed 60~kB final proof, 500 payments incur a mean share of 120 bytes each. That figure excludes payment records and recipient traffic. All experiments use synthetic rights or published figures. Neither requires a live ledger.
+\end{abstract}
+
+\section{Introduction}
+
+A backup key can remain available even when a participant needs another person's consent to use it. A final proof can be small even when each payment requires a separate encrypted message. In both cases, an aggregate observation leaves a practical question unanswered. What can each participant still do, and which costs remain specific to each payment?
+
+The first case comes from a proposed Bitcoin output with alternative routes~\cite{poinsot}. The accompanying analysis in Note~11 of Anthropic's \emph{crypto-notes} asks how contracts can preserve independent actions when one route is retired~\cite{n11}. Our model makes the owner, action, required cooperation and deadline explicit. It deliberately uses a stricter rule than mere existence of a backup.
+
+The second case comes from Note~12, which uses the proposed Tachyon protocol as a setting for twelve experimental ledgers~\cite{n12}. These ledgers begin empty. The experiment leaves the migration of existing balances open. We separate the work sent for merging from the final proof shared across a batch. The two case studies involve different systems and answer different questions. No assumption connects their transaction formats.
+
+
+\section{A policy for preserving participant rights}
+
+\subsection{Actions, approvals and deadlines}
+
+The proposal reviewed in Note~11 includes a routine P-521 route and a backup based on a hash-based signature called SHRINCS. Choosing one route differs from satisfying every component of a hybrid key within a route~\cite{poinsot,n11}. The policy below concerns who can act. A person controlling multiple key components can still act alone. Counting signature algorithms would therefore be an unreliable way to count people.
+
+Let $H$ be a finite set of participants and $A$ a finite set of action labels. Define a right as a triple $r=(h,a,C)$ with $h\in H$, $a\in A$ and $C\subseteq H\setminus\{h\}$. The set $C$ lists the additional approvers needed for holder $h$ to take action $a$. An independent exit has $C=\varnothing$. We treat each triple as a separate permission. No hierarchy of roles or automatic inclusion of larger signing groups is assumed.
+
+The original policy supplies a nonempty finite set of rights $R$ and inclusive deadlines $d:R\to\mathbb{Z}_{\ge0}$. Each candidate route is a pair $(r,t)$ where $t$ is a nonnegative integer upper bound on completion time in blocks from a common switch event. The bound includes any allowance for relay, confirmation and operational delay. The model accepts these inputs as given.
+
+\subsection{An exact comparison}
+
+Let $S$ be a finite collection of candidate routes. Let $\pi(S)$ be the set of rights appearing in $S$. For each $r$ define
+\[
+ m_S(r)=\min\{t:(r,t)\in S\},\qquad \min\varnothing=+\infty.
+\]
+A passing policy must preserve every old right with at least one timely route. It must also introduce no additional permission.
+
+\begin{proposition}[Minimum completion bound]
+The policy passes if and only if
+\[
+ \pi(S)\subseteq R \quad\text{and}\quad
+ m_S(r)\le d(r)\quad\text{for every }r\in R.
+\]
+For any two collections using only approved rights, their union passes whenever either one passes.
+\end{proposition}
+\begin{proof}
+If the policy passes, every presented right is approved and a timely witness bounds the minimum for each required right. Conversely, each finite minimum at most $d(r)$ is attained by a route, since $S$ is finite. The subset condition excludes additional permissions. Finally, taking a union takes the pointwise minimum of the two completion bounds, which cannot increase a passing bound.
+\end{proof}
+
+The implementation rejects unapproved rights, retains the smallest duration for each remaining right and checks every deadline. The dictionary needs at most $|R|$ entries after input validation. This rule says nothing about the simultaneous feasibility of two individually timely actions that compete for one resource.
+
+
+\section{A finite experiment with independent exits}
+
+Suppose Alice and Bob require independent exits by blocks eight and ten, respectively. For compactness let $A_t$ and $B_t$ denote those exits with completion bounds $t$. Let $J_t$ denote an exit by Alice requiring Bob's consent. The durations are illustrative. Table~\ref{tab:cases} gives examples drawn from the policy tests.
+
+\begin{table}[h]
+\centering
+\caption{Required rights are $A$ by 8 and $B$ by 10.}
+\label{tab:cases}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Routes & Decision & Decisive property\\
+\midrule
+$A_8,B_{10}$ & Pass & Both inclusive deadlines are met.\\
+$A_{12},A_6,B_7$ & Pass & A timely witness exists for each right.\\
+$A_9,B_1$ & Reject & Alice would finish one block late.\\
+$A_1$ & Reject & Bob has no route.\\
+$J_1,B_1$ & Reject & Alice's exit requires a new approval.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The archived suite contains seven policy tests. In addition to the examples above, it checks the reverse change from joint to unilateral permission and rejects invalid durations or deadlines. All seven passed. The exact approval rule means that adding an undeclared permission can change a passing result even if every existing route survives.
+
+\subsection{Counting all subsets of a nine-route menu}
+
+For a separate experiment we supplied the following menu and enumerated every subset.
+\[
+ \{A_7,A_8,A_9\}\ \cup\
+ \{B_9,B_{10},B_{11}\}\ \cup\
+ \{J_7,J_8,J_9\}.
+\]
+The policy permits no $J$ route, so its three inclusion bits must all vanish. Of the eight ways to choose Alice's routes, two omit both timely options. Six choices remain. Bob has six choices by the same argument. The three groups use disjoint bits, hence the number of passing sets is
+\[
+ (2^3-2)(2^3-2)\cdot1=36.
+\]
+An independent Boolean expression on the nine inclusion bits supplied the expected decision for every row. The implementation agreed in all $2^9=512$ cases, giving 36 passes and 476 rejections. The appendix reproduces the enumeration. These counts are exact for the chosen menu. Its subsets have no assigned probability, so the observed fraction gives no estimate of a user's likelihood of losing access.
+
+A useful extension would assign a separate action label to each exit, refund and recovery obligation. When activation dates, fee rules or shared resources couple the actions, a schedule of joint behavior becomes an additional input. The present model evaluates each obligation in isolation.
+
+
+\section{Which proof bytes can be shared?}
+
+Note~12 distinguishes a proof submitted for merging from the proof that ultimately represents a batch~\cite{n12}. An application could pay the former on one link and publish the latter on another. In its hash-based design, the note also describes an approval dependency in preparing the proof. Storage accounting alone cannot measure that delay.
+
+Let $F>0$ denote final proof bytes for one batch of $n\ge1$ payments. Suppose each payment contributes $p\ge0$ further bytes on the same accounting boundary. Equal allocation gives
+\begin{equation}
+ T(n)=F+np,\qquad \overline T(n)=p+\frac{F}{n}.
+ \label{eq:cost}
+\end{equation}
+If the recipient message travels on a different channel, keep it in a separate column. Its amortized contribution is the per-payment message size on that channel. The merge input length $M$ alone cannot determine the number of merge submissions or the traffic between aggregators.
+
+\begin{proposition}[Batch size for a target mean]
+For constant $F>0$ and $p\ge0$, a finite batch can satisfy a mean budget $b$ exactly when $b>p$. In that case the least eligible positive integer is
+\[
+ n_{\min}=\left\lceil \frac{F}{b-p}\right\rceil .
+\]
+\end{proposition}
+\begin{proof}
+The mean in~\eqref{eq:cost} exceeds $p$ for all finite $n$. When $b>p$, rearranging $\overline T(n)\le b$ gives $n\ge F/(b-p)$. The ceiling gives the first eligible integer.
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{Reported proof sizes and mean final-proof shares. Decimal kB equal 1,000 bytes. The two rightmost columns use $p=0$ and exclude merge traffic.}
+\label{tab:cost}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Design in Note 12 & Merge (kB) & Final (kB) & $F/50$ (B) & $F/500$ (B)\\
+\midrule
+Tachyon, December model & 6.2 & 17.7 & 354 & 35.4\\
+Hash recursion & 81 & 60 & 1,200 & 120\\
+Lattice folding & 286 & 84 & 1,680 & 168\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At a target of 120 bytes for the final proof alone, the nominal sizes in Table~\ref{tab:cost} require at least 148, 500 and 700 payments respectively. These are calculated thresholds. The note also reports roughly 2~kB of encrypted recipient data per payment in its prototypes. If a service counts such traffic in the same budget, that component alone exceeds 120 bytes for every batch size.
+
+The five archived arithmetic tests all passed. They check both batch sizes, a single payment, independence from the merge column, exact reconstruction from fractional shares and rejection of invalid counts. Rational arithmetic preserves the nominal inputs without improving the precision of the reported sizes.
+
+
+\section{Interpretation and limits}
+
+A migration review can record each participant's independent actions before it tests a backup. It can separately name the channel, batch size and shared object when it quotes a byte figure. Both checks depend on the completeness of their inputs. The rights model cannot detect a contractual action absent from its policy. The accounting model cannot price a message omitted from its boundary.
+
+The ledger proposals remain research inputs. This study executes no consensus software, validates no script and generates no proof. Measured traffic, delays, confirmation behavior and migration of historical state require independent experiments. In particular, a constant final size is a modeling assumption for comparing the reported rows across batch sizes. The original note's models and executable prototypes have different validation scopes~\cite{n12}.
+
+\appendix
+\section{Replication instructions}
+
+{\raggedright We ran the twelve ledger checks on macOS Arm64 with Python 3.14.3. To repeat them, use \pathcode{python3 -B lab/tests/test_ledgers.py -v} from the project root. The main runner is \pathcode{lab/run.py}. Its record is \pathcode{lab/evidence/run.json}. Run the separate 512-case check below from \pathcode{lab/tests/} using Python 3.11 or newer with assertions enabled.\par}
+
+{\small
+\begin{verbatim}
+from test_ledgers import Right, Route, check_continuity
+from itertools import product
+a, b = Right("Alice", "exit"), Right("Bob", "exit")
+j = Right("Alice", "exit", frozenset({"Bob"}))
+routes = [Route(r, t+d) for r, t in [(a,8), (b,10), (j,8)]
+          for d in (-1, 0, 1)]
+count = 0
+for mask in product((False, True), repeat=len(routes)):
+    chosen = [r for r, m in zip(routes, mask) if m]
+    expected = any(mask[:2]) and any(mask[3:5]) and not any(mask[6:])
+    try:
+        check_continuity({a:8, b:10}, chosen)
+        actual = True
+    except ValueError:
+        actual = False
+    assert actual == expected
+    count += actual
+assert count == 36
+\end{verbatim}
+}
+\noindent\textbf{Disclosure.} ChatGPT assisted with writing and code. Author review is pending.
+
+{\small
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{poinsot} A. Poinsot et al. \href{https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338}{Design for a Bitcoin cryptography upgrade}. Delving Bitcoin, 7 December 2026.
+\bibitem{n11} Claude. \noteurl{000011-bitcoin-upgrade}{Notes on a design for a Bitcoin cryptography upgrade}. Anthropic, \emph{crypto-notes}, Note 11, README lines 5--21 and 71--77, commit \texttt{a9d52cd52f43}.
+\bibitem{n12} Claude. \noteurl{000012-pq-zcash}{Exploring post-quantum cryptography through Zcash}. Anthropic, \emph{crypto-notes}, Note 12, README lines 5--9, 25--37 and 94--98, commit \texttt{a9d52cd52f43}.
+\end{thebibliography}}
+\end{document}

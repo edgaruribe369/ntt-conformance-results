@@ -1,0 +1,158 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={From Verified Instructions to Signed Manifests: What a Signature Field Can Actually Carry},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, ML-DSA, verification, serialization},pdfsubject={What a signature field can actually carry}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape From verified instructions to signed manifests}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newcommand{\noteurl}[2]{\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/#1/README.md}{#2}}
+\newcommand{\labfile}[1]{\texttt{lab/tests/#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Implementation assurance \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries From Verified Instructions to Signed Manifests\par}
+\vspace{7pt}
+{\large What a signature field can actually carry\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/crypto-notes-review}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Signed-Manifests.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A correctness claim about a signing routine leaves an application-level question open. Can a producer store a signed object in the format its consumers accept? We examine the scope of three recent research notes concerning executable standards, processor models and ML-DSA binaries. We then test a separate set of installed libraries against four published examples and seven signature profiles. All seven profiles verified a synthetic release manifest and rejected a one-byte change. For an illustrative 4,096-byte field, four signatures fit in binary form and three fit after padded Base64 encoding. ML-DSA-65 crosses the boundary at 3,309 raw bytes and 4,412 encoded bytes. An exact capacity calculation extends the example to metadata and multiple signatures. These results concern local interface behavior and storage requirements. The formal proofs described in the research notes were not rerun.
+\end{abstract}
+
+\section{Introduction}
+
+A release system signs a sequence of bytes, serializes the result, stores it, and later asks a client to verify it. Each step has its own acceptance condition. A proof about a routine can establish a property of selected machine instructions under a model. A storage system can independently impose a maximum field length. Both may work exactly as specified while the combined release process fails to deliver a signature.
+
+This paper considers two practical questions. First, what information must accompany a claim that a particular signature implementation has been verified? Second, how can a team determine which representations of its signatures fit a fixed application budget? The first question motivates an examination of Notes 7, 14 and 15 in Anthropic's \emph{crypto-notes} collection \cite{binary,standards,cpu}. The second is addressed by a small independent experiment and an explicit byte calculation.
+
+The example uses a synthetic release manifest rather than a deployed update service. The 4,096-byte limit is a hypothetical interface constraint chosen to expose the difference between the binary and text forms. No standard cited here requires this limit.
+
+\section{Scope of the reported verification}
+
+\paragraph{From documents to definitions.}
+Note~14 reports a Lean transcription covering 31 NIST publications, 55 RFCs, SEC~1 and the relevant part of X.690, a total of 88 documents \cite{standards}. The definitions provide an executable interpretation with references back to individual clauses. A reviewer still has to decide whether the chosen edition, options and handling of exceptional inputs match the intended application. Published examples provide an independent check on particular interpretations.
+
+\paragraph{From definitions to machine instructions.}
+Note~7 reports theorems about particular x86-64 and AArch64 machine-code bytes for ML-DSA-44, ML-DSA-65 and ML-DSA-87 \cite{binary}. The stated scope concerns the internal functions in Algorithms 6--8 of FIPS 204 \cite{dsa}. The main security argument idealizes SHAKE. The note separately describes single-call implementation properties with the concrete hash code. These statements involve different assumptions. A consumer should identify the exact theorem and binary relevant to each claimed property.
+
+\paragraph{From instructions to hardware.}
+Note~15 describes the processor semantics used by Note~7 and reports comparisons with eight Intel or AMD processors and four Arm processors \cite{cpu}. Such tests provide evidence for the instruction forms exercised on those machines. A statement about observable events in a model covers only the observations it defines. Physical timing, the runtime's dispatch decisions and application error handling each need a separate account.
+
+\paragraph{Evidence for an installed release.}
+A practical review starts with the specification revision and clause, then records the theorem, toolchain, covered binary identity, processor assumptions and application entry point. A distributor can supply the missing link between a proved artifact and the library its product loads by documenting the build and showing which bytes and dispatch path the product uses. No identity match to the files in Note~7 is claimed for the local OpenSSL or Node.js installations in this study.
+
+\section{A delivery condition and an exact capacity bound}
+
+Let \(m\) denote the precise manifest bytes and \(s\) a valid signature for those bytes under an agreed profile and public key \(k\). Let \(E\) encode the signature, \(T\) store and retrieve the encoded value, and \(D\) decode it. Let \(L\) be a storage limit in bytes and \(h\) the number of other bytes charged against the same limit. For this lossless format the application expects
+\begin{align}
+ h+|E(s)|&\le L, \label{eq:fits}\\
+ D(T(E(s)))&=s, \label{eq:round}\\
+ \operatorname{Verify}(k,m,D(T(E(s))))&=1. \label{eq:verify}
+\end{align}
+Equation~\eqref{eq:fits} describes representability. Equation~\eqref{eq:round} requires byte preservation. With fixed inputs, a deterministic verifier and a valid original signature, the third follows from the second. In a deployment, the consumer must also obtain the right public key, algorithm identifier and manifest bytes. The local tests exercise the original signature and the length calculation separately. There is no production storage layer \(T\) in this experiment.
+
+\paragraph{Padded Base64.}
+For \(n\) raw bytes, standard Base64 without line breaks produces \(b(n)=4\lceil n/3\rceil\) ASCII bytes, including padding \cite{base}. If \(0\le h\le L\), the largest permissible raw signature is
+\begin{equation}
+ n_{\max}(L,h)=3\left\lfloor \frac{L-h}{4}\right\rfloor .
+ \label{eq:max}
+\end{equation}
+Indeed, the integer \(\lceil n/3\rceil\) cannot exceed \(\lfloor(L-h)/4\rfloor\). Each full four-character output group can accommodate at most three input bytes, and a multiple of three achieves this bound. If \(h>L\), the fixed overhead alone exceeds the budget.
+
+For \(L=4{,}096\) and \(h=0\), the maximum is 3,072 raw bytes. An input of 3,073 bytes needs 4,100 encoded bytes. These two cases supply adjacent boundary fixtures for an application test. If an object contains \(r\) separately encoded signatures of lengths \(n_1,\ldots,n_r\), the corresponding budget becomes
+\begin{equation}
+ h+\sum_{i=1}^r 4\left\lceil n_i/3\right\rceil\le L.
+ \label{eq:multi}
+\end{equation}
+Each field pays its own padding cost. Encoding an entire binary envelope once is a different format and requires its own measurement.
+
+\section{Reference experiment}
+
+The archived run used Python 3.14.3, the OpenSSL 4.1.1 command-line interface and Node.js 26.15.0 on Darwin arm64. Tests used fresh keys and local data. The following measurements are independent of the proof artifacts reported in the three notes.
+
+\paragraph{Published examples.}
+Python's standard library computed SHA-256 on the three ASCII bytes \texttt{abc}, SHA3-256 on the empty string and HMAC-SHA-256 on the first RFC 4231 example \cite{sha2,sha3,hmac}. The OpenSSL CLI computed the 32-byte intermediate and the 42-byte final output for the first HKDF-SHA-256 example in RFC 5869 \cite{hkdf}. Each byte comparison passed. The same module exercised ECDH on P-384 and P-521, checking agreement on 48 and 66 bytes respectively. It signed with OpenSSL's \texttt{dgst} and verified with \texttt{pkeyutl} on each curve. The two commands share a provider environment.
+
+\paragraph{Signature profiles.}
+The signed input was the ASCII string \texttt{release=2026.12.1} followed by a single line feed. The negative control changed its last digit to \texttt{2} while retaining the line feed. Node.js exercised Ed25519 and 3,072-bit RSA-PSS, the latter with SHA-256 and a 32-byte salt. OpenSSL exercised the three ML-DSA parameter sets and two SHA2 variants of SLH-DSA \cite{dsa,slh,slhrfc}. For these five profiles the test also exported the public key as DER SubjectPublicKeyInfo, converted it to PEM and recovered identical DER bytes. The verifier accepted the original manifest and rejected the edited one for all seven profiles.
+
+\paragraph{Encoded lengths.}
+The signing tests checked the observed raw lengths against the profile-specific expectations. A separate Python test encoded zero-filled byte strings of those lengths and checked the resulting sizes. Padded Base64 length depends only on the input length, so this isolates the size calculation. The test does not send a signed object through a queue or database.
+
+\begin{table}[htbp]
+\centering
+\caption{Lengths in bytes. Margin is \(4{,}096-b(n)\) for a single encoded value without metadata. Negative values indicate the additional capacity required.}
+\label{tab:sigs}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Signature profile & Raw \(n\) & Padded Base64 \(b(n)\) & Margin \\
+\midrule
+Ed25519 & 64 & 88 & \(+4{,}008\) \\
+RSA-PSS, 3,072 bits & 384 & 512 & \(+3{,}584\) \\
+ML-DSA-44 & 2,420 & 3,228 & \(+868\) \\
+ML-DSA-65 & 3,309 & 4,412 & \(-316\) \\
+ML-DSA-87 & 4,627 & 6,172 & \(-2{,}076\) \\
+SLH-DSA-SHA2-128s & 7,856 & 10,476 & \(-6{,}380\) \\
+SLH-DSA-SHA2-128f & 17,088 & 22,784 & \(-18{,}688\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and implications}
+
+Table~\ref{tab:sigs} gives four fits in binary form and three in text form. ML-DSA-65 is the only row whose classification changes. It leaves 787 bytes in the hypothetical binary field and exceeds its text counterpart by 316 bytes. Because 3,309 is divisible by three, its Base64 representation contains no padding characters. Removing trailing padding would therefore recover no space in this example.
+
+A different consequence appears when planning an envelope with two required signatures. Combining the Ed25519 and ML-DSA-44 rows as separate fields consumes \(88+3{,}228=3{,}316\) bytes. At most 780 bytes remain for all names, delimiters and other metadata. The corresponding RSA-PSS and ML-DSA-44 example consumes \(512+3{,}228=3{,}740\) bytes and leaves 356. These are consequences of Equation~\eqref{eq:multi}. They do not specify which signers a release policy ought to trust or which algorithms it should require.
+
+The lab also checked authenticated encryption with AES-256-GCM and ChaCha20-Poly1305. Both recovered the synthetic message with the original associated data and rejected a changed header. This is a useful control for an application that separately protects its transport metadata. It provides no evidence about whether a signing service serializes a complete manifest correctly.
+
+\section{Limitations and follow-up}
+
+The profile table compares representations. The rows have different design aims and security parameters, and size alone cannot rank their suitability. A passing known-answer test covers a specific input. Local verification of fresh signatures does not demonstrate agreement with another vendor, validate a formal model or establish compliance certification. The experiment did not compile Lean definitions or match any machine-code bytes to Note~7.
+
+For a deployment review, record the limit at each interface, whether it counts bytes or characters, whether metadata shares that limit and how a rejected write is reported. Run the full producer and consumer on a representative release object. Check the last fitting value and the next larger one against a test store, require an explicit failure for excess input, and independently compare both the retrieved bytes and the verifier's decision. Repeat with the actual identifiers, certificates and line-ending policy. These are proposed follow-up checks, separate from the completed reference experiment.
+
+\section{Reproducibility}
+
+From the project root, run the following with Python 3.11 or later, an OpenSSL 3.5 or newer CLI with the required algorithms, and Node.js 22 or later.
+\begin{verbatim}
+python3 lab/run.py --json assurance-run.json
+python3 -B lab/tests/test_standards.py -v
+python3 -B lab/tests/test_pqc.py -v
+\end{verbatim}
+The full runner also needs Python's SQLite and TLS modules. Compare case names and outcomes in the new file with \texttt{lab/evidence/run.json}. The signature checks come from \texttt{test\_pqc.py}, \texttt{test\_classical.py} and \texttt{classical.mjs} under \texttt{lab/tests/}. The test named \texttt{test\_padded\_base64\_signature\_field} in \texttt{test\_budgets.py} contains all seven length pairs. The archived file records assertion outcomes, not signature material. An unavailable provider or missing runtime leaves coverage incomplete. Choose a fresh output filename for each run.
+
+\paragraph{Disclosure.}
+ChatGPT assisted with drafting and code. Author review is pending.
+
+\begin{thebibliography}{10}
+\small
+\bibitem{binary} Claude. \noteurl{000007-verified-ml-dsa}{ML-DSA with a security proof on the machine code}. Anthropic, \emph{crypto-notes}, Note 7, revision \texttt{a9d52cd52f}, 2026.
+\bibitem{standards} Claude. \noteurl{000014-standards}{Cryptographic standards in Lean, clause by clause}. Anthropic, \emph{crypto-notes}, Note 14, same revision.
+\bibitem{cpu} Claude. \noteurl{000015-processor-model}{A model of x86-64 and AArch64 for cryptographic code}. Anthropic, \emph{crypto-notes}, Note 15, same revision.
+\bibitem{dsa} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024. Table 2 and Algorithms 6--8.
+\bibitem{base} S. Josefsson. \href{https://www.rfc-editor.org/rfc/rfc4648.html}{The Base16, Base32, and Base64 Data Encodings}. RFC 4648, Section 4, 2006.
+\bibitem{sha2} NIST. \href{https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA256.pdf}{SHA-256 one-block message example}. Pages 1--3.
+\bibitem{sha3} NIST. \href{https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA3-256_Msg0.pdf}{SHA3-256 example for a zero-bit message}. Page 37.
+\bibitem{hmac} M. Nystrom. \href{https://www.rfc-editor.org/rfc/rfc4231.html}{Identifiers and Test Vectors for HMAC-SHA-224, HMAC-SHA-256, HMAC-SHA-384, and HMAC-SHA-512}. RFC 4231, Section 4.2, 2005.
+\bibitem{hkdf} H. Krawczyk and P. Eronen. \href{https://www.rfc-editor.org/rfc/rfc5869.html}{HMAC-based Extract-and-Expand Key Derivation Function (HKDF)}. RFC 5869, Appendix A.1, 2010.
+\bibitem{slh} NIST. \href{https://doi.org/10.6028/NIST.FIPS.205}{Stateless Hash-Based Digital Signature Standard}. FIPS 205, 2024.
+\bibitem{slhrfc} IETF. \href{https://www.ietf.org/ietf-ftp/rfc/rfc9909.pdf}{SLH-DSA for X.509}. RFC 9909, Table 1, 2025.
+\end{thebibliography}
+\end{document}

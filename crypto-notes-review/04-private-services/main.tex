@@ -1,0 +1,346 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Does a Larger Public Key Save Bandwidth? Download Frequency in Verifiable and Private Services},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, verifiable random functions, caching, amortization},pdfsubject={Download frequency in verifiable and private services}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When does a larger public key save bandwidth?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{proposition}{Proposition}
+\newcommand{\kb}{\ensuremath{\,\mathrm{kB}}}
+\newcommand{\bytes}{\ensuremath{\,\mathrm{B}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Private services \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries When Does a Larger Public Key Save Bandwidth?\par}
+\vspace{7pt}
+{\large Download frequency in verifiable and private services\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/crypto-notes-review}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Download-Frequency.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A directory client can receive a smaller proof on every lookup and still
+download more bytes overall. We compare two proposed verifiable random
+functions using their reported public key and proof sizes. With one key
+download each, the larger key first saves traffic at proof 126. With a
+fresh download every 126 proofs, it first saves traffic at the same point
+but loses that advantage on the next operation. We derive the last such
+reversal and show why its location is sensitive to rounded inputs. A
+separate private evaluation example quantifies the difference between
+first use and repeated use. These are synthetic byte budgets. They give
+no performance measurements or security ranking.
+\end{abstract}
+
+\section{Which bytes reach the client?}
+
+Consider a directory that sends a proof with each lookup. A verifier on
+a long-lived device might already hold a valid copy of the directory's
+public key. A new installation may have to fetch it. Counting proofs alone
+assigns both clients the same cost. We ask when a client recovers the
+extra bytes spent on a larger public key through savings on later proofs.
+
+A verifiable random function (VRF) lets a verifier check a keyed result
+using an input, a public key and a proof \cite{vrf}. We select two
+general-input designs from Note~13 \cite{notesvrf}. A separate case uses
+the V192 profile in Note~5 \cite{notesoprf} for an oblivious pseudorandom
+function (OPRF). In an OPRF the client obtains a keyed result while
+keeping its input private from the server \cite{oprf}. These services
+have different purposes and we compare only the two VRFs with each other.
+
+\begin{table}[h!]
+\centering
+\caption{Nominal inputs from Notes 13 and 5. One kB equals 1,000 bytes.
+The V192 row includes both directions of one evaluation.}
+\label{tab:in}
+\smallskip
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Profile & Repeated item & Key (B) & Bytes per item\\
+\midrule
+Ascon VRF ($A$) & Proof & 56 & 3,464\\
+Lattice VRF ($L$) & Proof & 323,000 & 886\\
+Sylvanite V192 & Request and response & 415,000 & 62,500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The RFCs provide terminology. The profiles in Table~\ref{tab:in} come
+from research notes. The large key figures are rounded, and Note~5
+reports mean sizes. We treat each entry as a fixed input so the
+arithmetic can be checked exactly.
+
+
+\section{A fixed number of downloads}
+
+Fix an observation window and a network boundary, such as the link to a
+device. Let $n$ denote the number of completed operations and $d_i$ the
+number of complete public key transfers for profile $i$. Both counts
+are nonnegative integers. A key delivered before the window contributes
+zero transfers inside it. For key length $K_i$ and repeated item length
+$P_i$, both in bytes, the total and mean per operation are
+\begin{equation}
+ T_i(n,d_i)=d_i K_i+nP_i,\qquad
+ \overline T_i(n,d_i)=P_i+K_i\,d_i/n\quad(n>0).
+ \label{eq:cost}
+\end{equation}
+We omit VRF inputs, output values, headers and other application fields.
+Equal omitted costs cancel in a comparison. Any unequal fields would
+need to be added before estimating the full cost of a service.
+
+\begin{proposition}[Strict crossing]\label{prop:cross}
+Suppose $K_L>K_A$ and $P_A>P_L$. Set $K=K_L-K_A$ and
+$p=P_A-P_L$. For a fixed common download count $d$, the smallest
+positive operation count at which $L$ sends fewer bytes is
+\begin{equation}
+ n_*(d)=\left\lfloor dK/p\right\rfloor+1.
+ \label{eq:cross}
+\end{equation}
+For this same $d$, the saving persists for every $n\ge n_*(d)$.
+\end{proposition}
+\begin{proof}
+Subtracting the totals in \eqref{eq:cost} gives the signed difference
+$\Delta=T_L-T_A=dK-np$. Since $p>0$, the strict inequality
+$\Delta<0$ holds precisely when $n>dK/p$. The largest integer at or
+below that ratio still gives $\Delta\ge0$. Each additional operation
+reduces the difference by $p$ bytes.
+\end{proof}
+
+Here $K=322{,}944\bytes$ and $p=2{,}578\bytes$. One download adds
+as many bytes as $L$ saves on about $125.269$ proofs. With $d=2$ the first
+strict saving occurs at 251 proofs. Rounding the single-download
+threshold to 126 and then doubling it would give 252.
+
+\begin{table}[h!]
+\centering
+\caption{Calculated VRF traffic in bytes. A negative difference means
+the lattice profile transfers fewer bytes.}
+\label{tab:fixed}
+\smallskip
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Downloads $d$ & Proofs $n$ & $T_A$ & $T_L$ & $\Delta$\\
+\midrule
+1 & 125 & 433,056 & 433,750 & $+694$\\
+1 & 126 & 436,520 & 434,636 & $-1{,}884$\\
+2 & 250 & 866,112 & 867,500 & $+1{,}388$\\
+2 & 251 & 869,576 & 868,386 & $-1{,}190$\\
+1 & 500 & 1,732,056 & 766,000 & $-966{,}056$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A tie matters.}
+For $d=1{,}289$ and $n=161{,}472$, the two totals coincide because
+$K/p=161{,}472/1{,}289$. A ceiling alone would count that tie as a
+saving. Equation~\eqref{eq:cross} first reports a saving at 161,473.
+For a client that already has both keys, $d=0$ gives $n_*=1$.
+
+
+\section{A cache that expires after a fixed number of uses}
+
+Suppose a device starts with an empty cache and fetches a key on the
+first proof of each block of $q$ uses, where $q$ is a positive integer.
+Both profiles now use $d(n)=\lceil n/q\rceil$. This rule models an
+operation limit. Time-based expiration would require timestamps. With
+$q=126$, proof 126 saves a cumulative $1{,}884\bytes$ for $L$, yet proof
+127 requires another key and leaves $L$ behind by $318{,}482\bytes$.
+The first saving and the first \emph{permanent} saving can be far apart.
+
+\begin{proposition}[Last count without a strict saving]\label{prop:last}
+Assume $K>p>0$ and the common cache rule above. If $qp\le K$, then
+$L$ never has strictly lower cumulative traffic. Otherwise define
+\begin{equation}
+ b=qp-K,\qquad
+ t_*=\left\lfloor\frac{K-p}{b}\right\rfloor,\qquad
+ s_*=\left\lfloor\frac{K-t_*b}{p}\right\rfloor .
+ \label{eq:last}
+\end{equation}
+The last positive count with $T_L\ge T_A$ is $N=t_*q+s_*$. For
+every $n\ge N+1$, $L$ has strictly lower cumulative traffic.
+\end{proposition}
+\begin{proof}
+Write $n=tq+s$ uniquely with $t\ge0$ and $1\le s\le q$. The device has
+completed $t$ full blocks and downloaded $t+1$ keys. The difference is
+\[
+ \Delta(n)=(t+1)K-(tq+s)p=K-sp-t(qp-K).
+\]
+If $qp\le K$, both $K-sp$ and $t(K-qp)$ are nonnegative. Otherwise
+$\Delta$ decreases within each block and is largest at $s=1$. A block
+contains a nonnegative difference exactly when $K-p-tb\ge0$.
+The largest such block index is $t_*$. Within that block the last
+admissible $s$ is $s_*$. It satisfies $s_*\ge1$ by the block condition
+and $s_*<q$ since $K<qp$.
+\end{proof}
+
+\begin{table}[h!]
+\centering
+\caption{Synthetic cache policies at the nominal sizes. The last column
+gives the first proof from which the cumulative saving persists.}
+\label{tab:q}
+\smallskip
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Uses $q$ & Saving per full block (B) & $t_*$ & $s_*$ & $N+1$\\
+\midrule
+126 & 1,884 & 170 & 1 & 21,422\\
+127 & 4,462 & 71 & 2 & 9,020\\
+150 & 63,756 & 5 & 1 & 752\\
+200 & 192,656 & 1 & 50 & 251\\
+250 & 321,556 & 0 & 125 & 126\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $q=126$ the last nonnegative difference is $86\bytes$ at proof
+21,421. The next proof brings the difference to $-2{,}492\bytes$.
+The effect comes from a small net saving per full block. When a fresh
+key arrives, many blocks of past savings may be needed to pay for it.
+
+
+\section{Sensitivity to size and workload assumptions}
+
+\paragraph{Rounding.}
+To illustrate input uncertainty, vary the nominal $323{,}000\bytes$
+key by $500\bytes$ in either direction while holding all other fields
+fixed. This is a hypothetical interval, independent of the source's
+rounding convention. With $d$ fixed, the resulting change in $\Delta$
+is at most $500d$ bytes. The margins of $694$ and $1{,}884$ bytes in
+Table~\ref{tab:fixed} therefore preserve the one-download crossing.
+
+\begin{table}[h!]
+\centering
+\caption{Sensitivity of the first strict saving and first permanent
+saving. The middle row uses the reported nominal key size.}
+\label{tab:sensitivity}
+\smallskip
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$K_L$ (B) & $n_*(1)$ & $n_*(10)$ & $b$ at $q=126$ (B) & $N+1$ at $q=126$\\
+\midrule
+322,500 & 126 & 1,251 & 2,384 & 16,886\\
+323,000 & 126 & 1,253 & 1,884 & 21,422\\
+323,500 & 126 & 1,255 & 1,384 & 29,108\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Independent clients.}
+For a fleet, sum the operations and full downloads across devices
+before dividing total bytes by total operations. One device receiving
+500 proofs and downloading one key gives the final row of
+Table~\ref{tab:fixed}. Four independent devices receiving 125 proofs
+each also receive 500 proofs, but collectively download four keys.
+Their totals are $1{,}732{,}224\bytes$ for $A$ and $1{,}735{,}000\bytes$
+for $L$. The ranking reverses even though the service generates the same
+number of proofs. With different download policies, use
+$\Delta=d_LK_L-d_AK_A-np$ directly. A single shared $d$ can conceal
+a storage limit that applies only to the larger key.
+
+\subsection{First use in a private evaluation service}
+
+Note~5 describes Sylvanite as a one-request, one-response protocol
+\cite{notesoprf}. For the V192 row, the mean in decimal kB is
+$62.5+415d/n$. The key transfer alone accounts for about $87\%$ of
+a first evaluation with an empty cache. With one key download, the
+mean first falls below $70\kb$ at $n=56$, since $415/7.5\approx55.33$.
+
+\begin{table}[h!]
+\centering
+\caption{V192 payload budgets. The source reports means, so these
+totals are estimates for the listed workloads.}
+\smallskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Workload & Downloads & Total (kB) & Mean (kB)\\
+\midrule
+First evaluation & 1 & 477.5 & 477.5\\
+100 evaluations with reuse & 1 & 6,665 & 66.65\\
+100 evaluations with a new transfer each & 100 & 47,750 & 477.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two-message interface does not specify who can verify an
+evaluation. Note~5 describes client-specific checks. A service that
+needs an independent auditor to verify an evaluation must establish
+that capability separately.
+
+
+\section{Reproduction and limits}
+
+\paragraph{Evidence.}
+The six tests in \path{lab/tests/test_budgets.py} passed on Python
+3.14.3 under Darwin arm64, as recorded in \path{lab/evidence/run.json}.
+Five of these tests concern the present model.
+They check the one-download margins, additional download counts,
+refetching on every operation, the three V192 totals and invalid input
+counts. The sixth concerns a separate encoding example. From the
+project root, run the focused checks or the full companion suite with
+\begin{verbatim}
+python3 -B lab/tests/test_budgets.py -v
+python3 lab/run.py
+\end{verbatim}
+
+\paragraph{Independent arithmetic check.}
+The archived tests omit Proposition~\ref{prop:last} and the
+perturbed sizes. The following direct enumeration
+reproduces the last column of Table~\ref{tab:sensitivity}. The bound
+50,000 exceeds each predicted $N$. The proof establishes persistence
+beyond the finite check.
+\begin{verbatim}
+for key in (322500, 323000, 323500):
+    last = 0
+    for n in range(1, 50001):
+        d = (n + 125) // 126
+        if key*d + 886*n >= 56*d + 3464*n:
+            last = n
+    print(key, last + 1)
+\end{verbatim}
+
+\paragraph{Interpretation.}
+HTTP freshness and validation can affect how often a client retrieves
+a full object \cite{cache}. A validation response without a new key
+body contributes no key bytes here, although its headers still use
+bandwidth. A deployment study should record key transfers, validation
+traffic, encoded message lengths and latency separately for first and
+repeat use. It should also document key authentication and replacement
+rules. These calculations cannot justify extending a key's lifetime or
+establish that either proposed construction suits an application.
+
+\paragraph{Disclosure.}
+ChatGPT assisted with writing and code. Author review is pending.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{vrf} S. Goldberg, L. Reyzin, D. Papadopoulos and J. V\v{c}el\'ak.
+\href{https://www.rfc-editor.org/rfc/rfc9381.html}{Verifiable Random Functions (VRFs)}.
+RFC 9381, August 2023.
+\bibitem{notesvrf} Claude. \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000013-pq-vrf/README.md#L36-L42}{VRFs from hashes, ciphers and module-LWE}.
+Anthropic, \texttt{crypto-notes}, Note 13, design comparison, commit
+\texttt{a9d52cd52f43}, 2026.
+\bibitem{notesoprf} Claude. \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000005-pq-voprf/README.md#L87-L95}{Sylvanite, a two-message post-quantum OPRF}.
+Anthropic, \texttt{crypto-notes}, Note 5, suite sizes, commit
+\texttt{a9d52cd52f43}, 2026.
+\bibitem{oprf} A. Davidson, A. Faz-Hernandez, N. Sullivan and C. A. Wood.
+\href{https://www.rfc-editor.org/rfc/rfc9497.html}{Oblivious Pseudorandom Functions (OPRFs) Using Prime-Order Groups}.
+RFC 9497, December 2023.
+\bibitem{cache} R. Fielding, M. Nottingham and J. Reschke, eds.
+\href{https://www.rfc-editor.org/rfc/rfc9111.html}{HTTP Caching}.
+RFC 9111, Sections 4.2--4.3, June 2022.
+\end{thebibliography}
+\end{document}

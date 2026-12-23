@@ -1,0 +1,208 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={One-use reservations in shared signing and recovery services},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, shared signing, transactions, recovery},pdfsubject={A local allocation rule and 100 contention trials}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape One-use reservations}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{proposition}{Proposition}
+\newcommand{\noteurl}[2]{\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/#1/README.md}{#2}}
+\newcommand{\pathcode}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Distributed services \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries One-use reservations in shared signing and recovery services\par}
+\vspace{7pt}
+{\large A local allocation rule and 100 contention trials\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/crypto-notes-review}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/One-Use-Reservations.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A signing committee can produce a compact artifact even when its internal approval process requires an inventory of prepared work. A similar allocation problem arises in recovery services that issue a fixed stock of tickets. We model a local coordinator that commits a claim before granting a worker permission. With a single serialized writer history and no reset, each provisioned identifier admits at most one grant. A separate accounting identity quantifies inventory lost to abandoned claims. In 100 local trials with one to sixteen concurrent workers, exactly one grant per trial matched the stored owner. None of 200 subsequent requests succeeded. These observations concern synthetic identifiers in SQLite. They leave distributed agreement, authenticated approvals and cryptographic verification as separate obligations.
+\end{abstract}
+
+\section{What an ordinary signature leaves out}
+
+Consider a release manager who wants a verifier to accept a single standard signature and an auditor to establish that a committee approved the release. The verifier needs a message, a public key and a signature under a specified profile. The auditor also needs the roster, policy version and decisions associated with that release. One interface cannot supply the other record by itself.
+
+Note 1 of Anthropic's \emph{crypto-notes} describes 35 designs alongside published approaches while fixing the ML-DSA-65 verifier~\cite{n1}. FIPS 204 specifies a 3,309-byte signature for this parameter set~\cite{fips}. For an illustrative committee with 17 approvals, the raw fields for 17 separate signatures take $17\cdot3{,}309=56{,}253$ bytes. A single compatible output would reduce those fields by 52,944 bytes. The calculation excludes key identification, evidence of participation, service traffic and any prepared work. The two formats convey different evidence.
+
+This paper studies one prior operation. Once a service prepares an item for a single use, which worker may claim it? The experiment assigns names to items and jobs. Neither a private key nor a password enters the coordinator. The resulting model applies only when the protocol owner has already specified what constitutes a unit, which users may request one and when to retire it.
+
+
+\section{Interfaces and state}
+
+Five working notes motivate three boundaries in the model. Note 6 describes a FAEST variant with a changed verifier despite unchanged signature dimensions~\cite{n6}. Note 8 discusses MQOM and SDitH with unchanged verifier interfaces and a presignature intended for one message~\cite{n8}. Note 10 distinguishes preprocessing from the work performed after the message is known~\cite{n10}. These distinctions place the inventory manager between the producer of an item and the service that consumes it.
+
+Note 9 describes a recovery design with a stock of tickets fixed during setup. Its authors report two rounds in the ordinary case, a third when servers disagree about the next ticket and 102 bytes per server outside the protected channel~\cite{n9}. Those numbers describe the source protocol. The present experiment transfers only the finite inventory constraint. A prepared signature and a recovery ticket remain different objects.
+
+\subsection{A local allocation discipline}
+
+Let $U$ be a finite set of provisioned pairs $(e,u)$, where $e$ names an epoch and $u$ names an item within it. Let $J$ be the set of admissible job labels, with $\bot\notin J$. A partial allocation is encoded by a total map
+\[
+  s:U\longrightarrow J\cup\{\bot\},\qquad s_0(x)=\bot.
+\]
+A request for $x$ by job $j$ may replace $s(x)=\bot$ with $j$ only if $x\in U$. The reservation returns success only after that change commits. Missing and previously claimed items both return a negative result. An exception is an unresolved outcome requiring separate handling.
+
+The table has a composite primary key on the epoch and item columns. Each call opens its own connection, runs the following parameterized update and exits its transaction context before returning whether the affected row count was one~\cite{sqlite,python}.
+\begin{verbatim}
+UPDATE units SET job = ?
+WHERE epoch = ? AND unit = ? AND job IS NULL
+\end{verbatim}
+A barrier releases competing workers together. Correctness relies on the database serializing writes and evaluating the condition against the resulting state. The barrier itself provides no mutual exclusion.
+
+\begin{proposition}[One grant per identifier]
+Suppose committed writes admit a serial order, every state change is a permitted reservation and a call reports success only once after its own successful change. Each $x\in U$ yields at most one successful grant.
+\end{proposition}
+\begin{proof}
+Consider the writes to $x$ in serial order. If none changes $x$, no success is possible. The first changing write places $j\in J$ in the row. Every later write requires $\bot$, so none changes the row. The return rule maps each success to a distinct changing write.
+\end{proof}
+
+
+\section{Measurements and interpretation}
+
+\subsection{Recorded tests}
+
+The archived run used Python 3.14.3 on Darwin arm64. All six methods in \pathcode{CoordinatorTests} passed. The competing workers each used a distinct job label, and the test read back the owner through another connection. Table~\ref{tab:core} summarizes the assertions. The reopen check starts a new connection after the committed claim. It does not induce a process or machine failure.
+
+\begin{table}[h]
+\centering
+\caption{Assertions in the archived coordinator suite. Each row passed.}
+\label{tab:core}
+\small
+\begin{tabular}{@{}p{0.29\linewidth}p{0.655\linewidth}@{}}
+\toprule
+Condition & Required observation \\
+\midrule
+Eight simultaneous claims & Exactly one positive result and the matching owner on disk.\\
+Reopen after a claim & Neither the original job nor another job can claim again.\\
+Exhaustion & Two spent entries and a missing third entry yield no grant.\\
+Separate epochs & An item label works in two provisioned epochs only.\\
+Blank job label & Null, empty and whitespace-only labels raise a value error.\\
+Roster of three & Two distinct members suffice. Repetition or an outsider fails.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The roster check has an independent specification. For an authenticated roster $R$, submitted labels $V$ and integer threshold $1\le q\le |R|$, it requires $\operatorname{set}(V)\subseteq R$ and $|\operatorname{set}(V)|\ge q$. It does not bind a vote to a request. A real service needs that binding before it relies on a count. A separate OpenSSL test verified the ordinary ML-DSA-65 signature length and verification behavior. No threshold signer was exercised.
+
+\subsection{Additional contention trials}
+
+We ran a separate sweep with SQLite 3.55.0 on the same local platform. Each trial provisioned exactly one row in a fresh database. After joining all workers, we checked the winner and made two new requests, one under the winning name and one under another name. Appendix~\ref{sec:run} gives replication code. The sweep is additional to the archived test report.
+
+\begin{table}[h]
+\centering
+\caption{Observed totals. The last column counts grants on 50 further requests per row.}
+\label{tab:sweep}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Workers & Trials & Initial calls & Grants & Owner matches & Later grants\\
+\midrule
+1 & 25 & 25 & 25 & 25 & 0\\
+2 & 25 & 50 & 25 & 25 & 0\\
+8 & 25 & 200 & 25 & 25 & 0\\
+16 & 25 & 400 & 25 & 25 & 0\\
+\midrule
+Total & 100 & 675 & 100 & 100 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The observed positive grants establish progress in those trials. Proposition~1 gives only an upper bound. A timeout, for example, need not yield any permission to proceed. The experiment records neither scheduler fairness nor throughput.
+
+
+\section{Availability and policy implications}
+
+\subsection{What an abandoned reservation costs}
+
+The coordinator deliberately consumes a row at commit time. A worker can be interrupted between a commit and an application acknowledgment. Its row still has an owner, even if no useful work occurs. To make this distinction visible, let $B$ be the initial inventory in one epoch. At a fixed observation time, classify committed claims as completed ($C$), permanently abandoned ($A$) or unresolved ($P$). Let $F$ count unclaimed rows.
+
+\begin{proposition}[Finite inventory]
+If each completed job in the accounting window consumes one distinct claim, no item is replenished or reset, and the three categories partition the committed claims, then
+\[
+ F=B-C-A-P.
+\]
+A further $k$ jobs, each requiring a fresh item, can fit in the remaining stock exactly when $k\le F$, assuming that every free item is interchangeable for these jobs.
+\end{proposition}
+\begin{proof}
+Each initial row is either unclaimed or belongs to exactly one of the three categories. Counting the four disjoint sets proves the identity. Each new job needs a distinct free row, so more than $F$ jobs cannot fit. For $k\le F$, assigning any $k$ different rows supplies the required inventory.
+\end{proof}
+
+For example, a stock of 40 units with 23 completed claims, four abandoned and three unresolved leaves 10 free. Counting only completed jobs would suggest 17. A target of 12 additional jobs therefore needs at least two more usable units. This example assumes one common pool. If particular units belong to particular committees, the service must compute availability within each eligible pool.
+
+\subsection{Limitations and next observations}
+
+The database stores a job label alone. It cannot distinguish $C$, $A$ and $P$ without an external record. An operator could record the policy version, epoch, immutable job reference, authenticated participants, allocation outcome and eventual disposition. A useful inventory report would reconcile those records against the number of free rows. The DB example never performs such reconciliation.
+
+The state model permits the same job to claim two different items. It does not guarantee exactly one completed action per job. It also assumes that the same physical item cannot be provisioned under two labels. Epoch names simply separate namespaces. A new label cannot demonstrate that an underlying item is fresh.
+
+Finally, the single database provides one history. Restoration of an earlier snapshot, replication, concurrent membership changes, interruptions during commit and identity verification lie outside the experiment. A service evaluation should specify how it reconciles an unknown outcome before it proposes any retry policy. No claim here establishes a cryptographic property of the source designs.
+
+
+\appendix
+\section{Reproducibility}\label{sec:run}
+
+\noindent Run \pathcode{python3 -B lab/tests/test_coordination.py -v} from the project root. The broader suite uses \pathcode{python3 lab/run.py} and reports environment and case status in the archived \pathcode{lab/evidence/run.json}. For a new report, pass \pathcode{--json fresh.json} with an unused filename. The optional sweep below condenses the separate trial driver. Run it from \pathcode{lab/tests/} in Python 3.11 or newer with assertions enabled.
+
+{\small
+\begin{verbatim}
+from test_coordination import (Barrier, Path, ThreadPoolExecutor,
+                               closing, reserve, sqlite3, tempfile)
+for n in (1, 2, 8, 16):
+    grants = matches = later = 0
+    for trial in range(25):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "units.db"
+            with closing(sqlite3.connect(path)) as db, db:
+                db.execute("CREATE TABLE units (epoch TEXT NOT NULL, "
+                           "unit TEXT NOT NULL, job TEXT, "
+                           "PRIMARY KEY(epoch,unit))")
+                db.execute("INSERT INTO units VALUES ('e1','u1',NULL)")
+            barrier = Barrier(n, timeout=15)
+            def claim(i):
+                barrier.wait()
+                return reserve(path, "e1", "u1", f"job{i}")
+            with ThreadPoolExecutor(max_workers=n) as pool:
+                out = list(pool.map(claim, range(n)))
+            assert sum(out) == 1
+            grants += sum(out)
+            with closing(sqlite3.connect(path)) as db:
+                owner = db.execute("SELECT job FROM units").fetchone()[0]
+            assert owner == f"job{out.index(True)}"
+            matches += 1
+            for j in (owner, "other"):
+                later += reserve(path, "e1", "u1", j)
+    print(n, grants, matches, later)
+\end{verbatim}
+}
+\noindent\textbf{Disclosure.} ChatGPT assisted with writing and code. Author review is pending.
+
+{\small
+\begin{thebibliography}{9}
+\raggedright\setlength{\itemsep}{1pt}
+\bibitem{n1} Claude. \noteurl{000001-threshold-ml-dsa}{Threshold ML-DSA}, Note 1. All note links point to Anthropic's \emph{crypto-notes} commit \texttt{a9d52cd52f43}, December 2026.
+\bibitem{fips} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, Table 2, 2024.
+\bibitem{n6} Claude. \noteurl{000006-faest}{Threshold signing and a security proof for FAEST}, Note 6, opening.
+\bibitem{n8} Claude. \noteurl{000008-threshold-mpc-in-the-head}{Threshold signatures under the verifiers of MQOM and SDitH}, Note 8.
+\bibitem{n10} Claude. \noteurl{000010-single-framework}{A framework for threshold protocols with linear openings}, Note 10.
+\bibitem{n9} Claude. \noteurl{000009-hash-based-ppss}{Password-protected secret sharing from a hash function}, Note 9, ticket design.
+\bibitem{sqlite} SQLite. \href{https://www.sqlite.org/isolation.html}{Isolation in SQLite}, section on isolation between connections.
+\bibitem{python} Python Software Foundation. \href{https://docs.python.org/3.14/library/sqlite3.html}{Python 3.14 sqlite3 documentation}, transaction control and connection context managers.
+\end{thebibliography}}
+\end{document}
