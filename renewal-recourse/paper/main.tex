@@ -1,0 +1,491 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={The Cost of Moving One Renewal Window},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, ACME, certificate renewal, probability, optimal transport, scheduling},pdfsubject={Preserving random timing under rolling capacity limits}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The Cost of Moving One Renewal Window}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Certificate lifecycle \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries The Cost of Moving One Renewal Window\par}
+\vspace{6pt}
+{\large Preserving random timing under rolling capacity limits\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/renewal-recourse}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Renewal-Recourse.bib}{BibTeX}}
+\end{center}
+
+
+
+\begin{abstract}
+A change to a single certificate's renewal window can force a scheduler to move many other reservations, despite adequate average capacity before and after the change. We study a rolling limit of one start per window width and require that each planned instant remain marginally uniform on its own window. A new window joins two groups with independent timing phases. We give the exact minimum expected number of changed reservations as a function of the gap between groups. An optimal update can keep the larger group fixed. For small normalized slack $s$, the probability of preserving both groups is asymptotic to $\sqrt{2s}$. We construct both a finite algorithm and an explicit continuous update. For general prior dependence we prove a cut formula and exhibit every retention exponent strictly between zero and one, even with the same individual timing laws. The calculations concern internal reservations and constructed schedules. They do not estimate actual certificate issuance or client behavior.
+\end{abstract}
+
+\section{An operational reason to ask}
+
+In March 2026, Shopify described a former renewal process with a random delay of up to 72 hours and the possibility of bursts despite that randomization \cite{shopify}. In October, Let's Encrypt announced a default move to 64-day certificates for 10 February 2027 \cite{le}. These accounts motivate examining how a fleet can absorb changes to renewal plans.
+
+Imagine two teams reserving time on the same service. Their windows do not overlap, so each can plan independently. A later revision fills the gap between their runs. The new work may still fit, but the teams can lose the freedom to choose their timings independently. How many existing reservations must be recomputed even by the best possible coordinator?
+
+\secstart{Which random choices are preserved?}
+
+\topic{Protocol boundary.}
+RFC 9773 describes ACME Renewal Information (ARI), including selection of a uniform random time within a suggested window, what happens when a target is already past, the next time a client will wake, and polling with retry and backoff rules \cite{ari}. Those rules continue to apply to a real client. Here the reservations are internal targets for future work. We do not evaluate a conforming client or propose that a service postpone a required renewal.
+
+\topic{One snapshot versus a revision.}
+Each certificate has a future interval and a uniform intended time on it. The entire first schedule has already been drawn. A fixed external change alters a window before any work starts. We require the new schedule to have its intended individual laws when averaged over the original draws and any new randomness. We permit dependence both across certificates and across the two snapshots. The criterion is the expected number of exact timestamps that must change, sometimes called recourse.
+
+This distinction has a sharp consequence. If each new time must be uniform conditional on the entire previous schedule, the conditional probability of repeating any given previous instant is zero. A finite union over certificates still has probability zero. All targets then move almost surely. Similarly, if the revision itself depends on the sampled times, conditioning on that revision may change the initial distribution. The results below need that distribution as an input.
+
+\topic{Why preserve the marginals?}
+A scheduler that simply picks one convenient timestamp per certificate may meet a capacity constraint while discarding a desired timing policy. Conversely, matching the mean workload does not guarantee that every rolling interval stays within capacity. The next section gives a benchmark for making a schedule once. The subsequent results ask what retaining that schedule costs.
+
+\topic{Unit of work.}
+We count a first attempt at an instant. A capacity is a maximum count over every half-open interval of a given length. It does not measure workers busy at once, a token bucket, a signing rate, or the chance that a certificate renews before expiration.
+
+\secstart{A benchmark when nothing moves}
+
+Write $m(I)$ for the sum of the individual probabilities of a start in a time interval $I$, and $N(I)$ for the realized count.
+
+\begin{proposition}[One spare start]\label{static}
+A finite family of continuous uniform windows admits a joint schedule preserving all marginals with $|N(I)-m(I)|<2$ simultaneously on all intervals almost surely. If $m(I)\le K$ for every interval of a given length and $K$ is integral, the bound $N(I)\le K+1$ follows. In general the extra unit is necessary.
+\end{proposition}
+
+\begin{proof}
+For $n$ certificates partition the sum of the $n$ probability measures into consecutive strata of mass one. The matrix of certificate masses in the strata has row and column sums one. Decompose it into a mixture of perfect matchings. Indeed at common residual row and column sum $w>0$, any set of $q$ rows needs at least $q$ neighbors to hold its $qw$ mass. By Hall's theorem a matching exists. Subtract its smallest entry along the matching, recording that amount of mixture weight. A positive entry disappears and iteration terminates.
+
+Draw a matching and then a time conditioned on the assigned stratum for each certificate. Total probability restores each law. At a prefix cut all completed strata contain exactly one draw each. Only one stratum can contribute a fractional expected count. Thus prefix error has absolute value below one, and subtracting prefixes proves the interval result.
+
+For necessity take uniform $A$ on $[0,3)$ and $B$ on $[0,6)$. Every width-two interval has expected count at most one. Whenever $1<B<2$, all possible $A$ satisfy $|A-B|<2$. This forces an overload with probability at least $1/6$. Adding $K-1$ uniform windows on $[1,2)$ keeps the mean at most $K$ and forces all $K+1$ starts into some width-two interval on the same event.
+\end{proof}
+
+This is a use of classical rounding principles \cite{matrix}. A new matching drawn after each change controls the load, but says little about preserving earlier choices.
+
+\secstart{Two windows as a calibration}
+
+Let $A$ be uniform on $[x,x+a)$ and $B$ uniform on $[y,y+b)$ with $0<a\le b$. Both fit in some common window of width $h$ exactly when $|A-B|<h$. The least possible probability over all joint laws is
+\[
+  \frac{\big[\min(y+b,x+h)-\max(y,x+a-h)\big]_+}{b}.
+\]
+Here $[v]_+=\max(v,0)$. This statement optimizes overload probability before a schedule exists. It is different from moving already chosen instants.
+
+\begin{proof}
+Every $B$ strictly between $x+a-h$ and $x+h$ forces a collision whatever $A$ is. This gives the lower bound. Put
+\[
+ L=\min(y+b,\max(y,x+a-h)),\quad
+ H=\min(y+b,\max(L,x+h)),\quad q=a/b .
+\]
+Draw $B$ uniformly and set
+\[
+ A=\begin{cases}
+ x+a+q(B-L)&y\le B<L,\\
+ x+q(y+b-H)+q(B-L)&L\le B<H,\\
+ x+q(B-H)&H\le B<y+b.
+ \end{cases}
+\]
+The images partition the first window in reverse order. Each map has slope $q$, giving a uniform marginal. On a nonempty first branch $A-B$ is nonincreasing, with lower limit at least $h$. On the last branch $B-A$ is nondecreasing and starts at least at $h$. The middle branch, if present, is exactly the unavoidable region, up to null endpoints.
+\end{proof}
+
+For the preceding pair of windows with $h=2$, this gives $1/6$ versus $5/9$ under independence. The independent event has area $10$ in a rectangle of area $18$, obtained by integrating $\min(6,A+2)-\max(0,A-2)$ from zero to three.
+
+An operator who needs strict independence between customers cannot use this coupling. Even a marginally uniform target can be predictable from another customer's timing. Separation of administrative domains can be more important than saving capacity.
+\secstart{When one revised window joins two runs}
+
+Each certificate has one planned first attempt with a uniform marginal law on its future window. The calendar revision is fixed independently of the draws. All attempts remain in the future. We count how many planned instants must change, including the target of the revised certificate. A revised joint law may depend on the previous schedule. Fresh uniformity conditional on that schedule would instead make exact retention of any continuous draw a probability-zero event.
+
+Measure time in units of a common window width $h$. Allow at most one start per rolling half-open unit interval. A chain of $a$ windows has successive left endpoints $0,1,\ldots,a-1$. Write its start times as $i+U_i$ with each $U_i$ uniform on $[0,1)$.
+
+\begin{lemma}[Common phase]\label{phaselemma}
+Every feasible chain has $U_0=\cdots=U_{a-1}$ almost surely.
+\end{lemma}
+\begin{proof}
+Spacing requires $U_i\le U_{i+1}$. Each nonnegative difference has mean zero.
+\end{proof}
+
+A second chain of $b$ windows starts at $a+1+s$, with $0\le s\le1$. Before the revision their phases $U,V$ are independent. One other certificate moves from an isolated disjoint window to $[a,a+1)$. Call this certificate the bridge. The expected number of starts in every rolling unit interval is at most one in each snapshot because the windows have disjoint interiors. By Lemma~\ref{phaselemma} the new bridge shares the new left phase $X$. If $Y$ is the new right phase, the entire service constraint becomes
+\[
+ X\le Y+s,\qquad X,Y\text{ each uniform on }[0,1).
+\]
+The cost of a revision is $1+a{\bf1}_{X\ne U}+b{\bf1}_{Y\ne V}$. All results below optimize its expectation. These assumptions describe internal reservations. They do not authorize delaying a mandatory attempt, changing an issuer's window or ignoring a retry instruction.
+
+\secstart{The price of preserving uniform timing}
+
+\begin{theorem}[Bridge cost]\label{bridge}
+Let $R(s)$ be the largest achievable probability that $(X,Y)=(U,V)$. Then $R(0)=0$ and for $0<s\le1$,
+\begin{equation}
+ R(s)=\min_{n=0,1,\ldots}
+ \left(ns+\frac{(1+s)^2}{2(n+1)}-s^2\right).
+ \label{retention}
+\end{equation}
+An optimal plan can leave the larger chain unchanged throughout. Thus the minimum expected number of changed instants is exactly
+\[
+ 1+\min(a,b)\big(1-R(s)\big).
+\]
+\end{theorem}
+
+At zero slack both revised phases must agree almost surely. Old phases are independent continuous draws and almost surely disagree. Keeping the larger chain and copying its phase to the smaller one is optimal. At any slack, failing to retain the old pair changes at least the smaller chain's size in targets, plus the bridge. Below we prove the formula and the existence of a plan meeting this lower bound.
+
+\topic{A necessary condition.}
+For any $0\le t\le 1-s$, the event $Y\le t$ implies $X\le t+s$. Hence
+\[
+ \Pr(X-s\le t<Y)=s.
+\]
+Keep both old phases only if $U-s\le V$. Regard each such point as an interval $[U-s,V)$. The probability retained across any cut $t$ cannot exceed $s$. Choose $n$ cuts in $[0,1-s]$. Among the retained points, at most mass $ns$ can touch at least one cut. The rest have both endpoints in the same cell between cuts.
+
+The old point $(U-s,V)$ has density one on $[-s,1-s]\times[0,1]$. If cell lengths between outer boundaries $-s,1$ are $L_i$, the unhit eligible area equals $\sum_i L_i^2/2-s^2$. Each cell contributes a triangle. The two outer triangles lose area $s^2/2$ each by the rectangle boundaries.
+
+\secstart{An exact finite construction}
+
+Beyond $n=1/s$ the expression in \eqref{retention} increases by differentiation, from $1+s(1-s)/2$. Such choices cannot minimize it. For $ns\le1$, equal lengths $(1+s)/(n+1)\ge s$ give valid cuts. The previous area bound therefore proves the upper half of \eqref{retention}.
+
+Consider first independent uniform old phases on $M$ slots numbered $0,\ldots,M-1$ and integer slack $d\in[0,M]$. New slots $x,y$ must be marginally uniform with $x-y\le d$. An old pair $(i,j)$ can be retained only when $i-d\le j$. It then consumes one unit of capacity on every integer cut
+\[
+ 0\le t\le M-d,\qquad i-d<t\le j .
+\]
+An empty range consumes nothing. Count mass in units of $1/M^2$. Every cut has capacity $dM$ by subtracting the new masses $\Pr(x<t+d)-\Pr(y<t)=d/M$. Fractional retention is permitted.
+
+\begin{lemma}[Completion]\label{fill}
+Any such packing of feasible old pairs with retained fractions between zero and one can be completed to a valid plan, keeping either specified side fixed everywhere.
+\end{lemma}
+\begin{proof}
+Remove retained mass from both old marginals. At every cut, the remaining left mass below $t+d$ is at least the remaining right mass below $t$. The missing mass difference removed is exactly the cut load because a retained pair with $j<t$ has $i<t+d$. Cuts outside the displayed range are automatic. Pair the two residual distributions by increasing quantiles. The cumulative inequalities imply $x\le y+d$. To keep the left side fixed, draw the new right slot for each rejected old pair from this residual coupling given its left slot. Reverse the conditioning to keep the right side fixed. Retained pairs stay untouched.
+\end{proof}
+
+For an integral packing, list rejected pairs in left-slot order and separately in right-slot order. Match entries of the same rank. This realizes the completion deterministically on the old slot pairs.
+
+\secstart{Why finite optima can be certified}
+
+Let $T(k)=k(k+1)/2$. Write $R_M(d)$ for the optimal fraction of pairs kept.
+
+\begin{proposition}\label{finitebridge}
+The exact retained count $M^2 R_M(d)$ is the minimum of
+\[
+ n d M+\sum_{i=1}^{n+1}T(L_i)-2T(d)
+\]
+over $0\le n\le M-1$ with $nd\le M$, where positive integers $L_i$ sum to $M+d$ and differ by at most one.
+\end{proposition}
+
+\begin{proof}
+Maximize the sum of the retained fractions subject to the cut loads and individual upper bounds one. The cut matrix has consecutive ones in each column. Every square submatrix has determinant $0,1$ or $-1$. Indeed, subtract each preceding row from its successor in reverse order. Each column now has at most one $+1$ and one $-1$. Expand on a column of at most one entry, or use zero row sum across all rows if every column has both signs. Appending identity rows or transposing preserves this property.
+
+The primal and dual therefore have integral optima by the vertex equations and Cramer's rule. By linear programming duality the optimum pays $dM$ per selected cut and one per unhit feasible pair. Indeed, dual variables covering each column sum to at least one and can be clipped at one. Cuts $0,M-d$ can be omitted since each hits at most $dM$ pairs. A cost above $M^2$ cannot improve the empty cut set.
+
+A cut $t$ separates $i-d$ from $j$ if $i-d<t\le j$. Partition the integers from $-d$ through $M-1$ into consecutive cells, splitting immediately before each chosen cut. Each cell contains $T(L_i)$ ordered pairs with first coordinate at most the second. Remove $T(d)$ pairs at either edge outside the permitted rectangle. Moving one unit from a longer cell to a shorter one lowers the sum if lengths differ by at least two. Balanced lengths are feasible since $nd\le M$ implies $(M+d)/(n+1)\ge d$. Boundary cuts are allowed. This yields the formula.
+\end{proof}
+
+\secstart{From slots to continuous reservations}
+
+\topic{Implementation.}
+Visit feasible pairs in increasing right endpoint order. Keep each pair if adding its interval fits every cut. For a proof, suppose an optimal integral solution agrees on every earlier choice. If it excludes the next admissible interval, insert it. If any cut is now overfull, take the leftmost such cut. An unprocessed interval must cover it since the earlier selections plus the insertion fit. This interval ends no earlier than the insertion and thus covers every overloaded cut. Remove it. This exchange preserves the optimum and extends agreement. A rejected interval is impossible given the earlier choices. The implementation uses range maximum and addition in a segment tree, taking $O(M^2\log(M+1))$ time and $O(M^2)$ space including the table.
+
+\begin{proof}[Completion of Theorem~\ref{bridge}]
+For fixed $s>0$ and large $M$, put $d=\lfloor Ms\rfloor-1$. Discretize the old phases by flooring after multiplication by $M$. Apply the finite plan and restore each side's original within-slot fraction. These two fractions are independent uniform variables independent of the slot indices. Thus each output is uniform and $X-Y\le(d+1)/M\le s$.
+
+Put $w=d/M>0$ and write $F(w)$ for the right-hand side of \eqref{retention}. By Proposition~\ref{finitebridge}, $\sum L_i^2\ge(M+d)^2/(n+1)$ gives $R_M(d)\ge F(w)+(1-w)/(2M)$. Locally around $s>0$ only finitely many $n$ can minimize the formula since $nw>1$ is dominated. So $F(w)\to F(s)$, proving the lower bound by approximation.
+
+To obtain an optimizer, take a weakly convergent subsequence of the joint laws of $(U,V,X,Y)$ on the compact unit cube. The marginals and the old independent pair law persist. Feasibility and fixing the heavier side are closed conditions. The event of retaining both coordinates is closed as well, so its limiting probability is at least the upper limit along the subsequence. The upper bound forces equality.
+\end{proof}
+
+\secstart{How much slack buys stability?}
+
+Write $p=n+1$ in \eqref{retention}. The successive difference from $p$ to $p+1$ is $s-(1+s)^2/(2p(p+1))$. Thus the smallest minimizing $p$ is the least positive integer with $p(p+1)\ge(1+s)^2/(2s)$. Minimizing over positive reals gives $p_*=(1+s)/\sqrt{2s}$. Rounding up costs at most $s$ because the reciprocal term only decreases. Consequently
+\[
+ (1+s)\sqrt{2s}-s-s^2 \le R(s)
+ \le (1+s)\sqrt{2s}-s^2.
+\]
+Retention initially grows as $\sqrt{2s}$. The old pair is feasible with probability $1-(1-s)^2/2$. For small positive slack almost half of old pairs are feasible, yet only a vanishing fraction can be kept while preserving both timing laws.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Slack $s$ & Cuts & $R(s)$ & 400-slot lift & Expected changes\\
+\midrule
+$0$ & limit & 0.0000 & --- & 101.00\\
+$0.01$ & 6 & 0.1328 & 0.1171 & 87.72\\
+$0.10$ & 2 & 0.3917 & 0.3874 & 61.83\\
+$0.25$ & 1 & 0.5781 & 0.5763 & 43.19\\
+$0.50$ & 1 & 0.8125 & 0.8113 & 19.75\\
+$0.75$ & 1 & 0.9531 & 0.9525 & 5.69\\
+$1$ & 0 & 1.0000 & --- & 1.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallnote{Constructed chains with $a=b=100$. Expected changes use the exact continuous optimum, including the bridge. The fourth column gives attainable retention using $d=\lfloor400s\rfloor-1$.}
+
+A second start of capacity per rolling unit changes the answer completely. Any such interval can meet the interiors of at most two disjoint unit windows. Keep all unchanged targets, then draw the bridge by its revised law. Exactly one instant changes.
+
+\secstart{Dependence and subsequent revisions}
+
+\topic{A shared phase.}
+Suppose with probability $q$ the original phases were identical uniform values and otherwise independent. The optimal retention is
+\[
+ q+(1-q)R(s).
+\]
+Keep the common phases and apply the optimal independent plan on the other branch. For the converse take optimal equally spaced cuts from \eqref{retention}. Each cut $t$ hits diagonal phases in $(t,t+s]$, of length $s$, and the cuts are at least $s$ apart. Thus on the diagonal their unhit mass is $1-ns$. Combining this with the independent unhit area and the same $ns$ budget proves the upper bound. For zero slack only the diagonal can be retained. Conditional laws given other reservations can be highly predictable.
+
+\topic{Unknown dependence.}
+Among all old couplings with uniform marginals, the infimum achievable retention, optimized separately for each old law, is $s$. Indeed retain the old pair whenever $U\le s$. This mass $s$ is feasible and fits every cut. Complete by pairing residual quantiles as in Lemma~\ref{fill}. The continuous residual cumulative inequalities follow by subtracting the retained mass at each cut from its two marginals. For the converse take $U=(V+s+\epsilon)\bmod1$ with $V$ uniform and $0<\epsilon<1-s$. Only the wrapped fraction $s+\epsilon$ is feasible. At $s=1$ every pair works.
+
+\topic{Whole chains can split or merge.}
+For a single revision suppose the new calendar consists of unit-window chains separated by at least one empty unit. Let $c_{ij}$ count unchanged windows from old phase group $i$ now in chain $j$. Old group phases are independent uniform values. Let $D$ further certificates each move to a window disjoint from their own old one. The optimal expected number of changes equals
+\[
+ D+\sum_j\left(\sum_i c_{ij}-\max_i c_{ij}\right).
+\]
+Old phases are almost surely distinct. A chain can keep only one old phase. Copying the largest group's phase with fixed tie breaking attains the bound. Use a fresh phase for an empty column. This may correlate new groups, so independence cannot simply be reused at a later revision.
+
+\secstart{A direct continuous construction}
+
+The limit argument proves existence. Here is an explicit optimal policy. Assume $0<s<1$ and choose $p=n+1$ from a minimizing cut count in \eqref{retention}. Write
+\[
+ L=(1+s)/p,\qquad \Delta=s-L^2/2 .
+\]
+Then $p\ge2$ and $L\ge s$. Comparing $p$ to $p+1$ and $p-1$ gives
+\[
+ -\frac{L^2}{2(p+1)}\le\Delta\le\frac{L^2}{2(p-1)}.
+\]
+Partition $[0,1+s]$ into $p$ consecutive cells of length $L$. Work in coordinates $z=U$, $w=V+s$. Retain all points with $z\le w$ in a common cell. Discard points skipping a cell and all points with $z>w$. For a point with $z$ in cell $i$ and $w$ in cell $i+1$, let $u,v$ be their offsets from the respective left endpoints. Here $1\le i<p$. Each such rectangle is an entire square of side $L$ in local coordinates.
+
+Initially retain $v\le u$ in each square. This has area $L^2/2$. To make every square contribute exactly $s$, alter the retention probability inside the following triangles, disregarding boundaries of measure zero.
+
+\topic{For $\Delta\ge0$.}
+Put $D=p-1$. On the image of $d\ge0,\ 0\le a\le L-Dd$ under
+\[
+ (u_i,v_i)=(a+(i-1)d,\ a+i d)
+\]
+retain with probability $2D\Delta/L^2$.
+
+\topic{For $\Delta<0$.}
+Put $D=p+1$. On the image of $d\ge0,\ Dd\le a\le L$ under
+\[
+ (u_i,v_i)=(a-i d,\ a-(i+1)d)
+\]
+discard with probability $-2D\Delta/L^2$. Each map has absolute Jacobian one and its triangle has area $L^2/(2D)$. The displayed bounds on $\Delta$ ensure valid probabilities.
+
+\secstart{Why the construction is optimal}
+
+\begin{proposition}[Continuous retention]\label{strip}
+The proposed subdistribution fits every cut constraint and attains $R(s)$ after completion.
+\end{proposition}
+
+\begin{proof}
+Place a cut in $[s,1]$ at offset $r$ of a cell. For an interior cell, before any alteration, three terms contribute to the mass crossing the cut. Within the cell the area is $r(L-r)$. Incoming points contribute $(L-r)^2/2$ and outgoing ones $r^2/2$. Their sum is $L^2/2$. On the common triangle parameter domain the identity $v_{i-1}=u_i$ makes the incoming condition $v_{i-1}>r$ and outgoing condition $u_i\le r$ complementary. The total signed change is therefore $\Delta$.
+
+In the first cell $r\ge s$ and there is no incoming square. The available margin before correction is $(L-r)^2/2$ relative to $L^2/2$. For additions this is sufficient since at most $\Delta$ is added. For removals the missing correction comes from $u_1>r$. Since $u_1=a-d\le L-d$, its magnitude is at most
+\[
+ \int_r^L(L-u)\,du=(L-r)^2/2 .
+\]
+The final cell has the reflected argument. Its missing removal comes from $v_{p-1}\le r$ with $v_{p-1}=a-pd\ge d$, so it is bounded by $r^2/2$. Thus all loads are at most $s$.
+
+Each adjacent square contributes $s$ and each retained point there hits exactly one cell boundary. All eligible common-cell points are kept. Consequently the construction attains the equal-cut bound. To complete the law subtract the retained marginals. At every $0\le t\le1-s$, the remaining left mass below $t+s$ is at least the remaining right mass below $t$. This follows from the cut bound exactly as in the finite case. Pairing residual quantiles therefore respects the spacing rule and can keep the heavier side fixed.
+\end{proof}
+
+\secstart{Recovering revised instants}
+
+Let $F(x)$ be the unnormalized cumulative mass of the rejected left phase, and let $M_0=1-R(s)$. Reflection $(U,V)\mapsto(1-V,1-U)$ preserves the retained law. It exchanges edge $i$ with edge $p-i$. In triangle parameters it replaces $a$ by $L-a-Dd$ for additions and $L-a+Dd$ for removals. Thus the rejected right cumulative mass at $y$ is $M_0-F(1-y)$.
+
+When keeping the left side fixed, a rejected pair consequently uses
+\[
+ X=U,\qquad Y=1-F^{-1}(M_0-F(U)).
+\]
+Here $F^{-1}$ denotes the generalized inverse. This increasing mapping realizes the residual quantile coupling almost surely. When fixing the right side instead, apply reflection first and reverse it afterward. The procedure takes one retention decision and one scalar inversion.
+
+\topic{Computing the cumulative mass.}
+For $0\le x\le1$ write $x=kL+r$ with $0\le r<L$. The first $k$ full cells contribute retained mass
+\[
+ k(L^2+\Delta)-{\bf1}_{k>0}s^2/2 .
+\]
+The partial cell contributes $Lr$, less $s y-y^2/2$ for $k=0$ with $y=\min(r,s)$, or less $r^2/2$ if $k=p-1$. For $k<p-1$ add the signed triangle contribution. Put $i=k+1$, $A=i-1$ for additions or $A=p+1-i$ for removals, and $B=D-A$. The correction is
+\[
+ \frac{2D\Delta}{L^2}
+ \begin{cases}
+ r^2/(2A), & A>0,\ Dr\le AL,\\
+ L^2/(2D)-(L-r)^2/(2B),&\text{otherwise}.
+ \end{cases}
+\]
+Indeed, at position $u$ the available length in $d$ is $\min(u/A,(L-u)/B)$, ignoring the first term if $A=0$. Integrate to $r$ and multiply by the signed probability. Subtracting total retained mass from $x$ gives $F(x)$. The code evaluates $F$ exactly for rational inputs and brackets the inverse by bisection.
+
+\secstart{Arbitrary dependence before the revision}
+
+Let $\pi$ be any old joint law of $(U,V)$ with uniform marginals. Write $R_\pi(s)$ for the maximum probability of preserving both phases, keeping the same revised spacing and marginal conditions. Use $z=U$, $w=V+s$. For finite $T\subseteq[s,1]$ let $B(T)$ be the old probability of $z\le w$ with no cut $t\in T$ satisfying $z\le t<w$.
+
+\begin{theorem}[Exact cut formula]\label{generallaw}
+For $0<s<1$,
+\[
+ R_\pi(s)=\inf_{T}\{|T|s+B(T)\}.
+\]
+The larger chain can still be held fixed in an optimal coupling.
+\end{theorem}
+\begin{proof}
+A retained submeasure $\mu\le\pi$ supported on $z\le w$ must satisfy $\mu\{z\le t<w\}\le s$ at every cut. Conversely those inequalities suffice by the residual quantile construction. Deleted mass can be rematched while fixing either requested side by conditioning the residual coupling on that side.
+
+First enforce only finitely many cuts. Group eligible pairs by which of those cuts they hit. Each group hits consecutive cuts. The linear program packs mass up to the probability of each group subject to load $s$ at each cut. The same consecutive-ones argument as in the finite model gives an integral dual since its covering constraints have right sides one, even if group masses are irrational. Thus the relaxed optimum is the minimum displayed cost over subsets of the tested cuts.
+
+Take nested finite cut sets with dense union. Along a subsequence, optimal submeasures converge weakly on the compact closed square $[0,1]^2$ in the original coordinates. Their limit is still dominated by $\pi$ and supported on $z\le w$. Every cut has null boundary because $\pi$ has continuous marginals. All tested inequalities therefore persist. Moving a cut by $\delta$ changes the load by at most $2|\delta|$ by uniformity, so every inequality holds. Each finite optimum is at least the displayed infimum while every feasible retention is at most that infimum by the cut bound. The limit attains equality. A minimizing cut set exists for $s>0$. At most $\lfloor1/s\rfloor$ cuts are needed. At fixed count use compact ordered cut tuples and continuity of the unhit mass, then remove any duplicates.
+\end{proof}
+
+\secstart{What small timing slack measures}
+
+\begin{theorem}[Diagonal density]\label{diaglaw}
+When $\pi$ has continuous density $c$ on the unit square,
+\[
+ \lim_{s\downarrow0}\frac{R_\pi(s)}{\sqrt{2s}}
+ =\int_0^1\sqrt{c(t,t)}\,dt .
+\]
+No positive lower bound on $c$ is required.
+\end{theorem}
+
+\begin{proof}
+Divide $[s,1]$ into $m$ equal blocks of width $b=(1-s)/m$. In block $j$, let $l_j,h_j$ be the minimum and maximum of $\sqrt{c(z,w-s)}$ with $z,w$ in that block. For any candidate cut set insert the $m+1$ block boundaries, including $s,1$. The cost in Theorem~\ref{generallaw} increases by at most $(m+1)s$ since extra cuts only decrease unhit mass.
+
+Now both exterior cells have zero unhit eligible mass. In an interior cell of length $x$ in block $j$, this mass lies between $l_j^2x^2/2$ and $h_j^2x^2/2$, by integrating over the triangle $z\le w$. Charging $s$ per interior cell costs one cut less than the true refined total. By $s+l_j^2x^2/2\ge\sqrt{2s}\,l_jx$, the original cost is at least
+\[
+ \sqrt{2s}\sum_j b l_j-(m+1)s.
+\]
+Conversely, include the block boundaries and split each block into $p_j=\max(1,\lceil b h_j/\sqrt{2s}\rceil)$ equal cells. The cost of these cuts, including unhit mass, is at most
+\[
+ s+\sum_j\left(p_js+\frac{b^2h_j^2}{2p_j}\right)
+ \le \sqrt{2s}\sum_j b h_j+(m+1)s.
+\]
+Choose $m=\lceil s^{-1/4}\rceil$. Both sums without the factor $\sqrt{2s}$ converge to the displayed integral by uniform continuity. The additive errors divided by $\sqrt{2s}$ vanish.
+\end{proof}
+
+\secstart{Every exponent between zero and one}
+
+For $0<s<1$, suppose $c(u,v)=f((v-u)\bmod 1)$ for a probability density $f$ on $[0,1]$. Both marginals are uniform. Put $J(x)=\int_0^x(x-r)f((r-s)\bmod1)\,dr$. Then
+\[
+ R_\pi(s)=\min_{p\ge1,\,(p-1)s\le1}
+ \left\{(p-1)s+pJ((1+s)/p)-2J(s)\right\}
+\]
+over integers $p$. Indeed $p-1$ cuts create cells whose triangular masses are $J(x)$ by integrating over $r=w-z$. Exclude two outer triangles of mass $J(s)$ each where $w<s$ or $z>1$. The function $J$ is convex since its derivative is the integral of a nonnegative density. Thus equal cells minimize the sum for fixed $p$. Their width is at least $s$, and higher cut costs cannot improve the empty set.
+
+\begin{theorem}[Range of slack laws]
+For $\alpha>-1$ set $f(t)=(\alpha+1)2^\alpha\min(t,1-t)^\alpha$ almost everywhere and $a=2^\alpha/(\alpha+2)$. Then as $s\downarrow0$,
+\[
+ R_\pi(s)\sim
+ \frac{\alpha+2}{\alpha+1}\big((\alpha+1)a\big)^{1/(\alpha+2)}
+ s^{(\alpha+1)/(\alpha+2)} .
+\]
+\end{theorem}
+\begin{proof}
+The density integrates to one by symmetry. One central cut beats no cuts since its crossing mass is $s+\Pr(w\le(1+s)/2<z)>s$. For $p\ge2$ and $s<1/2$, put $x=(1+s)/p$. On $s\le r\le x$, $r-s<1/2$. This part of $J(x)$ integrates to $a(x-s)^{\alpha+2}$. The remaining strip contributes at most $2^\alpha x s^{\alpha+1}$. Hence with $q=(p-1)s$ the objective is
+\[
+ q+a(1-q)^{\alpha+2}p^{-(\alpha+1)}+O(s^{\alpha+1})
+\]
+uniformly in $p$. Taking $p$ just above $p_*=((\alpha+1)a/s)^{1/(\alpha+2)}$ gives a vanishing cost. Thus any minimizer has $q=o(1)$. The additive errors $O(s^{\alpha+1}+s)$ are of lower order, and minimizing $ps+ap^{-(\alpha+1)}$ over positive reals gives $p_*$ and the stated equivalent. Rounding $p_*$ has vanishing relative effect.
+\end{proof}
+
+
+\secstart{A cost that a collision count misses}
+
+For independent old phases let $C(s)=\Pr(U>V+s)=(1-s)^2/2$. This is the fraction of pairs whose old timestamps are immediately incompatible. With unrestricted changes one might expect to repair just those pairs. Preserving the two uniform marginals changes that conclusion.
+
+\begin{corollary}
+For $0\le s<1$, $1-R(s)\ge 3C(s)/2$. Equality holds for $5-\sqrt{24}\le s<1$.
+\end{corollary}
+\begin{proof}
+Substituting $n=1$ in \eqref{retention} gives $R(s)\le1-3(1-s)^2/4$. The zero-slack boundary holds directly. For positive slack the successive differences in the cell count $p$ are increasing. The first difference is nonpositive by $(1-s)^2\ge0$. The second is nonnegative exactly when $12s\ge(1+s)^2$, equivalent in this domain to the claimed lower limit on $s$. Thus $p=2$ attains the bound throughout that range.
+\end{proof}
+
+\begin{center}
+\input{curve.tex}
+\end{center}
+\smallnote{Figure 1. The \textcolor{ink}{blue upper curve} is the minimum probability of changing at least one old phase. The \textcolor{copper}{lower curve} is the probability of immediate conflict. Both are analytic quantities for independent phases. The mandatory change to the bridge itself is excluded.}
+
+For example, with $s=1/2$, one eighth of old pairs violate the spacing rule. An optimal plan must change three sixteenths. The additional one sixteenth consists of already feasible pairs. Keeping every feasible pair is incompatible with the prescribed timing laws.
+
+\secstart{Relation to previous work}
+
+\topic{Scheduling.}
+Changing an assignment after an update is a classical problem. Bender et al. study the cost of reallocation under changing workloads \cite{bender}. Abels, Anapolska and B\"using examine interval-constrained assignments over time, including the effect of past slots \cite{abels}. Online dependent rounding studies desired edge probabilities \cite{naor}. Dynamic matching research studies approximation guarantees under repeated updates \cite{dynamic}. Our objective fixes the old joint distribution, requires exact new marginal distributions, and charges a cost for each moved timestamp. All timestamps remain in the future.
+
+\topic{Probability.}
+The completion argument uses distributional order and monotone coupling. Directional optimal transport considers joint laws with an ordering restriction \cite{direction}. Transportation with capacity constraints places an upper bound on a transport density \cite{capacity}. Here only the mass left at its original coordinates must be dominated by the old law. The rest can be rematched. In particular, the revised law need not have a density. In the zero-slack model it is supported on a diagonal.
+
+\topic{Optimization.}
+The finite packing calculation uses the consecutive-ones property. Selecting a maximum number of intervals under overlap limits has established greedy algorithms \cite{interval}. The one-snapshot benchmark is closely related to unbiased rounding of partial sums \cite{matrix}. The square root of a density in the small-slack result has a parallel in high-resolution scalar quantization for absolute error \cite{quant}. Here the density under the square root is evaluated on the diagonal of the two-dimensional old law, with a price per cut.
+
+\topic{Scope of the contribution.}
+The results to compare with future work are the exact retention law for the window revision, its constructive optimizer and the dependence of the small-slack behavior on the old coupling. We do not claim priority for matching, stochastic order, interval packing or rounding. The targeted literature review cannot establish that no equivalent theorem has appeared in a different formulation.
+
+\secstart{How the claims were checked}
+
+\topic{Benchmarks.}
+The single-snapshot checker reconstructs the individual distributions on 11,110 ordered fleets of up to four certificates on four slots. It checks 320,012 matching and interval combinations. Direct matching on 5,040 pairs of aligned grids checks the two-window formula. The check supplements the continuous argument. Lattice examples can have positive boundary mass.
+
+\topic{The finite optimizer.}
+For each slot count $M=1,\ldots,50$, every integer $0\le d\le M$, and both heavier-side choices, we checked the output support, both marginals and the exact retained count. Across 2,650 plans this required 3,337,100 old pairs. A second calculation enumerated 8,164 cut subsets on 65 small problems.
+
+Independently, assign a variable to each quadruple of old and new slots $(i,j,x,y)$ satisfying $x-y\le d$. Require each old pair to supply one unit and each new marginal slot to receive $M$ units. Minimize $a{\bf1}_{i\ne x}+b{\bf1}_{j\ne y}$ per unit. For $M$ through ten use weights $(1,1),(2,5),(7,3)$. The solver locates primal and dual vectors. Rational reconstruction then checks all constraints and exact equality of their objectives. All 195 optima agreed, with 629,574 variables across problems.
+
+\topic{Continuous and dependent cases.}
+A separate program clips polygons using rational coordinates and signed densities. For 50 rational slacks it checks every cut by examining quadratic pieces between breakpoints, including interior extrema. It checks both marginal sections and 4,999 interior points. Additional tests cover 131 slack values for cumulative distributions and quantile brackets. In 328 generated cases, including 151 distinct law and slack combinations, literal subset minimization agrees with interval packing. The rotational calculation checks 392 integer-exponent examples against exhaustive cell counts. These finite checks do not by themselves establish the limit theorems.
+
+\topic{Data status.}
+All performance examples here are mathematical scenarios. The cited field accounts provide context only. We have no measured fleet sample of pre-revision targets, new windows, retries or actual completion times.
+
+\secstart{What a fleet operator could measure}
+
+\topic{A planning decision.}
+In the independent two-chain example, suppose neither group can rely on the other when first drawing targets. Give the smaller group 100 certificates. To change at most 20 existing reservations in expectation, excluding the bridge, one needs $1-R(s)\le0.20$. By the preceding formula the exact threshold is
+\[
+ s_{\min}=1-\sqrt{4(0.20)/3}\simeq 0.4836 .
+\]
+The expression is exact because this value is in the one-cut regime, the same lower bound rules out any smaller value, and increasing the slack only expands the feasible set. This is an expected count. Individual updates can still move the entire smaller group.
+
+The model suggests two controls to compare. A spare start per rolling window eliminates the need to move either original chain in this setup. Alternatively, coordinating phases before the first schedule is drawn can remove the later conflict, at the cost of predictable relationships between reservations. A shared random choice across security boundaries requires separate privacy and reliability analysis.
+
+\topic{What would falsify the operational model?}
+On an authorized fleet, first retain unidentifiable aggregate counts of changes in suggested windows and how many old reservations remain future. Measure how often chains of disjoint, nearly contiguous windows actually occur. If chains are rare, the bridge example has little direct predictive value for that fleet. If retries dominate, a start-only model measures the wrong resource.
+
+A prospective study could use restricted, pseudonymous logs inside one administrative boundary. Keep the original draw, revision time, both permitted intervals, replacement target and retry status separate. Compare the actual policy, full resampling and an internal counterfactual on later time periods. Report rolling maxima, targets moved, deadline misses and dependence between groups. No key, domain or certificate identifier need appear in public tables. Policies for urgent changes, client wake times and issuer instructions must be represented before inferring a deployable rule.
+
+\topic{Conclusion.}
+Mean capacity at each snapshot cannot determine the cost of moving between them. Even with fixed marginal laws, dependence in the earlier schedule controls the order of the benefit from extra slack.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{shopify} N. Silverman. \href{https://letsencrypt.org/2026/03/17/acme-renewal-information-ari}{Simplifying Certificate Renewals for Millions of Domains with ACME Renewal Information (ARI)}. Shopify engineering account, Let's Encrypt, 17 March 2026.
+\bibitem{le} Let's Encrypt. \href{https://letsencrypt.org/2026/10/07/64-day-certs}{64-Day Certificate Lifetimes Coming Feb 2027}. Announcement of 7 October 2026.
+\bibitem{ari} IETF. \href{https://www.rfc-editor.org/rfc/rfc9773.html}{ACME Renewal Information (ARI) Extension}. RFC 9773, sections 4.2--4.3.2 (2025).
+\bibitem{matrix} B. Doerr et al. \href{https://arxiv.org/abs/cs/0604068}{Unbiased Matrix Rounding}. arXiv:cs/0604068 (2006).
+\bibitem{bender} M. A. Bender et al. \href{https://arxiv.org/abs/1305.6555}{Reallocation Problems in Scheduling}. arXiv:1305.6555 (2013).
+\bibitem{abels} A. Abels, M. Anapolska and C. B\"using. \href{https://doi.org/10.1007/s00236-026-00543-0}{Interval-constrained bipartite matching over time}. Acta Informatica 63, 27 (2026).
+\bibitem{naor} J. Naor, A. Srinivasan and D. Wajc. \href{https://arxiv.org/abs/2301.08680}{Online Dependent Rounding Schemes for Bipartite Matchings, with Applications}. SODA (2025).
+\bibitem{dynamic} S. Bhattacharya et al. \href{https://arxiv.org/abs/2306.11828}{Near-Optimal Dynamic Rounding of Fractional Matchings in Bipartite Graphs}. arXiv:2306.11828.
+\bibitem{direction} M. Nutz and R. Wang. \href{https://arxiv.org/abs/2002.08717}{The Directional Optimal Transport}. arXiv:2002.08717.
+\bibitem{capacity} J. Korman and R. J. McCann. \href{https://arxiv.org/abs/1201.6404}{Optimal Transportation with Capacity Constraints}. arXiv:1201.6404.
+\bibitem{interval} M. C. Carlisle and E. L. Lloyd. \href{https://martincarlisle.com/publications/kcoloring.pdf}{On the $k$-coloring of intervals}. Discrete Applied Mathematics 59, 225--235 (1995).
+\bibitem{quant} S. Graf, H. Luschgy and G. Pagès. \href{https://doi.org/10.1051/ps:2007044}{Distortion mismatch in the quantization of probability measures}. ESAIM Probability and Statistics 12 (2008). See the introduction on Zador's theorem.
+\end{thebibliography}
+\end{document}

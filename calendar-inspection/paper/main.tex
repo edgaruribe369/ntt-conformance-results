@@ -1,0 +1,268 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Which Events Must Agree?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, QKD, TLS, network calculus, service guarantees, quantum networks},pdfsubject={Sharp calendar bounds for rolling service limits}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Which Events Must Agree?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Network scheduling \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Which Events Must Agree?\par}
+\vspace{6pt}
+{\large Sharp calendar bounds for rolling service limits\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/calendar-inspection}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Calendar-Inspection.bib}{BibTeX}}
+\end{center}
+
+
+
+\begin{abstract}
+Two capacity planners can agree on the first and last event and the total count, even when no permitted schedule realizes their estimate. Suppose a reviewer can require agreement at selected positions before the planners choose their schedules. On a given finite calendar with minimum spacing and a rolling quota of $k\ge2$, we determine the sharp worst-case number of positions needed to rule out $r$ impossible events. Its leading term is $2r/(k+1)$. If the positions must instead be fixed before seeing the calendar, every interior position can be necessary. We give an exact minimum algorithm, a construction that realizes arbitrary patterns of required changes of rule, and the sharp guarantee for uniform sampling. In 114 previously modeled comparisons based on measured quantum network records, a single additional position ruled out each selected overestimate. Other schedules kept the peak too high in 40 of these comparisons. This difference separates explaining one result from certifying an entire reserve.
+\end{abstract}
+\section{The decision an operator actually faces}
+
+Suppose a key store supports route changes. One planning tool knows which times meet a spacing rule. Another knows how many changes can occur in a rolling window. Both can return plausible, equal-cost schedules. A reviewer wants to know whether the count fits both rules together. If both tools can share their constraints, compute a single joint schedule. When a planning interface exposes only selected positions, how much agreement is enough?
+
+An earlier study \cite{prior} gave a two-thirds threshold on one repeated calendar. We remove the block assumption, vary the quota and distinguish three information settings. We study the logic of scheduling tools. No agreement test here authenticates a log or establishes that an event actually occurred.
+
+\secstart{Three schedules and one question}
+
+Let $T$ be a finite nonempty set of candidate times on a fixed interval. We use integer ticks. Rational labels and widths may be rescaled. We ask whether $r\ge2$ events could be chosen. Ranks in the proofs run from zero through $D=r-1$. A rule $(d,h)$ means
+\[
+ x_j-x_{j-d}\ge h,\qquad d\le j\le D.
+\]
+For increasing times this is equivalent to permitting at most $d$ events in any half-open window of width $h$. A violation can be witnessed by moving the start of the window to its earliest chosen event. Equality in the displayed inequality is allowed.
+
+\topic{Three planners.}
+A spacing planner uses $T$ and $(1,g)$ with $g\ge1$. A quota planner uses $T$, a physical separation $0\le\ell\le g$ and $(k,W)$ with $k\ge2$. Discrete times must increase strictly even when $\ell=0$. A third planner may choose real times, but must meet both $(1,g)$ and $(k,W)$. The latter prevents two discrete schedules from passing just because both overlook the shortest possible joint elapsed time.
+
+\topic{Order of choices.}
+Given $T$ and $r$, first name interior ranks to inspect. The planners then choose schedules. At the two endpoints and each inspected rank all three timestamps must agree. Other choices may differ. An inspection rejects the count if no compatible triple exists. The cost is the least number of interior ranks that makes rejection possible. It is infinite when a single discrete schedule can meet both limits. In that case one can copy it onto all tracks. Conversely, agreement everywhere is a joint schedule.
+
+For $|T|\ge2$ the first and last times can be fixed at the extremes of $T$ without loss. Moving only the first event earlier and the last later preserves all lower bounds. Thus the problem also models a reviewer given two specific endpoints and a claimed count. A single available point rejects $r\ge2$ immediately.
+
+\secstart{The sharp bound for a known calendar}
+
+\begin{theorem}[Sharp worst case]\label{cost}
+Fix $D\ge1$ and $k\ge2$. Over all calendars and allowed parameters for which a joint schedule of $D+1$ events is impossible, the largest minimum inspection cost is
+\[
+ U(D,k)=2\left\lfloor\frac{D}{k+1}\right\rfloor-
+ {\bf1}_{(k+1)\mid D}.
+\]
+The same upper bound holds without the real-time planner. The lower bound holds even with that planner.
+\end{theorem}
+
+\begin{proof}[Proof of the upper bound]
+Write $C(t)$ for the earliest eligible point at least $t$, with $+\infty$ absorbing if none exists. Start at $\min T$ and compute joint earliest times
+\[
+ e_j=C\big(\max\{e_{j-1}+g,\ e_{j-k}+W\}\big)
+\]
+with the second argument omitted for $j<k$. Every legal schedule is componentwise no earlier by induction. The constructed sequence satisfies every rule until failure.
+
+If $e_D$ is infinite, follow one maximizing predecessor from rank $D$ back to zero, allowing infinite predecessors. Read the path forward. A spacing edge $S$ advances one rank and a quota edge $L$ advances $k$. Mark each change of letter. On a run of $S$ edges the discrete spacing planner must meet or exceed each indicated joint time by monotonicity of $C$. On a run of $L$ edges the discrete quota planner must do so. Every change transfers the bound through the common time. This proves rejection.
+
+If there are $a$ short and $b$ long letters then $a+kb=D$. The switch count is at most $2\min(a,b)$, less one when $a=b$. Put $m=\lfloor D/(k+1)\rfloor$. Necessarily $\min(a,b)\le m$. With zero remainder, equality forces $a=b=m$. With positive remainder, $(SL)^m$ followed by the remaining short letters achieves $2m$ changes. For zero remainder $(SL)^m$ has $2m-1$. The next construction makes all these changes indispensable.
+\end{proof}
+
+\secstart{A calendar for any prescribed sequence}
+
+\begin{lemma}[Realization]\label{mask}
+For any word of rank length $D$ in $S,L$, there is a calendar on which an inspection rejects exactly when it contains every change of letter.
+\end{lemma}
+
+\begin{proof}
+Use $\ell=1,\ g=3,\ W=5k-3$. Start with integers from 0 through $5D$. At each cumulative word endpoint $j$, delete the two integers just before $5j$ for an $S$ ending, or the three just before $5j$ for an $L$ ending. The actual calendar also deletes $5D$. Analyze first with that last point restored.
+
+For a specified inspection, advance each planner to its earliest permissible time. At a common rank use the latest lower bound of the three, rounded up to the calendar. This construction is exact by induction because all constraints give monotone lower bounds from earlier ranks. Every computed earliest time is integral even for the continuous planner.
+
+At rank $j$ all earliest times are at most $5j$. Indeed, assuming the bound on earlier ranks, an incoming short edge proposes at most $5j-2$, a long edge at most $5j-3$, and the physical step at most $5j-4$. The point $5j$ is always present. Call equality tightness. At a nonendpoint even $5j-2$ is present, so the deficit is at least two.
+
+At an $S$ endpoint only the short proposal from a tight predecessor can round up to $5j$. At an $L$ endpoint the preceding rank lies inside the letter, so the short proposal is at most $5j-4$. Only the long proposal from a tight predecessor can round up to $5j$. At an unmarked rank the real planner never rounds and cannot be tight. Thus tightness propagates along the word exactly when each change is marked. At a change, the next discrete planner needs the preceding planner's tight value. Once lost it cannot be recovered.
+
+All ranks before the terminal one fit below $5D$. Removing that point defeats the free terminal agreement exactly when its earliest time is tight. This proves the lemma and, using a maximum-switch word, Theorem~\ref{cost}.
+\end{proof}
+
+\secstart{What if the calendar is hidden?}
+
+\begin{corollary}[Uniform sampling]
+For $N=D-1$ interior ranks and a uniformly chosen $b$-subset, the smallest rejection probability over impossible instances is
+\[
+ \frac{\binom{b}{U(D,k)}}{\binom{N}{U(D,k)}} .
+\]
+A numerator with lower argument exceeding $b$ is zero.
+\end{corollary}
+\begin{proof}
+Every impossible instance has a sufficient set of at most $U$ positions. Every inspection containing that set rejects. The probability of containing a fixed set of size $u$ is $\binom{b}{u}/\binom{N}{u}$, nonincreasing in $u$. Lemma~\ref{mask} makes containment necessary at $u=U$.
+\end{proof}
+
+\begin{corollary}[Calendar unknown]
+The smallest deterministic inspection, selected using only $r,k$, that rejects every impossible instance costs
+\[
+ \min\{D-1,\ 2\max(0,D-k)\}.
+\]
+\end{corollary}
+\begin{proof}
+Mark every interior position $j$ satisfying $j\ge k$ or $D-j\ge k$. Any change of letter has an adjacent long letter, so the path proof guarantees rejection. Conversely, if $D-j\ge k$, use the word $S^j L S^{D-j-k}$. Otherwise, for $j\ge k$ use $S^{j-k} L S^{D-j}$. Each has a change at $j$. Its realization defeats any inspection omitting that mark. Counting the union gives the formula.
+\end{proof}
+
+\topic{Example.}
+For $r=10$ and $k=2$, five positions always suffice when the calendar is known. On an extremal example exactly one of the $\binom85=56$ equally likely five-position samples succeeds. All eight positions are necessary for a calendar-independent deterministic guarantee. The lower bound already uses a fixed rule triple. The inspection is announced before the witnesses are chosen. An auditor holding two fixed logs could simply compare their entries and faces a different question.
+
+\secstart{The minimum for a particular record}
+
+The worst case need not describe the calendar in hand. Allow $P$ planners with lag rules $\mathcal R_p$ and the same discrete calendar $T$. At least one planner is discrete. Include lag one for every planner. Its width is at least one tick for a discrete planner and positive for a real one. Write $F_p=C$ for discrete planners and the identity for real ones. Treat times beyond the calendar as infinite.
+
+For a given set of marks, the earliest value on planner $p$ at rank $j$ is computed from its earlier values by taking the maximum of the incoming proposals, then applying $F_p$. At a marked rank replace all these results by the calendar ceiling of their maximum. No feasible vector is earlier in any coordinate, by the monotone induction used in Lemma~\ref{mask}. Interpret infinity on a failed track by continuing the formal recurrence until the common endpoint.
+
+\begin{theorem}[Minimum inspection]\label{dp}
+Let $L_{p,j,b}$ be the largest earliest coordinate over choices of at most $b$ marks among ranks 1 through $j$, temporarily charging for agreement at $j$. Initialize $L_{p,0,b}=\min T$. For $1\le j\le D$ compute
+\begin{align*}
+ R_{p,j,b}&=F_p\left(\max_{(d,h)\in\mathcal R_p,\ d\le j}
+              (L_{p,j-d,b}+h)\right),\\
+ A_{j,b}&=C\left(\max_p R_{p,j,b}\right),\\
+ L_{p,j,0}&=R_{p,j,0},\\
+ L_{p,j,b}&=\max(R_{p,j,b},A_{j,b-1})\quad(b>0).
+\end{align*}
+The least $b$ making $A_{D,b}$ infinite is the exact cost.
+\end{theorem}
+\begin{proof}
+For an unmarked rank, the maximum over mark sets commutes with each monotone scalar map and with the finite maximum over incoming constraints. A maximizing earlier choice remains available by adding no later marks. For a marked rank spend one mark, take the maximum among planners and round. The last agreement is free. One maximizing dependency at a time suffices. The argument never asserts simultaneous attainment of the different coordinate maxima.
+\end{proof}
+
+\secstart{Implementation and a second interpretation}
+
+\topic{Recovering a set.}
+Store one predecessor attaining each retained maximum. If the marked option wins, record the current rank and follow the predecessor that supplied the common bound. Stop at rank zero. A failure at an earlier terminal rank also rejects a longer count with those same marks. Otherwise its compatible prefix could be made to end at the calendar maximum, preserving all earlier agreements. The solver carries this rejection forward when pruning budgets.
+
+With $n$ points, $Q$ total rules, maximum relevant lag $K$ and budget $B$, the scan after preprocessing takes
+\[
+ O\big(r(B+1)(Q+P\log(n+1))\big)
+\]
+time by binary search. Circular storage for numeric scores uses $O(KP(B+1)+n+r+Q)$ words. Linked recovery adds at most $O(r(B+1))$ records. A preliminary all-mark test detects feasible counts. For an infeasible count try budgets $0,1,3,7,\ldots$, capped at $r-2$, then rerun with recovery at the first rejecting cost. The summed work has the same order with $B$ equal to the optimum.
+
+\topic{Breaking the rank interval into pieces.}
+Let $\Phi_d(x)$ be the common earliest endpoint of a $d$-step problem starting at $x$ with no interior marks. Then
+\[
+ A_{D,b}=\max_{\substack{d_1+\cdots+d_q=D,\ d_i\ge1\\q\le b+1}}
+   (\Phi_{d_q}\circ\cdots\circ\Phi_{d_1})(\min T).
+\]
+For the lower bound mark the partition boundaries. Dropping inequalities that cross a boundary can only reduce the earliest endpoint. Conversely, for a maximizing inspection trace one maximizing dependency path backward. Cut it only at marked vertices actually visited, including the endpoints. Within each piece, the unmarked calculation from that piece's initial value includes the selected path and may give a larger end. By monotonicity the composition dominates the original result. There are at most $b+1$ pieces. This proves equality after optimization. Ignoring crossing inequalities for an arbitrary fixed set of marks is not generally justified.
+
+\secstart{From one count to a service peak}
+
+Consider a planner with an exact zero-or-one event peak $B_0$, a common extra charge $p\ge0$ and arrays $a_i,v_i$ on ordered candidates $i$. A chain of $r\ge2$ events with outer indices $i,j$ contributes
+\[
+ a_i+v_j+(r-2)p.
+\]
+Take the maximum over chains and $B_0$. The earlier study \cite{prior} proves this decomposition for the following two resource models.
+
+\topic{Storage.}
+A store starts full and discards surplus. With signed ordinary net withdrawals the least capacity is the largest nonnegative interval sum, by unrolling the reflected depletion recurrence. Add disjoint transition episodes. A critical interval with at least two episodes can be split at the end of its first and the beginning of its last. Every intervening episode adds $p$. The optimal outer suffix and prefix, adjusted by ordinary cumulative withdrawals at the two cuts, supply $a_i$ and $v_j$.
+
+\topic{Ordered work.}
+For fixed releases and positive service times the maximum completion delay is the largest sum of work on an inclusive interval minus elapsed release time. Optimize the left cut before the first extra job and the right cut after the last. The intervening excess jobs again pay the full increment. A particular loss of timing slack changes a peak only if it affects one of these maximum intervals.
+
+\topic{Inspection budget.}
+For every fixed triple $(i,j,r)$ allow the reviewer to choose a separate inspection of size at most $b$. Let $P_b$ be the largest surviving score and $J$ the exact joint peak. Thus $P_0\ge P_1\ge\cdots\ge J$. Rejecting one maximizing triple need not eliminate every other overestimate. This quantifier is essential. A small value of $b$ does not indicate the total number of comparisons over the record.
+
+For fixed $i,r$ the earliest end from Theorem~\ref{dp} with budget $b$ is the first surviving last index. Every later index also survives since the final event can move later. Take a suffix maximum of $v$ at that index, then maximize over $i,r$.
+
+\secstart{Replaying measured clocks}
+
+\topic{Railway key stores.}
+We reuse the published COW and T12 normalized rates from Weiss \cite{rail,data}, sampled over nearly 21 days. Each gap holds the earlier or later sample constant. From a full store we subtract a modeled demand of 0.95 normalized rate units per second, doubling for exactly 600 seconds during a route change. This gives $p=570$ normalized rate-seconds. Only original sample times with room for the transition are eligible, giving 16,549 and 11,046 candidates. The physical separation is 600 seconds.
+
+Take spacing $g$ of 1, 2, 3, 4, 5, 6 or 8 hours, quota $k$ of 2, 3 or 4, and width $W$ of 6, 8, 12, 16, 20, 24 or 36 hours. Keep the 90 combinations with $W>kg$ per series and rate convention. Withdrawals and capacities use billionths of a normalized rate-second. The data record no route changes or duplicate charges.
+
+\topic{TLS ticket offers.}
+The Delft dataset \cite{delft,archive} provides two client request clocks, with 10,500 and 4,500 releases. Model one serial TLS connection per release, planning full certificate authentication first and whenever over one second has elapsed since the last planned full release. Other releases are eligible ticket offers. A decline adds 8,827 bytes for direct trust or 14,313 with an intermediate certificate. The sizes derive from 88 earlier local OpenSSL exchanges using X25519MLKEM768 and ML-DSA-65 \cite{prior}. We keep the planned renewals fixed.
+
+Use the earlier direct and intermediate rates of 3,567 and 5,195 kbit/s for the sweep and 3,468 and 5,051 for tomography. Take $g$ in 5 ms steps from 5 to 30 ms, $k=2,3$, and $W$ of 40, 50, 60, 80, 100 or 150 ms. Keep $W>kg$, giving 55 settings per profile. Physical separation is zero subject to distinct offers. The records measure quantum requests. No TLS ticket outcomes were observed on those systems.
+
+\secstart{One explanation versus all alternatives}
+
+The solver reports one-based marks and zero-based candidate indices. We took all 360 railway and 220 TLS comparisons in the previous study. In 114 cases the no-interior-mark estimate $P_0$ strictly exceeded $J$. In each of these we recovered one maximizing triple by the published endpoint comparison, using its tie order. All 114 selected triples could be rejected with exactly one extra rank. This says nothing yet about alternate histories with other endpoints or counts.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& Cases & $P_0>J$ & $P_1>J$ & $P_2>J$ & $P_3>J$ & $P_4>J$\\\midrule
+COW, earlier &90&22&6&4&1&1\\
+COW, later &90&22&8&3&1&0\\
+T12, earlier &90&33&13&6&1&1\\
+T12, later &90&31&13&6&1&1\\
+Sweep, direct &55&4&0&0&0&0\\
+Sweep, chain &55&2&0&0&0&0\\
+Tomography, both &110&0&0&0&0&0\\\midrule
+Total &580&114&40&19&4&3\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Each column counts positive residual errors after a fresh optimization for every claim. At budget five all errors vanished. Equalities at zero propagate by monotonicity. Policies and paired rate conventions are dependent.}
+
+\topic{A plateau.}
+On the later-held T12 series, $g=2$ hours, $k=4$ and $W=12$ hours give peaks of 18,012.90 and 17,912.84 at budgets zero and one. Budgets two, three and four all give 17,887.11. Budget five finally gives the exact 17,876.23. Stopping at the first unchanged peak would miss a strict improvement.
+
+\topic{Decision relevance.}
+At the earlier study's illustrative budgets of 2,100 and 1,100 for storage and 50 ms for TLS, $P_0$ already agreed with $J$ on acceptance. This is a result about reproducing a peak and explaining its cause. It establishes no measured infrastructure saving.
+
+\secstart{Prior work and independent checks}
+
+\topic{Where the result fits.}
+Le Boudec's traffic regulators combine lower bounds on one history \cite{reg}. The SEQUENCE literature addresses propagation of overlapping interval constraints \cite{seq,flow}. Conflict analysis can identify inclusion-minimal inconsistent subsystems \cite{conflict}. Earliest-time propagation uses the same order property as FIFO travel-time maps \cite{fifo}. Rounds indexed by transfer count are well established in routing \cite{round}.
+
+Here the charged objects are selected groups of equalities among otherwise separate histories. An inclusion-minimal group can be larger than a minimum-cardinality group. The narrow contribution is the sharp worst-case count for these equalities, its dependence on what the reviewer knows, and an exact calculation on a fixed interval. The predecessor study \cite{prior} established one block family and the admission comparisons. This paper adds no new physical measurements. Our search cannot establish priority.
+
+\topic{Independent evaluation.}
+For discrete plans, enumerate all increasing subsets of the calendar. For real schedules on small integral cases, enumerate all increasing subsets of integer ticks in the range. Flooring an arbitrary real schedule preserves every integral lower bound, strict order with spacing at least one, and every agreement at an eligible time. Intersect the explicit projections on the required coordinates to decide compatibility.
+
+The independent check covered 7,118 counts and 45,728 subsets of inspected positions. A heterogeneous extension checked 2,971 counts on 500 systems. The construction tests covered 422 words and 110,641 subsets, plus 1,120 extremal calendars and 1,300 counts from the earlier family. A separate projection test checked 29,068 numerical scores for budgets zero through three against the batch implementation. A closed-form regression added 650 comparisons through budget twelve.
+
+\topic{Scope.}
+The batch program advances all possible first indices together. At a given rank and budget, later starts never produce earlier lower bounds. A forward pointer therefore converts continuous times into discrete indices. The program checked budget zero against the earlier comparison on all 114 strict cases and required monotone improvement bounded below by $J$. We did not enumerate all raw histories of the large records. A future evaluation should preserve actual service eligibility and distinguish independent queries from one shared set of inspections.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{prior} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/695e4672fce6332b022f2382404e00f0d6f81850/disruption-windows}{When Disruption Limits Interact}. Working paper and accompanying comparisons (2026). See also the \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/7341a5fdb0f8bdbac2be6d58c267828c6eec0a49/refresh-capacity/extension}{local TLS byte measurements}.
+\bibitem{rail} J. Weiss et al. \href{https://doi.org/10.1007/s11128-026-05215-z}{Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method}. Quantum Information Processing 25, 187 (2026).
+\bibitem{data} J. Weiss. \href{https://doi.org/10.5281/zenodo.15873852}{Railway QKD data}. Zenodo. Normalized COW and T12 rate series. CC BY 4.0.
+\bibitem{delft} M. Pompili, C. Delle Donne et al. \href{https://doi.org/10.1038/s41534-022-00631-2}{Experimental demonstration of entanglement delivery using a quantum network stack}. npj Quantum Information 8, 121 (2022).
+\bibitem{archive} M. Pompili, C. Delle Donne et al. \href{https://doi.org/10.4121/16912522.v1}{Experimental data}. 4TU.ResearchData, version 1. Client timestamps of 30 September 2021. CC BY 4.0.
+\bibitem{reg} J.-Y. Le Boudec. \href{https://arxiv.org/abs/1801.08477}{A Theory of Traffic Regulators for Deterministic Networks with Application to Interleaved Regulators}. Equations 36--43 (2018).
+\bibitem{seq} W.-J. van Hoeve, G. Pesant, L.-M. Rousseau and A. Sabharwal. \href{https://www.cs.cornell.edu/~sabhar/publications/sequenceConsCP06.pdf}{Revisiting the Sequence Constraint}. CP (2006).
+\bibitem{flow} M. Maher, N. Narodytska, C.-G. Quimper and T. Walsh. \href{https://arxiv.org/abs/0909.4452}{Flow-Based Propagators for the SEQUENCE and Related Global Constraints}. Section 6 (2009).
+\bibitem{conflict} M. H. Liffiton, M. D. Moffitt, M. E. Pollack and K. A. Sakallah. \href{https://ijcai.org/proceedings/2005/0153.pdf}{Identifying Conflicts in Overconstrained Temporal Problems}. IJCAI (2005).
+\bibitem{fifo} B. C. Dean. \href{https://people.csail.mit.edu/bdean/tdsp}{Shortest Paths in FIFO Time-Dependent Networks: Theory and Algorithms}. MIT technical report.
+\bibitem{round} D. Delling, T. Pajor and R. F. Werneck. \href{https://www.microsoft.com/en-us/research/publication/round-based-public-transit-routing/}{Round-Based Public Transit Routing}. ALENEX (2012).
+\end{thebibliography}
+\end{document}
