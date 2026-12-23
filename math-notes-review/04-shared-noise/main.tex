@@ -1,0 +1,742 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Shared Noise and the Cost of Random Parity Simulation},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Boolean analysis, moment bounds, reliability},pdfsubject={Sharp moment bounds and rare-event sensitivity for disjoint Boolean blocks}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Shared noise and random parity simulation}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\norm}[1]{\left\|#1\right\|_{\rm sp}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Probability and analysis \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Shared Noise and the Cost\\of Random Parity Simulation\par}
+\vspace{7pt}
+{\large Sharp moment bounds and rare-event sensitivity for disjoint Boolean blocks\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/04-shared-noise}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Shared-Noise.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A random parity rule can reproduce the output law of certain noisy
+Boolean computations. We study an XOR of disjoint AND blocks when the
+probability of retaining a bit is itself random and shared across an
+entire input. We characterize when a spectral lower bound gives the
+exact worst-input approximation error. For a two-state environment
+with rare full retention, the optimal probability error can be less
+than one part per million even as a one-term signed estimator develops
+exponentially large second moment. We also determine sharp bounds from
+the first two retention moments and the asymptotic variance needed for
+a uniform guarantee. Exact enumeration, a 96-bit calculation using
+symmetry, and a fault-injection test plan illustrate why marginal
+noise rates alone can mislead a simulator designer.
+\end{abstract}
+
+\section{The decision a test harness has to make}
+Suppose a digital test harness produces a one-bit response from a
+vector of binary signals. It models unreliable inputs by independently
+replacing selected bits with fair random values. The implementation
+team would like to replace this channel followed by nonlinear logic
+with one randomly selected parity and an optional output inversion.
+This is useful only in a restricted environment where this particular
+primitive is easy to implement, or where the allowed simulator class
+is itself under study.
+
+Three questions arise. Does a single distribution over rules reproduce
+the response probability for every input? If it cannot, what is the
+smallest possible uniform error? How much work does an unbiased
+numerical estimate take if a signed weight is permitted? The three
+questions have different answers even for a very symmetric example.
+
+Anthropic's Note 208 \cite{note} studies the first question for independent
+refresh with a fixed retention parameter. Its general theorem gives
+a sufficient radius $1/(11d^2)$ for a Boolean function computed by
+a polynomial of degree at most $d\ge2$ over a field. The signed AND
+already has a known exact cutoff \cite{bohr}. We use that elementary
+example to study dependence across inputs within one test vector.
+Our conclusions apply to the specified blocks. They do not settle the
+best degree-only radius for general Boolean polynomials.
+
+\paragraph{A preview.}
+Consider sixteen disjoint three-input AND blocks followed by XOR.
+Most test vectors use retention $0.2$. One in a million uses retention
+one for the entire vector. Under this hypothetical model the best
+uniform output-probability error using a random signed parity is
+$3.55\cdot10^{-7}$. Giving each block its own independent environment
+instead leads to zero error for that alternative channel. At 32 blocks the one-term sampler's second moment exceeds $10^{13}$.
+
+\section{The model and the norm}
+Take signs $x\in\{-1,1\}^{dm}$, where $+1$ represents a true input.
+Partition the coordinates into disjoint blocks $x^{(1)},\ldots,x^{(m)}$
+of equal size $d\ge2$. Write
+\[
+ f_d(u)=1-2{\bf1}\{u=(1,\ldots,1)\},\qquad
+ f(x)=\prod_{j=1}^m f_d(x^{(j)}).
+\]
+Thus the output sign is negative if an odd number of blocks fire.
+Draw $T$ in $[0,1]$ from a fixed law independent of the input $x$.
+Conditional on $T=t$, retain
+each bit independently with probability $t$ and otherwise replace it
+by an independent fair sign. Let $Y$ be the resulting vector and put
+$g(x)=\E[f(Y)\mid x]$. The probability of a negative sign is
+$(1-g(x))/2$. A refreshed bit agrees with the original half the time,
+so the actual conditional flip probability is $(1-t)/2$.
+
+The same $T$ is used throughout a vector. Under a separate model, one
+draws independent copies $T_1,\ldots,T_m$, one per block. Both models
+have exactly the same marginal transition probabilities for a single
+block. Their joint output laws need not coincide.
+
+For any subset $S$ let $\chi_S(x)=\prod_{i\in S}x_i$, including the
+empty product. With uniform measure on the input cube define
+\[
+ \widehat h(S)=\E_x h(x)\chi_S(x),\qquad
+ \norm{h}=\sum_S|\widehat h(S)| .
+\]
+A random signed parity draws $(S,\epsilon)$ independently of $x$ and
+outputs $\epsilon\chi_S(x)$, where $\epsilon\in\{-1,1\}$.
+Its conditional mean lies in the convex hull $\K$ of these functions.
+We require the same distribution of rules for every input.
+Matching the mean of one sign matches its entire one-bit marginal law.
+This does not specify how the outputs are coupled across different
+test vectors.
+
+\begin{lemma}\label{hull}
+The hull $\K$ consists exactly of functions with $\norm{h}\le1$.
+Moreover $\widehat g(S)=\widehat f(S)\E T^{|S|}$, with $T^0=1$.
+\end{lemma}
+\begin{proof}
+Each vertex has norm one. Conversely, assign mass $|\widehat h(S)|$
+to the parity with the coefficient's sign. Split any leftover mass
+equally between the two constants. Fourier inversion gives the desired
+mean. For the second assertion, conditional independence gives
+$\E[\chi_S(Y)\mid x,t]=t^{|S|}\chi_S(x)$. Expand $f$ and integrate.
+\end{proof}
+
+\begin{lemma}\label{mass}
+Set
+\[
+ B(t)=1+2^{1-d}\big((1+t)^d-2\big),\qquad
+ H=B(1)=3-2^{2-d},\qquad r_d=2^{1/d}-1 .
+\]
+The shared model has norm $N=\E B(T)^m$, whereas the independent
+block model has norm $N_{\rm ind}=(\E B(T))^m$.
+For fixed $t$ the threshold is $t\le r_d$ for every $m\ge1$.
+\end{lemma}
+\begin{proof}
+The constant coefficient of $f_d$ is $1-2^{1-d}$, and every other
+coefficient is $-2^{1-d}$, by expanding
+$1-2^{1-d}\prod_i(1+x_i)$. The sum of the absolute values with
+degree weight $t$ is $B(t)$, the signed AND calculation of
+Defant, Masty{\l}o and P\'erez \cite{bohr}. Disjoint blocks multiply
+these sums. Averaging over nonnegative retentions preserves the sign
+of every nonzero coefficient, so it commutes with the absolute-value
+sum. For independent block environments the means factor. Finally
+$B(t)\le1$ exactly up to $r_d$.
+\end{proof}
+
+Convexity gives $N\ge N_{\rm ind}$. At $d=m=2$ take $T=1$ with
+probability $1/4$ and zero otherwise. Then $N=19/16$ and
+$N_{\rm ind}=49/64$. An exact simulator exists for the independent
+model and fails for the shared one.
+
+\section{An exact criterion for the best uniform error}
+Define the sign error $e(g)=\min_{h\in\K}\|g-h\|_\infty$.
+The minimum exists by compactness, and the corresponding worst-input
+probability error is $e(g)/2$. Put $A=H^m$ and $L=(N-1)_+/A$,
+where $u_+=\max(u,0)$.
+
+\begin{theorem}\label{dist}
+For every shared retention law, $e(g)\ge L$. Equality holds if and
+only if
+\begin{equation}\label{cond}
+ L\le \E T^{dm}.
+\end{equation}
+When equality holds, the unique nearest conditional mean is $g-Lf$.
+The distribution implementing that mean need not be unique.
+\end{theorem}
+\begin{proof}
+Use the function
+\[
+ W(x)=\prod_{j=1}^m
+ \left(2-2^d{\bf1}\{x^{(j)}=(1,\ldots,1)\}\right).
+\]
+For one block the constant Fourier coefficient is $+1$, and all
+nonconstant coefficients are $-1$. Consequently
+$\widehat W(S)=\operatorname{sign}\widehat f(S)$ everywhere. This is
+the sign-spectrum supporting functional of the spectral ball
+\cite{ww}. Parseval's identity gives $\langle W,g\rangle=N$
+and $\langle W,h\rangle\le1$ for $h\in\K$.
+For $d\ge2$ the function $W$ is nonzero on every input and has
+pointwise sign $f$. Hence $\E_x|W(x)|=\langle W,f\rangle=A$.
+It follows that
+\begin{equation}\label{witness}
+ N-1\le\langle W,g-h\rangle\le A\|g-h\|_\infty .
+\end{equation}
+
+If $N\le1$, the unique zero-error mean is $g$. Otherwise equality
+in \eqref{witness} requires $g-h=Lf$ everywhere, since all input points
+have positive mass and $|W|$ never vanishes. This candidate has
+coefficients $\widehat f(S)(\E T^{|S|}-L)$.
+Condition \eqref{cond} makes all multipliers nonnegative, giving
+$\norm{g-Lf}=N-LA=1$. Conversely if \eqref{cond} fails, at least
+the full-set multiplier is strictly negative. Its coefficient in $f$
+is nonzero. Taking absolute values now gives a norm strictly larger
+than $N-LA=1$. The only possible candidate is infeasible.
+\end{proof}
+
+The noiseless endpoint $T=1$ gives $e(f)=1-H^{-m}$. The single-block
+bias and the corresponding extremal distribution have a direct
+precedent in Ambainis et al.\ \cite{andgame}. The new question in
+Theorem~\ref{dist} is when the same supporting functional remains
+exact after averaging an arbitrary random channel.
+
+\subsection{Beyond the first supporting functional}
+One can sometimes determine the distance even when \eqref{cond}
+fails. For $u\ge0$ write $q_j=\E T^j$, let
+$\mathcal F_u=\{S:q_{|S|}<u\}$ and consider
+\[
+ R(u)=\norm{g-uf}=\sum_S|\widehat f(S)|\,|q_{|S|}-u| .
+\]
+The function is convex and piecewise linear. Its breakpoints and all
+its slopes can be evaluated from the coefficients of the polynomial
+$B(t)^m$, which give the absolute Fourier weights by level.
+
+\begin{lemma}\label{flip}
+Suppose $R(u)=1$ and $2|\mathcal F_u|<2^m$. Then $e(g)=u$ and
+the nearest mean is uniquely $g-uf$.
+\end{lemma}
+\begin{proof}
+Reverse the signs of $\widehat W(S)$ on $\mathcal F_u$ to obtain a
+new functional $W_u$. Then $\langle W_u,g-uf\rangle=1$ and
+$\langle W_u,h\rangle\le1$ on $\K$. Each reversal changes every
+point value by at most two. Since $|W(x)|\ge2^m$, the given condition
+ensures $W_u$ still has pointwise sign $f$ and no zero. Therefore
+$\langle W_u,g\rangle-1=u\E|W_u|$. Applying the same uniform bound
+as in \eqref{witness} proves optimality and uniqueness.
+\end{proof}
+
+For instance, take $d=m=2$ and constant $t=3/4$.
+Here $N=2401/1024$ and the first bound is $1377/4096$, greater
+than $t^4=81/256$. Reversing just the highest level gives
+\[
+ u=\frac{N-1-t^4/2}{7/2}=\frac{1215}{3584}.
+\]
+Indeed $t^4<u<t^3$, and the full-set coefficient of $f$ has absolute
+value $1/4$. Thus $R(u)=N-4u+(u-t^4)/2=1$. Lemma~\ref{flip}
+applies. The second witness is essential in this example. A probability
+estimate based on treating the first lower bound as exact would be
+too optimistic.
+
+\section{A rare full-retention state}
+Suppose $T=a$ with probability $1-p$ and $T=1$ with probability $p$,
+where $0\le a\le r_d$. Put $F=B(a)$. This describes a synthetic test
+channel which usually refreshes most inputs but occasionally passes the
+full vector through unchanged. The event need not correspond to hardware
+damage. It could arise when a test harness bypasses the refresh stage.
+
+\begin{corollary}\label{rare}
+An exact parity simulation exists precisely when
+\[
+ p\le p_*=\frac{1-F^m}{H^m-F^m}.
+\]
+For all event probabilities $p$ the best worst-input probability
+error is
+\begin{equation}\label{risk}
+ \frac{e(g)}2
+ =\frac{[(1-p)F^m+pH^m-1]_+}{2H^m}
+ \le\frac p2.
+\end{equation}
+\end{corollary}
+\begin{proof}
+The norm is $(1-p)F^m+pH^m$. Since $F\le1$, the proposed sign
+distance is at most $p\le\E T^{dm}$, so Theorem~\ref{dist} applies.
+\end{proof}
+
+For $a<r_d$, $p_*H^m\to1$. For any fixed $p>0$,
+$e(g)/2\to p/2$ even though $N$ grows without bound. An arbitrarily
+rare fixed event eventually prevents exact simulation when enough
+blocks share it. Its cost in uniform probability error stays bounded
+by half its frequency.
+
+\subsection{Sampling the optimal rule without enumerating the cube}
+The nearest mean has a direct implementation. Use a component with
+parameter $a$ of mass $(1-p)F^m$ and a component with parameter one of
+mass $(p-L)H^m$. Both masses are nonnegative. Their sum is $N-LA\le1$.
+Use a fair constant with the remaining probability.
+
+Within a selected component of parameter $t$, draw the subsets of the
+$m$ blocks independently. For each block take the empty subset with
+probability $(1-2^{1-d})/B(t)$. For a nonempty subset of size $j$ assign
+probability $2^{1-d}t^j/B(t)$ to that particular subset. Multiply the
+output parity by $-1$ for each nonempty block. The product rule gives
+exactly the Fourier coefficients of $g-Lf$.
+
+An implementation can tabulate the $d+1$ size probabilities,
+multiplying each particular-subset probability by $\binom dj$, then
+select a uniform subset of that size. Its space for the size law is
+linear in $d$. Drawing a component for each block independently would
+implement a different law. The component is drawn once per vector. The companion
+\texttt{sampler.py} implements this construction with rational masses
+and verifies the probability assigned to every block-size pattern for
+three small layouts.
+
+\section{What can the first two moments certify?}
+Suppose calibration gives the mean $\mu$ and variance $v$ of $T$.
+If one could observe the binary keep indicators $K_i$ directly, two
+distinct ones would have covariance $v$ by conditional independence.
+The observed mismatch indicators $\mathbf{1}\{Y_i\ne x_i\}$ instead have
+mean $(1-\mu)/2$ and covariance $v/4$. Within-vector correlations can
+therefore carry information beyond the marginal error rate.
+
+Write $\Phi(t)=B(t)^m$. Assume $0<\mu<1$ and
+$0\le v\le\mu(1-\mu)$. Put
+\[
+ a=\mu-\frac{v}{1-\mu},\qquad b=\mu+\frac{v}{\mu},\qquad
+ p=\frac{v}{(1-\mu)^2+v}.
+\]
+The next result specializes a classical moment inequality for
+third-order convex functions \cite{denuit,timp}. We include the
+argument to specify its direction and boundary cases.
+
+\begin{theorem}[Two-moment bounds]\label{mom}
+Among all laws on $[0,1]$ with the given moments the smallest and
+largest norms are respectively
+\begin{align}
+ N_-&=(1-\mu/b)\Phi(0)+(\mu/b)\Phi(b),\nonumber\\
+ N_+&=(1-p)\Phi(a)+p\Phi(1).\label{momforms}
+\end{align}
+Every intermediate value is attainable.
+\end{theorem}
+\begin{proof}
+Both two-point laws have the required moments by substitution.
+The coefficients of $\Phi$ are nonnegative, hence $\Phi'''\ge0$.
+Let $Q$ be the quadratic interpolant matching value and derivative
+at $a$ and value at one. Hermite's remainder has sign determined by
+$\Phi'''(\xi)(t-a)^2(t-1)$, so $\Phi(t)\le Q(t)$ on the interval.
+The expectation of $Q$ depends only on the two moments and equals
+the upper expression under the law on $\{a,1\}$. Interpolation at zero
+and twice at $b$ gives the other direction since $t(t-b)^2\ge0$.
+Mix the two laws to obtain every intermediate value without changing
+the first two moments.
+\end{proof}
+
+When $\mu$ is zero or one, or $v=0$, the retention is determined
+almost surely. At maximal variance the law is on $\{0,1\}$.
+When $dm=2$, $\Phi$ is quadratic, so the two moments always give
+the exact answer without requiring a unique law. For general $d,m$
+there are three outcomes.
+\begin{itemize}
+\item If $N_+\le1$, every compatible law admits an exact simulator.
+The simulator may depend on the law.
+\item If $N_->1$, no compatible law admits an exact simulator.
+\item If $N_-\le1<N_+$, both answers are compatible with the same
+calibration summary. Refining only the two moments cannot resolve
+this ambiguity even at exact precision.
+\end{itemize}
+If $\mu\le r_d$, the upper law has $a\le r_d$, so
+Corollary~\ref{rare} also gives its exact probability error. The law
+that maximizes the norm need not automatically maximize the distance.
+We make no claim of such a general equivalence.
+
+\subsection{The required variance shrinks exponentially}
+For fixed $0<\mu<r_d$ and large enough $m$, write $v_*(m)$ for the
+largest variance at which $N_+\le1$. The following asymptotic describes
+a precision requirement for a guarantee uniform over all laws.
+
+\begin{theorem}\label{asym}
+For all sufficiently large $m$ the crossing exists and is unique, and
+\[
+ v_*(m)\sim(1-\mu)^2 H^{-m}.
+\]
+\end{theorem}
+\begin{proof}
+As $v$ increases, $a$ decreases from $\mu$ to zero. The upper
+expectation is the value at $\mu$ of the line joining $(a,\Phi(a))$
+and $(1,\Phi(1))$. Strict convexity makes this value increase strictly
+as $a$ decreases. At zero variance it is $B(\mu)^m<1$. At maximal
+variance it is at least $\mu H^m$, eventually greater than one.
+At the crossing, with $p_c$ denoting the upper law's endpoint mass,
+\[
+ 1-B(\mu)^m\le p_cH^m=1-(1-p_c)B(a)^m\le1.
+\]
+Both extremes tend to one. Since
+$v_*=(1-\mu)^2p_c /(1-p_c)$, the result follows.
+\end{proof}
+
+This critical variance is a property of the robust decision. A
+particular law can be simulable at a much larger variance. For small
+$m$, even the largest variance can be admissible. The companion table
+leaves the crossing blank in that case.
+
+\section{Numerical sensitivity at matched moments}
+Take $d=3$ and $\mu=0.2$, so that $B(\mu)=0.932$ and $H=2.5$.
+For $v=10^{-6}$ the upper law has
+$a=0.19999875$ and mass about $1.56250\cdot10^{-6}$ at one.
+The lower law has $b=0.200005$ and all of its mass at or below
+that point. The two laws have the same mean, variance and pairwise
+mismatch covariance.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+Blocks & $N_-$ & $N_+$ & $v_*(m)$ & $v_* H^m/(1-\mu)^2$\\
+\midrule
+4 &0.754514&0.754563&$4.4503\cdot10^{-3}$&0.2716\\
+8 &0.569296&0.571658&$1.8128\cdot10^{-4}$&0.4322\\
+12&0.429547&0.522651&$6.1260\cdot10^{-6}$&0.5705\\
+16&0.324104&3.96205&$1.8580\cdot10^{-7}$&0.6759\\
+24&0.184515&5551.29&$1.4691\cdot10^{-10}$&0.8155\\
+32&0.105046&$8.4703\cdot10^6$&$1.0566\cdot10^{-13}$&0.8950\\
+48&0.034047&$1.9721\cdot10^{13}$&$4.8980\cdot10^{-20}$&0.9660\\
+64&0.011035&$4.5918\cdot10^{19}$&$2.1538\cdot10^{-26}$&0.9890\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 1.} Extremal norms at fixed moments, and the
+variance at which the upper norm crosses one with mean held fixed.
+The last column tests the scaling in Theorem~\ref{asym}.
+
+At 12 blocks the two moments suffice to guarantee exact simulation
+for each possible law. At 16 they no longer do. At 32 blocks one
+possible norm is about $0.105$, while another exceeds eight million.
+This is a statement about a family of conditional means, far larger
+than any single probability. Neither number is a physical failure rate.
+
+For general parameters one can check the upper-law sensitivity to
+calibration error without claiming exact knowledge of a distribution.
+If calibration bounds the mean by $\mu_0$ and variance by $v_0$,
+one safe method is to maximize the expression \eqref{momforms} over
+the feasible region. At each fixed $\mu$ one only needs
+$v=\min(v_0,\mu(1-\mu))$, by the monotonicity argument in
+Theorem~\ref{asym}. Optimization over the remaining scalar parameter
+is still required unless a separate bound justifies a substitution.
+
+\section{The cost of an unbiased one-term estimate}
+A numerical test harness may permit real outputs. Suppose it draws
+one set $S$ with probability $q_S$ independently of $x$, and returns
+$Z=\widehat g(S)\chi_S(x)/q_S$ on its support. Every nonzero coefficient
+must be sampled with positive probability. Then
+\[
+ \E[Z\mid x]=g(x),\qquad
+ \E[Z^2\mid x]=\sum_{S:q_S>0}\frac{\widehat g(S)^2}{q_S}\ge N^2 .
+\]
+Cauchy--Schwarz gives the inequality and equality holds for
+$q_S=|\widehat g(S)|/N$. This familiar importance-sampling identity
+also underlies signed sampling methods in other settings \cite{sample}.
+The best variance in the class is $N^2-g(x)^2$. For $N>1$ it lies
+between $N^2-1$ and $N^2$. Averaging $R$ independent estimates divides
+that variance by $R$. Estimating a probability by $(1-\bar Z)/2$
+divides the mean-square error by a further four.
+
+The restriction to a one-term estimator is essential. Simulating the
+original noisy bits and then computing the signed Boolean output gives
+a bounded observation. For the two-point law one can even compute
+$g(x)$ directly using the block products below. A large value of $N^2$
+is a warning about a particular numerical representation. It neither
+proves high cost for every algorithm nor measures an increased hardware
+error rate.
+
+\subsection{Which events dominate the numerical work?}
+For the two-state law, the optimal spectral proposal can first choose
+the environment with probabilities proportional to
+$(1-p)F^m$ and $pH^m$. Given the environment it uses the same normalized
+block subset probabilities as before. Its mass on the full-retention
+state is $pH^m/N$. Under this proposal an event which is physically
+rare may dominate the sample stream. These probabilities describe an
+importance sampler and should never be used to estimate the physical
+frequency of a bypass by simple counting.
+
+Use $d=3,a=0.2,p=10^{-6}$ for the remainder of the test study.
+Here $a$ is the lower retention value, so the mean is $0.2000008$.
+This differs slightly from the exactly matched mean in Table 1.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & $p_*$ & $N$ & $N_{\rm ind}$ & $N^2$ & Proposal mass at 1\\
+\midrule
+4 &$6.41\cdot10^{-3}$&0.755&0.755&0.569&0.000052\\
+8 &$2.82\cdot10^{-4}$&0.571&0.569&0.326&0.002673\\
+12&$9.57\cdot10^{-6}$&0.489&0.430&0.239&0.121858\\
+16&$2.90\cdot10^{-7}$&2.652&0.324&7.035&0.877815\\
+24&$2.30\cdot10^{-10}$&3552.9&0.185&$1.26\cdot10^7$&0.999948\\
+32&$1.65\cdot10^{-13}$&$5.42\cdot10^6$&0.105&$2.94\cdot10^{13}$&$>0.999999$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 2.} A fixed bypass rate evaluated at six block
+counts. The values in the final column are probabilities under the
+sampling proposal.
+
+\begin{center}\input{figure.tex}\end{center}
+\noindent\textbf{Figure 1.} Spectral norms for a common environment
+and independent block environments, with the unit cutoff. The vertical
+axis is logarithmic. All input blocks have identical marginal laws
+under the two models.
+
+At 24 blocks a root mean square probability error of $10^{-3}$ in the
+one-term class would require at least $(N^2-1)/(4\cdot10^{-6})$ draws,
+about $3.16\cdot10^{12}$. Direct independent draws of the actual binary
+response require at most 250,000 to meet the same RMS target by the
+variance bound for a Bernoulli variable. These counts omit per-draw computation time. Direct evaluation of the model is cheaper still when
+the parameters and the full input are known.
+
+\section{Testing an alternative simulator on every input}
+A small uniform error is an existence result until a concrete
+alternative is specified. One tempting substitute is to redraw the
+environment independently per block. It has the correct block marginals
+and its norm is below one throughout Table 2. How much output bias
+does it introduce relative to the shared channel?
+
+If exactly $r$ of a block's input signs are positive, its conditional
+expected sign at retention $t$ is
+\[
+ u_r(t)=1-2^{1-d}(1+t)^r(1-t)^{d-r}.
+\]
+This follows by multiplying the probabilities of a positive refreshed
+output at each position, including both retention and replacement.
+At $t=1$ use $u_d(1)=-1$ and $u_r(1)=1$ for $r<d$.
+Let $c_r$ count blocks with $r$ positive signs. Writing
+$c=(c_0,\ldots,c_d)$, the two conditional means are
+\begin{align}
+ g_c&=(1-p)\prod_{r=0}^d u_r(a)^{c_r}+p(-1)^{c_d},\label{gc}\\
+ h_c&=\prod_{r=0}^d\left((1-p)u_r(a)+pu_r(1)\right)^{c_r}.\label{hc}
+\end{align}
+These formulas depend on the counts alone. The number of input
+vectors with any given count vector is
+\begin{equation}\label{mult}
+ M(c)=\frac{m!}{\prod_r c_r!}\prod_r\binom dr^{c_r}.
+\end{equation}
+The multinomial theorem gives $\sum_c M(c)=2^{dm}$. The
+$\binom{m+d}{d}$ nonnegative count vectors with $\sum c_r=m$
+therefore cover every input, allowing exact rational comparisons
+without materializing the cube. This reduction relies on equal-width
+disjoint blocks and permutation symmetry within each block.
+
+\begin{center}\small
+\begin{tabular}{rrrrrl}
+\toprule
+$m$ & Types & Worst & Uniform mean & Optimal worst & A worst type\\
+\midrule
+2 &10&1.22931&0.07683&0&$(0,0,0,2)$\\
+4 &35&1.02263&0.25573&0&$(0,0,0,4)$\\
+8 &165&0.78451&0.44250&0&$(4,0,0,4)$\\
+12&455&0.65428&0.48885&0&$(8,0,0,4)$\\
+16&969&0.58330&0.49803&0.35485&$(12,0,0,4)$\\
+24&2925&0.52390&0.49995&0.49989&$(20,0,0,4)$\\
+32&6545&0.51135&0.50000&0.50000&$(31,0,0,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 3.} Absolute errors in output probability, in
+parts per million. The first two error columns compare the independent
+substitute with the shared law. The uniform mean weights each type by
+\eqref{mult} divided by $2^{dm}$. The optimal worst error is over
+all random signed parities. Rounding can hide small differences.
+
+At 16 blocks there are 48 input bits and $2^{48}$ inputs.
+A worst case for independent substitution has twelve blocks with no
+positive input and four with every input positive. At 32 blocks,
+6,545 types cover $2^{96}$ inputs. The stated maximum is over all
+of them, subject to the modeled symmetries. Sampling 6,545 arbitrary
+input words instead would have no such guarantee.
+
+\subsection{A decision at a specified tolerance}
+Suppose the error budget of a digital test fixture is 0.4 parts per
+million of absolute output probability for every pattern. At 16 blocks
+the independent substitute fails this criterion, even though it
+matches all one-block calibration experiments. The nearest parity
+mixture passes under the stated parameter values. At 24 blocks the
+best possible parity mixture exceeds the tolerance. A reference
+implementation using \eqref{gc} can compute the target conditional
+mean directly if the lower retention and bypass probability are known.
+If an application requires correlated outputs across multiple test
+vectors, none of the one-vector probability guarantees is sufficient.
+
+A numerical tolerance also needs calibration margin. Suppose the
+implemented mixture was optimized for a nominal event probability
+$p_0$ and the actual probability is $p$. With the lower retention
+unchanged, the two binary response laws are mixtures of the same two
+components, hence differ by at most $|p-p_0|$ in output probability
+at every input. A sufficient bound on the actual error is therefore
+\[
+ \tfrac12 e(g_{p_0})+|p-p_0|.
+\]
+The 16-block example leaves only about $4.52\cdot10^{-8}$ for this
+additional discrepancy. A nominal pass with a loosely estimated event
+rate should not be treated as a robust pass.
+
+\section{Validation risk and experimental design}
+\subsection{What a test run can miss}
+Assume a refresh bypass can be labeled directly by an instrumented
+control flag. If bypasses occur independently across vectors with
+probability $p$, a run of $R$ vectors sees no bypass with probability
+$(1-p)^R$. The smallest trial count for at least a 95 percent chance
+of seeing one is $\lceil\log(0.05)/\log(1-p)\rceil$.
+
+\begin{center}\small
+\begin{tabular}{rrr}
+\toprule
+Event rate & No event in 10,000 trials & Trials for 95 percent detection\\
+\midrule
+$10^{-3}$ &0.000045&2,995\\
+$10^{-4}$ &0.367861&29,956\\
+$10^{-6}$ &0.990050&2,995,731\\
+$10^{-8}$ &0.999900&299,573,226\\
+$10^{-9}$ &0.999990&2,995,732,273\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 4.} Detection with a perfectly observed event
+flag and independence across trials. A detection is not a precise
+estimate of the event rate.
+
+At one occurrence per million vectors even a million trials still
+have about a 36.8 percent chance of seeing none. Without a control
+flag, a correctly reproduced input can arise by chance under refresh.
+Calling every unchanged output a bypass would confound these mechanisms.
+Temporal clustering would also invalidate the independent-trials
+formula. The study uses synthetic rates, with no inference about the
+frequency of any deployed hardware fault.
+
+\subsection{A reproducible test protocol}
+One concrete use is a programmable fault-injection harness that can
+either randomize a logic input or pass it through. Probabilistic
+transfer matrices provide an established framework for comparing noisy
+circuit behavior \cite{ptm}. The model here specializes to a common
+input-refresh decision. A laboratory can test the adequacy of this
+simplification as follows.
+\begin{enumerate}
+\item Log the input, refreshed vector, control state and output with
+one identifier per vector. Record the randomization setting separately
+from whether the resulting bit happens to change.
+\item Hold a pattern fixed. Estimate mismatch probabilities and
+covariance within and across blocks. In this model all distinct
+within-vector mismatch pairs have the same covariance $v/4$.
+Strong dependence on position would contradict that assumption.
+\item Compare outputs on several representatives of the same type
+$c$. Systematic differences beyond measurement uncertainty would
+contradict the symmetry behind \eqref{mult}. Include the high-error
+types of Table 3 as deliberate test vectors.
+\item Compare independently refreshed blocks with a deliberately
+shared mode at the same marginal rate. Check the reference means
+\eqref{gc} and \eqref{hc} before attributing discrepancies to the
+implementation of a parity rule.
+\item Reserve a separate set of runs for validation. Report uncertainty
+in the event rate and the observed dependence between successive
+vectors. If no suitable model fits, report empirical errors without
+claiming the uniform guarantee derived here.
+\end{enumerate}
+
+The output of an XOR can mask an even number of changed block
+responses. An observed correct final bit is therefore insufficient
+evidence that all intermediate operations were correct. This is
+one reason to collect the refreshed vectors when calibrating the model.
+
+\section{Relation to prior work and open questions}
+The Fourier multiplier for independent refresh is standard
+\cite{od}. Werner and Wolf \cite{ww} use the signed-parity polytope
+and its Fourier description in a different application. Approximate
+spectral norm can be studied through linear programming and dual
+polynomials \cite{cm}. The signed AND spectrum and its radius appear
+explicitly in the Boolean Bohr-radius literature \cite{bohr}, and
+the worst-case AND bias was analyzed by Ambainis et al.\ \cite{andgame}.
+B{\l}asiok et al.\ \cite{growth} treat Fourier growth for structured
+polynomials, including disjoint compositions. These sources already
+cover important parts of the starting calculation.
+
+The proposed contribution is the criterion for when the sign-spectrum
+witness remains exact under a shared retention law, together with
+the correction after a small number of levels change sign. Applying
+classical moment bounds gives the calibration threshold and the
+comparison between exact and approximate simulation. The high cost of
+an importance sampler and the small error of a bounded-output rule
+can coexist. The examples quantify that distinction under one
+explicit channel.
+
+Several questions remain. When many spectral levels reverse,
+Lemma~\ref{flip} can cease to apply. Finding a complete optimal
+approximation in that regime would require more than the fixed sign
+argument used here. A second problem is to maximize uniform distance
+over a moment class directly. A third is to model environments shared
+over time rather than within one vector. None of these extensions is
+needed for the stated criterion.
+
+\paragraph{Computational evidence.}
+The companion \texttt{audit.py} enumerates refreshed outputs and
+direct Walsh averages on cubes up to eight bits with exact rational
+arithmetic. It checks the shared and independent laws, the distance
+certificates and the two extremal moment formulas.
+The file \texttt{study.py} checks the changed-sign witness in a
+four-bit example. Its 200 moment records, 120 two-state cases and
+five event-detection rows use decimal arithmetic with 90 digits of
+working precision. Variance crossings use 240 bisection steps. The
+displayed decimals are approximations. The script
+\texttt{patterns.py} computes the seven rows of Table 3 with rational
+probabilities before converting the final errors to decimal output.
+The code reproduces the finite claims. It does not verify an external
+formal proof or supply physical test data.
+
+\paragraph{Disclosure.}
+This working paper is pending author and independent review. ChatGPT
+assisted with derivations, literature review, writing and code.
+The literature comparison establishes no claim of priority.
+
+\begin{thebibliography}{12}\small\raggedright
+\bibitem{note} Claude. Fourier growth of polynomials, from stability
+conditions. Anthropic, 22 December 2026.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000208-polynomial-fourier-growth/README.md}{Note 208}
+and \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000208-polynomial-fourier-growth/tex/intro.tex}{introduction and main bound}.
+\bibitem{bohr} A. Defant, M. Masty{\l}o and A. P\'erez.
+\href{https://arxiv.org/abs/1707.09186}{Bohr's phenomenon for functions on the Boolean cube},
+Theorem 2.1 and its proof.
+\bibitem{od} R. O'Donnell.
+\href{https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf}{Analysis of Boolean Functions},
+Proposition 2.47 and the proof of Theorem 5.12.
+\bibitem{ww} R. F. Werner and M. M. Wolf.
+\href{https://arxiv.org/abs/quant-ph/0102024}{All multipartite Bell correlation inequalities for two dichotomic observables per site},
+2001, Section III.C.
+\bibitem{cm} A. Chattopadhyay and N. S. Mande.
+\href{https://arxiv.org/abs/1704.02537}{Dual polynomials and communication complexity of XOR functions},
+2017, Section 5.
+\bibitem{andgame} A. Ambainis et al.
+\href{https://arxiv.org/abs/1112.2856}{Worst case analysis of non-local games},
+2011, Theorem 9.
+\bibitem{growth} J. B{\l}asiok, P. Ivanov, Y. Jin, C. H. Lee, R. A. Servedio
+and E. Viola. \href{https://arxiv.org/abs/2107.10797}{Fourier growth of structured
+$\mathbb F_2$-polynomials and applications}, 2021, revised 2024.
+\bibitem{denuit} M. Denuit, C. Lef\`evre and M. Shaked.
+\href{https://files.ele-math.com/articles/mia-01-56.pdf}{The $s$-convex orders among real random variables, with applications}.
+\emph{Mathematical Inequalities and Applications} 1 (1998), 585--613, Theorem 5.2.
+\bibitem{timp} A. M. Timpanaro.
+\href{https://arxiv.org/abs/2102.12352}{A convex analysis approach to tight expectation inequalities},
+2021, Theorem 4.
+\bibitem{sample} H. Pashayan, J. J. Wallman and S. D. Bartlett.
+\href{https://arxiv.org/abs/1503.07525}{Estimating outcome probabilities of quantum circuits using quasiprobabilities},
+2015.
+\bibitem{ptm} S. Krishnaswamy, G. F. Viamontes, I. L. Markov and J. P. Hayes.
+\href{https://web.eecs.umich.edu/~imarkov/pubs/conf/date05-ptm.pdf}{Accurate reliability evaluation and enhancement via probabilistic transfer matrices}.
+\emph{DATE}, 2005.
+\end{thebibliography}
+\end{document}

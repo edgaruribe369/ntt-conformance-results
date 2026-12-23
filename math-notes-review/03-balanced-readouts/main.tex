@@ -1,0 +1,737 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Noise and Storage Limits for Balanced Two-Read Measurements},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, experimental design, local recovery, measurement noise},pdfsubject={Exact offset cancellation under a bound on the use of each row}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Noise and storage in two-read measurements}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied mathematics \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Noise and Storage Limits\\for Balanced Two-Read Measurements\par}
+\vspace{7pt}
+{\large Exact offset cancellation under a bound on the use of each row\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/03-balanced-readouts}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Balanced-Readouts.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A bank of real linear measurements must recover any one coordinate by
+subtracting two readings with a common unknown offset. We cap the
+probability of using any given row for each requested coordinate and
+limit each row to unit squared norm. If $k$ coordinates share the bank
+and the endpoint cap is $k/(sn)$ on $n$ rows, average noise variance
+is at least $s/2$ times the single-read variance. For integer $s$ between
+one and $k$, the smallest bank attaining this bound has exactly
+$2^s k/\gcd(k,s)$ rows. A weighted version characterizes equality by
+a distribution on subsets. An exact decomposition of excess variance
+gives a quantitative lower bound even when the optimal amplitudes
+cannot coexist. We check 78 catalogs and use published converter noise
+figures to illustrate drift, saturation and acquisition-time limits.
+\end{abstract}
+
+\section{A measurement bank with two reads per request}
+A measurement pair can reject a nuisance offset without identifying it.
+The price depends on the separation of the two measurement vectors.
+When the same bank must answer many distinct coordinate requests, a
+further cost appears. A design may be required to spread the queries
+for each coordinate across many physical entries. A single excellent
+pair then has limited value.
+
+The motivating example in Anthropic's Note 206 \cite{note} stores
+normalized signed sums of $k$ real numbers. Two sums that differ only in
+the sign of coordinate $i$ isolate $x_i$ by subtraction. We ask how
+much independent measurement noise such cancellation amplifies, how
+small the bank can be at the minimum gain, and what changes when a
+designer prioritizes some coordinates over others.
+
+The setting is a static linear signal and a prescribed catalog of
+readouts. A row can be a stored scalar or a reproducible measurement
+setting. These interpretations have different acquisition costs. The
+counts below refer to available rows. They do not require that all rows
+be physically measured anew on each request.
+
+\paragraph{Why a cap matters.}
+If rows can be chosen without restriction, take $e_i$ and $-e_i$ and
+divide their difference by two. This simple design uses $2k$ rows and
+gives a variance factor of $1/2$. Both reads for target $i$ always visit
+the same two rows. At the opposite extreme, the full sign cube gives
+every row equal exposure for each target. Its variance factor is $k/2$.
+The intermediate cases include overlapping sets of active coordinates
+that need not partition the signal.
+
+\section{Definitions and results}
+Let $a_1,\ldots,a_n\in\R^k$ with $\|a_j\|_2\le1$. Rows are indexed,
+so duplicates count separately. A query for target $i$ draws two
+distinct indices independently of the signal and the measurement
+errors. The two indices need not be independent of each other. For a
+selected pair $j,\ell$, write
+\[
+ y_j=\langle a_j,x\rangle+b+\xi_j,\qquad
+ y_\ell=\langle a_\ell,x\rangle+b+\xi_\ell.
+\]
+The offset $b$ is arbitrary and common to the pair. In the base model
+the errors are centered, uncorrelated and have conditional variance
+$\sigma^2$ each given the pair. The decoder uses a pair-dependent linear
+combination of the two scalars. It must recover $x_i$ for every $x,b$
+in the absence of measurement error, for every pair of positive mass.
+
+\begin{lemma}\label{diff}
+Exact recovery with offset rejection holds precisely when the pair
+satisfies $a_j-a_\ell=d e_i$ with $d\ne0$. The estimator is
+$(y_j-y_\ell)/d$ and its conditional variance is $2\sigma^2/d^2$.
+\end{lemma}
+\begin{proof}
+The coefficients must sum to zero to eliminate $b$. Matching the
+coefficient of every component of $x$ then gives the stated difference.
+The variance follows by expanding the square of $\xi_j-\xi_\ell$.
+\end{proof}
+
+Orient each pair by a fresh fair coin. Swapping the endpoints changes
+both signs in the ratio. Let $J,L$ be the ordered indices and $P_i$
+their common marginal distribution under target $i$. Write $\E_i$
+for expectation under that target and define its \emph{noise gain}
+\[
+ G_i=\E_i\frac{2}{(a_{Ji}-a_{Li})^2}.
+\]
+The variance on that request is $\sigma^2 G_i$. For a chosen parameter
+$0<p_i\le1$ impose
+\begin{equation}\label{cap}
+ P_i(j)\le\frac{1}{n p_i}\qquad(1\le j\le n).
+\end{equation}
+Thus the chance of including a given row in the pair is at most
+$2/(np_i)$. If the right side exceeds one the inclusion bound is
+vacuous. The endpoint constraint is per target. An overall utilization
+average would permit a rare target to rely on one fragile pair.
+
+\begin{theorem}[Equal priorities]\label{main}
+Let $p_i=s/k$ for all $i$, with $1\le s\le k$. Then
+\[
+ \overline G=\frac1k\sum_{i=1}^k G_i\ \ge\ \frac s2.
+\]
+Equality requires integer $s$. For integer $s$ the smallest row count
+at equality is
+\begin{equation}\label{size}
+ n_* = 2^s \frac{k}{\gcd(k,s)} .
+\end{equation}
+At equality all gains equal $s/2$. Hence the same minimum row count
+applies to achieving worst-coordinate gain $s/2$.
+\end{theorem}
+
+The factor $2^s$ counts the necessary sign patterns. The second factor
+measures an arithmetic obstruction to balancing the supports.
+For $k=6,s=4$, three supports of size four work even though
+four does not divide six. The exact row count is 48. Theorem~\ref{main}
+concerns minimum variance. It makes no assertion that 48 rows are
+needed if larger variance is permitted.
+
+\begin{theorem}[Weighted priorities]\label{weighted}
+For positive weights $w_i$ put
+\[
+ C=\sum_i\sqrt{w_i p_i},\qquad A_i=\frac{\sqrt{w_i/p_i}}{C},
+ \qquad \lambda_i=p_i A_i .
+\]
+Then $\sum_i\lambda_i=1$ and
+\begin{equation}\label{lower}
+ \mathcal G=\sum_i w_iG_i\ge C^2/2 .
+\end{equation}
+A finite bank attains equality if and only if there is a probability
+law with rational masses on subsets $S\subseteq[k]$ satisfying
+\begin{equation}\label{design}
+ \sum_{i\in S}A_i=1\quad\text{on its support},\qquad
+ \Pp(i\in S)=p_i\quad\text{for every }i .
+\end{equation}
+Every bank attaining the bound has entries $0$ or $\pm\sqrt{A_i}$ in column $i$.
+For each occurring support, all its sign patterns have equal multiplicity.
+\end{theorem}
+
+The rational qualification describes the uniform law on finitely many
+indices. If $p$ is rational, a feasible real distribution in
+\eqref{design} already implies a rational one. After selecting the
+allowed subsets, the constraints form a finite rational linear system
+with nonnegative variables. An extreme feasible point solves an
+independent rational subsystem. Conversely irrational $p_i$ cannot be
+an exact fraction of row indices at equality.
+
+\section{A decomposition of the excess variance}
+Let $U$ be the uniform law on row indices. Define
+$z_i(j)=np_iP_i(j)$. These quantities lie in $[0,1]$ and have
+$\E_U z_i=p_i$. Under target $i$ write
+\[
+ D_i=\frac{|a_{Ji}-a_{Li}|}{2\sqrt{A_i}},\qquad
+ M_i=\frac{a_{Ji}+a_{Li}}{2\sqrt{A_i}}.
+\]
+$D_i$ measures separation relative to its proposed optimum. The midpoint
+$M_i$ records common signal amplitude in the target coordinate that
+disappears on subtraction.
+
+\begin{theorem}[Exact loss identity]\label{identity}
+The normalized excess $\delta=2\mathcal G/C^2-1$ is the sum
+\begin{align}
+ \delta={}&
+ \underbrace{\E_U(1-\|a_J\|^2)}_{\text{unused energy}}+
+ \underbrace{\E_U\sum_i(1-z_i(J))a_{Ji}^2}_{\text{energy outside the query law}}
+ \nonumber\\
+ &+\sum_i\lambda_i\E_i M_i^2
+ +\sum_i\lambda_i\E_i(D_i-D_i^{-1})^2 .\label{loss}
+\end{align}
+In expressions with $\E_U$, $J$ is a uniformly selected row.
+\end{theorem}
+\begin{proof}
+The two endpoint laws agree. Expanding squares gives
+\[
+ \sum_i\lambda_i\E_i(D_i^2+M_i^2)
+ =\sum_i p_i\E_i a_{Ji}^2
+ =\E_U\sum_i z_i(J)a_{Ji}^2 .
+\]
+Also $G_i=\E_i D_i^{-2}/(2A_i)$ and
+$w_i/(C^2 A_i)=\lambda_i$. Adding the four terms in \eqref{loss}
+cancels the terms containing $M_i^2$ and $D_i^2$ and leaves
+$\sum_i\lambda_i\E_iD_i^{-2}-1$.
+\end{proof}
+
+Every term in \eqref{loss} is nonnegative. In particular
+\eqref{lower} holds without an asymptotic limit, and no term can
+exceed $\delta$. For instance, under a target drawn with probabilities
+$\lambda_i$ and its pair law, the probability of $D_i\le1/2$ is at
+most $4\delta/9$. This follows because
+$(D_i-D_i^{-1})^2\ge9/4$ on that event. A small average loss therefore
+limits the mass of extremely short separations without excluding every
+individual bad pair.
+
+\section{Equality, support balance and finite storage}
+\begin{proof}[Proof of Theorem~\ref{weighted}]
+Assume $\delta=0$. All rows have unit norm, since each has positive
+uniform probability. If $z_i(j)>0$, row $j$ has a partner on a
+positive-probability pair. The zero midpoint and unit separation on
+this pair force $|a_{ji}|=\sqrt{A_i}$, and its partner has the opposite
+sign there. Conversely $a_{ji}\ne0$ implies $z_i(j)=1$ by the second
+term in \eqref{loss}. Thus $z_i$ is exactly the indicator of membership
+in the support of the row. These support indicators have the required
+marginals and each row uses one unit of energy.
+
+For a fixed target $i$ the first endpoint is uniform on the rows whose
+supports contain $i$. The second endpoint has the same law. Its row
+vector is obtained by flipping sign $i$ and leaving all other entries
+unchanged, by Lemma~\ref{diff}. The two patterns must therefore have the
+same multiplicity. Composing such flips gives equal multiplicities for
+all sign patterns on the given support. This reasoning also covers
+random choices among repeated identical rows.
+
+Conversely take a rational law $\pi$ satisfying \eqref{design}.
+Choose $n$ so $n\pi(S)/2^{|S|}$ is integral for every occurring
+support. Include that many copies of each of its sign patterns with
+amplitudes $\sqrt{A_i}$. To read $i$, select a first row uniformly
+among the $np_i$ active ones and flip its sign at $i$ with the same
+copy index. This rule preserves the uniform law on active rows. Each
+pair gives $G_i=1/(2A_i)$. Summing yields $C^2/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Take $w_i=1/k$ and $p_i=s/k$. Then $C^2=s$ and $A_i=1/s$.
+Thus every optimal support has size exactly $s$, an integer.
+Write $B$ for the number of full sign sets, counting repeated sets.
+There are $B2^s$ rows. Each coordinate belongs to $Bs/k$ of the
+supports, so $k\mid Bs$. Consequently $B$ is a multiple of
+$k/\gcd(k,s)$.
+
+For attainability write $g=\gcd(k,s)$. Arrange coordinates in residue
+order modulo $k$, starting at zero. Use the $k/g$ supports
+\[
+ S_j=\{jg,jg+1,\ldots,jg+s-1\}\pmod k,
+ \qquad 0\le j<k/g .
+\]
+An index belongs to $s/g$ of these supports, since exactly $s/g$ of
+the preceding $s$ possible starting positions, including that index,
+are multiples of $g$. Use all signs on each support once.
+Theorem~\ref{weighted} gives the desired equality. A maximum is at
+least the average and the construction has constant gain, proving the
+worst-coordinate statement.
+\end{proof}
+
+\paragraph{Six coordinates, four active at a time.}
+With one-based labels the three supports are $1234,3456,1256$.
+Each contributes 16 settings. Target 2 can use 32 settings arranged
+in 16 pairs. Each eligible index has endpoint probability $1/32$.
+An optimal bank with two supports would have to place each coordinate
+in $4/3$ supports, which is impossible.
+
+\subsection{A lower bound even away from equality}
+Let $X$ be the row vector of a uniform index, and let $H$ denote
+discrete entropy in bits. Under the endpoint law for $i$, the two
+vectors agree outside $i$ but differ in coordinate $i$. Conditional
+on their common other coordinates, each value of $X_i$ has probability
+at most $1/2$. Indeed the two endpoints have equal conditional laws
+and cannot both take that value. Their conditional entropy is therefore
+at least one bit for the first coordinate being varied.
+
+By \eqref{cap} the uniform index law is the mixture $p_iP_i+(1-p_i)Q_i$
+for a probability law $Q_i$ whenever $p_i<1$. Conditioning on the
+mixture indicator can only reduce entropy, so
+$H(X_i\mid X_{-i})\ge p_i$, also valid for $p_i=1$.
+The chain rule gives
+\begin{equation}\label{ent}
+ \log_2 n\ge H(X)\ge\sum_i H(X_i\mid X_{-i})\ge\sum_i p_i .
+\end{equation}
+This is a standard conditional entropy inequality \cite{mt}. At
+$s=k$ it forces $2^k$ rows without reference to the noise objective.
+For $k=6,s=4$ it gives only 16. The larger answer of 48 uses the
+equality structure.
+
+\section{How far from the optimum must an infeasible design lie?}
+For a subset $S$ write $A(S)=\sum_{i\in S}A_i$ and define
+\[
+ \Gamma(A,p)=\min_{\pi:\,\Pp_\pi(i\in S)=p_i}
+              \E_\pi (1-\sqrt{A(S)})^2 .
+\]
+Here all subsets are allowed, including the empty set. This finite
+linear program is feasible, since independent inclusion with the
+given probabilities has the correct marginals. It is a lower bound on
+a continuous measurement problem.
+
+\begin{theorem}[Stability under perturbation]\label{stab}
+Every feasible bank satisfies $\delta\ge\Gamma(A,p)$. In fact a
+uniform row can be coupled to a random vector $W$ supported on a
+random subset $S$ with those marginals and magnitudes $\sqrt{A_i}$
+there, so that
+\[
+ \E\left[\|a_J-W\|^2+1-\|a_J\|^2\right]\le\delta .
+\]
+\end{theorem}
+\begin{proof}
+Given a uniform row $J$, include coordinate $i$ with probability
+$z_i(J)$, independently across coordinates. For an included coordinate
+sample a partner from its conditional law given the endpoint $J$ and
+target $i$. Set $W_i$ equal to $\sqrt{A_i}$ times the sign of
+$a_{Ji}-a_{Li}$. Set excluded entries to zero. For each $i$ the
+unconditional probability of inclusion is $p_i$, and given inclusion
+the pair has the original target law.
+
+On inclusion, the squared error divided by $A_i$ is
+$(M_i+\operatorname{sign}(a_{Ji}-a_{Li})(D_i-1))^2$.
+The cross term averages to zero by exchangeability.
+Since $(D_i-1)^2\le(D_i-D_i^{-1})^2$, the two final terms of
+\eqref{loss} bound the total included error. Excluded entries cost the
+second term of that equation. Adding slack gives the coupling claim.
+Finally $\|W\|=\sqrt{A(S)}$ and
+\[
+ \|a_J-W\|^2+1-\|a_J\|^2
+ =1+\|W\|^2-2\langle a_J,W\rangle
+ \ge(1-\|W\|)^2 .
+\]
+Averaging and minimizing over support laws proves the result.
+\end{proof}
+
+\subsection{A forbidden amplitude and a fractional load}
+Take $k=3$, $p_i=2/3$ and $w=(1,4,16)$. The ideal squared amplitudes
+are $(3,6,12)/14$. No subset sums to one. The closest square root of
+a subset sum to one is $\sqrt{15/14}$, so even without solving the
+linear program the normalized excess is at least
+$(\sqrt{15/14}-1)^2>0.0012$. Increasing the number of rows cannot
+remove this penalty.
+
+For uniform $p_i=s/k$ and equal priorities, $A(S)=|S|/s$ and the
+mean size of $S$ is $s$. Write $s=r+\theta$ with $r=\lfloor s\rfloor$
+and $0\le\theta<1$. Convexity of $x\mapsto(1-\sqrt{x/s})^2$ implies
+\begin{equation}\label{fraction}
+ \Gamma=(1-\theta)(1-\sqrt{r/s})^2+
+          \theta(1-\sqrt{(r+1)/s})^2.
+\end{equation}
+Indeed the line through the two consecutive integer values lies below
+all other integer values. The mixture of uniform subsets of sizes $r$
+and $r+1$ with the stated masses meets every marginal, proving equality
+in the linear program. If $\theta=0$ only size $r$ is used.
+
+For rational $s$, use this same mixture to build a feasible bank,
+scaling each nonzero entry by $1/\sqrt{|S|}$ in absolute value and
+using every sign pattern equally. The target law selects an active row
+uniformly and flips its target sign. Conditional on activity the size
+distribution is biased by $|S|/s$. Thus this bank has
+\[
+ \overline G=\frac{\E |S|^2}{2s}
+ =\frac{s}{2}\left(1+\frac{\theta(1-\theta)}{s^2}\right).
+\]
+At $s=5/2$ the normalized excess lies between about $0.0101$ from
+\eqref{fraction} and $0.04$ from the construction. The gap is real
+in the analysis. We have not established which value a best bank
+achieves.
+
+\subsection{Testing the identity by translating a sign cube}
+For $k=s=4$ take all 16 sign rows $u$, add $h e_1$ and divide by
+$\sqrt{Q}$ where $Q=4+2h+h^2$, $0\le h\le1$. The largest row norm
+is one. The difference rule is unchanged except for scaling. The
+normalized excess is $Q/4-1$. Its components are
+\[
+ \text{unused}=\frac{2h}{Q},\quad
+ \text{outside}=0,\quad
+ \text{midpoint}=\frac{h^2}{Q},\quad
+ \text{separation}=\frac4Q+\frac Q4-2 .
+\]
+The file \texttt{stability.csv} evaluates these quantities at 21
+equally spaced rational shifts. Each residual vanishes exactly.
+At $h=1$ the variance rises by $75\%$. A common translation of all
+the rows disappears in subtraction, yet the renormalization needed to
+keep the energy budget increases the noise.
+
+\section{A twelve-channel instrumentation study}
+Consider a hypothetical test fixture with twelve slowly varying analog
+signals and an external signed summing stage. A setting selects $s$
+signals, assigns signs and divides the sum by $\sqrt{s}$. Two settings
+are read to obtain one selected channel. A design engineer must choose
+how often a particular setting may be reused and how much calibration
+storage, settling time and noise the system can tolerate.
+
+\subsection{Inputs and cost conventions}
+For a physical scale we use nine published input-referred noise entries
+for the Texas Instruments ADS126x primary converter \cite{ti}, Table 8-1.
+They correspond to the Sinc4 filter, gain 32, reference 2.5 V, rails
+5 V and 0 V and temperature $25\,^\circ$C. We convert the tabulated
+microvolts RMS to nanovolts RMS. These are reference inputs to a model.
+We did not measure a fixture. The converter alone does not supply the
+signed row operations or all twelve simultaneous signal paths.
+
+Two costs should be kept separate. If analog settings are synthesized
+as needed, one request needs only two conversions plus switching and
+settling. If a static vector is measured once for many future requests,
+a full scan uses $n_*$ conversions. At output rate $f_s$ we report an
+ideal scan duration $n_*/f_s$. This omits filter restart, multiplexing,
+acquisition and transport delays. Stored readings retain their errors.
+Reading a stored value four times does not create four independent
+observations.
+
+\begin{center}
+\input{figure.tex}
+\end{center}
+\noindent\textbf{Figure 1.} Minimum rows at the variance floor for
+$k=12$. The vertical axis is logarithmic. The comparison line is the
+feasibility lower bound $2^s$ from \eqref{ent}. Values at nonintegral
+$s$ are not interpolated designs.
+
+\begin{center}\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$s$ & Rows & Pairs per target & Scan (s) & Peak (mV) & RMS (nV) & With drift (nV)\\
+\midrule
+1&24&1&1.2&25.00&12.02&15.64\\
+2&24&2&1.2&35.36&17.00&22.11\\
+3&32&4&1.6&43.30&20.82&27.08\\
+4&48&8&2.4&50.00&24.04&31.27\\
+5&384&80&19.2&55.90&26.88&34.96\\
+6&128&32&6.4&61.24&29.44&38.30\\
+7&1536&448&76.8&66.14&31.80&41.37\\
+8&768&256&38.4&70.71&34.00&44.23\\
+9&2048&768&102.4&75.00&36.06&46.91\\
+10&6144&2560&307.2&79.06&38.01&49.45\\
+11&24576&11264&1228.8&82.92&39.87&51.86\\
+12&4096&2048&204.8&86.60&41.64&54.17\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 1.} At 20 samples/s with 17 nV RMS noise, 25 mV per
+signal and 20 nV differential drift. Rows 10--12 are pre-clipping estimates.
+
+\paragraph{Divisibility can outweigh the cost of an extra coordinate.}
+For $s=5$ there must be at least 12 full sign sets, whereas $s=6$ needs just
+two. A transition from five to six lowers storage by two thirds while
+increasing ideal RMS by $\sqrt{6/5}-1$, about $9.54\%$. This is not a
+contradiction of monotonicity of feasible sets. The target variance
+itself rises from $2.5\sigma^2$ to $3\sigma^2$. A designer with a hard
+cap of 150 settings could therefore attain the six-coordinate floor
+but could not attain the five-coordinate floor. The six-coordinate
+design is still feasible for the looser use cap.
+
+\paragraph{Dynamic range.}
+The worst aligned signed row has magnitude $25\sqrt{s}$ mV. At the
+stated reference and gain the nominal differential limit is
+$2500/32=78.125$ mV in either direction \cite{ti}. At $s=9$ only
+3.125 mV remains for offset and other excursions. Once an input clips,
+subtraction cannot restore the discarded amplitude. The span calculation
+does not check common-mode limits or the external summing stage. Of
+108 combinations of rate and support size, 81 fit the nominal span
+before extra headroom. Repeating a peak calculation at nine rates
+does not create nine independent physical observations.
+
+\subsection{Rate selection for four active coordinates}
+For $s=4$ each bank at the variance floor has at least 48 rows, and the RMS factor
+is $\sqrt2$ for independent reads. The following table gives the
+conversion-rate comparison for the minimum bank.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+Rate (SPS)& Single (nV) & Scan (s)& Pair (nV) & With drift (nV)\\
+\midrule
+2.5&7&19.20&9.90&22.32\\
+5&8&9.60&11.31&22.98\\
+10&13&4.80&18.38&27.17\\
+16.6&16&2.89&22.63&30.20\\
+20&17&2.40&24.04&31.27\\
+50&28&0.96&39.60&44.36\\
+60&31&0.80&43.84&48.19\\
+100&41&0.48&57.98&61.34\\
+400&81&0.12&114.55&116.28\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 2.} SPS denotes samples per second. Scan time
+refers to all 48 settings. The converter entries are from \cite{ti}.
+The remaining columns are computed.
+
+Suppose the fixture requires an ideal full scan within three seconds
+and an error below 25 nV RMS. With independent noise and fixed common
+offset the 16.6 and 20 SPS entries pass both tests. A differential
+shift of 20 nV eliminates both under these assumptions. Among the
+nine rates no other entry passes both tests either. Reducing the
+switching interval might reduce drift, but a rate-dependent drift model
+would need measurements. This illustration deliberately holds the
+shift fixed while comparing noise rates.
+
+\section{Failure modes and controls}
+\subsection{Correlation, drift and averaging}
+Let both errors have variance $\sigma^2$ and within-pair correlation
+$\rho$. Let $b_\Delta$ be a fixed difference in baseline between the
+two measurements in acquisition order. Since $|d|=2/\sqrt{s}$ in the
+optimal equal-priority bank, the root mean square error is
+\begin{equation}\label{rmse}
+ \operatorname{RMSE}=
+ \sqrt{\frac{s}{2}\sigma^2(1-\rho)+\frac{s}{4}b_\Delta^2}.
+\end{equation}
+For $R$ independent repetitions of the same ordered pair with the
+same signed bias, divide the first term under the radical by $R$.
+The second term persists. The fair orientation in the proof describes
+the endpoint law. It does not imply random reversal of a physical
+acquisition sequence.
+
+\begin{center}\small
+\begin{tabular}{rrrr}
+\toprule
+$\rho$ & Single pair (nV) & Four pairs (nV) & Limiting floor (nV)\\
+\midrule
+$-0.5$&35.59&24.83&20\\
+0&31.27&23.33&20\\
+0.5&26.25&21.73&20\\
+0.9&21.40&20.36&20\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 3.} A hypothetical 20 nV differential offset at
+$s=4$ with single-read RMS 17 nV. The 112 scenarios in
+\texttt{scenarios.csv} vary support size, correlation and drift.
+
+Common components can cancel, while anticorrelation amplifies the
+difference. This distinction also appears in correlated double sampling
+of image sensors \cite{barnes}. In a measurement campaign one should
+measure within-pair covariance and repeated-pair covariance separately.
+The former controls \eqref{rmse}, the latter controls the benefit of
+averaging. A baseline ramp can be diagnosed by reversing acquisition
+order with fixed physical settings and comparing the two estimates.
+
+\subsection{Failed settings and signal motion}
+If $r$ indexed rows are unusable, a union bound gives at most
+$\min(1,2r/(np_i))$ probability of selecting at least one unusable row
+for target $i$. For $k=12,s=4,n=48$, one bad active row spoils one
+of eight target pairs. If its identity is known, picking another pair
+avoids it but changes the use cap. A bad row uniformly distributed over
+the entire bank hits a random pair with probability $2/48$.
+These are different risk assumptions. A shared failed amplifier can
+disable many settings together.
+
+If the signal changes by $u$ between the two reads, with the first
+signal taken as reference, the deterministic additional error is
+$-\langle a_\ell,u\rangle/d$. Its magnitude is at most
+$\sqrt{s}\|u\|/2$ in the equal-priority optimum. Even with zero baseline
+drift, motion on another channel can contaminate the answer. Checking
+a static calibration vector cannot bound this effect in a changing field.
+
+\subsection{A protocol for testing the model}
+A controlled test can separate the terms using three types of input.
+First, hold all signals fixed and repeat both acquisition orders at
+each conversion rate. Estimate the distribution of baseline differences
+and the covariance of consecutive errors. Second, vary one coordinate
+at a time to measure the effective row matrix. Differences away from
+the intended coordinate give direct evidence of residual cross-talk.
+Third, test aligned large-amplitude inputs and a slow ramp. Record
+saturation and settling separately from random variation. A useful
+acceptance criterion compares an upper uncertainty bound for RMS
+against the chosen requirement and rejects any setting that clips on
+the specified signal domain. No such hardware test was performed here.
+
+\section{How many rows protect against unavailable settings?}
+The preceding example raises a design question with a different
+answer from minimizing the row count alone. Suppose that at most $r$
+indexed settings are unavailable and that the decoder has no feedback
+about their identity before drawing its pair. A hit means that one or
+both selected rows are unavailable. We ask for a worst-case hit
+probability at most $\alpha$, where $0<\alpha<1$. We retain the
+minimum-noise requirement and count independently addressable row
+indices. Unknown outages are distinct from a recalibrated bank in
+which failed entries are identified and removed.
+
+\begin{theorem}\label{availability}
+In every equal-priority bank attaining the variance floor at integer
+$s$, the greatest hit probability over sets of at most $r$ unavailable
+rows at a specified target is
+\[
+ \min\left(1,\frac{2rk}{ns}\right).
+\]
+Consequently the smallest variance-optimal bank with the required hit
+limit has row count
+\[
+ n_{\rm avail}=n_*\max\left(1,
+       \left\lceil\frac{2rk}{\alpha s n_*}\right\rceil\right).
+\]
+\end{theorem}
+\begin{proof}
+The inclusion cap gives the upper bound. There are exactly $ns/(2k)$
+active rows with positive sign in the chosen coordinate. Each pair
+includes exactly one such row. Each one has the same probability of
+appearing, by the equality characterization. If $r$ of these positive
+rows are unavailable their hit events are disjoint, attaining the upper
+bound up to saturation. When $r$ is larger, losing the full positive
+half suffices. The divisibility argument in Theorem~\ref{main}
+requires every minimizing bank to have a row count divisible by $n_*$.
+Repeating the minimum catalog the required number of times and
+drawing a uniform copy attains the count.
+\end{proof}
+
+For $k=12$, two unavailable settings and a $5\%$ hit limit, the
+smallest hit-constrained catalog among the twelve minimum-noise
+designs has $s=4$. It contains five copies of the 48-row catalog.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$s$ & Base rows & Copies & Total & Hit probability & Scan at 20 SPS (s)\\
+\midrule
+1&24&40&960&0.05000&48.0\\
+2&24&20&480&0.05000&24.0\\
+3&32&10&320&0.05000&16.0\\
+4&48&5&240&0.05000&12.0\\
+5&384&1&384&0.02500&19.2\\
+6&128&2&256&0.03125&12.8\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 4.} First six support sizes. Every larger support
+size already needs more than 240 rows before imposing availability.
+
+The 240-row solution takes 12 seconds even under ideal scan timing.
+The three-second illustration in Table 2 would therefore miss its
+deadline at 20 SPS. At 100 SPS this larger bank could fit the ideal
+time allowance but would have 57.98 nV modeled pair RMS. A better
+choice may be to measure only on request, identify missing settings
+before selecting a pair, or reconsider the required precision. Each
+choice changes an explicit assumption.
+
+The file \texttt{availability.csv} reports 72 size and risk combinations.
+The tests enumerate every one- and two-row outage on five small layouts.
+Physical replication is essential to the interpretation of a setting.
+Five pointers to one failed stored value do not create five independent
+failure locations. A shared electronics fault must be counted by the
+number of indices it disables. No probabilistic independence of outages
+is assumed by Theorem~\ref{availability}.
+
+\section{What the calculation adds to earlier work}
+Bri\"et, Dvir, Hu and Saraf \cite{bdhs} already use the cube and
+two-point differences in approximate real locally decodable codes.
+The signed construction and the possibility of exact cancellation are
+established ideas. Anthropic's Note 206 \cite{note} studies exact symbol
+recovery from adversarially corrupted words with a fixed number of reads.
+Its lower bound applies to a much broader decoder model. We constrain
+each usable pair to reject an arbitrary common offset, and optimize its
+noise gain under a specified marginal use limit. The present result
+does not strengthen the general coding theorem.
+
+Graczyk \cite{spring} studies variance in weighing designs with a
+common bias. Gra{\ss}hoff et al.\ \cite{choice} study pairs differing
+in one attribute in a choice model. Their criteria concern information
+from collections of observations. Here each draw must already give the
+correct signal coefficient. In complementary single-pixel imaging
+\cite{zhao}, subtracting two nonnegative patterns can isolate a transform
+coefficient. Our signed unit rows would require an implementation with
+its own energy and noise budget. In particular the performance of
+positive modulation under photon noise can depend strongly on the
+signal itself \cite{photon}.
+
+The claims proposed for scrutiny are the joint equality characterization,
+the exact finite row count at that equality, and the stability bound.
+The proofs use elementary variance identities, entropy and finite
+convexity. A targeted literature search cannot establish priority.
+Open directions include the true optimum for nonintegral $s$, the
+minimum excess under a row budget below $n_*$, and the case of a
+specified non-diagonal covariance matrix.
+
+\section{Reproducibility}
+The standard-library script \texttt{audit.py} enumerates signed rows
+as integer numerators, verifies each partner by subtraction, and checks
+that the inclusion probabilities and gains have their stated rational
+values. For $1\le s\le k\le12$ this covers 78 designs, 81,876 rows
+and 777,732 oriented target choices. The program checks the smallest
+divisible number of complete sign sets. The necessity of that structure
+comes from the proof. It also checks fractional support feasibility by
+rational elimination, including a feasible mixture of singletons and
+triples and an infeasible instance with nonempty candidate supports.
+
+The script \texttt{study.py} reproduces 108 converter rows, 112 drift
+and correlation scenarios and 21 rational stability examples.
+The source files and output tables accompany the PDF. Values printed
+in the paper are rounded. The calculations describe specified models
+and have no independent experimental validation.
+
+\paragraph{Disclosure.}
+This working paper is pending author and independent review. ChatGPT
+assisted with the mathematical development, research, writing and code.
+
+\begin{thebibliography}{10}\small\raggedright
+\bibitem{note} Claude. Linear locally decodable codes over the reals have
+superpolynomial length. Anthropic, 22 December 2026.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000206-real-ldc-superpolynomial-length/README.md}{Note 206}
+and \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000206-real-ldc-superpolynomial-length/tex/idea.tex}{the cancellation argument}.
+\bibitem{bdhs} J. Bri\"et, Z. Dvir, G. Hu and S. Saraf.
+\href{https://arxiv.org/abs/1402.6952}{Lower bounds for approximate LDCs},
+2014, Section 1.1.
+\bibitem{mt} M. Madiman and P. Tetali.
+\href{https://arxiv.org/abs/0901.0044}{Information inequalities for joint distributions, with interpretations and applications},
+Proposition I.
+\bibitem{spring} M. Graczyk.
+\href{https://www.kybernetika.cz/content/2011/6/893/paper.pdf}{A-optimal biased spring balance weighing design}.
+\emph{Kybernetika} 47 (2011), 893--901.
+\bibitem{choice} U. Gra{\ss}hoff, H. Gro{\ss}mann, H. Holling and R. Schwabe.
+\href{https://arxiv.org/abs/2001.09036}{Optimal design for probit choice models with dependent utilities},
+2020, Section 3.1.
+\bibitem{ti} Texas Instruments.
+\href{https://www.ti.com/lit/ds/symlink/ads1262.pdf}{ADS126x 32-bit precision converters with programmable gain amplifier and voltage reference},
+revision C (2021), Table 8-1 and ADC data format.
+\bibitem{barnes} E. Barnes.
+\href{https://www.analog.com/en/resources/analog-dialogue/articles/integrated-solutions-for-ccd-signal-processing.html}{Integrated solutions for CCD signal processing}.
+\emph{Analog Dialogue}, section on correlated double sampling.
+\bibitem{zhao} Y.-N. Zhao et al.
+\href{https://arxiv.org/abs/2109.02333}{Full-color photon-counting single-pixel imaging},
+2021, equations (7)--(11).
+\bibitem{photon} C. Scott\'e, F. Galland and H. Rigneault.
+\href{https://arxiv.org/abs/2210.01915}{Photon-noise and the comparison of single-pixel cameras with point scanning},
+2022.
+\end{thebibliography}
+\end{document}

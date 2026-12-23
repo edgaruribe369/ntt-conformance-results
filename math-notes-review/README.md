@@ -2,7 +2,9 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop two questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The examples are calculated models. Neither paper reports hardware measurements.
+These papers develop four questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The examples are calculated models. None reports a new hardware experiment.
+
+Start with the newest studies on [balanced readouts](03-balanced-readouts/main.pdf) and [shared noise](04-shared-noise/main.pdf). See the [two-pass literature comparison](PRIOR-WORK-2.md) and the [222-note screening record](selection.csv).
 
 ## 1. Optimal Bernoulli Schedules for the Boolean OR Function
 
@@ -28,6 +30,28 @@ The laboratory study shows how to check signed conditional entropies, recognize 
 - [Eight analytic states](02-entropy-symmetry/examples.csv) include GHZ blocks, a Bell pair and noisy classical registers.
 - [Seven uncertainty levels](02-entropy-symmetry/uncertainty.csv) show how conservative error estimates change with precision.
 
+## 3. Noise and Storage Limits for Balanced Two-Read Measurements
+
+[PDF, 12 pages](03-balanced-readouts/main.pdf) · [LaTeX](03-balanced-readouts/main.tex) · [Code and tables](03-balanced-readouts) · [Note 206](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000206-real-ldc-superpolynomial-length/README.md)
+
+Two linear measurements can cancel an unknown common baseline. The bank must also spread each target's requests across many settings. For $k$ coordinates and an integer support size $s$, the exact minimum bank at the variance floor contains $2^s k/\gcd(k,s)$ rows. The paper gives the weighted equality conditions, a stability estimate and a sharp outage rule.
+
+In a twelve-channel model, four active coordinates give 48 rows at minimum noise. If two rows can be unavailable and at most 5% of pairs may touch them, maintaining that noise floor takes **240 independently addressable rows**. At 20 samples per second, a full scan rises from 2.4 to 12 seconds before switching delays. The noise inputs come from Texas Instruments. The fixture and timing are modeled.
+
+- [78 catalogs](03-balanced-readouts/supports.csv) and [21 translated banks](03-balanced-readouts/stability.csv) test the mathematical identities.
+- [108 converter cases](03-balanced-readouts/converter.csv), [112 drift scenarios](03-balanced-readouts/scenarios.csv) and [72 outage decisions](03-balanced-readouts/availability.csv) test the operating assumptions.
+
+## 4. Shared Noise and the Cost of Random Parity Simulation
+
+[PDF, 12 pages](04-shared-noise/main.pdf) · [LaTeX](04-shared-noise/main.tex) · [Code and tables](04-shared-noise) · [Note 208](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000208-polynomial-fourier-growth/README.md)
+
+An environment shared by every block of an input can change whether a randomized parity rule exactly reproduces the output law. The paper gives a criterion for the exact uniform error, a second certificate when coefficient signs change, sharp bounds given mean and variance, and an explicit [sampler](04-shared-noise/sampler.py).
+
+With a one-in-a-million bypass rate and 16 three-input blocks, a model that redraws the environment per block misses by up to **0.583 parts per million**. The best signed-parity mixture reduces this to **0.355**. The improvement changes the decision for a 0.4 ppm budget but leaves little room for calibration error. Every bypass rate here is hypothetical.
+
+- [200 moment cases](04-shared-noise/moments.csv) and [120 two-state channels](04-shared-noise/rare.csv) compare exact simulation and approximation.
+- [Every input type for seven sizes](04-shared-noise/patterns.csv) and [detection thresholds](04-shared-noise/trials.csv) test the risks of validation by random samples alone.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -36,20 +60,24 @@ The entropy paper rounds the trace-distance thresholds to three significant digi
 
 ## Reproduction
 
-Run the following from this directory with Python 3.10 or later, without optimization. Testing needs only the standard library.
+Run the following from this directory with Python 3.11 or later, without optimization. Testing needs only the standard library.
 
 ```sh
-python3 -B verify.py
+python3 -B verify.py          # papers 1 and 2
+python3 -B verify-next.py     # papers 3 and 4
 ```
 
 To rebuild the PDFs with Tectonic, keep each main source beside its figure. Rebuilding a PDF may change its byte hash.
 
 ```sh
 python3 -B figures.py
+python3 -B figures-next.py
 tectonic 01-singleton-schedules/main.tex
 tectonic 02-entropy-symmetry/main.tex
+tectonic 03-balanced-readouts/main.tex
+tectonic 04-shared-noise/main.tex
 ```
 
-[Checksums](SHA256SUMS) · [Literature comparison for all nine papers](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)
+[Checksums](SHA256SUMS) · [Literature comparison for the first nine papers](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)
 
 ChatGPT assisted with research, proof development, writing and implementation. These are GitHub working papers. No arXiv endorsement, peer review, priority claim or cryptographic security conclusion is implied.
