@@ -1,10 +1,14 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 57 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 59 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
 
-**[4 working papers](math-notes-review/)** · [Noise and Storage Limits for Balanced Two-Read Measurements](math-notes-review/03-balanced-readouts/main.pdf) · [Shared Noise and the Cost of Random Parity Simulation](math-notes-review/04-shared-noise/main.pdf)
+**[6 working papers](math-notes-review/)** · [Ambiguity in Cyclic Records with a Minimum Transition Spacing](math-notes-review/05-cyclic-records/main.pdf) · [Optimal Random Tests for a Paired Hyperplane Cover](math-notes-review/06-private-witnesses/main.pdf)
+
+The studies of Notes 181 and 218 ask how many extra bits distinguish cyclic records and how to choose random tests that reveal individual detector failures by a deadline. See the [literature comparison](math-notes-review/PRIOR-WORK-3.md) and [screening of 222 notes](math-notes-review/screening-3.csv).
+
+[Noise and Storage Limits for Balanced Two-Read Measurements](math-notes-review/03-balanced-readouts/main.pdf) · [Shared Noise and the Cost of Random Parity Simulation](math-notes-review/04-shared-noise/main.pdf)
 
 The new studies ask how much noise remains after paired readouts cancel a common offset and how shared noise changes a digital test. They extend Notes 206 and 208. The [literature comparison](math-notes-review/PRIOR-WORK-2.md) identifies earlier results and explains the scope of each model.
 
