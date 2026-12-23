@@ -1,0 +1,278 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Late Can a Certificate Warning Arrive?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Certificate operations, cryptographic migration, Replacement-Deadlines},pdfsubject={Issuance and deployment under uncertain maintenance windows}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape How Late Can a Certificate Warning Arrive?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Certificate operations \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries How Late Can a Certificate Warning Arrive?\par}
+\vspace{6pt}
+{\large Issuance and deployment under uncertain maintenance windows\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/certificate-capacity}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Replacement-Deadlines.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A certificate authority can issue enough replacements in total and still miss an installation deadline. The missing input can be the identity of a group that will lose its last maintenance window. We characterize feasible issuance schedules when that identity becomes available only after a shared sequence of decisions. For equal groups and one shortened deployment calendar, a closed formula gives the latest time that information can arrive. At a scale motivated by a public incident, a hypothetical plan at 2,400 certificates per minute succeeds with notice through hour 64. By hour 65 every plan falls short of at least one group's requirement in some scenario. We establish the threshold with integer scheduling arguments, test it against simulation and compare selected rates with a separate flow model. The example illustrates an operational planning decision. It does not reconstruct a subscriber's infrastructure.
+\end{abstract}
+
+\section{Which team needs the first certificates?}
+
+Suppose three teams each manage five million certificates. One team will have to stop installing replacements a day early. Each knows how fast it can deploy. The certificate authority has a common queue and can switch between teams. How long can it wait to learn which team needs priority?
+
+The question arises whenever an organization coordinates many replacements before a common deadline. A rate based on dividing the workload by the available time assumes that every issuance can become a completed installation. Deployment lag and the timing of information both matter.
+
+We derive a necessary and sufficient test for a specified allocation at the time of notice. The test separates decisions that must work in every scenario from decisions that can use the new information. A symmetric specialization yields a formula that a planner can evaluate without simulating millions of certificates.
+
+\secstart{What the incident establishes}
+
+IdenTrust's public incident report describes a discrepancy between a certificate profile and the authority's published policies. It gives an original population of 24,285,058 certificates and attributes roughly 15 million to one subscriber. The authority reported missing its five-day revocation deadline on November 20, 2026, at 17:30 UTC \cite{iden}. The report concerns compliance and delayed revocation. It provides no basis here for inferring a compromise of subscriber keys.
+
+\topic{A capacity check.}
+The report itself estimates the rate needed for the large subscriber and describes increased issuance capacity of approximately 1,200 certificates per minute. With one replacement per original, continuous operation and no natural expiry, the rounded population gives
+\[
+  \frac{15{,}000{,}000}{5\cdot24\cdot60}
+    =2{,}083\tfrac13\ \text{certificates per minute}.
+\]
+At exactly 1,200 per minute, 120 hours would supply 8.64 million certificates. The difference of 6.36 million is conditional arithmetic. It is neither a count of missing installations nor an estimate of how many certificates remained valid on a particular date.
+
+\topic{Two deadlines.}
+The CA/Browser Forum specifies revocation duties by reason, including 24-hour and five-day provisions, subject to scope and exceptions \cite{br}. A CA's deadline gives no subscriber a guaranteed installation window. Nothing in our model authorizes delaying revocation. A security team should derive its operational horizon from the actual time available and applicable obligations.
+
+\topic{Where observation ends.}
+We take the rounded population and the five-day duration as examples of scale. The three teams, installation speeds, handoff delay, lost hours and information timing are constructed. We have no subscriber deployment trace. The question is what an operator would need to know to rule a proposed plan in or out.
+
+\secstart{Converting deployment slots into deadlines}
+
+Time consists of slots $1,\ldots,H$. Group $g$ has $n_g$ interchangeable jobs, all ready to issue. In slot $t$ a shared issuer can produce $c_t$ certificates. Let $C(t)=\sum_{i=1}^t c_i$ and $C(0)=0$. A certificate issued in slot $u$ can be installed in slot $s\ge u+\ell_g$, where $\ell_g\ge0$. Zero lag allows installation in the issuance slot. All quantities are integral.
+
+In scenario $\omega$ the group can install at most $d^\omega_{gs}$ certificates in slot $s$. Unused slots expire. Issued certificates wait without loss. Groups cannot borrow installation slots from each other. Let $[z]_+=\max(0,z)$ and define
+\[
+ B_g^\omega(t)=\left[n_g-\sum_{s>t+\ell_g}^{H}d^\omega_{gs}\right]_+,
+ \qquad 0\le t\le H ,
+\]
+where the sum is over slots of the horizon.
+
+\begin{lemma}
+An issuance sequence producing exactly $n_g$ certificates for group $g$ admits complete deployment in scenario $\omega$ if and only if its cumulative production for that group reaches $B_g^\omega(t)$ by every $t$.
+\end{lemma}
+\begin{proof}
+A job issued after $t$ cannot use any installation slot through $t+\ell_g$. This gives necessity. Conversely, $B_g^\omega(0)=0$ guarantees enough installation positions after the lag. Choose the latest $n_g$ positions with multiplicity and subtract $\ell_g$ from every time to obtain issuance deadlines. Exactly $B_g^\omega(t)$ of these deadlines lie at or before $t$. Pair the ordered issues with the ordered deadlines. Every issue meets its deadline by the assumed inequalities, so the associated installation is possible.
+\end{proof}
+
+A team may always use the earliest available installation position for a ready job. Moving that job earlier frees its later position and harms no other group. Thus teams can deploy greedily without advance knowledge of their future calendars.
+
+\secstart{A single notice with several possible calendars}
+
+Let $\Omega$ be a finite, nonempty set of scenarios. The issuer learns the scenario at the end of slot $k$. Its decisions through $k$ must coincide in all scenarios, even if a local team sees a change earlier. Define $L_g(t)=\max_{\omega}B_g^\omega(t)$. Specify integer totals $y_g$ to be issued for group $g$ by the end of slot $k$.
+
+\begin{theorem}\label{test}
+There exists a common issuance prefix with totals $y$ and a successful continuation for every scenario if and only if
+\begin{align}
+ L_g(k)\le y_g\le n_g,\quad &\sum_g y_g\le C(k), \label{counts}\\
+ \sum_g L_g(t)&\le C(t) &&(0\le t\le k),\label{early}\\
+ \sum_g [B_g^\omega(t)-y_g]_+&\le C(t)-C(k)
+ &&(k<t\le H,\ \omega\in\Omega).\label{late}
+\end{align}
+\end{theorem}
+\begin{proof}
+The common decisions must cover the largest early requirement for every group. After notice only unused future capacity remains. Applying the lemma gives all three necessary conditions.
+
+For sufficiency create $y_g$ jobs per group with cumulative due counts $L_g(t)$ for $t<k$ and $y_g$ at $k$. The counts are nondecreasing. At $t=0$ the required count is zero. When $k=0$ the prefix is empty. Otherwise sort jobs by deadline and fill the available issuer positions in increasing time order. Each due count fits by \eqref{counts} and \eqref{early}, so all deadlines are met.
+
+For the revealed scenario use the same construction on the remaining slots with cumulative due counts $[B_g^\omega(t)-y_g]_+$. These start at zero at $k$ and reach $n_g-y_g$ at $H$. Condition \eqref{late} proves that the remaining positions suffice. Combine the schedules and apply the lemma.
+\end{proof}
+
+For given prefix totals the test takes $O(|\Omega|mH)$ arithmetic operations for $m$ groups using backward sums. Searching over allocation vectors for general asymmetric inputs is a separate problem.
+
+\secstart{When the teams are interchangeable}
+
+Let $m\ge2$ groups each have $n$ jobs. Suppose relabeling the groups leaves the set of scenarios unchanged. For example, if any one group could lose the last day, include all $m$ possible choices. There is a simple way to check feasibility without searching over all allocations.
+
+\begin{proposition}\label{balance}
+If notice at $k$ is feasible, so is a plan whose totals at notice split $M=\min\{mn,C(k)\}$ as evenly as possible. Each group receives either $\lfloor M/m\rfloor$ or $\lceil M/m\rceil$.
+\end{proposition}
+\begin{proof}
+Starting from any feasible totals, increase the entries up to a combined total of $M$, keeping each at most $n$. The residual requirements can only fall. The early demand bounds are unchanged. All groups have the same $L_g(k)$ by symmetry.
+
+For each $t>k$ the worst residual
+\[
+ F_t(y)=\max_{\omega\in\Omega}\sum_g [B_g^\omega(t)-y_g]_+
+\]
+is convex as a maximum of convex functions and symmetric under coordinate permutations. If $y_i-y_j=d\ge2$, transfer one job from $i$ to $j$. The new vector is a convex combination of the old vector with weight $1-1/d$ and its transposition with weight $1/d$. Thus no $F_t$ increases. Both entries remain within their common bounds. Each transfer strictly decreases the sum of squares, so repetition terminates with balanced totals. Apply Theorem~\ref{test}.
+\end{proof}
+
+\topic{How much can a missing identity cost?}
+Take two slots, zero lag and one job per group. Each group has one deployment position in each slot except that an unknown group loses its second position. With immediate notice the issuer needs one early position and $m-1$ late positions. Without the identity until after slot one, each group needs its job issued early. The early capacity requirement rises by a factor of $m$ even though total demand is unchanged.
+
+\secstart{One team loses the last part of its calendar}
+
+Assume a positive constant issuer rate $c$ per slot, a positive installation rate $r$ per group per slot and common lag $\ell$. Exactly one unknown group loses the last $D$ installation slots. Put $A=H-\ell-D>0$, $B=H-\ell$ and $s=\min(c,r)$. The shortened and ordinary cumulative requirements are
+\[
+ J(t)=[n-r[A-t]_+]_+,\qquad G(t)=[n-r[B-t]_+]_+ .
+\]
+
+\begin{lemma}\label{full}
+Immediate notice is feasible exactly when
+\[
+ n\le rA,\qquad cA\ge n+(m-1)[n-rD]_+,\qquad cB\ge mn .
+\]
+\end{lemma}
+\begin{proof}
+The test at zero, $A$ and $B$ gives the three inequalities. Between zero and $A$, and separately between $A$ and $B$, the sum $J+(m-1)G$ is convex as a sum of positive parts of affine functions. The line $ct$ dominates it at the endpoints and therefore throughout each interval. After $B$ demand is constant. Apply Theorem~\ref{test} at $k=0$.
+\end{proof}
+
+\begin{theorem}\label{cutoff}
+Assume Lemma~\ref{full}'s conditions. The latest feasible end-of-slot notice is
+\[
+ k_*=\begin{cases}
+ H,&cA\ge mn,\\[3pt]
+ \displaystyle\left\lfloor\frac{m(sA-n)}{ms-c}\right\rfloor,&cA<mn .
+ \end{cases}
+\]
+Every earlier notice is feasible.
+\end{theorem}
+
+\topic{Necessity.}
+If $cA<mn$, a common prefix through $A$ would have to finish every group by then. Thus $k<A$. For each group the issuer must allow for the possibility that it is the shortened one. After $k$ at most $c(A-k)$ more issues and $r(A-k)$ associated installations are possible for it. Consequently
+\[
+ y_g\ge U(k)=[n-s(A-k)]_+,\qquad ck\ge mU(k).
+\]
+Here $sA\ge n$ by Lemma~\ref{full}, and $cA<mn\le msA$ gives $ms>c$. Rearranging yields the stated upper bound.
+
+\secstart{Proof of sufficiency and the limiting hour}
+
+\topic{Proof of Theorem~\ref{cutoff}, continued.}
+If $cA\ge mn$, the common requirements $mJ(t)$ fit at $0$ and $A$, hence throughout by convexity and thereafter by monotonicity of $ct$. Issue according to that single set of deadlines. No notice is needed.
+
+Otherwise the proposed cutoff is strictly below $A$. Take any integer $k$ through it. Then $ck\ge mU(k)$. Split $ck$ issues evenly, with minimum entry $q=\lfloor ck/m\rfloor\ge U(k)\ge J(k)$. Each entry is at most $n$. The early inequalities follow by convexity of $J$ on $[0,k]$ and $J(0)=0$.
+
+Consider any later $t$. If $G(t)>q$, integrality implies that every requirement is at least every entry of $y$. The residual is exactly $J(t)+(m-1)G(t)-ck\le c(t-k)$ by immediate feasibility. If $G(t)\le q$, only the shortened group can need more. Extend $U(t)=[n-s[A-t]_+]_+$, so $J(t)\le U(t)$ and $U$ increases by at most $s$ per slot. This last group's residual is at most
+\[
+ [J(t)-q]_+\le U(t)-U(k)\le s(t-k)\le c(t-k).
+\]
+Theorem~\ref{test} supplies a schedule for each allowed $k$. \hfill$\square$
+
+\topic{Hourly example.}
+Set $m=3$, $n=5{,}000{,}000$, $H=120$, $\ell=6$, $D=24$ and $r=75{,}000$. A rate of 2,400 per minute gives $c=144{,}000$. Here $A=90$ and $B=114$. The immediate tests pass. The last feasible notice is
+\[
+ \left\lfloor\frac{5{,}250{,}000}{81{,}000}\right\rfloor=64 .
+\]
+At hour 64 every group can have 3,072,000 issues against a floor of 3,050,000. At 65 every candidate group needs 3,125,000, while an equal split provides 3,120,000. No redistribution can cover the aggregate gap of 15,000 in the common prefix.
+
+\secstart{The price of later notice}
+
+For each $k$ we find the least integer rate per minute whose hourly capacity passes Theorem~\ref{test} for the balanced totals of Proposition~\ref{balance}. The model pools all 60 minutes of a slot. It imposes no finer burst constraints.
+
+\begin{center}
+\input{notice.tex}
+\end{center}
+{\small\noindent Figure 1. Minimum sustained issuance rate for the three-team example. Later information restricts the allocation even when total workload and the final deadline stay fixed.\par}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Notice hour & 0--56 & 57 & 64 & 65 & 72 & 90--120\\
+\midrule
+Minimum per minute & 2,193 & 2,215 & 2,383 & 2,404 & 2,535 & 2,778\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{What changes at 56?}
+Until then, the aggregate work spread over the 114 useful issuance hours determines the minimum. After that, planning for every possible shortened calendar costs capacity. By hour 90, every group must already be complete on the issuance side. Further delay has no effect.
+
+Immediate information and no useful notice therefore require 2,193 and 2,778 certificates per minute, respectively. The 585 difference is a 26.7\% increase relative to the immediate rate. These rates apply to the specified teams and delays. The incident report supplies no such timing evidence.
+
+\secstart{Sensitivity and independent checks}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Lag & Lost hours & Notice 0 & Notice 48 & Notice 72 & No notice\\
+\midrule
+0 & 24 & 2,084 & 2,084 & 2,223 & 2,605\\
+6 & 0  & 2,193 & 2,193 & 2,193 & 2,193\\
+6 & 12 & 2,193 & 2,193 & 2,193 & 2,451\\
+6 & 24 & 2,193 & 2,193 & 2,535 & 2,778\\
+6 & 36 & 2,193 & 2,865 & 3,160 & 3,206\\
+6 & 48 & --- & --- & --- & ---\\
+12 & 24 & 2,315 & 2,396 & 2,848 & 2,977\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\noindent Table 1. Required issuance per minute. A dash means no finite issuer rate suffices. Other assumptions follow the hourly example.\par}
+
+With 48 lost hours and a six-hour lag, the shortened team can install at most $66\cdot75{,}000=4{,}950{,}000$ replacements. This shortfall is downstream. A faster issuer alone cannot close it. The full table in \texttt{results.json} varies three lags and six losses.
+
+\topic{Direct simulation.}
+For two groups and three slots, we enumerated issuer orders, simulated immediate use of available deployment positions and intersected successful prefixes for pairs of calendars. Theorem~\ref{test} agreed in 332,800 comparisons covering two demand vectors, four lag vectors, binary installation capacities and all notice times. Separately, 28,035 symmetric parameter settings gave the same notice sets from Theorem~\ref{cutoff} and the balanced test.
+
+\topic{Independent flow formulation.}
+A linear program minimizes a continuous rate using separate issuance and deployment variables. Scenarios share issuance through $k$. Cumulative installations through slot $t$ cannot exceed issues through $t-\ell$ and every group must finish. On 12 selected notice times the ceilings of the computed optima agreed with the integer test. At hours 64 and 65 the continuous rates were 2,382.8125 and approximately 2,403.8462. This numerical relaxation provides a cross-check. The integer argument establishes sufficiency.
+
+\secstart{Operational use and related work}
+
+\topic{A tabletop exercise.}
+List actual affected credentials by installation owner. Estimate the number of jobs already eligible for issuance and the capacity that can be sustained while normal traffic continues. Measure the lag through validation, handoff and deployment. Ask each team for the last installation slots it can guarantee. Identify the time at which those answers will actually be available to the issuer.
+
+For exchangeable teams, compare that time with the cutoff. For unequal teams, evaluate proposed common allocations against explicit calendars. If the early conditions fail, identify the first binding slot and the teams contributing the largest requirements. If a later residual fails, inspect the specific calendar and jobs left at notice. These are checkable claims about a plan.
+
+\topic{Relation to the literature.}
+Let's Encrypt identified database, networking, hardware signing and bandwidth constraints in mass issuance planning \cite{le}. ACME Renewal Information gives clients a suggested renewal window and describes randomized selection within it \cite{ari}. Our model starts with ready requests inside a coordinated response and makes no change to ACME client guidance.
+
+Robust optimization studies the cost of requiring feasibility across scenarios \cite{price}. Adaptive flows allow decisions after uncertainty resolves \cite{flow}. Work on interval-constrained matching examines assignments over time \cite{interval}. Our narrower question is how long a common production schedule can survive when future installation calendars differ. The proposed contributions are the reduction to per-group counts and the resulting exact notice cutoff for one shortened calendar. Priority over all related scheduling models remains open.
+
+\topic{Limits and next measurement.}
+Real workloads have staggered validation, retries, rate limits, outages and correlated dependencies. Job sizes and security priorities can differ. A useful validation would collect consented timestamps for readiness, issuance and verified installation in a drill, fix calendars and lag estimates before a second drill and compare forecasts with observed completion. Where jobs are released over time or contend for installation staff, the present sufficiency result should not be applied without a new model.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{7pt}
+\bibitem{iden} IdenTrust. \href{https://bugzilla.mozilla.org/show_bug.cgi?id=2095180}{Delayed revocation for 2093801}. Mozilla Bugzilla 2095180, November 2026. See the full incident report, especially impact, timeline and contributing factors.
+\bibitem{br} CA/Browser Forum. \href{https://cabforum.org/working-groups/server/baseline-requirements/requirements/}{Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates}. Section 4.9.1.1, accessed December 23, 2026.
+\bibitem{le} Let's Encrypt. \href{https://letsencrypt.org/2021/02/10/200m-certs-24hrs}{Preparing to Issue 200 Million Certificates in 24 Hours}. February 10, 2021.
+\bibitem{ari} IETF. \href{https://www.rfc-editor.org/rfc/rfc9773.html}{ACME Renewal Information (ARI) Extension}. RFC 9773, 2025, Section 4.2.
+\bibitem{price} D. Bertsimas and M. Sim. \href{https://doi.org/10.1287/opre.1030.0065}{The Price of Robustness}. Operations Research 52(1), 35--53, 2004.
+\bibitem{flow} D. Bertsimas, E. Nasrabadi and S. Stiller. \href{https://doi.org/10.1287/opre.2013.1200}{Robust and Adaptive Network Flows}. Operations Research 61(5), 1218--1242, 2013.
+\bibitem{interval} A. Abels, M. Anapolska and C. B\"using. \href{https://doi.org/10.1007/s00236-026-00543-0}{Interval-constrained bipartite matching over time}. Acta Informatica, 2026.
+\end{thebibliography}
+
+\topic{Reproducibility.}
+The \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/certificate-capacity}{project directory} contains the integer planner, all 121 rates for Figure 1, its drawing instructions, the small-instance simulator, the independent flow formulation and a replay guide. The integer calculations use the Python standard library. The continuous check uses SciPy's HiGHS interface. All experiments run offline with aggregate counts. No certificate requests, connections to subscribers or private credentials are required.
+
+\end{document}

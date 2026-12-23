@@ -1,0 +1,291 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Can Classical Signing Stop?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Applied cryptography, cryptographic migration, Signing-Retirement},pdfsubject={Signature costs and approval requirements during migration}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When Can Classical Signing Stop?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied cryptography \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries When Can Classical Signing Stop?\par}
+\vspace{6pt}
+{\large Signature costs and approval requirements during migration\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/trust-retirement}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Signing-Retirement.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A verifier can require post-quantum approval before a publisher stops issuing classical signatures. A third decision concerns retaining historical verification material. We separate these decisions and solve a planning problem with minimum counts of classical, post-quantum, paired and distinct approvers. Under uniform costs within each family, an explicit formula gives a least-cost allocation robust to a specified number of absent approvers. In a five-seat example, removing classical signing raises the minimum signature payload from 10,055 to 16,545 bytes at an unchanged approval policy. We check the formula on 155,812 small cases and test separate Ed25519 and ML-DSA-65 signatures through two OpenSSL versions. A complementary analysis of twenty Sigstore metadata revisions finds 49 ended and seven future entries among 145 entry observations. Such retention can be intentional. None of the policy examples measures a deployed migration.
+\end{abstract}
+
+\section{Why one retirement date is insufficient}
+
+Imagine a release committee with five members. Every new release needs five distinct approvals. At least three must include a post-quantum signature. Two members can still sign only with their existing equipment. The committee already refuses a classical-only approval package. Turning off that equipment today would nevertheless stop releases until the two remaining members can use the successor system.
+
+Now consider a previously signed release preserved for later review. Its historical verification material can remain necessary after the committee has changed both its acceptance policy and its equipment. Counting the keys in a directory cannot answer these three questions.
+
+We quantify the cost of continuing to issue approvals during this transition. The unit of analysis is an independently governed approval seat. One person using two credentials counts once toward the distinct-seat requirement. The model assumes that identity assignments and verification results are already known. It provides no new signature primitive.
+
+\secstart{Three questions for the same release}
+
+\topic{Who can authorize something new?}
+Define a policy for each active receiving population. A population can require at least $b$ approvals from seats with valid post-quantum signatures. It can additionally require $h$ seats that supplied both kinds of signature. Within the model, a positive $b$ or $h$ excludes a classical-only submission. For a fleet claim, this condition must hold for each relevant acceptance route. A single strict verifier cannot establish that fact for others.
+
+\topic{When can the publisher stop producing classical signatures?}
+Each population can impose its own compatibility requirements. If all accept extra recognized approvals, count the same eligible seats in each family and interpret identities consistently, producing a common package for all uses the coordinatewise maximum of their four minimum counts. A population that still requires classical approvals can keep the publisher on both systems. A population that rejects extra formats requires a separate packaging analysis.
+
+\topic{Which historical materials must be preserved?}
+An organization may require evidence of past authority, timestamp policy and the original trust decision. NIST IR 8547 provides transition guidance \cite{nist}. RFC 4998 describes long-term evidence records and renewal \cite{ers}. Simply retaining a public key does not establish that a historical signature qualifies for legacy processing.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Question & Operational evidence\\
+\midrule
+New authorization & All in-scope verifier policies and their effective dates.\\
+Signing continuity & Eligible roster, compatible formats, approval and availability requirements.\\
+Historical verification & Preserved records, provenance, applicable time evidence and archival policy.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Karagiannis already distinguishes adoption from retirement of classical trust anchors \cite{retire}. Sigstore's October roadmap describes a separate post-quantum infrastructure and an anticipated transition period \cite{roadmap}. The following calculation concerns the approval workload during such a period. The numerical examples are independent organizational policies.
+
+\secstart{A finite approval model}
+
+Let $C$ and $P$ be the sets of seats eligible to sign a given statement with classical and post-quantum credentials respectively. Write
+\[
+ c=|C|,\quad p=|P|,\quad d=|C\cap P|,\quad n=c+p-d .
+\]
+A plan selects $X\subseteq C$ and $Y\subseteq P$. There is at most one signature per selected seat in each family. A seat in both selections contributes two distinct signature records and one organizational approval.
+
+An input profile $(a,b,h,u)$ sets four nonnegative integer minima:
+\[
+ |X|\ge a,\qquad |Y|\ge b,\qquad |X\cap Y|\ge h,\qquad
+ |X\cup Y|\ge u.
+\]
+In particular $h$ counts matched approvals from the same seats. It differs from asking two different groups to reach their own thresholds. Each classical signature costs $\alpha>0$ and each post-quantum signature costs $\beta>0$. The objective is $\alpha|X|+\beta|Y|$.
+
+\topic{Availability convention.}
+A planner nominates seats before learning which of them will be absent. At most $f$ distinct seats can be absent. Losing a seat deletes both planned contributions of that seat. The remaining set must meet the original profile without substitutions. Cost describes the all-present plan. A reserve roster that signs only when called would be a different problem.
+
+\begin{lemma}
+For any floor $v$, put $\rho(v)=v+f$ when $v>0$, and $\rho(0)=0$. Robust satisfaction is equivalent to replacing each floor by $\rho(v)$.
+\end{lemma}
+\begin{proof}
+Each of the four counted sets loses at most $f$ elements. Conversely, if a positive floor lacks that margin, choose up to $f$ absences from that set. Its residual count falls below the floor. Since every allowed absence pattern must work, one failing constraint suffices. A zero floor is automatic.
+\end{proof}
+
+Let $H=\rho(h)$, $U=\rho(u)$, $A=\max(\rho(a),H)$ and $B=\max(\rho(b),H)$. The extra maxima record that a paired seat necessarily participates in each family.
+
+\secstart{Exact feasibility for a proposed signature count}
+
+\begin{lemma}[Realizing an overlap]
+For $0\le x\le c$ and $0\le y\le p$, the attainable values of $z=|X\cap Y|$ with $|X|=x$ and $|Y|=y$ are precisely the integers
+\[
+ \max(0,x+y-n)\le z\le\min(x,y,d).
+\]
+\end{lemma}
+\begin{proof}
+The lower bound follows from the size of $X\cup Y$ and the upper bound from the three containing sets. Choose $z$ common seats first. Fill the remaining $x-z$ and $y-z$ positions from the seats exclusive to their respective families whenever possible. The residual claims on the $d-z$ unused common seats are
+\[
+ L=(x-z-c+d)_+,\quad R=(y-z-p+d)_+.
+\]
+Either alone fits because $x\le c$ and $y\le p$. If both are positive their sum fits because $x+y-z\le n$. Use disjoint portions of the common pool for those claims. The chosen overlap is then exactly $z$.
+\end{proof}
+
+\begin{proposition}
+A robust plan exists if and only if
+\[
+ A\le c,\quad B\le p,\quad H\le d,\quad U\le n.
+\]
+Under these conditions a pair of sizes $x,y$ is feasible exactly when
+\[
+ A\le x\le c,\qquad B\le y\le p,\qquad x+y\ge U+H.
+\]
+\end{proposition}
+\begin{proof}
+Selecting both entire pools proves sufficiency of the first four tests. Necessity follows by containment. For fixed sizes, the identity $x+y=|X\cup Y|+|X\cap Y|$ yields the final inequality. Conversely set $z=\max(H,x+y-n)$. It lies in the preceding lemma's interval, since $x+y\le c+p=n+d$ and both sizes are at most $n$. Also $z\le x+y-U$. The resulting union and intersection meet their floors.
+\end{proof}
+
+These conditions are specific to two credential families with no additional restrictions on which seats may sign together. Categories such as department, geography and business function need further constraints.
+
+\secstart{A least-cost plan and the price of retirement}
+
+\begin{theorem}
+For a feasible roster, put
+\[
+ T=\max(A+B,U+H),\qquad
+ L=\max(A,T-p),\qquad R=\min(c,T-B).
+\]
+Choose $x=R$ if $\alpha\le\beta$ and $x=L$ otherwise. Then $y=T-x$ and $z=\max(H,T-n)$ give an optimal robust plan.
+\end{theorem}
+\begin{proof}
+Every plan uses at least $T$ signatures. A feasible count pair above $T$ exceeds at least one individual floor. Decrease that coordinate by one. The final inequality in Proposition 3 still holds, so the new sizes are realizable at strictly lower cost. Repeat until the total is $T$. For that total the allowed range of $x$ is the integer interval $[L,R]$. Its cost is $\beta T+(\alpha-\beta)x$, minimized at the stated endpoint. Lemma 2 constructs the seats.
+\end{proof}
+
+\topic{A direct consequence.}
+Assume $a=h=0$, $b\le u$, $f=0$ and $\beta>\alpha$. Suppose $p\ge u$ so the successor pool can cover every seat required. Removing classical production changes the optimum by
+\[
+ \boxed{\quad(\beta-\alpha)\min(c,u-b).\quad}
+\]
+Indeed, the original optimum uses $\min(c,u-b)$ classical contributions. After removal each is replaced by a post-quantum contribution. Before removal the profile may already require $b>0$.
+
+\topic{Example.}
+With $(0,3,0,5)$, two available classical seats and five eligible successor seats, the least payload uses two classical and three successor approvals. Removing classical signing under the same policy costs an additional $2(3309-64)=6,490$ bytes under the measured sizes. The additional cost is attached to the same five distinct seats.
+
+A profile that requires five post-quantum approvals from the outset has zero such gap. These are byte counts. A smaller signature count does not by itself imply lower operational cost or better assurance.
+
+\secstart{When a change is sustainable}
+
+Let $t=1,\ldots,K$ index a finite plan. At each review the roster and the profile may change. Assume the input lists all active populations and that a compatible common message format exists. No seat has a limit linking one review to another.
+
+\begin{corollary}
+A classical-free production plan from review $t$ through $K$ exists exactly when, at every review $j\ge t$,
+\[
+ a_j=h_j=0,\qquad p_j\ge \max(\rho_j(b_j),\rho_j(u_j)).
+\]
+The earliest qualifying review is one after the last failed test, or the first review if there are no failures. If review $K$ fails, the horizon contains no qualifying review.
+\end{corollary}
+\begin{proof}
+Put $C=\varnothing$ at each review and apply Proposition 3. The conditions are separately necessary. Plans for the reviews can be combined because the model imposes no coupling between them.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{crrrcl}
+\toprule
+Review & $c$ & $p$ & $d$ & Profile & Can stop now?\\
+\midrule
+1 & 5 & 3 & 3 & $(0,3,0,5)$ & No\\
+2 & 5 & 5 & 5 & $(0,3,0,5)$ & Yes for this review\\
+3 & 5 & 4 & 4 & $(0,3,0,5)$ & No\\
+4 & 5 & 5 & 5 & $(0,3,0,5)$ & Yes through review 5\\
+5 & 5 & 5 & 5 & $(0,3,0,5)$ & Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In this constructed example $f=0$ throughout. All reviews exclude classical-only approval packages. The first successful rehearsal is review 2. The earliest sustainable production stop is review 4. A forward-looking claim depends on the assumed roster after the stop, including scheduled absences and policy changes.
+
+This calculation says nothing about erasing a historical verification key. It also does not cover approval requests spanning multiple reviews, concurrent capacity limits, or an unmodeled return to a legacy configuration.
+
+\secstart{Twenty public trust-material revisions}
+
+To examine whether raw inventory counts describe present eligibility, we used the path \texttt{targets/trusted\_root.json} in two Sigstore repositories. The manifest pins every revision returned by a GitHub path-history query for the production and staging repositories at collection. These files describe service instances. They are distinct from the numbered TUF roots used to authenticate repository updates \cite{proto,tuf}.
+
+For a transparency log or CT log we read \texttt{publicKey.validFor}. For certificate and timestamp authorities we read \texttt{validFor}. Each occurrence in a revision contributes one observation. We compare the committer timestamp with the declared start and optional end. A time equal to either boundary counts as within. An absent end is open. We do not substitute these timestamps for artifact signing times.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+History & Revisions & Entries & Ended & Future & Within\\
+\midrule
+Production &7&39&14&2&23\\
+Staging &13&106&35&5&66\\
+\midrule
+Combined &20&145&49&7&89\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All twenty revisions included at least one ended entry. Four included future entries. Altogether $56/145=38.62\%$ of the repeated observations lay outside their declared windows at commit time. Looking only at the last revision of each path and evaluating on December 23, 2026 at 00:00 UTC, the counts of ended entries were two of seven and four of fourteen respectively.
+
+\topic{Interpretation.}
+The Sigstore specification calls for retaining past instances and accepting lists that include overlaps and future entries \cite{proto}. Those entries are expected in a complete inventory. The count cannot identify a verifier's effective policy, the number of distinct operators, or the status of any customer. The production and staging series are reported separately because they serve different purposes.
+
+These observations motivate separating inventory from authorization. They did not supply the five-seat rosters, which are deliberately controlled examples.
+
+\secstart{A local signature experiment}
+
+For each of the 20 pinned revisions we construct a local measurement record containing a purpose label, repository, commit identifier, file digest and example name. The signatures concern these measurement records only. We generate fresh test keys for five seats and two algorithms on each run. No real service key or signing authority participates.
+
+Each selected Ed25519 or ML-DSA-65 key signs the same record for its case. Python's \texttt{cryptography} 50.0.0, linked to OpenSSL 4.0.1, verifies each signature. We independently pass the public key, message and signature to the OpenSSL 3.5.10 command line. This compares two versions of the same library family on one machine. Both runs used fresh keys and returned identical aggregate counts.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Profile $(a,b,h,u)$ & $f$ & $x$ & $y$ & $z$ & Bytes per record\\
+\midrule
+$(5,0,0,5)$ &0&5&0&0&320\\
+$(3,3,2,5)$ &0&4&3&2&10,183\\
+$(0,3,0,5)$ &0&2&3&0&10,055\\
+$(3,3,2,4)$ &1&4&4&3&13,492\\
+$(0,5,0,5)$ &0&0&5&0&16,545\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both pools contain the same five seats except in the final example where the classical pool is empty. A plan with five successor signatures is also optimal at $(0,3,0,5)$ when the classical pool is empty. Thus the last row gives the same payload as the fixed-policy retirement calculation.
+
+One run produced 100 report instances and 600 signatures, comprising 300 Ed25519 and 300 ML-DSA-65 signatures. Every signature was verified by both interfaces. The observed sizes were 64 and 3,309 bytes respectively \cite{ed,ml}. Raw signature payload excludes certificates, key identifiers, message bytes, transparency receipts and transport overhead.
+
+Separate signatures are appropriate for measuring this arithmetic. The experiment neither implements an X.509 composite signature \cite{composite} nor validates a Sigstore release.
+
+\secstart{Verification, related work and limitations}
+
+\topic{Checking the optimization.}
+Up to renaming, a roster with $n$ seats is fixed by the counts exclusive to each family and common to both. For $n=0$ through 5 this yields 56 rosters. We enumerated all 5,013 subset pairs on them. For each roster we used $f=0,1$ and all four floors from zero through $n+1$. The upper endpoint deliberately includes impossible profiles.
+
+The resulting 155,812 cases contained 15,181 feasible cases. Exhaustive search agreed with the closed form on feasibility and optimal expense for both cost orderings. For every feasible case the constructed plan also met all floors after each permitted set of absences. Counts cover choices of constraints, not independent enterprise deployments.
+
+\topic{Relationship to current migration work.}
+The Update Framework defines threshold roles using distinct key identifiers \cite{tuf}. Our seats require a separately governed mapping from keys to organizational identities. A key identifier is insufficient to infer that mapping. Sigstore describes an independent repository for its planned successor infrastructure \cite{roadmap}. A Cosign discussion explores changes to signing and verification defaults \cite{cosign}. We do not assume those proposals have shipped.
+
+The proof uses elementary finite-set counting and linear cost minimization. The proposed contribution is the operational combination of four organizational floors, seat-level absence tolerance and the byte cost of stopping classical production. Its novelty relative to every possible approval policy has not been established.
+
+\topic{Use in a migration review.}
+Evaluate receiving policies separately. List the eligible approvers and distinguish signatures from people. Check that a successor-only release can actually be approved before retiring production equipment. Retain the dated evidence required by the archival policy. A production application needs its own authenticated identity binding, key lifecycle, formats, independent authorization review and verifier interoperability testing.
+
+A useful next measurement is the true distribution of approval latencies and enrollment changes across distinct organizations. Real staffing constraints and hardware service limits can change the choice even when raw signature sizes are known exactly.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{6pt}
+\bibitem{nist} NIST. \href{https://csrc.nist.gov/pubs/ir/8547/final}{Transition to Post-Quantum Cryptography Standards}. NIST IR 8547, October 2026.
+\bibitem{ers} T. Gondrom, R. Brandner and U. Pordesch. \href{https://www.rfc-editor.org/rfc/rfc4998.html}{Evidence Record Syntax}. RFC 4998, 2007.
+\bibitem{retire} K. Karagiannis. \href{https://arxiv.org/abs/2612.11354}{Harvest-Now, Forge-Later: Classical Trust Ends at Removal, Not Adoption}. Preprint, December 2026. Cited for the distinction between adoption and retirement.
+\bibitem{roadmap} Sigstore. \href{https://blog.sigstore.dev/pqc-sigstore/}{Post-Quantum Cryptography for Sigstore}. 2 October 2026. Roadmap and proposed deployment phases.
+\bibitem{proto} Sigstore. \href{https://github.com/sigstore/protobuf-specs/blob/7eccec11d5be5040d8680698d3e5f3bdf57e7cf9/protos/sigstore_trustroot.proto\#L128-L153}{TrustedRoot protocol definition}. Comments on prior instances, overlaps, future entries and per-artifact selection.
+\bibitem{tuf} The Update Framework. \href{https://theupdateframework.github.io/specification/latest/index.html}{Specification}. Root roles, key identifiers, thresholds and root updates. Accessed 23 December 2026.
+\bibitem{cosign} Sigstore Cosign. \href{https://github.com/sigstore/cosign/issues/5269}{ML-DSA support, discussion 5269}. December 2026. Project discussion, accessed 23 December 2026.
+\bibitem{ed} S. Josefsson and I. Liusvaara. \href{https://www.rfc-editor.org/rfc/rfc8032.html}{Edwards-Curve Digital Signature Algorithm}. RFC 8032, 2017.
+\bibitem{ml} NIST. \href{https://csrc.nist.gov/pubs/fips/204/final}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, August 2024.
+\bibitem{composite} M. Ounsworth et al. \href{https://www.rfc-editor.org/rfc/rfc10073.html}{Composite Module-Lattice-Based Digital Signature Algorithm for Use in X.509 Public Key Infrastructure}. RFC 10073, November 2026.
+\end{thebibliography}
+\smallnote{\textbf{Reproduction.} The \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/trust-retirement}{project directory} includes the dated manifest, compact metadata windows, optimizer, enumeration and test-signature harness. The \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/trust-retirement/manifest.json}{manifest} identifies each file by repository, path, commit and SHA-256. No signing keys or historical payloads are distributed.}
+
+\end{document}

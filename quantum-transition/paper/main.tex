@@ -1,0 +1,374 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Much Key Material Must a Link Hold?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum communications, cryptographic migration, Quantum-Reserve},pdfsubject={Post-quantum migration and key supply under partial reporting}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape How Much Key Material Must a Link Hold?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum communications \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries How Much Key Material Must a Link Hold?\par}
+\vspace{6pt}
+{\large Post-quantum migration and key supply under partial reporting\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/quantum-transition}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quantum-Reserve.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A link can negotiate post-quantum key agreement while a different mechanism authenticates its peer. A quantum key distribution (QKD) service adds a separate question of supply. We give a rule for reporting those properties separately, then study how much initial inventory a QKD service would need if order within reporting blocks were unavailable. The worst reserve follows from four numbers per block. For $k$ blocks we recover a minimum-cost reporting plan in $O(k\log(k+1))$ operations after summarization. We apply it to 315 published laboratory rate measurements under explicitly modeled timing and demand. In one seven-block scenario, four detailed summaries reduce the sufficient reserve from 1,142 to 391 units. This is a reduction in uncertainty about a fixed workload. The underlying device generates no additional keys.
+\end{abstract}
+
+\section{A decision at two different scales}
+
+An organization has two projects. One migrates its public application connections to a supported hybrid TLS key exchange. The other evaluates a dedicated optical link between two facilities. Both proposals describe their solutions as quantum secure. Which questions should a reviewer ask before funding either project?
+
+For the application, the reviewer needs to identify each protected hop, its negotiated key exchange, how it authenticates the peer and how it protects data. A separate question concerns old configurations that remain acceptable. For the optical service, the reviewer also needs to know whether the key manager can deliver enough usable key material at the required times.
+
+Suppose a link reports a healthy average production rate. A burst of demand can still drain its inventory before production catches up. Even a complete list of rates can leave the answer ambiguous if an exporter discards their order. This paper asks when a reviewer can resolve that ambiguity from a small number of additional summaries. No quantum hardware is needed to reproduce the analysis.
+
+\secstart{What a migration claim must specify}
+
+As of December 23, 2026, NIST has distinct standards for ML-KEM key establishment and ML-DSA digital signatures \cite{kem,dsa}. Its transition guidance treats both functions \cite{transition}. These algorithms run on conventional computing equipment. A quantum communications channel is unnecessary for this migration.
+
+RFC 10024 specifies three traditional and post-quantum hybrid key agreements for TLS 1.3, including X25519MLKEM768 \cite{hybrid}. A connection using that group can authenticate the server with a conventional signature. The TLS record layer separately uses authenticated encryption to protect application traffic \cite{tls}. Recording the group alone leaves the latter two choices undetermined.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Property & Evidence needed for the stated policy\\
+\midrule
+Key establishment & Negotiated mechanism and relevant mode on each hop, including treatment of resumed sessions.\\
+Authentication & Actual peer authentication mechanism, accepted identities and applicable trust path.\\
+Record protection & Negotiated record protection algorithm and assurance that the data used that protected channel.\\
+QKD service & Applicable endpoints, authentication of the classical channel, usable inventory and timely delivery.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\topic{Practical example.}
+On December 11, 2026, Cloudflare described separate TLS connections on the visitor and origin sides of its service, with distinct considerations for origin key agreement and authentication \cite{cloud}. An observation from the first connection cannot certify the second. A private certificate authority may have different capabilities and policy from a public browser trust store.
+
+\topic{The retirement question.}
+A successful session establishes an observation about that session. Retirement asks whether any remaining enabled path can still use a disallowed option. The latter requires an inventory of accepted policies and configurations. Sampling successful sessions alone cannot establish a universal claim.
+
+\secstart{A decision rule for mixed networks}
+
+Let $\mathcal H$ be the required protected hops for a transaction. On each hop $h$, the policy specifies three acceptance predicates $K_h,A_h,R_h$ for key establishment, authentication and record protection. Each receives the value pass, fail or unknown. Write $\mathcal Q$ for the links on which the policy additionally requires a QKD contribution. Let $Q_h$ check the approved delivery path, source authentication and evidence of actual key use on that link.
+
+\[
+ D=\bigwedge_{h\in\mathcal H}(K_h\wedge A_h\wedge R_h)
+       \ \wedge\ \bigwedge_{h\in\mathcal Q}Q_h .
+\]
+
+A conjunction fails on any observed failure. Otherwise it is unknown if evidence is missing and passes only if all required terms pass. An empty additional requirement is satisfied. Each predicate evaluates the organization's published profile. Different profiles can give different answers about the same connection.
+
+\topic{Worked example.}
+A two-hop profile requires hybrid key agreement and approved record protection on both hops, plus post-quantum server authentication on the internal hop. Both hops meet the first two requirements. External authentication meets its own profile. The internal connection used a conventional signature only. The transaction fails the stated authentication requirement even if an optical service has full inventory. If the internal authentication mechanism was never recorded, the correct result is unknown.
+
+\topic{Availability is a separate forecast.}
+The reserve calculation below answers a prospective capacity question about a specified demand sequence. Passing it cannot by itself make $Q_h$ pass. Conversely, a policy that only requires a conventional-network PQ migration can omit $\mathcal Q$. An optional optical service should have its own availability metric.
+
+This reporting rule supplies no protocol for combining keys. A system must use an approved integration with explicit endpoint and fallback semantics. Any change of profile requires a separately labeled result.
+
+\secstart{What a QKD service delivers}
+
+QKD provides shared keying material through a physical system and associated classical communications. The source of that communication needs authentication. The US National Security Agency describes these requirements and its reservations about QKD for US National Security Systems \cite{nsa}. Its guidance applies to that setting. Other operators must evaluate their own policy and infrastructure.
+
+\topic{Field evidence.}
+Lecaron et al.\ reported more than 325 hours of operation on a 50 km link in 2026 \cite{field}. A demonstrated operating period does not determine how many application requests a particular key manager could satisfy. The distinction matters when a link feeds several consumers or a site requires service through interruptions.
+
+\topic{The accounting boundary.}
+ETSI GS QKD 014 describes a key delivery interface with status fields for stored key counts and key sizes \cite{etsi}. We choose one accounting unit and require every production and demand measurement to use it. For an actual decision, obtain usable, matched units at the application boundary after overhead, reservations, authentication costs and applicable delivery limits. A device's published rate alone leaves these quantities uncertain.
+
+\topic{Model.}
+Consider $n$ slots. In slot $t$ let $a_t$ be available new units and $d_t$ required units. Both are nonnegative integers. Production can be used immediately to satisfy that slot's demand. After demand, the service retains up to $B$ unused units and discards any excess. It starts full, with $I_0=B$. When $I_{t-1}+a_t\ge d_t$,
+\[
+ I_t=\min\{B,I_{t-1}+a_t-d_t\}.
+\]
+Otherwise the slot is infeasible. Production and consumption are fixed independently of the state, and unused units do not expire during the horizon. No unit is spent twice.
+
+The within-slot convention matters. A system requiring all new production to enter a bounded store before serving demand can have a different minimum capacity.
+
+\secstart{From measured rates to required reserve}
+
+Set $x_t=d_t-a_t$. A positive value consumes inventory. A negative value replenishes it. Let $M(x)$ be the largest sum over any contiguous segment of $x$, allowing an empty segment of value zero.
+
+\begin{proposition}[Ordered service]
+The smallest capacity of an initially full store that serves the entire finite sequence equals $M(x)$.
+\end{proposition}
+\begin{proof}
+Track the distance from full storage. The unrestricted recursion
+\[
+ G_0=0,\qquad G_t=\max(0,G_{t-1}+x_t)
+\]
+agrees with $B-I_t$ until a shortage. A shortage first occurs exactly when $G_t>B$. By induction, $G_t$ is the largest sum of any suffix ending at $t$, allowing the empty suffix. Maximizing over $t$ gives $M(x)$. Thus $B=M(x)$ suffices and every smaller capacity fails.
+\end{proof}
+
+\topic{Example.}
+The deficit sequence $(4,4,-8)$ has total zero. Its first two slots require eight stored units. The order $(4,-8,4)$ instead needs four. Both have identical average production and consumption.
+
+\topic{Composing blocks.}
+For a block $X$ write $z_X$ for its net sum and $p_X,s_X,m_X$ for maximum prefix, suffix and segment sums. Empty choices are allowed. Concatenation $XY$ obeys
+\begin{align*}
+ z_{XY}&=z_X+z_Y, & p_{XY}&=\max(p_X,z_X+p_Y),\\
+ s_{XY}&=\max(s_Y,s_X+z_Y), &
+ m_{XY}&=\max(m_X,m_Y,s_X+p_Y).
+\end{align*}
+A segment lies in one block or crosses their boundary. The last case decomposes into a suffix of $X$ and a prefix of $Y$. The prefix and suffix relations follow by the same partition.
+
+This is classical storage and maximum-segment accounting \cite{vogel,gibbons}. The next question concerns what can be certified when a service reports only partial information.
+
+\secstart{Unknown order inside a reporting block}
+
+Suppose the blocks retain their global order. In each coarse block the original net deficits are available as a multiset, with arbitrary internal permutation permitted. Each detailed block has its true internal order. The choices for different blocks are independent in the sense that every combination is admissible. There is no assumed probability law.
+
+\begin{theorem}[Exact reserve under mixed reporting]
+For a coarse block $X$ put $u_X=\sum_{t\in X}\max(x_t,0)$. Replace its summary by
+\[
+       (z_X,u_X,u_X,u_X).
+\]
+Use the ordered summaries for detailed blocks. Composing these tuples by the preceding formulas gives exactly the largest required reserve over all permitted sequences.
+\end{theorem}
+\begin{proof}
+Within an unordered block no segment can exceed the sum of all positive terms. Putting them first attains that value as a prefix. Putting them last does so as a suffix. Either placement attains it as a segment. The net sum is fixed.
+
+For any two groups of blocks, consider the maxima separately. A crossing segment can attain the largest suffix on the left and the largest prefix on the right because their orders are chosen independently. An internal segment requires choices on only one side. For a prefix crossing the boundary the full net sum on the left is invariant. The suffix case is symmetric. Thus the tuple formulas remain exact for each coordinate by induction.
+\end{proof}
+
+The maximizing prefix and suffix of a single coarse block may require different permutations. The proof never requires them simultaneously in that block. This matters when treating the tuple as a certificate rather than as a possible physical trace.
+
+\topic{What is missing from a mean.}
+The coarse calculation requires $u_X$ as well as $z_X$. The sequences $(0,0)$ and $(4,-4)$ have equal means and different positive totals. If demand varies by slot, the model permutes paired production and demand observations together. Moving production independently relative to demand defines a different uncertainty set.
+
+\secstart{How much can lost order cost?}
+
+The reserve penalty from forgetting the order may seem likely to grow with the number of reporting blocks. In fact, once the net totals are known, it is controlled by two block boundaries.
+
+Let $u_i$ be the sum of positive deficits in block $i$, $v_i$ the absolute sum of its negative deficits and $b_i=\min(u_i,v_i)$. For blocks that retain order set $b_i=0$. Let $b_{(1)}\ge b_{(2)}$ be the two largest such values, adding zeros if necessary.
+
+\begin{theorem}[Two-boundary bound]
+For ordered reserve $M$ and reserve $W$ with the specified coarse blocks,
+\[
+                    0\le W-M\le b_{(1)}+b_{(2)} .
+\]
+The upper bound is attainable.
+\end{theorem}
+\begin{proof}
+The original order is feasible, giving $W\ge M$. Choose a maximizing segment in a worst permutation. Each entirely covered block has fixed sum. Only the first and last blocks can contribute different partial sums. In a boundary block the largest ordered prefix or suffix is at least $\max(0,u_i-v_i)$, since both the empty and entire block are options. The coarse counterpart is $u_i$. Their difference is at most $b_i$. Replace both boundary contributions by the corresponding ordered maxima. The resulting segment is possible in the original sequence. A segment within one block has the same argument using the ordered segment maximum, with only one charge.
+
+For sharpness take three blocks $(a,-a)$, $(c)$ and $(-b,b)$ with $c\ge\max(a,b)>0$. The original maximum is $c$. Reversing both outer blocks puts $a,c,b$ consecutively, achieving $a+c+b$. The two largest charges are $a,b$.
+\end{proof}
+
+\topic{Interpretation.}
+Every possible excess comes from at most two partial blocks for the particular maximizing segment. The critical pair can change after one block is refined. Picking the two largest charges once need not resolve the entire uncertainty.
+
+\secstart{Which blocks deserve a detailed report?}
+
+Let a local planner know both possible summaries for each of $k$ consecutive blocks. Detailed reporting on block $i$ costs $c_i\ge0$. Coarse reporting is the baseline. For a fixed reserve limit $H\ge0$, choose the cheapest detailed subset that certifies sufficient capacity under all remaining permutations.
+
+\begin{theorem}[Selective reporting]
+After the summaries are computed, a minimum-cost choice or an infeasibility result takes $O(k^2)$ arithmetic operations with indexed tables. The optimal cost alone requires $O(k)$ working entries.
+\end{theorem}
+\begin{proof}
+At each step retain, for each attainable worst suffix $g$, the cheapest feasible prefix of blocks with that value. Initialize $g=0$ at zero cost. For either option $(z,p,s,m)$ of the next block discard the transition if
+\[
+                         \max(m,g+p)>H .
+\]
+Otherwise update the cost at $g'=\max(s,g+z)$, adding the price of the option. The composition rule proves that the test excludes exactly those prefixes that exceed $H$. Two feasible histories with the same $g$ have identical feasibility for every continuation. The cheaper one suffices.
+
+At step $i$ the signed net total $z_i$ does not depend on the option. If there were $r$ suffix values, the new candidates lie among their $r$ translations by $z_i$ and the two new suffix values. Thus at most $2i+1$ entries are needed. Sorted translated entries can be merged with the two constants in linear time per step. Summing over steps gives the bound. Storing predecessors for recovery uses $O(k^2)$ entries.
+\end{proof}
+
+\topic{Where the decision is made.}
+The planner must have access to ordered local records. It chooses what to release to an independent reviewer. If order has already been destroyed everywhere, the planner cannot reconstruct it. Price represents the cost of reporting detail. It does not include acquiring the records, and counting summaries alone gives no confidentiality guarantee.
+
+\secstart{Reducing a reserve test to pairs}
+
+There is a faster approach for long sequences. Let $T_i=\sum_{a=1}^i z_a$ and $T_0=0$. For block $i$ the detailed left and right contributions to a crossing segment are
+\[
+ a_i=s_i-T_i,\qquad b_i=p_i+T_{i-1}.
+\]
+For the same block reported coarsely the corresponding values are
+\[
+ A_i=u_i-T_i,\qquad B_i=u_i+T_{i-1}.
+\]
+For $i<j$ the largest crossing sum from $i$ to $j$ equals the selected left contribution at $i$ plus the selected right contribution at $j$. Indeed, the intervening blocks contribute exactly $T_{j-1}-T_i$ regardless of their reporting modes. The two endpoints can attain their respective maxima independently.
+
+\begin{proposition}[Eliminating mandatory reports]
+Reject the instance if $m_i>H$ for some $i$ or $a_i+b_j>H$ for some $i<j$. Otherwise force block $i$ to be detailed if at least one of
+\[
+ u_i>H,\quad A_i+\max_{j>i} b_j>H,\quad
+ B_i+\max_{j<i}a_j>H
+\]
+holds, taking empty maxima as $-\infty$. Among the remaining blocks, a set $S$ can stay coarse exactly when
+\[
+                  A_i+B_j\le H\quad (i,j\in S,\ i<j).
+\]
+\end{proposition}
+\begin{proof}
+Detailed values are the smallest available in every coordinate relevant to the test. A violation with all blocks detailed is final. A coarse endpoint that fails against even one detailed partner cannot be retained. After these exclusions, every internal segment and every pair with a detailed endpoint meets the limit. The displayed pair test accounts for precisely the remaining segments.
+\end{proof}
+
+The two maxima are available by a forward and a backward pass over all blocks, including the forced ones. Pairwise testing would still be quadratic. The next step avoids enumerating the pairs.
+
+\secstart{A faster algorithm with plan recovery}
+
+\begin{theorem}
+For $n$ observations in $k$ blocks, an optimal detailed set, or a decision that none suffices, takes $O(n+k\log(k+1))$ arithmetic and comparison operations and $O(k)$ auxiliary entries.
+\end{theorem}
+\begin{proof}
+Maximize saved cost over coarse choices among the unforced blocks. In time order, let $D(x)$ be the greatest saving among feasible choices whose largest selected $A$ equals $x$. Initially $D(-\infty)=0$ and other entries are unreachable. A new coarse block $j$ is permitted exactly when $x\le h=H-B_j$. It contributes $c_j$ and changes the maximum to $\max(x,A_j)$. Skipping it leaves all states available.
+
+First compute $v=c_j+\max_{x\le\min(h,A_j)}D(x)$ from the old states. Next add $c_j$ to each reachable state in $[A_j,h]$ if nonempty. Finally set $D(A_j)$ to the larger of its current value and $v$. The interval update dominates skipping for unchanged maxima because prices are nonnegative. The point update covers every increase in the maximum, including $A_j>h$ when the previous state qualifies. Thus these operations implement the exact recurrence.
+
+Use sorted coordinates for all possible maxima with a separate empty state. A segment tree stores maximum scores, their attaining indices and deferred interval increments. Each prefix query, interval addition and point improvement costs $O(\log(k+1))$. Unreachable states receive no earlier credits when later activated.
+
+Keep an immutable link for each strict point improvement to the winning predecessor's link just before the update. Ties retain the old link. Equal-coordinate gains are already credited by the interval addition, so a new link always records a strict rise. Trace the final winner's links to recover all rises. Between rises at a fixed maximum $x$, take every unforced block with $A_j\le x\le H-B_j$. These choices preserve the state and realize exactly its interval credits. Other blocks stay detailed. This replay needs only one scan and at most one new link per block. Subtract maximum savings from total prices to recover optimal cost.
+\end{proof}
+
+\secstart{Testing the algorithms on two workload sizes}
+
+Both implementations return a plan. We recomputed each plan's reserve and cost separately and checked the indices. The two solvers agreed on 13,851 exhaustive small weighted cases and 8,000 seeded comparisons. The laboratory-derived benchmark applies two price rules and two reserve limits to 54 scenarios. An additional verifier enumerates covers of the incompatible pairs and agrees on all 108 unit-price optima.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Workload & Suffix DP (ms) & Tree (ms) & DP / tree\\
+\midrule
+216 laboratory-derived jobs & 18.287 & 20.491 & 0.89\\
+Synthetic, 128 blocks & 6.565 & 0.713 & 9.20\\
+Synthetic, 256 blocks & 25.006 & 1.764 & 14.18\\
+Synthetic, 512 blocks & 88.137 & 3.597 & 24.51\\
+Synthetic, 1,024 blocks & 385.881 & 7.186 & 53.70\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\noindent Median wall time per workload. Twelve repetitions alternate which algorithm runs first. The measurement covers constructing a plan from the input blocks. Data loading and validation are excluded. CPython 3.12.16 on Linux x86-64, one environment.\par}
+
+\topic{When to use each.}
+The laboratory cases contain one to 21 blocks. The tree took about 12\% longer on this batch. The synthetic family deliberately retains many possible suffixes. It uses block $(i,-i)$ for $i=1,\ldots,k$, limit $\lfloor3k/2\rfloor$ and price $(3(i-1)+1)\bmod 7$. Here the tree saves considerable work. The ratio measures optimization time only and does not imply faster quantum key generation.
+
+\topic{Scope.}
+The reference code uses hash tables and stores predecessor maps. Its quadratic bound assumes expected constant lookup time. Section 8 also describes a sorted alternative. Increasing interval subsequences provide related optimization problems \cite{interval}. Here the boundary condition concerns ordered pairs of different blocks and can allow a single selected block with $A_i>H-B_i$.
+
+\secstart{An experiment using published rate measurements}
+
+Horgan et al.\ published QKD characterization and coexistence data in August 2026 \cite{data}. We use all 315 readings from the baseline CSV for the Toshiba LE research system. Grouping by the variable optical attenuator setting gives three groups of 105 rows each. Only the setting and reported secure key rate enter the calculation.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Setting & Rows & Minimum & Mean & Maximum\\
+\midrule
+9 dB  &105&294,568&1,195,800&1,346,019\\
+12 dB &105&471,539&648,020&946,444\\
+15 dB &105&268,569&347,788&413,937\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\noindent Table 1. Published baseline readings in bits per second. Means rounded to the nearest integer. The rows describe one laboratory dataset.\par}
+
+\topic{What is modeled.}
+The CSV does not give a timestamp for every row. We use file order as one reference sequence. Each reported rate $r_t$ supplies a hypothetical one-second slot with $a_t=\lfloor r_t/256\rfloor$ accounting units. We discard fractional units at slot boundaries. A modeled unit represents 256 bits. The calculation assumes all reported bits are available for the modeled service and omits delivery overhead. It cannot estimate the real device's inventory through time.
+
+For each group separately choose constant demand $d=\lfloor\alpha\sum_t a_t/105\rfloor$ for $\alpha\in\{0.90,0.95,0.99\}$. Partition each group into successive blocks of 5, 7, 15, 21, 35 or 105 rows. This gives 54 scenarios on the same observations. In each one, compare the ordered reserve, the worst reserve under permutations within blocks, and the minimum number of detailed reports needed at the ordered limit.
+
+Demand is calibrated after observing rates. The workload is a sensitivity study with modeled requests. The algorithm measures the value of ordering information for those modeled decisions.
+
+\secstart{Results and a concrete capacity decision}
+
+For seven blocks of fifteen rows, the table gives the modeled demand per slot, the reference reserve $M$, the all-coarse reserve $W$ and the fewest detailed blocks needed to certify the limit $M$. All blocks have unit reporting cost.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+dB & Load & Demand & $M$ & $W$ & Detailed blocks\\
+\midrule
+9  &90\%&4,203&3,785&3,959&1\\
+9  &95\%&4,437&4,253&5,358&1\\
+9  &99\%&4,623&5,930&10,265&4\\
+\midrule
+12 &90\%&2,277&663&1,119&2\\
+12 &95\%&2,404&1,204&2,151&4\\
+12 &99\%&2,505&2,949&4,281&5\\
+\midrule
+15 &90\%&1,222&173&445&4\\
+15 &95\%&1,290&391&1,142&4\\
+15 &99\%&1,344&1,172&2,080&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\noindent Table 2. Demand and reserves in modeled units of 256 bits. Load means the fraction of average supply used to set constant demand.\par}
+
+\topic{A decision.}
+At 15 dB and 95\% load, a planner with 391 units of capacity cannot certify the service using the coarse reports alone. Revealing ordered summaries for blocks 2, 3, 4 and 6 suffices. No three detailed summaries certify this limit. Raising the limit to $\lfloor1.1(391)\rfloor=430$ makes three sufficient. The 751-unit difference between coarse and detailed reserves reflects uncertainty removed by information. Hardware and key rates are unchanged.
+
+At the same setting and load, five-row blocks instead of fifteen yield an all-coarse reserve of 503. Reporting all 105 rows as one unordered block raises it to 2,080. Smaller reports can narrow uncertainty while increasing the number of reporting events.
+
+\secstart{Evidence, prior work and the next decision}
+
+\topic{Checking the calculation.}
+A direct inventory simulator checks the ordered threshold and, whenever positive, one unit below it on all 3,280 sequences up to length seven over $\{-2,0,3\}$. For all 729 six-slot sequences over that alphabet we used three two-slot blocks. We enumerated all eight choices of detail and all permitted internal permutations, comparing direct segment sums to the mixed-report bound. At each integer limit from zero through 18 we also compared the optimizer with exhaustive search under block costs $(3,1,2)$. The accompanying tests passed. The general results follow from the proofs.
+
+\topic{Relation to earlier work.}
+Weiss et al.\ modeled key storage depletion using empirical rates and Markov chain Monte Carlo \cite{weiss}. Their approach addresses probabilistic behavior. Here the question is deterministic sufficiency over specified finite orderings. Classical reservoir sizing and maximum segment sums supply the ordered calculation \cite{vogel,gibbons}. The two-boundary bound and selection of detailed reports under an inventory limit are the proposed contributions for comparison. No claim of priority is made.
+
+\topic{Next measurement.}
+A useful follow-up would record time-aligned accepted production, demand, expiration, spill, usable inventory and matched delivery at both endpoints of a consenting service. Before examining a later period, fix the demand rule, retention format and horizon. Compare predicted capacity with a direct replay of that period. Start with one store and account separately for authentication and operational overhead. Only after validating those assumptions should a study consider several consumers or routes.
+
+For broadly deployed software, key agreement, authentication and record protection each deserve an explicit migration target. A QKD evaluation adds physical and service obligations. The reserve test can inform a capacity decision without changing the status of any of those other requirements.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{5pt}
+\bibitem{kem} NIST. \href{https://csrc.nist.gov/pubs/fips/203/final}{FIPS 203. Module-Lattice-Based Key-Encapsulation Mechanism Standard}. August 2024.
+\bibitem{dsa} NIST. \href{https://csrc.nist.gov/pubs/fips/204/final}{FIPS 204. Module-Lattice-Based Digital Signature Standard}. August 2024.
+\bibitem{transition} D. Moody et al. \href{https://csrc.nist.gov/pubs/ir/8547/final}{Transition to Post-Quantum Cryptography Standards}. NIST IR 8547, October 2026.
+\bibitem{hybrid} K. Kwiatkowski et al. \href{https://www.rfc-editor.org/rfc/rfc10024.html}{Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3}. RFC 10024, August 2026.
+\bibitem{tls} E. Rescorla. \href{https://www.rfc-editor.org/rfc/rfc9846.html}{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 9846, July 2026.
+\bibitem{cloud} S. Goldberg, A. Krivit and S. Goldsmith. \href{https://blog.cloudflare.com/pq-your-domain/}{Ahead of the deadline: How Cloudflare is upgrading your domain's cryptography}. Cloudflare, December 11, 2026.
+\bibitem{nsa} National Security Agency. \href{https://www.nsa.gov/Cybersecurity/Quantum-Key-Distribution-QKD-and-Quantum-Cryptography-QC/}{Quantum Key Distribution (QKD) and Quantum Cryptography (QC)}. US National Security Systems guidance, accessed December 23, 2026.
+\bibitem{field} N. Lecaron et al. \href{https://doi.org/10.1088/2058-9565/aea928}{Deployed quantum key distribution network: further, longer and more users}. Quantum Science and Technology 11, 045059 (2026).
+\bibitem{etsi} ETSI. \href{https://www.etsi.org/deliver/etsi_gs/QKD/001_099/014/01.01.01_60/gs_QKD014v010101p.pdf}{GS QKD 014 V1.1.1. Protocol and data format of REST-based key delivery API}. February 2019, key status data.
+\bibitem{vogel} R. M. Vogel and J. R. Stedinger. \href{https://doi.org/10.1016/0022-1694(87)90184-3}{Generalized storage-reliability-yield relationships}. Journal of Hydrology 89, 303--327 (1987).
+\bibitem{gibbons} J. Gibbons. \href{https://arxiv.org/abs/1109.0782}{Maximum Segment Sum, Monadically}. Distilled tutorial, 2011.
+\bibitem{interval} G.-T. Chen and C.-B. Yang. \href{https://par.cse.nsysu.edu.tw/~cbyang/person/publish/J25Interval_seq.pdf}{Efficient Algorithms for the Increasing Interval Subsequence Problems}. Journal of Information Science and Engineering 41, 525--541 (2025).
+\bibitem{data} J. Horgan et al. \href{https://zenodo.org/records/21792844}{QKD Network Characterisation and Coexistence Datasets with Standardised Performance Metrics and Experimental Methods}. Zenodo, version 2, August 4, 2026. \href{https://zenodo.org/records/21792844/files/characterisation_perturbation_baseline.csv?download=1}{Baseline CSV}.
+\bibitem{weiss} J. Weiss, M. Lucki, P. Hampl and L. Boh\'a\v{c}. \href{https://doi.org/10.1088/1402-4896/ae4f3a}{Key storage depletion analysis in quantum key distribution systems using Markov Chain Monte Carlo simulation}. Physica Scripta 101, 115004 (2026).
+\end{thebibliography}
+
+\end{document}
