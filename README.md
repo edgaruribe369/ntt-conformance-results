@@ -2,15 +2,20 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · [All 42 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
+## New editions in quantum networking
+
+- [When Should a Quantum Link Recheck Access?](quantum-authorization/extension/Quantum-Authorization-v2.pdf) · One pause after 20 ms of silence cut modeled approval queries by 17.52% with at most 250 μs of added wait per request. Removing 13 long requests lowered the saving to 8.43%. [Tests](quantum-authorization/extension/) · [Cite](papers/cite/Quantum-Authorization-v2.bib)
+- [When Can a Key Relay Change Routes?](relay-handoff/extension/Relay-Handoff-v2.pdf) · A modeled railway key store supports every three handoffs under a three-hour rest rule yet fails on a fourth. A linear scan finds the required storage across repeated transitions. [Tests](relay-handoff/extension/) · [Cite](papers/cite/Relay-Handoff-v2.bib)
+- [Scheduling Fresh TLS Authentication](refresh-capacity/extension/Refresh-Capacity-v2.pdf) · In two replays using local post-quantum TLS byte counts, seven and four possible ticket declines erase the guaranteed peak rate advantage. A spacing rule changes the result. [Tests](refresh-capacity/extension/) · [Cite](papers/cite/Refresh-Capacity-v2.bib)
+
 ## Quantum networking research series
 
-[Research guide and ranked findings](quantum-research/) · Ten studies with proofs, benchmarks and independent checks. [All paper citations](papers/)
+[Research guide and ranked findings](quantum-research/) · Twelve working papers with proofs, benchmarks and internal cross-checks. [All paper citations](papers/)
 
 ## Quantum network security and service planning
 
 [Industry guide](quantum-services/) · Cisco, Qunnect, Harvard, AWS and Delft experiments, plus open questions for controllers and key managers.
 
-- [When Should a Quantum Link Recheck Access?](quantum-authorization/Quantum-Authorization.pdf) · On 402,553 Delft command intervals, 61,458 ideal checks matched the 20 ms outcome floor with hindsight. A causal rule needed 48,458 to bound dispatch age, a different guarantee. [Tests](quantum-authorization/) · [Cite](papers/cite/Quantum-Authorization.bib)
 - [Forecast Precision in Quantum Key Networks](quantum-forecast/Quantum-Forecast.pdf) · A single understated positive target at an unknown slot can erase the controller’s guaranteed storage savings. The study checks 157 capacity levels on railway rates with modeled requests. [Tests](quantum-forecast/) · [Cite](papers/cite/Quantum-Forecast.bib)
 
 ## Demand uncertainty in quantum networks

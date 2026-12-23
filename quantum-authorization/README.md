@@ -1,5 +1,11 @@
 # When Should a Quantum Link Recheck Access?
 
+**[Second edition PDF](extension/Quantum-Authorization-v2.pdf)** · [New proofs, data and tests](extension/) · [Version 2 citation](../papers/cite/Quantum-Authorization-v2.bib)
+
+One pause after 20 ms of silence cut modeled approval queries by 17.52% with at most 250 μs of added wait per request. Removing 13 long requests lowered the saving to 8.43%.
+
+## First edition
+
 Edgar Uribe · Working paper · 23 December 2026
 
 [Paper](Quantum-Authorization.pdf) · [LaTeX and references](paper/main.tex) · [Data and transformations](PROVENANCE.md) · [Industry questions](../quantum-services/) · [Citation catalog](../papers/)

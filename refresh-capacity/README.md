@@ -1,5 +1,11 @@
 # Scheduling Fresh TLS Authentication
 
+**[Second edition PDF](extension/Refresh-Capacity-v2.pdf)** · [New proofs, data and tests](extension/) · [Version 2 citation](../papers/cite/Refresh-Capacity-v2.bib)
+
+In two replays using local post-quantum TLS byte counts, seven and four possible ticket declines erase the guaranteed peak rate advantage. A spacing rule changes the result.
+
+## First edition
+
 Edgar Uribe · Working paper · 23 December 2026
 
 [PDF](Refresh-Capacity.pdf) · [LaTeX source and bibliography](paper/main.tex) · [Cite](../papers/cite/Refresh-Capacity.bib) · [Provenance](PROVENANCE.md)

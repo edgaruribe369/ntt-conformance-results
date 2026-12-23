@@ -1,5 +1,11 @@
 # When Can a Key Relay Change Routes?
 
+**[Second edition PDF](extension/Relay-Handoff-v2.pdf)** · [New proofs, data and tests](extension/) · [Version 2 citation](../papers/cite/Relay-Handoff-v2.bib)
+
+A modeled railway key store supports every three handoffs under a three-hour rest rule yet fails on a fourth. A linear scan finds the required storage across repeated transitions.
+
+## First edition
+
 Edgar Uribe · Working paper · 23 December 2026
 
 [Paper and full proofs](Relay-Handoff.pdf) · [Self-contained LaTeX and references](paper/main.tex) · [Code](handoff.py) · [Test results](results.json)

@@ -6,13 +6,15 @@
 
 A controller can check every command and still return a late result. A key store can support ordinary traffic and still have no time to change routes. A TLS client can minimize total bytes and still require a faster channel. These papers give an operator a way to test each distinction before making a service commitment.
 
-## Three priorities for replication
+## Three revised papers for replication
 
 The ranking weighs who can act on the result, how directly the data support it and whether a follow-up could distinguish competing explanations. It is an editorial assessment. All twelve are preprints with internal mathematical and computational checks. External peer review, field validation and adoption remain open.
 
 ### 1. Quantum controller security
 
-[When Should a Quantum Link Recheck Access?](../quantum-authorization/Quantum-Authorization.pdf) · [Reproduce](../quantum-authorization/) · [Cite](../papers/cite/Quantum-Authorization.bib)
+[When Should a Quantum Link Recheck Access? · v2](https://github.com/edgaruribe369/ntt-conformance-results/blob/7341a5fdb0f8bdbac2be6d58c267828c6eec0a49/quantum-authorization/extension/Quantum-Authorization-v2.pdf) · [Reproduce](../quantum-authorization/extension/) · [Cite](../papers/cite/Quantum-Authorization-v2.bib) · [v1](https://github.com/edgaruribe369/ntt-conformance-results/blob/e981cdb5a19bd0b476757ed64640a76b16332591/quantum-authorization/Quantum-Authorization.pdf)
+
+**Second edition.** The one-pause controller cut policy queries from 84,304 to 69,537 over 413,053 simulated gates. It permits one 250 μs hold per request. A separate release-only decision rule allows at most one delayed release per 100 consecutive requests. Transferring its cap to 4,500 tomography requests on the same apparatus saved 10.19% of queries. Removing long waits left less than 1%. Neither rule permits stale approval. See Sections 13–21.
 
 [Cisco describes a controller](https://outshift.cisco.com/blog/quantum/cisco-quantum-network-controller) that can retry and reinitialize operations automatically. An operator needs to distinguish two promises after access changes. When will new commands stop? What can happen to work already admitted?
 
@@ -22,7 +24,9 @@ On the [Delft experiment clock](https://doi.org/10.4121/16912522.v1), a hypothet
 
 ### 2. QKD route changes without service interruption
 
-[When Can a Key Relay Change Routes?](../relay-handoff/Relay-Handoff.pdf) · [Reproduce](../relay-handoff/) · [Cite](../papers/cite/Relay-Handoff.bib)
+[When Can a Key Relay Change Routes? · v2](https://github.com/edgaruribe369/ntt-conformance-results/blob/7341a5fdb0f8bdbac2be6d58c267828c6eec0a49/relay-handoff/extension/Relay-Handoff-v2.pdf) · [Reproduce](../relay-handoff/extension/) · [Cite](../papers/cite/Relay-Handoff-v2.bib) · [v1](https://github.com/edgaruribe369/ntt-conformance-results/blob/0d3628bf9c8813381a4a0a619c76d947056f5e1d/relay-handoff/Relay-Handoff.pdf)
+
+**Second edition.** A uniform rule that restores ordinary stock at every handoff can be unnecessarily strict. In the earlier-held COW replay with boundary-rounded overlaps, guaranteeing service for repeated transitions required 18,371 seconds between overlaps, compared with 36,791 for restoring the baseline stock. At three hours every group of three fits, yet a specific group of four fails. Under an exact 600-second overlap with a smaller single-event capacity, even two can fail. See Sections 9–14.
 
 [BT and Toshiba describe routed keys in London](https://www.toshiba.eu/solutions/quantum/wp-content/uploads/resources/London-Quantum-Secured-Metro-Network.pdf). [ITU-T Y.3804](https://www.itu.int/rec/T-REC-Y.3804-202504-I/en) describes QKD network control and management. An operator with two already approved routes can ask which change windows preserve service through recovery.
 
@@ -32,11 +36,13 @@ In a model using [railway key-rate measurements](https://doi.org/10.5281/zenodo.
 
 ### 3. Post-quantum TLS capacity planning
 
-[Scheduling Fresh TLS Authentication](../refresh-capacity/Refresh-Capacity.pdf) · [Reproduce](../refresh-capacity/) · [Cite](../papers/cite/Refresh-Capacity.bib)
+[Scheduling Fresh TLS Authentication · v2](https://github.com/edgaruribe369/ntt-conformance-results/blob/7341a5fdb0f8bdbac2be6d58c267828c6eec0a49/refresh-capacity/extension/Refresh-Capacity-v2.pdf) · [Reproduce](../refresh-capacity/extension/) · [Cite](../papers/cite/Refresh-Capacity-v2.bib) · [v1](https://github.com/edgaruribe369/ntt-conformance-results/blob/0d3628bf9c8813381a4a0a619c76d947056f5e1d/refresh-capacity/Refresh-Capacity.pdf)
+
+**Second edition.** The revised experiment adds 88 local exchanges and a second arrival clock. With a directly trusted leaf and a 50 ms deadline, one possible ticket decline raises the minimum guaranteed rate from 2,200 to 3,438 kbit/s on the sweep. Permitting seven anywhere in that trace removes the guaranteed rate advantage. Four suffice on tomography. In contrast, a fixed expiry plan needs only its one-decline rate if declines are sufficiently separated. The relevant times are releases of affected requests. These bounds give no estimate of decline frequency or observed throughput. See Sections 10–19.
 
 [AWS reports the different costs of key exchange, authentication and resumption](https://aws.amazon.com/blogs/security/make-post-quantum-cryptography-updates-routine-with-aws-lc/). The study asks when to obtain a fresh server certificate exchange if resumption is already permitted. Its age limit is an additional local rule, separate from [TLS ticket lifetime](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7.1).
 
-We measured 99 OpenSSL exchanges and applied those sizes to hypothetical reconnects paced by Delft releases. Under a one-second age limit and 50 ms deadline, allowing one additional full exchange and changing placement lowered the minimum from 2,248 to 2,200 kbit/s. The first-after-expiry rule already matched the best rate in 23 of 36 scenarios. Only bytes and timestamps were measured.
+In the first edition we measured 99 OpenSSL exchanges and applied those sizes to hypothetical reconnects paced by Delft releases. Under a one-second age limit and 50 ms deadline, allowing one additional full exchange and changing placement lowered the minimum from 2,248 to 2,200 kbit/s. The first-after-expiry rule already matched the best rate in 23 of 36 scenarios. Only bytes and timestamps were measured.
 
 **What to test next.** Start with the operator's real number of eligible reconnects. Test persistent connections as a baseline. Compare the same trust policy and chain under actual ticket acceptance, packetization, round trips and loss. The pooled byte budget can cease to predict service time when flights in opposite directions overlap.
 
@@ -57,6 +63,8 @@ We measured 99 OpenSSL exchanges and applied those sizes to hypothetical reconne
 ## How these studies relate
 
 Five studies use the [Pompili and Delle Donne et al. link experiment](https://doi.org/10.4121/16912522.v1), four use [Weiss's railway rates](https://doi.org/10.5281/zenodo.15873852), and three use [Stolk et al. metropolitan measurements](https://doi.org/10.4121/983e4771-1d12-457f-a98e-fab3a2959288.v1). Reusing records lets readers compare assumptions. It gives three experimental sources, not twelve independent deployments. Local software measurements are separate. No study tests a vendor network or implies an endorsement.
+
+In the revised work, a second clock from the same Delft deposit is used for a transfer comparison. The TLS measurements come from two local harnesses. No record gives a production ticket refusal frequency or a vendor authorization trace.
 
 The two matching papers are close relatives. Coordinated Holds chooses freely spaced start times for multiple streams. Paired Contributions assigns two supplies to fixed service requests. The storage papers separate a forecast error, a lifetime policy and an overlap during a route change. The three leading papers have distinct audiences and falsifiable next experiments. Extending those studies with an independent operator trace would add more evidence than another parameter sweep.
 
