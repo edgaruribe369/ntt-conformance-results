@@ -1,0 +1,464 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={The Cost of a Public Layout},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, information theory, privacy, Hamming code, rate-distortion, fractional cover},pdfsubject={Exact menu sizes, visible lengths and binary codes}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The Cost of a Public Layout}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\II}{\mathsf I}
+\newcommand{\KL}{\mathsf D}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\ball}{\mathcal B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\refstart}{\begingroup\small\begin{thebibliography}{99}\setlength{\itemsep}{1pt}}
+\newcommand{\refend}{\end{thebibliography}\endgroup}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information and privacy \quad / \quad II \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries The Cost of a Public Layout\par}
+\vspace{6pt}
+{\large Exact menu sizes, visible lengths and binary codes\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/public-disclosure}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Public-Layouts.bib}{Cite this paper}}
+\end{center}
+
+\begin{abstract}
+Consider a uniformly random binary request mapped to a public label at Hamming distance at most one. How many labels must a designer make available to attain minimum mutual information? With seven bits, hiding the distance permits 16 labels at the unconstrained mean optimum. Publishing the distance and optimizing again requires 128. With eight bits the direction reverses, from 256 to 32. For hidden distance we derive the minimum support at every mean budget in these dimensions. Equitable partitions give explicit costs for smaller fixed menus. For seven bits, a cap of 17 layouts produces a fractional-power law. Tightening the mean distance by $\delta$ below $7/8$ forces excess information of order $\delta^{4/3}$ with an explicit leading coefficient. For every fixed binary Hamming length we determine exactly how many extra labels restore a quadratic cost. Seven bits require 24 labels in total. A fractional covering argument proves necessity and a classical switch gives an attaining channel.
+\end{abstract}
+\section{Two meanings of a smaller menu}
+Suppose a reader privately selects one of two request patterns per block. A public label is a vector of block layouts. Matching a block saves one proof digest. At most one mismatch is allowed. We call the set of labels used with positive probability the \emph{menu}. A smaller menu might ease preparation, but the observer still sees which label was used.
+
+Two questions now compete. How small can the information revealed by that choice be? Among all procedures attaining the answer exactly, how many distinct choices are necessary?
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Only label visible} & \multicolumn{2}{c}{Label and distance visible}\\
+Bits & Minimum bits leaked & Labels & Minimum bits leaked & Labels\\
+\midrule
+7 & 4.0000 & 16 & 4.1926 & 128\\
+8 & 4.8301 & 256 & 5.0000 & 32\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Both columns impose the hard radius, with no tighter mean limit. Each observation rule is optimized separately. With eight bits the second rule needs fewer labels to meet its own weaker privacy target. Neither dimension gains privacy by making the distance public.}
+
+\secstart{A binary request model}
+Consider an ordered authentication tree with blocks $A_i,B_i,C_i,D_i$. In each block the omitted leaves are either $A_i,B_i$ or $B_i,C_i$. Leaf $D_i$ is always disclosed. An omitted pair costs one sibling digest if its leaves are siblings, and two otherwise. The disclosed separator prevents a single omitted subtree spanning two blocks. A tree prepared with one preferred pair per block has canonical digest count
+\[
+ b+d(X,Y),
+\]
+where $X$ is the vector of requests and $Y$ the vector of preferred pairs. Every binary choice vector can be realized by joining such blocks in order. We restrict to these complete layouts.
+
+\topic{Observer.}
+A separate observer sees $Y$, or $(Y,D)$ with $D=d(X,Y)$, and no other data. The model does not promise that a verifier inspecting raw proof paths has this restricted view. A visible length reveals $D$ only if the framing makes it recoverable. Digest counts exclude publication and authentication of roots. Our calculations specify a channel design problem.
+
+\topic{Notation.}
+Put $N=2^b$, $X$ uniform, $b\ge2$ and $D\le1$ almost surely. The channel may use randomness. Where applicable require $\EE D\le e$ with $0\le e\le e_*=b/(b+1)$. Let $h_2$ denote binary entropy and $D_2(s\|t)$ binary relative entropy in bits. The size of a menu is $|\operatorname{supp}P_Y|$, with arbitrary positive weights permitted.
+
+\begin{proposition}[The unrestricted optimum]\label{bound}
+For a visible label alone, the minimum information is
+\[
+ R(e)=b-h_2(e)-e\log_2 b .
+\]
+At equality, for every supported label $y$ the posterior puts mass $1-e$ on $y$ and $e/b$ on each neighbor.
+\end{proposition}
+\begin{proof}
+Conditional entropy is bounded by $\HH(D)+\Pr(D=1)\log_2 b$. The expression increases up to $e_*$. Equality makes $D$ independent of the label and the neighbor choice uniform conditional on a mismatch. Uniform $Y$ followed by that posterior gives uniform $X$. The reverse channel follows by Bayes' rule. The endpoint $e=0$ is immediate.
+\end{proof}
+\smallnote{This is the finite entropy argument behind the discrete Shannon lower bound \cite{gray}. It sets a reference value before limiting the number of labels.}
+
+\secstart{The algebra of exact attainment}
+Let $f(y)=NP_Y(y)$ be the density relative to uniform measure on the binary cube. Denote by $\EE_0$ uniform expectation. Put
+\[
+ (K_e f)(x)=(1-e)f(x)+\frac eb\sum_{i=1}^b f(x\oplus e_i)
+\]
+with $e_i$ a coordinate vector. By Proposition~\ref{bound}, equality requires and suffices that $f\ge0$ and $K_e f=1$. The equation already gives $\EE_0 f=1$.
+
+\topic{Diagonalizing the averaging operator.}
+For $S\subseteq[b]$ define $\chi_S(x)=(-1)^{\sum_{i\in S}x_i}$. These characters form an orthonormal basis under uniform averaging. A flip in $S$ reverses sign, while any other flip preserves it. Thus
+\[
+ K_e\chi_S=(1-2e|S|/b)\chi_S .
+\]
+Unless $e=b/(2t)$ at an integer $1\le t\le b$, all nonconstant coefficients must vanish and the only solution is $f=1$. Every label is essential to exact attainment. At an exceptional budget one may use $f=1+g$, with $g$ supported on Walsh level $t$ and $g\ge-1$. This is a finite smoothing problem \cite{barg,krotov}.
+
+\begin{lemma}\label{half}
+If $t$ is odd or $3t>2b$, the minimum support at this exceptional budget is exactly $N/2$.
+\end{lemma}
+\begin{proof}
+For odd $t$, complementing all coordinates negates $g$. At least one word of each complementary pair has positive weight.
+
+For $3t>2b$ no three weight-$t$ sets have empty symmetric difference. Otherwise every active coordinate occurs exactly twice, requiring $3t\le2b$. Expanding $g^3$ therefore gives $\EE_0g^3=0$. Since $\EE_0g=0$,
+\[
+ 0\le\EE_0[(1+g)(1-g)^2]=1-\EE_0g^2 .
+\]
+Hence $\EE_0 f^2\le2$. Cauchy--Schwarz applied to $f$ and its support indicator yields support at least $N/2$. In both cases $1+\chi_S$ achieves the bound.
+\end{proof}
+\smallnote{The absence of three-term contributions has a close antecedent in correlation-immunity arguments \cite{fon}. Here the calculation works directly with nonnegative real densities.}
+
+\secstart{A complete classification in dimensions seven and eight}
+\begin{theorem}\label{sizes}
+For the label-only observation, the minimum support attaining $R(e)$ on $[0,e_*]$ takes the following values. Every unlisted budget requires all $N$ labels.
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+$b$ & Exceptional budgets $e$ & Required labels & Reason\\
+\midrule
+7 & $1/2,\ 7/12,\ 7/10$ &64& Lemma~\ref{half}\\
+7 & $7/8$ &16& Perfect balls\\
+8 & $1/2,\ 4/7,\ 2/3,\ 4/5$ &128& Lemma~\ref{half}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+The required level satisfies $t\ge(b+1)/2$. The lemma covers every listed case except $b=7,t=4$. At $7/8$ the posterior is uniform on eight points, so at least 16 balls must cover the 128 possible words.
+
+Form a three-by-seven binary matrix with the seven distinct nonzero columns in $\bits^3$. Its nullspace $C$ has size 16. Every nonzero syndrome is one column, so every word can be mapped to a unique point in $C$ by at most one flip. The radius-one balls partition the cube. Their uniform mixture realizes equality \cite{hamming}.
+\end{proof}
+\begin{center}
+\includegraphics[width=.93\linewidth]{figure.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} The green line gives the generic value. An open circle excludes a point on that line. A filled orange point gives the exact value there. Each line stops at its entropy-maximizing budget. The plot concerns exact equality at each real budget, without numerical tolerance.}
+
+\secstart{Why publication of length can reverse the menu size}
+When $D$ is visible, the observer learns whether $X$ equals the center or is one of its $b$ neighbors. Thus
+\[
+ \HH(X\mid Y,D)\le\Pr(D=1)\log_2 b\le\log_2 b .
+\]
+With only the hard cap, equality requires always using a neighbor and giving every neighbor equal posterior probability. Uniform $Y$ attains the bound. The density must now satisfy $K_1 f=1$.
+
+\begin{proposition}
+For $b=7$ all 128 labels are necessary. For $b=8$ exactly 32 suffice.
+\end{proposition}
+\begin{proof}
+The eigenvalues are $1-2t/b$. None vanishes in odd dimension. At eight bits, at least $256/8=32$ open neighborhoods are needed. Use $C\times\bits$, where $C$ is the seven-bit code above. A word whose prefix lies in $C$ has just one center at distance one, obtained by flipping its final bit. Otherwise the sole choice corrects the seven-bit prefix and preserves the final bit. The open neighborhoods partition the cube.
+\end{proof}
+
+\topic{A different comparison.}
+Keeping the original optimal hidden-distance policy and then publishing its distance costs an additional $h_2(e)$ bits because $D$ is independent of $Y$ but determined by $(X,Y)$. That comparison keeps the channel fixed. Table 1 instead optimizes the channel anew. At $e_*$ fixed-channel leakage is approximately 4.5436 bits for $b=7$ and 5.3333 bits for $b=8$.
+
+\topic{A structural observation.}
+Publishing both quantities determines the parity of $X$ because $\operatorname{parity}(X)=\operatorname{parity}(Y)\oplus (D\bmod 2)$. Under the uniform posterior construction $D$ alone can be independent of $X$. Visibility assumptions must therefore describe the joint view.
+
+\topic{What the reversal means.}
+The endpoint equations average over a closed ball in one case and an open shell in the other. Their spectra differ. Changing the observer changes which densities are possible at equality. A smaller exact menu can coexist with a higher unavoidable information cost.
+
+\secstart{The cost of approximating equality}
+How much extra information is unavoidable when fewer labels are available? For a nonsingular $K_e$ let $C_e$ be the induced $\ell_1$ norm of its inverse. Let a feasible channel use at most $m$ labels, $1\le m\le 2^b$, and put $\Delta=\II(X;Y)-R(e)$.
+
+\begin{theorem}[Stability]\label{stable}
+For $0<e\le e_*$ with $K_e$ nonsingular,
+\[
+ \Delta\ \ge\ \frac{2}{\ln 2}\left(\frac{1-m/N}{C_e}\right)^2 .
+\]
+For $0<e<1/2$ one has $C_e=(1-2e)^{-1}$.
+\end{theorem}
+\begin{proof}
+Compare the actual joint distribution to the one with the same output weights and the ideal posterior from Proposition~\ref{bound}. Writing $d=\EE D$, the ideal cross entropy minus $h_2(e)+e\log_2 b$ equals
+\[
+ (d-e)\log_2\!\frac{b(1-e)}{e}\le0 .
+\]
+The average posterior relative entropy to the ideal is therefore at most $\Delta$. Projecting onto the input and applying Pinsker's inequality gives $\EE_0|K_ef-1|\le\sqrt{2\ln2\,\Delta}$. Applying the inverse and using that missing labels contribute total variation at least $1-m/N$ proves the bound.
+
+For $e<1/2$ write $K_e=(1-e)I+eP$ with $P$ the one-flip random walk. The convergent geometric inverse has norm at most $(1-2e)^{-1}$ since $\|P\|_1=1$. The full parity character supplies the matching lower bound.
+\end{proof}
+
+\topic{Calibration.}
+At $e=1/4$, using no more than three quarters of the cube costs at least $1/(32\ln2)=0.04508$ additional bits. This menu cap is feasible. Omit all labels starting in 00 and change their first bit only when necessary. The lower estimate may weaken substantially near a singular point.
+
+\topic{Computing other norms.}
+The inverse has translation-invariant columns. The file \texttt{menus.py} forms its column at zero by summing reciprocal eigenvalues against the characters, groups equal Hamming weights, and checks the exact matrix product using rational numbers.
+
+\secstart{A smaller fixed menu with a calculable price}
+Suppose a menu $S$ has density $s$ in the cube. Every member has $\ell>0$ neighbors in $S$, and every nonmember has $\mu>0$ neighbors in $S$. Such an equitable partition satisfies $s(b-\ell)=(1-s)\mu$ by counting edges across the partition.
+
+\begin{theorem}[Fixed equitable menu]\label{equit}
+Suppose $0<s<1$ and $1-s\le e\le\min\{1-s/(1+\ell),e_*\}$. With $Y$ restricted to $S$ the exact additional leakage over $R(e)$ is
+\[
+ eD_2\left(\frac{1-s}{e}\ \bigg\|\ \frac{b-\ell}{b}\right).
+\]
+\end{theorem}
+\begin{proof}
+At actual mean $d$, classify an input conditional on its output as the center, another member, or a nonmember. Their average masses are
+\[
+ (1-d,\ d-1+s,\ 1-s),
+\]
+and the class sizes are $1,\ell,b-\ell$. Concavity bounds conditional entropy by the entropy of the average masses plus their weighted log class sizes. The bound increases up to $d=1-s/(1+\ell)$ by differentiating in $d$. Use $d=e$.
+
+Given an input inside $S$, stay put with probability $(1-e)/s$ and otherwise choose a member neighbor uniformly. Outside $S$, choose a member neighbor uniformly. The edge identity gives uniform output on $S$. Every posterior has the displayed masses with uniform probabilities within classes. Subtracting its entropy from the unrestricted conditional entropy gives the formula.
+\end{proof}
+
+\topic{A usable comparison.}
+Take the union of $m$ syndrome classes of the seven-bit Hamming code, $2\le m<8$. Then $s=m/8$, $\ell=m-1$, $\mu=m$. Each label has precisely one neighbor in each other class. At $e=0.86$ the unrestricted optimum needs 128 labels and leaks about 4.001436 bits. The 32-label construction adds 0.001167 bits, and the 64-label construction adds 0.000252 bits.
+
+At $e=7/8-\delta$ their extra cost is $4(8-m)\delta^2/[7(m-1)\ln 2]+O(\delta^3)$ by expanding the formula. These values are optimal for the specified menus. Other menus of the same size need not perform identically.
+
+\secstart{The seventeenth label}
+A perfect seven-bit menu of size 16 leaves each input exactly one eligible label and therefore fixes its mean distance at $7/8$. A smaller mean is infeasible for \emph{any} menu of at most 16 labels. The next result optimizes over all menus of size at most 17, including nonuniform output probabilities.
+
+\begin{theorem}[One extra label]\label{extra}
+Let $R_{17}(e)$ be the minimum information for seven uniform bits, label-only observation, hard radius one and at most 17 labels. As $\delta\downarrow0$,
+\[
+ R_{17}(7/8-\delta)
+ =4+\frac{3\sqrt[3]{6}}{\ln 2}\,\delta^{4/3}+O(\delta^2).
+\]
+Since $R(7/8-\delta)=4+O(\delta^2)$, the leading term is also the price of the support cap relative to the unrestricted optimum.
+\end{theorem}
+\topic{Why this exponent is plausible.}
+Write $a$ for the probability assigned to the new label. Moving mass out of the old labels costs order $a^2$. To improve the mean by $\delta$ the new label needs a conditional bias of order $\delta/a$. That costs order $a(\delta/a)^2$. Balancing the two gives $a$ proportional to $\delta^{2/3}$. We now justify both costs and their constants.
+
+\topic{Step 1. Geometry of a limiting optimum.}
+At information 4, each supported output has a uniform posterior on its eight-point ball. The weights $w_y=16P_Y(y)$ therefore sum to one over all balls containing each input. A positive weight below one must overlap some other positive weight below one. Every input in either ball must be covered at least twice. Distinct balls have at most two points in common, so at least 14 redundant incidences are required. But $17\cdot8-128=8$. Thus every positive weight is one and the 16 balls partition the cube.
+
+The construction on page 10 has cost tending to 4. Along any sequence of optimal channels with $\delta\downarrow0$, compactness allows a convergent subsequence with a fixed menu of available labels. Its limit must contain such a perfect code $C$. Only finitely many menus exist, so for sufficiently small $\delta$ an optimal menu always contains such a code. It must use one extra word $y\notin C$, since $C$ alone cannot decrease the mean.
+
+\secstart{The two costs of moving mass}
+\topic{Step 2. The old outputs.}
+Start with the unique nearest label of $C$ for each input. The only allowed change is to transfer some fraction of an input's probability to $y$ if it lies in $B_1(y)$. Write $c_0$ for the unique adjacent codeword. The new ball meets four old balls, each twice. Indeed, the old balls partition its eight points and every nonempty such intersection has size two.
+
+For this section measure the excess above four bits in \emph{nats}, namely $J=(\II(X;Y)-4)\ln 2$. This equals the average relative entropy of each posterior to the uniform law on its own ball. The four affected old outputs now have total mass $1/4-a$. Of it, $1/16-a$ belongs to the new ball. Under a uniform posterior the corresponding fraction would be $1/4$. Grouping by new-ball membership and using convexity gives
+\begin{align*}
+ J_{\rm old}&\ge(1/4-a)\,D_{\rm nat}\left(
+ \frac{1/16-a}{1/4-a}\ \bigg\|\ \frac14\right)\\
+ &= (1/16-a)\ln(1-16a)-(1/4-a)\ln(1-4a)\\
+ &=6a^2+O(a^3).
+\end{align*}
+
+\topic{Step 3. The new posterior.}
+Let $P$ be the posterior at $y$, and let $U$ be uniform on its ball. Only transfers at inputs $y$ and $c_0$ change the mean distance. Thus $P(y)-P(c_0)\ge\delta/a$. For the contrast $W=\one_y-\one_{c_0}$, under $U$ the log moment generating function is
+\[
+ \ln\EE_U e^{tW}=\ln((3+\cosh t)/4)=t^2/8+O(t^4).
+\]
+The exponential tilt inequality $D_{\rm nat}(P\|U)\ge t\EE_P W-\ln\EE_U e^{tW}$ with $t=4\delta/a$ gives, whenever $\delta/a\to0$,
+\[
+ J_{\rm new}\ge 2\delta^2/a-O(\delta^4/a^3).
+\]
+The next page supplies an upper construction and justifies the small-parameter regime used in these two expansions.
+
+\secstart{Matching construction and minimization}
+\topic{Step 4. A feasible channel.}
+Set $a=(\delta^2/6)^{1/3}$. For each input $x$ in the extra ball, transfer to $y$ with conditional probability
+\[
+ u_x=16a+64\delta\big(\one_{\{x=y\}}-\one_{\{x=c_0\}}\big).
+\]
+Use the old codeword otherwise. For sufficiently small $\delta$ the probabilities are in $[0,1]$. Their sum is $128a$. The improvement in mean distance is $(u_y-u_{c_0})/128=\delta$.
+
+The new posterior is uniform except for perturbations $\pm\delta/(2a)$ at the two distinguished points. Direct Taylor expansion yields $J_{\rm new}=2\delta^2/a+O(\delta^4/a^3)$. Each affected old ball loses the same total mass. The two perturbed inputs lie in the same old ball, so its only additional conditional imbalance is of order $\delta$ between those two points. The corresponding entropy cost is $O(\delta^2)$ since their old probabilities stay bounded away from zero. Hence the grouped estimate for the old labels is attained up to $O(\delta^2)$.
+
+\topic{Step 5. Controlling the minimizing scale.}
+For an optimum, the upper construction forces $J=O(\delta^{4/3})$. The grouped old cost is strictly positive away from $a=0$ on $0<a\le1/16$. Thus $a\to0$ and $a=O(\delta^{2/3})$. By Pinsker's inequality and $|W|\le1$, $J_{\rm new}\ge\delta^2/(2a)$. This forces $a=\Omega(\delta^{2/3})$. It follows that $\delta/a\to0$ and both remainder terms $a^3$ and $\delta^4/a^3$ are $O(\delta^2)$.
+
+We may now minimize the leading lower estimate without assuming that the upper construction is optimal at finite $\delta$.
+\[
+ \min_{a>0}\{6a^2+2\delta^2/a\}=3\sqrt[3]{6}\,\delta^{4/3}.
+\]
+The minimum occurs at exactly the scale chosen above. Division by $\ln 2$ proves Theorem~\ref{extra}.
+
+\smallnote{The leading coefficient is approximately 7.864653. The fractional power concerns a local limit in a seven-bit probability model. There is no claim of a corresponding change in runtime or strength of a cryptographic primitive.}
+
+\secstart{An exact reduction for every Hamming length}
+Let $b=2^m-1\ge3$, $s=b+1$, $N=2^b$ and $K=N/s$. A perfect code exists by using all nonzero $m$-bit columns. Here $K$ is even. Related themes are perfect-code completion \cite{ost} and excess coverage \cite{bor}.
+
+\begin{lemma}[Deleting one center]\label{l:delete}
+Every radius-one covering of the cube by $K+1$ centers contains a perfect subcover of $K$ centers.
+\end{lemma}
+\begin{proof}
+Let $e,o$ count centers of even and odd weight. Covering the even and odd words respectively requires $e+bo\ge N/2$ and $o+be\ge N/2$. Substituting $e+o=K+1$ and using integrality shows that each count is at least $K/2$. Swap parities if necessary so $o=K/2$.
+
+There is exactly one surplus incidence over the even words. Two odd centers at distance two would share two even neighbors, which is impossible. The odd centers therefore have disjoint neighborhoods among even words. The $K/2$ even words outside those neighborhoods must themselves be centers. Keep precisely these and all odd centers.
+
+For an odd word outside the retained odd centers, each odd center at distance two corresponds to a pair of changed coordinates. These pairs are disjoint, since a shared coordinate would put two centers at distance two. They cover at most $2\lfloor b/2\rfloor=b-1$ of the word's even neighbors. The remaining neighbor is a retained even center. The retained $K$ balls thus cover every word, and their total size forces a partition.
+\end{proof}
+
+\topic{Finite optimization.}
+Write $u,v$ for transfer probabilities at $y,c_0$, and $t$ for the common probability on the remaining $s-2$ points of the new ball. Each other affected cell meets the new ball in a pair. Permute those pairs together with their old labels and whole cells, fixing the role of each old center. Swapping the two endpoints within such a pair also preserves costs. Mutual information is convex in the channel for fixed input, so averaging makes one common $t$ sufficient.
+
+For each $0<\delta\le 1/N$, minimize over $u,v,t\in[0,1]$ with $u-v\ge N\delta$. The objective is $\HH(P_Y)-[h_2(u)+h_2(v)+(s-2)h_2(t)]/N$. In units of $1/N$ the output weights are $u+v+(s-2)t$, $s-u-v$, $s-2t$ repeated $s/2-1$ times, and $s$ repeated $K-s/2$ times. No menu under this cap is feasible for larger $\delta$.
+
+\secstart{The general fractional-power law}
+\begin{corollary}
+At each fixed Hamming length $b\ge3$, in the notation of Section 11, the exact minimum with at most $K+1$ labels satisfies
+\[
+ R_{K+1}(1-1/s-\delta)=\log_2 K+
+ \frac{3}{\ln 2}\left(\frac{N(s-2)}{128}\right)^{1/3}\delta^{4/3}
+ +O_b(\delta^2).
+\]
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{l:delete} each candidate menu is a perfect partition plus one extra label. The excess in nats is the average divergence to uniform ball posteriors. The old affected mass before transfer is $B=s^2/(2N)$, and the mass inside the new ball is $L=s/N$. After transferring mass $a$, the grouped lower estimate becomes
+\[
+ (B-a)D_{\rm nat}\left(\frac{L-a}{B-a}\ \bigg\|\ \frac{2}{s}\right)
+ =\frac{N(s-2)}{2s^2}a^2+O_b(a^3).
+\]
+For the contrast at the new label, the log moment generating function is
+$\ln(1+2(\cosh t-1)/s)=t^2/s+O_b(t^4)$.
+Take $t=s\delta/(2a)$ in the tilt inequality. This gives contribution at least
+$s\delta^2/(4a)-O_b(\delta^4/a^3)$.
+
+Conversely, take $a^3=s^3\delta^2/[4N(s-2)]$ and use transfer $Na/s$ at each eligible input, adding and subtracting $N\delta/2$ at $y,c_0$. For fixed $b$ these probabilities are valid near zero. The paired old masses are equal, with an imbalance only within the distinguished pair. Exactly as on page 10 the remainder is $O_b(\delta^2)$ at this scale. The grouped bound and Pinsker force $a=\Theta_b(\delta^{2/3})$ in the optimum. Minimizing the two leading terms yields the displayed coefficient.
+\end{proof}
+
+\topic{Scope of the limit.}
+For seven bits $N(s-2)/128=6$, recovering the earlier theorem. The expansion fixes $b$ first. The entire feasible improvement interval has width only $1/N$, so it would be misleading to project this law unchanged to an arbitrary growing word length. The file \texttt{caps.py} checks the finite reduction on every three-bit menu of size three and on explicit channels at $b=3,7,15$.
+
+\secstart{How many labels restore quadratic behavior?}
+Continue to hide the distance. Set $b=2^m-1\ge3$, $s=b+1$, $N=2^b$, $K=N/s$, $d=(b-1)/2$ and $A=2^d$. Take $e=1-1/s-\delta$. Denote the minimum subject to at most $M$ positive-probability labels by $R_M(e)$. A fixed menu hereafter means an allowed set $S$ with $\operatorname{supp}P_Y\subseteq S$. Zero weights are allowed. Minimizing over $|S|\le M$ gives exactly the support cap. Fix $b$ and take $\delta\downarrow0$.
+
+\begin{theorem}[Threshold for a quadratic gap]\label{capall}
+For every integer $M\in[1,N]$ the local regimes are
+\[
+ R_M(e)-R(e)=
+ \begin{cases}
+ +\infty & M\le K,\\
+ \Theta_b(\delta^{4/3}) & K<M<K+A,\\
+ \Theta_b(\delta^2) & K+A\le M<N,\\
+ 0 & M=N .
+ \end{cases}
+\]
+For all sufficiently small positive $\delta$ the threshold rate itself is
+\[
+ R_{K+A}(e)=\log_2 K+\frac{2A}{N}
+ \left[1-h_2\left(\frac12+\frac{N\delta}{2A}\right)\right].
+\]
+\end{theorem}
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Bits & Perfect $K$ & Extra $A$ & Threshold & Full menu \\
+\midrule
+3 & 2 & 2 & 4 & 8\\
+7 & 16 & 8 & 24 & 128\\
+15 & 2,048 & 128 & 2,176 & 32,768\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{The geometric question.}
+At the endpoint, let $w_y=K\Pr(Y=y)$. The minimum $\log_2 K$ requires the uniform posterior on each supported ball. The uniform input condition becomes
+\[
+ \sum_{y:\ d(x,y)\le1}w_y=1\qquad\text{for every }x .
+\]
+Conversely, any nonnegative solution has entries at most one and sum $K$. Mixing the uniform balls with probabilities $w_y/K$ attains the bound. An integral solution is a perfect partition. A fractional solution gives several choices at some inputs even at equality. We next show exactly how large its support must be.
+
+\secstart{A lower bound for genuinely fractional covers}
+\begin{lemma}\label{frac}
+A nonintegral solution to the preceding nonnegative covering equations uses at least $K+A$ centers. If it uses exactly $K+A$, then precisely $2A$ centers have fractional weight. Every point of their union belongs to exactly two such balls and no other ball.
+\end{lemma}
+\begin{proof}
+Let $C_0$ be any perfect code and let $F$ consist of the centers of strictly fractional weight. The closed-ball summation operator kills $w-\one_{C_0}$. Its Walsh eigenvalue on level $j$ is $s-2j$. The difference therefore lies on level $s/2$. Multiplication by full parity complements every Walsh index. Consequently
+\[
+ f(x)=(-1)^{\sum_i x_i}\big(w_x-\one_{C_0}(x)\big)
+\]
+is an ordinary multilinear polynomial of degree at most $b-s/2=d$ on zero-one inputs. Its nonintegral values occur precisely on $F$.
+
+Choose a monomial with a nonintegral coefficient and a largest possible variable set $J$ in cardinality among such monomials. It exists since an integer-coefficient polynomial is integer-valued here. Fix any assignment of the other variables. The alternating sum over the $J$-face, using sign $(-1)^{|J|-\sum_{i\in J}x_i}$, is this coefficient plus integers from strict supersets. Each such face thus contains a nonintegral value. The faces partition the cube and $|F|\ge 2^{b-|J|}\ge 2A$. This is the group-valued polynomial distance argument modulo one \cite{amireddy}.
+
+Write $m'$ for the actual support size. Each point incident with a fractional center must have at least two fractional incidences and cannot have an integral one. At multiplicity $j\ge2$ its excess $j-1$ is at least $j/2$. Thus $s(m'-K)\ge s|F|/2\ge sA$. Equality forces exactly two incidences there and one elsewhere.
+\end{proof}
+
+\topic{Why arbitrary weights matter.}
+The argument never decomposes a fractional solution into perfect codes. A bound on the intersection of two integral codes alone would not exclude smaller supports from other fractional solutions. At equality each fractional center, viewed as an input, has exactly one adjacent fractional partner. The pairing is symmetric.
+
+\secstart{A switch and its exact information cost}
+Index the coordinates of the linear Hamming code $C$ by nonzero binary $m$-vectors. Fix coordinate $h$. Pair all remaining coordinates $j$ with $j+h$, where the sum is binary. The $d$ triples $e_h+e_j+e_{j+h}$ lie in $C$ and are independent by their disjoint paired coordinates. Their span $V$ has $A$ words.
+
+The balls centered at $V$ and at $V+e_h$ have the same union. For $v\in V$, both $v$ and $v+e_h$ lie in the ball about $v+e_h$. For $j\ne h$, $v+e_j$ lies next to $v+e_j+e_{j+h}\in V+e_h$. This proves inclusion and equality follows by counting. Replacing $V$ by $V+e_h$ gives another perfect code. This is a classical switch \cite{etzion,trade}. Average the two indicators. The resulting cover has support $K+A$.
+
+\begin{proposition}\label{swcost}
+Any menu of size $K+A$ admitting a nonintegral endpoint solution has the rate in Theorem~\ref{capall} on that fixed menu throughout $0\le\delta\le A/N$.
+\end{proposition}
+\begin{proof}
+There are $K-A$ isolated centers with a forced match on their own inputs. The only other possible matches are at the $2A$ fractional centers. Each such input selects itself or its partner. The mean probability of selecting itself on these inputs must be at least $z=1/2+N\delta/(2A)$.
+
+The excess over $\log_2 K$ is the average divergence of the posteriors from uniform balls. For each affected output, split its ball into the center-partner pair and everything else. Conditional on that pair the reference is fair. The total probability of all the pair events is $2A/N$. The divergence chain rule and convexity give the lower bound $(2A/N)[1-h_2(z)]$.
+
+Choose self with probability $z$ on these inputs and the partner otherwise. Choose fairly on the other doubly covered points. Each affected output has probability $s/(2N)$, with reference pair mass $2/s$ and equal probabilities outside the pair. All discarded divergence terms vanish. The achieved match probability is $(K-A+2Az)/N=1/s+\delta$.
+\end{proof}
+
+\secstart{Excluding all remaining menus}
+\begin{proof}[Proof of Theorem~\ref{capall}]
+A menu of size $M$ has match probability at most $M/N$. Thus $M\le K$ is infeasible. A fixed menu with no endpoint solution has a strictly positive information gap at the endpoint by compactness if feasible. Tightening the mean preserves this lower bound relative to $\log_2 K$.
+
+Suppose the menu admits integral solutions only. There is a unique perfect partition $C$, since a mixture of two different partitions would be fractional. Write $p_0$ for its uniform law, $p$ for the actual output law and $a=p(C^c)$. Let $T$ be uniform closed-ball averaging. On the cone of zero-sum vectors supported on the menu and nonnegative off $C$, $T$ has trivial kernel. Otherwise a small positive multiple of such a nonzero kernel vector added to $p_0$ gives a second endpoint solution. Compactness on the unit sphere yields
+\[
+ \|T(p-p_0)\|_1\ge c\|p-p_0\|_1\ge2ca
+\]
+for some $c>0$ whenever nonzero perturbations are possible. Put $J=\II(X;Y)-\log_2 K$. Projecting posterior divergence onto the input and using Pinsker gives $J\ge2c^2a^2/\ln 2$.
+
+For each extra output $y$ with $p_y>0$ let $c(y)$ denote its unique adjacent codeword in $C$. The probability of a match gains at $x=y$ and loses at $x=c(y)$ relative to the forced partition. Thus the sum over extra outputs of $p_y$ times posterior contrast $\Pr(X=y\mid y)-\Pr(X=c(y)\mid y)$ is at least $\delta$. Each contrast has magnitude at most the posterior $\ell_1$ distance to the uniform ball. Weighted Cauchy--Schwarz and Pinsker yield $\delta^2\le2aJ\ln2$. Combining the bounds gives $J=\Omega_b(\delta^{4/3})$ since there are finitely many menus.
+
+The unrestricted excess over $\log_2K$ is $O_b(\delta^2)$. Section 12 gives the matching subthreshold upper bound. Lemma~\ref{frac} and Proposition~\ref{swcost} now give the local threshold formula. For every proper cap Theorem~\ref{stable} gives gap $\Omega_b(\delta^2)$ since the sole vanishing Walsh level has eigenvalue $s\delta/b$ and $C_e=O_b(1/\delta)$ in fixed dimension. The switched menu supplies the upper bound. The full menu attains $R$.
+\end{proof}
+
+\secstart{A design calculation for a finite menu}
+Take seven independently uniform binary flags. Suppose one has space for just 24 templates and can make one correction. At the exact endpoint 16 templates suffice. To reduce the correction probability from $7/8$ to $7/8-\delta$, the menu of Section 15 uses 24 templates and a single adjustable probability $1/2+8\delta$.
+
+\topic{Two different guarantees.}
+The construction is exact on its specified menu up to $\delta=1/16$. The proof of optimality against \emph{all} menus of size at most 24 holds in a neighborhood of zero whose width we have not evaluated. For $\delta=1/64$ the rule stays at each paired center with probability $5/8$. Only $16/128$ of inputs face the biased choice. The rate on that menu is $4+(1-h_2(5/8))/8$, or about 4.00570 bits. No finite global optimum is asserted at this example budget.
+
+\topic{Independent finite checks.}
+The script \texttt{threshold.py} inspects all 256 menus on three bits. Six size-four menus admit a fractional endpoint. It enumerates 240 seven-bit perfect partitions and all 28,680 unordered pairs. Of these, 1,680 attain union size 24. The pair enumeration checks integer geometry. The fractional necessity argument is analytic.
+
+The script also constructs the switch at lengths three, seven and fifteen. It checks cover equations at two different mixing weights, verifies the face argument, and tests five exact rational channels at each length. The near-endpoint excess over the unrestricted rate has coefficient
+\[
+ \lim_{\delta\downarrow0}\frac{R_{K+A}(e)-R(e)}{\delta^2}
+ =\frac{1}{\ln2}\left(\frac{N}{A}-\frac{s^2}{2b}\right).
+\]
+This follows by expanding the two binary entropies. At length seven the value is about 16.4879433. The scaled switched-menu excess at $\delta=1/8{,}388{,}608$ was 16.4879451.
+
+\smallnote{A smaller index set can reduce storage for precomputed templates. The result measures support and information. It does not include lookup time, correction encodings or any additional fields an observer might see.}
+
+\secstart{Checks and prior work}
+\topic{Reproduction.}
+Run \texttt{menus.py}, \texttt{regular.py} and \texttt{extra.py} with Python 3.12. The first checks 22 exact posterior witnesses, 4,352 source-marginal identities and four inverse-column calculations. The second verifies 50 budgets on equitable menus, including unions of syndrome classes. The third constructs nine rational 17-label channels and evaluates logarithms at 60-digit decimal precision. For its smallest $\delta$ the scaled witness excess is 7.864652604 to nine decimal places. The finite lower evaluations use the same fixed $a$ as the corresponding witnesses. The global minimization is analytic.
+
+\topic{Relation to previous work.}
+The discrete Shannon bound \cite{gray}, perfect weighted coverings \cite{cohen}, code smoothing \cite{barg} and multifold codes \cite{krotov} already connect reproduction probabilities to regularity of covering weights. Correlation immunity has related Fourier bounds \cite{fon}. Changes of active support arise in rate-distortion optimization \cite{rose,agmon}. Traffic-aware Merkle trees already optimize correlated requests \cite{traffic}.
+
+The candidate contributions are the paired observation comparison, the one-extra-label law and the sharp transition to quadratic excess. We found no exact match in the targeted search. Priority is open. Computing an explicit global neighborhood at the threshold remains a separate question.
+
+\refstart
+\bibitem{gray} R. M. Gray. \href{https://ee.stanford.edu/~gray/sourcecodingtheory_rmg.pdf}{Source Coding Theory}, Section 4.3, discrete Shannon lower bound.
+\bibitem{barg} M. Pathegama and A. Barg. \href{https://doi.org/10.3390/e25111515}{Smoothing of Binary Codes, Uniform Distributions, and Applications}. Entropy 25, 1515, 2023.
+\bibitem{krotov} D. S. Krotov. \href{https://arxiv.org/abs/2212.03644}{Multifold 1-Perfect Codes}, 2022 preprint, Theorem 3.
+\bibitem{cohen} \href{https://doi.org/10.1007/978-1-4613-9323-8_4}{Binary Perfect Weighted Coverings (PWC). I. The Linear Case}, 1993.
+\bibitem{fon} D. G. Fon-Der-Flaass. \href{https://eudml.org/serve/53809/accessibleLayeredPdf/0}{Correlation-immunity bound for unbalanced Boolean functions}. Siberian Electronic Mathematical Reports 4, 133--135, 2007.
+\bibitem{hamming} Error Correction Zoo. \href{https://errorcorrectionzoo.org/c/hamming743}{The binary $[7,4,3]$ Hamming code}.
+\bibitem{rose} K. Rose. \href{https://web.ece.ucsb.edu/publications/rose/pubs/pub50-T-IT94.pdf}{A Mapping Approach to Rate-Distortion Computation and Analysis}. IEEE Trans. Inf. Theory, 1994.
+\bibitem{agmon} S. Agmon et al. \href{https://arxiv.org/abs/2103.02646}{Critical Slowing Down Near Topological Transitions in Rate-Distortion Problems}, 2021. See also \href{https://arxiv.org/abs/2206.11369}{Root Tracking for Rate-Distortion}, 2022.
+\bibitem{ost} P. R. J. \"Osterg{\aa}rd and O. Pottonen. \href{https://arxiv.org/abs/0806.2513}{The Perfect Binary One-Error-Correcting Codes of Length 15. Part I}. IEEE Trans. Inf. Theory, 2009.
+\bibitem{bor} A. Boruchovsky, T. Etzion and R. M. Roth. \href{https://arxiv.org/abs/2405.00258}{On Nearly Perfect Covering Codes}, 2024.
+\bibitem{traffic} A. Mizrahi, N. Koren, O. Rottenstreich and Y. Cassuto. \href{https://doi.org/10.1109/TNET.2024.3466245}{Traffic-Aware Merkle Trees for Shortening Blockchain Transaction Proofs}, 2024.
+\bibitem{amireddy} P. Amireddy et al. \href{https://arxiv.org/abs/2411.07374}{Low Degree Local Correction Over the Boolean Cube}. Theorem 2.2.1, SODA 2025.
+\bibitem{etzion} T. Etzion and A. Vardy. \href{https://doi.org/10.1109/18.335887}{Perfect Binary Codes. Constructions, Properties, and Enumeration}. IEEE Trans. Inf. Theory 40, 1994, Section III.
+\bibitem{trade} I. Yu. Mogilnykh and F. I. Solov'eva. \href{https://arxiv.org/abs/1912.09089}{On Existence of Perfect Bitrades in Hamming Graphs}, 2019.
+\refend
+\end{document}

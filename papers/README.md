@@ -10,10 +10,13 @@
 
 ## Papers by Edgar Uribe
 
-22 December 2026 · 9 PDFs covering 8 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
+22 December 2026 · 12 PDFs covering 11 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
 
 | Paper | Version and length | Project | Cite |
 | --- | --- | --- | --- |
+| [Privacy Across Two Disclosures](../public-disclosure/Two-Disclosures.pdf) | Working paper · 14 pp. | [Information theory](../public-disclosure/) | [BibTeX](cite/Two-Disclosures.bib) · [RIS](cite/Two-Disclosures.ris) |
+| [The Cost of a Public Layout](../public-disclosure/Public-Layouts.pdf) | Working paper · 18 pp. | [Coding theory](../public-disclosure/) | [BibTeX](cite/Public-Layouts.bib) · [RIS](cite/Public-Layouts.ris) |
+| [What the Proof Leaves Public](../public-disclosure/Proof-and-Metadata.pdf) | Working paper · 19 pp. | [Statistical privacy](../public-disclosure/) | [BibTeX](cite/Proof-and-Metadata.bib) · [RIS](cite/Proof-and-Metadata.ris) |
 | [Signed Agreement Profiles for Language Model Releases](../release-lab/paper/Signed-Agreement-Profiles.pdf) | Working paper · Revision 2 · 10 pp. | [Model releases](../release-lab/) | [BibTeX](cite/Signed-Agreement-Profiles.bib) · [RIS](cite/Signed-Agreement-Profiles.ris) |
 | [Which Paired Counts Must a Release Keep? Exact Decisions for Model Updates, Two-Hop TLS and Test Retries](../release-lab/decision-counts/Paired-Counts.pdf) | Working paper · 10 pp. | [Release policies](../release-lab/decision-counts/) | [BibTeX](cite/Paired-Counts.bib) · [RIS](cite/Paired-Counts.ris) |
 | [How Many Bits Preserve the Experts? Exact Precision Allocation for Encrypted Router Releases](../private-router/paper/Private-Routers.pdf) | Working paper · 11 pp. | [Precision allocation](../private-router/) | [BibTeX](cite/Private-Routers.bib) · [RIS](cite/Private-Routers.ris) |

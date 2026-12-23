@@ -1,0 +1,407 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Privacy Across Two Disclosures},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, information theory, privacy, sequential disclosure, mutual information},pdfsubject={An exact tradeoff for distinct outputs on the binary cube}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Privacy Across Two Disclosures}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\II}{\mathsf I}
+\newcommand{\KL}{\mathsf D}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\ball}{\mathcal B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\refstart}{\begingroup\small\begin{thebibliography}{99}\setlength{\itemsep}{4pt}}
+\newcommand{\refend}{\end{thebibliography}\endgroup}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information and privacy \quad / \quad I \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Privacy Across Two Disclosures\par}
+\vspace{6pt}
+{\large An exact tradeoff for distinct outputs on the binary cube\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/public-disclosure}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Two-Disclosures.bib}{Cite this paper}}
+\end{center}
+
+\begin{abstract}
+A uniform binary word is represented twice by public labels. Each label must lie within a fixed Hamming radius of the word, and the second must differ from the first. How little information can be revealed after each observation? We derive the entire Pareto boundary. For dimension $b$ and radius $2\le r\le b-2$, the two individual minima are incompatible. Excess information at the two times equals a pair of binary relative entropies with a common parameter. A weighted intersection inequality proves the converse. A uniform choice among neighboring second labels and a two-level posterior attain every point. We also characterize equality, show exact scaling for independent words, and give a positive limiting penalty for $r/b$ tending to a constant in $(0,1/2)$. The same boundary holds for worst-prior costs. On 1,797 digit images, coordinating two summaries reduces joint feature information by 20.9\% against a distinct-output control with identical single-visit laws.
+\end{abstract}
+
+\section{The question behind the calculation}
+
+Imagine a person choosing a public map to describe a private location. A map may disagree with the location in at most three of seven binary features. On a second visit a rule requires a different map. After one visit, the reader could be left with 64 equally plausible locations. After two, the best joint description could leave 44 equally plausible locations. Can one rule achieve both numbers in sequence?
+
+The obstacle is consistency. The reader's first posterior must be an average of the possible second posteriors. If every best second view overweights the same group of locations, no mixture of those views can yield the best first view. We will identify that group and price the entire compromise in bits.
+
+\topic{Motivation.}
+In a stylized authentication tree, each block $ABCD$ permits omitting either $AB$ or $BC$. A layout grouping the chosen pair costs one auxiliary digest, the other layout two. With $D$ always revealed and one such choice per block, $b$ blocks cost $b+d(x,y)$ digests. A public layout identifier $y$ is a noisy description of the request $x$. Here we suppose the distance, the requested leaves and every other field are concealed from this observer. An ordinary public proof need not have this property.
+
+\smallnote{Reading guide. Sections 2--4 give the model, theorem and intuition. Sections 5--8 contain the converse, construction and equality cases. Sections 9--14 cover scale, robustness, an empirical test and related work.}
+
+\secstart{The experiment and the two benchmarks}
+Let $X$ be uniform on $\bits^b$, with $N=2^b$. The random variables $Y,Z$ are ordered public outputs. A policy may use private randomness, remember $Y$, and choose $Z$ after seeing both $X$ and $Y$. We allow every conditional law satisfying
+\[
+ d(X,Y)\le r,\qquad d(X,Z)\le r,\qquad Y\ne Z
+\]
+almost surely. Distance is Hamming distance. Write $B_s(y)$ for the closed ball, $V_s=\sum_{i=0}^s\binom bi$ for its size, and $V=V_r$. The costs in bits are
+\[
+ I_1=\II(X;Y),\qquad I_2=\II(X;Y,Z).
+\]
+The second quantity counts the entire joint view. It is different from $\II(X;Z\mid Y)$, the increment since the first view. All logarithms in information expressions use base two.
+
+\topic{First benchmark.}
+The conditional distribution given $Y=y$ lives on at most $V$ points. Its entropy cannot exceed $\log V$. Drawing $Y$ uniformly and then $X$ uniformly from its ball gives a uniform marginal for $X$. Hence the smallest possible first cost is
+\[
+ L_1=b-\log V .
+\]
+For $r\ge1$ such an output can be followed by some different admissible label.
+
+\topic{Second benchmark.}
+Let $m_d=|B_r(y)\cap B_r(z)|$ for centers at distance $d$. For $1\le r<b$ the largest intersection for distinct centers is
+\[
+ M=m_1=m_2=2\sum_{i=0}^{r-1}\binom{b-1}{i}
+   =V-\binom{b-1}{r}
+\]
+when $b\ge2$. Section 5 proves the distance ordering. Conditioning on a pair limits entropy to $\log M$. Choose an ordered optimal pair uniformly from a translation-invariant family and then draw $X$ uniformly on the intersection. Translation makes $X$ uniform. Thus $L_2=b-\log M$.
+
+\topic{A legitimate data-generating rule.}
+These arguments specify a joint distribution in reverse order for convenience. With marginal $1/N$ on each $x$, multiplying its joint masses by $N$ gives $P(y,z\mid x)$. Factoring into $P(y\mid x)P(z\mid x,y)$ realizes an ordinary sequential mechanism. No future information is used.
+
+\secstart{The exact tradeoff}
+For $2\le r\le b-2$, set
+\[
+ A=V_{r-2},\quad p=A/V,\quad q=A/M,\quad
+ D(u\|v)=u\log\frac{u}{v}+(1-u)\log\frac{1-u}{1-v}.
+\]
+Here $0<p<q<1$. The Pareto boundary consists of cost pairs that cannot improve either cost without worsening the other.
+
+\begin{theorem}[Two distinct disclosures]\label{t:curve}
+The complete lower Pareto boundary is
+\begin{equation}
+ (I_1,I_2)=\big(L_1+D(u\|p),\ L_2+D(u\|q)\big),
+ \qquad p\le u\le q .
+ \label{e:curve}
+\end{equation}
+Every policy is weakly dominated by a point of this curve. Every point is attained. Its parameter is the probability of the event $d(X,Y)\le r-2$ in the attaining policy.
+\end{theorem}
+
+\begin{center}
+\includegraphics[width=.90\linewidth]{figure.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} For seven bits and radius three the individual minima are 1 and approximately 1.540568 bits. The axes show only the excess above these minima. One millibit is 0.001 bits. The diagonal marks equal excess.}
+
+\topic{One number for a decision.}
+If each time matters equally under a worst-excess criterion, equalize the divergences. The unique minimizer is
+\[
+ u_*=\frac{\log((1-p)/(1-q))}{\log(q(1-p)/(p(1-q)))} .
+\]
+The common excess is the Bernoulli Chernoff information \cite{nielsen}. For the illustrated case $u_*=0.15195637$ and the excess is $0.004526$ bits. This is a small absolute penalty. Its interest lies in the exact dependence on the two output constraints.
+
+\secstart{Where compatibility fails}
+Define the inner event $E=\{X\in B_{r-2}(Y)\}$. Think of the first ball as an inner region and its two outermost shells. Every second center at distance one or two from $Y$ preserves the entire inner region by the triangle inequality.
+
+\begin{proposition}[The two minima cannot coincide]
+For $2\le r\le b-2$, no single policy attains both $L_1$ and $L_2$.
+\end{proposition}
+\begin{proof}
+Equality at the first time requires a uniform posterior on every positive-probability first ball. This gives $\Pr(E)=A/V$. Equality at the second time requires an intersection of size $M$ and a uniform posterior on it. Only distances one and two achieve $M$ in this regime, as proved on the next page. All such intersections contain the same inner region. Therefore $\Pr(E)=A/M>A/V$, a contradiction.
+\end{proof}
+
+\topic{Numerical example.}
+With $b=7,r=3$, the first ball contains $1+7+21+35=64$ possible words. Its inner ball contains eight. A best pair keeps all eight inside an intersection of 44 words. Thus the same hidden event would need probabilities $8/64$ and $8/44$ at once. Randomization over optimal pairs does not remove the discrepancy.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rule & $\Pr(E)$ & $I_1$ & $I_2$\\
+\midrule
+Optimize first view & 0.125000 & 1.000000 & 1.557751\\
+Equalize excess & 0.151956 & 1.004526 & 1.545094\\
+Optimize joint view & 0.181818 & 1.019035 & 1.540568\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} The entries are information costs in bits, rounded independently. The two excesses have different reference points.}
+
+\topic{Why the proof needs more.}
+This contradiction uses the equality cases only. A mechanism allowed to sacrifice some joint privacy might choose centers farther apart. Such centers can remove inner points and alter the mixture. A valid converse must account for all those distances, even when a smaller intersection might give a more favorable distribution over its layers.
+
+\secstart{A weighted intersection inequality}
+Fix $y,z$ with $d(y,z)=d$. Put $a_d=|B_{r-2}(y)\cap B_r(z)|$. Define
+\[
+ \alpha=\frac{V-M}{V-A}=\frac{(b-r)(b-r+1)}{b(b+1)},
+ \qquad \rho=1-\alpha=\frac{M-A}{V-A}.
+\]
+\begin{lemma}\label{l:weighted}
+For $\rho\le\lambda\le1$ and $d\ge1$,
+\[
+ F_d=m_d-(1-\lambda)a_d\ \le\ M-A+\lambda A .
+\]
+Equality holds precisely for $d=1,2$ in the range of Theorem~\ref{t:curve}.
+\end{lemma}
+\begin{proof}
+Compare aligned centers with centers differing at one additional coordinate. For fixed other bits, the number of admissible values of that coordinate decreases by one exactly when the two residual distances equal their respective radii. Otherwise it stays unchanged. For odd $d$ both decreases vanish by parity. At $d=2j$, taking out-of-range binomials as zero, the decreases from $d$ to $d+1$ are
+\[
+ \Delta m=\binom{2j}{j}\binom{b-1-2j}{r-j},\qquad
+ \Delta a=\binom{2j}{j-1}\binom{b-1-2j}{r-j-1}.
+\]
+For $2\le r\le b-2$ this gives $m_0=V$, $m_1=m_2=M$, and $m_2>m_3$. Also $a_1=a_2=A$. Wherever $\Delta m>0$,
+\[
+ \frac{\Delta a}{\Delta m}=\frac{j}{j+1}\frac{r-j}{b-r-j}.
+\]
+For $r\le b/2$ the ratio is at most one, and $\Delta a=0$ if $\Delta m=0$. Thus $F_d$ cannot increase, with a strict drop at $d=2$.
+
+If $r>b/2$ the ratio increases on its positive range. At $j=b-r$, $\Delta m$ vanishes and $\Delta a$ can remain positive. Thereafter both vanish. Hence $F_d$ first decreases and then can increase, and the maximum is at an endpoint. Write $s=b-r\ge2$. At opposite centers $m_b=2V-N$ and $A-a_b=N-V$, so
+\[
+ F_1-F_b=\lambda(N-V)-(V-M)>0 .
+\]
+Indeed $(V-M)/(N-V)<\binom{b-1}r/\binom b{r+1}=(r+1)/b\le\rho$, since $s(s+1)/(b+1)\le s/2\le s-1$. The one-change sign pattern forces the first nonzero step at $d=2$ to be strictly downward. This proves the claim.
+\end{proof}
+
+\secstart{Converse for every randomized rule}
+Let $u=\Pr(E)$ under an arbitrary policy. At the first time, separate the inner event from its complement. Conditional entropy on a set of size $k$ is at most $\log k$, and conditioning cannot increase the entropy of the event indicator. Consequently
+\begin{align*}
+ \HH(X\mid Y)&\le h_2(u)+u\log A+(1-u)\log(V-A)\\
+             &=\log V-D(u\|p),
+\end{align*}
+where $h_2$ is binary entropy with the usual continuous boundary convention.
+
+\topic{The joint view.}
+On the intersection for a particular pair, assign weight $\lambda$ to points in the inner region and one to all others. The sum of the weights is $F_d$. Nonnegativity of relative entropy to the normalized weights gives
+\[
+ \HH(X\mid y,z)\le\log F_d-\Pr(E\mid y,z)\log\lambda .
+\]
+Here and below conditioning on a named value is restricted to positive-probability events. Lemma~\ref{l:weighted} and averaging imply
+\begin{equation}
+ \HH(X\mid Y,Z)\le \log(M-A+\lambda A)-u\log\lambda.
+ \label{e:tilt}
+\end{equation}
+For $p\le u\le q$, choose
+\[
+ \lambda=\frac{u(M-A)}{(1-u)A}.
+\]
+It runs from $\rho$ to 1, exactly the interval needed above. Substitution gives the joint entropy bound $\log M-D(u\|q)$. Subtract both upper entropy bounds from $b$.
+
+\topic{Outside the interval.}
+For $u<p$, keep $\lambda=\rho$ fixed. The right side of \eqref{e:tilt} increases with $u$, so it does no better than the bound at $p$. The first entropy cannot exceed $\log V$. For $u>q$, the first entropy bound decreases with $u$, and the second cannot exceed $\log M$. Thus both regions are dominated by the corresponding endpoints once those endpoints are attained.
+
+\topic{Why a single scalar suffices.}
+The policy itself can use an arbitrary joint distribution on a cube of triples. The common event $E$ yields two entropy bounds with the same parameter. The following construction makes both inequalities equalities throughout the interval. Without that step, the converse would only describe an outer bound on what is possible.
+
+\secstart{An attaining rule and its uniqueness properties}
+Choose $Y$ uniformly. Given $Y=y$, take $Z$ uniformly over all $b+\binom b2$ individual words at distance one or two. Conditional on $(y,z)$, assign mass $u$ uniformly to the $A$ inner words and mass $1-u$ uniformly to the $M-A$ remaining points of the intersection.
+
+\topic{Consistency by adding one coordinate.}
+Translate $y$ to zero and introduce a dummy coordinate $*$. Every single flip $i$ now corresponds to the pair $\{i,*\}$ and every double flip to its original pair. All $\binom{b+1}2$ pairs have equal weight. For an outer point $x$ of weight $r-1$ or $r$ take the complement of its support in $[b]$. Adjoin $*$ exactly when the weight is $r$. The resulting set $T$ has size $k=b-r+1$.
+
+The point misses the second ball exactly when the chosen pair is contained in $T$. For weight $r-1$ only a double outward step can miss. At weight $r$ a single outward step also misses. Both cases have the same miss probability
+\[
+ \frac{\binom k2}{\binom{b+1}2}=\alpha .
+\]
+Thus each outer point has first posterior mass $(1-u)(1-\alpha)/(M-A)=(1-u)/(V-A)$. Inner points have mass $u/A$. Translation gives uniform $X$. Both entropy bounds are tight and the two divergences move in opposite directions. This completes Theorem~\ref{t:curve}.
+
+\begin{corollary}[A forced transition]
+At every point of the boundary, $Z$ given any supported $y$ is uniform over its individual distance-one and distance-two neighbors.
+\end{corollary}
+\begin{proof}
+Equality requires the two-level posteriors above by strictness in the lemma and the entropy inequalities. Consequently every $k$-set $T$ has the same sum of pair weights. Fix vertices $i,j$ and swap them in $T$. The differences $w_{i\ell}-w_{j\ell}$ sum to zero on every $(k-1)$-subset of the other $b-1$ vertices. Since $1\le k-1\le b-2$, one-element replacements force these differences all equal, and hence zero. All edge weights coincide. This is a special inclusion matrix argument \cite{gottlieb}.
+\end{proof}
+\smallnote{Uniform over neighbors assigns probabilities $2/(b+1)$ and $(b-1)/(b+1)$ to the two distances. A fair choice of distances generally fails. The corollary does not assert uniqueness of the first marginal.}
+
+\secstart{Boundary cases and independent repetitions}
+\topic{Radius one.}
+For $b\ge2$ choose the first ball uniformly and use its uniform posterior. Every two-element subset of this ball is its intersection with a second optimal ball. After translating the first center to zero, the pair $\{0,e_i\}$ uses center $e_i$. A pair $\{e_i,e_j\}$ uses center $e_i+e_j$, with binary addition. Pick an unordered pair uniformly and then one of its points uniformly. This realizes both minima. The usual notation $e_i$ means the word with a single 1 at position $i$.
+
+\topic{Large radii.}
+At $r=b-1$ each ball omits exactly one antipode. For $b\ge2$, choose two distinct admissible centers uniformly without replacement given $X$. Each compatible label pair has the same likelihood for every compatible $x$. First and second posteriors are uniform on $N-1$ and $N-2$ words. At $r=b$ the labels can be chosen independently of $X$. At $r=0$ two distinct outputs are impossible. If repetition of the same label is allowed, taking $Z=Y$ makes both views cost $L_1$.
+
+\begin{theorem}[Independent source words]\label{t:product}
+For $2\le r\le b-2$, take $n$ independent uniform input words. Require the radius and distinctness conditions separately on each pair $(Y_i,Z_i)$. Allow arbitrary correlations in the mechanism. The complete two-time boundary for the arrays is $n$ times \eqref{e:curve}.
+\end{theorem}
+\begin{proof}
+Let $W_i=Y_i$ for the first view or $W_i=(Y_i,Z_i)$ for the joint view. By independence and conditional subadditivity,
+\[
+ \II(X^n;W^n)\ge\sum_{i=1}^n\II(X_i;W_i).
+\]
+The marginal mechanism in each coordinate is admissible. Apply Theorem~\ref{t:curve} to dominate its cost pair by one at $u_i\in[p,q]$. Convexity of both divergences gives the two lower bounds evaluated at the common average $\bar u=n^{-1}\sum_i u_i$, multiplied by $n$. Independent copies of the attaining rule achieve them.
+\end{proof}
+\smallnote{The two times within a coordinate describe one and the same hidden word. The coordinates in this theorem are separate independent words. A single word observed many times is a different problem.}
+
+\secstart{Magnitude, limits and a numerical cross-check}
+\topic{Weighted objectives.}
+For $0<w<1$, minimizing $wI_1+(1-w)I_2$ gives
+\[
+ \frac{u}{1-u}=
+ \left(\frac{p}{1-p}\right)^w
+ \left(\frac{q}{1-q}\right)^{1-w}.
+\]
+This follows by taking the derivative of the weighted divergences. The equal-excess point instead minimizes their maximum because one increases and the other decreases on $[p,q]$.
+
+\topic{A growing word.}
+Suppose $r/b\to\tau$ with $0<\tau<1/2$. Then
+\[
+ p\longrightarrow\left(\frac{\tau}{1-\tau}\right)^2,\quad
+ \frac{M}{V}\longrightarrow 2\tau,\quad
+ q\longrightarrow\frac{\tau}{2(1-\tau)^2}.
+\]
+Indeed $\binom b{r-j}/\binom br$ tends to $(\tau/(1-\tau))^j$ and is bounded by a summable geometric sequence for all sufficiently large $b$. Summing over $j\ge0$ and $j\ge2$ gives the first limit. Subtracting $\binom{b-1}r/V$ from one gives the second, hence the third. At $\tau=1/5$ the limiting pair is $1/16,5/32$, giving a minimax excess near $0.01719$ bits per word. This is positive yet vanishes when normalized by the word length.
+
+\topic{An independent numerical bound.}
+One can check the frontier without assuming its two-level tilt. Let $c_{dj}$ count points in a distance-$d$ intersection at distance $j$ from the first center. Choose any real potential $\theta_j$ per shell. The two applications of the entropy inequality with opposite potentials give
+\begin{align*}
+ w\HH(X\mid Y)&+(1-w)\HH(X\mid Y,Z)\\
+ &\le w\log\sum_j\binom bj e^{\theta_j}
+ +(1-w)\max_d\log\sum_j c_{dj}e^{-w\theta_j/(1-w)} .
+\end{align*}
+Both sums use $0\le j\le r$ and $d$ ranges over nonempty intersections of distinct centers. The expected potentials cancel. Minimizing the right side numerically offers an independent test using all distances. Exponentials use base $e$ and outer logarithms base two.
+
+\secstart{Reproduction and interpretation}
+The companion code builds a synthetic finite probability space. There are no patient records, model checkpoints or external service requests. Each check addresses a different part of the argument.
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+File & Test & Count\\
+\midrule
+\texttt{prefixes.py} & Small parameter pairs, $b=4,\ldots,9$ & 21\\
+ & Second-center and source pairs & 1,975,536\\
+ & Rational conditional mixtures & 63\\
+ & Parameter pairs through $b=64$ & 1,891\\
+ & Distances, both tilt endpoints & 83,204\\
+\texttt{rigidity.py} & Full-rank matrices modulo 101 & 45\\
+\texttt{optimize.py} & Weighted numerical checks & 105\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{What was checked.}
+With the first center fixed at zero by translation, the small cases enumerate every second center and source word. Exact binomial calculations check the weighted lemma at both endpoints of its affine interval. The matrix tests exhibit nonzero minors over a prime field, hence nonzero integer minors. These verify the finite instances of the uniqueness calculation.
+
+The numerical check used five weights $0.1,0.3,0.5,0.7,0.9$ for each small parameter pair. It reevaluated the maximum over all distances at the fitted potentials. The largest absolute difference from the analytic weighted optimum was below $10^{-10}$ bits on this run. A direct optimization over near-zero probability cells was less stable. Only the potential-based check is used in the reported comparison. Numerical agreement does not prove the formula.
+
+\topic{What might matter in practice.}
+A privacy designer deciding whether to require a different visible identifier can quantify the cost of that rule under an explicit source distribution. The larger effect in Table 1 comes from requiring a second distinct description. The additional price of optimizing the two views together is much smaller. No application should assume these magnitudes without checking the distribution, the actual observer and which labels must be distinct.
+
+\topic{An open direction.}
+For a third distinct center the posterior is restricted to a triple intersection. Does a bounded number of common inner events still describe the full three-time boundary? A useful first test is to compare optimal mixtures of the orbits of center triples at small dimension.
+
+\secstart{Unknown input frequencies}
+The examples so far start with uniform words. An engineer often knows the list of possible words but has no stable estimate of their frequencies. For a fixed randomized rule $W$ let its two costs now be the separate suprema of $\II(X;Y)$ and $\II(X;Y,Z)$ over \emph{all} source distributions. Impose the radius and distinctness conditions on every row.
+
+\begin{theorem}[Robust version]
+For $2\le r\le b-2$ the same frontier \eqref{e:curve} gives the minimum pairs of worst-prior costs. For the attaining rule of Section 7 and either observed output $O=Y$ or $O=(Y,Z)$, let $Q$ be its output law under uniform input $U$. With any input law $P$,
+\[
+ \II_P(X;O)=\II_U(X;O)-D(PW_O\|Q).
+\]
+Here $W_O$ is the conditional law of $O$ given $X$. The identity is in bits.
+\end{theorem}
+\begin{proof}
+Translate the input and each label by the same binary word. All masses in the Section 7 construction are unchanged. Hence the row distributions of $W_O$ are permutations of one another and $Q$ is invariant under those permutations. Every row has the same divergence to $Q$. Averaging over uniform inputs identifies that divergence with $\II_U$. For any other input law, split the logarithm in the divergence by inserting the actual output probability between the two probabilities in its ratio. Summing yields
+\[
+ \sum_x P(x)D(W_O(\cdot\mid x)\|Q)
+ =\II_P(X;O)+D(PW_O\|Q).
+\]
+The reference $Q$ covers every row, so the expression is finite. Uniform inputs maximize both costs of the constructed rule. Any alternative rule must cover the uniform prior among its worst-case comparisons. The original converse therefore remains sharp.
+\end{proof}
+
+\topic{What the guarantee buys.}
+A designer can certify a ceiling before selecting a source distribution. The empirical cost may be smaller. A known distribution may even justify a different policy. The proof gives an exact adjustment from the uniform benchmark for these channels. It uses standard symmetry of finite channels, with the same construction attaining the two capacity bounds simultaneously.
+
+\secstart{Holding both visits individually fixed}
+Consider two requests for distinct public representatives of the same seven-bit feature vector. Each may change up to three bits. Set $u=q$ in Section 7, the joint optimum. An encoder can sample two offsets $(a,c)$ uniformly over
+\[
+ \mathcal E=\{(a,c): |a|,|c|\le3,\ 1\le d(a,c)\le2\},
+ \quad (Y,Z)=(X\oplus a,X\oplus c).
+\]
+Here $|a|$ is the Hamming weight. There are $28\cdot44=1{,}232$ ordered pairs, by first fixing their nonzero difference. The first and second offset laws coincide. Call the common law $p_i$. Each inner offset has 28 partners and each outer offset has 18 by Section 7. Thus $p_i=1/44$ at weights zero and one, and $9/616$ at weights two and three.
+
+\topic{A matched control.}
+Keep both marginals exactly, prohibit repetition and maximize conditional randomness of the pair. Work only on the 64 offsets of positive mass. Choose $c_0\in(0,1)$ with
+\[
+ w_i=\tfrac12(1-\sqrt{1-4c_0 p_i}),\qquad
+ \sum_i w_i=1,\qquad B_{ij}=\frac{w_iw_j}{c_0}\one_{\{i\ne j\}}.
+\]
+The sum is continuous and strictly increasing from zero to a value larger than one, since at $c_0=1$ each small root exceeds $p_i$. This proves existence and uniqueness. Row and column sums equal $w_i(1-w_i)/c_0=p_i$. For any competing coupling $A$ with those marginals and zero diagonal, the cross entropy against $B$ equals $\HH(B)$ since $\log B_{ij}$ separates on the support. Thus $\HH(B)-\HH(A)=D(A\|B)\ge0$, with equality only at $B$.
+
+\topic{Why this comparison is useful.}
+Each method has identical distributions for either visit conditional on every source word. Consequently every score calculated from just one visit and the original word has identical expectation. Any difference in joint information comes from how the two visits are linked. Fixed-marginal coupling questions also arise in information decomposition \cite{broja}. Here the distinct-output requirement rules out simply returning the first representative again.
+
+\secstart{An application to handwritten images}
+Use all 1,797 images in the UCI optical digits test set supplied with scikit-learn \cite{digits}. Convert each $8\times8$ grayscale image into seven flags. A flag is one when the mean in its rectangle is at least eight on the $0$--$16$ scale. The half-open row and column ranges, starting at zero, are
+\[
+ (0{:}2,2{:}6),\ (1{:}4,1{:}4),\ (1{:}4,4{:}7),\ (3{:}5,2{:}6),
+ \quad (4{:}7,1{:}4),\ (4{:}7,4{:}7),\ (6{:}8,2{:}6).
+\]
+The resulting empirical source $X$ contains 93 distinct words. Let $D$ denote the original digit class. The observer sees the representatives only. Use the empirical distribution of $(D,X)$ and integrate over the entire finite channel for each method. No classifier is trained. All rows have expected distance $2.306818$ per visit.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & $\II(X;Y)$ & $\II(X;Y,Z)$ & $\II(D;Y)$ & $\II(D;Y,Z)$\\
+\midrule
+Coordinated & 0.93859 & 1.42634 & 0.23343 & 0.34304\\
+Matched distinct & 0.93859 & 1.80269 & 0.23343 & 0.46941\\
+Independent & 0.93859 & 1.78912 & 0.23343 & 0.46550\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Mutual information in bits. The independent baseline permits repetition, occurring with probability 0.01609. Both main policies prohibit it.}
+
+Compared with the matched control, coordination reduced joint feature information by $20.9\%$ and digit-class information by $26.9\%$. At thresholds six and ten, the feature comparison was $1.28535$ versus $1.60790$ and $1.14313$ versus $1.41361$ bits respectively. The ordering persisted in these sensitivity checks.
+
+\topic{Practical boundary.}
+A system that must send different summaries can sample the pair once and retain the second label for the next visit. This uses state and assumes the underlying word stays fixed. The comparison concerns the empirical distribution of this dataset. It does not establish a reduction for every prior, a person-level privacy guarantee or preservation of an arbitrary two-visit task. The script \texttt{visits.py} verifies both marginals, the radius constraints and the capacity identity.
+
+\secstart{Related work and contribution boundary}
+Hard distortion privacy already formalizes mandatory accuracy at every output \cite{liao}. Successive refinement asks whether one description can be refined without departing from individual optima \cite{equitz}. Hierarchical privacy, lossless multiple release and sequential information design study related compatibility questions under other visibility rules and constraints \cite{girgis,andersson,taylor}. Sequence reconstruction studies intersections of error balls \cite{junnila}.
+
+The candidate contribution is the exact pair of prefix costs for distinct Hamming-constrained labels, obtained by a weighted overlap comparison and a consistent posterior construction. The forced transition and independent-word result sharpen that claim. Classical components include entropy maximization on finite supports, static ball intersections, incidence rank and Chernoff geometry. We did not identify an identical frontier in this targeted search. That is not a proof of priority.
+
+\refstart
+\bibitem{liao} J. Liao, O. Kosut, L. Sankar and F. P. Calmon.
+\href{https://arxiv.org/abs/1806.00063}{Privacy Under Hard Distortion Constraints}, 2018.
+\bibitem{equitz} W. H. R. Equitz and T. M. Cover.
+\href{https://isl.stanford.edu/~cover/papers/transIT/0269equi.pdf}{Successive Refinement of Information}. IEEE Trans. Inf. Theory 37, 269--275, 1991.
+\bibitem{girgis} A. M. Girgis, D. Data, K. Chaudhuri, C. Fragouli and S. Diggavi.
+\href{https://arxiv.org/abs/2005.11651}{Successive Refinement of Privacy}, 2020.
+\bibitem{andersson} J. D. Andersson, L. Retschmeier, B. Nelson and R. Pagh.
+\href{https://proceedings.mlr.press/v267/andersson25a.html}{Private Lossless Multiple Release}. ICML, 2025.
+\bibitem{taylor} S. Taylor, P. K. Vippathalla and J. Coon.
+\href{https://arxiv.org/abs/2601.21859}{Adaptive Privacy of Sequential Data Releases Under Collusion}. Preprint, 2026.
+\bibitem{junnila} V. Junnila, T. Laihonen and T. Lehtil\"a.
+\href{https://www.utupub.fi/server/api/core/bitstreams/628f4c0f-748c-4a5f-baf8-d07f4d7b7c78/content}{The Levenshtein's Sequence Reconstruction Problem and the Length of the List}. Author manuscript.
+\bibitem{gottlieb} D. H. Gottlieb.
+\href{https://www.math.purdue.edu/~gottlieb/Bibliography/Incidence.pdf}{A Certain Class of Incidence Matrices}. Proc. AMS 17, 1233--1237, 1966.
+\bibitem{nielsen} F. Nielsen. \href{https://doi.org/10.3390/e24101400}{Revisiting Chernoff Information with Likelihood Ratio Exponential Families}. Entropy 24, 1400, 2022.
+\bibitem{digits} E. Alpaydin and C. Kaynak.
+\href{https://doi.org/10.24432/C50P49}{Optical Recognition of Handwritten Digits}. UCI, 1998. CC BY 4.0. We aggregate seven regional indicators from the \href{https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html}{scikit-learn test subset}.
+\bibitem{broja} N. Bertschinger et al.
+\href{https://doi.org/10.3390/e16042161}{Quantifying Unique Information}. Entropy 16, 2161--2183, 2014.
+\refend
+\end{document}

@@ -2,6 +2,16 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · [Research papers](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
+## [Information and privacy across public disclosures](public-disclosure/)
+
+Three working papers by Edgar Uribe cover sequential disclosure, Hamming-code layouts and statistical simulation. The package contains full proofs, LaTeX sources, 16 reproducible experiments and five additional tests.
+
+- [Privacy Across Two Disclosures](public-disclosure/Two-Disclosures.pdf) holds the behavior of each visit fixed. Coordinating the two visits reduced joint feature information by 20.9% in a handwritten-digit experiment.
+- [The Cost of a Public Layout](public-disclosure/Public-Layouts.pdf) proves a sharp threshold of 24 templates near the seven-bit perfect-code endpoint.
+- [What the Proof Leaves Public](public-disclosure/Proof-and-Metadata.pdf) classifies when a single simulator is optimal at every fixed horizon and compares two binary record formats.
+
+[Cite the three papers](public-disclosure/CITATION.md) · [Download the research kit](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/public-disclosure/Privacy-Research-Kit.zip) · [Read the literature review](public-disclosure/PRIOR-ART.md)
+
 ## [Signed Agreement Profiles for Language Model Releases](release-lab/paper/Signed-Agreement-Profiles.pdf)
 
 A model update can change fewer tokens overall and still miss a customer's agreement target on more texts. On four of five Qwen4 adapters, the preferred bf16 method depended on the threshold. Explore the 18 smaller pairs and the five larger-model evaluations separately.
@@ -22,6 +32,7 @@ How much pairing information does a team need to preserve its release rules? Thi
 
 | Research area | Start here | Paper or results | Reproduce |
 | --- | --- | --- | --- |
+| Information theory and privacy | [Public disclosures](public-disclosure/) | [Three papers](public-disclosure/CITATION.md) | [Experiments](public-disclosure/atlas/) |
 | Signed release checks | [Model release lab](release-lab/) | [Consolidated paper](release-lab/paper/Signed-Agreement-Profiles.pdf) | [Benchmark](release-lab/benchmark.py) · [All cohorts](release-lab/analysis.json) |
 | Model release quality | [Prediction gate](trained-router/gate-cli/) | [Release paper](trained-router/paper/Model-Release-Gates.pdf) | [111 comparisons](trained-router/gate-replay.json) · [Adapter analysis](trained-router/fair-report/) |
 | Trained expert routers | [Rounding experiment](trained-router/) | [Quantization paper](trained-router/paper/Contrast-Rounding.pdf) | [Follow-up results](trained-router/contrast.json) · [Checks](trained-router/contrast-review/) |

@@ -1,0 +1,451 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What the Proof Leaves Public},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, information theory, privacy, zero knowledge, simulation, padding},pdfsubject={Zero knowledge, public metadata and the price of padding}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape What the Proof Leaves Public}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\II}{\mathsf I}
+\newcommand{\KL}{\mathsf D}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\ball}{\mathcal B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\refstart}{\begingroup\small\begin{thebibliography}{99}\setlength{\itemsep}{1pt}}
+\newcommand{\refend}{\end{thebibliography}\endgroup}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information and privacy \quad / \quad III \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries What the Proof Leaves Public\par}
+\vspace{6pt}
+{\large Zero knowledge, public metadata and the price of padding\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/public-disclosure}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Proof-and-Metadata.bib}{Cite this paper}}
+\end{center}
+
+\begin{abstract}
+A proof can hide a witness perfectly conditional on a public field that already identifies it. We separate these effects in a finite experiment. For balanced families of admissible public messages we reduce the least worst-case expected padding cost at a specified simulation error to a linear program with two constraints. We combine a small graph-isomorphism proof with a three-bit public channel and count complete transcript laws. For a repeated family with one fixed witness, a single causal simulator attains the minimax total variation radius at every deterministic horizon. For uniform subset tests we classify when simultaneous optimality survives. An implemented telemetry format illustrates the cost of changing what is visible. These are distributional results for explicit models. They give neither a protection guarantee for unmodeled observables nor an implementation benchmark.
+\end{abstract}
+
+\section{The envelope is part of the conversation}
+Imagine eight people who can each supply a valid answer to the same puzzle. A referee can reproduce the conversation without knowing which answer was used. Now suppose the envelope is small on one in eight occasions. Whenever it is small, the return label names the person. Can the referee still reproduce everything that was observable?
+
+The answer depends on what the referee gets for free. Given the envelope, reproducing the conversation may be easy. Given only the puzzle, even an unlimited referee cannot reproduce the envelope distribution perfectly for all eight people. We measure the smallest worst-case discrepancy, then ask what it costs to reduce it.
+
+\topic{Reading guide.}
+Sections 2 and 3 separate the two promises. Sections 4--6 price the public field. Section 7 combines both parts in one exact experiment. Sections 8 and 9 ask what a simulator can do over time without knowing when observation will end. Sections 11--15 classify subset tests and price conflicts. Sections 16--17 compare serialized records.
+
+\smallnote{All examples are synthetic. The mathematical questions concern public information chosen by the designer. No assumption about computational hardness is required.}
+
+\secstart{Which information does the simulator receive?}
+Fix one permitted public output $a$ and a finite nonempty set $F$ of private inputs consistent with it. This set is the \emph{fiber} of $a$. Suppress $a$ in the notation. Let $P_x$ be the law of finite public metadata $M$ given $x\in F$. Let $W$ denote the rest of the transcript. Write
+\[
+ \TV(P,Q)=\tfrac12\sum_v|P(v)-Q(v)|
+ =1-\sum_v\min\{P(v),Q(v)\},\qquad
+ \rho(P)=\min_Q\max_{x\in F}\TV(P_x,Q).
+\]
+The minimization allows one law independent of $x$. This is a statistical simulation distance from a constant experiment, within the framework of comparison of experiments \cite{rag}. It places no time bound on the simulator. The observer can distinguish events of any size.
+
+\begin{proposition}[Public projection]
+If $\Pr_x(M=m,W=w)=P_x(m)K_m(w)$ with a common conditional kernel, the radius of the joint law equals $\rho(P)$. If instead for every $x$ the actual joint law is within $\eta$ of $P_xK$ and has marginal $P_x$, its radius lies in $[\rho(P),\rho(P)+\eta]$.
+\end{proposition}
+\begin{proof}
+Projecting any joint simulator onto $M$ cannot increase distance. Conversely, run an optimal marginal simulator followed by $K_m$. The absolute differences in each block sum to $|P_x(m)-Q(m)|$ because $K_m$ is normalized. The approximate bound follows by the triangle inequality.
+\end{proof}
+
+\topic{Two boundary cases.}
+Exact output-only simulation requires identical rows. For a deterministic field taking $k$ different values, the optimal simulator is uniform over them and the radius is $1-1/k$. More generally let $B_x$ be the nonempty set of legal metadata for input $x$. Optimizing over all rows supported there gives the familiar hard-constraint value \cite{liao}
+\[
+ \min_{P}\rho(P)=1-\max_Q\min_x Q(B_x).
+\]
+Indeed no overlap can exceed $Q(B_x)$. Conditioning $Q$ on $B_x$ attains this bound, with any legal row if that mass vanishes. Section 4 adds a price for the chosen metadata.
+
+\secstart{A proof small enough to count exactly}
+Use the classical graph-isomorphism example \cite{gmw}. The public graphs $G_0,G_1$ have the same labeled vertex set. A witness is a permutation $\pi$ with $\pi G_0=G_1$. Using fresh uniform permutation $\sigma$, the prover sends $T=\sigma G_0$. The verifier sends one bit $c$ and receives
+\[
+ \tau=\sigma\pi^{-c}, \qquad \text{checking that }\tau G_c=T.
+\]
+Composition acts right to left. Completeness follows by substitution. If the two public graphs are nonisomorphic, their sets of relabelings are disjoint. A fixed first message can then answer at most one of two uniform challenges, giving soundness error at most $1/2$ for that honest challenge distribution.
+
+\topic{Exact simulation for a fixed rule.}
+For a true statement, fix the verifier's legal bit-valued rule $f_m$ after any public metadata $m$. Guess $c$ uniformly, draw $\tau$ uniformly and put $T=\tau G_c$. Keep the triple precisely when $f_m(T)=c$. Repeat privately until successful. The two graphs have the same orbit and every orbit element has the same number of preimages under a uniform relabeling. Thus $T$ is independent of the guess and each attempt succeeds with probability $1/2$.
+
+Every honest $\sigma$ corresponds to one accepted pair $(c,\tau)$, with inverse $\sigma=\tau\pi^c$. The retained pairs are uniform. This proves equality of the transcript laws and an expected two internal trials. Internal trial counts are outside the view. This restricted experiment illustrates the simulation idea of \cite{gmr}.
+
+\topic{Four vertices.}
+Two labeled four-cycles have eight possible isomorphisms and three possible first messages. The eight Boolean maps on these three messages give $8\cdot8=64$ witness-rule comparisons. All conditional histograms match exactly. A separate check partitions all $64^2$ ordered pairs of simple labeled graphs on four vertices into 556 isomorphic and 3,540 nonisomorphic pairs.
+
+\smallnote{If a separate tag reveals the witness index with probability $\alpha$ and otherwise prints a common symbol, the radius is $7\alpha/8$. A uniform draw among the eight indices on the disclosure branch attains the average-overlap bound. The conditional proof contributes zero additional distance.}
+
+\secstart{Pricing the visible field}
+Partition the metadata alphabet into tiers $t$ costing $c_t$, with $c_0$ the lowest. Assume all inputs admit a tier-zero message. In each tier every individual message is legal for at most a fraction $\lambda_t>0$ of $F$. Assume a distribution $q_t$ on that tier gives \emph{each} input compatible mass exactly $\lambda_t$. These balance conditions can be checked on the incidence matrix of inputs and messages.
+
+\begin{theorem}[Balanced tiers]\label{price}
+For $0\le\varepsilon\le1$, minimize $\max_x\EE_{P_x}c(M)$ over legal rows with $\rho(P)\le\varepsilon$. The exact price is
+\[
+ C(\varepsilon)=\varepsilon c_0+
+ \min_{z\ge0}\Big\{\sum_t c_t z_t:
+    \sum_t z_t=1-\varepsilon,\quad
+    \sum_t z_t/\lambda_t\le1\Big\}.
+\]
+It is finite precisely when $\max_t\lambda_t\ge1-\varepsilon$.
+\end{theorem}
+\begin{proof}
+Choose a simulator $Q$ meeting the bound. For each input trim the pointwise minimum of $P_x$ and $Q$ to mass $1-\varepsilon$. Average its mass in each tier over inputs to obtain $z_t$. Each individual message contributes at most its $Q$-mass times its legal fraction. Hence $z_t\le\lambda_t Q(t)$. The residual $\varepsilon$ in each real row costs at least $\varepsilon c_0$. The average cost bounds the worst-case cost from below.
+
+Conversely let $Q$ allocate mass $z_t/\lambda_t$ according to $q_t$ in tier $t$ and distribute any spare mass arbitrarily. For each $x$, retain only the legal part of those allocated submeasures. This gives exactly $z_t$ per tier. Complete the real row with mass $\varepsilon$ at any legal cheapest message. The common part certifies the required overlap and all rows have the stated cost. Concentrating the required mass in a tier of maximum coverage proves sufficiency for feasibility. Necessity follows by summing the constraints.
+\end{proof}
+
+\topic{A geometric shortcut.}
+An optimal vertex has at most two positive $z_t$. For $\varepsilon<1$ mix the points $(1/\lambda_t,c_t)$ with mean first coordinate at most $1/(1-\varepsilon)$ and minimize height. A cheapest residual message can introduce a third tier. The weights of the matched portion need not equal the simulator's probabilities.
+
+\secstart{A worked model with a permitted output}
+Let $x\in\bits^b$ and let the permitted output be a binary linear measurement $s=Hx$, with arithmetic over $\mathbb F_2$. Every nonempty fiber is a translate of $C=\ker H$. The observer also sees a center $y$ in that same fiber and a nonnegative integer tier $t\le b$ with $d(x,y)\le t$. Charge $t$ units of variable capacity. Headers and any fixed proof cost are excluded.
+
+If $A_j$ counts words of weight $j$ in $C$, the compatible fraction for any center and the mass of compatible centers under a uniform draw both equal
+\[
+ \lambda_t=\frac{1}{|C|}\sum_{j=0}^t A_j.
+\]
+Indeed $x\oplus y$ ranges over the kernel. Thus the entire price calculation uses a weight enumerator. Even if two codes have different geometry, an identical weight distribution gives an identical price in this model.
+
+\topic{What else can be visible?}
+As a separate experiment, an ideal dealer draws uniform $R\in\bits^b$ and privately gives $R$ and $x\oplus R$ to two honest parties. They publish
+\[
+ U=HR,\qquad V=H(x\oplus R),\qquad U\oplus V=s.
+\]
+A simulator knowing $s$ samples $U$ uniformly from the image of $H$ and derives $V$. For either party's individual view, draw its share uniformly, compute its public message, and derive the other message from $s$. Each simulator is exact. With independent metadata coins, each view separately supplies the common kernel in Section 2.
+
+\topic{Counting the views.}
+We enumerate all input-mask pairs in three experiments, namely $H=0$ on three bits, overall parity on four, and the three-row Hamming check matrix on seven. There are $64+256+16{,}384=16{,}704$ pairs. Comparing the public view and two individual views at each input gives $3(8+16+128)=456$ exact histogram matches, including nonzero syndromes.
+
+\smallnote{The joint shares determine $x$. The experiment assumes a trusted dealer, honest behavior and separate observers. It offers no collusion resistance or proof of correct share generation. Work on proofs for secret-shared data \cite{boneh} addresses a stronger task.}
+
+\secstart{What a small allowance can buy}
+Take the seven distinct nonzero binary columns of length three for $H$. The kernel has 16 words and weight polynomial $1+7z^3+7z^4+z^7$. For example, an unordered pair of columns determines a third summing with them to zero. Each triple is counted three times, giving $\binom72/3=7$ triples. Complementing gives seven words of weight four. Together with zero and all ones this exhausts the kernel.
+
+\begin{center}
+\includegraphics[width=.96\linewidth]{figure.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} Minimum expected variable cost for one observer in a single fiber. The line follows Theorem~\ref{price}. Dots denote budgets checked with a separate linear program over all conditional probabilities.}
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$\varepsilon$ & $0$ & $1/32$ & $1/16$ & $1/8$ & $1/4$ & $1/2$ & $15/16$\\
+$C(\varepsilon)$ & $7$ & $43/8$ & $15/4$ & $24/7$ & $39/14$ & $3/2$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{A sharp tradeoff with a warning.}
+At $\varepsilon=1/16$ the simulator draws a uniform center at tier four. For each input, 15 centers are valid. Use each at probability $1/16$ and put the remaining $1/16$ on $(x,0)$. The overlap is $15/16$ and the variable cost is $4(15/16)=3.75$. Exact simulation requires seven units.
+
+The tier-zero branch names the entire private word. A design that rules out such events needs another constraint. In particular, a small statistical error can coexist with complete disclosure on some observations. The ratio of these two costs is specific to variable tier units, with no conversion to application bytes or latency.
+
+\secstart{Putting the envelope and proof together}
+Return to the two four-cycles. Number their eight isomorphisms in lexicographic order, $x\in\{0,\ldots,7\}$. Think of $x$ as three bits. This deliberately small enumeration makes the private choice unambiguous. It is not meant to make the puzzle difficult. Use independent coins for the proof and metadata.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Visible field & Real message law given $x$ & Simulator law\\
+\midrule
+Short, tier 0 & $y=x$ with mass $1/8$ & Never\\
+Long, tier 2 & Each $y$ with $d(x,y)\le2$ has mass $1/8$ & All eight, $1/8$ each\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The seven common long labels have total mass $7/8$. The real expected price is $2(7/8)=7/4$. For this fixed encoder each possible message is supported by at most seven of eight rows. Averaging over the rows bounds the overlap with any simulator by $7/8$. This establishes the optimal radius $1/8$. Allowing all tiers from zero to three, Theorem~\ref{price} gives the same $7/4$ as the minimum possible cost at this radius.
+
+\topic{The complete observation.}
+The verifier sees $m=(y,t)$, then $T$, chooses $c=f_m(T)$, and receives $\tau$. At a fixed $m$, Section 3 gives the same normalized law for the triple on each side of the comparison. Summing over $m$ therefore preserves radius $1/8$ even if the rule depends on the envelope.
+
+\topic{A full enumeration.}
+For every witness, every one of 16 fields, and all eight local rules, compare both proof kernels at that field. All 1,024 comparisons pass, including the unused blocks. There are 448 blocks of positive mass on both sides. Distinct fields index disjoint parts of the visible transcript, so checking each possible local contribution suffices for all $8^{16}$ deterministic rule combinations.
+
+We also materialize 128 whole histogram pairs. Half use a rule independent of the field. The rest vary the rule with both tier and center. In every pair the common mass is $168/192$. Thus the example counts the joint view directly as well as through its marginal law.
+
+\smallnote{The smallest branch still names the witness. Treating the field as given to both simulators would answer a different question.}
+
+\secstart{A simulator that does not need an end date}
+For the long messages only, replace $y$ by its three-bit complement $J$. Leave short labels unchanged. This invertible renaming turns Section 7 into a simpler experiment. A label $J$ is uniform on eight values. Its tag is short exactly when $J=x$. Repeat with the \emph{same} private $x$.
+
+More generally take $q\ge2$ possible inputs and a label stream independent of the private input. Assume the law of every prefix is invariant under every permutation of the $q$ label names. The draws may be dependent in time. At step $i$ release $(J_i,\one_{\{J_i=x\}})$. Let $D_r$ count distinct labels in the first $r$ steps.
+
+\begin{theorem}[One process for all fixed horizons]\label{online}
+For every deterministic $r\ge1$ the minimax radius of the complete tagged prefix is
+\[
+ \rho_r=1-\frac{1}{q}\EE\max\{1,q-D_r\}.
+\]
+A single causal simulator attains these radii simultaneously.
+\end{theorem}
+\begin{proof}
+For a label string $j$ of probability $\mu_j$ and $d$ distinct names, each seen name as private input yields a distinct tag pattern of multiplicity one. All $q-d$ unseen names yield the all-long pattern. Write $h(j,w)$ for the number of inputs yielding pattern $w$. For any simulator $Q$ the mean overlap over inputs is
+\[
+ \frac1q\sum_{j,w}h(j,w)\min\{\mu_j,Q(j,w)\}
+ \ \le\ \frac{1+\sum_j\mu_j(q-d_j-1)_+}{q}.
+\]
+Here $d_j$ counts names in $j$ and $v_+=\max(v,0)$. Charge the first unit of each multiplicity to $Q$. Only the all-long pattern can contribute more. The worst overlap cannot exceed this mean.
+
+Generate the true label process. Send long tags until the draw that first completes the set of all names. On that draw remember the newly seen name and send short. Thereafter mark exactly its occurrences short. If the set never completes, keep sending long. Each realized prefix selects a largest class of inputs, including after completion because the remembered name was previously unseen. This achieves the bound on average. Label symmetry equalizes the overlaps for all inputs. The rule uses only the past and present.
+\end{proof}
+
+\secstart{What repeated observation means for a person}
+Give the input a uniform prior, used only for this interpretation. Conditional on the raw labels, all compatible inputs for a realized tag string are equally probable. A class of $h$ possible inputs occurs with probability $h/q$ and contributes $(h/q)(1/h)=1/q$ to optimal identification. There are $D_r$ singleton classes for seen names and one further class if an unseen name remains. Therefore
+\[
+ p_{\rm correct}=\frac{\EE[D_r+\one_{\{D_r<q\}}]}{q}
+              =\frac1q+\rho_r.
+\]
+In this family the minimax simulation error is exactly the absolute increase in the probability of correctly naming the input. For a counterexample outside this family, a deterministic field splitting four inputs into two equal pairs has radius $1/2$ and raises correct identification by just $1/4$.
+
+\topic{Independent uniform labels.}
+Write $L_r=\sum_{i=0}^q(-1)^i\binom qi(q-i)^r$ for the number of strings containing every name, by inclusion-exclusion. The expected number missing is $q(1-1/q)^r$. Replacing zero missing by one in Theorem~\ref{online} gives
+\[
+ \rho_r=1-(1-1/q)^r-\frac{L_r}{q^{r+1}}.
+\]
+A product of the one-step all-long simulators has error $1-(1-1/q)^r$. It is optimal up to step $q-1$. From step $q$ onward it sometimes generates an all-long string that no input permits. The last term is the exact correction.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Uses & Product error & Optimal error & $p_{\rm correct}$, $q=8$\\
+\midrule
+1 & 0.125000 & 0.125000 & 0.250000\\
+4 & 0.413818 & 0.413818 & 0.538818\\
+8 & 0.656391 & 0.656091 & 0.781091\\
+16 & 0.881933 & 0.843583 & 0.968583\\
+32 & 0.986060 & 0.874650 & 0.999650\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With independent uniform labels, as $r$ grows the radius tends to $1-1/q$ and identification tends to certainty. If one uniform label repeats forever, the radius stays at $1/q$ and identification at $2/q$. Improving the simulator changes the sharpness of the comparison while leaving the actual observations untouched. Fresh proof payloads with a common conditional kernel preserve this calculation by Section 2. The theorem concerns deterministic horizons. Adaptive stopping requires its own analysis.
+
+\secstart{Validation and limits of the claim}
+\topic{What was checked.}
+The test suite uses three deliberately different comparisons. Exact counting validates the proof experiment. A full linear program checks whether nonuniform distributions can improve on the tier construction. Finally a finite enumeration ranks overlaps without using the occupancy formula.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File & Check and observed result\\
+\midrule
+\texttt{views.py} & 64 proof histogram equalities. All 4,096 graph pairs classified.\\
+\texttt{simulator.py} & 456 mask-view equalities. Across three fiber types and 29 budgets in total, the unrestricted probability programs agreed with the rational prices within $10^{-7}$.\\
+\texttt{joint.py} & 128 complete transcript comparisons and 1,024 local comparisons, including zero-weight cases.\\
+\texttt{repeat.py} & 39,086 tagged words across 12 small cases, 1,498 online prefix checks, then a second counting recursion for $q=8$ through 32 uses.\\
+\texttt{streams.py} & 30 exact radius and identification comparisons on three dependent streams, including a frozen label and a shuffled cycle.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\topic{How to reject the model.}
+If the observer sees an additional field, ask whether its conditional distribution given the agreed transcript is the same for all compatible private inputs. One negative answer invalidates an application of the common-kernel argument to that field. Examples of omitted observables include elapsed time, state shared across sessions and internal retries. The theorem is about laws of specified views. It makes no inference from a passing small case to a general implementation.
+
+\topic{From singletons to partition tests.}
+The online construction works because, along every prefix, one can keep choosing a largest class that is contained in the previous chosen class. The overlap proof also uses the special fact that at most one class has multiplicity above one. For general families of partitions these properties separate. The next sections characterize when a single causal law attains every optimum for a symmetric family of independent partition tests, even allowing the simulator to reallocate mass across label histories.
+
+\smallnote{The accompanying package contains fixed inputs, numerical tolerances and the full histograms' comparison procedure. The small cases are reproducible checks of the formulas, with the mathematical scope supplied by the proofs.}
+
+\secstart{When an optimal process cannot exist}
+Suppose a genuine draw selects a label independently from a finite law $\pi$ of full support. Each label partitions the $q$ possible inputs into cells, and the transcript records the label and the cell tag of the fixed input. The process being simulated uses independent draws. The simulator may choose its own distribution on entire labeled histories. We assume a group acting transitively on inputs and consistently on labeled cells, preserving $\pi$. Each distinct pair of inputs is separated with positive probability.
+
+A node $v$ specifies its labels and tags through time $t$. Its compatible set $C_v$ is the intersection of the indicated cells. Write $h_v=|C_v|$ and $\mu_v$ for the probability of its raw labels alone. On each compatible input its genuine mass is $\mu_v$. For a proposed simulator prefix law $Q$, the average overlap is therefore
+\[
+ \frac1q\sum_v h_v\min\{\mu_v,Q_v\}.
+\]
+
+\begin{lemma}[Capacity rule]\label{cut}
+At any fixed time, fill one unit of mass in descending order of $h_v$, giving each node capacity $\mu_v$. Let $c$ be the last size used. Any optimal law must fill larger cells, omit smaller cells and respect capacity on ties. A feasible allocation of this form becomes minimax optimal after averaging over the group.
+\end{lemma}
+\begin{proof}
+For each raw history the cells partition the inputs, so nonempty cells have total capacity at least one. Allocating beyond capacity or to an empty cell wastes mass while some positive capacity remains. Moving mass from a smaller to a larger unsaturated cell strictly improves the average. This proves the rule for the average. Mixing the laws over the group equalizes the overlaps and cannot reduce their mean, by concavity of the minimum. Hence the optimum average is also the optimal worst overlap. Any worst-case optimizer must attain that average.
+\end{proof}
+
+\topic{A further restriction.}
+Separate optima need not agree. A simulator that has already sent its first message cannot retract it. For every parent it needs $Q_v=\sum_{w\text{ child of }v}Q_w$. One random group element applied to the entire process preserves all these equalities and symmetrizes every horizon simultaneously.
+
+\secstart{A finite criterion for infinitely many horizons}
+Choose a positive integer $T$ with
+\[
+ \sum_{i<j}\Pr\{\text{the two inputs receive the same tag on one draw}\}^{T}<1 .
+\]
+Such $T$ exists by separation. For a reachable nonempty cell $C$ after at least one draw, let $g(C)$ be the expected number of pieces of $C$ of size at least two after one fresh partition.
+
+\begin{theorem}\label{tails}
+One simulator attains the minimax radius at every positive integer horizon if and only if two conditions hold. First the capacity rules through $T$ admit consistent prefix masses. Second $g(C)\le1$ for every reachable nonsingleton $C$.
+\end{theorem}
+\begin{proof}
+For every $t\ge T$, the sum of the raw capacities of nonsingleton cells equals their expected count and is bounded above by the expected number of unseparated unordered pairs. This is less than one by independence. The cutoff is therefore one and each nonsingleton has compulsory mass $\mu_v$.
+
+Any particular reachable $C$ can be preserved arbitrarily late by repeating one label already in its history. A node at such a time must supply its nonsingleton children with total mass $\mu_v g(C)$, proving necessity.
+
+Conversely, start with consistent masses through $T$. Allocate full capacity at every nonsingleton child. Their required sum fits at each nonsingleton parent. The remaining mass fits among singleton children since total nonempty child capacity is at least the parent's capacity. A singleton parent forwards its mass using the genuine label probabilities and its only compatible tag. This extends the allocations indefinitely. On zero-mass prefixes choose any transition law. Symmetrize once as in Section 11.
+\end{proof}
+
+\topic{Testing the finite part.}
+Assign local intervals $[\mu_v,\mu_v]$, $[0,\mu_v]$ or $[0,0]$ to cells above, at or below the cutoff. From the leaves back to the root, intersect each interval with the sum of its children's feasible intervals. Fail on an empty intersection. At the root require mass one. This is exact since any amount between the sums of lower and upper endpoints can be split between the children. Reachable sets for the second condition form a finite collection closed under further intersections.
+
+\secstart{Complete classification for subset tags}
+Draw a uniform $k$-subset of $q$ names independently each time. Publish both the subset and the bit saying whether it contains the fixed input. This is a randomized separating family in the sense of \cite{kat}. Assume $1\le k<q$. Replace each subset by its complement and flip its tag if necessary to make $k\le q/2$.
+
+\begin{theorem}\label{classification}
+In this convention one process is optimal at every fixed horizon exactly for $k=1$, $(q,k)=(4,2)$ or $(6,3)$.
+\end{theorem}
+\begin{proof}
+Section 8 proves the case $k=1$. For $2\le k<q/2$, the negative cells at time one have the larger size $q-k$ and total capacity one. Thus every optimal process starts negative. But repeating one subset with all positive tags leaves $k$ candidates and requires positive mass at late times. These conditions contradict each other.
+
+In the balanced case $k=q/2\ge4$, a first cell of size $k$ always has at least one nonsingleton child and can split into two with positive probability. It violates Theorem~\ref{tails}.
+
+For $(4,2)$ allocate half capacity to each first cell. The pair stays together on the next draw with probability $1/3$. Its compulsory children fit. Fill the remainder at singletons. Total nonsingleton capacity at time two is $2/3$ and decreases thereafter because every reachable cell has size at most two. The extension proof applies.
+
+For $(6,3)$ assign half capacity to each first cell. At the second draw the total capacities for triples and pairs are $1/5$ and $9/5$. Indeed two of the 20 next labels preserve a given triple and the other 18 split it into a pair and singleton. Allocate full capacity to triples and $4/9$ capacity to pairs. Each first cell thus retains fraction $1/10+(9/10)(4/9)=1/2$. At the third draw a triple requires one full unit of its capacity for nonsingletons, and a pair requires $2/5\le4/9$. The expected pair count is $15(2/5)^3<1$. Fill remaining singleton slots and continue. Each reachable nonsingleton has size at most three, so it cannot split into two nonsingletons.
+\end{proof}
+
+\smallnote{The simulator may reweight the displayed labels. Requiring it to accept an external stream of labels changes the feasible set. These conclusions apply to deterministic observation horizons.}
+
+\secstart{The exact price of incompatible horizons}
+For any fixed $s<t$ we can optimize the errors jointly. Multiply overlap by $q$ for this calculation. For each nonempty time-$s$ node $v$, sort all its nonempty time-$t$ descendants by descending size $j$. Give each a segment of length equal to its raw label probability. The list has length at least $\mu_v$. Split it after the first $\mu_v$ units.
+
+\begin{proposition}
+Give the initial part marginal payoff $(h_v,j)$ and the remaining part $(0,j)$. Pool all lists and fill one unit by descending weighted sum of these coordinates. Use positive weights, taking limits at the axes. As the weights vary, the resulting vertices and their connecting segments describe the efficient boundary of the two errors.
+\end{proposition}
+\begin{proof}
+At fixed parent mass the highest late overlap comes from filling a prefix of its list. This preserves early overlap. Any mass beyond the list can move to unused positive capacity elsewhere without reducing either payoff. Inside a list both coordinates are nonincreasing. Thus, breaking ties in list order, the pooled greedy selection realizes the optimum weighted payoff. Symmetrizing realizes these averaged values or better in the worst case. The attainable region allowing increased errors is convex by mixing and polyhedral by introducing variables bounded above by both genuine and simulated masses. Supporting lines therefore give its whole efficient boundary. This is marginal allocation \cite{greedy} with a split at the earlier capacity.
+\end{proof}
+
+\topic{Seven inputs and triples.}
+For $q=7,k=3$, fix the first set. The 35 possible second sets intersect it in $0,1,2,3$ points with counts $4,18,12,1$. Size-four capacity is $1/35$. Size-three capacity is $21/35$, including $5/35$ beginning positive. Fill $13/35$ at size two. Individual radii are $3/7$ and $152/245$.
+
+If $a$ is simulated first-positive probability, the excesses obey $e_1\ge a/7$ and $e_2\ge(1/7-a)_+/7$. The first follows from the loss of one compatible name. Every omitted positive-first size-three unit loses at least one name at time two. For $0\le a\le1/7$, fill all negative-first capacities above size two, $a$ of positive-first size three and the rest at negative-first size two, uniformly on ties. This attains both bounds. Equalizing gives common excess $1/98$.
+
+\secstart{Why consecutive checks can miss a conflict}
+For $q=5,k=2$, the first and third optimal radii are $2/5$ and $337/500$. At time two the total capacities of triples and pairs are $1/10$ and $13/10$. To see this, intersect the two sampled pairs. Intersection sizes zero, one and two have counts three, six and one out of ten. The four cell sizes at intersection $j$ are $1+j,2-j,2-j,j$.
+
+A triple always has one nonsingleton child and preserves its size with probability $1/10$. A pair stays together with probability $2/5$. Time three thus has total nonsingleton capacity $0.1+1.3(0.4)=0.62$, of which $0.01$ is triples. The maximum average overlap is $(1+0.62+0.01)/5$. Positive-first nonsingletons have capacity $(2/5)^2=4/25$ and are all pairs.
+
+\topic{Three separate comparisons.}
+The time-one optimum requires a negative first tag. This can coexist with the time-two optimum. Fill all negative-first triples and enough negative-first pairs, whose total available capacity is $9/10$. For times two and three, fill triples and assign fraction $9/13$ to every pair at time two. This leaves at least $2/5$ for each pair's compulsory children and enough space among singletons.
+
+For times one and three, initial positive mass $a$ costs at least $a/5$ at time one. At time three every omitted positive-first pair loses one name, so the excess is at least $(4/25-a)_+/5$. Both are tight on $[0,4/25]$. Fill all negative-first nonsingletons, $a$ of positive-first pairs and the rest on negative-first singletons, symmetrically. The latter have enough capacity because the negative-first subtree alone has at least one unit of nonempty capacity. The best common excess is $2/125$.
+
+\topic{Verification.}
+The tests compare 46 directly enumerated class histograms, check all 120 choices $1\le k<q\le16$, and compare the interval test with the weighted allocation on 450 horizon and parameter choices. For both examples, the script also evaluates each individual input at both endpoints and the midpoint. These computations use rational probabilities.
+
+\secstart{What happens in an actual record format?}
+A serializer for a seven-channel device carries one of 16 mode profiles. Four mode bits occupy positions 3, 5, 6 and 7. Complete them to a seven-bit codeword using parity positions 1, 2 and 4 as in Section 6. A ten-byte descriptor carries a format marker, version, codec, sequence number, template and capacity. The reader also gets the body containing seven signed 16-bit samples and the mode data. The observer sees exactly the descriptor and actual body length.
+
+\topic{Two encodings.}
+The slot codec announces a template and appends $t$ one-byte positions, in ascending order with zero padding. The reader toggles the specified bits of the template. The bitmap codec uses a constant template and carries the profile in one body byte. The sample values vary without changing their length. The descriptor and body are separate byte strings. Access separation is assumed. The program implements no confidentiality mechanism and the plaintext body is visible to the trusted reader.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Format or policy & Mean bytes & Radius & Correct guess\\
+\midrule
+Fixed seven slots & 31 & 0 & $1/16$\\
+Unpadded, zero template & 27.5 & $3/4$ & $1/4$\\
+Balanced slots, $1/16$ budget & 27.75 & $1/16$ & $1/8$\\
+Private bitmap & 25 & 0 & $1/16$\\
+Mixed codecs, $1/16$ budget & $374/15$ & $1/16$ & $1/8$\\
+Direct public profile & 24 & $15/16$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Measured serialized lengths averaged over uniform profiles and exact policy tickets. Identification also assumes uniform profiles. Each policy uses the same fixed data fields. These sizes exclude transport and access-control overhead.}
+
+\topic{A realistic design choice.}
+The slot optimizer saves 3.25 bytes against fixed padding at radius $1/16$. Changing the grammar to one packed bitmap saves six bytes and makes this particular observer's distribution identical on every profile. For this format the choice of representation matters more than the search for a more complicated padding policy. A receiver restricted to positional edits may still need the slot solution.
+
+\secstart{The mixed-codec optimum}
+\begin{proposition}
+In the specified two-codec grammar the minimum worst-profile expected size at simulation radius at most $\varepsilon$ is
+\[
+ 25-\min\{1,16\varepsilon/15\}\quad\text{bytes}.
+\]
+\end{proposition}
+\begin{proof}
+A 24-byte message has no correction slots. Its visible template must equal the input. Every other message costs at least 25 bytes. Replace every such message by the fixed bitmap, holding the independent public sequence field fixed. This deterministic projection cannot increase the radius, keeps decoding possible and never increases size. The two remaining tiers have coverage fractions $1/16$ and one. Equivalently, if the short probabilities are $p_x$ and the simulator assigns masses $q_x$ to the short descriptors, then $p_x-q_x\le\varepsilon$. Writing $a=\sum_x q_x$, the simulator gives at most $1-a+q_x$ to the possible outputs for input $x$. Thus $a-a/16\le\varepsilon$ by averaging. Some $x$ has $p_x\le a/16+\varepsilon\le16\varepsilon/15$.
+
+For attainment use a direct profile with probability $p=\min(1,16\varepsilon/15)$ and a bitmap otherwise. Simulate the same mixture with a uniform direct profile. Each distance is $15p/16$. The size is $25-p$.
+\end{proof}
+
+\topic{What $1/16$ buys.}
+Of 240 equally weighted frames, 16 used the 24-byte representation and 224 used the bitmap. The saving over a fixed bitmap was $1/15$ byte per frame. On each short frame the observer saw the full profile. Zero statistical error costs little here.
+
+\topic{Three records from an unchanged profile.}
+Reusing one balanced $1/16$ slot choice and drawing three independent choices both cost 83.25 bytes on average. Their respective radii were $1/16$ and $721/4096$, with identification probabilities $1/8$ and $977/4096$. Complementing the long template reduces the experiment to Section 9 with $q=16$ and $r=3$. The bitmap cost 75 bytes and had radius zero. This experiment does not evaluate linkability between devices or changing profiles.
+
+\smallnote{The script \texttt{telemetry.py} verified 203,856 actual encode/decode round trips, including 2,336 boundary checks. The seven mixed-codec budgets accounted for 1,472 of these. These counts include generated repetitions, not independent field observations.}
+
+\secstart{Interpretation and mathematical context}
+A simulator can match the entire history of public decisions only when its earlier allocations can be extended. For the class of independent symmetric partitions the capacity criterion converts this requirement into a finite test. It does not assert that an implementation can hide a field merely by choosing a better simulator. Section 17 changes the real representation, which changes the observer's distribution.
+
+\topic{Where the mathematics fits.}
+The radius measures statistical comparison against an uninformative experiment \cite{rag}. Prior-averaged versions belong to the theory of informativity \cite{cgz}. Transitivity allows averaging here without losing worst-case guarantees. Separating systems \cite{kat} distinguish names using a family of subsets. Here each observation is a random member of that family and the task is to approximate all of the resulting distributions simultaneously.
+
+Horizon-independent optimality has also been studied in sequential prediction with logarithmic loss \cite{bar}. Maximal agreement couplings \cite{vol} compare two fixed processes. In the present problem the common process is itself the optimization variable and the criterion is the maximum total variation over a family of input-conditioned histories. Classical marginal allocation \cite{greedy} explains the sorting step after the two capacities have been separated.
+
+\topic{What could still change.}
+We found no identical statement of the capacity compatibility criterion or of the subset classification in the sources examined. A theorem in the language of simultaneous centers of probability measures could subsume them. Completeness of the literature search and priority remain open.
+
+\topic{Reproduction.}
+The programs \texttt{partitions.py} and \texttt{test\_partitions.py} use integer counts and rational arithmetic. For a current cell of size $h$, the number of $k$-subsets hitting $j$ elements is $\binom hj\binom{q-h}{k-j}$. Each gives nonempty children among $j,h-j$. Multiplying these counts across time is exact because the raw sets are independent. This avoids enumeration of every history in the larger checks. Direct enumerations for small cases provide a separate comparison.
+
+\smallnote{Open question. Which compatibility criteria survive when the real partition law depends on previous observations or when a public random beacon determines labels the simulator cannot choose?}
+\secstart{Prior work and references}
+Simulation-based zero knowledge and the graph experiment are classical \cite{gmr,gmw}. Statistical comparison of experiments gives the radius viewpoint \cite{rag}. The unpriced support optimization of Section 2 is a specialization of hard-distortion privacy \cite{liao}. A total variation utility tradeoff can also be framed through average dependence \cite{rass}. Here the comparator is chosen to minimize the maximum distance over every allowed private input.
+
+Constrained object padding already has an optimization literature \cite{reed}, and composition with shared inputs is central in quantitative information flow \cite{kawa}. The proposed contributions concern the balanced-tier price, horizon compatibility, and the subset classification. The small proof example illustrates the distinction between the public fields and the conditional transcript.
+
+\refstart
+\bibitem{gmr} S. Goldwasser, S. Micali and C. Rackoff.
+\href{https://mit6875.github.io/FA23HANDOUTS/GMR-zero-knowledge.pdf}{The Knowledge Complexity of Interactive Proof Systems}. SIAM J. Comput. 18, 1989.
+\bibitem{gmw} O. Goldreich, S. Micali and A. Wigderson.
+\href{https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/GMW91/GMW91.pdf}{Proofs That Yield Nothing But Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems}. J. ACM 38, 1991.
+\bibitem{rag} M. Raginsky.
+\href{https://maxim.ece.illinois.edu/pubs/raginsky_ISIT11.pdf}{Shannon Meets Blackwell and Le Cam. Channels, Codes, and Statistical Experiments}. ISIT, 2011, Section III.C.
+\bibitem{liao} J. Liao, O. Kosut, L. Sankar and F. P. Calmon.
+\href{https://arxiv.org/abs/1806.00063}{Privacy Under Hard Distortion Constraints}, 2018, Theorem 3.
+\bibitem{boneh} D. Boneh, E. Boyle, H. Corrigan-Gibbs, N. Gilboa and Y. Ishai.
+\href{https://people.eecs.berkeley.edu/~henrycg/files/academic/papers/proofs-secret-proceedings.pdf}{Zero-Knowledge Proofs on Secret-Shared Data via Fully Linear PCPs}. CRYPTO, 2019.
+\bibitem{rass} B. Rassouli and D. G\"und\"uz.
+\href{https://arxiv.org/abs/1801.02505}{Optimal Utility-Privacy Trade-off with Total Variation Distance as a Privacy Measure}. Preprint, revised 2019.
+\bibitem{reed} A. C. Reed and M. K. Reiter.
+\href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}, 2021.
+\bibitem{kawa} Y. Kawamoto, K. Chatzikokolakis and C. Palamidessi.
+\href{https://staff.aist.go.jp/yusuke.kawamoto/papers/LMCS2017.pdf}{On the Compositionality of Quantitative Information Flow}. Logical Methods in Computer Science, 2017.
+\bibitem{cgz} X. Chen, A. Guntuboyina and Y. Zhang. \href{https://jmlr.org/papers/volume17/16-185/16-185.pdf}{On Bayes Risk Lower Bounds}. JMLR 17, 2016.
+\bibitem{kat} G. Katona. \href{https://real.mtak.hu/21125/}{On Separating Systems of a Finite Set}. J. Combinatorial Theory 1, 1966.
+\bibitem{bar} P. Bartlett et al. \href{https://proceedings.mlr.press/v30/Bartlett13.html}{Horizon-Independent Optimal Prediction with Log-Loss in Exponential Families}. COLT, 2013.
+\bibitem{vol} F. V\"ollering. \href{https://arxiv.org/abs/1608.01511}{On Maximal Agreement Couplings}, 2016.
+\bibitem{greedy} A. Federgruen and H. Groenevelt. \href{https://business.columbia.edu/faculty/research/greedy-procedure-resource-allocation-problems-necessary-and-sufficient-conditions}{The Greedy Procedure for Resource Allocation Problems. Necessary and Sufficient Conditions for Optimality}.
+\refend
+\end{document}
