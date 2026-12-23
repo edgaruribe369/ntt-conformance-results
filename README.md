@@ -1,6 +1,11 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 29 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 30 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## Demand uncertainty in quantum networks
+
+- [What Can Key Meters Tell Us About Demand?](demand-uncertainty/Demand-Uncertainty.pdf) · A Cambridge key store fell by 201 keys. Using the same conditional withdrawal totals every 64 intervals, the worst reserve is 232 keys with fixed receipts and 202 when refills follow demand with the reconstructed delays. [Full proofs and tests](demand-uncertainty/) · [Cite](papers/cite/Demand-Uncertainty.bib)
+- [How far ahead must a planner see?](quantum-continuity/) · In a T12 planning experiment, widening the independently eligible share of modeled requests from 1% to 10% reduced perfect preview from 3,390 to 150 seconds at fixed capacity. Includes proofs, tests and two further industry questions.
 
 ## Quantum key supply, signing and certificate replacement
 
