@@ -1,0 +1,391 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Disruption Limits Interact},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, QKD, TLS, network calculus, service guarantees, quantum networks},pdfsubject={Sizing reserves for quantum networks and post-quantum TLS}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When Disruption Limits Interact}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networking \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries When Disruption Limits Interact\par}
+\vspace{6pt}
+{\large Sizing reserves for quantum networks and post-quantum TLS\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/disruption-windows}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Disruption-Windows.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A network operator has a reserve and two restrictions on exceptional work. How much capacity covers every permitted history? We show that even matching the first and last event, count and minimum elapsed time across two separate checks can overstate a signed reserve by an unbounded factor. On a constructed family we prove a sharp two-thirds threshold for checking strategically chosen interior ranks. We give an exact algorithm with a replayable schedule, give a sufficient condition for elapsed time to suffice, and derive a continuous-time check for a key store. Under a modeled duplicate charge on a published railway quantum key distribution record, joint scheduling admits six more policies out of ninety than matching endpoints and count alone. Adding the elapsed-time check recovers all six. A second railway series shows no such decision change. Experiments on two quantum link clocks separate the effect of event eligibility from that of limits alone. The findings concern planning on fixed records with modeled interventions.
+\end{abstract}
+\section{One history must pay every charge}
+A key relay may have to serve two authorized paths during a switch. Suppose it can begin a transition at most once every four hours and at most four times in any rolling day. Must the store cover four transitions in the first hour? The day limit permits this in isolation. The spacing rule forbids it. Conversely, spacing alone can allow six starts in one day.
+
+The engineering question is whether a fixed store survives all admissible transitions. A conservative answer may unnecessarily rule out service. The same question arises for an approval queue or a budget for TLS authentication. The common calculation is a peak over intervals of work minus recovery. Even a small error in how many events fit between recoveries can accumulate across the record.
+
+\secstart{What the comparison tests}
+
+\topic{Operational context.}
+ITU-T Y.3830 treats protection and recovery of quantum key supply \cite{itu}. Reserve-aware routing has been studied under time-varying supply \cite{relay}. Cisco has described control of quantum network operations \cite{cisco}. For a separate use case, AWS discusses session ticket acceptance across hosts \cite{aws}. These sources motivate questions about resources during changes. They do not prescribe the limits below. A transition is eligible only after all security and path checks. Emergency actions outside a planning rule invalidate its guarantee.
+
+\topic{Established results.}
+Backlog as a vertical difference of cumulative functions, envelope closure and deterministic regulation are classical \cite{net,reg}. In particular, a packet count limit can be written as a minimum separation between packets a fixed number of positions apart. Combining restrictions on a common history is explicit in Le Boudec \cite[eq.~43]{reg}. Overlapping interval quotas, the distinction between local and global consistency, and prefix difference constraints also have a substantial literature \cite{seq,flow,ones}. A full joint optimization should give the same optimum.
+
+\topic{The narrower question.}
+How well can a single comparison of two separately feasible schedules approximate a peak? One test combines two scalar peaks. Another requires agreement on the outer events and count. A third also enforces the minimum elapsed time of a common schedule on a continuous clock. We exhibit an unbounded gap for the third test, show how partitioning recovers exact counts and measure the residual error on fixed records. We do not attribute an approximation to any product.
+
+\topic{Relation to earlier experiments.}
+Three earlier studies \cite{prior} treat handoff storage, link authorization and TLS separately. We reuse their observations, charges and parsers. The joint window calculation, continuous-start comparison and serial delay experiment address a different question. Ticket decisions here follow one fixed calendar. No new quantum device or TLS measurement enters this study.
+
+\secstart{When a peak depends on two events}
+
+Let $m$ optional events have strictly increasing labels $t_i$. They may be times or request indices. A rule $(k,H)$ allows at most $k\ge1$ selections in every half-open interval $[u,u+H)$, with $H\ge0$. For selected indices $x_1<\cdots<x_r$ this means
+\[
+ t_{x_\ell}-t_{x_{\ell-k}}\ge H\qquad(k<\ell\le r).
+\]
+Indeed, any violation contains $k+1$ consecutive selected points in a window anchored at its first. Equality is permitted. Deleting selections preserves feasibility. One rule can enforce nonoverlap of work episodes.
+
+\topic{Objective.}
+Write $B$ for the worst peak from zero or one event and $p\ge0$ for the common charge. Given arrays $A,V$, our target is
+\begin{equation}
+ J=\max\big\{B,\ \max_{r\ge2,\ x\ \mathrm{feasible}}
+             (A_{x_1}+V_{x_r}+(r-2)p)\big\}. \label{obj}
+\end{equation}
+We take an empty maximum as $-\infty$. Here are two derivations.
+
+\begin{lemma}[Point charges]
+Let base loads $q_s$ be signed, $P_s=\sum_{z=1}^s q_z$ and $P_0=0$. Event $i$ adds $p$ at slot $h_i$, strictly increasing in $i$. Score each interval $[a,b]$ by its inclusive load plus $u_a-u_b$. Then the maximum over intervals and histories has form \eqref{obj} with
+\[
+ A_i=p+\max_{a\le h_i}(u_a-P_{a-1}),\qquad
+ V_i=p+\max_{b\ge h_i}(P_b-u_b).
+\]
+\end{lemma}
+\begin{proof}
+An interval with at least two paid events has a first and last. Delete every selection outside it. All intervening events contribute their entire charge, and the end choices separate. Conversely the two maximizing cuts enclose every event of that chain. For one event use $A_i+V_i-p$. Include the ordinary peak in $B$ and zero if unused service may be discarded.
+\end{proof}
+
+\secstart{A store with finite transitions}
+
+Let $z_s$ be net withdrawals, with negative values representing surplus. A full store discarding overflow has depletion $w_0=0$ and $w_s=\max(0,w_{s-1}+z_s)$ up to failure. Unroll to obtain $w_s$ as the maximum suffix sum ending at $s$, including zero. Thus the largest nonnegative interval sum is exactly the least capacity that prevents failure. Running this recursion without clipping at an upper capacity measures the required capacity directly.
+
+Write $G_b$ for cumulative ordinary load through boundary $b$. Episode $i$ adds nonnegative load on slots $c_i+1,\ldots,d_i$, totaling $p$. The rules guarantee $d_i\le c_j$ for any consecutive selected $i,j$. Let $H_i$ be the maximum suffix load through $d_i$ when only $i$ is added. Let $K_i$ be the maximum prefix load after $c_i$ with only $i$ added. Both allow an empty interval.
+
+\begin{lemma}[Partial endpoint charges]
+Equation \eqref{obj} gives the least safe storage with $A_i=H_i-G_{d_i}$ and $V_i=K_i+G_{c_i}$.
+\end{lemma}
+\begin{proof}
+Choose a maximizing segment. If at most one episode overlaps it, $B$ suffices. Otherwise name the first and last $i,j$. Delete all other episodes outside that chain. Split at $d_i$ and $c_j$. The outside pieces are bounded by $H_i$ and $K_j$. The middle contributes exactly
+\[
+ G_{c_j}-G_{d_i}+(r-2)p.
+\]
+Conversely keep that chain and concatenate the suffix, middle and prefix. The two outside pieces cannot cross another chosen event because episodes are disjoint. This realizes the displayed bound, even if an outside piece is empty.
+\end{proof}
+
+This reduction allows nonuniform profiles inside episodes. Only the total paid by each interior episode must agree. If totals vary, replacing them all by the maximum is conservative and need not preserve the optimizing schedule.
+
+\secstart{An exact calculation on eligible times}
+
+For a fixed first index $i$, put $e_1=i$. Define $F_H(j)$ as the first index strictly after $j$ whose time is at least $t_j+H$, using an absorbing sentinel $m+1$ on failure. For a list $\mathcal R$ of rules set
+\begin{equation}
+ e_r=\max\left(F_0(e_{r-1}),\
+     \max_{(k,H)\in\mathcal R,\ k<r} F_H(e_{r-k})\right).
+ \label{rec}
+\end{equation}
+
+\begin{theorem}[Common history]
+For fixed $i$ and $r\ge2$, the feasible last indices are exactly $e_r,\ldots,m$ if $e_r\le m$, and none otherwise. Hence \eqref{obj} is computed by testing $A_i+\max_{j\ge e_r}V_j+(r-2)p$ for every reachable pair $(i,r)$.
+\end{theorem}
+\begin{proof}
+Each $F_H$ is nondecreasing. Induct on rank. Every competing chain starts at $i$. If it is no earlier than the constructed prefix at each smaller rank, strict order and every rule impose the lower bounds in \eqref{rec}. Their maximum is feasible because a later point preserves every incoming lower bound. This proves coordinatewise minimality and feasibility until the sentinel. Delaying just the last point to any later candidate preserves the entire chain. Retain an index attaining the suffix maximum and replay the recurrence up to the penultimate choice.
+\end{proof}
+
+\topic{Cost.}
+For $q\ge1$ rules, trim quotas $\ge m$. Precompute each jump table by advancing a pointer on the sorted clock. Compute suffix maxima and their indices once. If $L$ is the largest feasible count, the scan takes $O(mqL)$ time and $O(m(1+q+k_{\max}))$ space including stored tables and the rolling rank history. For each rank, $e_r$ is nondecreasing in $i$, so failed starts form a suffix. This is a worst-case quadratic scan in $m$ at fixed rules. A single spacing constraint admits a linear path calculation \cite{prior}.
+
+\secstart{Three increasingly strict comparisons}
+
+Assume a physical separation $\ell\ge0$. Require both spacing $g\ge\ell$ and at most $k$ starts in every window of width $W$. Let $S$ be the peak under $g$ alone and $T$ the peak under $\ell$ and $(k,W)$. Form two more upper bounds on $J$.
+
+\topic{Match endpoints and rank.}
+For each $i,r$, run \eqref{rec} twice, once per separate test. Use the later of the two earliest ends in the suffix query. Call the result $R$. The final-index theorem shows this is exactly the largest score for which both tests have a witness with the same first, last and count. Interior events may differ.
+
+\topic{Also require the best continuous span.}
+Write $r-1=ak+b$ with $0\le b<k$. An unrestricted real clock needs total start-to-start span at least
+\begin{equation}
+ D_r=a\max(W,kg)+bg. \label{span}
+\end{equation}
+A run of $k$ gaps costs at least $\max(W,kg)$ and each remaining gap costs at least $g$. Repeat a pattern of $k-1$ gaps of length $g$ then one of length $\max(W,kg)-(k-1)g$ to attain this when $g>0$. The zero-spacing case gives an infimum if strict ordering is required. Apply the additional filter $t_j-t_i\ge D_r$ in $R$ and call the result $M$. Thus
+\[
+ B\le J\le M\le R\le\min(S,T).
+\]
+Every joint history supplies both witnesses and a valid span. Conversely, each separately feasible witness can realize the given endpoint score in its own problem. This proves both outer comparisons.
+
+\topic{When is the last filter enough?}
+On a complete uniform lattice, with positive spacing and both lengths integral multiples of its tick, the construction attaining \eqref{span} lands on eligible points. Delay the final point to any later tick. Then $M=J$. The qualification about eligible points matters even if every clock label is an integer.
+
+\secstart{Why checking the interior matters}
+
+\begin{theorem}[Unbounded reserve ratio]\label{gap}
+With fixed rules, bounded point charges and bounded signed loads, $M/J$ has no finite universal upper bound, even for $J=3$.
+\end{theorem}
+
+\begin{proof}
+Take $m'$ identical blocks starting at $12b$ for $b=0,\ldots,m'-1$. Eligible offsets within each block are $0,1,3,5,7$. Each selection adds one. The ordinary load is zero there and $-3$ at an ineligible row at offset 8. Take $u=0$, $\ell=1$, $g=2$, $k=2$, $W=5$. Adjacent blocks have a separation of five, sufficient for both rules.
+
+At most one event fits in $[0,2)$ by spacing and at most two in $[3,8)$ by the long quota. The set $\{0,3,7\}$ attains three. An interval with events in $h$ blocks includes at least $h-1$ credits. Thus $J=3$ regardless of the number of blocks.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+One block & Selected offsets\\\midrule
+Spacing only & $0,\ 3,\ 5,\ 7$\\
+Long quota and physical separation & $0,\ 1,\ 5,\ 7$\\
+Both on a continuous clock & $0,\ 2,\ 5,\ 7$\\
+Both on eligible points & $0,\ 3,\ 7$\\\bottomrule
+\end{tabular}
+\end{center}
+
+The first three rows match both endpoints and count. Concatenating them over all blocks supplies two discrete histories and a real-clock witness. Thus even $M$ permits $4m'-3(m'-1)=m'+3$. Neither separate history can exceed four selections per block. The spacing test excludes taking both 0 and 1. The long quota excludes taking 0, 1 and 3 together. An interval meeting $h$ blocks therefore contributes at most $h+3$, proving $M=R=m'+3$.
+\end{proof}
+
+The count ratio here is only $4/3$. Recovery cancels the feasible work in each block. Surplus charges admitted by the approximation accumulate across recoveries.
+
+\secstart{How many ranks can be inspected?}
+
+Strengthen $M$ as follows. For each proposed count $r$, a reviewer can prescribe a set of up to $s$ interior ranks. Require a spacing witness, a quota witness with physical separation and a common-rule continuous witness. All three must agree on the times of the prescribed ranks as well as the first and last. Witnesses may be chosen after the rank set is announced.
+
+\begin{theorem}[Prescribed interior ranks]
+For $0\le s\le m'$ on the record of Theorem~\ref{gap}, every such review admits a score of at least $m'-s+3$, even if the reviewer chooses the most restrictive set for each count. The exact reserve is three.
+\end{theorem}
+\begin{proof}
+Fix $r=4m'-s$ and any prescribed set for this rank count. Use $s$ blocks of length three in all three witnesses, each taking $0,3,7$. In the other blocks use the corresponding length-four rows in the table. Process blocks from left to right. If the remaining number of blocks equals the outstanding number of triples, fill the remainder with triples. Otherwise inspect the ranks that would occupy positions two and three of a four-event block. Use a triple if either is prescribed. Use four events otherwise.
+
+Every voluntary triple consumes a distinct prescribed rank because both inspected positions belong to that triple. If all $s$ triples have already been used before the forced tail, no unconsumed rank can require another. The forced tail ensures exactly $s$ triples. Unmarked four-event blocks agree at both ends and every triple agrees throughout. The span between blocks preserves all rules. The resulting three schedules share all requested times, and the score on the full interval through the last selection is $r-3(m'-1)=m'-s+3$.
+\end{proof}
+
+Thus the gap still diverges for $s\le(1-\delta)m'$ with fixed $0<\delta\le1$. The order of quantifiers matters. We do not assert that one set of histories passes all possible inspections, that a reviewer may prescribe the timestamps, or that a reviewer who sees all witnesses first would be unable to find a disagreement.
+
+\secstart{The sharp inspection threshold}
+
+In fact the preceding guarantee can be doubled. An inspection asks for equality of the selected times at specified ranks. Call it successful if it rules out every witness triple of the proposed count on the full block calendar.
+
+\begin{theorem}[Sharp threshold]\label{sharp}
+Fix $0\le s<m'$ and the candidate count $r=4m'-s$. With the two outer ranks checked for free, the least number of interior ranks that can make an inspection successful is exactly $2s+1$.
+\end{theorem}
+
+\begin{proof}[Proof of sufficiency]
+Inspect the set
+\[
+ \{2\}\ \cup\ \{3j+1,3j+2:1\le j\le s\}.
+\]
+All are interior because $m'\ge s+1$. The spacing and long-quota histories each use at most four points per block. A four-event spacing history selects one of 0 and 1, then 3, 5 and 7. Its second offset is therefore 3. When the long-quota history takes four, the only pattern is $(0,1,5,7)$. Indeed, at most two of $\{0,1,3\}$ may be used by the long rule and taking 3 along with 5 and 7 violates the same rule.
+
+Inductively each history has at most $3j$ selections through block $j$ for $1\le j\le s$. Otherwise rank $3j+1$ has already occurred in one history and therefore in both by agreement. At most $3(j-1)$ previous selections and capacity four in this block force both to have had exactly $3(j-1)$ before it and four inside it. Their second ranks in this block are both $3j-1$, a checked position. Its forced times disagree.
+
+After block $s$ both histories must attain $3s$ and take four in every remaining block to reach $r$. Their rank $3s+2$ therefore disagrees. For $s=0$ the same argument applies immediately to block one. No continuous witness can repair this failure.
+\end{proof}
+
+The lower bound requires more than matching blocks one at a time. The next construction allows two histories to use their shorter block at different places.
+
+\secstart{A construction with shifted ranks}
+
+\begin{proof}[Proof of necessity in Theorem~\ref{sharp}]
+Induct on remaining blocks. Initially we owe $s$ triples and $F=m'-s$ four-event blocks per witness, with at most $2s$ marked ranks. Each construction starts at offset zero and ends at seven. A common triple $T$ is $(0,3,7)$. An ordinary four $Q$ uses the first three rows of the table in Section 7.
+
+If $F=0$, use triples. If neither rank 2 nor 3 is marked, use $Q$ and recurse, discarding satisfied marks. Otherwise $s\ge1$. Count only unpaid marks, ignoring endpoints already guaranteed. The first lies in positions 2 or 3. Let $q$ be the second, or infinity if absent. If $q>4F+3$, use $T$, then all $F$ ordinary fours, then the remaining triples. Every later mark lies in the common tail.
+
+Otherwise let $j=\lceil q/4\rceil\le F+1$. For $j=1$ or $q=4j$ use $T$ then $j-1$ ordinary fours. Both marks are satisfied since position $4j$, when present, starts the next block. In the latter case $q=4j\le4F+3$ implies $j\le F$, so a block remains. For the remaining case $j\ge2$, use this stretch of $j$ blocks, with ordinary fours in between.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Witness & First block & Last block\\\midrule
+Spacing & $0,3,5,7$ & $1,5,7$\\
+Quota & $0,3,5$ & $0,1,5,7$\\
+Continuous & $0,3,5,9$ & $1,5,7$\\\bottomrule
+\end{tabular}
+\end{center}
+The first three and final three ranks coincide, covering $q\in[4j-3,4j-1]$. The continuous path can end the first block at 9 because the next two events occur no earlier than 12 and 14. All other boundaries have at least five units of separation. Each stretch uses one triple and $j-1$ fours per witness and pays at least two marks. Recurse with $s-1$ triples, $F-j+1$ fours and at most $2(s-1)$ marks.
+\end{proof}
+
+\secstart{From rank checks to the exact reserve}
+
+\begin{corollary}[Best reserve estimate with a rank budget]
+For each candidate count a reviewer may name at most $a$ interior ranks before the witnesses are chosen. On the block family, the smallest attainable upper bound on the signed peak is exactly
+\[
+ m'-u+3,\qquad u=\min(m',\lceil a/2\rceil).
+\]
+\end{corollary}
+\begin{proof}
+For $u<m'$ the construction with $s=u$ admits the full-span score $m'-u+3$. For $u=m'$ a genuine history gives three. For the reverse inequality inspect the first $a$ interior entries of $2,4,5,7,8,10,11,\ldots$, stopping when no more fit. A segment meeting selected events from its first through last occupied block spans $h\le m'$ blocks including possible empty ones. With $r$ events put $v=4h-r\ge0$. The score is at most $h-v+3$. To beat the claimed value requires $v<h-m'+u\le u$, hence $v<h$ and $2v+1\le a$. The first $2v+1$ inspected ranks are interior and rule out $4h-v$ events by the sufficiency proof applied on those $h$ blocks. This is a contradiction.
+\end{proof}
+
+\topic{A different summary recovers the exact count.}
+Number candidates from zero here. For every interval $[i,j)$ let $b(i,j)$ be the smaller of the two separate maximum counts on that interval. Define $D(0)=0$ and $D(j)=\min_{i<j}(D(i)+b(i,j))$. Every common history obeys every such partition bound. Conversely $D$ is nondecreasing by interval monotonicity of $b$ and induction, with increments at most one by singleton bounds. Select the ones in that increment vector. Their count on any interval is at most $b$ there, so every window quota holds. Thus $D$ gives the exact joint count. This is the usual prefix-constraint principle \cite{flow}. It explains why the separation concerns a single comparison, even one with many inspected ranks. Interval partitioning can recover information it misses.
+
+\secstart{A two-thirds threshold on this family}
+
+\begin{corollary}[Proportional inspection]
+Suppose the reviewer may choose up to $\lfloor \rho(r-2)\rfloor$ interior ranks for each length $r\ge2$. On the block family, $\rho=2/3$ permits a strategically placed set that recovers the true reserve. For every fixed $0\le\rho<2/3$, even optimal placement permits unbounded overestimation as the number of blocks grows.
+\end{corollary}
+\begin{proof}
+Use the same ordered list of inspected positions as before. A candidate scoring more than three across $h$ blocks needs $r\ge3h+1$. Write $v=4h-r$. Since $0\le v<h$, the number of marks needed to defeat this count satisfies
+\[
+ 2v+1\le 2h-1\le \lfloor 2(r-2)/3\rfloor.
+\]
+For the converse, set $s=\lceil4\rho m'/(2+\rho)\rceil$. At count $r=4m'-s$ one has $\lfloor\rho(r-2)\rfloor\le 2s$. For sufficiently large $m'$ we have $s<m'$. The construction then gives an excess above three of at least
+\[
+ m'-s\ \ge\ \frac{2-3\rho}{2+\rho}\,m'-1.
+\]
+This diverges for every fixed fraction below two thirds.
+\end{proof}
+
+\topic{Which decision does this settle?}
+A reviewer can ask two independent planning tools to agree on selected positions in a worst-case schedule. Agreement is a weak certificate when the tools can return different schedules for each query. The example quantifies exactly how weak this procedure can be. It does not prescribe a sampling fraction for operators. A single disclosed schedule can instead be checked at all relevant rank differences in linear time per rule. Its feasibility is then settled, while optimality requires a separate bound.
+
+If eligible times or charges depend on earlier actions, the fixed calendar itself must be justified before either test applies.
+\secstart{A railway store without a start grid}
+
+Weiss and colleagues report a railway QKD testbed \cite{rail,railarchive}. We keep the original normalized rates, holding either the earlier or later value over each gap. The COW and T12 series have 16,555 and 11,050 observations respectively, each spanning nearly 21 days. Ordinary modeled demand is 0.95 normalized units per second. Each transition doubles it for $d=600$ s, adding $p=570$ normalized rate-seconds. The two series are separate stores. No absolute secret key volume, switching history or customer demand is inferred.
+
+\begin{proposition}[Arbitrary real starts]
+Write $P(t)$ for the integral of ordinary net demand on $[0,T_*]$, $L(x)=\min_{v\le x}P(v)$ and $U(y)=\max_{v\ge y}P(v)$ within the record. With $g\ge d$, the continuous-start optimum is the maximum of the ordinary peak and, over feasible counts $r\ge1$,
+\[
+ rp+\max_{0\le x\le T_*-z}\{U(x+z)-L(x)\},\qquad z=d+D_r .
+\]
+Only observation times and observation times shifted by $-z$ need testing, clipped to the domain.
+\end{proposition}
+\begin{proof}
+The largest recorded rates are less than 1.54 for COW and 1.20 for T12. During the overlap the load is therefore nonnegative. A peak interval touching an episode may extend through it without loss. Delete events outside the interval. For a given first start $x$, choosing the earliest possible final end $x+z$ maximizes the allowable end range. Equation~\eqref{span} attains it. The two ordinary cuts now optimize independently. Between consecutive original and shifted knots, $-L(x)$ and $U(x+z)$ are each the maximum of a constant and an affine function. Their sum is convex there and attains a maximum at a boundary.
+\end{proof}
+
+For the continuous counterpart of $R$, replace $D_r$ by $\max((r-1)g,aW+bd)$ when $W>kg$ and $r-1=ak+b$. Each separate schedule may delay its last start to the common endpoint.
+
+\secstart{The capacity decisions that changed}
+
+Consider $g\in\{1,2,3,4,5,6,8\}$ hours, $k\in\{2,3,4\}$ and $W\in\{6,8,12,16,20,24,36\}$ hours. Retain the 90 triples with $W>kg$ because otherwise spacing implies the quota. Use physical spacing $d$, whole transitions, and the earlier study's illustrative capacities 2,100 for COW and 1,100 for T12 \cite{prior}. Grid starts are original timestamps with at least 600 s left. There are 16,549 COW and 11,046 T12 such times. Split intervals at exact ends.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Series and hold & $J<R$ & $J<M$ & $J$ fits & $J$ fits, $R$ fails & $J$ fits, $M$ fails\\\midrule
+COW earlier &32&22&56&6&0\\
+COW later &30&22&56&6&0\\
+T12 earlier &43&33&5&0&0\\
+T12 later &49&31&5&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Counts among 90 grid policies per row. Comparisons use integer billionths of a normalized rate-second before rounding. Counts across rows reuse policies and are dependent.}
+
+\topic{Which six?}
+The same six COW triples $(g,k,W)$ cross the decision boundary under both rate conventions and with arbitrary real starts:
+\[
+ (2,3,16),\ (3,3,16),\ (4,3,16),\ (4,4,20),\ (3,4,24),\ (4,4,24).
+\]
+For example, on earlier COW at $(4,4,20)$ the grid gives $R=2847.93$, $M=1964.80$ and $J=1958.93$. With arbitrary real starts the corresponding separate and joint requirements are 2848.66 and 1964.80. Removing the start grid raises joint capacity by at most 2.06\% across all 360 rows and changes no joint pass decision.
+
+The span filter reproduced all admission decisions on the tested grid. A deployment missing an enforceable spacing rule could not claim this reduction.
+
+\secstart{The approval queue as a control experiment}
+
+Pompili, Delle Donne and colleagues measured entanglement delivery on a quantum network stack \cite{delft,archive}. We preserve the 10,500 creation and completion pairs in the fidelity sweep and 4,500 in state tomography. For request $i$ let $a_i$ and $b_i$ be the recorded creation and OK timestamps in microseconds. Assume a serial worker with service time $b_i-a_i$ and fixed nominal arrivals, even when a new approval hold delays the worker. This is an imposed queue model. The original requests could depend on previous completions.
+
+Let $I_i=a_{i+1}-b_i$, let $x_i$ indicate an extra approval hold, and set $w_1=0$. With hold duration $p$, residual wait at the next arrival is
+\[
+ w_{i+1}=\max(0,w_i+px_i-I_i).
+\]
+The terminal job contributes no new wait. Apply the point-charge lemma to $q_i=-I_i$, $u_i=0$, including zero. Use request indices as labels. All are eligible, so $M=J$ exactly.
+
+\topic{Separate check.}
+Use $g=2,3,4,5$ and $(k,W)$ in $(2,5)$, $(3,8)$, $(2,10)$, $(3,10)$, $(4,10)$, $(2,20)$, $(3,20)$, $(4,20)$, retaining 19 nonredundant choices. For an interval of $n$ consecutive rows the maximum hold count is
+\[
+ k\lfloor n/W\rfloor+\min(k,\lceil(n\bmod W)/g\rceil).
+\]
+Partition into complete windows and a remainder for the upper bound. Repeating offsets $0,g,\ldots,(k-1)g$ each window attains it. Subtract the minimum total idle time over each length and maximize. This independently reproduced all 152 peaks for holds of 0.25, 2, 5 and 10 ms.
+
+Both minimum idle times were 0.44 ms. A 0.25 ms hold therefore causes zero residual wait. Restarting independently within each of 25 labeled runs per clock changes 19 peaks. With sweep holds of 10 ms and $(g,k,W)=(2,2,5)$, 22.670 s becomes 1.428 s. An experiment boundary matters more here than the choice of solver.
+
+\secstart{Ticket declines on irregular clocks}
+
+Use the same creation times $a_i$ as hypothetical TLS releases. Plan a full exchange first and whenever more than one second has elapsed since the last planned full release. Offer a ticket at all other releases. A declined offer completes with certificate authentication, as allowed by TLS 1.3 \cite{tls}. We leave future planned renewals fixed. This release-time policy is a workload definition. It assumes an available ticket and does not model issuance dependencies, authentication completion deadlines or concurrent ticket ownership.
+
+\topic{Inputs.}
+An earlier local experiment \cite{prior} recorded 88 memory-based OpenSSL 3.5.10 connections using X25519MLKEM768 and ML-DSA-65. Full, resumed and declined byte totals were $(11878,3322,12149)$ for direct trust and $(17364,3322,17635)$ with an intermediate. These include a replacement ticket and exclude application data and transport overhead. Let $b_i$ be planned bytes. For a shared serial rate $C$ in decimal kbit/s set $q_i=8000b_i$, $u_i=Ca_i$ and $p=8000$ times the excess of declined over resumed bytes. Only offers are eligible. Unrolling the work-conserving completion recursion gives peak elapsed time in milliseconds as the point-charge optimum divided by $1000C$.
+
+Take the earlier one-decline rates at a 50 ms deadline. Use $g$ from 5 through 30 ms in steps of 5, $k=2,3$ and $W$ of 40, 50, 60, 80, 100 and 150 ms, keeping $W>kg$. Physical separation is zero. Each profile has 55 cases.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Clock and profile & $C$ & Offers & $J<M$ & $J$ fits & $M$ fits\\\midrule
+Sweep, direct &3567&9413&4&5&5\\
+Sweep, chain &5195&9413&2&5&5\\
+Tomography, direct &3468&3422&0&12&12\\
+Tomography, chain &5051&3422&0&12&12\\\bottomrule
+\end{tabular}
+\end{center}
+
+At $(10,3,60)$ on the direct sweep, $M=81.207$ ms and $J=67.905$ ms. Both exceed 50 ms. Across all 220 cases even $\min(S,T)$ gave the same pass decisions as $J$. These clocks provide no evidence of saved capacity at this deadline.
+
+\secstart{Validation and use}
+
+\topic{Independent calculations.}
+The small-record oracle enumerated 350,353 histories in 11,360 signed-load instances. Another 6,412 cases tested arbitrary endpoint scores. For the strengthened comparison, 29,200 grids and two score profiles per grid gave 58,400 comparisons against explicit sets of feasible endpoint-count triples. The anchored construction was checked on 35,165 cases for the simpler guarantee and 108,674 maximal marked sets through six blocks for the sharp result. A separate search checked 210 defeating sets and 210 positive controls. These counts describe test coverage.
+
+On the recorded inputs, a second implementation integrated withdrawals across each of 360 railway schedules and computed the continuous alternatives. Checking a returned schedule alone only proves attainability. Optimality on the discrete grid uses the common-history theorem. The independent gate calculation used all interval lengths. For TLS, partition each clock wherever even an all-declined queue empties. Every other path clears there too. Outside choices can be deleted, so each block may be checked alone. Maximum block sizes were 21 and four. Enumerate all intervals within each block and use the earliest possible first offer, then \eqref{rec}, to maximize count. The same induction works for the first offer. All 372 gate and TLS peaks agreed.
+
+\topic{Recommendation.}
+An operator can first check whether the two limits are genuinely enforceable. Then compare the span bound with the budget. An exact feasible schedule with excessive demand proves the budget inadequate under the model. A safe upper bound settles the opposite case. A failed upper-bound test alone settles neither. Inspect eligibility gaps before allocating extra storage.
+
+\topic{Limits.}
+The grids are exploratory and reuse existing measurements and earlier parameter choices. There are no measured duplication costs, histories of approval delays or ticket failures here. Expiration, shared bottlenecks, variable surcharges and changes in later arrivals can invalidate these calculations. The next useful test would pair anonymized eligibility logs with actual debit and receipt times on a later record, fixing the decision threshold in advance. Security requirements take precedence over any rate or capacity decision.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{itu} ITU-T. \href{https://www.itu.int/rec/T-REC-Y.3830/en}{Y.3830, Quantum key distribution networks --- procedures for key supply protection and recovery for resilience}.
+\bibitem{relay} F. Lauterbach, M. Mehic and M. Voznak. \href{https://doi.org/10.1016/j.osn.2026.100878}{Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply}. Optical Switching and Networking 62, 100878 (2026).
+\bibitem{cisco} Cisco. \href{https://blogs.cisco.com/news/quantum-networking-gets-a-control-plane}{Quantum Networking Gets a Control Plane}, 6 October 2026. Industry perspective.
+\bibitem{aws} AWS Security Blog. \href{https://aws.amazon.com/blogs/security/make-post-quantum-cryptography-updates-routine-with-aws-lc/}{Make post-quantum cryptography updates routine with AWS-LC}. Industry perspective.
+\bibitem{net} J.-Y. Le Boudec and P. Thiran. \href{https://leboudec.github.io/netcal/latex/netCalBook.pdf}{Network Calculus}, Chapter 1. Springer, online edition.
+\bibitem{reg} J.-Y. Le Boudec. \href{https://arxiv.org/abs/1801.08477}{A Theory of Traffic Regulators for Deterministic Networks with Application to Interleaved Regulators}, arXiv:1801.08477, sections III-D and III-E.
+\bibitem{seq} W.-J. van Hoeve, G. Pesant, L.-M. Rousseau and A. Sabharwal. \href{https://www.cs.cornell.edu/~sabhar/publications/sequenceConsCP06.pdf}{Revisiting the Sequence Constraint}. CP 2006.
+\bibitem{flow} M. Maher et al. \href{https://arxiv.org/abs/0909.4452}{Flow-Based Propagators for the SEQUENCE and Related Global Constraints}, arXiv:0909.4452, section 6.
+\bibitem{ones} D. S. Hochbaum and A. Levin. \href{https://doi.org/10.1137/040603048}{Optimizing over Consecutive 1's and Circular 1's Constraints}. SIAM Journal on Optimization (2006).
+
+\bibitem{prior} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/7341a5fdb0f8bdbac2be6d58c267828c6eec0a49/relay-handoff/extension}{When Can a Key Relay Change Routes?}, \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/7341a5fdb0f8bdbac2be6d58c267828c6eec0a49/quantum-authorization/extension}{When Should a Quantum Link Recheck Access?} and \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/7341a5fdb0f8bdbac2be6d58c267828c6eec0a49/refresh-capacity/extension}{Scheduling Fresh TLS Authentication}. Working papers, second editions (2026).
+\bibitem{rail} J. Weiss et al. \href{https://doi.org/10.1007/s11128-026-05215-z}{Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method}. Quantum Information Processing 25, 187 (2026).
+\bibitem{railarchive} J. Weiss. \href{https://doi.org/10.5281/zenodo.15873852}{Normalized railway QKD rates}. Zenodo, records COW and T12. CC BY 4.0.
+\bibitem{delft} M. Pompili, C. Delle Donne et al. \href{https://doi.org/10.1038/s41534-022-00631-2}{Experimental demonstration of entanglement delivery using a quantum network stack}. npj Quantum Information 8, 121 (2022).
+\bibitem{archive} M. Pompili, C. Delle Donne et al. \href{https://doi.org/10.4121/16912522.v1}{Experimental data}, 4TU.ResearchData, v1. Client timestamps, 30 September 2021. CC BY 4.0.
+\bibitem{tls} E. Rescorla. \href{https://www.rfc-editor.org/rfc/rfc9846.html}{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 9846, section 2.2 (2026).
+\end{thebibliography}
+\end{document}
