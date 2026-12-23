@@ -14,6 +14,8 @@ The [companion working paper](decision-counts/Paired-Counts.pdf) connects paired
 
 Pages 8–9 ask which previously passing texts fall below the target after a change. Across the smaller adapters, **41 blocks newly fell below 99% and 143 recovered**. These are paired changes in agreement with a reference. The pairing uses source order and a shared reference statistic, since the source lacks stable text IDs.
 
+**Correction, 22 December 2026.** Table 1 of the paper gave 179 and 57.7 blocks for random bf16 rounding in the gentle and strong rows. The right values are 118.7 and 118.0, as recorded in [analysis.json](analysis.json). No other number and no conclusion changes.
+
 | Decision | Experiment | What to keep in mind |
 | --- | --- | --- |
 | Cap new misses on the same texts | [Paired assessment and tests](paired/) | The paired companion is unsigned. The original signed profile answers one-method questions. |
