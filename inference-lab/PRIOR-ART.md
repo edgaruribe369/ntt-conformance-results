@@ -32,6 +32,10 @@ These working papers position individual claims against the closest publications
 
 [One-sided bounded noise](https://people.csail.mit.edu/devadas/pubs/one_sided_noise.pdf), [optimal fair post-processing](https://proceedings.mlr.press/v202/xian23b.html) and [Bernoulli factories](https://arxiv.org/abs/2202.07216) provide related formulations. The finite worker has to place its output inside the actual live mask while equalizing the ordered distribution across all label sequences. Compare Sections 3–7 for the balanced critical window, Sections 8–10 for the small balanced optima, and Sections 11–13 for the full pair region. The same limiting constant in [contention resolution](https://arxiv.org/abs/1105.4593) concerns a different constraint. The full triple construction in Sections 14–15 is optimal only within a specified family under the stated conditions.
 
+## TLS padding with changing traffic
+
+[RFC 9846](https://www.rfc-editor.org/rfc/rfc9846.html) specifies TLS records and padding. [Reed and Reiter](https://arxiv.org/abs/2108.01753) cover constrained padding with unknown demand. [Jain, Reed and Reiter](https://www.usenix.org/conference/usenixsecurity24/presentation/jain) address dependent object retrievals. [Chen et al.](https://arxiv.org/abs/2206.00129) study transfer of group parity under distribution shift. The [working paper](tls-padding/TLS-Padding.pdf) makes a narrower claim about a fixed number of fresh observations and two output lengths. Compare Sections 3–5 on the forced-event lower bound and balanced budget with Sections 6–12 on the full pair optimizer and its exact diameter. The [advisory review](tls-padding/ADVISORIES.md) concerns published issues and the limits of the positive-path tests.
+
 ## How to challenge a result
 
 Please identify the exact theorem or measurement, a prior statement or counterexample, and the assumptions needed to compare them. For a timing report give the host, runtime and compiler, workload, full control, repeated pass timings and the number of changed decisions.

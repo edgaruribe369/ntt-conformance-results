@@ -2,10 +2,11 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · 22 December 2026 · [Cite these working papers](CITATION.md) · [Research archive](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/inference-lab/Inference-Research-Kit.zip)
 
-How much work can a harness avoid while preserving its answer? What can someone learn from the shape of an encrypted reply? The seven studies use distinct models and guarantees. Each project includes the full derivations and test programs.
+What can someone learn from the length of an encrypted reply? How much work can a harness avoid while preserving its answer? The eight studies use distinct models and guarantees. Each project includes the full derivations and test programs.
 
 | Paper | Main result | Practical limit |
 | --- | --- | --- |
+| [Padding TLS Records Under Distribution Shift](tls-padding/TLS-Padding.pdf) · [Tests](tls-padding/) · [Advisories](tls-padding/ADVISORIES.md) | Sharp limits on record-length privacy with changing traffic. The signed ten-group replay saved 2.40% over the smaller-budget rule. | TLS 1.3 with ML-DSA-65 and Ed25519 on synthetic inputs. The equality proof assumes a common change in rates. |
 | [Private Early Exits Across Many Groups](multigroup-routing/Many-Groups.pdf) · [Tests](multigroup-routing/) | Gives a threshold for the number of groups and solves two- and three-request blocks at a fixed total sample budget. | The three-request rule saved 8.83% of conditional evaluations in the primary replay. Fresh, matched references are essential. |
 | [When Can a Router Reuse Its References?](reference-reuse/Reference-Reuse.pdf) · [Tests](reference-reuse/) | Explains why a fixed calibration table can fail on its second use and proves a strict expected improvement by processing three requests together. | Saved 0.11% of conditional evaluations in the primary replay. Two work levels and two groups per scenario. |
 | [Private Counts for Early-Exit Routers](count-privacy/Count-Privacy.pdf) · [Tests](count-privacy/) | The cheapest way to equalize counts for one request, and a sharp bound on what separate thresholds miss for a pair. | Equalizing histograms cost 5.23% extra conditional evaluations in the base replay. The worker needs fresh samples. Only counts are visible. |
@@ -16,17 +17,17 @@ How much work can a harness avoid while preserving its answer? What can someone 
 
 ## Reproduce the mathematical checks
 
-Use Python 3.12.16 in a virtual environment. The dependency list records the reference environment. The first step installs the packages. The second runs twenty-six offline programs and compares their JSON outputs to the archived results.
+Use Python 3.12.16 in a virtual environment. The dependency list records the reference environment. The first step installs the packages. The second runs thirty offline programs and compares their JSON outputs to the archived results.
 
 ```sh
 python3 -m pip install -r requirements.txt
 python3 -B verify.py
 ```
 
-The reports do not contain keys, model weights or individual request texts. See [training and timing](two-round/README.md) for the additional CLINC150 experiment. See [prior work](PRIOR-ART.md) for distinctions and open questions.
+See the [local TLS 1.3 experiment](tls-padding/README.md) for the additional signature and record tests. The reports do not contain keys, model weights or individual request texts. See [training and timing](two-round/README.md) for the additional CLINC150 experiment. See [prior work](PRIOR-ART.md) for distinctions and open questions.
 
 ## Read and build
 
-Open a project's PDF or compile `main.tex` twice with pdfLaTeX inside its `paper` folder. All six figures are included. `SHA256SUMS` covers the expanded research archive except the manifest itself. Run `sha256sum -c SHA256SUMS` in this directory before changing any files.
+Open a project's PDF or compile `main.tex` twice with pdfLaTeX inside its `paper` folder. All eight figures are included. `SHA256SUMS` covers the expanded research archive except the manifest itself. Run `sha256sum -c SHA256SUMS` in this directory before changing any files.
 
 The [MIT license](LICENSE) applies to the original Python and C++ code. Manuscripts, LaTeX and figures remain separate works by Edgar Uribe. Third-party materials retain their own terms. These working papers have no claim of journal acceptance, outside peer review or priority.

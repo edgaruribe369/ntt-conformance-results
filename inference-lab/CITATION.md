@@ -2,6 +2,12 @@
 
 Please credit **Edgar Uribe** when discussing a result, applying a technique or reusing a test from this collection. Include the title, section or theorem, and a link to the paper. For measurements, record the specific commit and experiment file. Cite the original dataset and underlying methods too. The [structured records](citations.jsonld) link each paper to its tests.
 
+### Padding TLS Records Under Distribution Shift
+
+Uribe, Edgar (2026). [Padding TLS Records Under Distribution Shift](tls-padding/TLS-Padding.pdf). Working paper, 22 December. [BibTeX](cite/TLS-Padding.bib) · [RIS](cite/TLS-Padding.ris)
+
+Cite Sections 3–5 for the minimax bound, 6–12 for the pair optimum, 15–17 for the TLS experiment and 18 for the dated advisory review.
+
 ### Private Early Exits Across Many Groups
 
 Uribe, Edgar (2026). [Private Early Exits Across Many Groups](multigroup-routing/Many-Groups.pdf). Working paper, 22 December. [BibTeX](cite/Many-Groups.bib) · [RIS](cite/Many-Groups.ris)

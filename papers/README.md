@@ -2,6 +2,12 @@
 
 [Author profile](https://github.com/edgaruribe369) · [Release announcement](ANNOUNCEMENT.md) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Machine-readable catalog](index.json)
 
+## Can a signed response hide its group after traffic changes?
+
+[Padding TLS Records Under Distribution Shift](../inference-lab/tls-padding/TLS-Padding.pdf) studies record sizes with ML-DSA-65 and Ed25519 signatures inside TLS 1.3. The paper proves a sharp limit on the distance between length distributions and tests a two-record padding rule. The heterogeneous ten-group replay saved 2.40% of record bytes against the optimal smaller-budget rule under the shared-change assumption.
+
+[Cryptographic experiment](../inference-lab/tls-padding/) · [Version and advisory review](../inference-lab/tls-padding/ADVISORIES.md) · [BibTeX](cite/TLS-Padding.bib)
+
 ## What should a model release promise?
 
 [Signed Agreement Profiles for Language Model Releases](../release-lab/paper/Signed-Agreement-Profiles.pdf) studies a release rule that a customer can set after evaluation. Ordinary bf16 merges met 99% overall next-token agreement for all 18 smaller model and adapter pairs. Only one met it on every text. The larger-adapter study asks how the choice of method changes with the threshold.
@@ -10,10 +16,11 @@
 
 ## Papers by Edgar Uribe
 
-22 December 2026 · 19 PDFs covering 18 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
+22 December 2026 · 20 PDFs covering 19 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
 
 | Paper | Version and length | Project | Cite |
 | --- | --- | --- | --- |
+| [Padding TLS Records Under Distribution Shift](../inference-lab/tls-padding/TLS-Padding.pdf) | Working paper · 20 pp. | [Applied cryptography](../inference-lab/tls-padding/) | [BibTeX](cite/TLS-Padding.bib) · [RIS](cite/TLS-Padding.ris) |
 | [Private Early Exits Across Many Groups](../inference-lab/multigroup-routing/Many-Groups.pdf) | Working paper · 22 pp. | [Inference privacy](../inference-lab/multigroup-routing/) | [BibTeX](cite/Many-Groups.bib) · [RIS](cite/Many-Groups.ris) |
 | [When Can a Router Reuse Its References?](../inference-lab/reference-reuse/Reference-Reuse.pdf) | Working paper · 21 pp. | [Calibration and privacy](../inference-lab/reference-reuse/) | [BibTeX](cite/Reference-Reuse.bib) · [RIS](cite/Reference-Reuse.ris) |
 | [Private Counts for Early-Exit Routers](../inference-lab/count-privacy/Count-Privacy.pdf) | Working paper · 17 pp. | [Inference privacy](../inference-lab/count-privacy/) | [BibTeX](cite/Count-Privacy.bib) · [RIS](cite/Count-Privacy.ris) |

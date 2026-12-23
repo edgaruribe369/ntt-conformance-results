@@ -2,6 +2,12 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · [Research papers](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
+## [Applied cryptography and encrypted record lengths](inference-lab/tls-padding/)
+
+[Padding TLS Records Under Distribution Shift](inference-lab/tls-padding/TLS-Padding.pdf) · A sharp bound for TLS record-length privacy under shifting traffic. With two extra reference bits per pair, the ten-group test with ML-DSA-65 and Ed25519 saved 2.40% of record bytes over the smaller-budget rule.
+
+[Signature and TLS tests](inference-lab/tls-padding/wire.py) · [Advisory review](inference-lab/tls-padding/ADVISORIES.md) · [Cite the paper](papers/cite/TLS-Padding.bib)
+
 ## [Exact decisions and metadata privacy in model systems](inference-lab/)
 
 - [Private Early Exits Across Many Groups](inference-lab/multigroup-routing/Many-Groups.pdf) · A ten-family router and optimal two- and three-request rules at fixed total samples. The matched-budget three-request replay saved 8.83% of conditional evaluations.

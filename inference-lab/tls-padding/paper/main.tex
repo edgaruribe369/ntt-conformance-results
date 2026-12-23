@@ -1,0 +1,468 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Padding TLS Records Under Distribution Shift},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, TLS 1.3, ML-DSA, record padding, length privacy, total variation},pdfsubject={Sharp length bounds and a test with ML-DSA and Ed25519}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Padding TLS Records Under Distribution Shift}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied cryptography \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Padding TLS Records Under Distribution Shift\par}
+\vspace{6pt}
+{\large Sharp length bounds and a test with ML-DSA and Ed25519\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/tls-padding}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/TLS-Padding.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+An encrypted reply may carry one or two signed items. A sender can pad a short reply to the larger size, but the distribution of lengths changes when live traffic departs from its calibration data. We study exact equality of ordered TLS record lengths across private group sequences, using only a finite number of independent reference observations. For blocks of $n$ replies and maximum per-group rate error $\delta$, we prove a sharp minimax total variation diameter $1-(1-\delta)^{2n}$ subject to preserving all-short output at the ideal endpoint. For a common unknown multiplier on short probabilities, we solve the balanced sample problem for all $n$. With two replies, just two extra reference bits per block permit a strictly better optimum for three or more groups. We construct a single rule that also attains the minimax diameter. In a heterogeneous ten-group TLS 1.3 experiment with ML-DSA-65 and Ed25519 signatures, this rule used $2.40\%$ fewer record bytes than the optimal balanced scale-parity rule on the replayed inputs. The analysis covers record lengths alone.
+\end{abstract}
+
+\section{Why the record layer matters}
+A service returns signed receipts. The receiver must check every signature. Someone else can see only how many bytes each encrypted response occupies. If some groups of requests usually need a second receipt, the length sequence can separate them even if the contents stay secret.
+
+Making every record long eliminates this distinction. Can a service save bytes without knowing the exact rates of one- and two-item replies? A related problem for early-exit computations \cite{many} assumed that calibration and live rates matched. That assumption can fail even under a common policy change affecting all groups. We investigate which joint padding decisions are still possible and how much length separation is unavoidable under less structured change.
+
+Sections 2--5 establish the limits of calibration. Sections 6--12 give an optimal pair rule and its behavior under different shifts. Sections 13--14 provide a finite certificate for a comparator. Sections 15--18 test the design on signed application data and distinguish its scope from current implementation advisories.
+
+\secstart{An encrypted record as a statistical channel}
+Consider a trusted sender and an observer of server-to-client TLS record lengths. The application encodes a response in one of two sizes and may expand the shorter frame before writing it. Assume one application frame maps to one encrypted record with fixed expansion. The observable sizes are $L<H$. For a block of $n$ frames let $X_j=1$ denote a short input and $Y_j=1$ a short output. Then
+\[
+ Y_j\le X_j,\quad K=\sum_jY_j,\quad
+ \text{bytes}=nH-(H-L)K.
+\]
+Thus maximizing $\E K$ minimizes expected TLS bytes under these assumptions. The length vector is in bijection with the ordered mask $Y$.
+
+\topic{Reference model.}
+A private group sequence $s\in[G]^n$, $G\ge2$, specifies a population for each response. Conditional on $s$, live bits are independent Bernoulli with rates $p_{s_j}$. Reference bits for group $i$ have rate $q_i$ and are mutually independent and independent of the live bits. Each block gets fresh draws. The sender knows the labels, all bits and private coins. It has no access to the rates. A rule is a fixed randomized map on these data.
+
+The \emph{full} budget gives $n$ reference bits per group. The \emph{balanced} budget gives $n-a_i$ references per group where $a_i$ is its number of live positions. Let $P_s$ denote the law of $Y$ for fixed rates and pattern. Measure the separation by
+\[
+ D(p,q)=\max_{s,t}\|P_s-P_t\|_{\rm TV},\qquad
+ \|P-Q\|_{\rm TV}=\tfrac12\sum_y|P(y)-Q(y)|.
+\]
+The maximum includes patterns with repeated labels. A rule has \emph{matched parity} if $D(q,q)=0$ for every $q$. It has \emph{scale parity} if $D(cq,q)=0$ for every $c\ge0$ and all $q$ with $cq\in[0,1]^G$.
+
+\topic{What the observer misses.}
+Only the ordered lengths are in scope. Equality gives no guarantee for record times, requests, acquired references, responses themselves, implementation traces, or a recipient with decryption keys. The observer may still infer the number of items in a particular response. The protected variable is its group. We assume the application can wait for a block and the recipient knows how to remove extra bytes.
+
+\secstart{A probability every matched rule must share}
+Write $P=\prod_i q_i$ and $z_i=p_i\prod_{j\ne i}q_j$. Let $t$ be the probability of sending all $n$ short records when every input and reference is short. Matched parity makes $t$ independent of the label pattern. A rule preserving every short record in that ideal case has $t=1$.
+
+\begin{theorem}[Forced event]\label{forced}
+For either budget, every matched rule satisfies at arbitrary rates
+\[
+ P_s(Y=\mathbf1)=t\prod_{j=1}^n z_{s_j}.
+\]
+Thus for $M=\max_i z_i$ and $m=\min_i z_i$, $D(p,q)\ge t(M^n-m^n)$.
+\end{theorem}
+\begin{proof}
+Under matching, the common probability is a polynomial in the $q_i$. For each $i$, evaluate it first on a pattern omitting $i$. Only $n$ references use this parameter. Its degree is at most $n$ in $q_i$. On a pattern entirely from $i$, all $n$ live bits must be short, so the polynomial is divisible by $q_i^n$. Doing this for every $i$ gives $tP^n$ by evaluation at the all-ones vector.
+
+For a fixed pattern, condition on the live vector being all ones. The probability of then sending all short records depends only on the references, their law and the rule. For interior $q$ it must be $tP^n/\prod_jq_{s_j}$ by the matched calculation. Multiply by $\prod_jp_{s_j}$ under the new law. Polynomial continuity handles every zero boundary. Comparing two constant patterns proves the lower bound.
+\end{proof}
+
+\topic{A baseline that uses only balanced data.}
+At each position, use the actual live bit and one fresh reference for every other group. Output one exactly when every bit in this column is one. This \emph{product rule} has independent output coordinates of means $z_{s_j}$. Under a common multiplier they all have mean $cP$. Its expected savings over fixed long records are $n(H-L)cP$ bytes.
+
+Under a truly unrestricted shift, requiring equality on even a small open set of live rates at fixed $q$ would force all-long output. The probability differences are polynomials, hence would vanish everywhere. Each live rate can be omitted by some pattern, so the common law is constant in $p$ and has to equal its value at $p=0$.
+
+\secstart{The sharp cost of imperfect calibration}
+The worst-case comparison fixes the endpoint probability $t$. Without a utility restriction, sending only long records gives zero diameter.
+
+\begin{theorem}[Minimax diameter]\label{minimax}
+For $0\le\delta,t\le1$, under either sample budget,
+\[
+ \inf_{\substack{\text{matched rules}\\\text{with endpoint }t}}
+ \ \sup_{\|p-q\|_\infty\le\delta}D(p,q)
+ =t\,[1-(1-\delta)^{2n}].
+\]
+One rule attains this value for every $\delta$.
+\end{theorem}
+\begin{proof}
+Choose two groups with $p_1=q_2=1$ and $q_1=p_2=1-\delta$. All other parameters are one. Then $M=1$ and $m=(1-\delta)^2$. Apply Theorem~\ref{forced}.
+
+For the upper bound, use one independent coin per block. With probability $t$ use the product rule and otherwise always send long records. Differences between pattern laws scale by $t$. To compare two columns of the product experiment, at most two rows change from live to reference or back. Use the same uniform variable to generate corresponding bits, independently across rows and columns. The probability of equality in all changed cells is at least $(1-\delta)^{2n}$. Equal cells give equal output. For any event, the difference in event probabilities cannot exceed the probability of unequal outputs. This proves the upper bound.
+\end{proof}
+
+\topic{Reading the bound.}
+For pairs and $t=1$, a maximum discrepancy of .01 in short probabilities gives a sharp worst-case diameter of .039404. The figure is an envelope over all rates, and generally exceeds the distance at any particular rates. The proof does not guarantee this upper bound for every matched strategy.
+
+\topic{A consequence for multiple blocks.}
+For independent fresh blocks with respective diameter bounds $d_b$, the whole length transcript has diameter at most $1-\prod_b(1-d_b)$. To couple one block, assign the common part of its two laws, of mass $\sum_y\min\{P(y),Q(y)\}=1-\|P-Q\|_{\rm TV}$, to equal pairs. Use independent couplings and multiply. The extremal product example at $t=1$ attains the bound using the two constant patterns repeatedly. Reusing references voids the independence argument.
+
+\secstart{When a common change in traffic is harmless}
+An example of common scaling is an independent requirement for extra evidence. Suppose a short response in any group now needs a second signed item with probability $1-c$. Then $p_i=cq_i$. The probabilities change by different absolute amounts. The rule must work without being told $c$.
+
+\begin{theorem}[Rigidity at the balanced budget]\label{rigid}
+Under scale parity and balanced observations, every ordered mask probability is a polynomial in the single argument $cP$. The largest expected number of short releases is $ncP$. The product rule attains it. At any point with $0<cP<1$, equality forces the product output law at every permitted scale and rate.
+\end{theorem}
+\begin{proof}
+Take any output event and evaluate the common probability on the pattern with all live labels equal to $i$. The active group has no references. The coefficient of $c^k$ in its probability must be $q_i^k$ times a polynomial in the other rates. This holds simultaneously for every $i$ because all these polynomials agree on the open cube $0<c,q_i<1$. Every monomial of that coefficient thus has exponent exactly $k$ in every variable $q_i$. It is a constant times $P^k$.
+
+Now replace $q$ by the all-ones vector and the multiplier by $cP$. This is permitted since $cP\le cq_i\le1$. The output law is unchanged. All live bits in the new experiment are independent with mean $cP$. Since $Y\le X$ coordinatewise, $\E K\le ncP$. The product rule attains the bound. Equality in the comparison forces $Y=X$ almost surely. At an interior value of $cP$ every possible live mask has positive probability with these perfect references. Because the rule does not know the rate, it must return the same live mask at every rate with perfect references. Transforming back proves the assertion.
+\end{proof}
+
+\topic{Why the extra samples matter.}
+For a pair, balanced sampling uses $2G-2$ references. Adding just two reference bits in total permits the active groups to contribute reference observations even for a constant pattern. The restriction on the powers of $q_i$ in the proof then disappears. We next solve this larger problem exactly. Our comparison charges for transmitted bytes only. It assumes those two observations can be obtained privately.
+
+\secstart{The full pair problem}
+Let $n=2$ and supply two independent references per group in addition to the live pair. Define
+\[
+ A=\prod_i(2-q_i),\qquad
+ B=\sum_i(1-q_i)\prod_{j\ne i}q_j,\qquad
+ h(q)=\frac{A+3P+2B}{4}.
+\]
+
+\begin{theorem}[Full pair optimum]\label{optimum}
+One scale-parity controller simultaneously attains the maximum $2cP h(q)$ of $\E K$ for every allowed $q,c$. Its probability of two short outputs is $c^2P^2$. For $G=2$ it matches the product rule. For $G\ge3$, interior $q$ and $c>0$, it strictly improves the expected byte count.
+\end{theorem}
+
+\topic{Proof of the upper bound.}
+For constant labels $(i,i)$, let $r_g\in\{0,1,2\}$ count the short references of each group. Conditional on $r$, let $a_i(r)$ be the probability of retaining a single available short, averaging uniformly over its position. Write $v_i(r)$ for the expected number retained given two available shorts and $w_i(r)$ for the probability of retaining both in that case. Average over reference arrangements given their totals. These arrays are independent of $q$. With expectations over the totals,
+\[
+ \E K=2cq_i\E a_i+c^2q_i^2\E(v_i-2a_i),
+ \qquad \Pr(K=2)=c^2q_i^2\E w_i .
+\]
+Each coefficient in $c$ is common across labels. A pattern omitting $i$ gives degree at most two in $q_i$. A constant pattern forces the first coefficient to contain $q_i$, the second $q_i^2$. Applying this argument to every $i$ gives
+\[
+ \E K=2cP f(q)+b c^2P^2,\qquad \Pr(K=2)=t c^2P^2
+\]
+for a polynomial $f$ of degree at most one in each variable and constants $b,t$. Consequently with $P_{-i}=\prod_{g\ne i}q_g$,
+\[
+ \E a_i=P_{-i}f(q),\qquad
+ \E(v_i-2a_i)=bP_{-i}^2,\quad \E w_i=tP_{-i}^2 .
+\]
+The identities hold on the boundary by polynomial continuity.
+
+\secstart{A sharp upper bound on the coefficients}
+Write $f_S$ for $f$ at the vertex with zeros on $S$ and ones elsewhere. With two reference draws per coordinate, any conditional array is recovered uniquely from its mean by expansion in the product basis
+\[
+ \prod_g \binom{2}{r_g} q_g^{r_g}(1-q_g)^{2-r_g}.
+\]
+Indeed, dividing by $\prod_g(1-q_g)^2$ gives distinct monomials in $q_g/(1-q_g)$. The last two identities in Section 6 therefore imply that $v_i-2a_i=b$ and $w_i=t$ when every other total is two, and both expressions vanish otherwise.
+
+If every other total is two, $a_i\le1$ and $2a_i+b\le2$. Taking $r_i=2,0$ yields
+\[
+ f_{\varnothing}, f_{\{i\}}\le 1-\tfrac12\max(b,0).
+\]
+If $|S|\ge2$, choose $i\in S$ with $r_i=0$, put one short in each other group of $S$, and two elsewhere. Then $w_i=0$ so $2a_i=v_i\le1$. The coefficient of $P_{-i}f$ in this row is $2^{1-|S|}f_S$. Indeed multiplying an affine function $u(1-q)+vq$ by $q$ gives quadratic basis coefficients $0,u/2,v$. Apply this to each other coordinate. Hence $f_S\le2^{|S|-2}$.
+
+The vertex values of $h$ are $H_k=\max\{1,2^{k-2}\}$ for $k=|S|$. Multilinear interpolation has nonnegative weights summing to one. The weights on the empty set and singletons sum to $P+B$. It follows that
+\[
+ f(q)\le h(q)-\tfrac12\max(b,0)(P+B).
+\]
+For positive $q$, $(P+B)/P=1+\sum_i(1-q_i)/q_i\ge\max_i 1/q_i\ge c$ since $cq_i\le1$. Thus any gain from a positive $b c^2P^2$ is absorbed by the loss in the linear term. A negative $b$ can only lower the bound. This proves $\E K\le2cPh$ including zero coordinates. The vertex representation gives $h=1$ for two groups and $h>1$ at all interior points for three or more.
+
+\secstart{An explicit optimal padding rule}
+For an actual short response in group $i$, set its conditional probability of remaining short to zero if any other reference total is zero. Otherwise let $k$ count other totals equal to one and set
+\[
+ a_i=2^{-k}[(1-r_i/2)H_{k+1}+(r_i/2)H_k]
+ =\begin{cases}
+ 1& k=0,\\
+ 1/2& k=1,\\
+ (4-r_i)/8&k\ge2.
+ \end{cases}
+\]
+For a live pair of labels $i,j$ set $u=X_1a_i$ and $v=X_2a_j$. Define the joint mass $w$ of two short releases to be zero unless both inputs are short and every group outside $\{i,j\}$ has total two. If these conditions hold, set $w=1$ for equal labels and $w=r_i r_j/4$ for different labels. In mask order $00,10,01,11$, sample with probabilities
+\[
+ (1-u-v+w,\quad u-w,\quad v-w,\quad w).
+\]
+
+\topic{Feasibility.}
+If a group outside $\{i,j\}$ has fewer than two shorts, both marginals are at most $1/2$ and $w=0$. With perfect outside totals and distinct labels, $a_i=r_j/2$ and $a_j=r_i/2$. The displayed row is then the independent coupling. With equal labels and perfect outside totals the output equals the live pair. These cases prove nonnegativity and $Y\le X$.
+
+\topic{Mean and joint mass.}
+Section 7's basis calculation gives $\E a_i=P_{-i}h(q)$. The factor for the active coordinate is the interpolation of its two vertex values at $r_i/2$. For unequal labels, the two active totals have means $2q_i,2q_j$. For equal labels only the inactive groups must be perfect to release both. Independence gives for arbitrary rates
+\[
+ \Pr(Y_1=1)=h z_i,\qquad
+ \Pr(Y_2=1)=h z_j,\qquad \Pr(Y=11)=z_i z_j .
+\]
+When $p=cq$, both $z$ values are $cP$ regardless of labels. Thus the ordered law is common and its mean meets the upper bound. This completes Theorem~\ref{optimum}. \hfill$\square$
+
+\secstart{Exact separation away from a common multiplier}
+Call Section 8's rule \emph{scaled}. Its exact diameter extends to arbitrary live and reference rates.
+
+\begin{theorem}\label{diam}
+For $S=M+m$, $\Delta=M-m$, the scaled controller has
+\[
+ D(p,q)=\Delta \max\{S,\,2h-S\}.
+\]
+The product formula is the same with $h=1$.
+\end{theorem}
+\begin{proof}
+Write $u=z_i,v=z_j$. The output law is
+\[
+ (1-h(u+v)+uv,\quad hu-uv,\quad hv-uv,\quad uv).
+\]
+The diameter is the largest range of any event probability over the possible pairs. By separate affinity it suffices to use endpoints $m,M$ for each argument. All four corners occur. Complements have equal range. These cases cover all seven nontrivial events modulo complements.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Event & Range\\
+\midrule
+Both & $\Delta S$\\
+At least one & $\Delta(2h-S)$\\
+First only, second only & $\Delta h$ each\\
+First short, second short & $\Delta h$ each\\
+Exactly one & $\Delta\max\{|h-2m|,|h-2M|,2|h-S|\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, $u(h-v)$ increases in $u$ and decreases in $v$. For exactly one, evaluate $h(u+v)-2uv$ at the three unordered corners. Since $0\le m\le M\le1\le h$, $|h-2u|\le h$, and $2|h-S|$ is bounded by $S$ if $S\ge h$ and by $2h-S$ otherwise. Thus the first two rows suffice.
+\end{proof}
+
+\topic{When the gap costs nothing.}
+If $M+m\ge h$, the forced lower bound $M^2-m^2$ is exact. When $M+m<h$ and $M>m$, the extra savings can increase separation over the product rule at those particular rates. We next show that this local increase does not worsen the envelope across all rates within a given tolerance.
+
+\secstart{Optimality for two different criteria}
+\begin{theorem}
+The scaled controller attains the minimax diameter of Theorem~\ref{minimax} for $n=2,t=1$ at every additive uncertainty radius $\delta$.
+\end{theorem}
+\begin{proof}
+If $M=m$ there is no separation. Otherwise take $i,j$ realizing $M,m$ and set
+\[
+ Q=\prod_{k\ne i,j}q_k,\quad r=\max(q_i,q_j),\quad
+ d=|p_iq_j-p_jq_i|,\quad e=1-(1-\delta)^2.
+\]
+Then $\Delta=Qd$, $d\le r$ and $d\le e$. For the latter, couple independent Bernoulli pairs with rates $(p_i,q_j)$ and $(q_i,p_j)$ by common uniforms. The probability that their two products differ is at most $1-(1-\delta)^2$.
+
+The first term in Theorem~\ref{diam} satisfies $\Delta S\le\Delta(2-\Delta)\le e(2-e)$. For the other term, $h$ decreases weakly in each coordinate since its vertex values increase with the number of zeros. Set the smaller of $q_i,q_j$ to zero in $h$ alone. This gives
+\begin{align*}
+ Q h(q)&\le (1-r/2)\prod_{k\ne i,j}q_k(2-q_k)+(r/2)Q^2\\
+       &\le 1-r(1-Q^2)/2.
+\end{align*}
+Using $S\ge\Delta$,
+\begin{align*}
+ \Delta(2h-S)&\le d(2Qh-Q^2d)\\
+ &\le d[2-r(1-Q^2)-Q^2d]\\
+ &\le d(2-d)\le e(2-e).
+\end{align*}
+But $e(2-e)=1-(1-\delta)^4$. The all-perfect endpoint has $t=1$, so Section 4 proves sharpness.
+\end{proof}
+
+\topic{Trading bytes for smaller separation.}
+An independent coin with probability $t$ can select the scaled rule and otherwise send only long records. This multiplies both expected short releases and every diameter by $t$. It meets the minimax bound for that endpoint. This construction does not prove utility optimality among all rules with a given non-unit endpoint.
+
+\secstart{Is a better coupling possible?}
+\begin{corollary}
+Among scale-parity rules attaining the full-pair optimum at any single interior $q$ and permitted $c>0$, the scaled rule minimizes the diameter at \emph{every} pair of live and reference vectors.
+\end{corollary}
+\begin{proof}
+At an interior point with $G\ge2$ the quantity $P+B$ strictly exceeds $cP$. Indeed the sum of positive odds in Section 7 strictly exceeds the largest single odds. A positive $b$ therefore gives a strict loss in that calculation. A negative $b$ also gives a strict loss. Hence $b=0$. All interpolation weights are positive, forcing $f_S=H_{|S|}$ at each vertex, so $f=h$. At perfect references we have $a_i=1$ and $v_i=2$, forcing $t=1$.
+
+Symmetrize the positions by uniformly permuting the pair, applying the rule and undoing the permutation. This preserves its expected savings and scale parity. Each pairwise distance is bounded by the average of the two corresponding distances before mixing, so the diameter cannot increase.
+
+Under common scaling the symmetrized output is exchangeable by parity across labels. Each marginal equals $cPh$. For fixed ordered labels $i,j$, condition on both live bits. The first output needs the first input to be short. Its marginal therefore has the form
+\[
+ p_i U(q)+p_i p_j V(q),
+\]
+including the case $i=j$. Evaluating at $p=cq$ and comparing coefficients of $c$ gives $V=0$ and $U=P_{-i}h$ throughout the interior, hence by continuity everywhere. The second marginal follows by symmetry. Theorem~\ref{forced} fixes the joint mass, so the symmetrized rule has exactly the law of Section 8 even off scale. This proves the claim.
+\end{proof}
+
+This gives an operational interpretation of the increase described in Section 9. When the scaled rule has a larger diameter than product at some rates, merely changing the random assignment to positions cannot remove that gap while maintaining the same optimum and the same guarantee over scales.
+
+\secstart{How savings change with the number of groups}
+Let $u_i=1-q_i$ denote the reference probability of a long response and $W=\prod_i(1-u_i^2)$. The optimal expected short fraction under common scaling is
+\[
+ cPh=\frac c4\big[W+3P^2+2PB\big].
+\]
+The dispersion of the group rates matters as well as the number of groups.
+
+\begin{corollary}
+For arrays of rates with $\max_i u_i\to0$, $\sum_i u_i\to\infty$ and $\sum_i u_i^2\to\lambda$ for $0\le\lambda<\infty$, fix $0<c\le1$. The optimal short fraction under scale parity converges to zero at the balanced budget and to $ce^{-\lambda}/4$ at the full budget.
+\end{corollary}
+\begin{proof}
+Since $P\le\exp(-\sum_i u_i)$, $P\to0$. The quantity $B$ is the probability that exactly one of independent Bernoulli events with rates $u_i$ occurs, hence $B\le1$. The remaining product satisfies
+\[
+ \log W=-\sum_i u_i^2+O\left(\sum_i u_i^4\right)
+         =-\lambda+o(1)
+\]
+because $\sum_i u_i^4\le(\max u_i)^2\sum_i u_i^2$. Apply Theorems~\ref{rigid} and \ref{optimum}.
+\end{proof}
+
+\begin{center}
+\includegraphics[width=.98\linewidth]{limits.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} Left, theoretical short fractions for $c=0.8$ and $u_i=1/\sqrt G$. Both budgets need reference data growing linearly in $G$. The limiting full fraction is $0.8/(4e)$. Right, Theorem~\ref{minimax} with $t=1$.}
+
+\secstart{A finite check for the balanced pair rule}
+The balanced optimizer of \cite{many} assumes matching. It maximizes the conditional retained count given each group's total among two observations. Zero anywhere forces no short releases, all perfect permits two, a single deficient positive group gives one, and multiple singletons give a uniform singleton with probability $3/4$. Here we check the implementation under mismatch.
+
+\begin{proposition}
+The balanced pair implementation also has worst-case diameter $1-(1-\delta)^4$ under additive mismatch.
+\end{proposition}
+\begin{proof}
+At $\delta=0,1$ the result follows from matching and the endpoint lower bound. Otherwise write $p_g=(1-\delta)b_g+\delta l_g$ and $q_g=(1-\delta)b_g+\delta r_g$ using $(1-\delta)b_g=\min(p_g,q_g,1-\delta)$. All parameters lie in $[0,1]$. For two patterns let $m'$ count distinct labels in their union. Condition on the other groups' common reference rows. A zero row absorbs both outputs. Otherwise only the number of singleton rows, truncated at two, matters.
+
+Independently flag each of $2m'$ cells with probability $\delta$. An unflagged draw uses the common rate $b_g$. A flagged draw uses $l_g$ for a live cell and $r_g$ otherwise. If $m'\le2$, the all-clean event gives identical conditional laws by matched parity given row totals \cite{many}. Its probability is at least $(1-\delta)^4$.
+
+For larger unions, generate three independent arrays per group with rates $b_g,l_g,r_g$ and sizes $2,\max(a_g,a'_g),2-\min(a_g,a'_g)$, using live multiplicities of the two patterns. Condition on all array totals. A specific string of $\ell$ draws containing $j$ successes from an array of size $N$ with $d$ successes has probability $\binom{N-\ell}{d-j}/\binom Nd$. Enumerate raw masks with these weights and apply the implementation's conditional kernel.
+
+For each pattern sum its conditional output laws over all flag sets of size $k$, without normalizing. Write $A_s(k)$ for this vector and $a(k)=\|A_s(k)-A_{s'}(k)\|_1/2$. The complete certificate follows on the next page.
+\renewcommand{\qedsymbol}{}\end{proof}
+
+\secstart{Certificate and independent calculations}
+\begin{center}\small
+\begin{tabular}{lrrl}
+\toprule
+Patterns & $m'$ & Cases per degree & Maxima in increasing degree\\
+\midrule
+AA / BC &3&26,244&$0,4,14$\\
+AB / AC &3&11,664&$0,2,9$\\
+AB / BC &3&11,664&$0,2,9$\\
+AB / CD &4&314,928&$0,4,61/4,40,61$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Maximal $a(k)$ for $k=0,\ldots,2m'-4$ over all array totals and outside summaries. Group permutations, swapping patterns and simultaneous reversal of positions reduce the cases to these four. The verifier checks the kernel symmetries.}
+
+For each row the maxima are bounded by
+$\binom{2m'}k-\binom{2m'-4}k$. For higher degrees the same inequality follows directly from the mass of either vector, taking out-of-range binomials as zero. Multiplying by $\delta^k(1-\delta)^{2m'-k}$ and summing gives $1-(1-\delta)^4$ by the binomial theorem. Averaging over conditioned totals cannot increase the bound. Apply Theorem~\ref{minimax} for sharpness. \hfill$\square$
+
+\topic{Reproducing the exhaustive step.}
+For each group separately, enumerate the four flag masks and four raw masks with the hypergeometric probabilities of Section 13. Multiply these matrices into the conditional output table one group at a time, adding flag degrees. The code scales each raw matrix by four and the output row by eight. At four groups the largest necessary scaled mass is bounded by $8\cdot4^4\binom84=143{,}360$. The integer calculations in \texttt{certificate.py} check 1,723,356 cases.
+
+\topic{Testing the scaled rule independently.}
+The program \texttt{bonus.py} compares the conditional sampler with the coefficient formula on 30,600 states for two through five groups and enumerates 580 ordered output probabilities. It checks 16,250 diameter comparisons and 68 equality examples. These checks supplement the analytic proofs.
+
+\topic{A separate calibration example.}
+Using validation and test frequencies from the six primary classifier configurations in \cite{many}, scaled and product attained the same forced lower bound in all six fitted comparisons. These are transfer calculations on classification frequencies. The next experiment instead measures actual TLS bytes.
+
+\secstart{Encrypted replies carrying two signature types}
+We built two in-memory TLS endpoints with \texttt{ssl.MemoryBIO}. A temporary P-256 certificate for a reserved test name is explicitly trusted by the client. The handshake verifies both certificate and name. We set both protocol limits to TLS 1.3 and suppress session tickets in this fixture. The negotiated suite was \texttt{TLS\_AES\_256\_GCM\_SHA384}. The handshake is outside the byte totals.
+
+\topic{Application encoding.}
+Each response has an eight-byte sequence identifier and a one-byte count of either one or two synthetic items. Each item has an Ed25519 signature \cite{ed} and an ML-DSA-65 signature \cite{fips} on the domain-separated identifier, count and item position. Algorithm tags distinguish the two messages. Each item requires verification of both signatures. The payload contains the signatures, with their inputs reconstructed from the header and index. We use independent test keys. The signatures are application data, with no change to TLS key exchange, TLS authentication or the record cipher.
+
+The Ed25519 and ML-DSA-65 signatures measured 64 and 3,309 bytes. Thus application sizes were $9+3{,}373=3{,}382$ and $9+2(3{,}373)=6{,}755$. To emit a long frame from a short input, append 3,373 zero bytes inside the application framing. The recipient uses the count to determine the signed items and checks the extra bytes separately. These are application bytes protected by TLS. The test does not invoke the optional inner padding facility of RFC 9846 \cite{tls}.
+
+\topic{Record checks.}
+Each sender write produced exactly one complete encrypted record. We checked the outer header and record length, decrypted the result through the client, compared all bytes and verified both signatures for every item in every policy. Each record added five header bytes, one inner content type and a 16-byte authentication tag, giving $L=3{,}404$ and $H=6{,}777$. We checked that measured expansion on each write. Another TLS stack or different write pattern may split or combine frames.
+
+Each run uses fresh keys. Seeds apply to synthetic observations and controller choices only. This positive-path exercise establishes functional agreement in the tested configuration. It supplies no hybrid signature security theorem, implementation audit or certificate of compliance.
+
+\secstart{The first four TLS scenarios}
+For each scenario we drew 128 independent blocks per ordered label pair. All six controllers saw the same live inputs. They reused the signed bytes for a given input for a paired comparison. Reference arrays were fresh across blocks. We summed the bytes actually written by TLS and compared with probabilities integrated over each scenario's input law. In particular, the TV values below are exact model calculations rounded for display. We did not infer parity from an empirical histogram.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ &\multicolumn{2}{c}{Matched}&\multicolumn{2}{c}{Scaled traffic}&\multicolumn{2}{c}{Mixed shift}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Rule&Bytes&TV&Bytes&TV&Bytes&TV\\
+\midrule
+Unpadded&4,066.1&.4800&4,608.8&.3072&4,158.3&.3875\\
+Fixed&6,777.0&0&6,777.0&0&6,777.0&0\\
+Product&5,412.5&0&5,710.6&0&5,466.8&.1362\\
+Balanced&5,245.3&0&5,566.5&.0619&5,310.4&.1333\\
+Full&5,224.7&0&5,492.4&.0563&5,257.7&.1496\\
+Scaled&5,377.9&0&5,687.5&0&5,434.7&.1410\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Observed mean bytes per TLS record and modeled diameter. Each four-group column uses 4,096 responses per policy. Balanced and Full are the earlier matched rules of \cite{many}. Scaled is Section 8. All policies use TLS.}
+
+For four groups, $q=(.65,.75,.85,.95)$. The live rates were $q$, $.8q$, and $(.75,.65,.90,.85)$ respectively. The earlier full rule is cheaper here, but fails parity under the common multiplier. The mixed case illustrates a tradeoff even relative to product. Scaled used about 32 fewer bytes per record but increased diameter by about .0048.
+
+\topic{A control that needs no padding.}
+A fourth scenario used ten groups with $q_i=.70$ and $p_i=.56$ throughout. Scaled averaged 6,508.2 bytes against 6,704.8 for product. But unpadded averaged 4,908.4 bytes and already had zero diameter. The balanced and full matched rules even introduced separation of .0239 and .0080 in this control. Equal raw distributions alone need not protect against a policy that treats repeated labels differently. This result motivated the heterogeneous follow-up.
+
+\secstart{Ten groups with genuinely different lengths}
+The follow-up uses reference probabilities $.50,.55,\ldots,.95$ with live rates $.8q$. Each of the 100 ordered pairs occurs in 128 blocks, for 25,600 responses per policy. We selected this additional design after inspecting the equal-rate control. It illustrates the theory and does not constitute a preregistered estimate of real-world traffic.
+
+\begin{center}
+\includegraphics[width=.99\linewidth]{costs.pdf}
+\end{center}
+\smallnote{\textbf{Figure 2.} Every method transmits identical signed content for a given response. The bars on the right are calculated from the rate vectors. A value of zero applies to the ordered length pair only.}
+
+\topic{What was saved.}
+Product sent 171,295,377 bytes. Scaled sent 167,183,690, saving 4,111,687 bytes ($2.40\%$). Relative to fixed padding the reduction was $3.64\%$. Scaled cost $35.68\%$ more than unpadded TLS, which gave diameter .4176. The matched Full rule used 6,315.2 bytes per response and gave diameter .0374. Product and Scaled each gave diameter zero.
+
+For each of the 100 label pairs compute the mean and sample variance $s_j^2$ of per-response savings, dividing each of the 128 block differences by two before computing either statistic. Every pair had positive mean savings. The overall mean was 160.61 bytes per response. The estimated standard error $\sqrt{\sum_j s_j^2/(128\cdot100^2)}$ was 5.40 bytes. The exact model prediction was 155.29 bytes ($2.32\%$). The standard error measures simulation variability only.
+
+\topic{Reproducibility.}
+Across the five scenarios 63,488 responses produced 380,928 TLS records, 177,570 original signatures and 1,065,420 successful verifications. These totals count each experiment once. All five scenarios reproduced identical aggregates when run again with fresh keys.
+
+\topic{When fixed padding still wins.}
+Fixed padding is the only method in this comparison whose diameter remains zero for arbitrary rates. It requires no reference bank. Scaled needs twenty independent reference observations for a ten-group pair, two more than product. If those draws trigger additional traffic, the byte advantage can disappear. The benchmark counts server application records only. It excludes handshake bytes, request traffic, external framing, network headers, queueing, reference acquisition and CPU cost.
+
+\secstart{Standards and implementation advisories}
+The July 2026 TLS 1.3 specification, RFC 9846 \cite{tls}, supersedes RFC 8446. Sections 5.2 and 5.4 distinguish the encrypted record structure and its padding facility. Neither the theorem nor the test assumes that TLS conceals the length of its records. The test controls the size of the application data that enters TLS.
+
+\topic{Two separate library versions.}
+Python 3.12.16 reported OpenSSL 3.5.10 for TLS. The installed \texttt{cryptography} 50.0.0 package reported OpenSSL 4.0.1 for its backend. These versions describe the experiment. As of 22 December 2026 the OpenSSL download list \cite{ossl} showed releases 4.1.1, 4.0.4 and 3.5.10, and the Python package's stable changelog listed 51.0.1 \cite{pyca}. The experimental environment is not a recommendation for production dependencies.
+
+\topic{Advisory review, 22 December 2026.}
+The OpenSSL timeline and affected-series records \cite{advisories,series} describe three low-severity issues on this date. Several of the version ranges include the libraries above. Scope matters when interpreting a passing record test.
+
+\begin{itemize}
+\item \textbf{CVE-2026-95690} concerns memory use in DTLS handshake reassembly. The fixture uses stream TLS and no datagram endpoint.
+\item \textbf{CVE-2026-120664} concerns RFC 3779 certificate path processing. The generated certificate lacks the IP address blocks extension. The client enforces certificate and hostname checks.
+\item \textbf{CVE-2026-121481} concerns very large inputs to an encoding function on specified 4.x branches. The fixture uses small buffers. Its 3.5 TLS library and 4.0 signing backend must be inventoried separately.
+\end{itemize}
+
+The vendor records list 3.5.11 and 4.0.5 as the first unaffected versions on those tracks where applicable. These boundaries alone do not establish release availability or vendor backport status. The tests neither reproduce the advisories nor establish patch coverage. The padding method does not remediate any of these issues. Consult current distribution and upstream guidance separately.
+
+\secstart{What this contributes}
+\topic{Closest comparisons.}
+Reed and Reiter \cite{reed} examine object-size padding with overhead constraints and unknown demand. Jain, Reed and Reiter \cite{jain} address dependent object retrievals through memoryless padding. Xiao et al.\ \cite{xiao} optimize one-sided perturbations under multiple privacy objectives. Their motivations overlap with protecting metadata. Here one block may coordinate its two decisions, only a fixed number of fresh reference draws is available, and exact equality has to hold over a continuum of live and reference laws.
+
+The coupling of product measures is standard \cite{tensor}. Quantitative transfer of group parity under distribution shift also predates this work \cite{chen}. Simulating functions of unknown probabilities is central to Bernoulli factories \cite{leme}. Our earlier work \cite{many} established the matched pair comparison and a first-order shift bound. The claims to compare most closely are the forced-event lower bound, the sample-budget separation under common scaling, and the joint utility and diameter results for two records. A search of these literatures cannot establish global priority.
+
+\topic{Where the model could fail.}
+A service with a revised policy that independently appends a second required item to a fixed fraction of single-item responses fits the scaling example. A change that targets only some groups, a shared outage, conditional retries and stale reference tables generally fall outside it. One cannot establish scale parity by fitting a multiplier to a small sample. A rule with larger byte costs but unconditional fixed lengths may then be preferable.
+
+\topic{Research questions.}
+The full optimum at three or more records under an unknown multiplier is open here. So is the optimal byte cost under independent uncertainty intervals for the rates at a prescribed nonzero diameter. A production study would also need an observation model for timing and fragmentation and a cost for acquiring independent references. Neither positive-path signature verification nor the length proof evaluates those properties.
+
+The findings concern one part of encrypted communication. They leave the security assumptions of Ed25519, ML-DSA and TLS unchanged.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{5pt}
+\bibitem{many} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/a06bcb150c64fa9011820e6044746a5437788460/inference-lab/multigroup-routing/Many-Groups.pdf}{Private Early Exits Across Many Groups}. Working paper, 2026. See Sections 8--13 for matched pair constructions.
+\bibitem{ed} S. Josefsson and I. Liusvaara. \href{https://www.rfc-editor.org/rfc/rfc8032.html}{Edwards-Curve Digital Signature Algorithm (EdDSA)}. RFC 8032, 2017.
+\bibitem{fips} National Institute of Standards and Technology.
+\href{https://csrc.nist.gov/pubs/fips/204/final}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\bibitem{tls} E. Rescorla. \href{https://www.rfc-editor.org/rfc/rfc9846.html}{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 9846, July 2026, Sections 5.2 and 5.4.
+\bibitem{ossl} OpenSSL Project. \href{https://www.openssl-library.org/source/}{Downloads and supported releases}. Accessed 22 December 2026.
+\bibitem{pyca} Python Cryptographic Authority. \href{https://cryptography.io/en/stable/changelog/}{Cryptography changelog}. Accessed 22 December 2026.
+\bibitem{advisories} OpenSSL Project. \href{https://www.openssl-library.org/news/timeline/index.html}{Release and Advisory Timeline}. Entries for 1 and 22 December 2026.
+\bibitem{series} OpenSSL Project. Vulnerability registers for \href{https://www.openssl-library.org/news/vulnerabilities-3.5/}{3.5}, \href{https://www.openssl-library.org/news/vulnerabilities-4.0/}{4.0} and \href{https://www.openssl-library.org/news/vulnerabilities-4.1/}{4.1}. Accessed 22 December 2026.
+\bibitem{reed} A. C. Reed and M. K. Reiter. \href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}. arXiv:2108.01753.
+\bibitem{jain} P. Jain, A. C. Reed and M. K. Reiter. \href{https://www.usenix.org/conference/usenixsecurity24/presentation/jain}{Near-Optimal Constrained Padding for Object Retrievals with Dependencies}. USENIX Security, 2024.
+\bibitem{xiao} H. Xiao, J. Wan, E. Shi and S. Devadas. \href{https://people.csail.mit.edu/devadas/pubs/one_sided_noise.pdf}{One-Sided Bounded Noise: Theory, Optimization Algorithms and Applications}.
+\bibitem{tensor} A. Kontorovich. \href{https://arxiv.org/abs/2409.10368}{On the Tensorization of the Variational Distance}. arXiv:2409.10368.
+\bibitem{chen} Y. Chen, R. Raab, J. Wang and Y. Liu. \href{https://arxiv.org/abs/2206.00129}{Fairness Transferability Subject to Bounded Distribution Shift}. arXiv:2206.00129.
+\bibitem{leme} R. Paes Leme and J. Schneider. \href{https://arxiv.org/abs/2202.07216}{Multiparameter Bernoulli Factories}. arXiv:2202.07216.
+\end{thebibliography}
+\end{document}
