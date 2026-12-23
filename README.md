@@ -1,6 +1,11 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 43 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 45 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## Certificate renewal and service scheduling
+
+- [The Cost of Moving One Renewal Window](renewal-recourse/Renewal-Recourse.pdf) · In a model with two groups of 100 certificates, changing one renewal window forces 101 reservations to move at zero slack. With slack equal to 25% of a window, the minimum expected count falls to 43.19. [Tests](renewal-recourse/) · [Cite](papers/cite/Renewal-Recourse.bib)
+- [Which Events Must Agree?](calendar-inspection/Calendar-Inspection.pdf) · One check ruled out each of 114 selected overestimates. Alternative schedules kept 40 peaks too high. Five checks per claim recovered all 580 modeled peaks. [Tests](calendar-inspection/) · [Cite](papers/cite/Calendar-Inspection.bib)
 
 ## Joint service limits in quantum networks
 
