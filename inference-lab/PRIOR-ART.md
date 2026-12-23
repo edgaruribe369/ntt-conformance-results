@@ -24,6 +24,10 @@ These working papers position individual claims against the closest publications
 
 [Quantile normalization](https://doi.org/10.1093/bioinformatics/19.2.185), [rank-based group fairness](https://arxiv.org/abs/2006.07286) and [conformalized fairness](https://papers.neurips.cc/paper_files/paper/2022/file/4b52b3c50110fc10f6a1a86055682ea2-Paper-Conference.pdf) are close precedents for aligning samples. Our worker must dominate the original counts. Sections 3–6 use [complete sufficiency](https://doi.org/10.1111/j.2517-6161.1957.tb00262.x) to obtain a converse. Sections 7–12 address the ordered joint law with repeated and mixed labels. The sharp discrepancy between individual thresholds and a feasible common pair is the most specific claim to compare. [Perfect privacy](https://arxiv.org/abs/1712.08500) explains the group-blind baseline. The reference cost and optimal mixed batches of length three or more remain open here.
 
+## Reusing reference observations
+
+[Dwork and Ilvento](https://arxiv.org/abs/1806.06122) already exhibit unequal second moments under composition. [Bates et al.](https://arxiv.org/abs/2104.08279) and [Gazin et al.](https://arxiv.org/abs/2310.18108) show how calibration creates dependence across repeated predictions. [Finite simulation using Bernstein coefficients](https://doi.org/10.1145/2133390.2133396) and [multiparameter Bernoulli factories](https://arxiv.org/abs/2202.07216) are established ideas. Here two possible live sources must give a common output, and an actual live short request is necessary for each short release. The specific results to compare are Sections 3–5 on memoryless reuse, Sections 7–9 on the three-request gain and Sections 12–14 on exactly when the single-request rank rule is optimal. The paper distinguishes these claims from the broader ideas of non-composition and stochastic domination.
+
 ## How to challenge a result
 
 Please identify the exact theorem or measurement, a prior statement or counterexample, and the assumptions needed to compare them. For a timing report give the host, runtime and compiler, workload, full control, repeated pass timings and the number of changed decisions.

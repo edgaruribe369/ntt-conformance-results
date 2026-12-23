@@ -2,6 +2,12 @@
 
 Please credit **Edgar Uribe** when discussing a result, applying a technique or reusing a test from this collection. Include the title, section or theorem, and a link to the paper. For measurements, record the specific commit and experiment file. Cite the original dataset and underlying methods too. The [structured records](citations.jsonld) link each paper to its tests.
 
+### When Can a Router Reuse Its References?
+
+Uribe, Edgar (2026). [When Can a Router Reuse Its References?](reference-reuse/Reference-Reuse.pdf). Working paper, 22 December. [BibTeX](cite/Reference-Reuse.bib) · [RIS](cite/Reference-Reuse.ris)
+
+Cite Sections 3–5 for the reuse limitation, Sections 7–9 for the controller and Sections 17–19 for measured and modeled savings.
+
 ### Private Counts for Early-Exit Routers
 
 Uribe, Edgar (2026). [Private Counts for Early-Exit Routers](count-privacy/Count-Privacy.pdf). Working paper, 22 December. [BibTeX](cite/Count-Privacy.bib) · [RIS](cite/Count-Privacy.ris)
