@@ -10,13 +10,14 @@
 
 ## Papers by Edgar Uribe
 
-22 December 2026 · 15 PDFs covering 14 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
+22 December 2026 · 16 PDFs covering 15 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
 
 | Paper | Version and length | Project | Cite |
 | --- | --- | --- | --- |
 | [Two Rounds to Route a Request](../inference-lab/two-round/Two-Rounds.pdf) | Working paper · 20 pp. | [Parallel algorithms](../inference-lab/two-round/) | [BibTeX](cite/Two-Rounds.bib) · [RIS](cite/Two-Rounds.ris) |
 | [The Price of Causal Padding](../inference-lab/causal-padding/Causal-Padding.pdf) | Working paper · 17 pp. | [Statistical privacy](../inference-lab/causal-padding/) | [BibTeX](cite/Causal-Padding.bib) · [RIS](cite/Causal-Padding.ris) |
 | [When One Tool Check Supports Both Answers](../inference-lab/shared-checks/Shared-Checks.pdf) | Working paper · 11 pp. | [Tool verification](../inference-lab/shared-checks/) | [BibTeX](cite/Shared-Checks.bib) · [RIS](cite/Shared-Checks.ris) |
+| [Private Precision Menus](../inference-lab/precision-menus/Private-Menus.pdf) | Working paper · 16 pp. | [Precision and privacy](../inference-lab/precision-menus/) | [BibTeX](cite/Private-Menus.bib) · [RIS](cite/Private-Menus.ris) |
 | [Privacy Across Two Disclosures](../public-disclosure/Two-Disclosures.pdf) | Working paper · 14 pp. | [Information theory](../public-disclosure/) | [BibTeX](cite/Two-Disclosures.bib) · [RIS](cite/Two-Disclosures.ris) |
 | [The Cost of a Public Layout](../public-disclosure/Public-Layouts.pdf) | Working paper · 18 pp. | [Coding theory](../public-disclosure/) | [BibTeX](cite/Public-Layouts.bib) · [RIS](cite/Public-Layouts.ris) |
 | [What the Proof Leaves Public](../public-disclosure/Proof-and-Metadata.pdf) | Working paper · 19 pp. | [Statistical privacy](../public-disclosure/) | [BibTeX](cite/Proof-and-Metadata.bib) · [RIS](cite/Proof-and-Metadata.ris) |

@@ -7,6 +7,7 @@
 - [Two Rounds to Route a Request](inference-lab/two-round/Two-Rounds.pdf) · An exact two-round query law for hierarchical routing and tests on three trained intent classifiers. A separate margin guard gave the CPU speedup.
 - [The Price of Causal Padding](inference-lab/causal-padding/Causal-Padding.pdf) · Optimal bandwidth and ordering under a length-only observer with one active slot and a dominant response increment. The test covers 3,715 authenticated frame round trips.
 - [When One Tool Check Supports Both Answers](inference-lab/shared-checks/Shared-Checks.pdf) · When can a fixed set of weighted checklists be decided without evaluating every shared tool result? The document-routing experiment saved two calls over cancellation.
+- [Private Precision Menus](inference-lab/precision-menus/Private-Menus.pdf) · The expected cost of keeping an adapter choice private while retaining a best precision method at every empirical tolerance.
 
 [Cite these papers](inference-lab/CITATION.md) · [Download the research kit](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/inference-lab/Inference-Research-Kit.zip) · [Compare prior work](inference-lab/PRIOR-ART.md)
 

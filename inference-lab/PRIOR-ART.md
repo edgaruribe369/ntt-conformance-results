@@ -16,6 +16,10 @@ These working papers position individual claims against the closest publications
 
 [Boolean evaluation](https://arxiv.org/abs/2208.03810), [maximum closure](https://doi.org/10.1287/mnsc.22.11.1268) and [adaptive consistency](https://aclanthology.org/2023.emnlp-main.761/) are established precedents. We characterize when an inclusion-based comparison loses nothing for all weights on specified supports, including after further observations. The practical question is whether saved external calls outweigh planning when a real service can batch queries.
 
+## Private precision menus
+
+[Hard distortion](https://arxiv.org/abs/1806.00063) gives the support-only covering question. [Wu, Wagner and Suh](https://arxiv.org/abs/2004.08035) previously derived deterministic schemes and mixtures for staircase costs at fixed maximal leakage. [Dependent rounding](https://doi.org/10.1016/S0167-6377(99)00010-3), [directional median optimization](https://doi.org/10.1016/j.ejor.2005.06.080) and [half-subset cover gaps](https://ac.informatik.uni-freiburg.de/teaching/ss_19/aa/solutions/solution01.pdf) are also precedents. Sections 3–11 separate those tools from our common-simulator conversion, interval case and mean portfolio penalty. The applied study reuses [Turn It Up, Then Round](https://github.com/edgaruribe369/fair-merge/blob/9506c99cb05350da55eaccd8a80725576a0a567e/paper/Turn-It-Up-Then-Round.pdf) and compares full threshold curves using the archived disagreement counts. Neither global priority nor out-of-sample quality is established.
+
 ## How to challenge a result
 
 Please identify the exact theorem or measurement, a prior statement or counterexample, and the assumptions needed to compare them. For a timing report give the host, runtime and compiler, workload, full control, repeated pass timings and the number of changed decisions.

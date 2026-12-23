@@ -21,12 +21,17 @@ def compare(a,b,loc):
 
 if __name__ == '__main__':
     suites={'two-round':['four','suffix','rounds','transition','aliases'],
-            'causal-padding':['padding','swap'],'shared-checks':['verification','routing']}
+            'causal-padding':['padding','swap'],'shared-checks':['verification','routing'],
+            'precision-menus':['geometry','verify']}
     for folder,names in suites.items():
         work=HERE/folder
         for test in names:
             expected=work/('results.json' if test=='padding' else test+'-results.json')
-            output=subprocess.check_output([sys.executable,'-B',test+'.py'],cwd=work)
+            args=[sys.executable,'-B',test+'.py']
+            if folder=='precision-menus' and test=='verify':
+                args.append('--lp')
+                expected=work/'checks.json'
+            output=subprocess.check_output(args,cwd=work)
             compare(json.loads(output),json.loads(expected.read_bytes()),folder+'/'+test)
             print('PASS',folder,test,'identical bytes' if output==expected.read_bytes() else 'within tolerance',flush=True)
     print('All offline tests passed. Training and timing have separate instructions.')

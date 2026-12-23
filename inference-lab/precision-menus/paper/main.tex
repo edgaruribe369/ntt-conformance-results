@@ -1,0 +1,416 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Private Precision Menus},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, model selection, total variation, maximal leakage, private inference, interval rounding},pdfsubject={How many model variants must a private selector load?}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Private Precision Menus}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\la}{\mathcal L}
+\newcommand{\M}{\mathcal M}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\refstart}{\begingroup\small\begin{thebibliography}{99}\setlength{\itemsep}{1pt}}
+\newcommand{\refend}{\end{thebibliography}\endgroup}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information and privacy \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Private Precision Menus\par}
+\vspace{6pt}
+{\large How many model variants must a private selector load?\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/precision-menus}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Private-Menus.bib}{BibTeX}}
+\end{center}
+\begin{abstract}
+A trusted worker chooses model variants before learning the quality threshold at which the release will be judged. The visible list must contain a qualifying variant for every later threshold. How small can the list be if its law must approximate one common distribution across private workloads? We reduce the exact total variation problem to a cost-constrained channel problem on the portion of probability mass retained in common with a simulator. When the feasible cost sublevels are intervals in one ordering, two deterministic portfolios of adjacent cardinalities suffice for this retained portion. Arbitrary ties can make this restriction expensive. At radius $1/2$, among instances where one variant always suffices under the optimal randomized rule, the largest penalty for a mean budget of two portfolio entries is $\tfrac12\log_2 m+O(1)$ variants for $m$ methods. We also evaluate method menus using published disagreement counts for five adapters. The measurements describe choices on a fixed test set.
+\end{abstract}
+
+\section{Choose which choices to keep}
+Suppose a customer will decide tomorrow whether one, three or ten disagreements in a passage are acceptable. A worker prepares several versions of the same adapter today. One version wins at the strict threshold and a different version wins at the relaxed threshold. Keeping both lets the worker wait. But if only one customer ever needs this particular pair, announcing the pair may identify the customer.
+
+We ask how many versions to keep if the observer sees only the method labels. The worker knows the private workload and can randomize its list. Every list it actually uses must be good enough for every permitted later decision. The final choice remains local.
+
+\topic{Two different counts.}
+A \emph{menu} is one visible list of methods. Its size determines the cost. A \emph{portfolio} is a collection of candidate menus from which the worker can choose. A two-entry portfolio might contain a menu of one method and a menu of twenty. Confusing the two counts obscures when a simple privacy scheme is efficient.
+
+\smallnote{Sections 2--4 derive the optimization. Sections 5--7 solve an ordered case. Sections 8--10 show what can fail with ties. The experiments begin in Section 11.}
+
+\secstart{The observer and the guarantee}
+Let $i\in[n]$ denote a private workload, with positive prior weights $\pi_i$ summing to one. A finite alphabet $\M$ consists of possible menus $S$, with public cost $c(S)$. Each workload has a nonempty family $F_i\subseteq\M$ of legal menus. For the application, a menu is a nonempty subset of $m$ method labels and $c(S)=|S|$. At threshold $t$, let $W_{it}$ be the methods meeting the stated criterion. Then
+\[
+ F_i=\{S:S\cap W_{it}\ne\varnothing\text{ for every }t\}.
+\]
+The worker can choose a different member of the menu for each threshold. A tie enlarges $W_{it}$. An extra method cannot invalidate an already legal list.
+
+Let $P_i$ be the output law conditional on workload $i$. We demand $P_i(F_i)=1$ and one probability law $Q$ independent of $i$ satisfying
+\[
+ \TV(P_i,Q)=1-\sum_{S\in\M}\min\{P_i(S),Q(S)\}\le\varepsilon
+ \qquad\text{for every }i .
+\]
+Write $V(\varepsilon)$ for the minimum of $\sum_i\pi_i\E_{P_i}c$ over these choices. Use $+\infty$ for an infeasible problem. Put $a_i=\min_{S\in F_i}c(S)$ and $\bar a=\sum_i\pi_i a_i$. Then $V(1)=\bar a$. At zero radius every row equals $Q$, so one must use a common legal menu. The prior weights affect cost. The privacy test applies separately to each row.
+
+\topic{Meaning of the radius.}
+For any guess of $i$ based on the menu, the probability of success is at most $\max_i\pi_i+\varepsilon$. For a deterministic rule, apply the variation bound to its decision region for each $i$, multiply by $\pi_i$ and sum. The regions partition the alphabet under $Q$. Averaging proves the same claim for a randomized rule. At radius $1/2$ this can be a loose guarantee. That budget is mathematically convenient for a separation.
+
+The observer does not see the adapter name, weights, delivery address, timing, local selection or subsequent output. A system revealing any of them needs a larger observation model. The general calculation is for one observation. It gives no automatic guarantee for a sequence of fresh draws.
+
+\secstart{What survives after reserving the overlap}
+For $0\le\varepsilon<1$ put $\tau=1-\varepsilon$ and $B=1/\tau$. A channel $R$ has rows $R_i$ supported on $F_i$. Define
+\[
+ L(R)=\sum_{S\in\M}\max_i R_i(S),\qquad
+ D(B)=\min_{R:\,L(R)\le B}\sum_i\pi_i\big(\E_{R_i}c-a_i\big).
+\]
+The logarithm of $L(R)$ is the finite-alphabet maximal leakage of $R$ under full input support \cite{maxleak}. The following identity concerns optimized costs. It does not identify the two privacy metrics for an individual channel.
+
+\begin{theorem}[Retained channel]\label{retained}
+For arbitrary finite families and costs,
+\[
+ V(\varepsilon)=\bar a+\tau D(1/\tau).
+\]
+The same identity holds for costs depending on both the row and the menu, using the corresponding per-row minima.
+\end{theorem}
+\begin{proof}
+Given feasible $P_i,Q$, take from $\min(P_i,Q)$ a nonnegative submeasure of mass exactly $\tau$ for each $i$. Call it $\tau R_i$. Its support is legal. Since $\tau R_i(S)\le Q(S)$ for all rows, we have $\tau L(R)\le1$. The remaining $\varepsilon$ mass in $P_i$ costs at least $\varepsilon a_i$. Averaging proves the lower bound.
+
+Conversely let $R$ be feasible in $D(B)$. Assign $Q(S)$ at least $\tau\max_i R_i(S)$ and distribute any unused probability arbitrarily. If $M_i$ is a cheapest legal menu, choose
+\[
+ P_i=\tau R_i+\varepsilon\delta_{M_i}.
+\]
+The overlap of each row with $Q$ is at least $\tau$. These laws attain the corresponding cost. Both constructions respect legality row by row and establish equivalence of feasibility.
+\end{proof}
+
+For support alone, feasibility is equivalent to $Q(F_i)\ge\tau$ for all $i$. This covering quantity also arises under hard distortion constraints \cite{liao}. The earlier balanced-tier calculation \cite{prior} used symmetry and worst-row cost. Here the legal families and their cheapest levels can differ, and we price the mean over a declared workload mix.
+
+\secstart{An exact program with checkable prices}
+Order the distinct costs as $c_1<\cdots<c_L$ and write $\Delta_\ell=c_{\ell+1}-c_\ell$. For $a_i\le c_\ell<c_L$ form
+\[
+ A_{i\ell}=\{S\in F_i:c(S)\le c_\ell\}.
+\]
+Use these indices throughout sums over $i,\ell$. For a nonnegative vector $x$ write $x(A)=\sum_{S\in A}x_S$.
+\begin{proposition}\label{program}
+The retained excess $D(B)$ equals
+\[
+ \min_{\substack{x\ge0,\ x(\M)\le B\\ x(F_i)\ge1\ \forall i}}
+ \ \sum_{i,\ell}\pi_i\Delta_\ell\,[1-x(A_{i\ell})]_+ ,
+ \qquad [z]_+=\max(z,0).
+\]
+\end{proposition}
+\begin{proof}
+Given $R$, take $x_S=\max_i R_i(S)$. Conversely given $x$, construct each row independently by filling legal menus in increasing cost order up to their capacities $x_S$, stopping at mass one. Every row has sufficient capacity. At each level the resulting cumulative probability equals $\min(1,x(A_{i\ell}))$, which no feasible row under these capacities can exceed. The expected excess is the sum of each cost increment times the probability of paying it, giving the formula.
+\end{proof}
+
+\topic{Lower certificates.}
+Choose prices $\alpha_i\ge0$ and $0\le\beta_{i\ell}\le\pi_i\Delta_\ell$. Let $\gamma$ be the maximum over menus of the sum of prices for sets $F_i$ and $A_{i\ell}$ containing that menu. Then
+\[
+ V(\varepsilon)\ge\bar a+\tau\left(\sum_i\alpha_i+\sum_{i,\ell}\beta_{i\ell}\right)-\gamma .
+\]
+Indeed replace each positive-part term with $\beta_{i\ell}(1-x(A_{i\ell}))$ after weighting, add the nonpositive $\alpha_i(1-x(F_i))$ terms and use $\gamma x(\M)\le\gamma B$. These are the linear-program dual constraints after adding nonnegative shortfall variables. Strong duality gives equality at optimal prices for feasible instances. Fixed prices and matching endpoint laws certify an entire segment by convexly mixing those laws.
+
+\secstart{A rounding rule that preserves every row's cost law}
+Suppose there is an ordering of $\M$ in which every $F_i$ and every $A_{i\ell}$ is a consecutive interval. Call this the interval condition. It applies, for example, when only the allowable sizes differ and each workload accepts every size above its own minimum. The incidence matrix then has the familiar consecutive-ones structure. We use the shifted-grid rounding idea \cite{rounding} to track all row marginals at once.
+
+\begin{lemma}\label{round}
+Given a feasible $x$ of total mass $B$, there is a random portfolio $T$ of at most $\lceil B\rceil$ entries covering every workload. Counting repeated entries, its size is either $\lfloor B\rfloor$ or $\lceil B\rceil$. For every interval $A$ of menus,
+\[
+ \Pr(T\cap A=\varnothing)=[1-x(A)]_+.
+\]
+For each workload the cheapest legal entry of $T$ has exactly the cost distribution of the row filled in Proposition~\ref{program}.
+\end{lemma}
+\begin{proof}
+Partition $[0,B)$ into half-open segments in the stated order, of lengths $x_S$. Draw $U$ uniformly in $[0,1)$ and place a mark at each $U+j$ in $[0,B)$, $j$ an integer. Add the corresponding menu once per mark. Each menu receives $x_S$ marks in expectation by integrating its indicator over successive unit intervals. The total count has the two claimed possibilities.
+
+Any block of consecutive segments is a single interval of length $x(A)$. If its length is at least one it always contains a mark. Otherwise its projection modulo one has measure $x(A)$, exactly the probability of a mark. Applied to $F_i$ this gives coverage. Applied to $A_{i\ell}$ it gives the same probability of exceeding each cost level as the filled row. On a finite alphabet these tail probabilities determine the law of cost.
+\end{proof}
+
+An optimum with $x(\M)<B$ may be topped up on any menu. This cannot increase its objective. Repeated entries may be removed after rounding because they do not change which legal costs are available. Preserving each row's cost distribution need not preserve the identity chosen within a tie.
+
+\secstart{The exact interpolation law}
+Define the deterministic portfolio value
+\[
+ d_k=\min_{\substack{T\subseteq\M,\ |T|\le k\\ T\cap F_i\ne\varnothing\ \forall i}}
+ \sum_i\pi_i\left(\min_{S\in T\cap F_i}c(S)-a_i\right).
+\]
+A portfolio must have a legal option for every row, but each request emits only its chosen menu. Repeated members never help the deterministic minimum. Put $d_k=+\infty$ when no cover exists.
+
+\begin{theorem}[Adjacent portfolio sizes]\label{portfolio}
+Under the interval condition, set $k=\lfloor B\rfloor$ and $\lambda=B-k$. Then
+\[
+ V(\varepsilon)=\bar a+\tau\big((1-\lambda)d_k+\lambda d_{k+1}\big).
+\]
+For integer $B$, use $d_k$ alone. Except at infeasible budgets, the only possible changes of slope in the interior are at $\varepsilon=1-1/k$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{round} to an optimal capacity vector of total $B$. Its expected mark count is $B$, giving probabilities $1-\lambda,\lambda$ for $k,k+1$. Conditional on a count $j$, the weighted excess of the selected menus is at least $d_j$. Taking expectations gives the lower bound. In particular, feasibility requires a portfolio of size at most $k$ since that count has positive probability.
+
+Conversely, draw optimal deterministic portfolios of the two sizes with those probabilities. In row $i$ choose a cheapest legal entry, resolving equal costs by a fixed order. The resulting conditional probability of any given menu is at most its inclusion probability. Their column maxima therefore sum to at most the expected portfolio size, bounded by $B$. This realizes the stated retained excess. Apply Theorem~\ref{retained}. Between consecutive integer budgets, $\tau\lambda=1-k\tau$, so the cost is affine in $\varepsilon$.
+\end{proof}
+
+Wu, Wagner and Suh \cite{wu} derived deterministic supporting optima and mixtures for maximal leakage with staircase costs. This is close prior work, including the use of column capacities and ordered filling. The calculation here converts a common-simulator constraint to a retained channel and identifies a sufficient interval condition for simultaneous preservation of the individual cost laws.
+
+\secstart{A direct solution for nested requirements}
+Assume $F_1\supseteq\cdots\supseteq F_n$ and use a common cost function. Relabel the rows and prior accordingly. Choose a cheapest $M_j$ in $F_j$, with $a_1\le\cdots\le a_n$. Any usable menu belongs to a prefix of the families. If the last is $F_j$, replacing the menu by $M_j$ cannot increase cost and keeps every previously eligible row legal. Menus legal nowhere can be removed. Applying this fixed map to all distributions also preserves the variation bound by contraction.
+
+It suffices to use formal labels $1,\ldots,n$ with costs $a_j$, row $i$ accepting exactly $j\ge i$. Indeed the replacement maps each original feasible solution to one in this formal problem. Conversely sending $M_j$ in place of label $j$ implements any formal solution, even when two labels send the same menu. This proves equality. The formal problem has the interval condition.
+
+\topic{A finite recurrence.}
+A portfolio containing $n$ sends each row to the first chosen rank at least as large as that row. The assignments partition the ordered rows into contiguous blocks, each served by its right endpoint. Conversely each such partition gives a valid portfolio. Define
+\[
+ H(\ell,j)=\sum_{i=\ell}^j\pi_i(a_j-a_i),\qquad
+ f(s,j)=\min_{s-1\le h<j}\{f(s-1,h)+H(h+1,j)\}.
+\]
+Take $f(0,0)=0$ and invalid states infinite. Separating the last block proves the recurrence for exactly $s$ blocks on $j$ rows. Splitting a block cannot increase cost. Thus $d_k=f(\min(k,n),n)$, computable in $O(\min(k,n)n^2)$ operations by prefix sums.
+
+\topic{A short formula at small radii.}
+With $C_j=\sum_{i\le j}\pi_i$, $h=a_n$, one portfolio entry costs $h$. Adding rank $j$ saves $C_j(h-a_j)$. For $0\le\varepsilon\le1/2$, Theorem~\ref{portfolio} therefore gives
+\[
+ V(\varepsilon)=\varepsilon\bar a+(1-\varepsilon)h
+ -\varepsilon\max_{1\le j\le n}C_j(h-a_j).
+\]
+The best extra menu is selected by the weighted saving. It need not be the cheapest possible menu.
+
+\secstart{Why shared choices can defeat interpolation}
+The cost floor gives an immediate diagnostic. Put $G_i=\{S\in F_i:c(S)=a_i\}$ and define the fractional cover number
+\[
+ \kappa^*=\min\{x(\M): x\ge0,\ x(G_i)\ge1\text{ for every }i\}.
+\]
+\begin{proposition}
+The cost floor $\bar a$ is achieved exactly for $\varepsilon\ge1-1/\kappa^*$.
+\end{proposition}
+\begin{proof}
+With all $\pi_i>0$, attaining the floor forces each row to use only $G_i$. For $\tau>0$, overlap requires $Q(G_i)\ge\tau$. Dividing by $\tau$ gives a feasible cover of mass $B$. Conversely scale a feasible cover of mass at most $B$ by $\tau$ and top it up to a probability law. In each row keep $\tau$ mass from its legal cheapest region and complete that row at its own cheapest cost. At $\tau=0$ there is no constraint.
+\end{proof}
+
+\topic{Four methods.}
+Use six equally likely workloads, one for each pair of labels in $\{1,2,3,4\}$. Either endpoint suffices. With $Q$ uniform on singleton menus, use the two endpoint singletons with equal probabilities in that row. The overlap is $1/2$ and every menu sent costs one. Each singleton can serve only three of six pairs, so summing the six cover inequalities gives $\kappa^*\ge2$. Equal singleton masses of $1/2$ achieve it.
+
+At $B=2$ a deterministic portfolio of two singleton menus misses the complementary pair. If only one menu is a singleton, at least half the rows pay two or more. This is attained with $\{1\}$ and $\{2,3\}$. Hence $d_2=1/2$, while $D(2)=0$. Applying the interval formula without checking its hypothesis would give $5/4$ in place of one.
+
+The comparison concerns the number of different options supplied to the retained channel. A random channel can have small column maxima even when it uses many labels. Restricting its range in each random draw can remove this advantage.
+
+\secstart{How expensive is a small portfolio?}
+Consider upward-closed legal families on $m$ methods, with $c(S)=|S|$. Set $\varepsilon=1/2$ and restrict attention to instances with $V(1/2)=1$. All rows then have a legal singleton. Define $V_{\rm port}$ by the following design. With probability $1/2$ send a cheapest legal singleton. Otherwise draw a portfolio $T$ independently of the private row, then send its cheapest legal entry for that row. Each portfolio must cover all rows and $\E|T|\le2$.
+
+This design is feasible because the retained channel has $L(R)\le\E|T|$ by the inclusion bound in Section 6. Only the chosen menu is observed. The portfolio draw is private. The restriction permits arbitrarily large individual portfolios provided their mean size is at most two. Its excess over the unrestricted optimum is the cost of imposing that design.
+
+\begin{theorem}[Worst portfolio penalty]\label{loggap}
+Over all such systems, including all finite numbers of workloads and positive priors,
+\[
+ \sup\big(V_{\rm port}-V(1/2)\big)=\tfrac12\log_2 m+O(1)
+ \qquad(m\to\infty).
+\]
+\end{theorem}
+
+\begin{proof}[Upper bound]
+Take a simulator for a cost-one optimum. Since every emitted menu is a legal singleton, $Q$ puts mass at least $1/2$ on each row's set of legal singletons. Move any remaining mass on larger menus to arbitrary singletons. The resulting distribution on singletons still has this property.
+
+For $m\ge2$ draw $h=\lceil\log_2 m\rceil$ methods independently from that distribution. The first portfolio entry is their union. The second is the set of all methods. The first costs at most $h$. In each row the probability it fails is at most $2^{-h}$ since including even one qualifying singleton suffices by upward closure. Fallback always succeeds. Thus the expected retained cost is at most $h+m2^{-h}\le h+1$. The original cost is at most $(1+h+1)/2$. Subtract one to obtain the bound.
+\end{proof}
+
+A lower bound must handle portfolios with more than two entries on some draws. Counting only the two most likely menus would not justify a claim about mean cardinality.
+
+\secstart{A matching family of tie sets}
+\begin{proof}[Lower bound for Theorem~\ref{loggap}]
+Let $m=2r$. Take every $r$-subset $W$ as an equally likely workload. A menu is legal when it meets $W$. Uniform singletons on $W$ overlap the uniform singleton simulator by $1/2$, so $V(1/2)=1$. A portfolio covers every row precisely when its union has at least $r+1$ methods. A single-entry portfolio must therefore cost at least $r+1$.
+
+With at most two entries, the best mean retained cost is
+\[
+ g_r=\min_{1\le k\le\lfloor(r+1)/2\rfloor}
+ \left[k+(r+1-2k)\frac{\binom{2r-k}{r}}{\binom{2r}{r}}\right].
+\]
+Indeed a smaller menu of size $k$ misses the displayed fraction of rows. On those rows a second menu must cost at least $r+1-k$. Disjoint menus of the two indicated sizes attain equality. If the smaller size exceeds $(r+1)/2$, every row already pays at least $\lceil(r+1)/2\rceil$, no better than the balanced candidate.
+
+We claim $g_r\ge\log_2 r-O(1)$. It suffices to check $k\le\log_2 r$. Uniformly on that range, for large $r$ the miss probability satisfies
+\[
+ \prod_{j=0}^{k-1}\frac{r-j}{2r-j}
+ =2^{-k}\prod_{j=0}^{k-1}\left(1-\frac{j}{2r-j}\right)
+ \ge 2^{-k}\left(1-\frac{k^2}{r}\right)\ge 2^{-k-1}.
+\]
+The first inequality uses $\prod(1-u_j)\ge1-\sum u_j$ for $u_j\in[0,1]$. Since $r+1-2k\ge r/2$, writing $z=\log_2 r-k$ bounds cost below by $\log_2 r-z+2^z/4$. The last two terms are bounded below uniformly.
+
+If a fraction $p$ of draws have one entry, the mean budget permits at most $p$ with three or more. For $b=\log_2 r-O(1)>0$ a common lower bound for two entries, the retained mean is at least $p(r+1)+(1-2p)b\ge b$ for large $r$. For odd $m=2r+1$, add one label in no tie set. Deleting it only lowers cost and cannot destroy coverage. Finally the retained branch has probability $1/2$, and $\log_2 r=\log_2 m+O(1)$.
+\end{proof}
+
+\secstart{Finite checks of both sides of the boundary}
+The half-subset construction uses a classical set-cover gap family \cite{covergap}. Here every menu has a price, the cheapest legal menu in a portfolio is selected, and portfolios have a mean cardinality budget. The following checks isolate these details.
+
+\topic{An exact finite comparison.}
+In the notation of Section 10 take $b=g_r$. The balanced candidate has $2g_r\le r+2$. For odd $r$ use two equal sizes. For even $r$ use $k=r/2$, for which the miss probability is at most $1/2$ since missing the whole menu implies missing a designated method. If one-entry and at-least-three-entry probabilities are $p$ and $q$, respectively, $q\le p$. The retained mean is at least
+\[
+ g_r+p(r+1-g_r)-q(g_r-1)\ge g_r+p(r+2-2g_r)\ge g_r .
+\]
+The optimal fixed pair attains this. Thus the last column below is exact for the mean-budget class, even allowing larger portfolios on some draws.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Methods & Smaller & Larger & $g_r$ & $V_{\rm port}=(1+g_r)/2$\\
+\midrule
+4 & 1 & 2 & 1.5000 & 1.2500\\
+8 & 2 & 3 & 2.2143 & 1.6071\\
+16 & 2 & 7 & 3.1667 & 2.0833\\
+32 & 3 & 14 & 4.2419 & 2.6210\\
+64 & 4 & 29 & 5.4149 & 3.2075\\
+128 & 5 & 60 & 6.5850 & 3.7925\\
+256 & 6 & 123 & 7.7219 & 4.3609\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Half-subset examples. The unrestricted optimum is one in every row. The large instances use binomial arithmetic.}
+
+\topic{Verification.}
+The program \texttt{geometry.py} enumerated all 34,782 unordered pairs with repetition for $m=2,4,6,8$. The formula agreed with these exhaustive minima. For $r=1,\ldots,128$ it also agreed with minimizing over the smaller size and the least admissible larger size.
+
+The interval tests use 3,835 capacity vectors with coordinates in $\{0,1/4,3/4,1,3/2\}$ and up to five coordinates. All 53,213 consecutive-interval miss probabilities matched the rounding lemma. On 60 synthetic families the interpolation formula agreed with 370 feasible untrimmed TV programs to $10^{-8}$.
+
+\secstart{The five-adapter decision problem}
+We reuse the published Qwen4-35B-A3B disagreement measurements from \emph{Turn It Up, Then Round} \cite{fair}. The public experiment stores four statistics per passage for each adapter and method. Its fourth statistic is the count of positions at which the method and the high-precision reference disagree on the top predicted token. Our analysis recomputes decisions from these recorded counts. It requires no new forward passes.
+
+\topic{Methods.}
+Write U for the usual bf16 merge, C for the recorded stochastic bf16 rounding run, L for the column-scaled bf16 merge, and F for the usual fp16 merge. We compare two choice sets $\mathcal A$, first UCL and then UCLF. In each case the best comparator is recomputed within that set. The code uses the upstream adapter order, abbreviated here by the five public publishers' account names.
+
+Each adapter has 52 recorded passages with 240 positions. Let $z_{iap}$ count disagreements for adapter $i$, method $a$ and passage $p$. For an integer cutoff $t=0,\ldots,240$ define
+\[
+ f_{ia}(t)=\sum_{p=1}^{52}\one\{z_{iap}>t\},\qquad
+ W_{it}=\{a\in\mathcal A:f_{ia}(t)\le\min_{b\in\mathcal A} f_{ib}(t)+s\}.
+\]
+The slack $s$ is a number of extra failing passages. It differs from the number $t$ of disagreements tolerated inside each passage. A single menu must meet all 241 qualifying sets. Table 2 shows all inclusion-minimal menus at $s=0$. A comma separates alternatives. Adjacent letters denote a single menu.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Adapter account & UCL & UCLF\\
+\midrule
+AtomicChat & U, C, L & U, C, L, F\\
+harness-hub & UCL & F\\
+yanauto & UCL & F\\
+habnix & UCL & F\\
+dymoo & UL & CF, LF\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Zero extra failing passages at every cutoff. The underlying adapter identifiers, source revision and aggregate frequencies are recorded in \texttt{histogram.json}.}
+
+We assign probability $1/5$ to each adapter. This is a design choice for comparing policies. It is not an estimate of traffic shares. Changing the prior changes the mean objective.
+
+\secstart{One extra passage changes the privacy cost}
+With UCLF, the fifth adapter needs at least two methods at zero slack. Every other conditional law must place probability at least $(1-2\varepsilon)_+$ on menus legal for this adapter by the triangle inequality for TV. Such menus cost at least two. This proves the lower bound
+\[
+ V(\varepsilon)\ge \tfrac65+\tfrac45(1-2\varepsilon)_+ .
+\]
+Send CF for the fifth row. For each other row send CF with probability $(1-2\varepsilon)_+$ and F otherwise. Use the midpoint of the two distinct row laws as simulator. The radius is $\min(\varepsilon,1/2)$, achieving equality. At $s=1$ every row can always send F, attaining mean one at zero radius. This preserves the declared regret bound even when the cutoff is selected later.
+
+For UCL with zero slack the distinct feasible families are nested, in the order of cheapest sizes $1,2,3$ with weights $1/5,1/5,3/5$. Section 7 gives $d_1=3/5$, $d_2=1/5$, $d_3=0$ above the floor $12/5$. Consequently
+\[
+ V(\varepsilon)=
+ \begin{cases}
+ 3-\varepsilon &0\le\varepsilon\le1/2,\\
+ 14/5-3\varepsilon/5 &1/2\le\varepsilon\le2/3,\\
+ 12/5 &2/3\le\varepsilon\le1.
+ \end{cases}
+\]
+\begin{center}
+\includegraphics[width=.99\linewidth]{menus.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} Optimal mean menu size at two method sets and selected slack values. Circles mark verified segment endpoints. The observer sees a single list of method labels.}
+
+At zero radius, the first single method shared across all five workloads appears at $s=7$ for UCL, with C, and $s=1$ for UCLF, with F. This compares two different best-method references. Neither number predicts performance on an unmeasured distribution.
+
+\secstart{What happens if the passages change?}
+For singleton policies we can compute an exact sensitivity bound. Fix an adapter, a cutoff $t<240$ and distinct methods $a,b$. Let
+\[
+ d_p=\one\{z_{iap}>t\}-\one\{z_{ibp}>t\}\in\{-1,0,1\}
+\]
+and let $n_-,n_0,n_+$ count these values. A replacement can change an entire passage's vector of counts to any integer vector in $[0,240]^{|\mathcal A|}$. This conservative model need not correspond to a realizable natural-language passage.
+
+\begin{proposition}
+With at most $h$ replacements the largest possible difference $f_{ia}(t)-f_{ib}(t)$ is
+\[
+ n_+-n_-+2u+\min(h-u,n_0),\qquad u=\min(h,n_-).
+\]
+The worst singleton regret is the maximum of zero and these bounds over all adapters, cutoffs below 240 and competitors.
+\end{proposition}
+\begin{proof}
+The maximum new contribution is one, attained by counts $240,0$ for $a,b$. Replacing a negative gains two, replacing a zero gains one, and replacing a positive cannot help. Choose the largest gains first. Regret relative to the best competitor is a maximum over competitors. The finite maxima over changes and over the other indices commute. At cutoff 240 all costs are zero.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{llrrrrr}
+\toprule
+Family & Method & Original & Omit one & Replace 1 & Replace 2 & Replace 5\\
+\midrule
+UCL & U &11&12&13&15&21\\
+    & C &7&8&9&11&15\\
+    & L &10&11&12&14&19\\
+\midrule
+UCLF & U &24&24&25&26&29\\
+     & C &23&23&24&25&28\\
+     & L &24&24&25&26&29\\
+     & F &1&1&2&3&8\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 3.} Worst extra failing passages. Omission uses the 51 remaining observed passages. Replacement retains a sample size of 52. The paired test enumerated 265,954 one- and two-position subsets across 193 distinct count patterns.}
+
+F stays within one failure after any single deletion. A single arbitrary replacement raises its worst guarantee to two. Robustness to deletion alone cannot justify the stronger statement.
+
+\secstart{Reproducibility and limits}
+\topic{Public input.}
+Revision \texttt{9506c99c} of the upstream project fixes the source JSON, evaluation code and test plan \cite{fair}. The extraction script checks the byte count, SHA-256 digest and schema. The derived fixture tabulates per-method disagreement frequencies, removing passage order and other statistics. This suffices for Sections 12 and 13. Section 14 needs the original paired vectors. The source is credited to Edgar Uribe under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The original file is retrieved separately.
+
+\topic{Two optimization paths.}
+For UCL we tested each slack from zero through seven, and for UCLF both zero and one. Larger slacks retain a common singleton. The reduced solver proposes supports in floating point, reconstructs rational coordinates and checks primal and dual values. The checker independently rebuilds eligibility from cumulative frequency counts and verifies the exact witnesses in \texttt{frontier.json}. The stored prices in Section 4 units must be divided by five because the software first minimizes the sum over five adapters.
+
+In 10 settings the checker evaluated 12,050 adapter--cutoff combinations, 27 complete affine segments and 270 endpoint rows, including shared endpoints. The same five adapters and passages are reused throughout. Matching lower prices and attainable endpoint laws certify all intermediate radii by convexity. A second formulation uses conditional probabilities, a common simulator and auxiliary absolute deviations directly. It agreed on 64 distinct setting--budget pairs at knots and midpoints to $10^{-8}$.
+
+\topic{A useful decision rule.}
+If a service already allows fp16, the first question on these data is whether the one-passage slack is acceptable. If yes, a constant public method list suffices for the recorded criterion. If the requirement is exact empirical optimality, two labels suffice under the same zero-radius constraint. Using the wider list consumes another variant slot but need not double actual memory if representations share weights.
+
+\topic{Limits.}
+The choice of candidate methods, thresholds and metrics is retrospective. The analysis measures neither model quality on new tasks nor latency, device memory, encryption cost or user privacy in a deployed system. Correlation with timing, cache contents or identifiers would change the observer. The example concerns a known finite set of recorded workloads. A prospective evaluation should define the observation boundary, freeze the policy and score genuinely unseen passages and adapters.
+
+\secstart{Position relative to prior work}
+Hard support constraints and their covering formulation appear in Liao et al.\ \cite{liao}. Total variation optimization at a given reference law is established \cite{tv}. Issa et al.\ \cite{maxleak} identify the column-maximum expression for maximal leakage. Wu et al.\ \cite{wu} already prove a deterministic convex-hull result for staircase costs. Section 7's deterministic subproblem is a directional median problem \cite{directional}. Section 5 uses existing dependent rounding ideas \cite{rounding}. The half-subset family itself is a standard integrality-gap example \cite{covergap}.
+
+The specific claims to compare with future work are the conversion of optimal cost in Section 3, the preservation of cost distributions and adjacent portfolio interpolation under the interval condition, and the expected-size penalty in Sections 9--11. The last result concerns the explicit independent portfolio design with its mean size bound. A channel with a hidden random seed is more general. Our search cannot certify that an equivalent result has never appeared.
+
+The applied contribution links the length-observer question of \cite{prior} to the precision experiments of \cite{fair}. A single threshold changes neither the trained weights nor the recorded token counts. What changes is the set of visible preparation decisions compatible with all later thresholds.
+
+\refstart
+\bibitem{liao} J. Liao, O. Kosut, L. Sankar and F. P. Calmon. \href{https://arxiv.org/abs/1806.00063}{Privacy Under Hard Distortion Constraints}. 2018, Theorem 3.
+\bibitem{tv} C. D. Charalambous et al. \href{https://arxiv.org/abs/1301.4763}{Extremum Problems with Total Variation Distance and their Applications}. arXiv 1301.4763.
+\bibitem{maxleak} I. Issa, A. B. Wagner and S. Kamath. \href{https://arxiv.org/abs/1807.07878}{An Operational Approach to Information Leakage}. arXiv 1807.07878.
+\bibitem{wu} B. Wu, A. B. Wagner and G. E. Suh. \href{https://arxiv.org/abs/2004.08035}{A Case for Maximal Leakage as a Side Channel Leakage Metric}. 2020, Theorem 1.
+\bibitem{directional} L. E. Jackson, G. N. Rouskas and M. F. M. Stallmann. \href{https://doi.org/10.1016/j.ejor.2005.06.080}{The Directional $p$-Median Problem. Definition, Complexity, and Algorithms}. EJOR 179, 2007.
+\bibitem{rounding} D. Bertsimas, C. Teo and R. Vohra. \href{https://doi.org/10.1016/S0167-6377(99)00010-3}{On Dependent Randomized Rounding Algorithms}. Operations Research Letters 24, 1999, Section 2.4.
+\bibitem{covergap} F. Kuhn and P. Schneider. \href{https://ac.informatik.uni-freiburg.de/teaching/ss_19/aa/solutions/solution01.pdf}{Advanced Algorithms, Sample Solution, Problem Set 1}. Freiburg, 2019, Exercise 1.
+\bibitem{prior} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/10f12a2fc989ddd41652ab7d933b1d5b9c76063e/public-disclosure/Proof-and-Metadata.pdf}{What the Proof Leaves Public}. Working paper, 2026.
+\bibitem{fair} E. Uribe. \href{https://github.com/edgaruribe369/fair-merge/blob/9506c99cb05350da55eaccd8a80725576a0a567e/paper/Turn-It-Up-Then-Round.pdf}{Turn It Up, Then Round}. 2026. \href{https://github.com/edgaruribe369/fair-merge/tree/9506c99cb05350da55eaccd8a80725576a0a567e/exam/qwen4}{Pinned measurements and method}.
+\refend
+\end{document}

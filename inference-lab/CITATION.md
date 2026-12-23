@@ -20,6 +20,12 @@ Uribe, Edgar (2026). [When One Tool Check Supports Both Answers](shared-checks/S
 
 Sections 3–7 for the structural results. Cite Section 10 for the routing comparison.
 
+### Private Precision Menus
+
+Uribe, Edgar (2026). [Private Precision Menus](precision-menus/Private-Menus.pdf). Working paper, 22 December. [BibTeX](cite/Private-Menus.bib) · [RIS](cite/Private-Menus.ris)
+
+Cite the portfolio theorem separately from the retrospective five-adapter example.
+
 ## Reuse
 
 The [MIT license](LICENSE) covers the original test and analysis code. Retain its copyright and permission notices as specified. Scholarly citation is a separate request. The papers, figures and LaTeX sources are separate works. Third-party material retains its own terms.
