@@ -1,6 +1,10 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 42 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 43 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## Joint service limits in quantum networks
+
+- [When Disruption Limits Interact](disruption-windows/Disruption-Windows.pdf) · A sharp bound on checking selected event positions and a study of 732 modeled cases. A simple elapsed-time check recovers all six changed railway reserve decisions. [Tests](disruption-windows/) · [Cite](papers/cite/Disruption-Windows.bib)
 
 ## New editions in quantum networking
 
