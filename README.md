@@ -1,6 +1,10 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 45 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 46 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## Renewal timing under repeated checks
+
+- [When Renewal Targets Are Redrawn](renewal-polling/Renewal-Polling.pdf) · One reset of stored renewal times can produce the worst expected batch even when multiple resets are allowed. The paper gives optimal calendars and tests timing routines from Certbot and Boulder offline. [Tests](renewal-polling/) · [Cite](papers/cite/Renewal-Polling.bib)
 
 ## Certificate renewal and service scheduling
 
