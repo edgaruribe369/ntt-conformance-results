@@ -1,6 +1,10 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 25 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 26 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## [Certificate trust and incident response](trust-history/)
+
+[What Trust Store Snapshots Miss](trust-history/Trust-History.pdf) · Quarterly reports missed 84 of 403 completed disagreements lasting at least 30 days in historical source files from Certifi, Node.js and pip. An event-driven selector witnessed all 403 with 32 stored snapshots. This measures source history. It cannot establish runtime exposure. [Run the offline tool](trust-history/) · [Cite the paper](papers/cite/Trust-History.bib)
 
 ## [Applied cryptography and encrypted record lengths](inference-lab/)
 
