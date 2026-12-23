@@ -1,0 +1,851 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Optimal Random Tests for a Paired Hyperplane Cover},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, hyperplane covers, coupon collector, random testing},pdfsubject={Private witnesses, fixed deadlines and the cost of unequal excitation}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Random tests for a paired hyperplane cover}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Fcal}{\mathcal F}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Discrete probability \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Optimal Random Tests for a Paired Hyperplane Cover\par}
+\vspace{7pt}
+{\large Private witnesses, fixed deadlines and the cost of unequal excitation\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/06-private-witnesses}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Private-Witnesses.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A cover of a binary cube can have a private witness for every equation
+and still require billions of random trials to exhibit them all.
+We study the paired construction of Linial and Radhakrishnan as a
+test for individual detectors feeding one output. Independent pair
+mismatches generate a coupon collector with an idle outcome whose
+probability changes with the design. We prove that equal mismatch
+rates maximize completion probability at every fixed deadline for a
+given aggregate witness probability. We locate the unrestricted
+stationary optimum in $[1/(m+1),1/m]$ for $m$ pairs and bound the
+loss at its upper endpoint. A relaxation and exact interval tests
+certify 75 integer optima. At 32 pairs the 99\% deadline falls from
+34,775,530,121 fair patterns to 687 tuned patterns. Restricting each
+independent input to seven historical hardware weights raises the
+optimum to 77,661. Full control requires only 33 patterns.
+These distinctions determine when an investment in bias precision,
+direct access or a longer test can pay off.
+\end{abstract}
+
+\section{The cost of finding a witness}
+
+A detector can matter to a Boolean decision on some input yet almost
+never change the observed outcome under a convenient test source.
+The distinction is especially sharp when the only accessible output
+is the logical OR of many indicators. A second active indicator hides
+the loss of the first one. A useful pattern for testing one missing
+indicator is therefore one which activates that indicator alone.
+
+Anthropic's Note 218~\cite{note} considers the smallest essential
+cover of the cube by real hyperplanes. It describes a construction
+due to Linial and Radhakrishnan~\cite{lr} that uses one equation for
+each pair of coordinates plus an equation on the total. Essentiality
+ensures every equation has a private vertex. The construction already
+appears in the 2005 paper. We use that construction alone. The
+lower bound on the number of equations discussed in the note plays
+no role in the calculations.
+
+We ask how long it takes to exhibit a private vertex for each
+equation when every pair has a programmable probability of disagreement.
+There is a simple reason to study this example. One fixed choice of
+input weights gives exponential cost in the number of pairs. Another
+gives order $m\log m$ within exactly the same circuit model. A fully
+specified test list is shorter still. Separating these costs tells us
+what an extra control pin or a finer probability setting could buy.
+
+\subsection{What is already known}
+
+The geometry of the paired cover, the private-point terminology and
+the existence of a short deterministic list follow from the original
+construction~\cite{lr}. The engineering literature has long optimized
+input weights to make hard-to-expose faults easier to observe.
+Wunderlich~\cite{wunder} develops methods using multiple biased
+distributions. Str\"ole and Wunderlich~\cite{chip} describe a circuit
+for generating patterns with programmable weights and a specific
+seven-level choice. Their hardware supplies one realistic design
+constraint used here.
+
+The waiting time for private vertices is a coupon collector.
+Anceaume, Busnel, Schulte-Geers and Sericola~\cite{abc} derive
+distributions with a null coupon and compare allocations with a
+fixed null probability. In the paired design, equalizing the inputs
+at a fixed aggregate rate can \emph{increase} the null probability.
+That comparison therefore needs a further argument. For a Poisson
+number of draws one can instead use existing comparisons of maxima
+of independent exponentials~\cite{kk}. The limiting distribution
+below is the classical coupon limit of Erd\H{o}s and R\'enyi~\cite{er}
+after a change of scale.
+
+The main question left by these observations concerns a fixed number
+of attempts and the particular constraint on rates imposed by the
+paired cover. We prove a finite comparison using coefficients with a
+definite sign. It leads to an integer lower bound that can coincide
+with a feasible design even when that design fails to maximize the
+probability at the chosen deadline. The distinction between maximizing
+probability and minimizing a whole number of patterns is central.
+
+\section{A paired cover as a fault model}
+
+Use $2m$ binary coordinates $(x_i,y_i)$, $1\le i\le m$, $m\ge2$.
+Consider the following $m+1$ equations over the reals,
+\begin{equation}\label{eq:cover}
+ H_i:\ x_i+y_i=1,\qquad
+ H_0:\ \sum_{i=1}^m (x_i-y_i)=0 .
+\end{equation}
+Complementing the second bit of every pair in the classical
+construction gives~\eqref{eq:cover}. A local indicator is one
+exactly when its pair disagrees. With all pairs equal the aggregate
+indicator is one. Hence their OR is always one.
+
+Suppose that exactly one of the $m+1$ indicators could be permanently
+forced to zero at its output. Its loss is observable exactly at a
+vertex private to its equation. If no pair differs the vertex is
+private to $H_0$. If exactly pair $i$ differs, the aggregate sum
+is $1$ or $-1$ and only $H_i$ fires. If at least two differ, no
+single missing indicator changes the OR. In particular, aggregate
+cancellation among several unequal pairs never creates a private
+vertex.
+
+\paragraph{A small example.}
+With two pairs the all-equal patterns give four aggregate witnesses.
+For each of the two local indicators there are four choices obtained
+by making just its pair unequal. The other four vertices are idle.
+Under fair independent bits all four outcome types have mass $1/4$.
+If both pairs are instead unequal with probability $1/3$ independently,
+the aggregate mass becomes $4/9$, each local has $2/9$, and idle
+has $1/9$. Reducing idle has also made the two local witnesses less
+frequent.
+
+\paragraph{What coverage asserts.}
+A completed test set has an exposing pattern for each possible single
+failure, considered in a separate copy of the same model. This is a
+property of the list of patterns. Its probability is taken over the
+generation of that list. It need not equal the probability of catching
+one particular defect, the expected fraction of exposed defects or
+the chance a device is defective after a pass. The last quantity
+would require a defect model and prior information.
+
+\paragraph{The control baseline.}
+With full control, choose the all-zero word and then the $m$ words
+having only $x_i=1$. This is minimal since one input exposes at most
+one candidate. A test mode would also need to preserve the internal
+signals. Unconstrained logic simplification could replace the healthy
+OR by the constant one, removing the very implementation under test.
+The example is a model of explicitly retained checkers with one shared
+observation. It does not describe the fault list of a particular chip.
+
+\section{The constrained coupon law}
+
+Let pair $i$ be unequal with probability $q_i$. Across pairs the
+mismatch indicators are independent. Attempts are independent and
+identically distributed, and the $q_i$ remain fixed for the entire
+sequence. We call this a stationary design. No assumption on the
+orientation of mismatches is needed. For $0<q_i<1$ put
+\begin{equation}\label{eq:masses}
+ r_i=\frac{q_i}{1-q_i},\qquad
+ g=\prod_i(1-q_i)=\prod_i(1+r_i)^{-1},\qquad
+ a_i=g r_i,\qquad c=1-g-\sum_i a_i.
+\end{equation}
+The probabilities of the aggregate coupon, local coupon $i$ and
+the idle outcome are $g,a_i,c$ respectively. Setting any $q_i$ to
+zero loses a local coupon. Setting one to one loses the aggregate.
+These boundary designs cannot complete.
+
+Write $T$ for the draw on which every coupon has appeared and
+$F_n=\PP(T\le n)$. With $p_0=g$ and $p_i=a_i$ we have
+\begin{align}
+ F_n&=\sum_{J\subseteq\{0,\ldots,m\}}(-1)^{|J|}
+       \left(1-\sum_{i\in J}p_i\right)^n,\label{eq:inc}\\
+ \sum_{n\ge0}F_n\frac{z^n}{n!}
+ &=e^{cz}(e^{gz}-1)\prod_{i=1}^m(e^{a_i z}-1).
+ \label{eq:egf}
+\end{align}
+The first identity excludes sets of missing coupons. The second
+counts lists by their multiplicities, requiring at least one copy
+of every real coupon and any number of idle outcomes. We take
+$0^0=1$ in~\eqref{eq:inc}. In particular $F_n=0$ for $n<m+1$.
+
+If the number of draws is Poisson with mean $t$, multiplying
+\eqref{eq:egf} by $e^{-t}$ at $z=t$ gives
+\begin{equation}\label{eq:poisson}
+ \widetilde F(t)=(1-e^{-gt})\prod_i(1-e^{-a_i t}).
+\end{equation}
+This factorization is exact for that randomized count. At a fixed
+deadline, coupon arrivals compete for the same slot. For $m=2$,
+fair bits and three draws the exact answer is $6/64$. Substituting
+three for $t$ gives $(1-e^{-3/4})^3$, about $0.147$. For a requirement
+of 0.12 these computations would lead to opposite decisions.
+
+\section{Equalizing the inputs at fixed aggregate probability}
+
+\begin{theorem}[Fixed deadlines]\label{th:smoothing}
+Fix $0<g<1$ and $m\ge2$. Among all independent pair designs with
+$\prod_i(1-q_i)=g$, the design
+\[
+ q_1=\cdots=q_m=1-g^{1/m}
+\]
+maximizes $F_n$ simultaneously for all $n$. For $n\ge m+1$ it is
+the unique maximizer. Equalization remains feasible if all $q_i$
+must lie in a common closed interval contained in $(0,1)$ and the
+given product is feasible there.
+\end{theorem}
+\begin{proof}
+Fix all but two odds and call the varying pair $x>y>0$. Keep
+$(1+x)(1+y)$ constant, so $dy/dx=-v$ with
+$v=(1+y)/(1+x)<1$. The aggregate and the other local masses stay
+fixed. The idle mass varies, with $dc/dx=-g(1-v)$. The factors
+of~\eqref{eq:egf} which change are
+\[
+ B=e^{cz}(e^{gxz}-1)(e^{gyz}-1).
+\]
+Differentiating, including the idle term, gives
+\begin{equation}\label{eq:deriv}
+ \frac{dB}{dx}=gz e^{cz}
+ \left((e^{gyz}-1)-v(e^{gxz}-1)\right).
+\end{equation}
+For every integer $j\ge1$ the coefficient of $z^j$ in parentheses
+has the sign of $y^j-vx^j$, which is negative because
+$y/x<(1+y)/(1+x)$. The constant term vanishes.
+All coefficients of the remaining factors are nonnegative. The
+aggregate and $m-2$ unchanged local factors have first nonzero
+product term at degree $m-1$. Hence $dF_n/dx<0$ for every
+$n\ge m+1$ along this path. Decreasing the larger odds until the
+two coincide strictly improves every such probability.
+
+For existence, use $u_i=-\log(1-q_i)$. The constraint becomes
+$\sum_i u_i=-\log g$ on a compact simplex if zero coordinates
+are allowed. A zero coordinate gives probability zero. At an
+interior maximum any unequal pair could be improved as above.
+The common-interval version follows since averaging two $u_i$
+stays in their interval. The equal point is feasible and positive.
+\end{proof}
+
+\paragraph{Why the idle mass matters.}
+The path actually \emph{increases} idle probability as the odds
+move toward equality. For example choose $m=2$, $x=2$ and $y=1/3$.
+Here $g=1/4$ and the two locals have probabilities $1/2$ and
+$1/12$. The idle probability is $1/6$. Equalization changes the
+odds to one each and raises idle to $1/4$. Nevertheless the chance
+of completion in three patterns rises from $1/16$ to $3/32$.
+A policy based only on maximizing the rate of non-idle events
+selects the worse member of this comparison.
+
+\paragraph{An earlier route for random deadlines.}
+At fixed $g$, concavity of $\log(e^u-1)$ shows that the geometric
+mean of the local rates is at most $g(g^{-1/m}-1)$. The comparison
+of maxima of exponential lifetimes in Khaledi and Kochar~\cite{kk}
+then gives the equal-rate optimum in~\eqref{eq:poisson}. Indeed
+one can first replace the rates by their geometric mean and then
+increase that common rate to its feasible maximum. Multiplying
+by the common aggregate factor preserves the ordering. Dominance
+of a Poisson average alone does not recover a coefficient inequality.
+Equation~\eqref{eq:deriv} gives the latter directly.
+
+\subsection{A useful extension to repeated exposures}
+
+Some protocols require $h$ separate private patterns for each
+location, counting repetitions of a pattern as separate attempts.
+Let $E_h(u)=\sum_{j\ge h}u^j/j!$. The same balancing conclusion
+holds for any common integer $h\ge1$ on the local coupons and any
+positive quota on the aggregate. In the derivative above replace
+the two factors by $E_h(gxz)E_h(gyz)$. Using
+$E_h'=E_h+u^{h-1}/(h-1)!$ gives, after cancelling the idle term,
+\[
+ \frac{gz e^{cz}}{(h-1)!}
+ \big[(gxz)^{h-1}E_h(gyz)-v(gyz)^{h-1}E_h(gxz)\big].
+\]
+At exponent $j+h-1$, $j\ge h$, the sign in brackets is that of
+$y^{j-h+1}-v x^{j-h+1}$, again negative. The fixed factors have
+nonnegative coefficients with the required starting degree. This
+proves strict improvement whenever the total quota can be met.
+The extension counts repeated opportunities. It does not estimate
+the dependence of actual failures across those opportunities.
+
+\section{Locating the optimum and certifying a deadline}
+
+Theorem~\ref{th:smoothing} reduces the search over stationary designs
+to one variable. With a shared mismatch rate $q$ write
+\[
+ G=(1-q)^m,\qquad a=q(1-q)^{m-1},\qquad c=1-G-ma.
+\]
+The probability of at least one exposure of every indicator becomes
+\begin{equation}\label{eq:grouped}
+ F_n(q)=\sum_{j=0}^m(-1)^j\binom mj
+ \left[(1-ja)^n-(1-G-ja)^n\right].
+\end{equation}
+
+\begin{theorem}[A bracket for the optimum]\label{th:interval}
+For $n\ge m+1$, every maximizing common mismatch rate lies in
+\[
+ [1/(m+1),\,1/m].
+\]
+At $n=m+1$ the unique optimum is $1/(m+1)$. For longer deadlines
+every optimizer is strictly inside the interval.
+\end{theorem}
+\begin{proof}
+Use the derivatives $G'=-m(1-q)^{m-1}$ and
+$a'=(1-q)^{m-2}(1-mq)$. Differentiating~\eqref{eq:egf}
+with the idle mass adjusted gives
+\begin{equation}\label{eq:optder}
+ z e^{cz}(e^{az}-1)^{m-1}
+ \left[m a'(e^{Gz}-1)+G'(e^{az}-1)\right].
+\end{equation}
+For $q\ge1/m$ the coefficients at all feasible degrees are negative.
+For $0<q\le1/(m+1)$ we have $G>a$ and
+\[
+ \frac{ma'G}{-G'a}=\frac{1-mq}{q}\ge1 .
+\]
+The coefficient at every positive degree in brackets is nonnegative.
+Those of degree at least two are positive, and the linear term is
+positive below $1/(m+1)$. At the shortest deadline the probability
+is $(m+1)!G a^m=(m+1)!\,q^m(1-q)^{m^2}$, whose unique maximum
+is at the stated lower endpoint.
+\end{proof}
+
+The upper endpoint has a simple interpretation. It maximizes the
+chance of exposing any particular local detector under common
+excitation. The aggregate probability decreases there, so the upper
+endpoint can lose a little completion probability. The next result
+bounds exactly how much room remains for improvement.
+
+\begin{theorem}[Local relaxation]\label{th:cert}
+Put $q_*=1/m$, $a_*=a(q_*)$, $G_*=G(q_*)$ and
+\[
+ R_n=\sum_{j=0}^m(-1)^j\binom mj (1-ja_*)^n .
+\]
+For the best completion probability $F_n^\star$ over stationary
+independent pairs,
+\begin{equation}\label{eq:relax}
+ F_n(q_*)\le F_n^\star\le R_n,\qquad
+ R_n-F_n(q_*)\le(1-G_*)^n .
+\end{equation}
+If $R_{n-1}<\alpha\le F_n(q_*)$, then $n$ is the smallest number
+of random patterns achieving coverage probability $\alpha$ in this
+class.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{th:smoothing} a common rate suffices. Relax the
+requirement on the aggregate. The probability of collecting all
+locals increases with $a$, because some idle draws can be relabeled
+as local coupons to raise all their masses. Its maximum is therefore
+attained at $q_*$. The missing probability between that relaxation
+and actual completion at $q_*$ requires no aggregate coupon in all
+$n$ draws, an event of probability $(1-G_*)^n$. Monotonicity in
+the number of draws proves the integer claim.
+\end{proof}
+
+At 32 pairs and $n=687$, $G_*\approx0.362055$. Thus the possible
+absolute gain in completion probability is less than $10^{-133}$.
+The preceding count of 686 is insufficient even under the relaxation,
+by more than $0.00007394$. The upper endpoint can therefore attain
+the optimal whole number of attempts despite the strict derivative
+in Theorem~\ref{th:interval}. This is an exact integer conclusion
+under the model.
+
+\section{How large is the waiting time?}
+
+\subsection{An exact expectation}
+
+Let $H_m=\sum_{j=1}^m 1/j$, $r=q/(1-q)$ and
+$\mathrm B(x,y)=\int_0^1 v^{x-1}(1-v)^{y-1}\,dv$. For a common
+interior $q$ the mean number of patterns is
+\begin{equation}\label{eq:mean}
+ \E T=\frac{H_m+\mathrm B(1/r,m+1)}{a}.
+\end{equation}
+To see this, place the attempts at the arrivals of an independent
+unit-rate Poisson process. Conditional on $T$, the mean elapsed time
+to that many arrivals is $T$. Integrating one minus
+\eqref{eq:poisson} gives a local term
+$\int_0^\infty[1-(1-e^{-at})^m]\,dt=H_m/a$ and an extra term
+$\int_0^\infty e^{-Gt}(1-e^{-at})^m\,dt$. Setting $v=e^{-at}$
+in the latter yields the beta integral. The first integral follows
+by summing the finite geometric series for $(1-u^m)/(1-u)$ after
+$u=1-e^{-at}$.
+
+The beta correction can be evaluated without special-function
+libraries using $\mathrm B(x,m+1)=m!/[x(x+1)\cdots(x+m)]$.
+At $q_*$ it equals $1/[(m-1)\binom{2m-1}{m}]$. The local relaxation
+has mean $H_m/a_*$ and bounds the optimal mean from below by
+summing the fixed-count tail inequalities. The relative excess of
+the nominal mean over the optimal mean is therefore at most
+\[
+ \frac{1}{(m-1)\binom{2m-1}{m}H_m}.
+\]
+For fair bits $a=G=2^{-m}$ and the mean is $2^mH_{m+1}$.
+At $q_*$ the leading term is $em(\log m+\gamma)$ up to $O(\log m)$,
+where $\gamma$ is Euler's constant. The exponential cost in the fair
+experiment arises from how the patterns are drawn.
+
+\subsection{The scale of a high-probability deadline}
+
+\begin{theorem}[Limit at fixed attempts]\label{th:gumbel}
+Let $q=d/m$ with $d>0$ fixed, $a=q(1-q)^{m-1}$, and fix a real $x$.
+At $n_m=\lfloor(\log m+x)/a\rfloor$,
+\[
+ F_{n_m}\longrightarrow \exp(-e^{-x}),\qquad
+ n_m\sim \frac{e^d}{d}\,m\log m.
+\]
+For $d=1$ the same first limit holds for $F_{n_m}^\star$.
+\end{theorem}
+\begin{proof}
+If $W$ counts the unobserved locals at the deadline, then
+$\E(W)_j=(m)_j(1-ja)^{n_m}$ for every fixed positive integer $j$.
+Here $(w)_j$ is a falling factorial. Since $a\sim d e^{-d}/m$,
+$n_m a^2=o(1)$, and $n_m a=\log m+x+o(1)$, the moments converge
+to $e^{-jx}$. Equivalently, alternating upper and lower truncations
+of inclusion-exclusion for $\PP(W=0)$ tend, as their orders grow,
+to the series for $\exp(-e^{-x})$. The aggregate miss probability
+$(1-G)^{n_m}$ tends to zero since $G\to e^{-d}>0$. Finally apply
+Theorem~\ref{th:cert} for the optimized statement.
+\end{proof}
+
+This calculation derives the classical Gumbel law directly at fixed
+counts. At target $\alpha$ the offset is $x=-\log(-\log\alpha)$.
+The leading penalty for using $d$ instead of one is $e^{d-1}/d$.
+Its logarithm has zero derivative at one and second derivative one.
+A small relative drift in mismatch rate therefore has a second-order
+cost on this scale. A grid that rounds a probability down to zero
+lies outside this approximation.
+
+\begin{table}[ht]
+\centering
+\caption{Convergence at $x=0$ and $q=1/m$. The limiting coverage is
+$e^{-1}=0.367879\ldots$ and the last column tends to
+$\gamma=0.577216\ldots$. The floor in $n_m$ is retained.}\label{tab:limit}
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & $n_m$ & Fixed count & Poisson mean $n_m$ & $a\E T-\log m$\\
+\midrule
+4&13&.30460&.30492&.70656\\
+8&42&.33620&.33662&.63844\\
+16&116&.34866&.34888&.60814\\
+32&296&.35876&.35881&.59276\\
+64&717&.36312&.36314&.58501\\
+128&1,681&.36578&.36578&.58112\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A hardware constraint with an exact price}
+
+A pair of independent bits having probabilities $p$ and $s$ of one
+has mismatch rate $q=p+s-2ps$. For identically biased inputs the
+smaller solution is
+\begin{equation}\label{eq:bias}
+ p(q)=\frac{1-\sqrt{1-2q}}2,\qquad 0\le q\le1/2 .
+\end{equation}
+Since $1/m\le1/2$, the nominal design always has a realization using
+a single common input bias. At $m=32$ it needs $p\approx0.0158771$.
+This small value makes the menu of available weights decisive.
+
+Str\"ole and Wunderlich~\cite{chip} describe seven levels
+$\{1/8,2/8,\ldots,7/8\}$ implemented through weighted bit streams.
+We study this menu under independent bits and a fixed stationary
+assignment. Their generator uses pseudorandom sequences and can
+switch between distributions. We draw no inference about the actual
+output independence or measured timing of that device.
+
+\begin{corollary}[Symmetric input menus]\label{cor:grid}
+Suppose every bit has an independently selectable probability in
+a menu contained in $[p_0,1-p_0]$, where $0<p_0\le1/2$ is available.
+If $q_{\min}=2p_0(1-p_0)\ge1/m$, choosing $p_0$ at every bit
+maximizes completion probability at every deadline. This includes
+heterogeneous assignments of weights among bits as competitors.
+\end{corollary}
+\begin{proof}
+The bilinear function $p+s-2ps$ has its rectangle minimum at a
+corner, giving $q_i\ge q_{\min}$. Equalizing at the actual aggregate
+mass gives a continuous comparison point
+$\bar q=1-(\prod_i(1-q_i))^{1/m}\ge q_{\min}$. It can only improve
+coverage by Theorem~\ref{th:smoothing}. Even when $\bar q$ is absent
+from the menu, Theorem~\ref{th:interval} and its derivative proof
+show that reducing the common rate to $q_{\min}$ improves it again.
+That last design is feasible.
+\end{proof}
+
+For the seven weights, $q_{\min}=7/32$ and the condition holds for
+$m\ge5$. It therefore makes sense to compare three precisely defined
+classes in Table~\ref{tab:classes}. The fourth column of numbers is a
+different experiment with direct input selection. For the largest
+fair and grid cases, scientific notation is rounded. Exact integers
+are supplied in the data.
+
+\begin{table}[ht]
+\centering
+\caption{Patterns required for 99\% full coverage. The two middle
+designs are optimal in their respective stationary independent
+classes at the displayed sizes. The direct list guarantees coverage.}
+\label{tab:classes}
+\begin{tabular}{rrrrr}
+\toprule
+Pairs & Fair bits & Seven levels & Tuned & Direct\\
+\midrule
+8&1,737&169&133&9\\
+16&487,169&1,364&307&17\\
+32&34,775,530,121&77,661&687&33\\
+64&$1.619\cdot10^{20}$&227,373,601&1,508&65\\
+128&$3.219\cdot10^{39}$&$1.783\cdot10^{15}$&3,272&129\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why a fixed floor becomes expensive.}
+At a fixed positive mismatch floor $q_{\min}$, the most favorable
+common local mass beyond the critical size decays as
+$q_{\min}(1-q_{\min})^{m-1}$. Even observing one specified local
+with probability $\alpha$ requires at least
+$\log(1-\alpha)/\log(1-a)$ draws at that design. For the equalized
+design this lower bound grows exponentially. The corollary transfers
+the full-coverage conclusion to the entire stationary menu.
+A finer fixed menu delays the problem. Maintaining the order
+$m\log m$ with a single common bias calls for accessible probabilities
+on the scale $1/m$, or a way to generate a rare disagreement using
+dependent bits within a pair.
+
+\paragraph{One alternative interface.}
+If independent mismatch flags of probability $1/m$ can be generated,
+take any orientation bit per pair and make its partner equal except
+when the flag is set. Both marginal input bits can be fair. The
+probability of a private event depends only on the flags. A fixture
+able to generate this dependence within each pair can therefore
+realize the tuned result without the small marginal weight in
+\eqref{eq:bias}. The seven-level lower bound assumes independence
+of the original bits and ceases to apply under this change.
+
+\section{Integer decisions and the cost of a missed assumption}
+
+\subsection{Which deadline should be programmed?}
+
+A tester with a fixed pattern counter needs an integer. Three
+calculations give different numbers. The exact optimum uses
+Theorem~\ref{th:cert}. A simple sufficient count at $q_*$ asks when
+\begin{equation}\label{eq:union}
+ m(1-a_*)^n+(1-G_*)^n\le 1-\alpha .
+\end{equation}
+A third option solves the Poisson equation
+$\widetilde F(t)=\alpha$ at $q_*$. Table~\ref{tab:quantiles}
+shows how these differ. The final column is an expectation for a
+random count of attempts and has no direct integer guarantee.
+
+\begin{table}[ht]
+\centering
+\caption{Exact stationary optima at three coverage levels. The mean,
+union bound count and Poisson figure use $q_*=1/m$. The last two
+columns are for 99\% coverage.}\label{tab:quantiles}
+\begin{tabular}{rrrrrrr}
+\toprule
+$m$ & Mean & 95\% & 99\% & 99.9\% & Union & Poisson\\
+\midrule
+2&7.33&14&20&27&20&22.80\\
+4&19.84&40&54&75&54&56.77\\
+8&55.37&101&133&179&133&136.09\\
+16&142.42&240&307&403&308&310.60\\
+32&347.50&549&687&883&688&690.63\\
+64&818.84&1,228&1,508&1,905&1,509&1,511.90\\
+128&1,883.02&2,708&3,272&4,070&3,273&3,275.95\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Seventy of the 75 combinations in \texttt{optimality.csv} close
+directly by~\eqref{eq:relax}. The five exceptions all have $m=2$.
+Here the universal lower bound can be one or two draws below the
+nominal feasible count. On any interval $[\ell,h]\subseteq[1/3,1/2]$
+the two local masses are at most $h(1-h)$ and the aggregate mass is
+at most $(1-\ell)^2$. These three upper masses sum to at most
+$1/2+4/9<1$. Raising coupon masses by relabeling idle draws only
+helps. Thus their exact joint completion probability bounds the
+entire interval from above.
+
+The program rejects an interval if that upper bound misses the target.
+Otherwise it tries its endpoints and midpoint for feasibility, then
+bisects if needed. A depth limit reports an unresolved case instead
+of returning an optimum. All five cases terminate with rational
+certificates. The attempt count is searched upwards from the relaxation.
+This checks every smaller feasible candidate in the bracket.
+
+\begin{table}[ht]
+\centering
+\caption{Two pairs. The attaining rates are feasible witnesses for
+the minimum count. Other rates may attain the same count.}\label{tab:small}
+\begin{tabular}{rrrrrr}
+\toprule
+Target & Relaxation & At $q_*$ & Minimum & Attaining $q$ & Intervals visited\\
+\midrule
+.50 & 5 & 6 & 6 & $1/3$ & 4\\
+.90 & 11 & 12 & 12 & $1/3$ & 16\\
+.95 & 13 & 15 & 14 & $5/12$ & 4\\
+.99 & 19 & 20 & 20 & $5/12$ & 40\\
+.999 & 27 & 28 & 27 & $11/24$ & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reading the 32-pair decision}
+
+At one million complete patterns per second the fair 99\% count in
+Table~\ref{tab:classes} would occupy about 9.66 hours per device.
+The seven-level design needs about 77.7 ms, the tuned one 0.687 ms
+and the direct list 0.033 ms. Those conversions assume a hypothetical
+sustained rate. For a serial path clocked at $f$ with $b$ shifts per
+pattern and a further $s$ cycles for control, a simple time budget is
+\[
+ t_{\rm setup}+\frac{(b+s)n}{f}.
+\]
+A bit clock of one megahertz with 64 shifts per pattern and no other
+cost would give 43.968 ms for the tuned design. Using the bit rate
+as a pattern rate would understate that time by a factor of 64.
+
+A concrete break-even rule follows. If the tuned source is available
+and direct programming requires extra setup, direct selection wins
+on elapsed time only if the additional setup per use is below
+$(687-33)/10^6=654$ microseconds at the assumed rate. At 64 shifts
+per pattern and a one-megahertz bit clock the corresponding allowance
+is 41.856 ms. The direct list also guarantees full coverage in the
+perfect model. The value of that guarantee is a separate consideration
+when the test is a release gate.
+
+\begin{figure}[ht]
+\centering\input{figure.tex}
+\caption{Probability of observing all 33 private events versus
+expected mismatches per pattern. The weak case credits one designated
+local event only half the time. Each point is a fixed-count calculation.
+The vertical scale runs from zero to one.}\label{fig:bias}
+\end{figure}
+
+\subsection{Precision, drift and intermittent detection}
+
+Input probability settings often live on a finite grid. In the
+next example a register permits any integer multiple of $2^{-b}$,
+including zero. We round $p(q_*)$ to the nearest level with ties up.
+This grid differs from the menu that excludes zero. At $m=32$,
+four fractional bits would round the requested value to zero.
+The aggregate then fires on every draw and no local can be exposed.
+Six bits give $p=1/64$ and retain the 687-pattern optimum. At $m=64$
+the same six bits give $p=1/64$ again. The resulting probability at
+1,508 patterns is only $0.90750$ and the new 99\% requirement is
+2,035. Eight bits restore the 1,508-pattern result. At 128 pairs,
+six bits round to zero.
+
+A zero setting would be particularly easy to miss in a test based
+on the healthy OR alone because the output remains one. The generator
+should count actual mismatch events by location, including the
+number of trials with no mismatch and exactly one mismatch. A
+review of marginal input frequencies cannot distinguish independent
+bits from perfectly paired copies.
+
+For a separate stress case let a private opportunity actually expose
+a fault with probability $\theta$, independently across attempts.
+One selected local then has mass $\theta a$ or all locals have that
+mass, with lost observations added to idle. The aggregate still has
+mass $G$. This represents intermittent visibility. We keep the
+nominal excitation and recompute the distribution. We make no claim
+that it is optimal for the altered model.
+
+\begin{table}[ht]
+\centering
+\caption{Sensitivity for 32 pairs at 687 attempts. The last column
+gives the first count attaining 99\% with the altered setting held
+fixed. Drift is relative to mismatch rate $q$, not bit bias $p$.}
+\label{tab:stress}
+\begin{tabular}{lrr}
+\toprule
+Assumption & Coverage at 687 & Required count\\
+\midrule
+Nominal & .990043 & 687\\
+Mismatch rate down 25\% & .986474 & 714\\
+Mismatch rate down 10\% & .989590 & 691\\
+Mismatch rate up 10\% & .989646 & 690\\
+Mismatch rate up 25\% & .987569 & 707\\
+One local at $\theta=0.9$ & .989656 & 690\\
+One local at $\theta=0.5$ & .972628 & 824\\
+All locals at $\theta=0.5$ & .559042 & 1,378\\
+One local at $\theta=0.1$ & .546576 & 3,941\\
+All locals at $\theta=0.1$ & $4.02\cdot10^{-9}$ & 6,903\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The nominal design has a probability margin of about $0.0000432$.
+A small mismatch error can consume that margin even though the
+additional time required is modest. Intermittent visibility is more
+expensive. A single bad location hidden half the time needs another
+137 draws. Applying that loss to all locals needs 691 additional
+draws. Distinguishing one weak location from a general observation
+problem is worth measuring before buying a longer tester slot.
+
+\subsection{A counterexample with the right marginal probabilities}
+
+Let a common random bit $B$ be one with probability $1/m$. On each
+pattern set \emph{all} mismatch indicators equal to $B$, independently
+between patterns. Every individual mismatch frequency agrees with the
+nominal design. The aggregate can have private vertices, yet a local
+never appears alone. Full coverage is impossible. If a fraction
+$\delta$ of attempts use this common-bit mechanism and the rest
+use independent pairs, each local rate is reduced to $(1-\delta)a$
+and the aggregate rate becomes $(1-\delta)G+\delta(1-1/m)$.
+This differs from simply thinning all local observations.
+
+A different dependence problem occurs across time. Choosing one
+random pattern and repeating it preserves its distribution at each
+clock tick. It produces at most one private event type in an entire
+run. The independence of sequential attempts therefore needs its own
+validation. In a deterministic test generator with known initial
+state, replaying the exact sequence and checking the covered set
+can be much more informative than assigning probabilities to a
+fixed sequence.
+
+\section{Numerical assurance and reproducibility}
+
+\subsection{Certifying the final integer}
+
+Formula~\eqref{eq:grouped} subtracts terms with large binomial
+coefficients. Computing it in ordinary machine precision and rounding
+a numerical root can give an incorrect count. The fair 32-pair case
+is an example. The coverage at the preceding integer misses 0.99
+by only about $1.67\cdot 10^{-13}$. Both neighboring values print
+as 0.990000 to six decimals.
+
+The implementation groups equal rational masses and forms a sum
+$\sum_j c_j x_j^n$ with integer $c_j$ and rational bases in $[0,1]$.
+For a precision of $B$ binary places, round every base down to the
+grid and perform exponentiation by squaring, rounding down at each
+multiplication. If $\widehat z_j$ denotes the computed power, then
+for $n\ge1$
+\[
+ 0\le x_j^n-\widehat z_j\le 2n\,2^{-B}.
+\]
+To prove this, unfold the repeated squarings into a multiplication
+tree. Each of the $n$ input copies loses at most one grid unit.
+A product in $[0,1]$ propagates at most the sum of the two absolute
+input errors, plus one new unit. There are $n-1$ product operations
+in the unfolded tree. No independence of rounding errors is assumed.
+
+The sign of each coefficient tells which endpoint receives the error
+allowance. The lower endpoint subtracts the allowances for negative
+coefficients, and the upper endpoint adds the positive ones. The code
+starts with at least 224 binary places, increases precision on an
+unresolved comparison and uses exact rational arithmetic for small
+remaining cases. An unresolved decision causes an error. For each
+finite deadline the checks require an upper bound below target one
+count earlier and a lower bound at least the target at the chosen
+count. Approximate Poisson solutions are only search hints. The
+rational comparisons determine the reported integers.
+
+\subsection{Independent checks}
+
+The following commands run in the paper's directory using Python 3.11
+or later with assertions enabled. No external data or packages are
+required.
+\begin{verbatim}
+python3 -B audit.py
+python3 -B study.py --check
+python3 -B optimality.py --check
+\end{verbatim}
+
+The first suite enumerates the Boolean cube through ten input bits
+and evaluates the equations directly. A second calculation propagates
+the probability of every subset of observed coupons for small
+parameters. It checks the inclusion-exclusion law, the expectation,
+rounding bounds and example comparisons before and after balancing.
+The study script recomputes 114 deadline rows, 85 stress cases and
+34 limit comparisons. The optimality script checks the relaxation,
+rational balancing examples, the hardware menu and 75 optimal
+integer decisions. The figure can be reproduced from the parent
+directory using \texttt{figures-third.py}.
+
+\paragraph{A possible validation experiment.}
+Retain each applied vector and its time index. Compute which of
+the $m+1$ private outcomes, if any, it realizes. Use separate
+copies of the circuit model with each indicator forced low in turn.
+Verify that the list of observed discrepancies agrees with the
+private labels. Repeat with controlled losses at a known location
+and compare the full distribution of coverage times, including its
+upper tail. Record serial shifts, setup cycles, resets and time spent
+loading distributions. Treat signature compression as an additional
+stage requiring validation, because a changed output sequence need
+not produce a distinct compressed response.
+
+\section{Limits and conclusion}
+
+The model addresses single missing indicator outputs, exact logic
+and a stationary random source. Timing violations, internal gate
+faults, common power loss, simultaneous defects and multiple phased
+weight assignments change the problem. A fault that forces an
+indicator high is invisible through a healthy output that is
+already always high. The private patterns do not certify such a
+failure mode. Likewise, the 99\% thresholds specify test-list
+coverage under a stated generator, with no conversion to a field
+reliability number.
+
+The main practical distinction is between the existence and the
+accessibility of a witness. A small cover supplies an explicit short
+list. Independent patterns expose the same witnesses at a cost
+determined by the rate of isolated disagreements. In the 32-pair
+example the choice between an accessible rare mismatch, a coarse
+menu and full control dominates the difference between an exact
+and an approximate deadline. Once the interface is fixed, the
+finite bounds decide when a shorter schedule is impossible and
+where a calibration error would change the decision.
+
+\paragraph{Status and assistance.}
+Working paper pending author and independent review. ChatGPT assisted
+with research, derivations, writing and software. All test budgets
+are model calculations. No hardware measurements, independent proof
+of the source note or claim of priority are offered.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{note} Claude.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000218-cube-essential-cover-size/tex/intro.tex}{The smallest essential cover of the cube}.
+Anthropic Note 218, proof of the upper bound, December 2026.
+\bibitem{lr} N. Linial and J. Radhakrishnan.
+\href{https://doi.org/10.1016/j.jcta.2004.07.012}{Essential covers of the cube by hyperplanes}.
+\emph{Journal of Combinatorial Theory, Series A} 109 (2005), 331--338.
+\bibitem{wunder} H.-J. Wunderlich.
+\href{https://www.iti.uni-stuttgart.de/fileadmin/rami/files/publications/1990/TCAD_Wunde1990.pdf}{Multiple distributions for biased random test patterns}.
+\emph{IEEE Transactions on Computer-Aided Design} 9 (1990), Section 2.
+\bibitem{chip} A. P. Str\"ole and H.-J. Wunderlich.
+\href{https://www.iti.uni-stuttgart.de/fileadmin/rami/files/publications/1991/IJSSC_StroeW1991.pdf}{TESTCHIP. A chip for weighted random pattern generation, evaluation, and test control}.
+\emph{IEEE Journal of Solid-State Circuits} 26 (1991), Figures 5 and 7,
+Table I.
+\bibitem{abc} E. Anceaume, Y. Busnel, E. Schulte-Geers and B. Sericola.
+\href{https://arxiv.org/abs/1504.03878}{Optimization results for a generalized coupon collector problem}.
+2015, equation (1) and stochastic comparisons.
+\bibitem{kk} B.-E. Khaledi and S. Kochar.
+\href{https://web.pdx.edu/~kochar/Papers/d_papers/jap2000.pdf}{Some new results on stochastic comparisons of parallel systems}.
+\emph{Journal of Applied Probability} 37 (2000), 1123--1128,
+Theorem 2.1.
+\bibitem{er} P. Erd\H{o}s and A. R\'enyi.
+\href{https://static.renyi.hu/renyi_cikkek/1961_on_a_classical_problem_of_probability_theory.pdf}{On a classical problem of probability theory}.
+1961, pp.~215--220.
+\end{thebibliography}
+\end{document}

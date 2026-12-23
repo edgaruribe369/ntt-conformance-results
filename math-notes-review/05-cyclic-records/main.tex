@@ -1,0 +1,925 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Ambiguity in Cyclic Records with a Minimum Transition Spacing},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, symbolic dynamics, constrained recording, Poisson limits},pdfsubject={Fibonacci counts and a Poisson limit for delayed differences}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Ambiguity in cyclic records}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ph}{\varphi}
+\newcommand{\XX}{\mathcal X}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied probability \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Ambiguity in Cyclic Records with a Minimum Transition Spacing\par}
+\vspace{7pt}
+{\large Fibonacci counts and a Poisson limit for delayed differences\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/05-cyclic-records}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Cyclic-Records.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A circular recorder stores whether a binary transition indicator differs
+from the one $k$ positions ahead. Adjacent indicators cannot both be one.
+How much is lost when the recorder omits its starting values? We count
+valid alternatives for a uniform indexed record of length $km$.
+A recurrence computes the exact probability that at least one residue
+class can change alone. Alternating runs give finite error bars for
+two different recovery criteria.
+When $k(2/(\sqrt5\,\varphi))^m\to t$ with $\varphi$ the golden ratio,
+the probability of ambiguity tends to $1-e^{-t}$ and the best probability
+of exact reconstruction tends to $e^{-t/2}$ as $k$ grows.
+A guarantee for every input requires exactly $\lceil\log_2 L_k\rceil$
+extra bits at fixed width, with $L_k$ the Lucas number.
+We use exact enumeration and a storage budget calculation to separate
+the value of a longer observation from the value of an explicit reference.
+\end{abstract}
+
+\section{What a delayed comparison forgets}
+
+A buffer holds one bit at each clock tick. A one denotes a transition.
+There must be at least one quiet tick between transitions. One possible
+readout compares each tick to the corresponding tick on the next pass
+through a buffer of width $k$. A change gives a one, agreement a zero.
+Even a perfectly read comparison can be ambiguous. An all-zero record
+and a record with a single one in the same position of every pass both
+produce all zeros.
+
+Consider the decision to omit the initial state from a diagnostic log.
+If the underlying stream obeys a spacing rule, it is tempting to let that
+rule supply the missing state. A controller that can retrieve the original
+source pays for every ambiguous record. A controller forced to choose one
+reconstruction pays only for wrong choices. Those costs differ even
+with the best possible reconstruction.
+
+\paragraph{Relation to Note 181.}
+The starting point is the shift in the introduction of
+Anthropic's Note 181~\cite{note}, specified by the single forbidden word
+$11$. The note asks whether \emph{some} reversible sliding-window rule
+relates two infinite systems. Here the rule is given, it fails to be
+one-to-one, and the experiment has a finite circular boundary.
+None of our proofs invokes the note's classification theorem. This
+distinction matters for a designer who already has a comparator and
+needs to price the state it discards.
+
+\paragraph{A physical constraint and its limits.}
+A real example of minimum spacing occurs in the Blu-ray Disc
+Association's description of 17PP modulation~\cite{bd}. Its minimum
+run constraint is $d=1$. The same format also limits long runs of
+zeros and repeated minimum spacings. We keep just the first constraint.
+The circular comparison is a proposed diagnostic operation. The disc
+format does not supply the uniform distribution, lagged comparison,
+or wraparound assumed here. In particular the all-zero witness above
+would fail a maximum-run constraint. Section~\ref{sec:budget} returns
+to the consequences of that difference.
+
+\paragraph{Prior results.}
+For lag one, complementing the output gives the familiar map from
+the golden mean shift to the even shift described by Meester and
+Steif~\cite{ms}. A pair $00$ maps to one and both $01$ and $10$ map
+to zero in their convention. A single $00$ therefore fixes the
+starting value. On a circle the exceptional records are exactly the
+two alternating words when the length is even. Circular Fibonacci
+counts are classical~\cite{lucas}. Results on rare patterns and
+multiple returns~\cite{god,kifer} explain why a Poisson law is worth
+testing. Our event ties together a growing number of positions in
+a uniform circular word. Both the spacing and number of comparisons
+vary, and a second step converts counts into a probability
+of an optimal decision.
+
+\section{Two probabilities and a worst case}
+
+Fix integers $k\ge2$, $m\ge1$, $n=km$. All positions are indexed,
+including the first one. Rotations are distinct whenever their
+bit strings differ. Define
+\[
+ \XX_n=\{x\in\{0,1\}^n:x_i x_{i+1}=0\ \text{for every }i\bmod n\},
+ \qquad (D_kx)_i=x_i\oplus x_{i+k},
+\]
+where $\oplus$ is addition modulo two and subscripts wrap modulo $n$.
+The set of records with output $y$ is its fibre. Write $M(x)$ for
+the size of the fibre containing $x$. For $X$ uniform on $\XX_n$ put
+\begin{equation}\label{eq:metrics}
+ A=\PP\{M(X)>1\},\qquad
+ S=\E[1/M(X)]=\frac{|D_k(\XX_n)|}{|\XX_n|}.
+\end{equation}
+The last equality sums one unit per fibre. Each member has equal
+conditional probability given $y$. Hence $S$ is the largest success
+probability of any rule returning a single word, also called the
+maximum a posteriori success probability. In particular
+\[
+ \tfrac12 A\le 1-S\le A .
+\]
+Neither quantity describes the consequences of a misread comparison.
+
+Let $F_0=0,F_1=1$, $F_{u+2}=F_{u+1}+F_u$ and set
+$\ph=(1+\sqrt5)/2$. An open string of length $u$ has $F_{u+2}$
+possibilities by splitting on its last bit. Conditioning on the first
+bit of a circle gives
+\begin{equation}\label{eq:lucas}
+ |\XX_n|=L_n=F_{n-1}+F_{n+1}=\ph^n+(-1/\ph)^n.
+\end{equation}
+The equality at $n=2$ also follows by direct count. We use
+$F_j=(\ph^j-(-1/\ph)^j)/\sqrt5$ throughout.
+
+\begin{theorem}[Fixed reference budget]\label{th:worst}
+For every $m$, the largest fibre has size $L_k$. An encoder that may
+choose its side information as a function of the record needs exactly
+$\lceil\log_2 L_k\rceil$ bits at fixed width to guarantee recovery.
+If the side information consists of a fixed set of raw positions, it
+needs at least one position from every residue class modulo $k$.
+\end{theorem}
+\begin{proof}
+Given $y$, the first $k$ values determine the rest by successive
+comparisons. In a consistent record these first values have no internal
+$11$. The last value of that block cannot be one if the first value
+of the next block is one. That next value is $x_0\oplus y_0$.
+If $y_0=0$ there are at most $L_k$ choices. If $y_0=1$ we must exclude
+the endpoint pattern $(x_0,x_{k-1})=(0,1)$ instead of $(1,1)$.
+Changing the first bit of an internally valid $(1,1)$ string to zero
+injects it into the $(0,1)$ strings. This exclusion is at least as
+large. Subsequent tests can only reduce the count.
+
+All $L_k$ repeated circular words give $y=0$, proving sharpness.
+Indexing the admissible prefixes for each $y$ attains the bit bound.
+A fixed raw sample set missing one class cannot distinguish the zero
+word from the record with ones exactly on that class. One complete
+pass suffices by direct recursion.
+\end{proof}
+
+The index can even be assigned using just the first block and $y_0$.
+Count completions of each prefix by the two possible last-bit states,
+respecting the one forbidden seam pattern. The counts for a prefix
+sum its two possible one-bit extensions, with a zero for any invalid
+extension. Add the count for the zero branch whenever the actual next
+bit is one. This is its rank in lexicographic order. At reconstruction
+the same counts choose a branch by comparing the rank to the zero
+count, subtracting that count when taking the one branch. This uses
+$O(k)$ recurrence steps on integers with $O(k)$ bits and does not
+enumerate full records. Although indexing saves a fraction
+$1-\log_2\ph$ of the $k$ raw bits asymptotically, it also makes
+random access to an individual reference less direct.
+
+\section{Alternating intervals exhaust the sources of ambiguity}
+
+If $D_kx=D_kx'$, then $x_i\oplus x'_i=x_{i+k}\oplus x'_{i+k}$.
+Consequently any rival word is obtained by repeating a length-$k$
+mask $m$ times and flipping the indicated bits. A \emph{run} is a
+maximal circular interval of ones in a mask containing at least one
+zero. We call a run available if flipping just those residues produces
+a valid word.
+
+\begin{lemma}[One interval suffices]\label{lem:runs}
+Ambiguity occurs precisely when some proper run is available or the
+full complement is admissible. A specified run of length $s$, with
+$1\le s<k$, is available on exactly $(2F_{k-s})^m$ source words.
+The complement is admissible on $2\mathbf{1}_{2\mid n}$ words.
+\end{lemma}
+\begin{proof}
+Within a run, adjacent bits must alternate, since $11$ is forbidden
+before the flip and $00$ is forbidden after it. At a boundary the
+unchanged bit must be zero, since the changed bit takes both values.
+These local conditions are sufficient too. They remain valid if we
+retain just one run of a valid nonconstant mask. A full flip requires
+alternation on the whole circle, giving the parity condition.
+
+For one run repeated over the record there are two alternating choices
+per copy. The intervening gaps have length $h=k-s$. Both endpoints
+are forced to zero, giving $F_h$ fillings when $h\ge2$. If $h=1$
+just one zero is required, consistent with $F_1=1$. The zero
+boundaries separate all these choices, including the last and first.
+\end{proof}
+
+For example take $k=4$ and $x=1000\,0100$. The run on residues zero
+and one is available. In each copy it exchanges $10$ and $01$.
+Neither position can change alone, because its neighbor in at least
+one copy is a one. Here the other two positions are also blocked.
+This word has a rival even though a scan for individual changes would
+report none.
+
+Let $I_i$ indicate availability of residue $i$ alone and let
+$N=\sum_i I_i$. Define
+\begin{equation}\label{eq:error}
+ U=\frac{k\sum_{s=2}^{k-1}(2F_{k-s})^m+2\mathbf{1}_{2\mid n}}{L_n},
+ \qquad
+ V=\sum_{\{i,j\}\ {\rm adjacent}}\PP(I_i=I_j=1),
+ \qquad Q=\E 2^{-N}.
+\end{equation}
+Each unordered adjacent pair is counted once, including for $k=2$.
+The two error terms have different roles.
+\begin{theorem}[Finite bounds]\label{th:finite}
+For all admissible parameters,
+\begin{equation}\label{eq:bracket}
+ \PP(N>0)\le A\le \PP(N>0)+U,\qquad Q-U\le S\le Q+V.
+\end{equation}
+All intervals may be intersected with $[0,1]$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:runs} gives the first assertion by a union bound.
+When no longer run or complement is possible, every rival mask is a
+subset of the available singletons. Thus $M\le 2^N$ outside an event
+of probability at most $U$. Conversely if no two available singletons
+are neighbors, flipping any subset is valid. Every touched edge
+has one endpoint fixed at zero. Hence $M\ge2^N$ outside an event of
+probability at most $V$. Apply~\eqref{eq:metrics} in each direction.
+\end{proof}
+
+\subsection{A first calculation using only pairs}
+
+One can test $I_i=1$ by forcing the two neighboring residue classes
+$i\pm1$ to zero throughout the record. For any nonempty selection of
+centers, collect the \emph{distinct} forced residues and denote their
+circular spacings by $h_1,\ldots,h_b$. A single forced residue gives
+one spacing $k$. The joint count is
+\begin{equation}\label{eq:zeros}
+ \left(\prod_{\ell=1}^b F_{h_\ell+1}\right)^m.
+\end{equation}
+Indeed a spacing $h$ leaves $h-1$ free positions. In particular,
+\[
+ S_1=\E N=k(2F_{k-1})^m/L_n,\qquad
+ S_2=\E\binom N2=\frac k2\sum_{j=1}^{k-1}\PP(I_0=I_j=1).
+\]
+Equation~\eqref{eq:zeros} needs only four forced residues per summand.
+Truncating inclusion-exclusion after pairs and applying Cauchy--Schwarz
+to $N\mathbf{1}_{N>0}$ give two lower bounds,
+\begin{equation}\label{eq:cheap}
+ \max\left\{0,S_1-S_2,\frac{S_1^2}{S_1+2S_2}\right\}
+ \le A \le \min\{1,S_1+U\}.
+\end{equation}
+For a small error target these few counts can decide feasibility without
+computing a full distribution. The second-moment term remains useful
+when the subtraction becomes negative.
+
+\subsection{A sharper bound from conditional entropy}
+
+The positive error $V$ in the upper bound for $S$ can be removed.
+This uses uniformity within a fibre and does not hold as a pointwise
+comparison at a fixed source word.
+
+\begin{corollary}\label{cor:entropy}
+In the uniform model $Q-U\le S\le Q$.
+\end{corollary}
+\begin{proof}
+Fix an observed $y$ with $f$ preimages and let $Z$ be the first $k$
+bits under that conditional law. Use entropy in bits. After all
+coordinates except $i$ are revealed, there are one or two equally
+likely options for $Z_i$. The second choice is present precisely when
+$I_i=1$. Thus
+\[
+ \E[N\mid y]=\sum_i H(Z_i\mid Z_{-i},y)
+ \le \sum_i H(Z_i\mid Z_0,\ldots,Z_{i-1},y)=\log_2 f .
+\]
+The inequality uses reduction of entropy by conditioning. Convexity
+now gives $\E[2^{-N}\mid y]\ge 2^{-\E[N\mid y]}\ge1/f$.
+Average over $y$ and use Theorem~\ref{th:finite}.
+\end{proof}
+
+\section{A generating function for the singleton distribution}
+
+For moderate widths we can compute $\PP(N=0)$ and $Q$ exactly without
+visiting the $2^k$ possible selections. In this section distances
+are between \emph{selected centers}, unlike the distances between
+forced zeros in~\eqref{eq:zeros}. A distance of one is called short.
+Define the formal series
+\[
+ C=2^m,\qquad B(z)=\sum_{d\ge2}F_{d-1}^m z^d,\qquad
+ T(z)=\begin{pmatrix}z&B(z)\\z&CB(z)\end{pmatrix}.
+\]
+Rows index the preceding distance and columns the next one, short first
+in each case. Write $[z^j]$ for coefficient extraction.
+\begin{theorem}[Singleton transform]\label{th:gen}
+With $D(z,w)=1-w(z+CB(z))+w^2(C-1)zB(z)$, we have
+\begin{equation}\label{eq:gen}
+ L_{km}\big(\E(1+w)^N-1\big)=-k[z^k]\log D(z,w).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Expand $\prod_i(1+w I_i)$. A nonempty choice of $r$ centers has
+positive circular distances $d_1,\ldots,d_r$ summing to $k$.
+If both distances incident to a center are long, the center has a
+forced zero on each side and is free on all $m$ passes. It contributes
+$C$. A short incident distance forces the center itself to zero.
+A long distance $d$ leaves $F_{d-1}$ fillings per pass between its
+facing forced zeros, including one when $d=2$ and these zeros coincide.
+A short distance contributes only the length marker $z$.
+
+Thus $[z^k]\tr(T^r)$ sums the joint word counts over ordered lists of
+$r$ distances. A distinguished starting center may be placed at any
+of $k$ residues. Each unmarked selection is then represented $r$
+times, also for lists with rotational symmetry. Multiply by $k/r$.
+Finally $\sum_{r\ge1}w^r\tr(T^r)/r=-\log\det(I-wT)$, as follows by
+differentiating in $w$, expanding the inverse in powers of $w$ and
+using the zero constant term. Expanding the two by two determinant
+gives $D$. Only $r\le k$ can contribute.
+\end{proof}
+
+At $w=-1$ the transform is $\PP(N=0)$, with $0^0=1$. At $w=-1/2$
+it is $Q$. Set $w=-1/b$ for $b=1,2$ and substitute $bz$ for $z$.
+The coefficients $d_j=[z^j]D(bz,-1/b)$ are integers. For
+$g_j=[z^j](-z\,\frac{d}{dz}\log D(bz,-1/b))$, multiplication by
+$D$ yields
+\begin{equation}\label{eq:rec}
+ g_j=-j d_j-\sum_{i=1}^{j-1}d_i g_{j-i},\qquad
+ \E(1-1/b)^N=1+\frac{g_k}{b^k L_{km}} .
+\end{equation}
+This uses $O(k^2)$ arithmetic operations after tabulating the powers,
+with $O(k)$ integer entries. Precision grows with $km$. Ordinary
+floating-point summation of an alternating expansion can lose all
+useful digits near the endpoints.
+
+\paragraph{A check by hand.}
+For $k=2$ the source count is $L_{2m}$. Each of the two singleton
+events has $2^m$ words and their intersection is the zero word.
+The numerator of $\E(1+w)^N-1$ after multiplication by $L_{2m}$
+is $2^{m+1}w+w^2$. In the determinant the $zB$ term starts at
+degree three. Expanding the logarithm to degree two gives exactly
+the same polynomial. This check catches a factor of two error that
+arises if one marks a center and forgets to remove the mark.
+
+\section{A moving threshold for reconstruction}
+
+Let $\beta=2/(\ph\sqrt5)\approx0.552786$ and $\lambda=k\beta^m$.
+The relevant scale is $m\approx\log k/\log(1/\beta)$. The fact that
+$m$ is an integer makes the location within one step important.
+\begin{theorem}[Critical window]\label{th:poisson}
+Along any sequence $k\to\infty$ with $k\beta^m\to t\in[0,\infty)$,
+\[
+ N\ \Longrightarrow\ {\rm Poisson}(t),\qquad
+ \PP\{M(X)=2^N\}\to1,\qquad
+ A\to1-e^{-t},\qquad S\to e^{-t/2}.
+\]
+If $k\beta^m\to\infty$, then $A\to1$ and $S\to0$.
+\end{theorem}
+
+\begin{proof}
+First assume $0<t<\infty$, so that $m$ is of order $\log k$.
+Fix a positive integer $r$. For ordered distinct $r$-tuples of
+centers write $d_1,\ldots,d_r$ for their distances after sorting
+around the circle. Define the weights
+\[
+ h(1)=\ph^{-1},\qquad h(d)=2F_{d-1}/\ph^d\quad(d\ge2).
+\]
+In the count in Theorem~\ref{th:gen} the number of free centers is
+at most the number of long distances. Hence the probability all
+$r$ singletons are available is bounded above by
+\begin{equation}\label{eq:weights}
+ \frac{\ph^n}{L_n}\prod_{i=1}^r h(d_i)^m .
+\end{equation}
+There is equality when every $d_i\ge2$. Two facts control this product.
+First, $h(d)\le\rho=2/\ph^2<1$ for every $d$, by
+$F_j\le\ph^{j-1}$ for $j\ge1$. Second, for $d\ge2$,
+$h(d)=\beta(1-(-\ph^{-2})^{d-1})$ exactly.
+
+\paragraph{Separated positions.}
+Put $b=\lceil 3\log k\rceil$. When every $d_i>b$, the probability
+is uniformly $(1+o(1))\beta^{rm}$ since $m\ph^{-2b}=o(1)$.
+All but $O_r(bk^{r-1})$ of the ordered tuples satisfy this condition.
+Their contribution to the falling factorial moment $\E(N)_r$
+therefore tends to $t^r$.
+
+\paragraph{Nearby positions.}
+Suppose exactly $j<r$ distances exceed $b$. At least one does for
+large $k$ because the distances sum to $k$. Mark each center after
+one of those $j$ gaps. Choose their positions, choose the remaining
+shorter distances and finally order the chosen centers. This gives
+at most $O_r(k^j b^{r-j})$ tuples. By~\eqref{eq:weights} their total
+contribution is at most
+\[
+ O_r\big((k\beta^m)^j (b\rho^m)^{r-j}\big)=o(1).
+\]
+All factorial moments therefore converge to those of the Poisson
+law. This implies convergence in distribution by the method of
+moments, since ordinary moments are finite linear combinations of
+these factorial moments and the limiting law has a finite moment
+generating function. The same nearby estimate for $r=2$ gives $V=o(1)$.
+
+\paragraph{Longer changes.}
+For $s\ge2$ we have $2F_{k-s}/\ph^k\le2\ph^{-s-1}$, so
+\[
+ U\le\frac{\ph^n}{L_n}\,
+ \frac{k(2\ph^{-3})^m}{1-\ph^{-m}}+\frac2{L_n}=o(1).
+\]
+Here $2\ph^{-3}<\beta$. Outside the two exceptional events bounded
+by $U$ and $V$, the two inequalities on $M$ in Theorem~\ref{th:finite}
+give equality. The Poisson mass at zero gives the limit of $1-A$.
+The bounded function $2^{-N}$ gives the limit of $S$, since the
+Poisson generating function at $1/2$ is $e^{-t/2}$.
+
+\paragraph{Endpoints.}
+For $t=0$, $U\to0$ by the same bound. Also $S_1\to0$ when
+$m=O(\log k)$ by the expression for $h(k)$. To cover arbitrarily
+large $m$, choose a fixed $\beta<c<1$ and $D>2/\log(1/c)$.
+For $m>D\log k$ use $h(k)\le c$ for large $k$ to get
+$S_1=O(kc^m)=o(1)$. Thus with probability tending to one
+$N=0$ and $M=1$.
+
+When $\lambda\to\infty$ we have $m\le\log k/\log(1/\beta)$
+eventually and $S_1\sim\lambda$. Separated ordered pairs contribute
+$(1+o(1))\lambda^2$. Nearby pairs contribute
+$O(\lambda b\rho^m)=o(\lambda^2)$ because
+\[
+ \frac{b\rho^m}{\lambda}=\frac{b}{k}(\rho/\beta)^m
+ \le b\,k^{\log\rho/\log(1/\beta)}\longrightarrow0.
+\]
+Hence $\operatorname{Var}(N)=o(\lambda^2)$ and $N\to\infty$ in
+probability. Each singleton supplies a distinct rival, so
+$M\ge 1+N$. This implies both remaining claims.
+\end{proof}
+
+\subsection{What a partial reference buys}
+
+Suppose a fixed subset of residues has one trusted raw bit apiece.
+Any valid rival must leave every such residue unchanged. Let $J_k$
+be the unreferenced positions and $|J_k|/k\to u\in[0,1]$.
+In the finite critical window the new ambiguous fraction tends to
+$1-e^{-ut}$ and the new success probability tends to $e^{-ut/2}$.
+Indeed restrict every ordered tuple in the proof to $J_k$.
+There are $(|J_k|)_r$ tuples and the same upper bound on the nearby
+ones. The error events only shrink. This also works at $u=0$ by
+the first moment.
+
+At leading order the placement of a fixed fraction of references
+does not enter. At small widths the overlaps in~\eqref{eq:zeros}
+depend on that placement. A designer cannot choose the locations
+\emph{after} viewing the source and still use this calculation.
+Nor does a small reference fraction ensure a worst-case guarantee,
+by Theorem~\ref{th:worst}.
+
+\section{Numerical checks from small records to long buffers}
+
+\subsection{Enumeration at constant length}
+
+The small experiment groups complete records by the actual output bits.
+It never uses the asymptotic answer to classify a record. Table~\ref{tab:exact}
+holds length at 24 ticks and changes only the delay. All rows therefore
+have the same 103,682 possible inputs.
+
+\begin{table}[ht]
+\centering
+\caption{Exact reconstruction at $n=24$. The second probability column
+counts any rival. The last two columns show the best success probability
+and the largest number of inputs per observation.}\label{tab:exact}
+\begin{tabular}{rrrrrrr}
+\toprule
+$k$ & $m$ & Outputs & $\PP(N>0)$ & $A$ & $S$ & Maximum\\
+\midrule
+2 &12& 99,586 & .07900&.07900&.96049&3\\
+3 &8 &102,916 & .00739&.01476&.99261&4\\
+4 &6 &97,290 & .07900&.08379&.93835&7\\
+6 &4 &75,991 & .41039&.44685&.73292&18\\
+8 &3 &44,338 & .71618&.80322&.42763&47\\
+12&2 &4,095 & .98179&1.00000&.03950&322\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The change from lag two to lag three is instructive. At lag two
+the two neighbors of a center coincide. Flipping it requires a single
+zero on each pass. At lag three it requires two. The number of
+required passes falls, yet the ambiguity falls too. For lag three
+the longer interval of length two has the same count as a singleton
+since $F_1=F_2$. Checking singletons alone misses almost half the
+ambiguous mass. At lag twelve all records have a rival. Here
+interchanging the two passes preserves the output, and equal passes
+already have output zero. Counting just the number of comparisons
+would miss both effects.
+
+For $k=8$ the number of inputs requiring a fallback is 83,279.
+A rule constrained to answer without a fallback makes at least
+$103682-44338=59344$ errors on one copy of every word. Distinct
+output counts and ambiguous input counts answer different questions.
+Uniform sampling of distinct outputs would reweight the experiment
+toward smaller fibres.
+
+\subsection{A finite check of the critical window}
+
+\begin{figure}[ht]
+\centering\input{figure.tex}
+\caption{At width 128 the probability of ambiguity $A$ is between
+the two decreasing curves. The rising curve is an upper bound for
+best success $S$. The bounds on $A$ nearly coincide beyond ten passes.
+These are finite counts from \texttt{singleton.csv}.}\label{fig:finite}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Width 128. Finite intervals from the singleton recurrence
+and Corollary~\ref{cor:entropy}, rounded outward to four decimal places,
+beside the Poisson predictions evaluated at $\lambda=k\beta^m$.}\label{tab:finite}
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & Interval for $A$ & $1-e^{-\lambda}$ & Interval for $S$ & $e^{-\lambda/2}$\\
+\midrule
+6  & [.9608,1.0000] & .9741 & [.0000,.1791] & .1610\\
+7  & [.8374,.9095] & .8672 & [.3120,.3841] & .3644\\
+8  & [.6396,.6640] & .6724 & [.5623,.5867] & .5723\\
+9  & [.4363,.4446] & .4604 & [.7346,.7429] & .7346\\
+10 & [.2749,.2778] & .2890 & [.8446,.8475] & .8432\\
+12 & [.0955,.0959] & .0990 & [.9498,.9502] & .9492\\
+14 & [.0306,.0308] & .0313 & [.9843,.9844] & .9842\\
+18 & [.0029,.0030] & .0030 & [.9985,.9986] & .9985\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At eight passes the Poisson prediction for ambiguity exceeds the
+rigorous upper limit. If a controller can retrieve the original source on
+at most two thirds of records on average, the exact bound clears
+that budget while the limit formula would reject the configuration.
+At ten passes the predicted success sits below the certified lower
+limit. An approximation with the correct limit can still change a
+decision at widths of practical interest.
+
+One source of the discrepancy is local clustering. Two centers at
+distance two share a forced zero. In the sparse regime, the ratio
+of their joint probability to the product of their marginals
+is asymptotic to $(h(2)/\beta)^m$ for $m=O(\log k)$, by taking
+the two distances $2,k-2$ in~\eqref{eq:weights}. This ratio grows when $m\to\infty$.
+Nearby tuples disappear in the limiting count because there are so
+few of them. Treating adjacent tests as independent at a finite
+width discards that distinction.
+
+\section{Storage and operating decisions}\label{sec:budget}
+
+\subsection{How many passes meet a target?}
+
+For each width and each threshold $\epsilon$, we enumerated integers
+$m$ starting at one. We required the lower bound in~\eqref{eq:cheap}
+to exceed $\epsilon$ at \emph{every} earlier integer, and the upper
+bound to fall at or below $\epsilon$ at the selected integer.
+Integer cross-products suffice because every count and target is
+rational. All 24 cases were resolved this way. A failure to separate
+an interval from the target would have left a case undecided.
+
+\begin{table}[ht]
+\centering
+\caption{First feasible pass count for $A\le\epsilon$. The last
+columns give the record length at the middle target, the number of
+reference bits for certain recovery and the saving relative to a
+raw pass.}\label{tab:budgets}
+\begin{tabular}{rrrrrrr}
+\toprule
+$k$ & $10^{-3}$ & $10^{-6}$ & $10^{-9}$ & Ticks at $10^{-6}$ & Bits & Saved\\
+\midrule
+8&16&27&39&216&6&2\\
+16&17&28&40&448&12&4\\
+32&18&30&41&960&23&9\\
+64&19&31&42&1,984&45&19\\
+128&20&32&44&4,096&89&39\\
+256&22&33&45&8,448&178&78\\
+512&23&34&46&17,408&356&156\\
+1024&24&35&47&35,840&711&313\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The row at $k=256$ illustrates why rounding safety matters. At
+$m=21$ the lower bound is $0.0010004724$ rounded down. At $m=22$
+the upper bound is below $0.000555281$. Printing three decimal
+places would conceal which side of $0.001$ each number occupies.
+At $k=1024$ and $m=35$ the upper bound is about
+$9.995565\cdot10^{-7}$. The spare margin against a one-in-a-million
+target is only about $4.44\cdot10^{-10}$.
+
+\subsection{When a reference is worth its space}
+
+For a hypothetical recorder with width 128 and 32 passes, a complete
+difference record has 4,096 bits. Adding a ranked reference costs
+89 bits, or 2.17\% of that payload. A byte-aligned field occupies
+12 bytes against 16 bytes for a raw pass. The raw pass may still be
+preferred when individual channels must be read out independently.
+There is no compression advantage to keeping \emph{all} comparison
+bits and a reference if one could have stored the original stream
+directly. The relevant setting is an interface where the differences
+are already required.
+
+In fact, for each residue the sum modulo two of all comparisons
+vanishes. A redesigned format could omit the last comparison per
+residue and derive it from the others, saving 128 bits here.
+Together with the reference this would use $4096-128+89=4057$ bits
+before alignment. That design also removes a consistency check.
+A single comparison error is detected by a mismatch in the circular
+sum when the check is present. Even numbers of errors in the same
+residue can cancel. These observations concern the format and give
+no general guarantee of detecting read errors.
+
+An illustrative fleet collecting $10^7$ records per day at this
+width and pass count has an expected ambiguity count between 7.395
+and 7.397 per day by Table~\ref{tab:budgets} and the underlying
+bounds. Linearity of expectation needs no independence across records.
+If each fallback costs a complete 512-byte retransmission, this is
+less than 3.8 kB of expected extra data per day. A 12-byte reference
+on every record costs 120 MB per day. The fallback calculation assumes
+that someone still holds the original and that the receiver can
+recognize ambiguity. The loss of a one-time measurement can make
+both assumptions untenable.
+
+\subsection{A receiver that knows when to ask}
+
+The ambiguity flag can be computed from the comparison stream alone.
+For each residue $i$, propagate a hypothetical initial zero using
+the observed differences. Write the resulting offsets as $b_{i+tk}$.
+If the propagation fails to close after the last pass, no source
+exists. Otherwise every candidate is of the form
+$x_j=z_{j\bmod k}\oplus b_j$ for a length-$k$ prefix $z$.
+
+For $0\le i<k$ construct a two by two table $R_i$ of ones. At each
+position $j\equiv i$ set
+\[
+ R_i(1\oplus b_j,\ 1\oplus b_{(j+1)\bmod n})=0 .
+\]
+This deletes exactly the pair of prefix choices that would make
+$11$ at that position. The offset of the next position at a seam
+comes from the next pass. Resetting it at each seam is an error.
+The number of admissible inputs is
+\[
+ \sum_{z\in\{0,1\}^k}\prod_i R_i(z_i,z_{i+1\bmod k})
+    =\tr(R_0R_1\cdots R_{k-1}).
+\]
+Expanding the trace proves the formula. Capping all intermediate
+nonnegative counts at two preserves whether the answer is zero,
+one or at least two. The operation $\min(2,\cdot)$ commutes with
+addition and multiplication followed by the same cap on the result.
+The test uses $O(n)$ elementary operations in its capped form.
+
+An invalid observation and an ambiguous observation should lead to
+separate counters. The first violates the stated model, whereas the
+second occurs under a perfectly clean model. A corrupted observation
+may still have exactly one legal source. The flag cannot rule out
+that possibility.
+
+\subsection{When a few side bits can be chosen after capture}
+
+The fixed raw positions considered above have a cost even on
+an observation with only a single source. A more flexible encoder
+may compute a short label \emph{after} seeing the complete source.
+A label of $b$ bits permits $B=2^b$ values. Let $c_f$ count the
+outputs with exactly $f$ preimages. Among all such label functions
+the minimum number of incorrect decisions on one copy of every
+source and the minimum number requiring fallback are, respectively,
+\[
+ E_b=\sum_{f>B}(f-B)c_f,\qquad
+ J_b=\sum_{f>B}(f-B+1)c_f .
+\]
+For $f\le B$ use distinct labels. For $f>B$ at most $B$ decisions
+can be correct and at most $B-1$ labels can have a single preimage.
+Give the first $B-1$ preimages distinct labels and give all remaining
+ones the last label. Choosing any one member of that last group
+attains the error bound, while requesting the original for that
+group attains the fallback bound. Thus the same labeling achieves
+both optima. A shared ordering within each fibre is sufficient.
+
+\begin{table}[ht]
+\centering
+\caption{Best label choices at width eight and three passes. The
+denominator is 103,682 source words. The counts come from the full
+histogram of fibre sizes.}\label{tab:labels}
+\begin{tabular}{rrrr}
+\toprule
+Side bits & Labels & Wrong decisions & Fallbacks\\
+\midrule
+0&1&59,344&83,279\\
+1&2&35,409&45,136\\
+2&4&16,483&19,466\\
+3&8&5,751&6,526\\
+4&16&559&656\\
+5&32&15&16\\
+6&64&0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fifth bit leaves only the 47-member zero-output fibre too large
+for exact recovery. The sixth bit closes that last case. If there
+is time to label the complete record, this gives a numerical price
+for converting a rare fallback into a guarantee. The same saving
+need not be available to an encoder required to transmit its side
+bits before the final pass.
+
+The critical window gives a second interpretation. The probability
+of a correct decision with $b$ fixed side bits is
+$\E\min(1,2^b/M)$. By Theorem~\ref{th:poisson} this tends to
+$\E\min(1,2^{b-Z})$ for $Z$ Poisson of mean $t$. The error in
+substituting $2^N$ for $M$ is bounded by $U+V$ before taking limits.
+Thus a few bits chosen using the full record can change the limit
+even when the same number of fixed raw references has a vanishing
+effect.
+
+\section{A measured transition preference could reverse the decision}
+
+The fleet calculation depends on the source law. A way to stress it
+without changing the allowed words is to give each one a weight $a$
+and each zero a weight $b$, for positive integers $a,b$. Write
+$\omega=a/b$. A valid word with $v$ transitions then has probability
+proportional to $\omega^v$. This is the law of independent bits with
+probability $a/(a+b)$ conditioned on satisfying the circular constraint.
+The bits cease to be independent after conditioning. In particular,
+$\omega$ is an activity parameter, not the observed transition rate.
+
+\subsection{Exact reweighting}
+
+Let $P_h$ sum the weights of open strings of length $h$. Let $D_h$
+do the same when both ends are fixed to zero. Splitting on the last
+bit gives
+\[
+ P_0=1,\quad P_1=a+b,\quad
+ P_h=bP_{h-1}+abP_{h-2}\quad(h\ge2).
+\]
+The endpoint convention gives $D_1=b$ and $D_h=b^2P_{h-2}$ for
+$h\ge2$. Conditioning on the first bit gives the circular partition
+sum $Z_n=bP_{n-1}+aD_{n-1}$. The run and pair bounds follow without
+computing a likelihood for every record.
+
+\begin{lemma}[Weighted counts]
+For one specified run of length $s<k$ the numerator of its availability
+probability under the weighted law is
+\[
+ \left[(a^{\lfloor s/2\rfloor}b^{\lceil s/2\rceil}
+ +b^{\lfloor s/2\rfloor}a^{\lceil s/2\rceil})D_{k-s}\right]^m .
+\]
+For a nonempty set of singleton centers with forced-zero spacings
+$h_j$ the numerator of their joint probability is
+$\big(\prod_j bP_{h_j-1}\big)^m$. Both denominators are $Z_n$.
+\end{lemma}
+\begin{proof}
+The two alternating patterns exchange their numbers of zeros and ones.
+Each is followed by an interval with both endpoints zero. Different
+intervals contribute multiplicatively. For the singleton formula,
+charge each forced zero once at the start of its spacing. All interior
+positions are free subject only to the open constraint. This convention
+also works for consecutive forced zeros.
+\end{proof}
+
+For the complement use $2(ab)^{n/2}$ at even lengths and zero otherwise.
+Inserting these numerators into~\eqref{eq:cheap} preserves both
+inequalities because they use indicator identities and a moment bound.
+The entropy comparison for $S$ assumed conditional uniformity. We
+make no corresponding substitution in that comparison.
+
+\subsection{A sensitivity calculation with a fixed pass budget}
+
+\begin{table}[ht]
+\centering
+\caption{Ambiguity at $k=128,m=32$ per million source words. The
+activity changes the sampling law alone. Entries are rounded outwards.
+The decision uses a threshold of one per million.}\label{tab:skew}
+\begin{tabular}{rrrr}
+\toprule
+Activity $\omega$& Lower per million&Upper per million&Within budget\\
+\midrule
+$1/8$&228,729&279,656&No\\
+$1/4$&5,908.9&5,970.2&No\\
+$1/2$&59.305&59.363&No\\
+$3/4$&4.1343&4.1357&No\\
+$9/10$&1.3591&1.3595&No\\
+$99/100$&.7828&.7830&Yes\\
+$1$&.7395&.7397&Yes\\
+$101/100$&.6992&.6994&Yes\\
+$11/10$&.4370&.4372&Yes\\
+$2$&.0297&.0299&Yes\\
+$8$&.0028&.0029&Yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A ten percent reduction in activity from one to $0.9$ moves the lower
+bound above the budget. That is a change in the odds assigned to one
+more transition. It need not imply a ten percent change in the
+observed fraction of ones. With fewer transitions, zero neighbors
+are easier to find throughout an entire residue class.
+
+There is no global rule that increasing activity always helps. For
+fixed even $n$, the two alternating records are the only ones with
+$n/2$ ones. As $\omega\to\infty$ their combined probability tends to
+one. They are complements and have identical comparisons for every
+lag. Thus ambiguity eventually tends to one at that extreme too.
+As $\omega\to0$ it tends to one because the blank record dominates.
+A calibration study should include both extremes.
+
+The mean transition count of this family is
+$\omega\,\frac{d}{d\omega}\log Z_n(\omega,1)$, by differentiating
+the finite sum. Its derivative with respect to $\log\omega$ is the
+variance, strictly positive at finite positive activity. This gives a
+unique fitted activity for a mean strictly between zero and the
+maximum count. A fitted mean alone cannot validate the family.
+A separate check should compare the predicted and observed
+distribution of quiet runs and repeated pass patterns.
+
+\section{Scope, failure modes and verification}
+
+\paragraph{Source skew.}
+If a real source has density at most $c$ times the uniform mass
+at every allowed word, the ambiguous fraction is at most
+$\min(1,cA)$. This follows by summing the likelihood bound over
+the ambiguous set. The bound cannot be inferred from the marginal
+transition rate. A source supported on $k$-periodic words produces
+only the zero comparison, regardless of how many passes are taken.
+Even mixing in a fraction $\delta$ of such records raises the
+ambiguous fraction under the original decoder to
+$(1-\delta)A+\delta$. For width 128 at 32 passes a one-in-a-million
+mixture weight already pushes the result above the one-in-a-million
+target.
+
+\paragraph{Additional constraints.}
+A maximum quiet run can remove rivals for a given record. Removing
+valid source words changes the sampling denominator as well.
+Consequently a bound proved for the uniform larger set need not hold
+for the uniform subset. A linear capture with open ends changes the
+closing constraint. A missing comparison can disconnect the recurrence
+used for a residue when another comparison is also missing there.
+These cases call for a new count or a measured distribution.
+
+\paragraph{What would establish practical value?}
+A useful trial would retain the raw prefix and independent source
+copy, reconstruct the differences, and compare invalid, ambiguous
+and uniquely wrong outcomes separately for each operating mode.
+Blank intervals, long repetitive bursts and records near a reset
+deserve separate strata. The measured incidence of these strata
+determines their influence on a deployment average. For independent
+representative trials with no observed ambiguity the exact one-sided
+95\% upper bound is $1-0.05^{1/T}$ for $T$ trials. Pushing this
+below $10^{-6}$ takes 2,995,731 trials. Repeated overlapping buffers
+do not justify substituting their nominal count into that formula.
+
+\paragraph{Reproducibility.}
+From the article directory run the following commands with Python
+3.11 or later. The code needs only the standard library.
+\begin{verbatim}
+python3 -B records.py --check -v
+python3 -B reference.py --check
+python3 -B multiplicity.py
+python3 -B skew.py --check
+python3 -B labels.py --check
+\end{verbatim}
+
+The first program checks 60 length and lag pairs through 24 ticks,
+visiting 1,118,091 source and lag combinations. It compares direct
+grouping with the interval test, and the recurrence with explicit
+inclusion-exclusion at small widths. The released tables include
+619 histogram rows, 376 finite bound calculations, 235 recurrence
+calculations and 24 threshold decisions. The second program checks
+rank and inverse rank, including invalid inputs and width 1024.
+The third program compares the trace formula against the complete
+output space through length twelve, including impossible observations. The fourth tests the weighted bounds by enumeration and reproduces 52 activity scenarios. The last computes 409 label budgets from the complete histograms.
+A separate figure script in the parent directory rebuilds
+Figure~\ref{fig:finite} from the stored table. Decimal entries are
+rounded for display. Threshold decisions use integer counts.
+
+\section{Conclusion}
+
+There are two distinct ways to gain confidence in a delayed comparison.
+More passes suppress isolated competing residues in a quantitatively
+predictable window under a uniform source. They leave the maximum
+fibre exactly unchanged. A reference prices that worst case directly.
+The choice depends on whether the source can be sampled again, whether
+the allowed words resemble the observed workload, and whether the
+cost of losing even one otherwise valid record is acceptable.
+
+\paragraph{Status and assistance.}
+Working paper pending author and independent review. ChatGPT assisted
+with literature searches, derivations, writing and code. The numerical
+studies are computations on the stated model. No hardware was measured,
+no general priority claim is made, and the underlying note's proof
+has not been independently verified here.
+
+\begin{thebibliography}{9}\small\raggedright\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{note} Claude. \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000181-shift-conjugacy-decidable/tex/intro.tex}{Conjugacy of shifts of finite type is decidable}.
+Anthropic Note 181, introduction, December 2026.
+\bibitem{bd} Blu-ray Disc Association.
+\href{https://blog.ligos.net/images/The-Reliability-Of-Optical-Disks/BD-ROM_physical_format_specifications-18327.pdf\#page=23}{White Paper, Blu-ray Disc Format, 1C. Physical Format Specifications for BD-ROM}.
+Section 9, Modulation, 2010. Archived copy.
+\bibitem{ms} R. Meester and J. E. Steif.
+\href{https://msp.org/pjm/2001/200-2/pjm-v200-n2-p08-p.pdf}{Higher-dimensional subshifts of finite type, factor maps and measures of maximal entropy}.
+\emph{Pacific Journal of Mathematics} 200 (2001), one-dimensional
+example preceding the two-dimensional construction.
+\bibitem{lucas} B. Liu, D. Wong, C.-T. Lam and S.-K. Im.
+\href{https://doi.org/10.4230/LIPIcs.CPM.2025.22}{Generating a cyclic 2-Gray code for Lucas words in constant amortized time}.
+CPM 2025, article 22.
+\bibitem{god} A. P. Godbole.
+\href{https://doi.org/10.2307/1427680}{Poisson approximations for runs and patterns of rare events}.
+\emph{Advances in Applied Probability} 23 (1991).
+\bibitem{kifer} Y. Kifer and A. Rapaport.
+\href{https://arxiv.org/abs/1211.5238}{Poisson and compound Poisson approximations in a nonconventional setup}.
+arXiv:1211.5238, Section 2.
+\end{thebibliography}
+\end{document}

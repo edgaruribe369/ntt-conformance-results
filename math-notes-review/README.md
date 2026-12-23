@@ -2,9 +2,9 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop four questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The examples are calculated models. None reports a new hardware experiment.
+These papers develop six questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The examples are calculated models. None reports a new hardware experiment.
 
-Start with the newest studies on [balanced readouts](03-balanced-readouts/main.pdf) and [shared noise](04-shared-noise/main.pdf). See the [two-pass literature comparison](PRIOR-WORK-2.md) and the [222-note screening record](selection.csv).
+Start with the newest studies on [cyclic records](05-cyclic-records/main.pdf) and [random tests](06-private-witnesses/main.pdf). See the [two-pass literature review](PRIOR-WORK-3.md) and [222-note screening record](screening-3.csv). The [previous literature review](PRIOR-WORK-2.md) and [previous screening](selection.csv) cover papers 3 and 4.
 
 ## 1. Optimal Bernoulli Schedules for the Boolean OR Function
 
@@ -52,6 +52,29 @@ With a one-in-a-million bypass rate and 16 three-input blocks, a model that redr
 - [200 moment cases](04-shared-noise/moments.csv) and [120 two-state channels](04-shared-noise/rare.csv) compare exact simulation and approximation.
 - [Every input type for seven sizes](04-shared-noise/patterns.csv) and [detection thresholds](04-shared-noise/trials.csv) test the risks of validation by random samples alone.
 
+## 5. Ambiguity in Cyclic Records with a Minimum Transition Spacing
+
+[PDF, 14 pages](05-cyclic-records/main.pdf) · [LaTeX](05-cyclic-records/main.tex) · [Code and tables](05-cyclic-records) · [Note 181](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000181-shift-conjugacy-decidable/README.md)
+
+Can a receiver recover an entire record from delayed comparisons? The paper counts available changes in circular binary records where adjacent transitions are forbidden. It derives a Poisson limit for ambiguity, a separate limit for optimal reconstruction and an exact reference budget for guaranteed recovery.
+
+At width 128, the uniform model needs 32 passes to meet a one-per-million ambiguity budget. Giving each additional transition 90% of its original relative weight makes the same setting miss that target. A ranked **89-bit reference** guarantees recovery from clean observations at every pass count. The paper prices a fallback when the original remains available.
+
+- [Exhaustive results](05-cyclic-records/exact.csv) cover 1,118,091 source and lag combinations. [24 pass thresholds](05-cyclic-records/thresholds.csv) use integer comparisons.
+- [52 weighted scenarios](05-cyclic-records/skew.csv) and [409 label budgets](05-cyclic-records/labels.csv) show where a different source or a few extra bits change the decision.
+- [Reference encoder](05-cyclic-records/reference.py) and [receiver check](05-cyclic-records/multiplicity.py) implement the two operating choices.
+
+## 6. Optimal Random Tests for a Paired Hyperplane Cover
+
+[PDF, 13 pages](06-private-witnesses/main.pdf) · [LaTeX](06-private-witnesses/main.tex) · [Code and tables](06-private-witnesses) · [Note 218](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000218-cube-essential-cover-size/README.md)
+
+A test pattern exposes a missing detector when that detector alone would have fired. The paper proves a fixed-deadline balancing result for independent pairs, locates the optimal mismatch probability and certifies minimum integer test counts. A historical seven-weight hardware menu provides a practical comparison.
+
+At 32 pairs, 99% coverage takes **687 patterns** with tuned stationary independent excitation. Restricting each independent input to the seven weights raises the minimum to 77,661. Direct selection guarantees coverage in 33. One half-visible local detector raises the tuned setting's requirement to 824. These figures describe test lists under a model, without estimating the probability a shipped device is defective.
+
+- [75 certified optima](06-private-witnesses/optimality.csv) compare achievable counts and universal lower bounds within the stationary class.
+- [114 deadlines](06-private-witnesses/deadlines.csv), [85 stress cases](06-private-witnesses/stress.csv) and [34 limit comparisons](06-private-witnesses/limit.csv) separate fixed counts, random deadlines and approximate limits.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -65,6 +88,7 @@ Run the following from this directory with Python 3.11 or later, without optimiz
 ```sh
 python3 -B verify.py          # papers 1 and 2
 python3 -B verify-next.py     # papers 3 and 4
+python3 -B verify-third.py    # papers 5 and 6
 ```
 
 To rebuild the PDFs with Tectonic, keep each main source beside its figure. Rebuilding a PDF may change its byte hash.
@@ -72,10 +96,13 @@ To rebuild the PDFs with Tectonic, keep each main source beside its figure. Rebu
 ```sh
 python3 -B figures.py
 python3 -B figures-next.py
+python3 -B figures-third.py
 tectonic 01-singleton-schedules/main.tex
 tectonic 02-entropy-symmetry/main.tex
 tectonic 03-balanced-readouts/main.tex
 tectonic 04-shared-noise/main.tex
+tectonic 05-cyclic-records/main.tex
+tectonic 06-private-witnesses/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Literature comparison for the first nine papers](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)
