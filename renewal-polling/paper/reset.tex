@@ -1,0 +1,73 @@
+\secstart{What if one visit loses the previous draw?}\label{mm:reset}
+
+Keep the same thresholds and the same window. A client normally retains one uniform target. At any designated reset visit, a surviving client discards that target and draws independently from the entire window before testing. The reset calendar is external to the draws. We ask for a bound valid even if the same reset affects all clients. This models a change in retained scheduling state, without assuming any particular software experiences it.
+
+\begin{theorem}[One reset suffices]\label{mm:one}
+On a fixed grid the worst single-visit probability over all such reset calendars is
+\[
+ H(q)=\max_{1\le i\le m}(1-q_{i-1})q_i .
+\]
+Allowing at most one reset gives the same worst value. The minimum $H_*$ over the grids of Section~\ref{mm:mass} is the least $c$ for which iteration from zero reaches one within $m$ steps under
+\[
+ T_c(x)=\min\{1,x+\delta,c/(1-x)\},\qquad T_c(1)=1 .
+\]
+At that cap the iterates give the unique optimum, with $q_i=1-q_{m-i}$.
+\end{theorem}
+
+\begin{proof}
+For a fixed reset calendar, survival through $i-1$ implies that the target then in use exceeded $q_{i-1}$. This costs a factor at most $1-q_{i-1}$, evaluated over the original population. A fresh draw at $i$ succeeds with probability $q_i$. With no reset at $i$, a first attempt there requires the same target to fall in an interval of length $d_i\le (1-q_{i-1})q_i$. The upper bound is attained by retaining one draw until just before the maximizing visit and resetting there. Mixtures of external calendars cannot increase it.
+
+For $c>0$ remove the clip at one and extend the transition by $x+\delta$ for $x\ge1$. It is continuous and strictly increasing in $x$. Every feasible step is bounded above by this transition, so its iterates dominate any admissible grid. The $m$th iterate is continuous in $c>0$, tends to zero as $c\downarrow0$, and reaches at least one at $c=1$. At the least successful cap it equals one exactly. The iterates strictly increase from zero, hence form a feasible grid there. A smaller step anywhere would force the last value below one. Finally reversal and reflection preserve every constraint and reverse the list of products, proving symmetry by uniqueness.
+\end{proof}
+
+\secstart{A formula using weighted paths}\label{mm:path}
+
+Products of successive parameters of this form occur in classical chain sequences. Ismail and Li \cite[Theorem 3]{ismailLi} give the strict constant threshold. Here the terminal parameter equals one and we also constrain the gaps. The following maximum accounts for the parts of the grid forced by the gap constraint.
+
+For each integer $0\le j<m/2$ with $j\delta<1/2$, set $L=m-2j$ and $b=1-j\delta$. Let $A$ be the adjacency matrix of the path on vertices $0,\ldots,L$. Let $D$ be diagonal with endpoint entries $b$ and all other entries one. Write $\lambda_j$ for the largest eigenvalue of $D^{-1/2} A D^{-1/2}$.
+
+\begin{theorem}[Exact peak under a gap limit]\label{mm:pathbound}
+The minimum peak robust to one unknown reset satisfies
+\[
+ H_*=\max_j\lambda_j^{-2}.
+\]
+In particular, for $\delta=1$ it equals $1/(4\cos^2(\pi/(m+2)))$.
+\end{theorem}
+
+\begin{proof}
+Take any grid of peak $c=H(q)$, and put $u_i=q_{j+i}$ for $0\le i\le L$. Then $1-u_0\ge b$ and $u_L\ge b$. Choose positive $v_i$ successively so that $\sqrt{1-u_{i-1}}v_{i-1}=\sqrt{u_i}v_i$. Thus
+\[
+ v^\top Dv
+ \le \sum_{i=1}^L \big[(1-u_{i-1})v_{i-1}^2+u_i v_i^2\big]
+ \le \sqrt{c}\,v^\top A v .
+\]
+The Rayleigh quotient implies $c\ge\lambda_j^{-2}$.
+
+At the optimum, a step from $x$ attains the cap exactly when $(x+\delta)(1-x)\ge H_*$. By concavity these steps form a single block, nonempty since some visit attains the peak. Symmetry places the block on steps $j+1,\ldots,m-j$. The other steps have width $\delta$, so $u_0=j\delta<1/2$ and $u_L=1-j\delta$. Now $D-\sqrt{H_*}A$ is positive semidefinite and singular. Indeed its quadratic form is the sum over edges of $(\sqrt{1-u_{i-1}}v_{i-1}-\sqrt{u_i}v_i)^2$, which vanishes for the positive vector above. This proves equality. For $\delta=1$ only $j=0$ occurs and the positive path eigenvector has entries $\sin((i+1)\pi/(m+2))$.
+\end{proof}
+
+\secstart{What additional checks can change}\label{mm:quarter}
+
+With no resets the least peak is $1/m$, attained on the equal grid since its masses equal its gaps. With one possible reset even an unlimited gap permits no finite grid with peak at most $1/4$. More precisely, let $h=m-1/\delta$ denote the excess over the fractional minimum number of visits. For $h>0$,
+\[
+ \frac{1}{4\cos^2(\pi/(h+3/\sqrt{\delta}+2))}
+ \ \le H_* \le\
+ \frac{1}{4\cos^2(\pi/(h+2))}.
+\]
+Thus if $\delta=a/m$ for fixed $a>1$, then
+\[
+ H_*=\frac14+\frac{\pi^2}{4(1-1/a)^2m^2}+o(m^{-2}).
+\]
+For $a=1$ the equal grid is forced and the exact value is $\lfloor(m+1)^2/4\rfloor/m^2$, with excess of order $1/m$.
+
+\begin{proof}
+Write $k=2b-1\in(0,1]$. The weighted path has $\lambda_j=2\cos\theta$, where $\theta\in(0,\pi/L)$ solves
+\[
+ L\theta/2+\arctan(\tan\theta/k)=\pi/2,\qquad \theta<\pi/2 .
+\]
+Indeed the left side increases from zero past $\pi/2$ on that domain. The positive vector $v_i=\cos((i-L/2)\theta)$ satisfies $Av=2\cos\theta\,Dv$ by the addition formula and the endpoint equation. A positive eigenvector gives the largest eigenvalue. Since $\theta\le\arctan(\tan\theta/k)\le\theta/k$ by differentiation, we have
+$\pi/(L+2/k)\le\theta\le\pi/(L+2)$.
+Every $L$ exceeds $h$. For $j=\lfloor(1-\sqrt{\delta})/(2\delta)\rfloor$ we have $k\ge\sqrt{\delta}$ and $L\le h+1/\sqrt{\delta}+2$. These bounds prove the inequalities. The expansion follows from the Taylor series at zero. On the forced grid maximize $i(m+1-i)/m^2$ over integer visits.
+\end{proof}
+
+For $m=24$ and $\delta=1/12$, the best peaks for retention, full redraw and robustness to an unknown reset are respectively $0.04167$, $0.05556$ and $0.25532$. Each uses its own optimal grid. A reset at a specified random time with known law would give a different objective. The worst value here does not predict how often such a reset occurs.

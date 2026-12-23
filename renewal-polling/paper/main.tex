@@ -1,0 +1,288 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Renewal Targets Are Redrawn},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, ACME, certificate renewal, ARI, scheduling, minimax, chain sequences},pdfsubject={Sharp scheduling bounds and an offline study of ACME renewal timing}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When Renewal Targets Are Redrawn}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Certificate lifecycle \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries When Renewal Targets Are Redrawn\par}
+\vspace{7pt}
+{\large Sharp scheduling bounds and an offline study of ACME timing\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Preprint $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/renewal-polling}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Renewal-Polling.bib}{BibTeX}}
+\end{center}
+\begin{abstract}
+Repeated uniform choices inside a fixed certificate renewal window can concentrate first decisions near its beginning. For a bounded gap between decision thresholds we solve three different planning problems. Under independent redraws we give the unique schedule minimizing the largest expected batch and a sharp lower limit on probability per unit of interval width. For retained targets, a single shared reset at an unknown visit suffices to attain the worst peak over all external reset calendars. A weighted path formula gives the optimum even when only a bounded fraction may reset. We test the results by enumeration and separately replay timing routines from Certbot and Boulder. An exact calculation across wake phases shows why a narrow suggested window and a coarse calendar can interact even with a stable issuer policy. All fleet outcomes are modeled.
+\end{abstract}
+\section{A stable window can still matter}
+
+A fleet manager wants a quiet renewal period. What should be limited, the number of jobs at a wake, the work relative to the time between wakes, or the effect of losing a previously chosen time? These objectives favor different calendars.
+
+A prior study \cite{bridge} considered the cost of a changed window. We found no public fleet trace recording both the old and new internal reservations. Moreover the ordinary Boulder routine examined here returns the same window for identical issuance and expiration inputs \cite{boulder}. This suggests a different question. How much can timing change while the window stays put?
+
+\secstart{Which clock drives the decision?}
+
+\topic{Protocol.}
+ACME Renewal Information (ARI) lets an issuer supply a suggested time interval \cite{rfc}. The recommended selection algorithm draws a uniform time. If already past, the client should try now. If it can schedule the future time exactly, the algorithm uses it. Otherwise the next normal wake matters. A target before that wake can cause an immediate attempt. When deferring, the next fetch follows the issuer's Retry-After instruction. Rechecks after the indicated wait, reasonable checking limits, error backoff, expiry and replacement rules all matter. The next normal wake and the next permitted fetch can differ.
+
+\topic{Code.}
+Certbot v5.12.1 draws on a successful ARI check and tests whether the target has already passed. It saves the retry time. If a fetch is skipped, the default lifetime rule can be decisive. Overrides and revocation are separate paths \cite{certbot}. In contrast, the update path in CertMagic v0.25.6 restores a nonzero previous selection for the same window. Its existing-target comparison has a look-ahead interval \cite{magic}. We use both as motivation. Only the indicated Certbot and Boulder routines enter our local replays.
+
+\topic{A decision is not an issuance.}
+In the ideal model a first attempt means the first positive scheduling decision. No successful order, validation, installation or deployment is assumed. For a practical example, a 72-hour window tested every six hours against the current time has twelve positive thresholds. One retained uniform target gives a 50\% chance of a positive decision by hour 36. Independent fresh targets give
+\[
+ 1-\prod_{j=1}^6(1-j/12)=0.8885995\ldots .
+\]
+With a past-only test the same twelve thresholds apply six hours later than with a one-interval look-ahead. Exact scheduling is a separate case. The optimization below is an issuer-side planning benchmark. It gives no client permission to override polling or safety requirements.
+
+\secstart{How much follows from earlier work?}
+
+In June 2023, petercooperjr illustrated the early bias in a seven-day ARI window and proposed retaining one choice. Another post examined hourly checks \cite{thread}. The working group later discussed whether the client should choose again \cite{issue}. The bias and the idea of persistence are already public. Shopify's engineering account describes storing the suggested window dates and checking for changes \cite{shopify}. The account does not establish persistence of a random target.
+
+For a grid of $m$ equal intervals the probability of surviving $k$ independent checks is the classical no-repeat product for $k+1$ uniform samples from $m$ labels \cite{cam}. Indeed the next sample avoids $i$ occupied labels with probability $1-i/m$. Our objects of optimization are the grid itself and the decision mass carried by each step. Inspection scheduling has a long history, including minimax criteria for unknown lifetime laws \cite{leung}. Here the selection rule is specified, and another selection can itself change the scheduled time.
+
+\topic{A bridge between deterministic policies.}
+Let $0=q_0<q_1<\cdots<q_m=1$ be fixed thresholds as fractions of a window. An attempt occurs when a uniform target lies below the current threshold. Keep that target after a negative decision at $i$, except that an independent coin replaces it before $i+1$ with probability $\rho_i$. Write $S_i$ for survival through visit $i$. Then
+\[
+ S_i=(1-q_i)\prod_{j<i}(1-\rho_j q_j).
+\]
+To prove this, after survival at $i$ the current target is uniform on $(q_i,1)$, by truncation. A carried target survives the next test with probability $(1-q_{i+1})/(1-q_i)$ and a replacement with probability $1-q_{i+1}$. Both leave the same conditional law after survival. Multiplying the mixture of the two probabilities proves the product by induction.
+
+The following sections first fix every $\rho_i=1$. We then allow arbitrary dependence among reset times independent of the draws. The latter problem uses a worst case over external calendars. The product just proved requires independent coins and cannot be applied blindly in that setting.
+\input{minimax}
+\input{reset}
+
+\secstart{If only a fraction can reset}\label{fraction}
+
+Let $\alpha\in[0,1]$ bound the probability of a reset at each individual visit in a calendar sampled independently of the targets. This is an unconditional probability over the original population, including calendars whose later visits will never be reached. Reset indicators may depend on each other. The bound also describes a deterministic fraction of a synchronized cohort exposed at each visit, with the exposure set independent of the draws. For a hard limit in a cohort of $N$ clients use $\lfloor N\alpha\rfloor/N$ as the attainable fraction.
+
+\begin{theorem}
+The worst peak of the expected fractions at fixed visits is
+\[
+ H_\alpha(q)=\max_i \{d_i+\alpha q_{i-1}(1-q_i)\}.
+\]
+For $0<\alpha\le1$, define $\lambda_j$ as in Theorem~\ref{mm:pathbound} with the same index set but $b=(1-\alpha j\delta)/(2-\alpha)$. Then
+\[
+ \min_q H_\alpha(q)=
+ \frac{(2-\alpha)^2\max_j \lambda_j^{-2}-(1-\alpha)}{\alpha}.
+\]
+For $\alpha=0$ the answer is $1/m$.
+\end{theorem}
+
+\begin{proof}
+Conditional on a fixed reset calendar, the visit mass is at most $d_i$ without a reset at $i$ and $(1-q_{i-1})q_i$ with one. Both bounds are attained by avoiding all prior resets. The difference is $q_{i-1}(1-q_i)\ge0$. Mixing at just the maximizing visit proves the first assertion.
+
+Put $z_i=(1-\alpha+\alpha q_i)/(2-\alpha)$. Then
+\[
+ (1-z_{i-1})z_i=
+ \frac{1-\alpha+\alpha[d_i+\alpha q_{i-1}(1-q_i)]}{(2-\alpha)^2}.
+\]
+The endpoints are now $z_0$ and $1-z_0$, and the gap cap becomes $\alpha\delta/(2-\alpha)$. In the proof of Theorem~\ref{mm:one} start at $z_0$, stop at $1-z_0$ and use that scaled gap. The same strictly increasing transition and symmetry give one central block of tight products. Its flanks have the maximum gap. The Rayleigh argument now has $1-z_j\ge(1-\alpha j\delta)/(2-\alpha)$, with equality on the active block's boundary. This gives the stated formula. With no reset the masses are the gaps.
+\end{proof}
+
+\secstart{How large is the tradeoff?}
+
+\begin{center}
+\input{figure}
+\end{center}
+\smallnote{Figure 1. Probability of a first positive decision at each visit for $m=24$, $\delta=1/12$, independent full redraw. The left bar of each pair uses equal gaps. The right bar uses the minimum-batch calendar. Horizontal spacing is by index, not elapsed time.}
+
+\topic{An operational reading.}
+In a cohort of 10,000 clients, the largest expected batch falls from about 1,334 to 556 in this example. Expected visits per client rise by about 64\%. At a 72-hour window width the shortest optimized gap is roughly 14 minutes. A service that can handle 556 arrivals in three hours might struggle with nearly as many arrivals in that short an interval.
+
+\topic{A second comparison.}
+With retained targets and the same $m,\delta$, minimizing the worst peak under a per-visit reset cap of 1\%, 25\%, 50\% and 100\% gives respectively 4.314\%, 8.520\%, 13.890\% and 25.532\% of the original population. Allowing a full reset at one unknown time is worse than always starting over. In the former case, a large surviving group can reach the middle of the window carrying one target per client and suddenly draw again. Under repeated redraws many have already left.
+
+These are worst expected fractions. A common reset can produce strong dependence among clients. A design that budgets for a high quantile of the largest realized count needs the joint law and a different objective.
+
+\secstart{The calendar on a finite clock}
+
+Suppose a clock divides the window into $T$ ticks. Require exactly $m$ intervals of integer lengths from $L$ through $U$, full redraw, a peak cap $c$ and a cap $R$ on mass per normalized width. A minimum gap can rule out the small steps of Section~\ref{mm:example}.
+
+\begin{proposition}
+At a fixed step count and endpoint it suffices to retain the smallest surviving probability over feasible prefixes.
+\end{proposition}
+\begin{proof}
+A step from tick $h$ to $k$ with survivor $s$ costs mass $sk/T$ and leaves $s(1-k/T)$. It needs $L\le k-h\le U$, $sk/T\le c$ and $sk\le R(k-h)$. All constraints on $s$ are upper bounds, and the next survivor increases weakly with $s$. Every suffix feasible with a larger survivor thus works with a smaller one. Induct from survivor one at tick zero, retaining the least successor for each endpoint. Reaching $T$ at step $m$ certifies feasibility. Every probability is an integer multiple of $T^{-m}$, so binary search on that lattice gives the exact optimum.
+\end{proof}
+
+A direct pass uses $O(mT(U-L+1))$ candidate transitions and $O(T)$ survivor values with rolling layers. Plan recovery also needs paths or predecessors. The integer numerators need $O(m\log T)$ bits for $T\ge2$. The implementation keeps a sample path. Ties need not have equal mean visit counts.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Gaps (h) & Ratio cap & Best peak & Realized ratio & Mean visits\\\midrule
+6 only & none & 0.19097 & 2.292 & 4.036\\
+5--7 & none & 0.17618 & 2.537 & 4.200\\
+5--7 & 2.5 & 0.18457 & 2.485 & 4.163\\
+4--8 & none & 0.15546 & 2.798 & 4.843\\
+4--8 & 2 & 0.20664 & 1.959 & 4.396\\\bottomrule
+\end{tabular}\end{center}
+\smallnote{Twelve intervals in 72 hours, one-hour ticks. Under five-to-seven-hour gaps a ratio cap of two is infeasible. The columns to the right of the optimum describe the returned witness. The grid constraints here are illustrative.}
+
+\secstart{Replaying real timing routines offline}
+
+\topic{Client.}
+We compiled the bodies of five Python routines from Certbot v5.12.1 \cite{certbot}. The fixtures supply an in-memory lineage, the certificate dates, a clock, responses, storage and controlled draws. No configuration override or revocation is present. On the selected successful path the client compares now strictly against the drawn time. On a suppressed visit it can instead compare now with a lifetime threshold. A negative decision leaves the saved retry time for the next invocation.
+
+For the 72-hour example, start with a successful poll at hour zero. Visit every six hours. At each eligible visit the twelve six-hour midpoint cells have equal probability. The comparison is constant within each cell. We verified the persistence of the retry state before pooling surviving branches. A fallback at hour 960 isolates redraw timing in the first two rows below. In the last row an earlier fallback tests the interaction with a suppressed fetch.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}\toprule
+Retry wait (h) & Fallback (h) & Mean first positive (h) & Via fallback\\\midrule
+6 & 960 & 24.2164 & 0\\
+12 & 960 & 33.2963 & 0\\
+12 & 9 & 17.0000 & $5/6$\\\bottomrule
+\end{tabular}\end{center}
+In the last row one sixth decide at hour 12. At hour 18 the fetch is suppressed and all survivors pass the fallback test. There were 360 branch evaluations and 13 exact tie checks. These are designed cases, not samples of client behavior.
+
+\topic{Issuer.}
+For a second experiment we compiled two window types and the ordinary window and jitter functions from Boulder v0.20261214.0 \cite{boulder}. We replaced the random input with each of 8,640 bin midpoints, keeping the arithmetic intact. Every midpoint gave the predicted integer header. For the client cross-check we tried every such header at an initial poll, then independently at visits six and twelve hours later using the saved state. Of 8,640 values, 4,321 permitted a poll at six hours and all permitted one by twelve. We ran no server or complete client.
+
+\secstart{A model calibrated to the two code paths}
+
+We use three durations from the public profiles and one announced duration \cite{profiles,rollout}. Put the certificate's validity start at zero. With nominal lifetime $L$ seconds, set the expiry to $E=L-1$ and the stored issuance time to $B$. We use $B=0$ and $B=3{,}600$ as scenarios. The issuer uses $V=L-B$ and $d=2$ below ten days or $d=3$ otherwise. For these fixtures the endpoints are integral seconds,
+\[
+ A=E-V/d-V/100,\qquad A+W=E-V/d+V/100 .
+\]
+The default client comparison uses the validity timestamps. Its threshold measured from $A$ is $a=E(1-1/d)-A=W/2+(1-B)/d$. Both lifetime tests select the same branch for all fixtures. We idealize the fractional second in the threshold as exact. Python timestamp rounding can change this by less than a microsecond. We do not assume that the issuer clock and the certificate's validity start normally coincide.
+
+Under the continuous uniform input idealization the header is uniform on integers 17,280 through 25,919. Suppose the client visits every $h$ seconds with $h$ equal to four, six, eight or twelve hours. Each response can suppress at most the next visit. Independent headers have suppression probability
+\[
+ b=\min(8640,\max(0,25919-h))/8640 .
+\]
+These are regular scheduled jobs with zero execution delay. They do not model every client's response to Retry-After.
+
+\topic{First, align every first poll to the start.}
+With six-hour visits we executed 586 additional evaluations of the client routines. We partitioned each window at visit times and weighted each midpoint by the width of its cell. Two representative header values suffice after the preceding check. Pooling by saved retry time gives the following results.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Lifetime & $W$ (hours) & Mean hour from $A$ & Via fallback\\\midrule
+160 hours & 3.20 & 6.0000 & 49.99\%\\
+45 days & 21.60 & 13.1325 & 34.44\%\\
+64 days & 30.72 & 16.3293 & 30.90\%\\
+90 days & 43.20 & 20.4137 & 24.08\%\\\bottomrule
+\end{tabular}\end{center}
+\smallnote{The aligned fixtures use $B=0$. The ordinary server routine has no random shift in the window endpoints. The retry header and target choices can vary.}
+
+\secstart{Remove the alignment assumption}
+
+Now the first visit on or after window start is at an offset $u$ uniform on $[0,h)$, independent of targets and prior headers. We assume the pre-window retry state has its stationary distribution. At a visit $t=u+jh$ relative to the window, let $x,y$ denote the surviving masses eligible for an ARI poll and suppressed respectively. For successful polls with independent targets, define
+\[
+ q=\min(1,t/W),\qquad f=\mathbf 1_{t>a}.
+\]
+Then the first-positive mass is $p=xq+yf$ and the surviving state evolves by
+\[
+ x'=(1-b)x(1-q)+y(1-f),\qquad
+ y'=bx(1-q).
+\]
+A suppressed survivor always polls next time. An eligible survivor has a fresh header. These two disjoint alternatives prove the recursion. Before the window the probabilities of a positive decision are zero. Solving $y=bx$, $x+y=1$ gives $(x_0,y_0)=(1,b)/(1+b)$. At four hours $b=1$, so the two states alternate. The equal mixture at entry is an assumption and cannot be justified by convergence from an arbitrary starting visit.
+
+\begin{proposition}
+For $0<a<W\le h$, the probability that the first positive decision falls at or after the window end is
+\[
+ 1-\frac{W/2+b(W-a)}{h(1+b)} .
+\]
+\end{proposition}
+\begin{proof}
+At most the first visit falls inside the window. Its two possible contributions to an in-window decision integrate to $\int_0^W t/W\,dt=W/2$ and $\int_0^W \mathbf 1_{t>a}\,dt=W-a$. Weight by the two entry probabilities and divide by $h$.
+\end{proof}
+
+\topic{Exact integration for longer windows.}
+Split $[0,h]$ at the residues of $a$ and $W$ modulo $h$. Inside each part all branch choices are fixed and each $q$ is affine or constant. At most $\lceil W/h\rceil$ in-window visits and one terminating visit are needed. The recurrence yields polynomial masses. Multiplying by the time for a mean adds at most one degree. Thus degree $\lceil W/h\rceil+2$ suffices. The code integrates a Lagrange interpolant with rational interior nodes. A second calculation enumerates polling calendars and integrates their polynomial coefficients directly.
+
+\secstart{The short-window effect}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & \multicolumn{4}{c}{Regular interval between visits}\\
+\cmidrule(lr){2-5}
+Lifetime & 4 h & 6 h & 8 h & 12 h\\\midrule
+160 hours & 60.002\% & 73.334\% & 80.000\% & 86.667\%\\
+45 days & 0 & 3.198\% & 11.039\% & 25.144\%\\
+64 days & 0 & 0.510\% & 3.816\% & 12.492\%\\
+90 days & 0 & 0.039\% & 0.861\% & 4.758\%\\\bottomrule
+\end{tabular}\end{center}
+\smallnote{Modeled probability of a first positive decision at or after the end of the suggested window, uniform phase, stationary prior retry state, $B=0$. All times are relative to that suggested window.}
+
+\topic{What changes.}
+With the 160-hour lifetime and a six-hour interval the aligned case always reaches a first positive decision after the 3.2-hour window. Removing alignment and averaging over prior state gives 73.334\%. Changing the assumed issuance lag from zero to one hour reduces the latter to 70.723\%. The one-hour shift also changes the center relative to the client's fallback. This is a sensitivity test. We did not measure issuance lag.
+
+For four-hour visits the issuer model suppresses every other visit. With 160 hours of lifetime and one hour of lag, the conditional probabilities given an initially eligible or suppressed visit are respectively about 60.25\% and 47.75\%. A phase distribution alone is insufficient without the retry state.
+
+\topic{What stays unknown.}
+A positive decision after the suggested window can still precede expiry by days. No expiry, interruption, policy violation or operating fleet percentage follows from this table. Early wake policies, exact timers, configuration overrides, changes in the suggested window, retries and backoff may all change the figures. Width relative to actual cadence, rather than nominal certificate lifetime alone, is a useful quantity to measure.
+
+In particular, the maximum-gap optimization concerns the times at which the same decision rule can actually run. Substituting all nominal visits when some of them take a different decision path can give a misleading load estimate.
+
+\secstart{Checks and a proposed field test}
+
+\input{validation}
+\input{reset_checks}
+
+\topic{Extensions.}
+For eight positive reset caps and 732 gap and count combinations the transformed path bounds and a separate forward recursion gave 5,856 matching brackets. Enumeration of joint reset distributions checked 531,510 visit bounds. We compared the finite-clock algorithm with exhaustive search on 1,368 parameter sets. The phase calculation matched all four aligned cross-checks for the mean and fallback probability. A path enumeration covering 310 weighted calendars agreed exactly on 128 metrics for 32 phase fixtures. Local instructions and the pinned source digests accompany the paper.
+
+\topic{Field validation.}
+In an authorized study, start with a time period excluded from model selection. Record internally the suggested width and revisions, wake time relative to the window, whether a query was eligible, whether a stored target changed, and which branch made the first positive decision. Count completed orders and installations separately. Release only aggregates with sufficiently large cells. Compare common and staggered wakes, segment by software and check the pre-window state distribution. Failures and urgent renewals need separate cohorts. An unexpected frequency of exact timers or systematically varying windows would directly limit the redraw model.
+
+\topic{Conclusion.}
+The main scheduling results are the gap-constrained optimum under redraw, the mass-per-width limit and the weighted path formula under partial resets. They describe expected loads. The calibrated examples show how a different decision path can replace the idealized one. Neither priority nor a field improvement has been established.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{bridge} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/7cca802be20090f491a820d2a89a04591b6d773a/renewal-recourse/Renewal-Recourse.pdf}{The Cost of Moving One Renewal Window}. Working paper (2026).
+\bibitem{boulder} Let's Encrypt. Boulder v0.20261214.0.
+\href{https://github.com/letsencrypt/boulder/blob/68d322b22ccc1a65fc4a1a1bf7e60ec19c109e57/core/objects.go#L436-L473}{Ordinary renewal window},
+\href{https://github.com/letsencrypt/boulder/blob/68d322b22ccc1a65fc4a1a1bf7e60ec19c109e57/wfe2/wfe.go#L2310-L2352}{selection} and
+\href{https://github.com/letsencrypt/boulder/blob/68d322b22ccc1a65fc4a1a1bf7e60ec19c109e57/wfe2/wfe.go#L2940-L2959}{header timing}.
+\bibitem{rfc} A. Gable. \href{https://www.rfc-editor.org/rfc/rfc9773.html}{ACME Renewal Information (ARI) Extension}. RFC 9773, Sections 4.2--4.3 (2025).
+\bibitem{certbot} Certbot developers. Certbot v5.12.1.
+\href{https://github.com/certbot/certbot/blob/0e514e5a839af00c4cf54b0e9bb49a72f6ba339c/acme/src/acme/client.py#L307-L376}{Time selection},
+\href{https://github.com/certbot/certbot/blob/0e514e5a839af00c4cf54b0e9bb49a72f6ba339c/acme/src/acme/client.py#L538-L568}{retry parsing} and
+\href{https://github.com/certbot/certbot/blob/0e514e5a839af00c4cf54b0e9bb49a72f6ba339c/certbot/src/certbot/_internal/renewal.py#L365-L491}{renewal decision}.
+\bibitem{magic} CertMagic contributors. CertMagic v0.25.6.
+\href{https://github.com/caddyserver/certmagic/blob/23f4deea4a5f1e933dbca570ae3d9ce87a6d1fe7/maintain.go#L582-L589}{Update path} and
+\href{https://github.com/caddyserver/certmagic/blob/23f4deea4a5f1e933dbca570ae3d9ce87a6d1fe7/certificates.go#L138-L156}{existing-target comparison}.
+\bibitem{thread} petercooperjr and orangepizza. \href{https://community.letsencrypt.org/t/thoughts-from-starting-to-play-with-ari/200276?page=3}{Thoughts from starting to play with ARI}. Let's Encrypt Community, posts 47 and 60, June 2023.
+\bibitem{issue} M. Holt and A. Gable. \href{https://github.com/ietf-wg-acme/acme-ari/issues/70}{Discussion of the renewal algorithm}. IETF ACME working group repository, issue 70 (2024).
+\bibitem{shopify} N. Silverman. \href{https://letsencrypt.org/2026/03/17/acme-renewal-information-ari}{Simplifying Certificate Renewals for Millions of Domains with ACME Renewal Information (ARI)}. Let's Encrypt, 17 March 2026.
+\bibitem{cam} M. Camarri and J. Pitman. \href{https://doi.org/10.1214/EJP.v5-58}{Limit distributions and random trees derived from the birthday problem with unequal probabilities}. Electronic Journal of Probability 5, paper 2 (2000).
+\bibitem{leung} F. K. Leung. \href{https://doi.org/10.1016/S0377-2217(00)00115-6}{Inspection schedules when the lifetime distribution of a single-unit system is completely unknown}. European Journal of Operational Research 132, 106--115 (2001).
+\input{reset_bib}
+\bibitem{profiles} Let's Encrypt. \href{https://letsencrypt.org/docs/profiles/}{Profiles}. Classic, tlsserver and shortlived, accessed 23 December 2026.
+\bibitem{rollout} Let's Encrypt. \href{https://letsencrypt.org/2026/10/07/64-day-certs}{64-Day Certificate Lifetimes Coming Feb 2027}. Announcement, 7 October 2026.
+\end{thebibliography}
+\end{document}
