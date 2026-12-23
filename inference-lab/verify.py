@@ -24,7 +24,8 @@ if __name__ == '__main__':
             'causal-padding':['padding','swap'],'shared-checks':['verification','routing'],
             'precision-menus':['geometry','verify'],
             'count-privacy':['pairs','transcript','costs'],
-            'reference-reuse':['finite','noise','batch','check','router']}
+            'reference-reuse':['finite','noise','batch','check','router'],
+            'multigroup-routing':['verify_filter','window','verify_pair','reduced','manycheck','check_many','shift']}
     for folder,names in suites.items():
         work=HERE/folder
         for test in names:

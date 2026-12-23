@@ -28,6 +28,10 @@ These working papers position individual claims against the closest publications
 
 [Dwork and Ilvento](https://arxiv.org/abs/1806.06122) already exhibit unequal second moments under composition. [Bates et al.](https://arxiv.org/abs/2104.08279) and [Gazin et al.](https://arxiv.org/abs/2310.18108) show how calibration creates dependence across repeated predictions. [Finite simulation using Bernstein coefficients](https://doi.org/10.1145/2133390.2133396) and [multiparameter Bernoulli factories](https://arxiv.org/abs/2202.07216) are established ideas. Here two possible live sources must give a common output, and an actual live short request is necessary for each short release. The specific results to compare are Sections 3–5 on memoryless reuse, Sections 7–9 on the three-request gain and Sections 12–14 on exactly when the single-request rank rule is optimal. The paper distinguishes these claims from the broader ideas of non-composition and stochastic domination.
 
+## Many-group routing
+
+[One-sided bounded noise](https://people.csail.mit.edu/devadas/pubs/one_sided_noise.pdf), [optimal fair post-processing](https://proceedings.mlr.press/v202/xian23b.html) and [Bernoulli factories](https://arxiv.org/abs/2202.07216) provide related formulations. The finite worker has to place its output inside the actual live mask while equalizing the ordered distribution across all label sequences. Compare Sections 3–7 for the balanced critical window, Sections 8–10 for the small balanced optima, and Sections 11–13 for the full pair region. The same limiting constant in [contention resolution](https://arxiv.org/abs/1105.4593) concerns a different constraint. The full triple construction in Sections 14–15 is optimal only within a specified family under the stated conditions.
+
 ## How to challenge a result
 
 Please identify the exact theorem or measurement, a prior statement or counterexample, and the assumptions needed to compare them. For a timing report give the host, runtime and compiler, workload, full control, repeated pass timings and the number of changed decisions.

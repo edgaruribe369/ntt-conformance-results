@@ -4,6 +4,7 @@
 
 ## [Exact decisions and metadata privacy in model systems](inference-lab/)
 
+- [Private Early Exits Across Many Groups](inference-lab/multigroup-routing/Many-Groups.pdf) · A ten-family router and optimal two- and three-request rules at fixed total samples. The matched-budget three-request replay saved 8.83% of conditional evaluations.
 - [When Can a Router Reuse Its References?](inference-lab/reference-reuse/Reference-Reuse.pdf) · Why a fixed reference table can fail on its second use. A joint three-request rule gives a strict expected improvement in a binary model. The primary trained-router replay saved 0.11% of conditional evaluations.
 - [Private Counts for Early-Exit Routers](inference-lab/count-privacy/Count-Privacy.pdf) · The least extra work to equalize visible counts for one request and a sharp bound on what separate thresholds miss for two. The base replay added 612 evaluations to 11,708.
 - [Two Rounds to Route a Request](inference-lab/two-round/Two-Rounds.pdf) · An exact two-round query law for hierarchical routing and tests on three trained intent classifiers. A separate margin guard gave the CPU speedup.

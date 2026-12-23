@@ -2,6 +2,12 @@
 
 Please credit **Edgar Uribe** when discussing a result, applying a technique or reusing a test from this collection. Include the title, section or theorem, and a link to the paper. For measurements, record the specific commit and experiment file. Cite the original dataset and underlying methods too. The [structured records](citations.jsonld) link each paper to its tests.
 
+### Private Early Exits Across Many Groups
+
+Uribe, Edgar (2026). [Private Early Exits Across Many Groups](multigroup-routing/Many-Groups.pdf). Working paper, 22 December. [BibTeX](cite/Many-Groups.bib) · [RIS](cite/Many-Groups.ris)
+
+Cite Sections 3–7 for the threshold, 8–15 for finite controllers and 17–20 for replay and limitations.
+
 ### When Can a Router Reuse Its References?
 
 Uribe, Edgar (2026). [When Can a Router Reuse Its References?](reference-reuse/Reference-Reuse.pdf). Working paper, 22 December. [BibTeX](cite/Reference-Reuse.bib) · [RIS](cite/Reference-Reuse.ris)

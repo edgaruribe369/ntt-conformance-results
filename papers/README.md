@@ -10,10 +10,11 @@
 
 ## Papers by Edgar Uribe
 
-22 December 2026 · 18 PDFs covering 17 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
+22 December 2026 · 19 PDFs covering 18 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
 
 | Paper | Version and length | Project | Cite |
 | --- | --- | --- | --- |
+| [Private Early Exits Across Many Groups](../inference-lab/multigroup-routing/Many-Groups.pdf) | Working paper · 22 pp. | [Inference privacy](../inference-lab/multigroup-routing/) | [BibTeX](cite/Many-Groups.bib) · [RIS](cite/Many-Groups.ris) |
 | [When Can a Router Reuse Its References?](../inference-lab/reference-reuse/Reference-Reuse.pdf) | Working paper · 21 pp. | [Calibration and privacy](../inference-lab/reference-reuse/) | [BibTeX](cite/Reference-Reuse.bib) · [RIS](cite/Reference-Reuse.ris) |
 | [Private Counts for Early-Exit Routers](../inference-lab/count-privacy/Count-Privacy.pdf) | Working paper · 17 pp. | [Inference privacy](../inference-lab/count-privacy/) | [BibTeX](cite/Count-Privacy.bib) · [RIS](cite/Count-Privacy.ris) |
 | [Two Rounds to Route a Request](../inference-lab/two-round/Two-Rounds.pdf) | Working paper · 20 pp. | [Parallel algorithms](../inference-lab/two-round/) | [BibTeX](cite/Two-Rounds.bib) · [RIS](cite/Two-Rounds.ris) |

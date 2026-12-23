@@ -1,0 +1,542 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Private Early Exits Across Many Groups},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, conditional computation, statistical privacy, stochastic orders, model routing},pdfsubject={Optimal small batches and a logarithmic threshold for reference data}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Private Early Exits Across Many Groups}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Algorithms and inference \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Private Early Exits Across Many Groups\par}
+\vspace{6pt}
+{\large Optimal small batches and a logarithmic threshold for reference data\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/multigroup-routing}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Many-Groups.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A trusted router may add computations to make its visible pattern of short and long executions independent of the private groups of a batch. How much work can it save if each group has an unknown short-path probability? We give a rule retaining at least $1-(1-1/n)^n$ of an upper bound on the expected number of short releases for $n$ requests. With $n$ observations per group including live requests, we determine the optimal value in a logarithmic scaling window and solve every two- and three-request instance. With $n$ independent references per group in addition to live requests, two-request feasibility reduces to inequalities on square faces of a cube. One rule is optimal whenever every rate is at least one half. A different rule achieves the exact worst-case ratio $8/9$. In a ten-family replay the three-request rules saved $8.83\%$ and $9.73\%$ of conditional evaluations over separate comparisons at the two sample budgets. All 144,000 resampled decisions matched exhaustive scoring. The guarantee concerns only the ordered work levels.
+\end{abstract}
+
+\section{Why several groups change the problem}
+A router chooses a tool family. Sometimes the first group of scores settles the answer. Otherwise it must do more work. Even when the answer travels in an encrypted channel, a separate usage meter could disclose which requests were cheap. Our question is whether a worker can make the meter readings have the same joint distribution for every possible sequence of winning families.
+
+A simple solution retains a short execution only if every other family supplies a short reference at that position. The chance of this event is a product. Ten independent rates of $0.8$ give a short fraction of just $0.1074$. The worker can do better by choosing short positions jointly. The hard part is to choose a common distribution that the worker can realize using the actual requests.
+
+Sections 3--7 address arbitrary batch sizes. Sections 8--15 give exact small cases and explicit controllers. Sections 16--20 distinguish theoretical savings, model evaluations, changes in the reference population and control overhead.
+
+\secstart{What the worker knows}
+Fix $G\ge2$ groups and a batch of $n$ positions. The private label vector $s$ belongs to $[G]^n$. Let $a_g$ count occurrences of $g$. Each live bit $X_j$ is Bernoulli with parameter $p_{s_j}$, where one means the short computation is sufficient. Reference bits from group $g$ are Bernoulli$(p_g)$. All bits are independent conditional on the fixed labels. The rates are unknown. The trusted worker sees the labels, live bits and references. Its private randomization is independent of the data.
+
+\topic{Two sample budgets.}
+In the \emph{balanced} design, group $g$ supplies $n-a_g$ references. Including live bits there are $n$ observations per group. In the \emph{full} design there are $n$ references per group plus the live bits. The full design can ignore unused observations. The balanced design uses $n(G-1)$ references and the full design makes $nG$ available. Reading or generating a reference can itself have a cost.
+
+A rule releases an ordered binary mask $Y$ with $Y_j\le X_j$ almost surely. A zero instructs the worker to execute the long path. Write $K=\sum_jY_j$. For all $p\in[0,1]^G$, all labels $s,s'$ and all masks $y$ we require
+\[
+ \Pr_p(Y=y\mid s)=\Pr_p(Y=y\mid s').
+\]
+The same rule must work for every $p$. We maximize $\E K$. An optimum at a design point compares only rules satisfying equality everywhere. $V_{\rm bal}(p)$ and $V_{\rm full}(p)$ denote these two optima.
+
+\topic{Observation boundary.}
+Only the released work levels are visible. Timing, memory access, reference acquisition, the answer and group identities are outside the model. Each new batch needs fresh draws under the stated law. Repeating one fitted table can change the joint law \cite{reuse}. The worker can receive the entire block before acting.
+
+\topic{Product comparison.}
+Make a rectangular array with the live bit at its own group and position and fresh references everywhere else. Retain a short execution exactly in columns containing only ones. The columns are independent and each succeeds with probability $\prod_g p_g$. This balanced construction attains $n\prod_g p_g$ under both budgets.
+
+\secstart{A common upper bound}
+Let $I_g$ be independent binomial variables with parameters $n,p_g$, and write $k=\min_g I_g$. In the balanced model these are the actual group totals. In the full model the same distribution supplies a comparison.
+
+\begin{theorem}[Availability bound]\label{upper}
+\[
+ V_{\rm bal}(p)\le V_{\rm full}(p)\le \E k
+ =\sum_{r=1}^n\prod_{g=1}^G\Pr(I_g\ge r).
+\]
+In the balanced model the conditional law of the full mask given the totals must itself be common across all label patterns.
+\end{theorem}
+\begin{proof}
+Fix a group $g$ and an integer $r$. In the pattern consisting only of $g$, obtaining $r$ short releases requires at least $r$ short live requests. Thus $\Pr(K\ge r)=O(p_g^r)$ as $p_g\downarrow0$ with all other rates interior. In any other pattern, a state permitting $r$ short releases with only $j<r$ short observations from $g$ would contribute a positive multiple of $p_g^j(1-p_g)^{N_g-j}$, where $N_g$ is its sample size. Terms are nonnegative and decisions are independent of the rates. Equality across patterns rules this out.
+
+Evaluate the common law on the pattern with every position in group one. There $K$ is bounded by the number of short live requests of group one and by the reference total of every other group. These variables are independent and have exactly the stated binomial laws. Take expectations and use continuity at the boundary.
+
+For balanced sampling, conditional on $I$, each group's short set is a uniform subset of the specified size. Conditional output probabilities thus do not depend on $p$. For any fixed mask the unconditional polynomial has these conditional probabilities as coefficients in the product basis
+\[
+ \prod_g B_{n,i_g}(p_g),\qquad B_{n,j}(x)=\binom njx^j(1-x)^{n-j}.
+\]
+The basis is independent by division by $\prod_g(1-p_g)^n$ and the substitution $z_g=p_g/(1-p_g)$. This proves the conditional assertion.
+\end{proof}
+
+It follows that the balanced optimization separates by totals. It also suffices to consider a uniform output subset conditional on its size. Randomly permute positions, run a rule and undo the permutation. Commonality makes the resulting output exchangeable and the objective is unchanged.
+
+\secstart{A controller for arbitrary batch sizes}
+Use the balanced observations and condition on $I$. We construct an ordered mask directly, without requiring exchangeability. At position $j$ let $s_+$ be the number of short releases already made and set
+\[
+ b_j=\frac{k-s_+}{n-s_+},\qquad
+ v_j=\Pr(X_j=1\mid I,s,Y_1,\ldots,Y_{j-1}).
+\]
+Retain an actual short using a fresh coin of probability $\alpha_j=b_j/v_j$. Use zero when $b_j=0$. The conditioning uses only the earlier \emph{released} bits in addition to totals and labels. Earlier raw bits must be integrated out.
+
+\begin{theorem}[Posterior thinning]\label{thin}
+At every reachable history $v_j\ge b_j$. The output transition probability is exactly $b_j$ for every ordered label vector.
+\end{theorem}
+\begin{proof}
+Fix the history. Each prior short release forces a short input. A prior long release at position $t$ has likelihood factor $1-\alpha_t X_t$. The values of $\alpha_t$ are constants once this history is fixed. By induction they depend on the totals, the labels and the earlier releases only.
+
+In group $g=s_j$, let $s_g$ count previously retained shorts from this group. After removing these forced positions, the posterior on subsets of size $I_g-s_g$ among $n-s_g$ positions is proportional to the product of weights of the included positions. A rejected position has weight $1-\alpha_t$ and an unused position has weight one. The likelihood factors from different groups separate.
+
+For any unused position and any previously rejected position, swapping a selected rejected position for an unselected unused one cannot decrease the weight. This pairs the two events on which exactly one of these positions is selected. All unused positions are equivalent. Their marginal inclusion probability is at least the average over remaining positions. Consequently
+\[
+ v_j\ge\frac{I_g-s_g}{n-s_g}
+       \ge\frac{k-s_+}{n-s_+}.
+\]
+Here $I_g\ge k$, $s_g\le s_+$ and $(k-x)/(n-x)$ is nonincreasing. The conditional acceptance probability is therefore valid. Multiplication by $v_j$ gives the desired transition. The transitions depend only on $k$ and the visible prefix, proving conditional commonality.
+\end{proof}
+
+\secstart{Efficiency and implementation}
+Let $S_t$ be the number retained after $t$ positions, with $S_0=0$.
+
+\begin{corollary}[Uniform guarantee]\label{ratio}
+The controller satisfies
+\[
+ \E K\ge c_n\E k\ge c_n V_{\rm full}(p),\qquad
+ c_n=1-(1-1/n)^n\ge1-e^{-1}.
+\]
+The ratio to either optimum is sharp for this particular controller.
+\end{corollary}
+\begin{proof}
+Given $S_t$ and the totals, the next success probability is at least $(k-S_t)/n$. Thus the expected remaining gap to $k$ contracts by a factor at most $1-1/n$. Iterate. For $k=1$ the calculation is exact, since the probability before the first short release is $1/n$.
+
+Take $p_1=\varepsilon$ and every other rate one. The product rule attains the upper bound $n\varepsilon$. The chance of $k=1$ is $n\varepsilon+O(\varepsilon^2)$ for fixed $n$. The chance of two or more is $O(\varepsilon^2)$. The ratio tends to $c_n$.
+\end{proof}
+
+\topic{Computing a transition.}
+For each group maintain posterior weights $w_i$ on the number of short observations left among $d$ unprocessed positions, initially a point mass at its total with $d=n$. At the next position of that group use $v=\sum_i iw_i/d$. A short release moves mass $\alpha i w_i/d$ to index $i-1$. A long release contributes $(1-\alpha)i w_i/d$ to $i-1$ and $(1-i/d)w_i$ to $i$. Normalize the chosen branch and decrement $d$. Other groups are unaffected. This requires $O(nG+n^2)$ arithmetic operations including reading the data. The exact rational implementation makes no claim about constant bit cost.
+
+\topic{Limitation.}
+This bound controls retained short executions, not the percentage of total runtime saved. The product rule can outperform thinning on particular inputs. With balanced totals, selecting whichever valid rule has the larger conditional expectation at those totals remains valid. A selection based on hidden labels need not be valid.
+
+\secstart{How many groups can a block support?}
+Suppose every group has the same fixed $0<p<1$. Let $\lambda=-\log(1-p)$ and let $n,G$ increase together. The probability that every group has a short observation in its balanced sample is
+\[
+ \Pr(k>0)=(1-e^{-\lambda n})^G.
+\]
+When $\log G-\lambda n\to+\infty$ this probability tends to zero. Even the full design then has vanishing expected \emph{fraction} of short releases by Theorem~\ref{upper}.
+
+\begin{proposition}
+If $\limsup(\log G)/n<\lambda$, posterior thinning retains a positive limiting lower fraction of short requests. At $(\log G)/n\to\lambda$ the best fraction tends to zero under either budget.
+\end{proposition}
+\begin{proof}
+For $0<x<p$ put
+\[
+ D(x\Vert p)=x\log(x/p)+(1-x)\log((1-x)/(1-p)).
+\]
+For $t<0$, Markov's inequality gives
+$\Pr(I_g\le nx)\le e^{-tnx}(1-p+pe^t)^n$.
+Taking $e^t=x(1-p)/(p(1-x))$ gives the bound $e^{-nD(x\Vert p)}$. Since $D(0\Vert p)=\lambda$, choose a small fixed $x>0$ with $D(x\Vert p)>\limsup(\log G)/n$. The union bound yields $\Pr(k>nx)\to1$. Apply Corollary~\ref{ratio}.
+
+For the boundary choose any $0<x<p$. The probability mass at $\lfloor nx\rfloor$ is $\exp(-nD(x\Vert p)+O(\log n))$ by Stirling's formula. Since $D(x\Vert p)<\lambda$, the expected number of groups with this exact total diverges. Independence implies the probability of at least one such group tends to one. Hence $\limsup \E k/n\le x$. Let $x$ decrease to zero and apply Theorem~\ref{upper}.
+\end{proof}
+
+The threshold scale is logarithmic in $G$ per group. The total balanced reference requirement is $n(G-1)$. At fixed $p$ the product rule retains fraction $p^G$ irrespective of $n$. The availability of fresh observations can dominate any practical savings.
+
+\secstart{An exact limit at the threshold}
+A vanishing fraction can hide a finite number of successful early exits.
+
+\begin{theorem}[Critical window]
+For fixed $0<p<1$ and any sequence with $\lambda n-\log G\to t\in\mathbb R$,
+\[
+ \lim V_{\rm bal}(p,\ldots,p)=(1-e^{-1})\exp(-e^{-t}).
+\]
+Posterior thinning attains this limit.
+\end{theorem}
+\begin{proof}
+Write $z=(1-p)^n$. Then $Gz\to e^{-t}$ and $\Pr(k\ge1)\to\exp(-e^{-t})$. The chance that one group has total one is $nzp/(1-p)$. Thus
+\[
+ n\Pr(k\ge2)\le n\exp\{-Gz[1+np/(1-p)]\}\to0.
+\]
+It remains to optimize when $k=1$. The transition rule gives the lower bound $c_n$ conditional on this event.
+
+Conditional on no zero totals, the number $M$ of groups with total one is binomial with mean $Gnzp/[(1-p)(1-z)]$. Its variance is at most its mean, so $M/n$ converges in probability to $e^{-t}p/(1-p)>0$. With conditional probability tending to one, we can distribute the $n$ live positions nearly equally over those groups, with occupancies $a_g$ bounded by a fixed constant. This choice of a label pattern separately for each total vector is legitimate by the conditional equality in Theorem~\ref{upper}. Each of those groups has exactly one uniformly located short observation, independently across groups.
+
+For this pattern, conditional on the totals the probability that no live bit is short is
+\[
+ \prod_{g:I_g=1}(1-a_g/n)=\exp(-1+O(1/n)),
+\]
+using $\sum a_g=n$ and the bounded occupancies. A release needs an actual short. Moreover $K\le1$ conditionally by applying the constant pattern in a group of total one. This bounds the conditional expectation above by $1-e^{-1}+o(1)$ on the typical event. The exceptional event with $k=1$ contributes $o(1)$ by boundedness. Combining the three ranges of $k$ proves the limit.
+\end{proof}
+
+The proof uses the balanced coefficient identity. We leave the corresponding full-bank limit open.
+
+\secstart{The exact value with a single available short}
+At fixed balanced totals with $k=1$, $K$ can be only zero or one. By position symmetry a successful release may choose a uniform singleton.
+
+\begin{theorem}
+Sort the $Gn$ numbers
+\[
+ \left(1-\frac{I_g}{n-d}\right)_+,\qquad
+ g\in[G],\quad d=0,\ldots,n-1,
+\]
+in decreasing order and call the first $n$ entries $q_1,\ldots,q_n$. The optimal conditional probability of a short release is $1-\prod_{j=1}^n q_j$.
+\end{theorem}
+\begin{proof}
+Suppose the singleton occurs with probability $R$. For any set of $\ell$ positions, its total demand is $\ell R/n$. This cannot exceed the probability that some position in the set has a short live bit. Conversely these inequalities suffice. Connect every possible live mask to the short positions it contains, assign it supply equal to its probability and each position demand $R/n$. A deficient cut exists exactly when a set of positions has less neighboring supply than its demand. Unused mass releases the empty mask. This is the finite transport form of the matching criterion \cite{strassen}.
+
+For $d_g$ positions of group $g$ the chance of all long is $\binom{n-I_g}{d_g}/\binom n{d_g}$. This is the product of the first $d_g$ factors in the group's list. Because lists decrease, the maximum product over $\sum d_g=\ell$ equals $M_\ell=\prod_{j\le\ell} q_j$, using prefix order to break ties. Every such allocation can be realized by some label pattern.
+
+Put $M_0=1$. The increments $M_{\ell-1}(1-q_\ell)$ decrease. Indeed, for $1\le\ell<n$, if $q_\ell>0$ comes from a group with $r$ positions remaining and $i$ shorts, then $q_\ell=1-i/r$, $r\ge2$, and $1-q_{\ell+1}\le i/(r-1)$ by considering its next factor. Since $i\ge1$, $q_\ell(1-q_{\ell+1})\le i/r$. Zero factors are immediate. Therefore $(1-M_\ell)/\ell$ decreases, so the constraint at $\ell=n$ is strongest.
+\end{proof}
+
+The verifier checks the formula by enumerating 52,499 nonempty subset allocations over 325 total configurations. The identity gives all nontrivial balanced two-slot cases.
+
+\secstart{Solving balanced pairs and triples}
+The following table is a complete conditional optimizer. Draw a uniform $K$-subset in distribution and couple it to a subset of actual shorts. A zero total anywhere forces $K=0$. When all totals are $n$, set $K=n$. For the remaining cases let $u$ count totals of one and $v$ totals of two.
+
+\begin{center}
+\begin{tabular}{clrrr}
+\toprule
+$n$&Condition&$\Pr(K=0)$&$\Pr(K=1)$&$\Pr(K=2)$\\
+\midrule
+2&$u=1$&0&1&0\\
+2&$u\ge2$&$1/4$&$3/4$&0\\
+\midrule
+3&$u=1,v=0$&0&1&0\\
+3&$u=1,v\ge1$&$1/9$&$8/9$&0\\
+3&$u=2$&$2/9$&$7/9$&0\\
+3&$u\ge3$&$8/27$&$19/27$&0\\
+3&$u=0,v=1$&0&0&1\\
+3&$u=0,v=2$&0&$1/3$&$2/3$\\
+3&$u=0,v\ge3$&$1/27$&$5/18$&$37/54$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} The unlisted mass at $K=3$ is zero in these rows.}
+
+\begin{proof}[Proof of optimality]
+When $u>0$ use Section 8. A sole group of total two with all others perfect permits two shorts. Assign its actual live bits to their slots and fill the remaining positions uniformly using its remaining observations. This yields a uniform pair.
+
+Suppose $v\ge2$. Put $x=\Pr(K=1)$ and $y=\Pr(K=2)$. Use two slots from one group of total two and one slot from another such group. The event that both repeated slots are short or the singleton is short has probability $1/3+2/3-2/9=7/9$ under the live law. Hence $y+x/3\le7/9$. When $v\ge3$, using three different groups gives $x+y\le26/27$ by the probability of at least one short. Otherwise use $x+y\le1$. Since $x+2y=\tfrac32(y+x/3)+\tfrac12(x+y)$, these bounds give the stated objectives.
+\end{proof}
+
+\secstart{Realizing the balanced laws}
+\topic{Completing the proof of Table 1.}
+A proposed mask law is attainable precisely when every upward closed event has probability at most its live probability. Upward closed means that adding short positions cannot destroy membership. To see sufficiency, put unit-capacity edges between each live mask and every submask it can supply. The neighbors of any set of desired masks form its upward closure. The event inequalities imply all the cut constraints, as in Section 8.
+
+For $v\ge2$ with $u=0$, constant labels can supply a uniform pair and hence any mixture supported on sizes at most two. For a repeated group plus a singleton, the least favorable assignment uses two deficient groups. The repeated group always has at least one short and has two with probability $1/3$. The singleton is short with probability $2/3$, independently. The nontrivial demands reduce to both repeated slots, the singleton, or their union. Their probabilities are $y/3,(x+2y)/3,y+x/3$. They meet the corresponding bounds $1/3,2/3,7/9$. The intersection has zero demand. Targets $(0,1)$ and $(1,1)$ can share the singleton-success supply, and $(2,0)$ needs both repeated slots. Any remaining supply serves $(1,0)$ or $(0,0)$. The uniform placement within the repeated group follows by selecting uniformly from available shorts.
+
+For three distinct deficient groups the inputs are independent with short probability $2/3$. Both source and target are exchangeable, so couple their total counts in order and then use uniform subsets. This requires $x+y\le26/27$ and $y\le20/27$, which hold for the last row. With only two deficient groups, the third slot is unconstrained. On the two constrained slots we need $y/3\le4/9$, $(x+2y)/3\le2/3$ and $y+2x/3\le8/9$. The penultimate row satisfies all three. Any additional perfect groups relax these tests. This completes the construction. \hfill$\square$
+
+\topic{Finite verification.}
+Only $n$ groups can be active at once. Replacing any active total by a smaller one makes the supply stochastically smaller, by nesting uniform subsets along one permutation. Thus the $n$ smallest totals suffice for all tests, retaining all groups if there are fewer. Independent rational certificates checked all sorted total vectors for one through three groups at $n=2,3$. The 53 optima cover 741 ordered label assignments and 11,700 upward-set inequalities. Each dual uses a nonnegative combination of tight inequalities to reproduce the objective exactly.
+
+\secstart{Full references and a cube of pair constraints}
+Now $n=2$ with two references per group in addition to the live bits. Symmetrize the positions. Let $U=\Pr(K\ge1)$ and $B=\Pr(K=2)$. Both common polynomials have degree at most two in each rate, since each group can be absent from a pattern. Constant patterns show $U$ vanishes on every zero axis and $B$ is divisible by $p_g^2$ for every $g$.
+
+Introduce \emph{virtual} independent binomial totals with two trials per group. When none is zero write $S$ for the groups with total one. Expand $U$ in the degree-two product basis with coefficients $c_S$ on these states and zero elsewhere. Write $B=t\prod_g p_g^2$. The coefficients are initially algebraic.
+
+\begin{theorem}[Pair feasibility]\label{cube}
+These targets are feasible exactly when $0\le c_S\le1$, $0\le t\le c_\varnothing$ and, for distinct $i,j$ outside $A$,
+\[
+ c_A+2c_{Ai}+2c_{Aj}+4c_{Aij}\le8,
+\]
+where subscripts concatenate by set union.
+\end{theorem}
+\begin{proof}
+Condition on each group's combined reference and live total. To recover the conditional target, draw two of that group's observations uniformly without replacement and average the proposed coefficients over these virtual totals. These conditional probabilities are forced by uniqueness of the elevated product basis, as the unconditional virtual totals have the original independent binomial laws. This calculation specifies a target law only. It does not authorize releasing a short on an infeasible slot.
+
+Perfect combined totals give $0\le t\le c_\varnothing\le1$. For $S\ne\varnothing$ choose a constant label from $S$ with combined total one among four. Set the remaining bank totals to one for the rest of $S$, two otherwise. The target union probability is $c_S/2$ and the actual union probability is $1/2$, proving the box constraints. For two distinct live groups with combined totals two among three, each virtual total is one with probability $2/3$, two otherwise. With inactive singletons $A$ the target union is the left side divided by nine. The live union is $8/9$.
+
+For sufficiency on constant patterns, use the two actual bits of the active group as its virtual sample. Return the empty mask on any zero total. On an all-positive vector of totals, retain both with probability $t$ if all totals are two, otherwise with probability zero. Allocate the remaining union probability to a uniform singleton among live shorts. Its position is uniform by symmetry.
+\renewcommand{\qedsymbol}{}\end{proof}
+
+\secstart{Mixed pairs and an optimal rule}
+\topic{Completing the proof of Theorem~\ref{cube}.}
+For distinct labels with combined totals $r\le s$ in their respective groups, live bits are independent with means $r/3,s/3$. Write $V,b$ for the conditional targets for union and both. The three required bounds are
+\[
+ b\le rs/9,\qquad V\le(r+s)/3-rs/9,\qquad V+b\le2r/3.
+\]
+They are precisely the upward-event inequalities, using symmetry of the output. A zero total forces the empty mask. For $r=1$ one has $b=0$, $V\le2/3$ and, when $s=1$, $V\le4/9$. At $(2,2)$ one has $b\le1/9$ and $V\le8/9$ by the face constraint. At $(2,3)$ one has $b\le1/3$, $V\le1$. The perfect pair is immediate. To implement, first fill each singleton demand $(V-b)/2$ as far as possible from its matching singleton supply. The remaining singleton deficits and demand $b$ fit the both-short supply by these inequalities. This proves sufficiency. \hfill$\square$
+
+\topic{A rule independent of the rates.}
+Put $t=1$, $c_S=c_{|S|}$ and
+\[
+ d_j=\frac{2^j+(3j-1)(-1)^j}{9},\qquad c_j=1-d_j/2^j.
+\]
+The first five $c_j$ are $1,1,3/4,1,13/16$. The formula gives $3/4\le c_j\le1$ since $(3j-1)/2^j$ decreases for $j\ge2$. Direct substitution gives equality on every face. Conditional on positive virtual totals with $j\ge1$ singletons, the separate product rule retains $2^{1-j}$ shorts on average. Our rule therefore strictly improves on that rule throughout the open rate cube.
+
+For later calculation put $D=\prod_g p_g^2$, $W=\prod_g p_g(2-p_g)$, $R=\prod_g p_g(2p_g-1)$ and
+$L=\sum_i p_i(1-p_i)\prod_{j\ne i}p_j(2p_j-1)$.
+Expanding the coefficient formula gives
+\[
+ \E K=D+(8W+R+3L)/9.
+\]
+All four quantities can be updated in a single pass over groups. For the mixed sampler only the number of inactive singletons and the presence of any inactive zero are needed.
+
+\secstart{Pointwise optimality and a robust alternative}
+\begin{theorem}[High rates]
+The rule in Section 12 maximizes $\E K$ whenever every $p_g\ge1/2$.
+\end{theorem}
+\begin{proof}
+An optimum may set $t=c_\varnothing$, since this does not affect any face. Define $d_S=2^{|S|}(1-c_S)$ and $x_i=(1-p_i)/p_i$. The loss from $W+D$ divided by $D$ is
+\[
+ d_\varnothing+\sum_S d_S\prod_{i\in S}x_i,\quad
+ d_A+d_{Ai}+d_{Aj}+d_{Aij}\ge2^{|A|}.
+\]
+Include each index independently in a set $F$ with probability $x_i$. The sum in the objective is $\E\sum_{S\subseteq F}d_S$. For $|F|=m\ge2$ sum all face inequalities inside this subcube. Each vertex occurs $\binom m2$ times. For each free pair the right sides sum to $3^{m-2}$. Hence $\sum_{S\subseteq F}d_S\ge3^{m-2}$. For smaller $F$ the bound is zero. Our rule attains every bound simultaneously and has $d_\varnothing=0$.
+\end{proof}
+
+\begin{theorem}[Best worst-case fraction]
+Among universal pair rules, the largest worst-case ratio to $V_{\rm full}$ over interior rates is $8/9$. Requiring the rule to beat or tie separate comparisons everywhere reduces the best ratio to $3/4$.
+\end{theorem}
+\begin{proof}
+The ratio for a given rule has infimum $\min\{(c_\varnothing+t)/2,\min_{S\ne\varnothing}c_S\}$. The lower bound follows by coefficient comparison with $W+D$, the mean minimum. For the reverse, send every rate to one for the empty term. For nonempty $S$, send rates in $S$ to zero and all others to one. The rule's mean divided by $W+D$ tends to $c_S$. The feasible comparator with only this single coefficient one and $t=0$ attains the leading term of the bound.
+
+A ratio $r$ forces every $c_S\ge r$. The face bound gives $9r\le8$, attained with every $c_S=t=8/9$. Under product domination the same limits force $t=c_\varnothing=c_{\{i\}}=1$ for every singleton. Each two-element coefficient is then at most $3/4$. Section 12 attains that value.
+\end{proof}
+
+This ratio compares retained shorts. It is not a ratio of expected execution times.
+
+\secstart{Full references for three positions}
+Use three virtual observations per group. A zero total forces $K=0$. Discard perfect totals of three and let $w$ list the remaining positive totals in increasing order. The following distribution on $K$ specifies two controllers. The positions are uniform given $K$.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+$w$&0&1&2&3\\
+\midrule
+Empty&0&0&0&1\\
+$(1)$ or $(1,2)$&0&1&0&0\\
+$(2)$&0&0&1&0\\
+$(1,1)$&$2/9$&$7/9$&0&0\\
+$(2,2)$&$2/36$&$9/36$&$25/36$&0\\
+At least three, minimum one&$1-x$&$x$&0&0\\
+At least three, minimum two&$1-y-z$&$y$&$z$&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Profile A takes $(x,y,z)=(55,9,54)/64$ and profile B takes $(56,2,54)/64$. The first five rows extend the two-group rule \cite{reuse}.}
+
+\begin{proposition}
+Both profiles are feasible for every number of groups. Each gives higher expected utility than the product rule at every interior point.
+\end{proposition}
+\begin{proof}
+The conditional product mean given virtual totals $i_g$ is $3\prod_g(i_g/3)$ by independent uniform placement. For two deficient groups direct comparison in the table gives strict improvement. For at least three, the product mean is at most $4/9$ if a one occurs and $8/9$ otherwise. The table beats both. With fewer than two deficient groups or a zero, the means coincide.
+
+For feasibility, there are three possible multiplicity lists $a$ for the active labels, namely $(3),(2,1),(1,1,1)$. If no total is zero, the inactive totals have only eight relevant summaries, the first five rows with $(1)$ and $(1,2)$ distinguished, and the two final rows. Appending active totals cannot require more detail than this. The following finite certificate checks the complete set of conditional constraints.
+\renewcommand{\qedsymbol}{}\end{proof}
+
+\secstart{The triple certificate and a restricted optimum}
+For each active multiplicity vector $a$ and positive combined totals $N_g\le 3+a_g$, put $h(d,i,m,j)=\binom ij\binom{d-i}{m-j}/\binom dm$ with impossible choices zero. For active group counts $r$ the supply and demand are
+\begin{align*}
+ X_r&=\prod_g h(3+a_g,N_g,a_g,r_g),\\
+ Y_r&=\frac{\prod_g\binom{a_g}{r_g}}{\binom3{|r|}}
+ \sum_{i\in\{0,1,2,3\}^{|a|_0}} H_{w(i)}(|r|)\prod_g h(3+a_g,N_g,3,i_g).
+\end{align*}
+Here $|a|_0$ counts active groups, $|r|=\sum r_g$ and $w(i)$ combines active virtual totals with the inactive summary. $H$ is Table 2 including its zero case. For each row below, loop over totals $1\le N_g\le 3+a_g$ and eight summaries. Enumerate nonempty proper subsets $U$ of the grid $0\le r_g\le a_g$. Skip $U$ if a member has an immediate grid successor outside it. Sum $X_r-Y_r$ on every retained subset. Exact results follow.
+
+\begin{center}\small
+\begin{tabular}{lrrrll}
+\toprule
+$a$&Cases&Tests&Zeros A, B&Min. positive A&Min. positive B\\
+\midrule
+$(3)$&48&144&45, 45&$1/90$&$1/90$\\
+$(2,1)$&160&1,280&107, 107&$3/320$&$1/64$\\
+$(1,1,1)$&512&9,216&94, 88&$23/36864$&$43/18432$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Cases and tests are per profile. No negative slack occurred. The exact finite certificate is reproduced by \texttt{manycheck.py}.}
+
+Transport as in Section 10 and uniform selection within the active groups realize the targets. Independent virtual sampling recovers the Table 2 law averaged over independent binomial totals. This completes the proof. \hfill$\square$
+
+\topic{Within Table 2 only.}
+For $G\ge6$ use three distinct labels. With totals $(2,2,2)$, the union bound from the actual mask gives $7x+y+z\le7$ with all inactive groups perfect, and $x\le7/8$ with an inactive one. At $(3,3,3)$ with three inactive twos, at least two live shorts and a short among the first two positions give respectively $z\le27/32$ and $2y/3+z\le15/16$. Thus $7x+y+2z\le7+27/32$ and $y+2z\le117/64$. If the last two rows have unconditional probabilities $A,B$, maximize $Ax+B(y+2z)$. For $A\le7B$, combine these last two bounds with weights $A/7,B-A/7$. Profile A attains both. For $A\ge7B$, use the first combined bound with weight $B$ and $x\le7/8$ with weight $A-7B$. Profile B attains both. No global full-triple optimum is asserted.
+
+\secstart{Checks across block sizes}
+\topic{Pair optimizers.}
+For $G=2,\ldots,5$, both pair controllers passed exact checks of 53,672 elevated mask coefficients per controller, using all 54 ordered patterns and 30,600 conditional input states. We also solved for unrestricted symmetrized targets at every unordered rate vector drawn from $\{1/4,1/2,2/3,3/4\}$. The separate linear programs impose upward inequalities on each combined total directly. A numerical solver proposed candidates. We recovered rational primal and dual vectors, verified every constraint and required equality of objectives. Section 12 attained 68 of 121 optima. The remaining 53 strict improvements occurred outside the guaranteed high-rate region.
+
+\topic{Triple implementations.}
+The full-bank transport check covered 1,440 plans, 6,960 positive input rows and 11,520 ordered output masses. An independent implementation computed the target from the underlying coefficient arrays. The sampler ran on 27,648 seeded cases, of which 10,518 forced the all-long result. Sampling checks are additional to the finite algebraic tests.
+
+\topic{Arbitrary lengths.}
+The independent thinning verifier counted completions of each possible live mask given the totals and integrated the acceptance probabilities along each output history. The 5,079 scenarios covered 22,246 ordered paths and 34,856 predictive checks. We evaluated the mean using the transition in Section 4 and averaged over the minimum distribution in Section 3.
+
+\begin{center}
+\includegraphics[width=.96\linewidth]{scaling.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} Analytic computations at equal short probabilities $1/2$. The horizontal coordinate on the left places the threshold at one. The right panel fixes $G=2^n$ and compares expected short releases per block with $(1-e^{-1})e^{-1}$. Large group counts use binomial tail powers without constructing those populations.}
+
+\secstart{A ten-family experiment}
+We reused the three small attention classifiers trained on the in-scope CLINC150 splits \cite{clinc,rounds}. They choose one of 150 actions in ten families, each with fifteen actions. The winning family is the private group. Here every family is a possible label in every position. An earlier experiment \cite{reuse} fixed a public pair of families for each comparison. Changing the set of hidden labels changes both the baseline and the objective.
+
+\topic{Short and long work.}
+Divide logits by temperature $\tau$ before the root and conditional softmax operations. The score of an action is its root probability times its within-family probability. If the largest action score in the highest-probability family exceeds the second highest root probability by more than $10^{-13}$, the answer is decided. That case needs one conditional evaluation. Otherwise evaluate all ten. Fix the action before executing any extra branches. A branch evaluation computes the scores of a family and never calls an external tool.
+
+\topic{Matched replay.}
+For each of three training seeds (17, 41, 79), reuse the same 4,500 held-out examples. Group them by predicted family separately at each temperature. Within a family draw live and reference observations independently with replacement. Use every ordered label pair 30 times and every ordered triple twice per seed and temperature. Each design therefore contributes 6,000 live decisions per seed and temperature. The primary settings follow the previous study at $\tau=1,2$. Temperatures four and eight remain exploratory.
+
+We compare separate column products, the permutation-prefix rule of \cite{counts}, the balanced optimum of Table 1 and the full reference rule of Section 12 or Table 2 profile A. The first three use the same $n(G-1)$ reference slots. All methods share the live observations. We compute the base scores once, run each method's extra branches separately and attribute the base work once to each method in comparisons. All 144,000 resampled decisions agreed with exhaustive scoring at their respective temperatures. The replay executed 1,791,585 conditional evaluations across shared and extra work.
+
+\topic{Expected costs.}
+We used the fitted short rates of each group and seed. Exact binomial convolution on the smallest $n$ totals gives Table 1 costs. The prefix conditional means at minima $0,\ldots,n$ are $(0,3/4,2)$ and $(0,2/3,14/9,3)$ by enumeration of the $(n!)^n$ permutation paths. We also evaluated the two full-bank polynomials directly.
+
+\secstart{What the controllers saved}
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+Slots&$\tau$&Prefix&Product&Balanced&Full\\
+\midrule
+2&1&39,564&36,270&35,820&35,838\\
+2&2&80,073&77,364&72,657&71,586\\
+2&4$^*$&141,615&162,756&140,652&134,775\\
+2&8$^*$&180,000&180,000&180,000&180,000\\
+\midrule
+3&1&39,825&34,821&34,227&34,290\\
+3&2&78,480&77,562&68,238&67,158\\
+3&4$^*$&134,127&163,161&127,386&123,354\\
+3&8$^*$&180,000&180,000&180,000&180,000\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 3.} Conditional evaluations per 18,000 resampled decisions. Asterisks mark exploratory temperatures.}
+\begin{center}
+\includegraphics[width=.98\linewidth]{replay.pdf}
+\end{center}
+\smallnote{\textbf{Figure 2.} Table 3 normalized per request. The four bars in each cluster use the same sampled requests.}
+
+For primary pairs, product, balanced and full costs were 113,634, 108,477 and 107,424. Relative to product, balanced saved $4.54\%$ and full saved $5.46\%$. For primary triples the corresponding costs were 112,383, 102,465 and 101,448. The reductions were $8.83\%$ and $9.73\%$. The extra reference capacity reduced work by $0.99\%$ relative to the balanced triple rule in this comparison. This is an empirical comparison between two particular rules.
+
+Fitted-law predictions for primary triples were 113,212.18, 102,655.33 and 101,830.96. At temperature one, the expected balanced cost was slightly lower than the cost of full profile A. The full budget permits simply using Table 1. The chosen profile need not be the best use of that budget.
+
+\secstart{What the controller itself costs}
+Can the cost of choosing an output erase the branch savings? We timed a scalar C++17 implementation for ten groups and three positions. Both algorithms read a packed block and write an ordered output mask. The balanced rule selects an exact conditional distribution using the active totals, label multiplicities, three smallest totals and actual live mask. The tables occupy 55,689 bytes. For a nonconstant row, a multiply-and-reject integer draw \cite{lemire} selects an outcome with rational mass. The simulation uses a seeded generator.
+
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+$p$&Product&Balanced&Paired extra&Saved heads&Break-even\\
+\midrule
+0.50&2.68&12.27&8.63&1.677&5.15\\
+0.80&3.64&22.41&18.59&6.542&2.84\\
+0.95&2.34&18.54&15.66&1.918&8.16\\
+0.99&2.59&8.96&6.22&0.111&55.82\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 4.} Median wall times in ns per synthetic block, expected evaluations saved per block and break-even ns per evaluation. Paired differences have their own median. Ratios use unrounded values.}
+
+\topic{Design.}
+Each probability uses one fixture of 524,288 blocks with independent uniform labels and independent bits of common rate $p$. We ran two warmup pairs and 20 measured pairs with alternating order and fresh controller seeds on one x86-64 host. We used GCC 14.2.0 at \texttt{-O3 -march=native} with tree and SLP vectorization disabled. Exact checks covered 1,000 ordered label codes, 8,427 positive histogram cases, 36,835 reachable rows and 7,637 categorical draws for 360 distributions, plus 8,000 fixtures.
+
+\topic{Interpretation.}
+In the one-or-ten cost model let $h$ be the additive cost per head. Each extra short saves nine heads. If the paired overhead is $d$, the modeled break-even cost is
+\[
+ h_*=\frac{d}{9(\E K_{\rm bal}-3p^{10})}.
+\]
+Packing, waiting for a block, obtaining references and executing the model are outside the timer. The simulation has data-dependent runtime. Batching or memory effects could change both $d$ and the marginal value of a skipped head. Table 4 cannot establish service speed or timing privacy.
+
+\secstart{A different population changes the guarantee}
+Let $p$ be the live rates and $q$ the reference rates. Write $P_s$ for the resulting law of the ordered mask. Its diameter is $D=\max_{s,t}\|P_s-P_t\|_{\rm TV}$, where total variation is half the sum of absolute mass differences. Write $Q$ for the common law if \emph{both} sets of rates equal $q$.
+
+\begin{proposition}
+Put $\delta=\max_g |p_g-q_g|$. Every matched rule satisfies
+\[
+ \max_s\|P_s-Q\|_{\rm TV}\le1-(1-\delta)^n,\quad
+ D\le \min\{1,2[1-(1-\delta)^n]\}.
+\]
+The coefficient $2n$ of the first-order diameter bound is sharp.
+\end{proposition}
+\begin{proof}
+Use common independent uniforms for corresponding live bits in the two experiments. Reuse the references and internal randomness in this coupling. The live masks coincide with probability at least $(1-\delta)^n$. Apply the coupling inequality and triangle inequality. For two groups use the product rule with $p=(1,1-\delta)$ and $q=(1-\delta,1)$. The two constant patterns give an all-short mask surely and with probability $(1-\delta)^{2n}$ respectively. Thus $D\ge1-(1-\delta)^{2n}$.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{ccrrr}
+\toprule
+$\tau$&Seed&$\delta$&Max. distance to $Q$&Diameter\\
+\midrule
+1&17&.01860&.03120&.05771\\
+1&41&.01769&.02758&.05289\\
+1&79&.02594&.03793&.05934\\
+2&17&.03589&.03607&.05251\\
+2&41&.05918&.05137&.08149\\
+2&79&.08579&.06458&.10063\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 5.} Section 12 rule with test rates for live bits and validation rates for references. We integrated all 100 ordered pairs and four masks numerically. Matched diameters were below $10^{-12}$. Sampling variability alone could produce discrepancies between split frequencies.}
+
+Requiring exact equality for every $p$ in any open neighborhood of a fixed $q$ would force all-long output. The difference polynomials in the live rates vanish on an open set and thus everywhere. For each $g$ a pattern omitting $g$ makes the common law independent of $p_g$. Hence it is constant, and at $p=0$ no short release is possible.
+
+\secstart{What can be transferred}
+\topic{Relation to existing methods.}
+Reed and Reiter \cite{reed} optimize object-size padding under overhead limits, including the case of unknown demand. Xiao et al.\ \cite{xiao} study one-sided bounded noise under several privacy objectives. Our feasible action is also one-sided. We require the entire ordered distribution to coincide across label sequences at every unknown rate vector and limit how many samples the worker receives.
+
+Fair classification by post-processing can use transport to a common distribution \cite{xian}. The composition problem for parity criteria has an established literature \cite{dwork}. Our cost is the number of additional computations needed for an already fixed prediction. The group being hidden is the predicted routing family. The results do not establish demographic fairness.
+
+Degree elevation by sampling without replacement appears in Nacu and Peres \cite{nacu}. Multiple unknown coins are the domain of multiparameter Bernoulli factories \cite{leme}. Here the worker must fit the output inside a particular observed live mask. This adds the transport constraints to the coefficient problem. The constant $1-e^{-1}$ also occurs in contention resolution \cite{chekuri}. Our matching upper limit in Section 7 follows from the simultaneous presence of many groups with just one short observation.
+
+\topic{Where this extends our earlier results.}
+The two-group reference calculation \cite{reuse} does not quantify what happens when the entire family sequence is hidden among ten families. Sections 3--10 give bounds and small optimizers for a shared sample budget. Sections 11--15 derive the full pair region and a restricted triple family. These are the specific claims to compare against future work. A literature search cannot establish priority.
+
+\topic{Scope and next experiments.}
+A worker with fresh, representative reference draws can use the balanced rule before spending additional references. The largest gains in the main replay come from temperature two. A comparison on new domains should include acquisition cost and the delay of accumulating a block. Table 5 makes exact matching the central practical obstacle. Approximate parity under measured rate uncertainty is a separate optimization problem.
+
+These experiments concern small classifiers under a restricted observation model. They establish no result about a cryptographic primitive, a large generative model, or a deployed service. The full-budget threshold limit and unrestricted triple optimum remain open here.
+
+\clearpage
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{5pt}
+\bibitem{counts} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/b904664e10e388bad93fb21dcf715b03302992bb/inference-lab/count-privacy/Count-Privacy.pdf}{Private Counts for Early-Exit Routers}. Working paper, 2026.
+\bibitem{reuse} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/b904664e10e388bad93fb21dcf715b03302992bb/inference-lab/reference-reuse/Reference-Reuse.pdf}{When Can a Router Reuse Its References?} Working paper, 2026.
+\bibitem{rounds} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/b904664e10e388bad93fb21dcf715b03302992bb/inference-lab/two-round/Two-Rounds.pdf}{Two Rounds to Route a Request}. Working paper, 2026.
+\bibitem{strassen} V. Strassen. The existence of probability measures with given marginals. \emph{Annals of Mathematical Statistics}, 36, 423--439, 1965.
+\bibitem{clinc} S. Larson et al.
+\href{https://aclanthology.org/D19-1131/}{An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction}. EMNLP-IJCNLP, 2019. In-scope examples used for training and resampling under \href{https://creativecommons.org/licenses/by/3.0/}{CC BY 3.0}.
+\bibitem{lemire} D. Lemire.
+\href{https://arxiv.org/abs/1805.10941}{Fast Random Integer Generation in an Interval}. arXiv:1805.10941.
+\bibitem{reed} A. C. Reed and M. K. Reiter.
+\href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}. arXiv:2108.01753.
+\bibitem{xiao} H. Xiao, J. Wan, E. Shi and S. Devadas.
+\href{https://people.csail.mit.edu/devadas/pubs/one_sided_noise.pdf}{One-Sided Bounded Noise: Theory, Optimization Algorithms and Applications}.
+\bibitem{xian} R. Xian, L. Yin and H. Zhao.
+\href{https://proceedings.mlr.press/v202/xian23b.html}{Fair and Optimal Classification via Post-Processing}. ICML, PMLR 202, 37977--38012, 2023.
+\bibitem{dwork} C. Dwork and C. Ilvento.
+\href{https://arxiv.org/abs/1806.06122}{Fairness Under Composition}. arXiv:1806.06122.
+\bibitem{nacu} S. Nacu and Y. Peres.
+\href{https://arxiv.org/abs/math/0309222}{Fast Simulation of New Coins from Old}. See equations 7--11. arXiv:math/0309222.
+\bibitem{leme} R. Paes Leme and J. Schneider.
+\href{https://arxiv.org/abs/2202.07216}{Multiparameter Bernoulli Factories}. arXiv:2202.07216.
+\bibitem{chekuri} C. Chekuri, J. Vondr\'ak and R. Zenklusen.
+\href{https://arxiv.org/abs/1105.4593}{Submodular Function Maximization via the Multilinear Relaxation and Contention Resolution Schemes}. arXiv:1105.4593.
+\end{thebibliography}
+\end{document}
