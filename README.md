@@ -1,10 +1,14 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 55 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 57 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
 
-**[2 working papers](math-notes-review/)** · [Optimal Bernoulli Schedules for the Boolean OR Function](math-notes-review/01-singleton-schedules/main.pdf) · [Averaging Copy Penalties in Quantum Entropy Inequalities](math-notes-review/02-entropy-symmetry/main.pdf)
+**[4 working papers](math-notes-review/)** · [Noise and Storage Limits for Balanced Two-Read Measurements](math-notes-review/03-balanced-readouts/main.pdf) · [Shared Noise and the Cost of Random Parity Simulation](math-notes-review/04-shared-noise/main.pdf)
+
+The new studies ask how much noise remains after paired readouts cancel a common offset and how shared noise changes a digital test. They extend Notes 206 and 208. The [literature comparison](math-notes-review/PRIOR-WORK-2.md) identifies earlier results and explains the scope of each model.
+
+[Optimal Bernoulli Schedules for the Boolean OR Function](math-notes-review/01-singleton-schedules/main.pdf) · [Averaging Copy Penalties in Quantum Entropy Inequalities](math-notes-review/02-entropy-symmetry/main.pdf)
 
 Two studies extend Notes 209 and 220 from Anthropic’s original collection. The first tests how packet loss and transmission order affect the time to a single clear reply. The second studies how uncertainty in 122 marginal entropies affects a quantum entropy inequality. Both use calculated examples. See the [literature comparison](math-notes-review/PRIOR-WORK.md) for the assumptions behind the results and their relation to earlier work.
 

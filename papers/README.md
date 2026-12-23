@@ -1,6 +1,6 @@
 # Research papers by Edgar Uribe
 
-**55 PDFs · 695 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
+**57 PDFs · 719 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
 
 Each title opens a specific version of the PDF. For revised quantum networking papers the main entry cites version 2. The v1 links preserve the original studies. The tables include working papers, field studies, a companion brief and a guided lesson. Several papers use the same experiments. The page count includes the companion material.
 
@@ -26,6 +26,8 @@ The papers are author-posted drafts. Posting here does not imply peer review or 
 
 | Document | Main finding or question | Cite and reproduce |
 | --- | --- | --- |
+| [Noise and Storage Limits for Balanced Two-Read Measurements](https://github.com/edgaruribe369/ntt-conformance-results/blob/d595cafaa5cba0c084e39399bf4faccd57b88e96/math-notes-review/03-balanced-readouts/main.pdf)<br>Working paper · 12 pp. | A variance bound, its equality cases and the exact bank size for balanced two-read recovery, with a precision converter case study. | [BibTeX](cite/Balanced-Readouts.bib) · [RIS](cite/Balanced-Readouts.ris) · [LaTeX](../math-notes-review/03-balanced-readouts/main.tex) · [Code](../math-notes-review/03-balanced-readouts/) |
+| [Shared Noise and the Cost of Random Parity Simulation](https://github.com/edgaruribe369/ntt-conformance-results/blob/d595cafaa5cba0c084e39399bf4faccd57b88e96/math-notes-review/04-shared-noise/main.pdf)<br>Working paper · 12 pp. | Sharp two-moment bounds for shared refresh noise separate exact parity simulation from approximation error in a digital test model. | [BibTeX](cite/Shared-Noise.bib) · [RIS](cite/Shared-Noise.ris) · [LaTeX](../math-notes-review/04-shared-noise/main.tex) · [Code](../math-notes-review/04-shared-noise/) |
 | [Optimal Bernoulli Schedules for the Boolean OR Function](https://github.com/edgaruribe369/ntt-conformance-results/blob/f72a569ffb0276c9adf00fd646f1ec73f8c13a3c/math-notes-review/01-singleton-schedules/main.pdf)<br>Working paper · 9 pp. | A sharp leading constant and a limit law for independent Bernoulli sampling, with finite bounds and a 36-case channel study of delay, loss and reliability. | [BibTeX](cite/Singleton-Schedules.bib) · [RIS](cite/Singleton-Schedules.ris) · [LaTeX](../math-notes-review/01-singleton-schedules/main.tex) · [Code](../math-notes-review/01-singleton-schedules/) |
 | [Averaging Copy Penalties in Quantum Entropy Inequalities](https://github.com/edgaruribe369/ntt-conformance-results/blob/f72a569ffb0276c9adf00fd646f1ec73f8c13a3c/math-notes-review/02-entropy-symmetry/main.pdf)<br>Working paper · 11 pp. | A bound for fixed representatives in Note 220, a conditional comparison with Peng, and a sensitivity analysis for 122 marginal entropies. | [BibTeX](cite/Entropy-Symmetry.bib) · [RIS](cite/Entropy-Symmetry.ris) · [LaTeX](../math-notes-review/02-entropy-symmetry/main.tex) · [Code](../math-notes-review/02-entropy-symmetry/) |
 
