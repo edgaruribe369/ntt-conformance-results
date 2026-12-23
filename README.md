@@ -4,7 +4,7 @@
 
 ## Quantum key supply, signing and certificate replacement
 
-- [How Much Key Material Must a Link Hold?](quantum-transition/Quantum-Reserve.pdf) · A selective reporting algorithm recovers a minimum-cost plan in O(k log(k+1)) operations after summarization. In a model using published QKD rates, four of seven detailed summaries reduce the required reserve from 1,142 to 391 units without increasing production. [Reproduce](quantum-transition/) · [Cite](papers/cite/Quantum-Reserve.bib)
+- [How Much Key Material Must a Link Hold?](quantum-transition/Quantum-Reserve.pdf) · **v2** · The adaptive reporting algorithm matched all 372 minimum costs across seven inputs. On a one-day Cambridge record, exactly 186 of 1,147 blocks needed detail to certify the observed 201-key decline under the reporting model. [Pilot studies](quantum-transition/prospects/PROSPECTS.md) · [Reproduce](quantum-transition/) · [Cite](papers/cite/Quantum-Reserve.bib)
 - [When Can Classical Signing Stop?](trust-retirement/Signing-Retirement.pdf) · For five distinct approvers with at least three post-quantum signatures, ending classical signing raises the minimum raw signature payload from 10,055 to 16,545 bytes in the example. Includes 155,812 policy checks and a local Ed25519 and ML-DSA-65 replay. [Reproduce](trust-retirement/) · [Cite](papers/cite/Signing-Retirement.bib)
 - [How Late Can a Certificate Warning Arrive?](certificate-capacity/Replacement-Deadlines.pdf) · A formula gives the last feasible time to identify a team with a shortened installation window. At 2,400 certificates per minute, the modeled plan succeeds at hour 64 and fails at 65. A public incident motivates the workload scale. [Reproduce](certificate-capacity/) · [Cite](papers/cite/Replacement-Deadlines.bib)
 
