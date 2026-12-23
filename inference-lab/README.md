@@ -2,10 +2,11 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · 22 December 2026 · [Cite these working papers](CITATION.md) · [Research archive](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/inference-lab/Inference-Research-Kit.zip)
 
-How much work can a harness avoid while preserving its answer? What can someone learn from the shape of an encrypted reply? The four studies use distinct models and guarantees. Each project includes the full derivations and test programs.
+How much work can a harness avoid while preserving its answer? What can someone learn from the shape of an encrypted reply? The five studies use distinct models and guarantees. Each project includes the full derivations and test programs.
 
 | Paper | Main result | Practical limit |
 | --- | --- | --- |
+| [Private Counts for Early-Exit Routers](count-privacy/Count-Privacy.pdf) · [Tests](count-privacy/) | The cheapest way to equalize counts for one request, and a sharp bound on what separate thresholds miss for a pair. | Equalizing histograms cost 5.23% extra conditional evaluations in the base replay. The worker needs fresh samples. Only counts are visible. |
 | [Private Precision Menus](precision-menus/Private-Menus.pdf) · [Tests](precision-menus/) | Converts a common privacy constraint into a selection problem and proves a logarithmic penalty for one restricted design. | Replays published data on five adapters. One fp16 version was within one extra failing passage of the best at every recorded cutoff. |
 | [Two Rounds to Route a Request](two-round/Two-Rounds.pdf) · [Tests](two-round/) | Exact worst-case cost of two adaptive batches. Randomization can help even when a prefix is suboptimal. | An elementary root test gave the measured speedup on three small routers. The general controller was slower than vectorized scoring. |
 | [The Price of Causal Padding](causal-padding/Causal-Padding.pdf) · [Tests](causal-padding/) | Exact cost and optimal ordering when one increment dominates. | 128 bytes saved at one permissive privacy budget, zero at a stricter one. The observer sees lengths only. |
@@ -13,7 +14,7 @@ How much work can a harness avoid while preserving its answer? What can someone 
 
 ## Reproduce the mathematical checks
 
-Use Python 3.12.16 in a virtual environment. The dependency list records the reference environment. The first step installs the packages. The second runs eleven offline programs and compares their JSON outputs to the archived results.
+Use Python 3.12.16 in a virtual environment. The dependency list records the reference environment. The first step installs the packages. The second runs fourteen offline programs and compares their JSON outputs to the archived results.
 
 ```sh
 python3 -m pip install -r requirements.txt
@@ -24,6 +25,6 @@ The reports do not contain keys, model weights or individual request texts. See 
 
 ## Read and build
 
-Open a project's PDF or compile `main.tex` twice with pdfLaTeX inside its `paper` folder. Both figures are included. `SHA256SUMS` covers the expanded research archive except the manifest itself. Run `sha256sum -c SHA256SUMS` in this directory before changing any files.
+Open a project's PDF or compile `main.tex` twice with pdfLaTeX inside its `paper` folder. All three figures are included. `SHA256SUMS` covers the expanded research archive except the manifest itself. Run `sha256sum -c SHA256SUMS` in this directory before changing any files.
 
 The [MIT license](LICENSE) applies to the original Python and C++ code. Manuscripts, LaTeX and figures remain separate works by Edgar Uribe. Third-party materials retain their own terms. These working papers have no claim of journal acceptance, outside peer review or priority.

@@ -22,7 +22,8 @@ def compare(a,b,loc):
 if __name__ == '__main__':
     suites={'two-round':['four','suffix','rounds','transition','aliases'],
             'causal-padding':['padding','swap'],'shared-checks':['verification','routing'],
-            'precision-menus':['geometry','verify']}
+            'precision-menus':['geometry','verify'],
+            'count-privacy':['pairs','transcript','costs']}
     for folder,names in suites.items():
         work=HERE/folder
         for test in names:

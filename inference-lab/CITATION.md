@@ -2,6 +2,12 @@
 
 Please credit **Edgar Uribe** when discussing a result, applying a technique or reusing a test from this collection. Include the title, section or theorem, and a link to the paper. For measurements, record the specific commit and experiment file. Cite the original dataset and underlying methods too. The [structured records](citations.jsonld) link each paper to its tests.
 
+### Private Counts for Early-Exit Routers
+
+Uribe, Edgar (2026). [Private Counts for Early-Exit Routers](count-privacy/Count-Privacy.pdf). Working paper, 22 December. [BibTeX](cite/Count-Privacy.bib) · [RIS](cite/Count-Privacy.ris)
+
+Sections 3–12 give the guarantees for an observer who sees only counts. Cite Sections 14–16 for training, balanced replay and calibration transfer.
+
 ### Two Rounds to Route a Request
 
 Uribe, Edgar (2026). [Two Rounds to Route a Request](two-round/Two-Rounds.pdf). Working paper, 22 December. [BibTeX](cite/Two-Rounds.bib) · [RIS](cite/Two-Rounds.ris)

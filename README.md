@@ -4,6 +4,7 @@
 
 ## [Exact decisions and metadata privacy in model systems](inference-lab/)
 
+- [Private Counts for Early-Exit Routers](inference-lab/count-privacy/Count-Privacy.pdf) · The least extra work to equalize visible counts for one request and a sharp bound on what separate thresholds miss for two. The base replay added 612 evaluations to 11,708.
 - [Two Rounds to Route a Request](inference-lab/two-round/Two-Rounds.pdf) · An exact two-round query law for hierarchical routing and tests on three trained intent classifiers. A separate margin guard gave the CPU speedup.
 - [The Price of Causal Padding](inference-lab/causal-padding/Causal-Padding.pdf) · Optimal bandwidth and ordering under a length-only observer with one active slot and a dominant response increment. The test covers 3,715 authenticated frame round trips.
 - [When One Tool Check Supports Both Answers](inference-lab/shared-checks/Shared-Checks.pdf) · When can a fixed set of weighted checklists be decided without evaluating every shared tool result? The document-routing experiment saved two calls over cancellation.

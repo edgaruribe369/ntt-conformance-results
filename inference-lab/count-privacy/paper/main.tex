@@ -1,0 +1,418 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Private Counts for Early-Exit Routers},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, distribution-free privacy, ordered batches, computation padding, stochastic orders},pdfsubject={Distribution-free padding for one request and ordered batches}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Private Counts for Early-Exit Routers}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Algorithms and inference \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Private Counts for Early-Exit Routers\par}
+\vspace{6pt}
+{\large Distribution-free padding for one request and ordered batches\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/count-privacy}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Count-Privacy.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A language router can stop evaluating conditional models once no remaining branch can win. We ask how many extra evaluations suffice to make the distribution of visible counts identical across private groups, without knowing the count laws. With $n$ independent observations per group including live requests, we prove that every universal rule must equalize laws at each tuple of augmented histograms. Taking the maximum at a common rank attains the least count distribution for one request. For two requests with possibly different groups, conditional on the histograms, separate binary thresholds can understate the minimum total by $(m-1)/(4(n-1))+O((m-1)/n^2)$ in the worst case for $m\ge3$ count levels and at least three groups. We give a coupling for longer batches. On small trained intent routers, 27,000 decisions matched exhaustive scoring. In the base balanced replay, equalizing empirical count histograms added 612 evaluations to 11,708. The observer sees counts alone.
+\end{abstract}
+
+\section{The cost of stopping early}
+An internal router scores ten tool families, then reads selected families to decide which action wins. A worker can finish after one read on most requests. A usage counter may still tell an observer something about which family won. A straightforward remedy is to perform ten reads every time. Can a worker keep the savings while making the observed count distribution identical across groups?
+
+A second question is easy to miss. If two requests share a private reference sample, seeing both counts may convey information even when each count alone does not. Choosing the cheapest solution separately at each possible count threshold can also give an impossible answer. This paper isolates the additional cost.
+
+The mathematical unit is a conditional model evaluation. Redundant computations never execute a tool or change its selected action. We consider a trusted scheduler and a deliberately restricted observer. Model outputs, timing, request identities and memory accesses need their own analysis.
+
+\secstart{What is sampled and what is visible}
+Let $[k]=\{1,\ldots,k\}$. Group $g\in[G]$ has an unknown distribution $p_g$ on counts $[m]$. Fix a secret ordered vector $s=(s_1,\ldots,s_b)$ of group labels. Each group contributes exactly $n$ independent observations from its law. Observations across groups are independent. The first $b_g=\#\{i:s_i=g\}$ observations of group $g$ are its live counts in arrival order. The rest are private references. Assume $1\le b\le n$.
+
+A trusted worker observes labels, samples and their roles. It must emit one ordered vector $Y$ of counts in $[m]^b$ satisfying $Y_i\ge X_i$, where $X_i$ is the corresponding live count. It can finish the entire batch before emitting any counts. The mechanism is fixed independently of the unknown laws. We require
+\[
+ \Pr_{p,s}\{Y=y\}=\Pr_{p,s'}\{Y=y\}
+ \quad\text{for all }p,\ y,\ s,s'\in\mathcal S .
+\]
+The admissible set $\mathcal S$ is declared in advance. We distinguish constant label vectors from all ordered vectors. For one request the two problems coincide. We minimize expected total count, which also minimizes padding at each fixed input law and label vector.
+
+\topic{Observation boundary.}
+Only $Y$ is visible. The worker must keep group-specific sampling, reference access and intermediate counts private. The guarantee averages over fresh reference draws and randomization. It concerns a single block. Disclosing a fixed reference bank, adaptively selecting a batch or reusing references on a later batch can change the law. No privacy assertion is made about the content of a query within its group.
+
+\topic{Accounting.}
+The model charges one unit for each conditional score vector. It excludes reference acquisition and the root classifier. In the single-request design there are $Gn-1$ reference counts. Generating them from scratch per request could exceed the savings. The value theorem addresses a setting in which those observations are available privately. The empirical section gives the cost of equalizing recorded blocks, without a service latency projection.
+
+\secstart{A universal rule must work on every histogram}
+Let $H=(H_{gx})$ count observations of value $x$ among all $n$ samples from group $g$, including its live observations. We call this the augmented histogram. The following reduction is an elementary application of complete sufficiency and similar tests \cite{watson}.
+
+\begin{theorem}[Histogram reduction]\label{hist}
+Universal equality of the visible laws holds exactly when, for every augmented histogram $h$, the conditional law of $Y$ given $H=h$ is identical for every admissible label vector.
+\end{theorem}
+\begin{proof}
+Conditional on each histogram, the samples in that group form a uniform random ordering of the multiset, independent of other groups. In particular this conditional experiment is independent of $p$ and well defined even when a particular law assigns zero probability to that histogram. Sufficiency follows by averaging since the law of $H$ is independent of $s$.
+
+Conversely fix $y,s,s'$ and write $a_h$ for the difference of the two conditional probabilities of $y$. Universal equality gives
+\[
+ \sum_h a_h\prod_{g=1}^G
+ \left(\frac{n!}{\prod_x h_{gx}!}\prod_x p_{gx}^{h_{gx}}\right)=0 .
+\]
+This polynomial is homogeneous of degree $n$ in each group's variables. Normalize each positive vector of variables by its own sum and then multiply the identity by the product of those sums raised to $n$. The polynomial therefore vanishes on the whole positive orthant. Its monomials are distinct and the multinomial coefficients are positive. Every $a_h$ is zero. Apply this to every $y,s,s'$.
+\end{proof}
+
+\topic{Consequence.}
+At a fixed histogram, live values for each group are draws without replacement. A permissible conditional output law must admit a coupling above each admissible input law. Conversely such couplings can be sampled conditional on the actual live values, using the known label vector. A separate finite solution for each histogram is a single distribution-free rule. These observations justify both the constructions and the lower bounds below.
+
+Conditioning on $H$ differs from conditioning on the references alone. The live observations contribute to $H$ and are exchangeable with the other observations of their own groups.
+
+\secstart{The least expensive single-group release}
+Sort each histogram into $x_g(1)\le\cdots\le x_g(n)$ and set
+\[
+ e(r)=\max_g x_g(r), \qquad
+ p_t^\star=\max_g n^{-1}\#\{r:x_g(r)\ge t\}.
+\]
+Exactly a fraction $p_t^\star$ of the envelope $e$ is at least $t$ because each group's high ranks form a suffix.
+
+\begin{theorem}[Equal ranks]\label{common}
+For one live request, the least output in first-order stochastic order is $e(R)$ with $R$ uniform on $[n]$, conditional on each histogram. If all $b$ live requests must share a single secret group, the vector obtained from a uniform ordered sample of $b$ distinct envelope ranks minimizes every sum of nondecreasing coordinate costs.
+\end{theorem}
+\begin{proof}
+In a given group, assign the observed values to their sorted ranks, using a uniform bijection within each tie. The conditional live ranks are a uniform ordered sample without replacement by exchangeability. Replacing each value by the envelope at its assigned rank never decreases a count. The joint law of the resulting vector is the same for every admissible group. In any competing universal solution, Theorem~\ref{hist} forces a common conditional output law. For each coordinate and level $t$ the probability of reaching that level must be at least the fraction reaching it in each group. Our construction attains their maximum simultaneously. Summing nonnegative cost increments proves the assertion.
+\end{proof}
+
+The minimum mean per request at $h$ is therefore $1+\sum_{t=2}^m p_t^\star$. The vector result asserts coordinatewise cost optimality, without a claim of a least joint distribution for all losses.
+
+\topic{Unequal sample sizes for one request.}
+The histogram proof also works for fixed positive group sizes $n_g$ independent of the private group choice. Given its randomized rank $R$ in group $g$, draw $U$ uniformly on $((R-1)/n_g,R/n_g]$. Conditional on the augmented histograms, $U$ is uniform. Emit $\max_j x_j(\lceil n_j U\rceil)$. This preserves the input lower bound and simultaneously attains the largest empirical tail at each threshold.
+
+\secstart{How many private references help?}
+Let $v_{gt}=\Pr_{p_g}(X\ge t)$ and $v_t=\max_g v_{gt}$. For a known collection of laws the one-request optimum is
+\[
+ C_\infty=1+\sum_{t=2}^m v_t .
+\]
+Necessity follows from the tail bounds. For sufficiency place the live count uniformly within its interval of group cumulative probability, then take the maximum over the group quantiles at that common uniform point. The result only increases the count.
+
+For unknown laws let $C_n$ denote the unconditional mean of Theorem~\ref{common}. If $F_{n,p}$ is the binomial cumulative distribution function, independence across groups gives
+\[
+ C_n=1+\frac1n\sum_{t=2}^m\sum_{j=0}^{n-1}
+ \left[1-\prod_g F_{n,v_{gt}}(j)\right].
+\]
+Indeed at each level the largest number of high observations is the maximum of independent binomial counts. The display sums its tail.
+
+\begin{proposition}
+$C_n$ decreases weakly to $C_\infty$, with
+\[
+ 0\le C_n-C_\infty\le(m-1)\sqrt{\frac{\log G}{2n}} .
+\]
+\end{proposition}
+\begin{proof}
+Jensen's inequality lower bounds the expected maximum by the maximum of the means. Starting with $n+1$ observations per group, delete a uniform member independently in each group. The conditional means of the reduced sample proportions equal the original proportions. Jensen applied conditionally proves the monotonicity.
+
+For one level write $\widehat v_g$ for each sample proportion. Hoeffding's lemma \cite{hoeff} gives $\E\exp(\lambda(\widehat v_g-v_{gt}))\le\exp(\lambda^2/(8n))$ by independence. For $\lambda>0$ bound the exponential of the maximum by the sum of exponentials and apply Jensen. This bounds the expected maximum centered error by $(\log G)/\lambda+\lambda/(8n)$. Optimize in $\lambda$ and sum over levels. For $G=1$ the gap is zero.
+\end{proof}
+
+The mean depends on the whole vector of tails. Using a pooled average in place of the maximum understates the required output when a less common group has larger counts.
+
+\secstart{Why near-ties behave differently}
+Fix a level. Let $M_n$ be the largest of the group proportions, and write $p$ for the largest true probability. The difference $\E M_n-p$ is the contribution of this level to the reference penalty.
+
+\begin{proposition}
+If a single group leads the next by $\Delta>0$, then
+$\E M_n-p\le (G-1)\exp(-n\Delta^2)$.
+If exactly $r\ge2$ groups tie at $0<p<1$, then for independent standard normals $Z_1,\ldots,Z_r$,
+\[
+ \sqrt n\,(\E M_n-p)\longrightarrow
+ \sqrt{p(1-p)}\,\E\max_{j\le r} Z_j .
+\]
+For two tied groups the right side is $\sqrt{p(1-p)/\pi}$.
+\end{proposition}
+\begin{proof}
+Subtract the proportion of a chosen leader, whose expectation is $p$. A strict competitor can increase the maximum by at most one. To overtake the leader its centered difference must exceed the gap. The difference is a sum of $2n$ independent bounded terms of range length $1/n$. Hoeffding's inequality gives the displayed exponential bound after a union bound. This also shows that strictly lower groups have vanishing effect at the square-root scale when the leaders tie.
+
+For the tied leaders the joint central limit theorem applies to the centered proportions multiplied by $\sqrt n$. The maximum is continuous and its square is bounded by the sum of their squares, of expected value $rp(1-p)$. Uniform integrability therefore gives convergence of expectations. For two normals use $\max(x,y)=(x+y+|x-y|)/2$ and $Z_1-Z_2\sim N(0,2)$.
+\end{proof}
+
+\topic{Interpretation.}
+Two groups with almost equal rare-event rates can behave like tied groups at realistic reference sizes. An exponentially small fixed-gap asymptotic can then be uninformative. We use the exact binomial formula for the numerical examples.
+
+There is a second difficulty when the private label can change within a batch. Even with the histograms fixed, the same-group law of live ranks draws without replacement. Distinct groups give independent ranks. The next sections quantify the extra work needed to conceal that difference.
+
+\secstart{Two requests with private group labels}
+Fix the histograms, $n\ge2$ and $G\ge2$. Allow any ordered pair of group labels, including a repeated label. A matching pair draws two counts without replacement from its histogram. Different labels draw independently, one from each histogram. The two outputs are chosen jointly after both requests are available. The universal histogram principle requires one conditional law of $(Y_1,Y_2)$ for all these input laws, with $Y_j\ge X_j$.
+
+\topic{A binary transport fact.}
+Think of a binary pair as the set of coordinates with a high count. A proposed output law can be coupled to contain the input set exactly when it gives at least the input probability to each of four events. They are both high, the first high, the second high, and at least one high. Indeed these are all nontrivial upward-closed events. Necessity follows by containment. For sufficiency connect each input set to its supersets by edges of capacity two. Feed input probabilities from a source and drain output probabilities to a sink. Any collection of input sets has total mass at most the output mass in its upward closure. Hence every cut has capacity at least one, so a unit flow gives the coupling. This is finite stochastic domination \cite{strassen}.
+
+\begin{theorem}[One threshold]
+At level $t\in\{2,\ldots,m\}$ call a count high if it is at least $t$. Write $p\ge q$ for the two largest group fractions high, counting ties. Put
+\[
+ d(p)=\frac{p(np-1)}{n-1},\qquad U(p)=2p-d(p),\qquad
+ D=\max\{d(p),pq\}.
+\]
+The minimum expected number of high outputs for the binary problem is $U(p)+D$.
+\end{theorem}
+\begin{proof}
+The largest both-high probability is $D$. The largest union probability is $U(p)$ since the repeated-label values increase on the count grid and independent draws give at most $2p-p^2$. These events give a lower bound by adding their probabilities. Give mass $D$ to both, $1-U(p)$ to neither, and $(U(p)-D)/2$ to each singleton. Every marginal is at least $p$. This law passes all four tests for every pair.
+\end{proof}
+
+\secstart{A coupling for the whole count alphabet}
+Restore the subscript $t$ on the fractions $p_t,q_t$ and on $D_t$. For the fixed histograms let $C^\star$ be the minimum common mean $\E(Y_1+Y_2)$. Decomposing each integer into one plus its high indicators gives a lower bound
+\[
+ L=2+\sum_{t=2}^m\big[U(p_t)+D_t\big]\le C^\star.
+\]
+A different binary coupling at each threshold might fail to give one pair of integer outputs. The next construction is valid at all levels at once.
+
+\begin{theorem}[Joint upper bound]
+For any histograms,
+\[
+ 0\le C^\star-L\le\sum_{t=2}^m(p_t^2-D_t)
+ \le\frac{m-1}{4(n-1)}.
+\]
+\end{theorem}
+\begin{proof}
+For rank $r$ let $e(r)$ be the largest $r$th smallest count across the histograms. Draw $R,S$ independently and uniformly in $[n]$. Put $T=S$ unless $S=R$, in which case redraw $T$ uniformly outside $R$. Then $(R,T)$ is uniform on ordered distinct ranks. Use the common output
+\[
+ \big(e(R),\,\max\{e(S),e(T)\}\big).
+\]
+For different groups this dominates their order statistics at ranks $(R,S)$. For matching groups it dominates their values at $(R,T)$. Either coupling can be implemented by conditioning the finite construction on the actual two counts, with arbitrary choices on null events.
+
+The output minimum equals $\min(e(R),e(S))$ and its maximum equals $\max(e(R),e(T))$. These identities hold on a redraw because $e(S)=e(R)$ then. Exactly a fraction $p_t$ of envelope ranks are high at level $t$. Thus the output both-high probability is $p_t^2$ and the union probability is $U(p_t)$. Subtract $L$ and use $p^2-d(p)=p(1-p)/(n-1)$.
+\end{proof}
+
+If the top fraction is tied at every threshold, the bound gives equality $C^\star=L$. With a unique leader, $q_t\le p_t-1/n$ implies $p_tq_t\le d(p_t)$ on the grid. The upper bound then charges the entire sampling correction at that level. Whether that charge is necessary can depend on other thresholds.
+
+\secstart{An exact three-level obstruction}
+Take two groups. Group $A$ has counts 1 and 3, with fraction $a$ of threes. Group $B$ has counts 1 and 2, with fraction $c$ of twos. Assume $0<a\le c<1$ on the grid of multiples of $1/n$.
+
+\begin{theorem}
+The exact conditional optimum is
+\[
+ C^\star=2+U(c)+U(a)+\max\{d(a)+d(c),2ac\}.
+\]
+For $a<c$ the gap over $L$ equals
+\[
+ \left[\frac{a(1-a)+c(1-c)}{n-1}-(c-a)^2\right]_+,
+ \qquad [z]_+=\max\{0,z\}.
+\]
+\end{theorem}
+\begin{proof}
+The pair $AB$ forces $\Pr(Y_1\ge3,Y_2\ge2)\ge ac$ and $BA$ forces the reversed inequality with coordinates exchanged. The sum of these two event indicators is at most the sum of the both-high indicators at levels 2 and 3. Together with the repeated-group constraints this proves the lower bound.
+
+Write $s=[d(a)+d(c)-2ac]_+$. Use the symmetric output mass matrix $P$ given by
+\begin{align*}
+ P_{33}&=d(a), &P_{23}&=ac-d(a), &P_{13}&=a-ac,\\
+ P_{22}&=s, &P_{12}&=(U(c)-U(a)-s)/2, &P_{11}&=1-U(c).
+\end{align*}
+The entries sum to one. Since $d(a)\le a^2\le ac$, only $P_{12}$ needs checking. For $s=0$ use monotonicity of $U$. Otherwise $P_{12}=(1-c)(c-a)+c^2-d(c)\ge0$.
+
+At levels 3 and 2 the union probabilities are $U(a),U(c)$ and the both-high probabilities are $d(a),2ac-d(a)+s$, respectively. The binary tests therefore cover $AA$ and $BB$. For $AB$ use the two events $Y_1\ge3$ and $Y_2\ge2$. Their probabilities are $a$ and at least $c$, and their intersection has mass $ac$. Their union is thus at least $a+c-ac$. The four tests suffice because each input coordinate has only two possible values. Sample the actual output conditional on its event indicators. Symmetry covers $BA$. Subtracting $L$ gives the gap when $a<c$.
+\end{proof}
+
+\secstart{How large can the loss from separate thresholds be?}
+At $n=3$, histograms $(1,1,3)$ and $(1,2,2)$ give $L=4$ and $C^\star=4+1/9$. Neither threshold has tied leaders. For $a=c$ the preceding formula instead gives a gap of $a(1-a)/(n-1)$ because $D_2=a^2$.
+
+\begin{theorem}[Sharp leading term]
+For $m\ge3$ and $G\ge3$, the supremum over histograms of $C^\star-L$ is
+\[
+ \frac{m-1}{4(n-1)}+O\!\left(\frac{m-1}{n^2}\right)
+\]
+as $n$ grows, uniformly in $m$. Two groups suffice when $m$ is odd.
+\end{theorem}
+\begin{proof}
+Only a lower construction remains. Put $k=m-1$. For even $k$ split levels $2,\ldots,m$ into two consecutive equal blocks. For odd $k=2h+1$ use three consecutive blocks of sizes $h,1,h$. For block $i$ make one group supported on 1 and the final level of that block. Choose the fractions $\beta_i$ at the latter counts strictly decreasing in consecutive steps of $1/n$, with $|\beta_i-1/2|\le3/(2n)$, possible for $n\ge4$. Give all extra groups only ones. On each level $t$ of block $i$ the unique leading tail is $p_t=\beta_i$.
+
+Join levels from different blocks by weighted edges so each level has total incident weight one. In the even case pair the blocks. In the odd case pair $h-1$ levels from each outer block and use weight $1/2$ on each edge of the triangle of leftover levels. The total edge weight is $k/2$.
+
+Write $B_t$ for the output both-high probability. On edge $uv$, the two ordered pairs of the corresponding groups force $B_u+B_v\ge2p_up_v$ by the same cross-event argument. Multiply by edge weights $w_{uv}$ and sum. Since $D_t=d(p_t)$, we obtain
+\[
+ C^\star-L\ge\sum_t\frac{p_t(1-p_t)}{n-1}
+       -\sum_{uv}w_{uv}(p_u-p_v)^2 .
+\]
+This is at least $k/[4(n-1)]-9k/[4n^2(n-1)]-2k/n^2$ by the chosen spacing. The joint upper bound completes the proof.
+\end{proof}
+\secstart{An algorithm for arbitrary ordered batches}
+Allow any label vector in $[G]^b$, with $b\le n$. Work at a fixed tuple of augmented histograms. The following procedure avoids enumerating label sequences.
+
+\begin{theorem}[Permutation prefixes]
+Draw independent uniform permutations $\sigma_i$ of $[n]$, $i=1,\ldots,b$. Starting with $V=\varnothing$, read each permutation up to and including its first rank outside $V$. Emit the largest envelope value in the prefix read. Then add that first outside rank to $V$. This common ordered law can be attained with $Y_i\ge X_i$ for each label vector.
+\end{theorem}
+\begin{proof}
+For a fixed vector, separately maintain sets $V_g$ of previously chosen ranks in each group. Use the first rank of $\sigma_i$ outside $V_{s_i}$ as the live rank, adding it to that group's set. Within each group this gives a uniform ordered sample of distinct ranks. Different groups' samples are independent since they use disjoint independent permutations. This is the required joint input law.
+
+Inductively every $V_g$ is contained in $V$. The rank picked for group $s_i$ must therefore be in the scanned prefix. If it precedes the globally chosen rank it already belongs to $V$, and otherwise it is the new global addition. This proves the induction and shows that the emitted value bounds the count at the group's chosen rank. The visible vector depends only on the envelope and the permutations. Its distribution is independent of the secret labels.
+\end{proof}
+
+\topic{Running on actual requests.}
+Assign ranks to live values by breaking ties uniformly within the full group samples. For each $i$ draw an independent uniform permutation. Swap its first element outside $V_{s_i}$ with the required live rank. Each permutation with that specified first free rank has exactly $n-|V_{s_i}|$ preimages, one for each possible initial free rank. The result is therefore a uniform conditional permutation. Given the live ranks, these constraints factor over positions. Averaging over live ranks at fixed histograms recovers the independent uniform permutation law in the proof.
+
+The same general design is used for all label vectors in this experiment. Switching to the constant-label rule whenever the realized labels agree could reveal that event.
+
+\secstart{The cost of scanning a prefix}
+Suppose $h$ of the $n$ envelope ranks reach level $t$. Before step $i$ the globally occupied set is a uniform $(i-1)$-subset, since each step adds a uniform element from its complement. Let $J$ count its low ranks.
+
+\begin{proposition}
+At step $i$ the probability of a high output is
+\[
+ \Pr(Y_i\ge t\mid H)=
+ \sum_{j=0}^{\min(i-1,n-h)}
+ \frac{\binom{n-h}{j}\binom{h}{i-1-j}}{\binom{n}{i-1}}
+ \frac{h}{n-j},
+\]
+using zero for binomial coefficients outside their range. Above the sum of the single-request minima, the excess in expected total count is at most $(m-1)b(b-1)/(2n)$.
+\end{proposition}
+\begin{proof}
+An occupied low rank neither ends the prefix nor makes the output high. Among the other $n-J$ ranks the first in the fresh permutation is uniform, and $h$ choices make the output high. Average over the hypergeometric law of $J$. The output can exceed the envelope at the permutation's first rank only if that rank is occupied, with probability $(i-1)/n$. The difference is at most $m-1$. Sum over $i$.
+\end{proof}
+
+For a sharper per-level bound put $p=h/n$. The increment over $p$ is $p\E[J/(n-J)]$. Since $J\le i-1$ and $\E J=(i-1)(1-p)$, this is at most $(i-1)p(1-p)/(n-i+1)$. For two requests this procedure implements Section 8. Beyond two we make no general optimality claim.
+
+\topic{Exact checks.}
+We enumerated all permutation paths at five $(n,b)$ settings, namely $(2,2)$, $(3,2)$, $(3,3)$, $(4,2)$ and $(4,3)$. Across all ordered patterns of two labels, 114,784 combinations of paths and labels were checked. Every selected rank was bounded by the emitted rank. Reconstructing the conditional sampler reproduced the entire transcript law for each label vector. The suite also ran 92 inverse-permutation checks, 27 threshold probability checks and 720 randomized implementation trials.
+
+\secstart{Checking the two-request optimum}
+Let $q$ be the proposed common probability vector on $[m]^2$. For each nontrivial upward-closed subset $A$ of the grid, let $r_A$ be the largest input mass on $A$ over all ordered pairs of groups. Solve
+\[
+ \min_q\sum_{u\in[m]^2}(u_1+u_2)q_u,\qquad
+ \sum_{u\in A}q_u\ge r_A,\quad \sum_u q_u=1,\quad q\ge0 .
+\]
+Necessity follows by monotonicity. The flow argument in Section 7 applies without change on the grid, so the constraints suffice. The program enumerates the sets by nonincreasing row boundaries.
+
+\topic{Rational certificates.}
+For prices $y_A\ge0$ and a free scalar $z$, if $z+\sum_{A\ni u}y_A\le u_1+u_2$ for every $u$, any feasible objective is at least $z+\sum_A y_A r_A$. The program converts solver candidates into fractions and checks feasibility on both sides and equality of objectives. A separate formulation assigns a transport plan to each ordered input pair, linking the plans only through the common output law.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Levels & Groups & $n$ & Histograms considered\\
+\midrule
+2&2&2--8&All unordered multisets\\
+2&3&2--5&All unordered multisets\\
+3&2&2--5&All unordered multisets\\
+3&3&2--3&All unordered multisets\\
+4&2&2--3&All unordered multisets\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Each group has exactly $n$ samples. Relabeling groups preserves the problem as all ordered live pairs are considered.}
+
+All 1,250 grid instances had matching rational certificates. All 282 binary cases attained the threshold bound. Of 968 multilevel cases, 96 had $C^\star>L$. In 39 cases the optimum lay strictly between both bounds. The transport program agreed in 77 comparisons to $10^{-8}$. A further overlapping sweep of 165 structured three-level cases at $3\le n\le11$ agreed with Section 9, including 61 positive corrections.
+
+The grid samples combinatorial configurations uniformly by enumeration. Its proportions have no interpretation as frequencies of events in a production system.
+\secstart{A trained language-router replay}
+We reuse the CLINC150 classifiers from \emph{Two Rounds to Route a Request} \cite{router,data}. Its public training code fixes the tokenization, 15,000 training utterances, 3,000 validation utterances and 4,500 in-scope test utterances. We ran the three locally trained checkpoints selected by validation loss for seeds 17, 41 and 79. This is a fresh forward pass through small attention classifiers. No external tools are executed.
+
+Let $w_g$ denote the classifier's root probability of a tool family and $q_{ga}$ its local probability of one of fifteen actions. The serial router reads heads in decreasing order of root probability and stops when all remaining bounds are below the best $w_gq_{ga}$ observed, retaining a $10^{-13}$ margin. Its required count is $X$. Its private group is the \emph{predicted} winning family. Temperature $T$ divides logits before both softmax operations. $T=2$ is a sensitivity check.
+
+\topic{Design.}
+Within each seed and temperature, shuffle the held-out examples in each predicted group. Form as many disjoint blocks of 64 per group as possible. Sort counts with randomized ties, assign the envelope at each rank and actually compute the required additional heads. Freeze the answer before this extra work. Separately compare every prediction and stopping count to an exhaustive pass.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$T$ & Included & Required & Padded & Extra heads & Affected requests\\
+\midrule
+1 & 11,520 & 11,708 & 12,320 & 612 & 350\\
+2 & 11,520 & 12,439 & 14,200 & 1,761 & 843\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Conditional evaluations only. At each temperature 1,980 of 13,500 seed--request pairs fell outside the balanced blocks. They remain in the exhaustive decision check.}
+
+All 27,000 decisions matched. At $T=1$ the added work was $5.23\%$ of required evaluations. Each of 36 blocks gave identical released histograms in all ten groups. The replay treats each group in turn as the focal batch to check marginal behavior. Publishing all ten groups' ordered outputs together would be a different experiment. The replay alone cannot validate joint privacy in deployment.
+
+\secstart{The cost of estimating count laws}
+Pool test frequency tables across the three seeds at each temperature. Treat each normalized row as a discrete law. This describes a mixture over seeds with the seed hidden, conditional on predicted group. Drawing from this law with replacement gives a well-defined numerical example for any $n$. Larger $n$ creates no new evidence about the population.
+
+\begin{center}
+\includegraphics[width=.99\linewidth]{ranks.pdf}
+\end{center}
+\smallnote{\textbf{Figure 1.} Binomial formula evaluated numerically. Solid curves use the sample-based optimum. Dashed lines use the known-law optimum for the same empirical distribution. Horizontal spacing is logarithmic. Vertical scales differ.}
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$T$ & Raw & $C_1$ & $C_{64}$ & $C_{4096}$ & $C_\infty$\\
+\midrule
+1&1.0153&1.1474&1.0669&1.0360&1.0345\\
+2&1.0774&1.6841&1.2307&1.1174&1.1119\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 3.} Empirical mixture. Raw cost averages requests with their observed frequencies. The padded law is common to all groups under the sampling model.}
+
+A second calculation sums the disjoint events that a given group is the first to exceed an integer binomial threshold. It agreed with the product formula at all 56 combinations of seed or mixture, temperature and sample size. The 64-observation calculation describes independent sampling from a fitted law. The balanced replay instead shuffles actual test observations without replacement inside each seed.
+
+\secstart{Two baselines that can mislead}
+\topic{A worker that only receives $X$.}
+Let $P$ be the matrix of group-conditional count probabilities on the observed support and $K$ a common random transition from count to padded count. Exact privacy means $PK=\mathbf1 q^\top$ for some law $q$. Since $P\mathbf1=\mathbf1$, full column rank forces $K=\mathbf1 q^\top$. Every supported count then produces the same law. The no-decrease requirement makes the cheapest such law a point mass at the largest supported count. This is a direct use of a perfect-privacy rank condition \cite{rassouli}.
+
+Rational elimination found full column rank on the observed support for all eight tables. At $T=1$ the individual maxima were 5, 10 and 8. In the pooled table one of 13,500 requests required ten heads. The pooled blind minimum is ten, compared with the known-law group-aware mean of $1.0345$. The blind result is sensitive to rare counts. The group-aware worker also has a different interface and trust requirement.
+
+\topic{A frozen map fitted on validation data.}
+Another approach fits the known-law quantile rule of Section 5 on the validation split. For a group and count unseen in that split we used identity padding. For resulting test output laws $Q_g$ we measure the smallest common variation radius
+\[
+ \rho=\min_Q\max_g \tfrac12\sum_y|Q_g(y)-Q(y)|.
+\]
+A linear program with absolute-value auxiliaries computes the radius. Each temperature uses its own pooled validation fit.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$T$ & Raw radius & Frozen-map radius & Unseen test rows\\
+\midrule
+1&.008002&.016262&13\\
+2&.014794&.025214&32\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 4.} Both pooled examples had a larger radius after the frozen transformation. This direction also held in each individual run.}
+
+The map was exact on its fitting distribution. Its out-of-sample behavior illustrates the distinction between fresh augmented samples and a fixed calibration table. These descriptive differences have no population-level significance claim.
+
+\secstart{Precedents and remaining questions}
+Exact prediction motivates the count metric \cite{router}. Object padding with service constraints is established \cite{padding}. The distinction between a group-aware controller and a group-blind kernel also has close precedents \cite{rassouli,blind}. There is no new cryptographic primitive in these results.
+
+Matching empirical ranks is central to quantile normalization \cite{bolstad}. Chzhen et al.\ give distribution-free marginal fairness results through sample ranks and group quantiles \cite{fair}. Liu et al.\ also use quantile alignment \cite{liu}. We require the output to dominate the original count. The maximum replaces an average, and completeness \cite{watson} gives a converse across all parameter-independent rules. The sharp two-request gap and the permutation construction address the ordered law when labels may repeat. Searching the adjacent literatures does not establish priority.
+
+The practical question is whether reference acquisition, queuing and batching costs permit a useful implementation with a count-only observer. The mathematical question is the exact optimum for general mixed batches of length three or more. A fresh proof would also be required for a streaming worker unable to observe the full augmented block.
+
+\begingroup\small
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{watson} G. S. Watson. \href{https://doi.org/10.1111/j.2517-6161.1957.tb00262.x}{Sufficient Statistics, Similar Regions and Distribution-Free Tests}. JRSS B, 1957.
+\bibitem{hoeff} W. Hoeffding. \href{https://doi.org/10.1080/01621459.1963.10500830}{Probability Inequalities for Sums of Bounded Random Variables}. JASA, 1963.
+\bibitem{strassen} V. Strassen. The Existence of Probability Measures with Given Marginals. Annals of Mathematical Statistics 36, 423--439, 1965.
+\bibitem{router} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/0edb3fce40fd6aaa1e30c94a68eaca916c4f768b/inference-lab/two-round/Two-Rounds.pdf}{Two Rounds to Route a Request}. Working paper, 2026.
+\bibitem{data} S. Larson et al. \href{https://aclanthology.org/D19-1131/}{An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction}. EMNLP-IJCNLP, 2019.
+\bibitem{rassouli} B. Rassouli and D. G\"und\"uz. \href{https://arxiv.org/abs/1712.08500}{On Perfect Privacy}. arXiv 1712.08500.
+\bibitem{padding} A. C. Reed and M. K. Reiter. \href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}. arXiv 2108.01753.
+\bibitem{blind} Q. Zhou and J. Mare\v{c}ek. \href{https://arxiv.org/abs/2310.11407}{Group-blind Optimal Transport to Group Parity and its Constrained Variants}. arXiv 2310.11407.
+\bibitem{bolstad} B. M. Bolstad et al. \href{https://doi.org/10.1093/bioinformatics/19.2.185}{A Comparison of Normalization Methods for High Density Oligonucleotide Array Data Based on Variance and Bias}. Bioinformatics, 2003.
+\bibitem{fair} E. Chzhen et al. \href{https://arxiv.org/abs/2006.07286}{Fair Regression with Wasserstein Barycenters}. NeurIPS, 2020, Proposition 4.1.
+\bibitem{liu} M. Liu et al. \href{https://papers.neurips.cc/paper_files/paper/2022/file/4b52b3c50110fc10f6a1a86055682ea2-Paper-Conference.pdf}{Conformalized Fairness via Quantile Regression}. NeurIPS, 2022.
+\end{thebibliography}\endgroup
+\end{document}
