@@ -1,0 +1,282 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Scheduling Fresh TLS Authentication},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum network security, cryptographic migration, Refresh-Capacity},pdfsubject={A byte budget for quantum network control channels}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Scheduling Fresh TLS Authentication}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum network security \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries Scheduling Fresh TLS Authentication\par}
+\vspace{6pt}
+{\large A byte budget for quantum network control channels\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/refresh-capacity}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Refresh-Capacity.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A controller that opens short TLS connections must sometimes obtain fresh server certificate authentication. How should it place these handshakes if all connections have deadlines? For an ordered, shared byte budget, we give a linear feasibility test at fixed rate and a separate algorithm that minimizes the full-handshake count. We measure 99 local TLS 1.3 exchanges and reuse the release times of 10,500 Delft entanglement requests as a hypothetical reconnect workload. Of 36 cases, 13 benefit from scheduling beyond the simple rule of waiting for expiry. In one case the smallest possible count of full exchanges costs 2,248 kbit/s. One additional full exchange permits 2,200 kbit/s. Both figures are exact within the model. Neither is measured network throughput.
+\end{abstract}
+
+\section{The planning question}
+An optical controller may have to renew a session, recover a device connection or contact a separate service. Should an eligible connection resume if there is a busy interval just ahead? The local choice spends fewer bytes. It can also leave the next full certificate exchange inside that busy interval.
+
+Consider an operator who already knows which peers may resume, what authentication is required and how long prior authentication may count. We hold those rules fixed. The operator can compare three budgets: fresh authentication on every connection, the first connection after expiry, and the best feasible placement with the same age limit.
+
+\smallnote{The setting is the classical channel of a quantum network. The arithmetic also applies to other ordered connections with reusable credentials. No quantum transmission or deployed controller was tested.}
+
+\secstart{What can count as fresh?}
+
+TLS 1.3 allows a client and server to establish a connection using a pre-shared key from a prior session. A ticket can be renewed on a resumed connection. Its issue time therefore need not reveal when the server last presented its certificate. RFC 9846, sections 2 and 4.7.1, describes resumption and limits ticket use \cite{tls}. OpenSSL explicitly restores verification results on reuse \cite{ossl}.
+
+\topic{The policy.} Each job is a new connection. A full job obtains fresh certificate-based server authentication, possibly with the same certificate as before. A resumed job uses a valid ticket from the preceding eligible connection. Only a full job resets the policy clock. The clock starts at that job's request release, a conservative timestamp relative to successful verification. Policy age is checked at the next request's release. The first job must be full.
+
+\topic{Conditions outside the clock.} Tickets must be usable when service starts. The endpoint, identity, trust policy and application scope must permit reuse. A trust change or a mandatory recheck takes precedence. If the system cannot resume, replan with the extra full job or reject the service promise. The experiments assume no such change. No early data is sent. We recommend a separate authorization decision for quantum resources, consistent with the security goals of \cite{qarch}.
+
+\topic{What prior work supplies.} Recent work predicts transport latency changes from packet and flight boundaries in post-quantum TLS and QUIC \cite{thresholds}. An AWS study separates hybrid key exchange from the authentication work avoided by resumption \cite{aws}. We ask where to put fresh exchanges over a series of jobs. We use standard queue workload bounds and difference constraints \cite{network,temporal}. The specialized results are the two scans below and a reproducible count-versus-rate example. We make no priority claim for the underlying methods.
+
+\secstart{Bytes from a local TLS implementation}
+
+We connect a client and server using memory BIOs in OpenSSL 3.5.10. Each profile permits a single group, signature scheme and cipher suite, \texttt{TLS\_AES\_256\_GCM\_SHA384}. Within a profile the server uses one locally generated self-signed leaf trusted by the client. The client verifies the exact leaf and the hostname \texttt{controller.invalid}. Neither a network interface nor a public trust service is involved.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Classical & Hybrid & Hybrid + ML-DSA\\
+\midrule
+Leaf DER &269 &269 &5,459\\
+Full client to server &291&1,467&1,467\\
+Full server to client &888&1,976&10,411\\
+\textbf{Full total $F$} &1,179&3,443&11,878\\
+Resumed client to server &562&1,738&1,738\\
+Resumed server to client &496&1,584&1,584\\
+\textbf{Resumed total $R$} &1,058&3,322&3,322\\
+\midrule
+Extra bytes for fresh authentication &121&121&8,556\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Bytes transferred, including one new ticket. Leaf size is descriptive and already included in full exchanges. Shutdown, application data and transport framing are excluded.}
+
+The first profile uses X25519. The others use X25519MLKEM768. The first two use Ed25519 for full authentication, the third ML-DSA-65. The NIST standards specify the component algorithms \cite{nist}. A profile here describes a library configuration.
+
+Each of eleven groups per profile contains a full connection followed by two resumptions with successive tickets. We check the group at the client and reuse at both endpoints. Sizes were constant within each profile and mode. Longer consecutive reuse in the model assumes that these sizes persist. A real certificate chain, ticket size or client authentication requirement warrants a new measurement.
+
+\secstart{A shared byte budget with two deadlines}
+Let integer releases $0\le t_1<\dots<t_n$ be in microseconds, with a common positive deadline offset $D$ and age limit $A\ge0$. Work runs in order, as early as possible, one connection at a time. Both directions consume a common resource of $C$ kbit/s. A byte occupies $8000/C$ microseconds. We ignore propagation, computation, other traffic and protocol stalls. This idealization isolates the offered serialization work.
+
+Write $x_j=1$ for a full connection and $x_j=0$ for a resumption. Set $B_0=0$, $B_j=\sum_{i\le j}x_i$, $w=8000R$ and $g=8000(F-R)>0$. With $p_j=\min\{i:t_i\ge t_j-A\}$, freshness is exactly
+\[
+                  B_j\ge B_{p_j-1}+1.                         \tag{1}
+\]
+This counts a job on the age boundary as eligible. The last full request can be at most $A+D$ old at completion. Requiring age $A$ at completion would be a different constraint.
+
+Scaled finish time $E_j$ equals $C$ times ordinary finish time. With $E_0=0$, the service and deadline conditions are
+\[
+ E_j=\max\{E_{j-1},Ct_j\}+w+gx_j,\qquad E_j\le C(t_j+D). \tag{2}
+\]
+
+\begin{lemma}
+Absent a rate limit, making the first job full and repeating at the first uncovered release minimizes the number of full jobs.
+\end{lemma}
+\begin{proof}
+The first job is forced. Given this greedy prefix, let $k$ be the first uncovered job. A feasible continuation must have another full job after the prefix's last full job and no later than $k$. Move the last such job to $k$ and discard any earlier extras in that interval. The prefix still covers jobs before $k$, and the new full job reaches at least as far. Iteration proves the claim.
+\end{proof}
+
+\secstart{A linear feasibility test}
+At a fixed $C$, keep states indexed by the most recent full release. At any one index the earliest finish dominates. To avoid updating every state after every release, define
+\[
+ L_0=0,\quad L_j=\max\{L_{j-1},Ct_j-(j-1)w\},\quad
+ U_j=C(t_j+D)-jw .
+\]
+A state stores its last full release and a number $h$. Its residual finish time $E_j-jw$ is $\max\{h,L_j\}$.
+
+\begin{theorem}
+Feasibility is decided by a double-ended queue in $O(n)$ arithmetic operations and $O(n)$ space.
+\end{theorem}
+\begin{proof}
+Subtract $jw$ in (2). A resumed job leaves $h$ unchanged. A full job can follow any feasible previous prefix. All such extensions now have the same last full release $t_j$, so retain only the smallest new tag
+\[
+                 h_*=\max\{L_j,\min h\}+g .
+\]
+Use $h_*=L_1+g$ on the first job. This computation precedes expiry removal, since the new full job can follow an expired state.
+
+If $L_j>U_j$, reject. For resumptions drop releases before $t_j-A$ and tags above $U_j$. If $h_*\le U_j$, discard every remaining tag at least $h_*$ and insert $(t_j,h_*)$. A later full release with no larger tag can follow every continuation of the discarded state. It expires no earlier and its finish remains no later by monotonicity of (2).
+
+Thus the queue preserves a dominating representative for each feasible state. Releases and tags both increase from front to back. Age removals are at the front, while deadline and dominance removals are at the back. Reject an empty queue after any step. By induction a nonempty final queue certifies feasibility. Each insertion and removal is charged once.
+\end{proof}
+\smallnote{Feasibility is monotone in rate by ordinary service times. Binary search on positive integers through $\lceil 8000nF/D\rceil$ suffices because all work fits in $D$ at that rate.}
+
+\secstart{Recovering the fewest full exchanges}
+A dominating time state can hide a schedule with fewer full jobs. For that objective we retain counts in a separate computation.
+
+\begin{theorem}
+At a fixed rate, the componentwise least feasible cumulative vector $B$ exists whenever the instance is feasible. A pair of repeated linear scans computes it in $O(n^2)$ operations and $O(n)$ space.
+\end{theorem}
+\begin{proof}
+Expand (2) from the last idle point, equivalently taking the maximum over all starting indices. All deadlines hold if and only if for each $1\le i\le j\le n$,
+\[
+  (j-i+1)w+g(B_j-B_{i-1})\le C(t_j+D-t_i). \tag{3}
+\]
+Indeed the terms in the maximum are $Ct_i$ plus the work from $i$ to $j$, by induction on $j$. Write $z_i=iw-Ct_i$. For fixed $i$ the entire family (3) is equivalent to
+\[
+ B_{i-1}\ge\left\lceil
+ \frac{\max_{j\ge i}(gB_j+z_j-CD)-z_i+w}{g}
+ \right\rceil. \tag{4}
+\]
+Take the maximum before rounding, since ceiling is monotone. Each individual bound is $B_v\ge B_u+b$ with constant integer $b$, since $B_u$ passes unchanged through the ceiling.
+
+Initialize all labels to zero. Sweep forward, raising $B_j$ to at least $B_{j-1}$ and the bound (1). Sweep backward raising $B_{i-1}$ to at least $B_i-1$ and (4). The suffix maximum is updated once per index. Each source has its current value when incorporated and is unchanged for the rest of that backward scan. The $p_j$ can be prepared by a forward pointer, or by binary search as in the reference implementation.
+
+\clearpage
+\noindent Each update preserves a lower bound on every feasible vector. Reject if $B_i>i$, which also fixes $B_0$ at zero. At a fixed point, increments are either zero or one. The vector satisfies (1) and (3), so those increments yield a schedule. The invariant then gives componentwise minimality and minimizes $B_n$.
+
+For termination consider directed edges $u\to v$ with weights $b$. Each complete sweep enforces at least the bounds from the labels at its start. After $k$ sweeps, the labels therefore dominate the weights of all walks of length at most $k$ starting at any zero-initialized vertex. Every computed label is itself attained by a walk. A feasible instance has no positive cycle by summing its inequalities. Delete nonpositive cycles to leave a simple path of at most $n$ edges with no smaller weight. Thus $n$ sweeps and one stability check suffice whenever feasible. Failure to stabilize in this limit implies infeasibility.
+\end{proof}
+
+\topic{Why the early exit is sound.} Record the source of each strict increase, including the maximizing suffix index for (4). On a stored edge, the current labels satisfy $B_v\le B_u+b$ because $B_u$ may have risen since assignment. On a cycle choose the vertex updated last. Its outgoing edge is strict, since its successor was last assigned before this increase. No edge is a self-loop. Summation gives strictly positive cycle weight. This certifies impossibility. Replacing pointers on ties would invalidate the argument.
+
+\topic{Obtaining both optima.} Use the queue to find the minimum feasible integer rate, then recover a plan by the scans. To insist on at most $K$ full jobs, accept a rate precisely when a plan exists and its least count is at most $K$. Binary search applies again. If $K$ is below the preceding lemma's minimum, no rate suffices. The released solver replays returned plans through (2) and checks ages directly.
+
+\secstart{Replay on an experimental request clock}
+
+Pompili, Delle Donne and colleagues released the records of a Delft link-layer experiment \cite{delft,data}. From the fidelity-versus-rate sweep we take all 10,500 client creation timestamps in order. Subtract the first release and preserve every gap. We impose one new connection per request as a stress scenario. The real client did not supply a trace of TLS connections. The request clock reflects a sequential experiment, so changing its connection policy in practice might change future arrivals.
+
+We combine the three measured profiles with deadlines of 10, 50, 100 and 500 ms and age limits of 20, 100 and 1,000 ms. These limits explore the model. They have no normative status. Each entry below gives the least integer rate in kbit/s for the indicated policy.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Profile & $D$ (ms)&$A$ (ms)& All full & Expiry & Optimal\\
+\midrule
+Classical &100&100&370&341&339\\
+Hybrid &100&100&1,081&1,052&1,049\\
+Hybrid + ML-DSA &100&100&3,727&1,674&1,601\\
+\midrule
+Hybrid + ML-DSA &10&1,000&16,356&9,503&9,503\\
+Hybrid + ML-DSA &50&1,000&4,341&2,257&2,200\\
+Hybrid + ML-DSA &100&1,000&3,727&1,235&1,206\\
+Hybrid + ML-DSA &500&1,000&2,229&688&641\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The expiry rule already attains the optimum in 23 of the 36 cases. It ties in all twelve cells at $A=20$ ms. The maximum reduction relative to expiry is $47/688=6.83\%$. Every comparison holds the handshake profile fixed. The larger drop from 2,229 to 688 in the last row comes from permitting resumption at all. Scheduling explains only the remaining 47.
+
+\secstart{Why more bytes can require less capacity}
+
+Fix hybrid key exchange and ML-DSA-65, $A=1$ s and $D=50$ ms. At least 1,087 full jobs are mandatory by the expiry lemma. The scans show that 1,087 are feasible at 2,248 kbit/s, while 2,247 requires 1,088. At 2,200 the least count remains 1,088. No plan fits at 2,199. By monotonicity these four decisions identify the full tradeoff.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrc@{}}
+\toprule
+Policy & Full jobs & kbit/s & Limiting pair & Window ($\mu$s)\\
+\midrule
+First after expiry &1,087&2,257&4,298--4,299&53,900\\
+Best at 1,087 &1,087&2,248&2,090--2,091&54,100\\
+Least rate &1,088&2,200&1,231--1,232&55,280\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each pair in its own plan requires one full exchange and one resumption. The common work is 15,200 bytes. For example, jobs 2,090 and 2,091 are 4,100 microseconds apart. Equation (3) requires
+\[
+              C\ge \left\lceil\frac{8000\cdot15{,}200}{54{,}100}
+                         \right\rceil=2{,}248 .
+\]
+The least-rate schedule resumes both of those jobs and both jobs in the expiry row's pair. Its own limiting pair has a longer window. The additional 8,556 bytes over the whole trace therefore coexist with a $48/2248=2.14\%$ smaller budget. Repositioning full jobs matters. Simply adding a full job at a fixed position without changing any others can only increase work.
+
+\smallnote{Pair numbers are one-based. Each pair witnesses the lower bound for that specific bitmap. Optimality over all bitmaps follows from the scans, not from the three pairs alone.}
+
+\secstart{Checks and the decision to instrument}
+
+\topic{Falsification.} The independent small-case oracle enumerates all bitmaps, tests coverage by direct membership and computes the rate for every contiguous block. It checks both the threshold and the least count at every candidate rate and one unit below. The exhaustive grid covers 3,255 instances up to length five. Another 1,500 seeded instances reach length nine. All 37,908 rate checks agree. These deterministic cases probe arithmetic and boundary conventions. They are not random samples from a network population.
+
+\topic{Replication.} The supplied trace reader checks the archive digest and source tables. The replay recomputes every threshold, validates the plan at the optimum and rejects the preceding rate. A separate comparison during internal review tracked earliest completion by last full release and count. It agreed on all 36 optimal rates and corresponding minimum counts. The released tests can be run without the review implementation. File \texttt{witness.json} reports the limiting pairs and their counts under each policy.
+
+\topic{What would change the result?} For an operator the first observation to obtain is the frequency of actual reconnects per eligible endpoint. A persistent connection might remove this workload. For a reconnecting client, collect authorized, aggregate byte sizes for both modes including the real certificate chain. Check ticket acceptance and application policy independently. Retain direction and flight timing to test how much of the resource is actually shared.
+
+\topic{A practical rejection criterion.} If existing expiry scheduling already meets the queue bound at the chosen policy and capacity, there is no need for a more complex optimizer for that feasibility decision. Otherwise, use the offline optimum to decide whether an online scheduling study is worthwhile. Validate that study on later arrivals with real processing times, packetization, round trips and ticket failures before attributing a gain to a controller. A failed freshness check must never be overridden to meet a rate target.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{tls}
+E. Rescorla. \emph{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 9846, July 2026. Supersedes RFC 8446.
+\href{https://www.rfc-editor.org/rfc/rfc9846.html}{RFC Editor}.
+
+\bibitem{ossl}
+OpenSSL Project. OpenSSL 3.5 documentation.
+\href{https://docs.openssl.org/3.5/man3/SSL_get_verify_result/}{Verification result and session reuse},
+\href{https://docs.openssl.org/3.5/man3/SSL_CTX_set_num_tickets/}{ticket policy} and
+\href{https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/}{negotiated group}.
+
+\bibitem{qarch}
+W. Kozlowski et al. \emph{Architectural Principles for a Quantum Internet}. RFC 9340, 2023.
+\href{https://www.rfc-editor.org/rfc/rfc9340.html}{IRTF}.
+
+\bibitem{thresholds}
+D. Rive Tolokoum, Y. B. Mbezoa and H. Tale Kalachi. Predicting transport-induced latency thresholds in post-quantum TLS 1.3 and QUIC handshakes. Preprint, December 2026.
+\href{https://arxiv.org/abs/2612.12600}{arXiv:2612.12600}.
+
+\bibitem{aws}
+J. Williams, J. Massimo and R. Panjala.
+\href{https://aws.amazon.com/blogs/security/make-post-quantum-cryptography-updates-routine-with-aws-lc/}{Make post-quantum cryptography updates routine with AWS-LC}. AWS Security Blog, 25 November 2026.
+
+\bibitem{network}
+J.-Y. Le Boudec and P. Thiran. \emph{Network Calculus}. Springer, 2001.
+\href{https://leboudec.github.io/netcal/}{Authors' online edition}.
+
+\bibitem{temporal}
+R. Dechter, I. Meiri and J. Pearl. Temporal constraint networks. \emph{Artificial Intelligence} 49, 61--95 (1991).
+\href{https://doi.org/10.1016/0004-3702(91)90006-6}{DOI}.
+
+\bibitem{nist}
+NIST. Module-lattice standards, 2024.
+\href{https://doi.org/10.6028/NIST.FIPS.203}{FIPS 203, key encapsulation} and
+\href{https://doi.org/10.6028/NIST.FIPS.204}{FIPS 204, digital signatures}.
+
+\bibitem{delft}
+M. Pompili, C. Delle Donne et al. Experimental demonstration of entanglement delivery using a quantum network stack. \emph{npj Quantum Information} 8, 121 (2022).
+\href{https://doi.org/10.1038/s41534-022-00631-2}{DOI}.
+
+\bibitem{data}
+M. Pompili, C. Delle Donne et al. Experimental data, 4TU.ResearchData, version 1, 2021.
+\href{https://doi.org/10.4121/16912522.v1}{10.4121/16912522.v1}, CC BY 4.0. Transformation to relative microseconds described in Section 7.
+\end{thebibliography}
+
+\end{document}

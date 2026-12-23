@@ -1,0 +1,215 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Key Expiry Without Guesswork},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quantum networking, key management, Key-Expiry},pdfsubject={Separating storage capacity from the age of a key batch}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Key Expiry Without Guesswork}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum network operations \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries Key Expiry Without Guesswork\par}
+\vspace{6pt}
+{\large Separating storage capacity from the age of a key batch\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/key-expiry}{Code and results} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Key-Expiry.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A full key store can contain too little usable material. We give an exact test for a finite service trace with an age limit, free disposal and the ability to retain the youngest units. The feasible pairs of storage capacity and maximum age form a rectangle unbounded above. Both lower endpoints take linear time to compute. A failed age test has a certificate that no increase in capacity can remedy. In a replay of normalized railway measurements with modeled demand at 95\% of the reference rate, the COW series needs an age allowance of 1,530 seconds under either rate convention with fresh opening stock. Giving the opening stock one hour of prior age changes one estimate to 3,710 seconds. The calculated thresholds describe service feasibility under fixed assumptions. Lifetime policy remains an external constraint.
+\end{abstract}
+
+\section{Which intervention can restore service?}
+A storage shortfall suggests two very different remedies. An operator might provide more room for incoming material or secure an earlier refill. A rule requiring prompt deletion can make the first remedy ineffective. The distinction matters whenever unused material ages while applications continue to request service.
+
+The ETSI application interface includes a time-to-live parameter for a dedicated store \cite{etsi}. It gives a reason to examine expiry. Our model uses the birth time of each batch and an inclusive eligibility boundary. A service-level erasure event can have different semantics.
+
+We hold the approved lifetime fixed when interpreting feasibility. A calculated minimum above that limit rejects the proposed load and receipt plan. It supplies no reason to retain material beyond the authorized deadline. We examine count histories alone, without reading key values or assessing any cryptographic primitive.
+
+\secstart{A store with replaceable stock}
+Service takes place at boundaries $t_1<\cdots<t_n$, following $t_0$. At $t_0$ a store contains $B$ unused units of common prior age $a\ge0$, so their birth time is $t_0-a$. At $t_j$ there are $s_j$ new units born at that boundary and a request for $d_j$ units. All counts are nonnegative integers.
+
+A unit born at $v$ is eligible at $t_j$ if $v\le t_j$ and $t_j-v\le L$. Expired units leave first. New receipts can serve the present request directly, including when $B=0$. At most $B$ units remain between boundaries. The system can discard older stock in favor of fresh receipts. Every unit can be used at most once. Deadlines are hard and the trace has no terminal inventory requirement.
+
+\topic{Three consequences of the conventions.}
+The limit applies between events, so a same-time receipt can serve a request larger than the store. Where the implementation must stage an entire batch in storage before use, the model can understate required capacity. The model also assumes the ability to retire the same unused units consistently at both ends. A local decision to discard an arbitrary unit does not establish that ability.
+
+\topic{Two slots.}
+Let $t=(0,10,20)$, opening age zero, receipts $(3,0)$ and requests $(1,2)$. Two units must survive from the first boundary to the second. A store of size one fails regardless of lifetime. A lifetime of nine seconds fails regardless of room. At $B=2$ and $L=10$ the first receipt serves one request and leaves exactly two fresh units. These are the two independent thresholds in the simplest case.
+
+\topic{Scope.}
+The feasibility problem takes quantities and dates as given. It does not optimize a generation process that reacts to a low store. No delivery delay, authentication overhead or reservation for a different customer may be silently deducted from the available counts. Those constraints require separate inputs or a different model.
+
+\secstart{A certificate at each boundary}
+Write $[z]_+=\max(0,z)$. Working backward, define
+\[
+ R_{n+1}=0,\qquad R_j=[d_j-s_j+R_{j+1}]_+ .
+\]
+Thus $R_j$ is the largest nonnegative sum of $d_i-s_i$ over prefixes of the suffix starting at $j$. In particular there is an end $q\ge j$ attaining any positive $R_j$.
+
+Let $A_j(B,L)$ count all units born before $t_j$ that would still be fresh at $t_j$ if none had been used, including the opening stock when eligible. Then
+\[
+ A_j=B\,\mathbf 1_{\{t_j-t_0+a\le L\}}+
+ \sum_{k<j,\ k\ge1}s_k\mathbf 1_{\{t_j-t_k\le L\}} .
+\]
+
+\begin{theorem}[Exact feasibility]
+The entire trace can be served if and only if
+\[
+                 R_j\le\min(B,A_j(B,L))\qquad(1\le j\le n).
+\]
+\end{theorem}
+\begin{proof}
+Any policy must carry at least $R_j$ eligible units into $j$ before the new receipt. Otherwise it lacks enough units for the prefix attaining $R_j$, even if no further losses occur. The carried stock cannot exceed either bound.
+
+For sufficiency serve the oldest eligible units first, then discard oldest overflow. After every event the retained units form a youngest suffix of all units born so far, with a fixed order for ties. This holds initially. Expiry removes an initial part, receipts append a new block and service and overflow each remove an initial part. Let $Y_j$ be the carried eligible count immediately before receipt $j$. Then
+\[
+ Y_1=\min(B,A_1),\qquad
+ Y_{j+1}=\min(B,Y_j+s_j-d_j,A_{j+1}).
+\]
+Indeed the intersection of two youngest suffixes has size equal to the smaller size. Starting with $Y_1\ge R_1$, the recurrence for $R_j$ gives $Y_j+s_j-d_j\ge R_{j+1}\ge0$. Both other bounds dominate $R_{j+1}$ by hypothesis. Induction completes the construction.
+\end{proof}
+
+\secstart{The capacity and lifetime thresholds}
+Put $S_j=\sum_{k=1}^j s_k$ and $S_0=0$. Define $B_*=\max_j R_j$, using zero for an empty trace. For every $j$ with $R_j>0$ define a required age $\lambda_j$. If $S_{j-1}<R_j$, put
+\[
+               \lambda_j=t_j-t_0+a .
+\]
+Otherwise define
+\[
+ k_j=\max\{k\in[1,j-1]: S_{k-1}\le S_{j-1}-R_j\},
+ \qquad \lambda_j=t_j-t_{k_j}.
+\]
+The latter is the age of the oldest unit among the youngest $R_j$ previous receipts. Use $\lambda_j=0$ when $R_j=0$.
+
+\begin{theorem}[Separation]
+With $L_*=\max_j\lambda_j$ and empty maximum zero, the feasible set is exactly $B\ge B_*$ and $L\ge L_*$. Both endpoints and limiting indices take $O(n)$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+Once $B\ge B_*$, every date with eligible opening inventory has at least $R_j$ raw eligible units. If later births are insufficient, eligibility of the opening batch is necessary. Otherwise later births alone suffice exactly when the latest suffix totaling at least $R_j$ is still eligible. This is the threshold defined by $k_j$. Apply the preceding theorem at every date.
+
+For the scan put $W_j=S_{j-1}-R_j$. When $R_j>0$, $W_{j+1}=W_j+d_j$. When $R_j=0$, $R_{j+1}\le s_j-d_j$ implies $W_{j+1}\ge W_j+d_j$. Hence $W_j$ never decreases. In the nonnegative region, advance a prefix pointer until the first $S_k>W_j$ whenever $R_j>0$. That index is $k_j$ since $S_{j-1}>W_j$. The pointer advances at most $n$ times.
+\end{proof}
+
+\topic{A checkable explanation.}
+Report the critical service date, the required oldest birth and the deficit interval attaining $R_j$. A shorter lifetime leaves too few usable units on entry to that interval even with unlimited space.
+
+\secstart{The opening inventory has a clock}
+Only dates with $R_j>S_{j-1}$ require the opening inventory. Define
+\[
+ \mathcal J=\{j:R_j>S_{j-1}\},\qquad
+ L_{\rm new}=\max_{j\notin\mathcal J}\lambda_j .
+\]
+If $\mathcal J$ is nonempty let $T_{\rm last}=\max_{j\in\mathcal J}(t_j-t_0)$.
+\begin{corollary}[Opening-age budget]
+When $\mathcal J$ is nonempty the lifetime threshold as a function of prior age is $\max(L_{\rm new},T_{\rm last}+a)$. For an approved limit $L\ge L_{\rm new}$ the permissible opening ages satisfy $0\le a\le L-T_{\rm last}$. If $\mathcal J$ is empty the opening age is immaterial.
+\end{corollary}
+\begin{proof}
+In the opening-dependent group every required age increases by exactly $a$ from its value at age zero. In the other group none depends on $a$. Taking the larger maximum gives the first statement. Solving that inequality for a nonnegative age gives the second, including an empty interval when $L<T_{\rm last}$.
+\end{proof}
+
+\topic{Intervals of possible ages.}
+If opening age is known only to lie between $a_-$ and $a_+$, a certificate valid for the entire interval uses $a_+$. This remains sufficient for a mix of ages each bounded by $a_+$ because replacing an older birth by a younger one can only enlarge the eligible set. It is also necessary if all units at age $a_+$ are possible.
+
+\topic{Where the result fails.}
+A device that must reject all receipts whenever full may benefit less from fresh supply. For $t=(0,1,2)$, $B=1$, $a=0$, $L=1$, $s=(1,0)$ and $d=(0,1)$, rejecting the first receipt leaves only a unit that expires before service. Replacing the opening unit succeeds. The count certificate presumes that replacement is permitted, coordinated and complete.
+
+\secstart{A replay on two railway series}
+The measured inputs are normalized quantum key rates, recorded at irregular times on railway fiber \cite{rail,data}. The COW file has 16,555 samples and T12 has 11,050, from 24 January to 13 February 2023. For each gap of duration $\Delta t$ seconds, credit $\Delta t$ times the earlier rate at the end of the gap. Repeat using the later rate. Neither hold convention observes actual within-gap arrival times.
+
+Modeled demand in a gap is $\alpha\Delta t$. The table reports $B_*$ in normalized rate-seconds and $L_*$ in seconds, with $a=0$. We scale counts by $10^9$ before optimization. Each entry is conditional on the slot convention.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Series & Load & \multicolumn{2}{c}{Earlier reading} & \multicolumn{2}{c}{Later reading}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+& $\alpha$ & $B_*$ & $L_*$ & $B_*$ & $L_*$\\
+\midrule
+COW & 0.90 & 902.13 & 1,320 & 997.98 & 1,330\\
+ & 0.95 & 1,064.67 & 1,530 & 1,161.62 & 1,530\\
+ & 0.99 & 3,273.24 & 3,400 & 3,342.93 & 3,400\\
+ & 1.00 & 9,824.57 & 9,850 & 10,259.58 & 10,290\\
+\midrule
+T12 & 0.90 & 47.93 & 450 & 50.47 & 610\\
+ & 0.95 & 207.48 & 470 & 176.55 & 610\\
+ & 0.99 & 5,847.42 & 6,210 & 6,214.21 & 6,540\\
+ & 1.00 & 13,842.65 & 14,130 & 14,380.72 & 14,620\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Two different limiting quantities.}
+At load 0.95, changing the T12 hold convention reduces the minimum capacity from 207.48 to 176.55 yet raises the minimum lifetime from 470 to 610 seconds. A sweep on capacity alone can favor the interpretation that needs older units. For a plan tested against both holds, take the larger capacity and the larger age threshold separately. These two scenarios do not bound all possible interpolations.
+
+\secstart{A retention policy as a service test}
+Consider an illustrative 1,800-second age ceiling on the COW series at 0.95 load. At opening age zero both conventions pass the age test. Under the earlier hold there is no opening-dependent date. The later hold needs opening stock through elapsed second 110, giving a maximum opening age of 1,690 seconds. With one hour of prior age the later convention requires a lifetime of 3,710 seconds. The earlier convention still needs only 1,530.
+
+A conservative planner keeping the 1,800-second limit could require fresher starting stock or a different first delivery. The certificate identifies a date on which even a larger store of the same older units fails. A proposed earlier replenishment must be evaluated as a new trace because changed supply alters later deficits.
+
+\topic{An accounting check.}
+For each replay we independently simulate a queue of stamped batches. Before every receipt we remove expired units from its front. After receipt we remove requests and any excess over capacity from that same end. Successful histories obey
+\[
+ B+\sum_j s_j=\sum_j d_j+E+O+F ,
+\]
+where $E$ is expiry, $O$ is overflow and $F$ is final stock. Their values are archived for each of the 32 profiles, including both opening ages.
+
+\topic{Tests of necessity.}
+At each calculated endpoint pair, the explicit queue served the full modeled load. Reducing capacity by one integer unit failed even with $10^7$ extra seconds of age allowance. Reducing the lifetime by one second failed even after increasing capacity from $B_*$ to $2B_*+1$. These comparisons verify the reported boundary on these specific profiles. The proof supplies the general necessity.
+
+A live evaluation needs synchronized generation, acceptance, retirement, expiration and demand event counts, plus the actual age of the opening inventory. A normalized rate trace lacks all but a proxy for the first of these. The measured inputs alone cannot establish overflow or expiry in the original network.
+
+\secstart{Prior work and independent checks}
+Classical perishable-inventory research includes optimal issuance and disposal \cite{haijema} and finite lifetimes with capacity constraints \cite{sargut}. Here supply is prescribed, overflow retirement is free and every unit shares the same age rule. Our claim is the resulting two-threshold test, including a separate allowance for existing stock. An equivalent test under other terminology remains possible.
+
+\topic{Direct state enumeration.}
+For each slot, retain every submultiset of unexpired births that fits the store and leaves enough units to serve the slot. This oracle permits arbitrary selection and deliberate disposal. It checks feasibility independently of the youngest-suffix proof. For lengths zero through three, receipts and demands from zero through two, ages zero and two, capacities zero through three and lifetimes zero through six, 45,920 cases agreed. A further 3,000 seeded cases with irregular gaps through seven slots agreed. The accompanying \texttt{expiry.py} reproduces both comparisons.
+
+\topic{Operational conclusion.}
+The storage minimum answers how many units a service must carry. The lifetime minimum answers how far back their births may lie. For a fixed plan both requirements must be met. Neither gives permission to change erasure policy or an assurance of security.
+
+\begingroup\small
+\renewcommand{\refname}{Sources}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{etsi} ETSI GS QKD 004 V2.1.1 (2020). \href{https://www.etsi.org/deliver/etsi_gs/QKD/001_099/004/02.01.01_60/gs_qkd004v020101p.pdf}{Quantum Key Distribution (QKD), Application Interface}. See the time-to-live parameter.
+\bibitem{haijema} R. Haijema. Optimal ordering, issuance and disposal policies for inventory management of perishable products. \href{https://doi.org/10.1016/j.ijpe.2014.06.014}{doi:10.1016/j.ijpe.2014.06.014}.
+\bibitem{sargut} F. Z. Sargut and G. Isik. Dynamic economic lot size model with perishable inventory and capacity constraints. \href{https://doi.org/10.1016/j.apm.2017.02.024}{doi:10.1016/j.apm.2017.02.024}.
+\bibitem{rail} J. Weiss et al. Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method. \emph{Quantum Information Processing} 25, 187 (2026).
+\href{https://doi.org/10.1007/s11128-026-05215-z}{doi:10.1007/s11128-026-05215-z}.
+\bibitem{data} J. Weiss. Normalized railway QKD measurements, Zenodo. \href{https://doi.org/10.5281/zenodo.15873852}{doi:10.5281/zenodo.15873852}. We integrate and replay \texttt{data\_COW.txt} and \texttt{data\_T12.txt} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

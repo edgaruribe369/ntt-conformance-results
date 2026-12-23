@@ -1,0 +1,219 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Can a Key Relay Change Routes?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quantum networking, key management, Relay-Handoff},pdfsubject={Storage limits during a protected handoff}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When Can a Key Relay Change Routes?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum network operations \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries When Can a Key Relay Change Routes?\par}
+\vspace{6pt}
+{\large Storage limits during a protected handoff\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/relay-handoff}{Code and results} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Relay-Handoff.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+During a protected change of key-delivery route, both paths may serve a workload for several minutes. Shared resources then face an additional charge. We derive the latest safe end for every possible start and the minimum storage for a prescribed overlap at each start. Each table costs linear time per resource even with irregular timestamps. The calculation includes recovery after the overlap. On a railway normalized-rate replay with modeled demand, a ten-minute overlap fits at 16,378 of 16,549 eligible starts on one supply series at its ordinary minimum capacity. It fits at none of 11,046 starts on the other. Selecting the start and guaranteeing every start are distinct provisioning problems.
+\end{abstract}
+
+\section{The service decision}
+A key manager preparing for maintenance may bring up a new route before retiring the old one. A successful rehearsal at noon establishes little about a transition during a later dip in key supply. A second issue is attribution. Even disjoint final links can rely on one earlier resource. Whether that resource is charged once or twice depends on the service plan.
+
+We consider two preapproved routes and one contiguous interval of concurrent service. The operator specifies each resource's incremental consumption during that interval. Where there is a single common contribution the incremental charge may be zero. Where separate deliveries consume separate units, both must be accounted for. No unit is reused.
+
+The output is a calendar of feasible switching windows. A verifier can simulate any chosen window and its immediate successor. The criterion protects continuity of supply under the prescribed accounting model. The trust and authorization of each route are prerequisites.
+
+\secstart{Three kinds of resource}
+Let $t_0<\cdots<t_n$ be observation boundaries. A change specified by $0\le c\le d\le n$ uses the old path in slots $1,\ldots,d$ and the new path in slots $c+1,\ldots,n$. The interval of concurrent operation is $(t_c,t_d]$. The case $c=d$ is a switch without overlap.
+
+Each resource has a separate store of capacity $B$, initially full, and a fixed supply. There is no expiration. A net deficit $z_i$ is requested volume minus available receipts. Supply nets against demand within a slot. Overflow is discarded. Write
+\[
+ I_0=B,\qquad I_i=\min(B,I_{i-1}-z_i).
+\]
+Service fails at the first negative $I_i$. We model three kinds of resource.
+
+\topic{Old route only.}
+The old resource receives $s_i\ge0$ each slot. It faces request $a_i\ge0$ through $d$, then zero. Its deficit is $a_i\mathbf 1_{\{i\le d\}}-s_i$.
+
+\topic{New route only.}
+The new resource also receives throughout. Its request starts after $c$. It has remained full up to that boundary, so a suffix calculation starts with a full store.
+
+\topic{Common resource.}
+The ordinary service has signed deficit $g_i$ regardless of which route carries it. During concurrent operation the approved plan adds $e_i\ge0$. Its deficit is
+\[
+ z_i(c,d)=g_i+e_i\mathbf 1_{\{c<i\le d\}}.
+\]
+This covers a common relay with identical ordinary per-request costs on either path. If switching changes that cost outside the overlap, this formula needs revision. In particular the shrinking-window argument below would need a new proof.
+
+\topic{No implicit substitutions.}
+No excess on one resource covers a deficit on another. Routing choices outside the two paths and corrections to the supply process are excluded. Every condition below is checked on every participating resource.
+
+\secstart{The influence of a window on the whole trace}
+For a finite signed sequence $z$ define $M(z)$ as the largest sum of a contiguous segment, including the empty segment of sum zero.
+\begin{lemma}[Capacity]
+A full store can serve $z$ precisely when $B\ge M(z)$.
+\end{lemma}
+\begin{proof}
+Let $w_i=B-I_i$. The recursion gives $w_0=0$ and $w_i=\max(0,w_{i-1}+z_i)$. By induction $w_i$ is the largest suffix sum of the first $i$ terms. Requiring $w_i\le B$ at every boundary gives the claim.
+\end{proof}
+
+For a segment write its summary as $(Z,P,S,M)$, the total sum and the maximum prefix, suffix and subsegment sums. All three maxima allow empty intervals. The empty summary is $(0,0,0,0)$.
+\begin{lemma}[Concatenation]
+For adjacent segments of summaries $a=(Z,P,S,M)$ and $b=(z,p,s,m)$ the summary of their concatenation is
+\[
+ a\circ b=(Z+z,\max(P,Z+p),\max(s,S+z),\max(M,m,S+p)).
+\]
+\end{lemma}
+\begin{proof}
+A prefix stops on the left or includes all of the left and a right prefix. Reverse the reasoning for a suffix. A segment can lie in either part or cross the boundary as a left suffix and right prefix. These cases are exhaustive. Since the operation computes the summary of a concatenated sequence, it is associative on summaries.
+\end{proof}
+
+\topic{Why the entire trace must be included.}
+Take an ordinary deficit sequence $(1,-1,1)$ and a two-unit increment only in the middle slot. The overlap by itself requires one unit. The ordinary trace also requires one. The modified sequence $(1,1,1)$ requires three. Checking only inside the transition misses both depleted stock at entry and the next demand after exit.
+
+\secstart{Every latest safe end in linear time}
+For a common resource let $L_c$ summarize the first $c$ ordinary slots and $R_d$ the ordinary suffix after $d$. Compute the two arrays in one forward and one backward scan. Let $A(c,d)$ summarize $g_i+e_i$ in slots $c+1,\ldots,d$. The capacity for the complete trace is the last coordinate of
+\[
+                     L_c\circ A(c,d)\circ R_d .
+\]
+\begin{theorem}[Calendar scan]
+If $B<M(g)$ no window works. Otherwise for every $c$ the feasible ends are exactly $c,\ldots,D(c)$ with $D$ nondecreasing. All $D(c)$ take $O(n)$ time and storage.
+\end{theorem}
+\begin{proof}
+Increasing a component of a sequence cannot reduce its maximum segment sum. Adding an overlap slot therefore cannot improve feasibility. Every empty overlap is feasible when the ordinary trace fits. Removing the first overlap slot preserves feasibility, so the largest end cannot move backward when the start advances.
+
+Maintain $A(c,d)$ in a first-in first-out queue. Starting empty, try a new rightmost element by appending its summary to the current aggregate and using $R_{d+1}$ for the new suffix. Commit only if the resulting capacity fits. When the next extension fails or $d=n$, record $d$. Remove the oldest item as $c$ advances. For an empty window advance both boundaries.
+
+Use two stacks with partial aggregates. On insertion append the new summary on the right of the previous right-stack aggregate. To remove an item with the left stack empty, transfer all items in reverse order, prepending each to the existing left aggregate. Composing the left and right aggregates in that order gives the queue summary. Each item enters, transfers and leaves at most once. There are at most $n$ accepted extensions and at most one failed extension per start. The total work is linear.
+\end{proof}
+
+\smallnote{The queue technique is standard \cite{queue}. Here the direction of composition matters because reversing a sequence can exchange its prefix and suffix summaries.}
+
+\secstart{Routes, time limits and universal guarantees}
+\begin{proposition}[Combining route constraints]
+Let $d_o$ be the shortest among the longest serviceable prefixes of old-only resources, using $n$ if none. Let $c_n$ be the largest among the earliest serviceable suffix starts of new-only resources, using zero if none. With every common baseline feasible the complete answer at $c$ is
+\[
+  c\ge c_n,\qquad c\le d\le D_{\rm net}(c)
+   =\min\bigl(d_o,\min_{\rm common} D(c)\bigr).
+\]
+Use $n$ for an empty inner minimum. A reversed interval is empty.
+\end{proposition}
+\begin{proof}
+On an old-only resource, surplus after retirement cannot repair a missed earlier deadline. Scan the ordinary prefix until failure. On a new-only resource the store is full before activation. A reverse scan of maximum segment sums finds its earliest feasible suffix, since earlier activation can only impose more requests. Intersect these independent conditions with the common-resource intervals. Every accepted window is served by the prescribed deterministic inventories, so no further coupling condition remains.
+\end{proof}
+
+\topic{Pricing an overlap of at least $h$ seconds.}
+For each start with $t_c+h\le t_n$, take the first end $j(c)$ with $t_{j(c)}\ge t_c+h$. The required common capacity is the last coordinate of $L_c\circ A(c,j(c))\circ R_{j(c)}$. This end is the least costly feasible choice by monotonicity. The same queue computes all these values in linear time because $j(c)$ never decreases.
+
+The minimum over starts prices a freely selectable start. The maximum prices the right to choose any one of those starts with a full initial store at the original time origin. It does not price a sequence of transitions. With several common resources first intersect their per-start feasibility sets. Choosing the best date separately on each link can give incompatible answers.
+
+\topic{Duration convention.}
+When $t_c+h$ falls between observations the model charges the entire final slot. Interpolating that slot would be a different experiment.
+
+\secstart{An empirical service calendar}
+We use normalized railway key-rate measurements \cite{rail,data}, from 24 January through 13 February 2023. COW has 16,555 observations, T12 has 11,050. Each is replayed as one common resource. No network topology is inferred from these series. The exclusive resources are taken as unconstraining for this comparison.
+
+Over a gap of $\Delta t$ seconds, modeled demand is $0.95\Delta t$. Supply is the earlier recorded rate times $\Delta t$, then the later rate in a separate run. A second independent delivery adds another $0.95\Delta t$ during overlap. We count starts with at least 600 seconds remaining. Each is tested once on a separate full-trace replay. No probability distribution over starts is assumed.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Series & Hold & Baseline & Best start & All starts & Added for all\\
+\midrule
+COW & Earlier & 1,064.67 & 1,064.67 & 1,948.17 & 883.50\\
+COW & Later & 1,161.62 & 1,161.62 & 2,045.12 & 883.50\\
+T12 & Earlier & 207.48 & 474.74 & 1,081.48 & 874.00\\
+T12 & Later & 176.55 & 475.03 & 1,060.11 & 883.56\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Minimum common-store capacity in normalized rate-seconds. Baseline has no overlap. Other columns use at least ten minutes with the full final slot. Values in the code are scaled by $10^9$ and reported here to two decimal places.}
+
+\topic{Why more than ten minutes of demand can appear.}
+Exactly 600 seconds of duplicate service costs 570 normalized rate-seconds. Actual duplicate duration can exceed 600 seconds because the transition ends at a measurement boundary. For every window, adding its entire duplicate volume to the ordinary capacity is sufficient. This follows by bounding every segment's increase by the total extra charge. A universal increase above 570 here reflects the boundary convention. It must not be attributed to a nonlinear loss in the measured system.
+
+\secstart{Selecting the start can matter as much as storage}
+Hold the supply convention fixed. Give the common resource its own baseline minimum plus a storage increment. Each entry is the number of eligible starts at which the maximum permitted duration reaches at least 600 seconds.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Series & Hold & Starts & $+0$ & $+60$ & $+300$ & $+900$\\
+\midrule
+COW & Earlier & 16,549 & 16,378 & 16,388 & 16,466 & 16,549\\
+COW & Later & 16,549 & 16,380 & 16,395 & 16,474 & 16,549\\
+T12 & Earlier & 11,046 & 0 & 0 & 200 & 11,046\\
+T12 & Later & 11,046 & 0 & 0 & 4 & 11,046\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Two interpretations.}
+COW spends more baseline storage yet has room for many transitions away from its limiting deficit. T12 needs less baseline storage and has too little spare inventory for ten minutes at that minimum. At 300 extra units, the T12 count differs from 200 to four between holds. The nominal baseline also changes, so this row compares capacity increments relative to each convention's own minimum. It does not isolate the effect of rate timing at one fixed physical capacity.
+
+\topic{An engineering control.}
+If the common contribution is charged only once, $e_i=0$ on that resource. Its latest safe end is then $n$ at every start whenever the baseline fits. This is a useful check against counting shared inventory twice simply because a path diagram contains it twice. A protocol that needs two distinct contributions requires the doubled workload instead.
+
+\topic{Before using this calendar.}
+Verify the actual charging rule on each resource. Retain service times, route states, authorized switch intervals, usable receipts and any shared reservations. Recompute at the implementation's timing precision and compare a planned overlap with the inventory trace after service. Clock uncertainty, delayed relay authorization and expired stock all require extra constraints. The calendar is a finite feasibility bound under the stated assumptions.
+
+\secstart{Verification and relation to earlier work}
+\topic{Direct tests.}
+A separate routine simulates every pair $(c,d)$ and every resource forward from full inventory. For lengths zero through four it enumerates ordinary deficits in $\{-1,0,1\}$, extra demand in $\{0,1,2\}$ and capacities zero through three on a common resource. All 29,524 cases agreed. Another 3,000 seeded cases combine zero to two resources of each class through eight slots. They include unequal time gaps and a check of the duration formula.
+
+The field calculation checks the capacity and calendar formulations against each other at every tested start. At 904 selected start and capacity combinations it also recomputes the largest accepted end and, when present, the next boundary using direct forward deficit scans. The program \texttt{handoff.py} includes all tests and the input checksums.
+
+\topic{Relation to previous results.}
+Resilience and supply recovery already have specific telecommunications guidance \cite{resilience,recovery}. Concurrent old and new paths are established in classical route changes \cite{gausseran}. Buffer-aware relay support is also an active QKD topic \cite{relay}. This calculation combines a fixed two-route charging rule with the complete calendar of one-time overlaps and its inverse capacity question. It uses established associative aggregation. It does not establish priority or prescribe a change to a quantum protocol.
+
+\begingroup\small
+\renewcommand{\refname}{Sources}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{queue} K. Tangwongsan, M. Hirzel and S. Schneider. \href{https://hirzels.com/martin/papers/debs17-daba.pdf}{Low-latency sliding-window aggregation in worst-case constant time}. DEBS (2017).
+\bibitem{resilience} ITU-T. \href{https://www.itu.int/rec/T-REC-Y.3821/en}{Y.3821, QKD networks, requirements for resilience} (2024).
+\bibitem{recovery} ITU-T. \href{https://www.itu.int/rec/T-REC-Y.3830/en}{Y.3830, procedures for key supply protection and recovery for resilience} (2025).
+\bibitem{gausseran} A. Gausseran et al. Don't interrupt me when you reconfigure my Service Function Chains. \href{https://doi.org/10.1016/j.comcom.2021.02.008}{doi:10.1016/j.comcom.2021.02.008}.
+\bibitem{relay} F. Lauterbach et al. Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply. \href{https://doi.org/10.1016/j.osn.2026.100878}{doi:10.1016/j.osn.2026.100878}.
+\bibitem{rail} J. Weiss et al. Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method. \emph{Quantum Information Processing} 25, 187 (2026).
+\href{https://doi.org/10.1007/s11128-026-05215-z}{doi:10.1007/s11128-026-05215-z}.
+\bibitem{data} J. Weiss. Normalized railway QKD measurements, Zenodo. \href{https://doi.org/10.5281/zenodo.15873852}{doi:10.5281/zenodo.15873852}. We integrate and replay \texttt{data\_COW.txt} and \texttt{data\_T12.txt} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

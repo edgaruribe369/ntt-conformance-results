@@ -1,0 +1,235 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Should a Link Recalibrate?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quantum network operations, time synchronization, service measurement},pdfsubject={Robust delay settings between uncertain optical measurements}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When Should a Link Recalibrate?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networking \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries When Should a Link Recalibrate?\par}
+\vspace{6pt}
+{\large Robust delay settings between uncertain optical measurements\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/calibration-spacing}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Calibration-Spacing.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A timing monitor can agree with a delay setting at every observation yet leave the link's behavior between observations unresolved. We ask for the fewest constant settings that cover every continuous path consistent with the readings, bounded errors and an assumed speed of change. Two passes tighten the observations. Each intervening gap then becomes a single interval of admissible settings. A greedy scan gives a minimum partition or an exact impossibility witness. On two metropolitan fiber monitor series, a 20 ps tolerance requires 11 and 12 segments under one declared model, compared with 6 and 9 when testing raw endpoints only. Missing observations can make the target impossible even if the setting can change at every reading. These are retrospective bounds on propagation proxies, conditional on the speed and error assumptions.
+\end{abstract}
+
+\section{The observation gap}
+A fiber link connects two quantum network devices. Its monitoring software reports how far propagation time has drifted from the initial value. The operator wants a correction that stays valid until the next permitted recalibration. Agreement between the two endpoint readings does not exclude a large excursion in between.
+
+For example, two exact readings of zero separated by 100 seconds permit a triangular excursion of 5 ps if the speed can reach 0.1 ps per second. A negative excursion of the same size also fits. No single setting can cover both with tolerance below 5 ps. Recalculating the setting at every recorded observation cannot remove the ambiguity.
+
+This paper separates two engineering decisions. One concerns how often to adjust the settings. The other concerns whether the record can support a continuous guarantee at all. We test both against metropolitan timing observations deposited by Stolk and colleagues \cite{science,data}. The analysis is offline. A choice based on a future reading cannot be used as an online control rule without further evidence.
+
+\secstart{Tightening the measurement bands}
+Let $t_0<\cdots<t_n$ be measurement times, $y_i$ a delay proxy and $\eta\ge0$ a deterministic measurement allowance. A candidate history is a real function $f$ satisfying
+\[
+ y_i-\eta\le f(t_i)\le y_i+\eta,\qquad
+ |f(t)-f(s)|\le v|t-s|,\quad v\ge0.
+\]
+Write $q_i=v(t_{i+1}-t_i)$ for $0\le i<n$. Initialize $a_i=y_i-\eta$ and $b_i=y_i+\eta$. Starting at the left, update
+\[
+ a_{i+1}\gets\max(a_{i+1},a_i-q_i),\qquad
+ b_{i+1}\gets\min(b_{i+1},b_i+q_i).
+\]
+Then from the right update
+\[
+ a_i\gets\max(a_i,a_{i+1}-q_i),\qquad
+ b_i\gets\min(b_i,b_{i+1}+q_i).
+\]
+
+\begin{lemma}
+If any $a_i>b_i$ the model is inconsistent. Otherwise the two endpoint sequences $a,b$ are themselves attainable and bound every feasible history at the samples.
+\end{lemma}
+\begin{proof}
+Each update expresses a necessary consequence of a neighboring bound. The forward pass collects constraints from every index to the left. The reverse pass adds those to the right. More explicitly, the final lower value equals
+$\max_j(y_j-\eta-v|t_i-t_j|)$, since an indirect route through another timestamp cannot shorten the distance. The upper value is the analogous minimum with positive distance. Every cone in either expression is $v$-Lipschitz and so are the envelopes. When ordered they respect the original bands. Linear interpolation between their samples extends either sequence to an admissible continuous path.
+\end{proof}
+
+\topic{Why tighten first?}
+One outlying observation may be compatible with its error band only near an edge. Treating its full band as available can place the critical excursion at an unattainable height. The two passes prevent this double counting.
+
+\secstart{Every gap has an exact range}
+\begin{theorem}[Bridge extrema]
+In a consistent model the smallest and largest values attainable anywhere in gap $[t_i,t_{i+1}]$ are
+\[
+ L_i=\tfrac12(a_i+a_{i+1}-q_i),\qquad
+ U_i=\tfrac12(b_i+b_{i+1}+q_i).
+\]
+\end{theorem}
+\begin{proof}
+Write $x=t-t_i$ and $T=t_{i+1}-t_i$. Every admissible value is at most
+\[
+ \min(b_i+vx,\ b_{i+1}+v(T-x)).
+\]
+When $v>0$ the lines intersect in $[0,T]$ because the tightened endpoints differ by at most $vT$. Their minimum peaks at the intersection with value $U_i$. This upper tent joins $b_i$ to $b_{i+1}$ and has slopes of magnitude at most $v$. Use it in this gap and interpolate $b$ linearly elsewhere. The joined curve is globally Lipschitz and meets all readings, proving attainment. Negating the measurements gives the lower result, realized by a valley joining the lower endpoints. At $v=0$ every admissible history is constant and the same formulas hold.
+\end{proof}
+
+\begin{corollary}[An irreducible tolerance]
+When corrections may change only at recorded times, the least possible robust tolerance with unlimited changes is
+\[
+ \tau_\star=\max_i\frac{U_i-L_i}{2}
+ =\max_i\frac{(b_i-a_i)+(b_{i+1}-a_{i+1})+2q_i}{4}.
+\]
+\end{corollary}
+\begin{proof}
+A constant setting in a gap must lie within the tolerance of both extreme histories. Their midpoint achieves half their separation. Pick that midpoint in each gap independently and take the maximum of the required tolerances.
+\end{proof}
+
+When the bands at the ends of the longest gap retain their full widths, $\tau_\star=\eta+v\max_i(t_{i+1}-t_i)/2$. In general this expression is an upper bound. The exact formula credits the information from nearby observations.
+
+\secstart{A minimum schedule of settings}
+A setting is a real delay correction held constant over consecutive gaps. At each change both adjoining settings must cover the common boundary. This also follows by continuity when the tolerance is closed. No minimum dwell, switching penalty or settling time is assumed. The number of changes is one less than the number of nonempty segments.
+
+\begin{theorem}
+For tolerance $\tau$ the admissible settings for gap $i$ form
+\[
+ J_i=[U_i-\tau,\ L_i+\tau].
+\]
+If any $J_i$ is empty, no schedule exists. Otherwise, extend each segment until including the next gap would make its running intersection empty. Pick any point of the final intersection as the setting. This gives a minimum number of segments in linear time.
+\end{theorem}
+\begin{proof}
+The largest possible residual for setting $c$ is $\max(U_i-c,c-L_i)$. It is at most $\tau$ precisely on $J_i$. A group of gaps admits a common correction exactly when their intervals intersect. Necessity uses each extremal path separately because the schedule must cover all compatible paths. Sufficiency follows pointwise.
+
+No feasible first segment reaches beyond the greedy first segment. Replace the prefix of an optimal partition through the greedy cut by that single segment. Any surviving part of the cut segment remains valid because restriction preserves feasibility. The segment count cannot increase. Repeat on the remaining suffix. A maximum lower endpoint and minimum upper endpoint update each intersection in constant time.
+\end{proof}
+
+\topic{An inverse question.}
+Given a budget of $k$ settings, increasing $\tau$ only widens the intervals. Feasibility is monotone, so binary search gives the smallest grid tolerance. In the replay $y,\eta,q$ use units of $1/20$ ps. The extrema therefore lie on a $1/40$ ps grid. The search reports the first feasible grid point, potentially less than $1/40$ ps above the continuous optimum. Each step takes linear time. The boundary test below checks the preceding grid point as well.
+
+\secstart{Replaying two metropolitan fiber arms}
+The Stolk et al.\ deposit \cite{data} contains a timing monitor table for Figure 2. Following the original plotting convention we use each arm's change in round-trip reading relative to its first sample and divide by two. This is a one-way propagation proxy. Asymmetry, synchronization errors and changes in instrumentation can affect the interpretation. The analysis keeps the observed timestamps on each arm separately and performs no smoothing.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Branch & Samples & Span in seconds & Longest gap\\
+\midrule
+The Hague & 6,340 & 107,400 & 190 s\\
+Delft & 6,818 & 107,410 & 180 s\\
+\bottomrule
+\end{tabular}
+\end{center}
+Assume an allowance of $\eta=2$ ps on each \emph{centered} sample and a speed of 0.1 ps per second. The centered record therefore has its own declared error model. This is not a bound derived from two independent absolute measurements. Both histories pass the consistency check. Compare the number of settings from the robust method with the number obtained by testing only the two raw readings of each gap.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Tolerance & \multicolumn{2}{c}{The Hague} & \multicolumn{2}{c}{Delft}\\
+ps & Raw & Robust & Raw & Robust\\
+\midrule
+5 & 50 & infeasible & 46 & infeasible\\
+10 & 17 & infeasible & 20 & infeasible\\
+20 & 6 & 11 & 9 & 12\\
+30 & 4 & 5 & 6 & 6\\
+40 & 3 & 4 & 4 & 6\\
+60 & 2 & 2 & 3 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 10 ps both raw scans return plausible schedules. The continuous robust requirements are 11.5 ps and 11 ps even with a separate setting in every gap. A missing guarantee does not prove an excursion occurred. It identifies a history the supplied assumptions cannot exclude.
+
+\secstart{Sensitivity to missing samples and drift}
+Retain every second or fourth reading from each stream, always including the first and last. Refit the envelopes from the retained readings. In addition to hiding information, thinning removes potential correction boundaries. It cannot improve the mathematical optimum. Any feasible schedule on a coarser grid also works on the finer one, since the set of possible paths only shrinks.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Branch & Stride & Gap & \multicolumn{3}{c}{Irreducible tolerance in ps}\\
+ & & s & $v=0.1$ & $v=0.2$ & $v=0.5$\\
+\midrule
+The Hague & 1 & 190 & 11.5 & 21.0 & 49.5\\
+ & 2 & 200 & 12.0 & 22.0 & 52.0\\
+ & 4 & 280 & 16.0 & 30.0 & 72.0\\
+Delft & 1 & 180 & 11.0 & 20.0 & 47.0\\
+ & 2 & 190 & 11.5 & 21.0 & 49.5\\
+ & 4 & 210 & 12.5 & 23.0 & 54.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All 18 combinations satisfy the measurement model. Every displayed floor here reaches the longest-gap upper bound. This equality is a feature of the retained observations and the specified allowances.
+
+\topic{When additional settings cease to help.}
+For unthinned data with $v=0.1$ ps per second, the inverse calculation gives the following minimum tolerances on the $1/40$ ps grid.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Setting budget & 1 & 5 & 10 & 20 & 50\\
+\midrule
+The Hague & 75.5 & 29.375 & 21.0 & 13.625 & 11.5\\
+Delft & 79.25 & 41.75 & 23.75 & 14.375 & 11.0\\
+\bottomrule
+\end{tabular}
+\end{center}
+At 50 settings both arms reach the floor. More setting changes alone cannot reduce the bound on these timestamps. To improve it one would need more measurements, a tighter justified error or speed bound, or permission to change settings inside a gap. Those are different interventions.
+
+\secstart{Independent checks and operating limits}
+\topic{A separate envelope calculation.}
+For integer observations and integer $v>0$, compute the maximum of all lower cones and the minimum of all upper cones directly at points separated by $1/(2v)$ in time. Every change of slope is a sample time or an intersection of opposite slopes with integer intercepts. Such points lie on that grid. Thus the extrema of the sampled envelopes are exact for the test instances. When $v=0$ use the constant envelopes. Compare these values to every bridge returned by the two-pass implementation.
+
+\topic{Testing the partition.}
+Enumerate all cuts between gaps, compute the maximum span within each segment, divide by two and round up to the allowed grid. For every segment budget compare the best partition to the binary search and verify its neighboring threshold. The exhaustive catalog includes lengths two through five with readings in $\{-2,0,2\}$, unit spacing, errors zero or one and speeds zero through two. It contains 828 consistent and 1,332 inconsistent inputs. The additional 700 seeded irregular cases contain 414 consistent and 286 inconsistent inputs. All comparisons passed. Field tests check returned settings against every gap and test six budgets on each of 18 profiles.
+
+\topic{Meaning for an operator.}
+A deterministic speed bound is a physical assumption, not an empirical quantile. A monitor can be compatible with a small speed even if an unrecorded excursion exceeded it. A timing service should estimate its admissible envelope from independent characterization and test the resulting schedule on a higher-rate recorder. Jumps, changes of reference, missing calibration metadata and intervals without bounded error call for a split record or an unresolved interval. A separate operating model is needed for live adaptation or costly device settling.
+
+This calculation assumes trustworthy observations. Authentication establishes a source or message property under its own protocol assumptions. It cannot establish a bound on a physical drift that occurred between samples. Neither a favorable schedule nor an infeasibility witness says anything about the secrecy of a key.
+
+\secstart{Related work and practical conclusion}
+The lower and upper envelopes are instances of classical Lipschitz extension. Prior work studies uncertainty from legacy observations of Lipschitz functions \cite{legacy}. The second stage is related to approximation by step functions under maximum error \cite{stout}. The present specialization reduces a continuous robust requirement to a sequence of closed setting intervals, preserving correlations between endpoint observations through the first pass.
+
+Metropolitan-scale timing studies \cite{dc,nist} characterize synchronization and time transfer in quantum networks. Their measurements are useful guides to instrumentation. Time deviation, phase offset, path delay uncertainty and a deterministic speed bound are different quantities. None of the speeds or allowances tested here is a specification for those systems.
+
+The contribution is a reproducible test for the bottleneck in a schedule. A report should give the observed maximum gap, the assumed speed and error bounds, the irreducible tolerance and the achieved segment count. When the tolerance is below the floor, a faster scheduling algorithm cannot repair the lack of information. A targeted review found familiar mathematical components. It does not establish priority for this combination.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{science} A. J. Stolk et al. \href{https://doi.org/10.1126/sciadv.adp6442}{Metropolitan-scale heralded entanglement of solid-state qubits}. Science Advances (2024).
+\bibitem{data} A. Stolk et al. \href{https://doi.org/10.4121/983e4771-1d12-457f-a98e-fab3a2959288.v1}{4TU.ResearchData, version 1} (2024), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The derivation centers the OPNT readings, scales the changes and applies thinning and interval bounds.
+\bibitem{legacy} T. J. Sullivan et al. \href{https://doi.org/10.1051/m2an/2013083}{Optimal uncertainty quantification for legacy data observations of Lipschitz functions}. ESAIM M2AN 47 (2013).
+\bibitem{stout} Q. F. Stout. \href{https://web.eecs.umich.edu/~qstout/pap/LinftyStep.pdf}{An algorithm for $L_\infty$ approximation by step functions}.
+\bibitem{dc} \href{https://ntrs.nasa.gov/citations/20250000193}{Picosecond clock synchronization across a 7-node metropolitan scale quantum network}. NASA Technical Reports Server, record 20250000193.
+\bibitem{nist} D. He et al. \href{https://www.nist.gov/publications/single-photon-time-flight-measurements-benchmarking-time-transfer-quantum-networks}{Single-photon time-of-flight measurements for benchmarking time transfer in quantum networks} (2025).
+\end{thebibliography}\endgroup
+
+\end{document}

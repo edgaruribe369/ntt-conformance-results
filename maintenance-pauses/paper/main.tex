@@ -1,0 +1,235 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Room for a Maintenance Pause},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum networking, cryptographic migration, Maintenance-Pauses},pdfsubject={Guarded reservations on a measured entanglement timeline}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Room for a Maintenance Pause}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networking \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries Room for a Maintenance Pause\par}
+\vspace{6pt}
+{\large Guarded reservations on a measured entanglement timeline\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/maintenance-pauses}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Maintenance-Pauses.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+Can a control task fit between client requests on a quantum link when the start time is uncertain? We derive the full set of release times served by each candidate gap, a pointwise jitter tolerance and the smallest list of appointments preserving availability up to a prescribed redundancy. A replay on a Delft entanglement experiment shows a sharp threshold for a modeled 500 microsecond task with a one-second start deadline. At a start uncertainty of 70 microseconds on either side, 77.42\% of release ticks have an opportunity. At 71 microseconds the fraction is 12.91\%. The change reflects a concentration of recorded gaps at 640 microseconds. The records establish separation between client requests. Whether the underlying equipment is free in those gaps remains an operational question.
+\end{abstract}
+
+\section{What can a calendar promise?}
+Consider one diagnostic task waiting for a quiet interval. An operator might list every apparent gap as a possible appointment. Two questions arise. Which gaps remain long enough after accounting for the uncertainty in starting the work? How many approved appointments must the operator retain if an alternative is required whenever one exists?
+
+We study fixed request calendars with one candidate near the start of each gap. An interval on the release-time axis represents all times at which a newly available task could safely select that candidate under the assumed timing model. This representation separates a physical timing allowance from a calendar compression problem.
+
+The application uses two measured entanglement request sequences \cite{pompili,archive}. The task length, guard, readiness process and reconfiguration mechanism are hypothetical. The analysis measures how strongly these assumptions influence a calendar calculation. It does not recommend injecting work onto a busy physical device.
+
+\secstart{A timing contract for one appointment}
+Let a client be between requests during the integer-tick gap $[a_i,b_i)$. A task occupies $p\ge1$ ticks. It becomes ready at tick $t$ and must start no later than $t+D$. Let $J$ be a nonnegative integer start uncertainty. We choose nominal start $a_i+J$, the earliest nominal start with a symmetric guard that keeps the actual start inside the gap. Any integer start from $a_i$ through $a_i+2J$ is possible.
+
+\begin{proposition}[Robust release interval]
+A gap can be used only if $b_i-a_i\ge p+2J$. When it can be used, the admissible release ticks are exactly
+\[
+ I_i(J)=[a_i+2J-D,\ a_i+1)\cap[0,T),
+\]
+where $T$ is the observation span. Treat a reversed or empty interval as empty.
+\end{proposition}
+\begin{proof}
+The earliest possible start must be at or after release, giving $t\le a_i$. The latest possible start must be at most $t+D$, giving $t\ge a_i+2J-D$. Completion at that latest start must be at most $b_i$, which yields the length condition. Every intermediate start satisfies the same constraints by monotonicity.
+\end{proof}
+
+\topic{What is reserved.}
+There is one candidate per gap. The operator knows the upcoming slot before choosing it and can use a release exactly at its earliest start. A control-plane lead time would require an earlier release limit. The deadline constrains start. If a hard completion deadline is specified instead, subtract $p$ from the available time before applying the result.
+
+\topic{Alternatives.}
+Count distinct appointments available for the same hypothetical release, and cap the count at $r$. For $r=2$, two distinct gaps give a choice if one appointment becomes unavailable before selection. This does not guarantee recovery from a failure learned after both alternatives have passed. It also says nothing about multiple jobs competing for the same appointment.
+
+\secstart{The timing budget at each release}
+For a fixed release tick $t$ and each $a_i\ge t$, define
+\[
+ Q_i(t)=\min\left\{
+ \left\lfloor\frac{b_i-a_i-p}{2}\right\rfloor,\
+ \left\lfloor\frac{D+t-a_i}{2}\right\rfloor
+ \right\}.
+\]
+The first term measures available gap length. The second measures time remaining before the start deadline. A negative value excludes that appointment even with perfect starts.
+
+\begin{theorem}[Tolerance curve]
+Let $Q^{(r)}(t)$ be the $r$th largest of these values, with $-\infty$ when fewer than $r$ candidates exist. The fraction of ticks with at least $r$ choices at uncertainty $J$ equals
+\[
+ C_r(J)=T^{-1}\bigl|\{t:Q^{(r)}(t)\ge J\}\bigr|.
+\]
+For a required fraction $0<\alpha\le1$, the largest admissible $J$ is the $\lceil\alpha T\rceil$th largest value among the $Q^{(r)}(t)$, provided that value is nonnegative.
+\end{theorem}
+\begin{proof}
+By the two timing inequalities in Section~2, appointment $i$ serves $t$ exactly when $a_i\ge t$ and both terms of $Q_i(t)$ reach $J$. Counting to $r$ gives the first order statistic. A requirement on the total number of qualifying ticks gives the second.
+\end{proof}
+
+\topic{Evaluating without enumerating ticks.}
+The calendar can span billions of ticks. At a fixed $J$, sort the starts and exclusive ends of the nonempty $I_i(J)$. Maintain the number covering the current tick. Between adjacent event times this number is constant, so a single addition accounts for the entire segment length. Binary search from the lower sentinel $-1$ up to $\lfloor D/2\rfloor+1$ finds the maximum admissible uncertainty. Treat the lower sentinel as passing and the upper one as failing. An answer of $-1$ means no nonnegative jitter reaches the target. With $n$ gaps this costs $O(n\log(2+n)\log(2+D))$ arithmetic operations.
+
+\secstart{The smallest list preserving every release}
+For fixed $J$ let $c(t)$ count all candidate intervals containing $t$, and set $m(t)=\min(r,c(t))$. A list is sufficient if at least $m(t)$ retained intervals contain each tick $t$. Thus even where the full target $r$ cannot be met, every available alternative up to the target is preserved.
+
+\begin{theorem}[Minimum list]
+Visit interval endpoints in increasing order. At each elementary segment, if the selected active intervals fall short of $m(t)$, add unselected active intervals with the latest right endpoints until the shortfall vanishes. The resulting list has minimum cardinality.
+\end{theorem}
+\begin{proof}
+Maintain an optimal list containing all greedy choices already made. Initially any optimum works. Consider a new greedy choice $g$ at the first segment with a remaining deficit. If the optimum already contains it, the invariant persists. Otherwise, since it meets the current demand, the optimum contains some active interval $h$ outside the prior greedy choices. The end of $g$ is no earlier than the end of $h$ because both were available.
+
+Replace $h$ by $g$. Earlier segments remain satisfied by the prior choices alone. At the current segment and every later one where $h$ would have contributed, $g$ also contributes. The list remains optimal. Repeat this exchange for each addition. The final greedy list is feasible and contained in an optimum, proving minimality.
+\end{proof}
+
+\topic{Implementation.}
+Track active selected intervals in a minimum heap of expirations. Keep unselected intervals ordered by decreasing expiration. An expired candidate cannot outrank an active one. Additions occur only when enough active candidates remain. Sorting and heap updates take $O(n\log(2+n))$ time and $O(n)$ space.
+
+A shorter minimum list need not indicate better service. Increasing the guard may erase almost every available interval. The smaller problem then needs fewer retained appointments. Report the coverage curve with the list size.
+
+\secstart{The gap distribution on a measured link}
+We use the fidelity sweep and the tomography run from the 30 September 2021 client link-layer time records in the Delft archive \cite{archive}. Both record creation and OK timestamps in microseconds. Each candidate gap starts at a client's OK time and ends at the next recorded creation. There are no overlapping requests. No unobserved time before the first creation or after the last OK is counted.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Observed quantity & Sweep & Tomography\\
+\midrule
+Elapsed seconds & 1,581.15438 & 1,695.55654\\
+Requests & 10,500 & 4,500\\
+Between-request gaps & 10,499 & 4,499\\
+Gaps of 620 $\mu$s & 3,092 & 1,072\\
+Gaps of 640 $\mu$s & 5,045 & 2,489\\
+Gaps of 660 $\mu$s & 133 & 55\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{A sensitivity test.}
+Choose a hypothetical task of 500 microseconds and a start deadline one second after release. At $J=70$ the minimum necessary gap is $500+140=640$ microseconds. Increasing $J$ to 71 requires at least 642. This eliminates 5,045 gaps on the sweep and 2,489 on tomography. The archive contains no gap lengths strictly between 640 and 642 in either record.
+
+\topic{Interpreting the units.}
+The source timestamps are expressed in microseconds. Repeated duration values suggest a structured clock and workload. A one-microsecond step in a mathematical allowance does not establish that hardware resolves one-microsecond changes. The discontinuity is a property of the recorded durations and the specified inequality. It would move under rounding, a different task length or more conservative edge guards.
+
+The paper's 20 ms TDMA bins concern processing new requests \cite{pompili}. They do not define the small client-side gaps as usable slots. Resynchronization, device state preparation and processing may occupy these gaps.
+
+\secstart{How quickly coverage disappears}
+We assign equal weight to each release tick over the measured span. This is an elapsed-time fraction, without assuming that real tasks arrive uniformly. For the 500 microsecond task and one-second deadline the model gives the following fractions with at least one available appointment.
+\begin{center}
+\begin{picture}(420,149)
+\small
+\put(0,132){$J$ ($\mu$s)}\put(65,132){Release ticks with a choice}\put(310,132){Sweep / Tomo.}
+\color{pale}\linethickness{0.4pt}
+\multiput(65,9)(56,0){5}{\line(0,1){116}}
+\color{black}
+\put(0,106){50}\put(0,84){60}\put(0,62){70}\put(0,40){71}\put(0,18){100}
+\put(310,106){79.11 / 71.55\%}\put(310,84){79.11 / 71.52\%}
+\put(310,62){77.42 / 66.88\%}\put(310,40){12.91 / 7.29\%}\put(310,18){4.84 / 3.85\%}
+\color{ink}\linethickness{4pt}
+\put(65,114){\line(1,0){221.51}}\put(65,92){\line(1,0){221.50}}
+\put(65,70){\line(1,0){216.78}}\put(65,48){\line(1,0){36.15}}\put(65,26){\line(1,0){13.55}}
+\color{copper}
+\put(65,108){\line(1,0){200.35}}\put(65,86){\line(1,0){200.26}}
+\put(65,64){\line(1,0){187.28}}\put(65,42){\line(1,0){20.41}}\put(65,20){\line(1,0){10.79}}
+\end{picture}
+\end{center}
+\smallnote{\textbf{Figure 1.} Blue and orange bars represent the sweep and tomography records respectively. Vertical guides run from zero to 80\% in steps of 20 percentage points. Rows sample unequal increments of the modeled jitter.}
+
+\topic{The inverse question.}
+The largest modeled jitter that covers at least half the record depends on the number of choices required. The columns below are in microseconds.
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Experiment & Deadline & One choice & Two choices\\
+\midrule
+Sweep & 1 s &70&70\\
+Tomography & 1 s &70&60\\
+Sweep & 10 s &80&70\\
+Tomography & 10 s &70&70\\
+\bottomrule
+\end{tabular}
+\end{center}
+A longer deadline can recover some coverage by reaching a more distant gap. It cannot restore a candidate that was too short for the guarded operation. The distinction matters when deciding whether to improve timing accuracy or allow a longer completion window.
+
+\secstart{When retaining fewer appointments helps}
+Set $J=50$ microseconds for the 500 microsecond job. There are 8,746 eligible markers on the sweep and 3,768 in tomography. The next table gives the minimum retained list preserving each release tick's attainable count capped at one or two. Coverage percentages use the entire elapsed span.
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Run & Deadline & List $r=1$ & List $r=2$ & $C_1$ & $C_2$\\
+\midrule
+Sweep & 1 s & 1,489 & 2,783 & 79.11\% & 71.91\%\\
+Sweep & 10 s & 153 & 307 & 91.03\% & 90.49\%\\
+Sweep & 60 s & 28 & 55 & 99.98\% & 99.87\%\\
+Tomography & 1 s & 1,547 & 2,655 & 71.55\% & 56.91\%\\
+Tomography & 10 s & 164 & 329 & 89.53\% & 89.11\%\\
+Tomography & 60 s & 31 & 62 & 99.83\% & 99.80\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{List size counts appointments retained for the given redundancy cap. The full list and its reduced version have the same capped counts at every release tick.}
+
+\topic{A practical use.}
+If a schedule is known and authorized in advance, the reduced list tells an operator how many alternative appointments need separate consideration. It says nothing about how many independent jobs can run. Even a single appointment can cover many hypothetical release times, of which only one is realized in the model.
+
+\topic{A prospective falsification.}
+Use a fully reserved laboratory calendar. Measure start uncertainty relative to that calendar, separately log true resource occupancy and define a setup and teardown allowance. Compute the lists before the run. For a held-out run, compare actual availability with the lower count predicted at each tested release. One failed prediction despite all stated timing and occupancy conditions would challenge the implementation. If the command controller remains busy in a client gap, the proxy fails before the scheduling theorem is tested.
+
+\secstart{What the evidence supports}
+\topic{Validation.}
+The checker tests 29,700 combinations of a release tick and timing parameters by enumerating every admitted start offset. It verifies 10,581 lists against exhaustive subset search over small interval multisets, including repeated intervals and redundancy targets up to three. Another 1,188 cases enumerate the maximum jitter for half coverage. These checks operate on finite constructed inputs. The empirical replay reads the two public timestamp tables without running software from the archive.
+
+\topic{Connections to existing research.}
+Timing guards and scheduled network access are established engineering concepts \cite{tsn}. Partial interval multicover has an extensive optimization literature \cite{rawitz,li}. We solve the full pointwise obligation induced by the source calendar. Accepting a prescribed fraction of that obligation while minimizing cost is a different problem. Quantum network scheduling research already studies deadlines and time-division resource allocation \cite{tran}. Our scope is a separate diagnostic operation, limited to one hypothetical release and a fixed historical schedule.
+
+The contribution is the explicit transformation from guarded markers to release sets, an exact tolerance interpretation and a measurement of how individual gap lengths affect the resulting choices. We make no priority claim for the underlying greedy covering method.
+
+\topic{Limits on deployment.}
+Every comparison assumes a task fits without changing the rest of the trace. Actual controllers need advance notice, clock calibration, resource ownership and authorization. Jitter may be correlated across endpoints. The worst-offset calculation for one chosen start remains valid under correlation if its marginal bound holds, but the availability of an alternative may depend on common infrastructure. The count of distinct gaps is not an independence claim.
+
+A useful industry follow-up is to compare a planned calendar against the measured release of the actual resource, with a predefined confidence rule for uncertain timestamps. Until then, the reported thresholds are properties of two historical client sequences.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{pompili} M. Pompili, C. Delle Donne et al. Experimental demonstration of entanglement delivery using a quantum network stack. \emph{npj Quantum Information} 8, 121 (2022). \href{https://doi.org/10.1038/s41534-022-00631-2}{doi:10.1038/s41534-022-00631-2}.
+\bibitem{archive} M. Pompili, C. Delle Donne et al. Data and software supporting the network stack experiment. 4TU.ResearchData, version 1 (2021). \href{https://doi.org/10.4121/16912522.v1}{doi:10.4121/16912522.v1}. The original data are available under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{tsn} F. D\"urr and N. G. Nayak. No-wait packet scheduling for IEEE time-sensitive networks. \emph{RTNS} (2016). \href{https://www2.informatik.uni-stuttgart.de/bibliothek/ftp/ncstrl.ustuttgart_fi/INPROC-2016-32/INPROC-2016-32.pdf}{Author copy}.
+\bibitem{rawitz} D. Rawitz and S. Shahar. Partial multicovering and the $d$-consecutive ones property. \emph{Discrete Optimization} (2011). \href{https://doi.org/10.1016/j.disopt.2011.05.004}{doi:10.1016/j.disopt.2011.05.004}.
+\bibitem{li} Li, Tu, Zhang and Cao. Partial interval multicover. \emph{Theoretical Computer Science} 1075, 115958 (2026). \href{https://doi.org/10.1016/j.tcs.2026.115958}{doi:10.1016/j.tcs.2026.115958}.
+\bibitem{tran} Q.-P. Tran, C. Cicconetti, M. Conti and A. Passarella. Dynamic entanglement packet scheduling for quantum networks. Preprint (2026). \href{https://arxiv.org/abs/2605.28795}{arXiv:2605.28795}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,220 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Matching Two Contributions Before a Deadline},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quantum networking, key management, Paired-Contributions},pdfsubject={Single-use scheduling with two clocks and a service window}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Matching Two Contributions Before a Deadline}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum network operations \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries Matching Two Contributions Before a Deadline\par}
+\vspace{6pt}
+{\large Single-use scheduling with two clocks and a service window\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/paired-contributions}{Code and results} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Paired-Contributions.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A service that needs two distinct contributions can have enough of each over the day and still miss deadlines. We study the maximum request volume that can be matched to one unit from each of two streams without reuse. Every assignment must remain valid for all allowed timestamp errors. A greedy scan is exact under fixed limits on age and relative timing. It runs in linear time on ordered batches, independently of their multiplicities. On a deliberately constructed pairing of two normalized QKD rate records, the least separation allowance for full service at an age limit of 1,800 seconds varies from 120 to 280 seconds across timing assumptions. The source records are measured. Their pairing and the service contract are hypothetical.
+\end{abstract}
+
+\section{The coordination question}
+Suppose a request requires one unit from each of two approved supply classes. A class can refer to a service path, origin or administrative domain. Every request has a use time. A contribution must already be available, remain fresh and be sufficiently close in time to its partner. An aggregate supply budget cannot answer how many requests fit.
+
+We take these class and timing rules as inputs to an offline planning test. The model does not define a key combiner. It makes no claim that adjacent timestamps imply independent entropy, that either contribution authenticates the other or that a session established by one protocol can be substituted for material from another.
+
+The operational result is an ordered list of disjoint assignments together with the maximum possible volume under the given rules. A supplier can repeat the calculation over permitted clock errors and identify the point where a fixed assignment can no longer certify all deadlines.
+
+\secstart{The contract and its uncertainty set}
+Let $A$ and $B$ be nondecreasing lists of recorded availability times, and $P$ a nondecreasing list of exact request times. Each entry has a nonnegative integer multiplicity. A unit of service consumes one item from each list. The arrays contain no key material. A timestamp labels availability to the modeled service, which can be later than generation.
+
+For a request at $r$ and true times $x,y$ require
+\[
+ 0\le r-x\le L,\qquad 0\le r-y\le L,\qquad |x-y|\le K .
+\]
+The contract sets maximum age $L$ and maximum separation $K$. These are application inputs. With recorded times $a,b$ we allow $|x-a|\le e$ and $|y-b|\le e$. All combinations in the two intervals are possible. The assignment must be fixed before those errors are resolved.
+
+\begin{proposition}[Exact tightening]
+A triple is valid for all allowed errors precisely when
+\[
+ e\le r-a\le L-e,\qquad e\le r-b\le L-e,
+ \qquad |a-b|\le K-2e.
+\]
+\end{proposition}
+\begin{proof}
+The most recent possible availability is $a+e$ and the earliest is $a-e$. Checking both extremes gives the first pair of bounds, and similarly for $b$. The largest possible absolute time difference is $|a-b|+2e$, obtained by opposing endpoints. Failure of any bound gives an allowed realization violating the contract. Conversely the extrema dominate all other realizations.
+\end{proof}
+
+\topic{Important boundary cases.}
+If $K<2e$ or $L<2e$ no positive volume is robust. When $K=2e$ the recorded supply times must agree exactly. If the two suppliers share a common clock offset, this tightening of the separation limit can be too conservative. The assumed uncertainty set matters independently of the nominal time resolution.
+
+\secstart{Why sorting does not cost service}
+The tightened conditions are a conjunction of inequalities of the form $v_i-v_j\le c_{ij}$ on a tuple of times. Allow any fixed collection of such inequalities, with constants shared by all tuples. Only multiplicity limits and tuple membership constrain the assignment.
+
+\begin{lemma}[Coordinate ordering]
+From any feasible collection of $m$ tuples, independently sort the selected values within each coordinate and pair equal ranks across coordinates. The resulting $m$ tuples still satisfy every inequality and use the same items.
+\end{lemma}
+\begin{proof}
+Fix an inequality $v_i\le v_j+c_{ij}$. At least $k$ of the original tuples have coordinate $j$ no greater than its $k$th order statistic $v_{j,(k)}$. Their $i$ coordinates are all at most $v_{j,(k)}+c_{ij}$. Thus
+\[
+                  v_{i,(k)}\le v_{j,(k)}+c_{ij}.
+\]
+This holds for every rank and every inequality at once. Sorting does not change the selected multisets, including ties.
+\end{proof}
+
+\begin{lemma}[Safe discard or service]
+If the current list heads violate $v_i-v_j\le c_{ij}$, the head of list $j$ cannot appear in any feasible remaining tuple. If the heads meet every bound and all lists have positive remaining counts, some optimum uses the tuple of heads.
+\end{lemma}
+\begin{proof}
+For a violation, every available value of coordinate $i$ is at least the current head, so no later value can help the present $j$ item. Otherwise the heads make one valid tuple. Any optimum therefore has positive size. Put an optimum in coordinate order by the first lemma. Replace its first tuple by the heads. If a head was already selected, one copy of that value was in the first tuple. Equal-time copies can be relabeled. No other selected item is used twice. The replacement preserves the count.
+\end{proof}
+
+This ordering argument relies on uniform pairwise bounds. It cannot remove restrictions tied to identities, customer priorities or shared hardware that must participate in several different tuples.
+
+\secstart{A linear scan and an inverse design question}
+Start with the first nonempty batch of each stream. For any violated difference inequality discard the entire offending earlier batch as established by the lemma. Otherwise assign the minimum remaining multiplicity of the three heads. Subtract that amount simultaneously and advance exhausted batches. Stop when one list ends.
+
+\begin{theorem}[Exact one-use matching]
+For the stated contract the scan returns the maximum robust volume and a witness in $O(n_A+n_B+n_P)$ arithmetic operations, where the $n$ values count batches.
+\end{theorem}
+\begin{proof}
+With single units, each discard preserves optimum cardinality and each service reduces the residual optimum by exactly one. Induction on remaining items proves optimality, with an empty list as base case. A discard remains valid for every copy of an offending head. A service can repeat while the three head values stay unchanged. Thus consuming a minimum multiplicity combines a sequence of individually valid steps. Each iteration exhausts at least one batch and checks six inequalities. Streaming cursors need constant extra state apart from the output.
+\end{proof}
+
+\topic{A quantitative contract.}
+Let $V(L,K,e)$ be the maximum and $D$ the requested volume. The set of valid tuples can only expand as $K$ increases. At fixed $L,e$ we can therefore find the least integer $K$ satisfying $V=D$ by binary search. A separation above $L$ can never be necessary when the age constraints already hold. Indeed two true times in $[r-L,r]$ differ by at most $L$. A failed test at $K=L$ thus certifies that no relaxation of separation alone suffices.
+
+A search between $-1$ and the conservative upper sentinel $L+2e$ takes $O(\log(2+L+2e))$ scans. The negative sentinel is treated as failing without evaluation. For an empty demand list the least nonnegative limit is zero. The field experiment checks the top end before reporting a finite threshold.
+
+\topic{A small example.}
+With $A=(0,9)$, $B=(4,9)$ and requests $(5,10)$, take $L=10$, $K=2$ and $e=0$. Both sources total two units. Discarding time zero then time four leaves one compatible pair at time nine. It cannot serve time five, but serves time ten.
+
+\secstart{A controlled pairing of measured rate series}
+The railway deposit of Weiss \cite{data,rail} gives two normalized rate histories with UTC timestamps from 24 January through 13 February 2023. We treat COW and T12 as two separate classes of planning credits. This deliberately creates a two-input service that the measurement campaign did not report. The data do not establish operational independence, common absolute throughput or a simultaneous two-source service.
+
+\topic{Transformation.}
+Within each series, multiply each gap's elapsed seconds by the rate at its left end and place that volume at its right end. As a sensitivity check repeat with the rate at its right end. Scale normalized rate-seconds by $10^9$ to work in integers. The two sources retain their own timestamps. There is no interpolation onto a shared grid.
+
+\topic{Requests.}
+The first request falls 3,600 seconds after the later initial sample. Subsequent requests occur every 300 seconds through the earlier final sample. Each requests $300\cdot0.90=270$ normalized units from each class. We count divisible request volume, implemented with the integer scale above. A partially served batch counts proportionally. An indivisible application call would require a different accounting unit.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Rate held & COW supplied & T12 supplied & Requested from each\\
+\midrule
+Earlier & 1,812,898.12 & 1,814,746.27 & 1,629,720\\
+Later & 1,812,158.41 & 1,813,742.50 & 1,629,720\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Volumes in normalized rate-seconds through the last of 6,036 requests. Both supplies exceed the requested total. The following comparisons ask whether those volumes meet the contract jointly.}
+
+\topic{Interpretation.}
+Gap endpoint times are recording conventions. Declaring a batch available only when its gap closes can produce artificial timing differences. We vary age, separation and error, and shift one source clock deliberately to test the role of this assumption. The resulting percentages are planning sensitivities, with no estimate of raw device clock accuracy.
+
+\secstart{The cost of time alignment}
+Hold maximum age at 1,800 seconds and vary relative timing. The table shows the served percentage under the earlier-rate convention. Error is the half-width on \emph{each} source. Request times remain exact.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Separation & $e=0$ & $e=5$ s & $e=30$ s\\
+\midrule
+60 s & 80.322 & 73.975 & 6.635\\
+180 s & 100.000 & 100.000 & 99.996\\
+300 s & 100.000 & 100.000 & 100.000\\
+600 s & 100.000 & 100.000 & 100.000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Least separation for full volume.}
+The exact integer threshold gives more information than six-minute or ten-minute policy increments. At the same age limit the smallest successful $K$ is as follows.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Rate held & $e=0$ & $e=5$ s & $e=30$ s\\
+\midrule
+Earlier & 120 s & 150 s & 200 s\\
+Later & 140 s & 230 s & 280 s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At five seconds of uncertainty per source, 180 seconds passes with earlier-held rates and misses a small amount under later-held rates. The latter coverage is 99.992\%. Rounding that percentage to a whole number would suggest success. The threshold test instead checks the exact requested total. A planner seeking one limit adequate under both modeled holds and all three error sizes needs 280 seconds, with assignments permitted to depend on the hold convention. It need not be possible to use the same individual assignments across both conventions.
+
+\topic{Why the increase can exceed twice the error.}
+The clock margin also removes the freshest and oldest ends of the admissible age interval. A contribution that once provided a close match can become unavailable for its intended request, leading to a different assignment throughout the residual trace.
+
+\secstart{A one-second control and a stronger test}
+At $K=60$ and $e=30$ the contract requires recorded equality. Under the original clocks, 6.635\% of the requested volume is served with earlier-held rates and 6.626\% with later-held rates. Shifting every T12 availability stamp forward by one second, without changing any volume or request, sends both results to zero.
+
+Of the 16,554 COW batch times, 16,433 are multiples of ten UTC seconds. The corresponding T12 count is 11,000 of 11,049. The series share 987 exact batch times. After the shift they share none. This is a consequence of exact coincidence on the supplied grid. It gives no basis for a claim about timing in the measured optical systems.
+
+At $K=300$ and $e=5$ both holds remain fully serviceable after the same perturbation. At $K=180$ and $e=5$ the earlier-held case also remains full while the later-held case remains at roughly 99.992\%. The control separates a strict endpoint artifact from a larger feasible timing region in the modeled data.
+
+\topic{When a different intervention is needed.}
+Set $L=600$ seconds and $K=600$ seconds with zero clock error. The earlier-held replay reaches 99.929\% and the later-held replay reaches 99.917\%. Section~4 proves that raising $K$ further cannot restore full service. The next question concerns the receipt and request calendars, storage freshness and the assumed batching mechanism. No change in an authorized maximum age follows from this calculation.
+
+\topic{What would make a field study decisive?}
+Archive consented counts for each authorized source, availability after processing, independent clock bounds, actual request deadlines, successful and refused volumes and whether partial batches are useful. Exclude secret values. Freeze the clock model and eligibility restrictions before testing a later period. A feasible disjoint schedule outside the calculated maximum would contradict the solver if all six inequalities and all source multiplicities were independently confirmed.
+
+\secstart{Validation and related work}
+The oracle enumerates assignments in request order, including the choice to skip a request. Its state records both sets of consumed individual items. It tests every pair of extreme clock errors directly for each proposed triple. This computation does not assume sorted matching or the greedy exchange result.
+
+All 18,000 combinations of three sorted lists through two items on times zero through two, $L,K$ from zero through two and $e$ from zero through one agreed. Another 3,000 seeded cases through five items per stream agreed. Each field witness is checked against the original volumes and all four pairs of error endpoints. The code reports 72 modeled grid comparisons and six exact separation thresholds.
+
+\topic{What is inherited.}
+Time-tag matching appears in quantum measurement analysis \cite{knill}, temporal pattern research \cite{events} and message synchronization \cite{ros}. SEAM already synchronizes earliest messages within a disparity bound. Here a request time is a separate consumable input and the pair has a distinct skew limit. The ITU hybrid key management report \cite{itu} motivates treating separate contributions explicitly. Our narrower result is an exact ordered scan for an operator-specified pair of age windows, separation limit and rectangular clock uncertainty, with controls for timestamp quantization. Equivalent ordered matching methods elsewhere remain possible.
+
+Timing alone cannot certify source independence, authentication or confidentiality. Clock correlations, flexible service times and shared storage limits require other models.
+
+\begingroup\small
+\renewcommand{\refname}{Sources}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{knill} E. Knill et al. Bell inequalities for continuously emitting sources. \emph{Physical Review A} 91 (2015). \href{https://doi.org/10.1103/PhysRevA.91.032105}{doi:10.1103/PhysRevA.91.032105}.
+\bibitem{events} S. S. Titarenko et al. Fast implementation of pattern mining algorithms with time stamp uncertainties and temporal constraints. \href{https://doi.org/10.1186/s40537-019-0200-9}{doi:10.1186/s40537-019-0200-9}.
+\bibitem{ros} Sun et al. \href{https://doi.org/10.1109/RTSS59052.2023.00024}{SEAM, an optimal message synchronizer in ROS with well-bounded time disparity}. RTSS (2023).
+\bibitem{itu} ITU-T. \href{https://www.itu.int/dms_pub/itu-t/opb/tut/T-TUT-ICTS-2026-5-PDF-E.pdf}{XSTR.hyb-qsafe, overview of key management of hybrid approaches for quantum-safe communications} (2026).
+\bibitem{rail} J. Weiss et al. Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method. \emph{Quantum Information Processing} 25, 187 (2026).
+\href{https://doi.org/10.1007/s11128-026-05215-z}{doi:10.1007/s11128-026-05215-z}.
+\bibitem{data} J. Weiss. Normalized railway QKD measurements, Zenodo. \href{https://doi.org/10.5281/zenodo.15873852}{doi:10.5281/zenodo.15873852}. We integrate and replay \texttt{data\_COW.txt} and \texttt{data\_T12.txt} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

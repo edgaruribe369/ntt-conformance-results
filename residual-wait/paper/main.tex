@@ -1,0 +1,221 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Which Wait Does a Customer See?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum networking, cryptographic migration, Residual-Wait},pdfsubject={Burst-limited probes on an experimental quantum link}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Which Wait Does a Customer See?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networking \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries Which Wait Does a Customer See?\par}
+\vspace{6pt}
+{\large Burst-limited probes on an experimental quantum link\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/residual-wait}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Residual-Wait.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A link that rarely takes a second to complete a request can spend much of its life more than a second away from completing its current work. In a published entanglement experiment 106 of 10,500 requests lasted over one second. A uniformly timed passive observer would have seen over a second remaining on 19.89\% of the recorded timeline. We give the exact attainable interval for the number of such observations under a fixed count and a sliding-window arrival limit in a specified sparse regime. For 300 observations, changing only the burst allowance at a fixed rate scale changes the maximum from 195 to 300. A second laboratory run exhibits a related effect. These are bounds on the incumbent workload seen by hypothetical observers.
+\end{abstract}
+
+\section{A different denominator}
+Suppose an application asks a shared quantum link whether it is free. If a request is already running and cannot be interrupted, its remaining duration matters. A completed-request histogram gives every request equal weight. A random observation time gives a long request more chances to be seen.
+
+We study client-side timestamps from a physical link run by Pompili et al.\ \cite{pompili,archive}. The records give a sequence of request creations and completions. We keep the sequence intact, including the pauses. The empirical question is how often a potential user could encounter a long remaining run of the current request.
+
+The first calculation assumes uniform sampling. The second allows arrivals to bunch up while respecting a declared traffic limit. A packing argument handles a single class of times. To handle an exact total, we prove an extension bound and a no-gap result. A service operator can use them to separate what the trace determines from what a workload model supplies.
+
+\secstart{From a request trace to marked times}
+Use integer ticks $0,\ldots,T-1$. The disjoint request intervals $[s_i,e_i)$ are ordered by time. Define the incumbent residual $r(t)=e_i-t$ for $s_i\le t<e_i$ and zero while idle. For a nonnegative integer threshold $L$, mark the ticks
+\[
+ B_L=\{t:r(t)>L\}=\bigcup_{i:\ e_i-s_i>L}[s_i,e_i-L).
+\]
+An interval here denotes its integer ticks. A tick exactly at completion is outside the request. In particular
+\[
+ |B_L|=\sum_i (e_i-s_i-L)_+.
+\]
+This formula counts elapsed opportunity for a miss. It does not require independent service times or stationarity.
+
+\topic{A diagnostic example.}
+A run has ten one-tick requests and one 90-tick request, without gaps. At threshold ten, only one request in eleven exceeds the threshold. Exactly 80 of the 100 ticks are more than ten ticks from the incumbent completion. Neither statistic measures the time to deliver a new pair. Any newly admitted request would have its own service time.
+
+\topic{The arrival contract.}
+Place $M$ noninteracting probes on the timeline. At most $b$ probes can occur in any interval of $W$ consecutive ticks, where $b,W$ are positive integers. Include windows crossing an endpoint by taking the count outside the record to be zero. Simultaneous probes are allowed and count separately. Writing the nondecreasing probe times as $p_1,\ldots,p_M$, feasibility is equivalent to
+\[
+ p_{i+b}\ge p_i+W\quad(1\le i\le M-b).
+\]
+Indeed $b+1$ consecutive probes violate the contract precisely when they span fewer than $W$ ticks.
+
+The operator asks for all possible values of $\sum_i {\bf 1}\{p_i\in B_L\}$. We solve the more general problem for any marked subset $B$.
+
+\secstart{Packing marked ticks}
+Let $\nu_W(B)$ be the largest cardinality of a subset of $B$ whose successive points are separated by at least $W$ ticks. The empty set has value zero. There is a direct certificate for this number.
+
+\begin{lemma}[Packing and cover]
+Repeatedly choose the earliest uncovered marked tick $x$ and cover $[x,x+W)$. The number of chosen points is $\nu_W(B)$. Without a prescribed total the maximum number of admissible probes lying in $B$ is $b\nu_W(B)$.
+\end{lemma}
+\begin{proof}
+The chosen points are separated by at least $W$ and the covering windows contain every marked point. Any $W$-separated set contributes at most one point to each such window. Similarly any admissible probe schedule contributes at most $b$ per window. Placing $b$ probes at every chosen point attains the latter bound.
+\end{proof}
+
+\topic{A scan that skips empty and occupied runs.}
+The formula can be evaluated without allocating an array of $T$ ticks. Suppose the next allowed packing point is $h$, initially zero. In each nonempty marked interval $[a,d)$ in order put $x=\max(a,h)$. If $x\ge d$, keep the previous $h$. Otherwise add
+\[
+ q=1+\left\lfloor\frac{d-1-x}{W}\right\rfloor,\qquad h\gets x+qW.
+\]
+The $q$ selected points are precisely $x,x+W,\ldots,x+(q-1)W$. The update accounts for all of them at once. A scan of the gaps computes $\nu_W(B^c)$ by the same argument. Both counts take linear work in the number of intervals.
+
+\topic{Why this is insufficient by itself.}
+Even an optimal arrangement of marked probes might obstruct placing the remaining probes. With five ticks, $W=3$ and $b=1$, the central tick is compatible with no second probe. A schedule of two probes nevertheless exists at opposite ends. The next theorem identifies a regime where this obstruction disappears.
+
+\secstart{An extension guarantee for a fixed total}
+\begin{lemma}
+Every feasible probe multiset that cannot accept a further probe has at least
+\[
+ K=b\left\lceil\frac{T}{2W-1}\right\rceil
+\]
+members. This minimum is attainable.
+\end{lemma}
+\begin{proof}
+An additional probe at any tick $x$ must be blocked by a saturated window containing $x$. Its $b$ members lie within distance $W-1$ of $x$. Consider the anchors $0,2W-1,2(2W-1),\ldots$ below $T$. Their neighborhoods of radius $W-1$ are disjoint. Each contains at least $b$ members. This proves the lower bound.
+
+For attainment cut the timeline into consecutive blocks of length $2W-1$ and a possible shorter tail. Put $b$ probes at offset $W-1$ in each block, using its final tick if that offset is unavailable. The centers remain at least $W$ apart, even at the clipped tail. Every tick is within distance $W-1$ of a center. No probe can be added.
+\end{proof}
+
+\begin{theorem}[Sharp hit counts]
+For $0\le M\le K$ the exact minimum and maximum numbers of marked probes are
+\[
+ \max(0,M-b\nu_W(B^c)),\qquad \min(M,b\nu_W(B)).
+\]
+Every integer between these endpoints is attainable.
+\end{theorem}
+\begin{proof}
+Start from a maximizing marked packing. If it has more than $M$ probes, remove extras. Otherwise extend it one feasible probe at a time. It cannot become maximal before $M$ by the lemma. Since the original packing already attains its bound, none of these additions can raise the marked count. Interchange the two colors for the minimum.
+
+Take sorted schedules at the two endpoints. Their coordinatewise minimum satisfies order and the distance inequalities because both input sequences do. From this common lower sequence increase coordinates to either target in decreasing index order. Raising one coordinate at a time weakens its lower-bound obligations to earlier points and cannot exceed the target allowed by its already fixed successors. Each move changes membership of one probe. The resulting walk between endpoint schedules visits every intermediate count.
+\end{proof}
+
+\secstart{Two measured timelines}
+The source archive supplies client creation and OK times from a fidelity sweep and a separate full-state tomography experiment on 30 September 2021 \cite{archive}. We subtract the first creation time in each record and stop at the final OK. The source notebook reports microseconds. The client requests do not overlap. We use the elapsed spans, including gaps between requests, for time fractions.
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Quantity & Sweep & Tomography\\
+\midrule
+Requests & 10,500 & 4,500\\
+Elapsed seconds & 1,581.15438 & 1,695.55654\\
+Request-active seconds & 1,561.82366 & 1,681.99550\\
+Requests over 1 s & 106 & 228\\
+Time with over 1 s remaining & 314.50268 s & 349.33122 s\\
+Requests over 10 s & 13 & 7\\
+Time with over 10 s remaining & 140.69680 s & 170.56344 s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{A pause changes the denominator.}
+On the sweep the 13 requests lasting over ten seconds occupied a combined 270.6968 seconds. Removing the last ten seconds of each leaves 140.6968 seconds of residual exposure. This is 8.90\% of all elapsed time. The analogous tomography proportion is 10.06\%.
+
+Pompili et al.\ describe a ten-second exclusion for their latency averages and relate plateaus in delivery to changes in resonance \cite{pompili}. We retain every completed row because a probe can arrive during a pause. The data do not attribute each individual delay to a specific mechanism.
+
+\topic{Scope.}
+A uniform tick is a hypothetical sampling rule, and no new requests are injected into the measured workload. The two experiments share apparatus and research provenance. Their comparison tests whether a pattern recurs across applications on this setup. It cannot establish a production frequency or evaluate any commercial network.
+
+\secstart{A constant rate scale hides burst sensitivity}
+Set $M=300$. Compare contracts allowing one probe per 2.5 seconds, two per five seconds or four per ten seconds. All use a rate scale of $0.4$ probes per second. The smallest extension guarantee across both experiments and all contracts is 317 probes. The theorem therefore applies.
+
+\begin{center}
+\begin{picture}(420,136)
+\small
+\put(2,118){Sweep, one-second residual threshold}
+\color{pale}\linethickness{0.4pt}
+\multiput(95,20)(90,0){4}{\line(0,1){90}}
+\color{black}
+\put(95,3){\makebox(0,10){0}}
+\put(185,3){\makebox(0,10){100}}
+\put(275,3){\makebox(0,10){200}}
+\put(365,3){\makebox(0,10){300}}
+\put(0,90){1 per 2.5 s}\put(0,60){2 per 5 s}\put(0,30){4 per 10 s}
+\color{ink}\linethickness{8pt}
+\put(95,94){\line(1,0){175.5}}
+\put(95,64){\line(1,0){226.8}}
+\put(95,34){\line(1,0){270}}
+\color{black}
+\put(279,90){195}\put(330,60){252}\put(373,30){300}
+\end{picture}
+\end{center}
+\smallnote{\textbf{Figure 1.} Greatest number of probes, out of 300, observing more than a second of incumbent work remaining. Each admissible count down to zero is possible.}
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{3}{c}{Sweep maximum}&\multicolumn{3}{c}{Tomography maximum}\\
+Threshold & $b=1$ & 2 & 4 & $b=1$ & 2 & 4\\
+\midrule
+0.5 s & 300&300&300&300&300&300\\
+1 s &195&252&300&290&300&300\\
+5 s &91&100&108&90&96&112\\
+10 s &64&72&92&71&74&80\\
+30 s &15&16&20&22&24&28\\
+\bottomrule
+\end{tabular}\end{center}
+
+\topic{How to use the range.}
+The sweep's one-second result says that a rate limit alone gives no useful ceiling at the largest tested burst allowance. It does not say all probes normally see a wait. The extremum assumes exact alignment to the historical workload. Coincident probes are essential to the stated model. Independent arrival streams or a minimum spacing within groups are different contracts.
+
+\secstart{Tests, context and a prospective check}
+\topic{Computational checks.}
+The test suite enumerates probe multisets on one to eight ticks, windows from one to $T+1$, burst limits from one to three, and totals through the lesser of five and $K$. It tests the traffic inequality directly on each candidate. For every binary marking of each timeline, it compares the complete set of hit counts with the claimed integer interval. All 48,156 problems agree. The enumeration contains 14,572 feasible multisets before varying the marking.
+
+\topic{Relation to earlier work.}
+Residual life and length bias are established phenomena \cite{renewal}. Arrival envelopes are central to network calculus \cite{network}. The packing step is an interval piercing argument related to \cite{pierce}. Waiting for entanglement has its own extensive probabilistic literature \cite{quantum}. The contribution here is a constructive extension threshold and count interval for a fixed passive probe population, coupled to two measured quantum-link timelines. Equivalent discrete scheduling results may exist under other terminology.
+
+\topic{A reproducible comparison.}
+Run \texttt{test.py} for enumeration and \texttt{probes.py} for the measured replay. The source archive digest is pinned in \texttt{readout.py}. To repeat the study prospectively, fix the definition of availability and the probe contract first. Collect consented, noninteracting observations separately from real admissions. Test whether the contract actually holds. Compare the hit count with the range for the same span. A count outside it indicates a timing, grouping or model discrepancy. A count near an endpoint cannot identify a cause.
+
+\topic{Operational boundary.}
+A request in this experiment may include waiting on a physical process. Some services may preempt it or route around it. In that case the time to free the relevant resource can differ from time to OK. Compute the marked set from the actual release event wherever that signal exists. Maintain the distinction between a stored trace and a new arrival process capable of changing that trace.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{pompili} M. Pompili, C. Delle Donne et al. Experimental demonstration of entanglement delivery using a quantum network stack. \emph{npj Quantum Information} 8, 121 (2022). \href{https://doi.org/10.1038/s41534-022-00631-2}{doi:10.1038/s41534-022-00631-2}.
+\bibitem{archive} M. Pompili, C. Delle Donne et al. Data and software supporting the network stack experiment. 4TU.ResearchData, version 1 (2021). \href{https://doi.org/10.4121/16912522.v1}{doi:10.4121/16912522.v1}. The original data are available under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{renewal} R. G. Gallager. \emph{Discrete Stochastic Processes}, MIT 6.262, lecture 11, Renewal processes and rewards (2011). \href{https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/resources/lecture-11-renewals-strong-law-and-rewards/}{MIT OpenCourseWare}.
+\bibitem{network} J.-Y. Le Boudec and P. Thiran. \emph{Network Calculus}. Springer (2001). \href{https://leboudec.github.io/netcal/}{Author edition}.
+\bibitem{pierce} M. Katz, F. Nielsen and M. Segal. Maintenance of a piercing set for intervals with applications. \emph{Algorithmica} (2003). \href{https://doi.org/10.1007/s00453-002-1006-1}{doi:10.1007/s00453-002-1006-1}.
+\bibitem{quantum} S. E. Vinay and P. Kok. Statistical analysis of quantum-entangled-network generation. \emph{Physical Review A} 99, 042313 (2019). \href{https://doi.org/10.1103/PhysRevA.99.042313}{doi:10.1103/PhysRevA.99.042313}.
+\end{thebibliography}
+
+\end{document}

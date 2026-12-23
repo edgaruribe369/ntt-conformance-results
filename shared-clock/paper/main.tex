@@ -1,0 +1,210 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Many Deliveries Were on Time?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quantum network operations, time synchronization, service measurement},pdfsubject={Counting timing agreements under a shared clock correction}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape How Many Deliveries Were on Time?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networking \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries How Many Deliveries Were on Time?\par}
+\vspace{6pt}
+{\large Counting timing agreements under a shared clock correction\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/shared-clock}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Shared-Clock.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+If one timing reference serves several events, the smallest possible number that fall inside their timing windows can exceed the number of individually certain events. We compute sharp endpoints under a shared integer correction, a bounded change between epochs and a private error per event. The algorithm returns a clock history observing each endpoint. On 6,298 coincident reports from two metropolitan fiber branches, an illustrative 20 ps half-window and 20 ps correction radius give 23 individually certain agreements. A constant shared correction guarantees at least 702 agreements. A fresh correction each hour still guarantees 203. These figures concern modeled windows on measured propagation proxies. The input has no per-delivery service labels.
+\end{abstract}
+
+\section{What is a timing guarantee worth?}
+A controller can answer two different questions. Which individual records can it certify? How many records could it certify in the worst compatible history if it knew the true correction? The first question asks for names. The second asks for a count. One common clock can make those answers quite different.
+
+Consider two reported timing discrepancies, $-1$ and $1$. Both have an allowed error of one tick. One unknown reference correction takes a value in $[-1,1]$. The first record passes for nonpositive corrections and the second for nonnegative corrections. Neither is certain by itself. Every correction gives at least one success.
+
+Cisco describes a research controller that coordinates several devices in response to requests with timing and quality requirements \cite{cisco}. The practical question here is whether a historical service count can be bounded more precisely when records can legitimately share a correction. We develop that calculation and test its sensitivity to the assumed clock relationship. The example is an offline data analysis.
+
+\secstart{A clock history and private uncertainty}
+Let $m$ epochs be in time order, including empty epochs. An event $i$ belongs to epoch $e(i)$, has a signed discrepancy $x_i$, a symmetric half-window $w_i\ge0$, a nonnegative relevance weight $u_i$ and an event-specific error $z_i$ of magnitude at most $j_i$. All quantities in the computation are integers. A shared correction history $c$ satisfies
+\[
+ -A\le c_e\le A,\qquad |c_{e+1}-c_e|\le d.
+\]
+The score for a history and private errors is
+\[
+ V(c,z)=\sum_i u_i\,\mathbf{1}\{|x_i-c_{e(i)}+z_i|\le w_i\}.
+\]
+The problem is to minimize and maximize this score over all allowed histories. Unit weights give event counts. The sign convention subtracts a device-ahead offset. A one-sided deadline can be represented by a bounded interval if the measurement range supplies a valid lower limit. An arbitrary interval $[l,h]$ becomes symmetric by subtracting its midpoint and doubling units when necessary.
+
+\topic{Which records can share a correction?}
+A shared value is justified only by an actual relationship between the timestamps. For example, all events might compare one oscillator to the same reference over a specified range. If two timestamps use the same local clock and a constant offset, the offset cancels from their difference. Adding it back would create fictitious uncertainty. Independent residual jitter and a piecewise constant calibration offset are distinct assumptions. The allowed histories here form a deterministic set. No probability distribution is attached.
+
+\topic{A conservative fallback.}
+An event passes for every combination of correction and private error exactly when $|x_i|+A+j_i\le w_i$. It passes for at least one combination exactly when $|x_i|\le w_i+A+j_i$. Both facts follow from interval containment or intersection. Every individual correction is realizable by a constant history. Summing the first indicator gives a valid lower bound. Summing the second gives a valid upper bound. Their sharpness depends on whether the events can realize the chosen outcomes together.
+
+\secstart{Eliminating the private errors}
+\begin{lemma}
+For a fixed correction $a$ in epoch $e$, the least possible contribution is
+\[
+ L_e(a)=\sum_{i:e(i)=e} u_i\,\mathbf{1}\{|x_i-a|\le w_i-j_i\}.
+\]
+The greatest possible contribution $U_e(a)$ replaces $w_i-j_i$ with $w_i+j_i$. A negative radius denotes the empty interval.
+\end{lemma}
+\begin{proof}
+The largest absolute discrepancy for one event is $|x_i-a|+j_i$, attained by moving the error away from zero. The smallest is $\max(0,|x_i-a|-j_i)$, attained by moving toward zero without overshooting. The errors of different events can be chosen separately. Nonnegative weights make these choices simultaneous minimizers or maximizers of the total.
+\end{proof}
+
+\topic{Computing an entire epoch.}
+Let $K=2A+1$. A direct evaluation uses one test per event and state. Instead, an event contributes on one inclusive interval of corrections. Clip the interval to $[-A,A]$. For a nonempty clipped interval $[a,b]$ add $u_i$ to a difference array at $a+A$ and subtract it at $b+A+1$. The cumulative sum is the whole vector. A sentinel at position $K$ covers the last possible subtraction. For $n_e$ events this costs $O(K+n_e)$.
+
+\topic{Why separate labels matter.}
+Suppose the minimum count is 700 but only 20 specific records always pass. An operator may use 700 as a lower bound on the aggregate count under the stated assumptions. There is no basis for choosing 700 specific successes to authorize a workflow. The extremizing history is one possible explanation of the data. It need not be the history that occurred.
+
+Weights can represent the number of requests covered by a single timing test only if those requests genuinely share the outcome. Permitting arbitrary grouping after the results are known would change the statistic. Any weights intended for a service report should be fixed before the window analysis.
+
+\secstart{A sharp scan with witness histories}
+\begin{theorem}
+For a nonempty sequence of epochs define $D_1(a)=L_1(a)$ and, for $e>1$,
+\[
+ D_e(a)=L_e(a)+\min_{b\in[-A,A],\ |a-b|\le d} D_{e-1}(b).
+\]
+The minimum possible score is $\min_a D_m(a)$. Replacing minima by maxima and $L$ by $U$ gives the maximum. Both endpoints take $O(n+mK)$ arithmetic operations for $n$ events. Retaining optimal predecessors requires $O(mK)$ additional space. Scores alone require $O(K)$ working space with streamed input.
+\end{theorem}
+\begin{proof}
+For a path ending at $a$, the previous state must lie in its displayed neighborhood. Conversely every compatible predecessor path extends by $a$. The lemma makes the private choices for the last epoch independent of earlier choices. Induction gives the displayed cost for every endpoint. Choose a terminal optimizer and follow the retained predecessors to the first epoch. The error choices from the lemma attain the resulting score.
+
+For an increasing scan of $a$, the neighborhood's two endpoints never decrease. Maintain the previous costs in a queue of candidate indices. At each rightward extension, remove trailing indices with costs at least the entering cost, then append the new index. The new index remains eligible at least as long as each removed one. Remove expired indices from the front. Its first remaining index minimizes cost in the window. Each index enters once and leaves at most once. Reverse the comparison for maximization. Adding the costs of the difference arrays proves the bound.
+\end{proof}
+
+\begin{corollary}
+Increasing $d$ cannot increase the minimum or decrease the maximum. The largest permissible integer step in $[0,2A]$ for a required lower score can be found by binary search, including checks for an empty or full feasible set.
+\end{corollary}
+\begin{proof}
+Every previously feasible history remains feasible. All steps above $2A$ permit the same transitions. The predicate that the minimum meets the target is therefore an initial segment.
+\end{proof}
+
+\secstart{A metropolitan timing replay}
+Stolk et al.\ studied heralded entanglement on deployed fiber \cite{stolk}. Their data deposit \cite{data} includes timing observations and the analysis notebook for Figure 2. We use the two OPNT branch series underlying its propagation plots. The operator question is whether a modeled residual after correction lies inside a symmetric window.
+
+For each arm independently, subtract the initial round-trip reading from column 11, numbered from zero. Halve the change to obtain the one-way proxy in picoseconds used in the source plots. Equivalently, retain integer differences in half-picosecond ticks. We make no further correction for path asymmetry. Join the branches only at identical recorded timestamps. Subtract the change for The Hague from that for Delft.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Source quantity & Value\\
+\midrule
+The Hague observations & 6,340\\
+Delft observations & 6,818\\
+Coincident timestamps & 6,298\\
+Matched time span & 107,400 s\\
+Differential range & $[-14.5,113.5]$ ps\\
+One-hour epochs, including the short tail & 30\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{What the replay changes.}
+Interpret the differential series as reported residuals and apply a hypothetical additional correction bounded by 20 ps. The correction is constant within each hour from the first matched timestamp. We vary the allowed change between consecutive hours and add a separate private uncertainty of either zero or 2 ps. These values are sensitivity choices. They are neither calibrated bounds on the original clocks nor the detection windows of the experiment.
+
+\topic{What the replay measures.}
+A row is a paired observation. The source does not label it as a photon arrival, successful swap or application delivery. Coincident software timestamps do not establish simultaneous optical observations. Unmatched timestamps are omitted, without interpolation. The result counts the retained records without weighting gaps by duration. It does not estimate time availability.
+
+\secstart{How sharing changes the count}
+With a 20 ps half-window and zero private jitter, 2,087 matched reports pass at zero correction. The following table separates the effects of changing the reference model. Every row uses the same 6,298 observations.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Allowed correction & Minimum & Maximum\\
+\midrule
+Each event independent & 23 & 3,370\\
+One value per hour & 203 & 3,370\\
+Hourly change at most 5 ps & 702 & 3,356\\
+Hourly change at most 1 ps & 702 & 3,145\\
+One value for the entire record & 702 & 2,900\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The full-record constant model raises the lower endpoint by 679 relative to the individual guarantee. Its upper endpoint falls by 470 relative to the individual possibility count. The next table holds the hourly change limit at 1 ps and permits 2 ps of private error per event.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Half-window & Individually certain & Joint minimum & Joint maximum\\
+\midrule
+10 ps & 0 & 61 & 2,150\\
+20 ps & 0 & 629 & 3,313\\
+30 ps & 1,081 & 1,275 & 4,326\\
+60 ps & 3,296 & 3,296 & 5,970\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{A useful negative control.}
+For the 60 ps window most uncertainty occurs on the same side of the distribution. A common history can already realize the loose lower and upper endpoints. Sharing a clock then buys nothing for this statistic. A large gap in the other rows is evidence about the shape of these observations under the specified model. It says nothing about the accuracy of the shared-correction assumption.
+
+\topic{Quantization.}
+The endpoints are exact on the specified grid. A finer correction grid enlarges the path set if all old points and moves are retained. Results on a coarse grid can therefore overstate a guarantee about a continuous correction.
+
+\secstart{Verification and use in service reports}
+\topic{Independent calculation.}
+The supplied test enumerates every correction history for each small instance. For each admitted history it enumerates the full integer error support of every event and adds its extreme scores. It also verifies the path step and error witnesses from the optimized code. The exhaustive catalog contains five epoch types, including empty epochs, a zero-width timing window and weighted events. All histories of up to four epochs were tested with radius one and steps zero, one and two. This gives $3(1+5+25+125+625)=2{,}343$ cases. An additional 750 seeded cases vary the radius, step, weights and signs. All comparisons passed. Each field endpoint is also rescored from its returned history.
+
+\topic{From an interface to a justified bound.}
+Cisco's public time synchronization interface \cite{hal} reports a signed offset, measurement time and validity. A valid offset reading alone supplies no deterministic radius $A$. Record the reference identity and calibration validity interval. Give independent evidence for the residual step and jitter bounds. Split epochs at clock changes. A failed lock or unknown holdover error calls for a new interval or an unresolved result. A low measured variance cannot substitute for a worst-case constraint.
+
+\topic{A prospective check.}
+Before a trial, fix how request identity, accepted endpoint readiness and timing deadlines are joined. Keep authorization decisions separate. Use a second calibrated recorder for the timestamps. On a fresh period, hide the reference corrections, compute the two endpoints, then reveal the reference record. First test whether the clock and residual assumptions held. Only then test score inclusion. A disagreement inside the declared set challenges the implementation. A clock excursion outside it challenges the assumed set.
+
+A deployment should report the names of individually guaranteed requests and an aggregate count interval separately. The second statistic cannot justify a particular release of key material. The calculation does not authenticate a clock, verify a quantum state or establish a confidentiality property.
+
+\secstart{Prior art and conclusion}
+Marzullo and Owicki \cite{marz} address intervals in distributed timekeeping. A single epoch reduces to interval overlap counting. Repeated epochs use ordinary dynamic programming over a finite state path. Sliding minima and maxima admit linear scans \cite{lemire}. We claim no new primitive for any of those operations. The contribution is the joint count formulation with private uncertainty, two constructive witnesses and a measurement comparison that distinguishes certainty of identity from certainty of number.
+
+Network timing experiments give important context. He et al.\ \cite{nist} report time-of-flight uncertainty below 2 ps at one-second integration on a deployed loopback. That statistic is specific to their experiment and averaging convention. We do not use it to derive a per-event bound. All calculated counts are conditional, and this targeted comparison cannot exclude another formulation in timing or scheduling work.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{cisco} Cisco. \href{https://outshift.cisco.com/blog/quantum/cisco-quantum-network-controller}{The missing layer in quantum networking}. Controller research prototype (2026).
+\bibitem{hal} Cisco Outshift. \href{https://github.com/outshift-open/quantum-hal/blob/1b0dfcc64d500f77d93ea2fe3224b1b54b8d29b6/proto/hal/adapters/timesync/v1/timesync.proto}{Time synchronization adapter}, public revision dated 18 December 2026, lines 151--159 and 329--344.
+\bibitem{stolk} A. J. Stolk et al. \href{https://doi.org/10.1126/sciadv.adp6442}{Metropolitan-scale heralded entanglement of solid-state qubits}. Science Advances (2024).
+\bibitem{data} A. Stolk et al. \href{https://doi.org/10.4121/983e4771-1d12-457f-a98e-fab3a2959288.v1}{4TU.ResearchData, version 1} (2024), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Derived data use centered paired branch differences and modeled counts.
+\bibitem{marz} K. Marzullo and S. Owicki. \href{https://doi.org/10.1145/800221.806730}{Maintaining the time in a distributed system} (1983).
+\bibitem{lemire} D. Lemire. \href{https://arxiv.org/abs/cs/0610046}{Streaming maximum-minimum filter using no more than three comparisons per element}.
+\bibitem{nist} D. He et al. \href{https://www.nist.gov/publications/single-photon-time-flight-measurements-benchmarking-time-transfer-quantum-networks}{Single-photon time-of-flight measurements for benchmarking time transfer in quantum networks} (2025).
+\end{thebibliography}\endgroup
+
+\end{document}

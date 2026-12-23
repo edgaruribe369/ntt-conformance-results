@@ -1,0 +1,248 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Long Can Devices Wait for Each Other?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quantum network operations, time synchronization, service measurement},pdfsubject={Matching fresh observations across quantum network devices}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape How Long Can Devices Wait for Each Other?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networking \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries How Long Can Devices Wait for Each Other?\par}
+\vspace{6pt}
+{\large Matching fresh observations across quantum network devices\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/coordinated-holds}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Coordinated-Holds.bib}{BibTeX}}
+\end{center}
+
+
+
+\begin{abstract}
+A controller needs one fresh observation from each of several devices before authorizing a coordinated operation. Each observation may be used once. We determine how many operations a timestamp record can support when each must finish before its observations expire and consecutive starts must respect a minimum spacing. Ordered releases and expiries permit a simple maximum matching rule. We invert the count to find the least required lifetime and derive sharp bounds under integer timestamp rounding. A replay of four optical monitor streams from a metropolitan quantum experiment shows that the timestamp convention alone can change a proposed target from feasible to infeasible. Only the reporting cadence comes from the experiment. The operating rules and the resulting capacity are modeled.
+\end{abstract}
+
+\section{A practical interoperability question}
+Suppose a pair of sites must supply phase and frequency checks before a controller can begin a task. Four fresh records must be available at once. If a single observation suffices for several tasks, caching may be appropriate. Consider instead a policy that requires a distinct observation for every task. Each device can independently report often enough, yet the four streams may rarely agree on a valid start.
+
+Cisco's research on coordinating quantum devices \cite{controller,hal} illustrates why a controller might need to combine information from different adapters. Our question is about an explicit, hypothetical contract. Do the reported times admit the demanded number of jobs at the given freshness, duration and spacing?
+
+A favorable count would leave many additional checks. The observations might fail a quality test, report to the controller late, describe different tasks or refer to a device that has already changed state. This calculation isolates a necessary scheduling condition when those other requirements can only restrict eligibility. It cannot establish a device's readiness.
+
+\secstart{What a coordinated start consumes}
+There are $k\geq 1$ streams. A record $i$ of stream $j$ has a closed interval $[a_{ji},b_{ji}]$ of integer starts at which it can participate. Releases $a_{ji}$ are nondecreasing within each stream. Remove empty intervals. A feasible schedule of size $m$ has integer starts $s_1,\ldots,s_m$ and chooses indices $i(j,h)$ satisfying
+\[
+\begin{aligned}
+ s_{h+1}&\geq s_h+g,\qquad g\geq0,\\
+ a_{j,i(j,h)}&\leq s_h\leq b_{j,i(j,h)},\\
+ i(j,h)&\ne i(j,h')\quad\text{for }h\ne h'.
+\end{aligned}
+\]
+Jobs have equal value. There are no compatibility restrictions across streams other than the timing condition. The objective is the largest $m$. A binding first-in, first-out rule (FIFO) additionally requires increasing indices in each stream. Skipping records remains legal. Without this rule we assume that each stream has nondecreasing expiries $b_{ji}$.
+
+\begin{lemma}
+When releases and expiries are both ordered, imposing FIFO preserves every feasible vector of start times.
+\end{lemma}
+\begin{proof}
+In a stream with an adjacent inversion, let record $v$ be used at $s$ and $u<v$ at $t\geq s$. Then
+\[
+ a_u\leq a_v\leq s\leq t\leq b_u\leq b_v.
+\]
+Record $u$ fits at $s$ and $v$ fits at $t$. Swapping the two reduces the number of inversions. Repeat independently in each stream until none remain. Times, spacing and the other assignments are unchanged.
+\end{proof}
+
+\topic{Where the interval comes from.}
+For observation time $r$, lifetime $H$, job duration $\tau$ and common stop $E$, a valid start lies in
+\[
+             [r,\min(r+H,E)-\tau].
+\]
+With common $H$ this produces ordered expiries. A single serial resource requires $g\geq\tau$. A known reporting delay can move the lower endpoint later. If delays disrupt the ordering, the hypothesis must be rechecked.
+
+\secstart{An exact schedule with one pointer per stream}
+Maintain the first unconsumed record of each stream. Start the candidate time at the latest of the first releases. Stop if a stream is empty. Process the following steps repeatedly.
+\begin{enumerate}
+\item Discard each head that expires strictly before the candidate $t$, repeating until the head survives or the stream ends.
+\item If a surviving head is released later than $t$, raise $t$ to the latest such release and return to step 1.
+\item Otherwise start at $t$ using all heads. Advance every pointer and set the candidate to $t+g$.
+\end{enumerate}
+Exhaustion of any stream terminates the procedure. Closed intervals allow a job to finish exactly at expiry.
+
+\begin{theorem}
+For binding FIFO, or for unrestricted matching with ordered expiries, the procedure has maximum cardinality. For each feasible length $h$, its first $h$ starts are componentwise no later than any feasible $h$ starts.
+\end{theorem}
+\begin{proof}
+The lemma permits us to work with FIFO throughout. After any fixed prefix, $t$ is a lower bound on the next start, initially by the releases or the spacing rule. A head expiring before this bound is unusable for every remaining job. The largest remaining head release is also a lower bound because releases are ordered. Both update steps therefore preserve all feasible continuations.
+
+When step 3 applies, consider any nonempty continuation. Its first start is at least $t$ and every record it uses has index at least that of the corresponding surviving head. Replace its first job by the heads at $t$. All later records have strictly larger indices. Their times remain valid and the spacing to the second job can only increase. Repeating this argument converts a schedule of any length into the corresponding greedy prefix without increasing any time. Conversely all greedy starts are feasible, proving both assertions.
+\end{proof}
+
+\topic{Cost.}
+With $N$ records in total, each removal advances a pointer. Every strict time jump to a release must lead to a consumption or a removal before another such jump. A direct scan costs $O(k(N+1))$ operations with $O(k)$ auxiliary storage for counting on sorted input. A schedule additionally stores its assignments.
+
+\secstart{The smallest useful lifetime}
+For fixed nonnegative observation times, duration, spacing and stop, let $M(H,E)$ be the maximum count under the common-lifetime rule. All parameters are integer ticks. A target $Q$ asks for
+\[
+ H_*(Q)=\min\{H\in\{0,\ldots,E\}: M(H,E)\ge Q\}.
+\]
+We return infeasible if the set is empty.
+
+\begin{proposition}
+For $Q>0$, the target is feasible at some lifetime exactly when $M(E,E)\ge Q$. In that case a binary search finds $H_*(Q)$ in $O(\log(E+2))$ count evaluations.
+\end{proposition}
+\begin{proof}
+Increasing the lifetime preserves each permitted start and every schedule. For $H\ge E$ every observation with $r\ge0$ already has its effective expiry capped at $E$. Thus the count is nondecreasing and saturates by $E$. After checking feasibility at $E$, maintain a feasible upper endpoint and a lower endpoint that is infeasible or the sentinel $-1$. Test the integer midpoint and retain the bracket with the same properties. Each step at least halves the width up to rounding. At width one the upper endpoint is the first feasible lifetime. For $Q=0$ the answer is zero.
+\end{proof}
+
+\topic{A boundary of the result.}
+Consider two streams in release order with $g=2$,
+\[
+ A=([0,1],[0,3]), \qquad B=([0,3],[1,1]).
+\]
+Using both heads at time zero leaves the narrow second record of $B$ unavailable at time two. The FIFO optimum is one. In the unrestricted problem, start at time one with the first record of $A$ and second of $B$. At time three use the remaining records. Two jobs fit. The second stream has an expiry inversion. Our general matcher refuses such inputs unless the caller explicitly requires FIFO.
+
+\topic{Policy matters.}
+Using a fresh report once may be justified by a transaction rule. Reusing it until its validity expires defines a different scheduling problem. A lifetime selected from the count alone could conflict with a device's actual stability or a stricter security policy.
+
+\secstart{What a timestamp convention can change}
+Assume the displayed timestamp $r$ is an integer and place the unknown observation instant $u$ in the closed band $[r,r+1]$. A floor operation would exclude the right endpoint. We deliberately include it to construct a conservative enclosure. Each record has its own band and starts remain on the integer grid. Let $H\ge\max(1,\tau)$ and $E\ge1$.
+
+\begin{theorem}
+The maximum number of jobs in one fixed schedule valid for every realization of the bands is
+\[
+ M^-(H,E)=M(H-1,E-1).
+\]
+The maximum attainable for some realization, with independent choices within the closed bands, is
+\[
+ M^+(H,E)=M(H+1,E).
+\]
+Both right sides use the displayed integer timestamps.
+\end{theorem}
+\begin{proof}
+A fixed start must wait for the latest release and finish by the earliest expiry. The robust interval is $[r+1,\min(r+H,E)-\tau]$. Subtracting one from every start preserves spacing and converts these to precisely the intervals for $H-1,E-1$. This argument is reversible.
+
+For possibility, a start $s$ requires $s+\tau\le E$ and a nonempty intersection of $[r,r+1]$ with $[s+\tau-H,s]$. Since $H\ge\tau$, this is equivalent to $r\le s\le\min(r+1+H,E)-\tau$. Each selected record needs only one witness instant because records are used once. Independence allows those witnesses simultaneously. Both transformed interval families have ordered endpoints, so the matching theorem applies.
+\end{proof}
+
+\topic{Keeping recorded fractions.}
+Given a recorded fractional instant $u$, the exact integer start interval is
+\[
+ [\lceil u\rceil,\min(\lfloor u\rfloor+H,E)-\tau].
+\]
+This rounds availability inward. Simply substituting $r=\lfloor u\rfloor$ for $u$ can advance the earliest permitted start. The maximum with recorded fractions and the displayed-time result both lie between the two bounds. The lower endpoint describes a fixed assignment valid across all realizations. An adaptive scheduler can face a different worst case.
+
+\secstart{An experiment with four optical monitors}
+We use version 1 of the measurement archive associated with the metropolitan experiment of Stolk et al.\ \cite{stolk,data}. The records studied here describe two optical monitoring processes, each with two node labels. Under the archive's Figure 2 and Figure S7 directory, we read timestamp column zero of \texttt{phase\_lock\_monitor.h5} and \texttt{frequency\_drift\_data.h5}. We split by labels \texttt{node1} and \texttt{node2} in zero-based columns one and seven, respectively. Only timestamps and node labels enter the analysis.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Stream & Records & First ms & Last ms\\
+\midrule
+Phase, node 1 & 84,468 & 150 & 107,458,184\\
+Phase, node 2 & 84,468 & 150 & 107,458,184\\
+Frequency, node 1 & 107,699 & 407 & 107,459,418\\
+Frequency, node 2 & 107,709 & 0 & 107,458,911\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Read decimal milliseconds exactly, subtract the earliest integer floor as a common origin and preserve the source order. The table displays floors. Set the common stop to the earliest of the four last displayed times. We hold this same stop across the precision comparison to isolate the start-window convention. All four streams have distinct, increasing displayed times internally.
+
+\topic{Modeled operation.}
+Each monitor entry becomes one consumable observation. Set $\tau=10$ ms. Consider start separations of 10, 500 and 1,000 ms. Lifetime choices are sensitivity parameters. The goal is to see how much work this cadence could accommodate under these rules.
+
+The operating assumption that each timestamp denotes the moment an observation becomes available requires separate validation. We do not have controller receipt times for this procedure. The two phase rows at similar times might arise from one measurement cycle, and no independence of the measured streams is assumed. The four-stream requirement is hypothetical. The analysis makes no inference about entangled pairs produced, key generation or the quality of the monitored signals.
+
+\secstart{A one-millisecond decision boundary}
+The first table uses floored reports as observation instants. Entries are maximum job counts, with all timing parameters in milliseconds.
+
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+Spacing & $H=250$ & 500 & 750 & 1,000 & 2,000 & $E$\\
+\midrule
+10 & 173 & 34,631 & 84,359 & 84,421 & 84,466 & 84,467\\
+500 & 173 & 34,631 & 84,359 & 84,421 & 84,466 & 84,467\\
+1,000 & 173 & 34,294 & 84,358 & 84,421 & 84,466 & 84,467\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At a spacing of 500 ms, binary search gives the boundary below. The two count columns certify minimality under the displayed-time convention.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Target & Least $H$ & Count at $H-1$ & Count at $H$\\
+\midrule
+50,000 & 517 & 46,300 & 50,551\\
+75,000 & 614 & 74,774 & 76,020\\
+80,000 & 618 & 79,230 & 81,271\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Retaining the original decimals changes all three decisions at those lifetimes. The outer columns below use the closed bands of Section 5. The two inner columns use the floored and recorded timestamps, respectively.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$H$ & Fixed robust & Floored & Recorded & Possible\\
+\midrule
+500 & 34,503 & 34,631 & 34,503 & 34,759\\
+517 & 46,300 & 50,551 & 46,301 & 56,853\\
+614 & 74,774 & 76,020 & 74,774 & 77,304\\
+618 & 79,230 & 81,271 & 79,231 & 81,629\\
+750 & 84,359 & 84,359 & 84,359 & 84,359\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 517 ms the two conventions differ by 4,250 jobs. At 750 ms even the outer bounds agree. This sensitivity belongs to the joint cadence and integer start grid. It is neither an estimate of clock jitter nor evidence that an actual coordination service missed a target.
+
+\secstart{Independent checks and scope}
+The test oracle searches integer time and every eligible tuple using bit masks for unused records. At each time it either waits one tick or takes a tuple and advances by the spacing. In FIFO mode taking an index also removes all lower indices in that stream. A zero-spacing choice still consumes records, so the recursion terminates. These choices enumerate every schedule.
+
+For two streams with two records each, there are ten closed integer intervals on $\{0,1,2,3\}$, hence 55 sorted multisets per stream. Three spacings give $3\cdot55^2=9{,}075$ cases. Of those, 7,500 admit unrestricted matching by ordered expiry. The rest use FIFO. An additional 500 seeded three-stream cases vary the lengths. All counts agreed. The tests also check 1,600 common-lifetime counts, 1,000 inverse targets and 300 precision comparisons across 4,800 endpoint assignments. For integer starts and integer $H,\tau$, both endpoints suffice to test interval intersection and union. On the full record, the general matcher verifies two results of the specialized counting procedure by checking times, spacing and distinct record indices.
+
+\topic{What is inherited.}
+Glover \cite{glover} develops matching for convex bipartite graphs. Sun et al.\ \cite{seam} synchronize earliest messages across sensor channels under a disparity requirement. In the zero-spacing common-lifetime case without a binding stop, feasible tuples satisfy precisely a timestamp disparity bound $H-\tau$. The practical question examined here adds separation between jobs, a completion deadline and an inverse capacity test sensitive to timestamp precision. We make no priority claim for greedy synchronization.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{controller} Cisco. \href{https://outshift.cisco.com/blog/quantum/cisco-quantum-network-controller}{The missing layer in quantum networking}. Research controller (2026).
+\bibitem{hal} Cisco Outshift. \href{https://github.com/outshift-open/quantum-hal/tree/1b0dfcc64d500f77d93ea2fe3224b1b54b8d29b6}{Quantum hardware abstraction layer}, public source revision, December 2026.
+\bibitem{stolk} A. J. Stolk et al. \href{https://doi.org/10.1126/sciadv.adp6442}{Metropolitan-scale heralded entanglement of solid-state qubits}. Science Advances (2024).
+\bibitem{data} A. Stolk et al. \href{https://doi.org/10.4121/983e4771-1d12-457f-a98e-fab3a2959288.v1}{4TU.ResearchData, version 1} (2024), \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Derived results use four node-specific timestamp series, rounding and modeled job counts.
+\bibitem{glover} F. Glover. \href{https://doi.org/10.1002/nav.3800140304}{Maximum matching in a convex bipartite graph}. Naval Research Logistics Quarterly 14 (1967).
+\bibitem{seam} Sun et al. \href{https://doi.org/10.1109/RTSS59052.2023.00024}{SEAM, an optimal message synchronizer in ROS with well-bounded time disparity}. IEEE RTSS (2023).
+\end{thebibliography}\endgroup
+
+\end{document}

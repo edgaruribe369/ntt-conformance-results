@@ -1,0 +1,205 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What Arrived Before the Deadline?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum networking, cryptographic migration, Timely-Fidelity},pdfsubject={Partial identification of timely parity outcomes on a quantum link}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape What Arrived Before the Deadline?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networking \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries What Arrived Before the Deadline?\par}
+\vspace{6pt}
+{\large Partial identification of timely parity outcomes on a quantum link\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/timely-fidelity}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Timely-Fidelity.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A service can report completion times and agreement with a target measurement pattern without saying whether they occurred together. We analyze the missing association in a quantum link experiment with 10,500 client requests, seven requested fidelity levels and twelve signed measurement settings. From setting totals alone the number of timely raw parity matches at 100 milliseconds can range from 4,244 to 6,308. The joined records give 5,077. A linear scan of the sorted observations selects the fewest additional counts needed to bound every rank query within a prescribed per-setting width. In this trace 497 extra counts limit the width to five matches per setting. These statements concern recorded binary measurement outcomes. No filtered subset receives a quantum-state fidelity certificate.
+\end{abstract}
+
+\section{The question a pair of averages cannot answer}
+A network team could ask how many requests completed by a deadline and how many raw outcome pairs agreed with an intended parity. A customer may care about requests satisfying both conditions. Without an event-level join, separate counts do not determine their intersection.
+
+The issue is especially easy to overlook for a quantum service. A state fidelity refers to an ensemble and its measurement model. A single local measurement pair yields one comparison against a specified parity. There is no per-request fidelity reading to compare with a threshold \cite{verification}.
+
+We deliberately ask the smaller question that the public records can answer. We count timely raw matches over all scheduled observations, quantify what a report that discards the join would lose and construct a compact way to audit deadline counts. The results identify a tradeoff between timing and an observable measurement score in this particular sweep.
+
+\secstart{Which event was recorded?}
+The archived experiment of Pompili et al.\ \cite{pompili,archive} varies the requested minimum fidelity from 0.50 to 0.80 in increments of 0.05. For each level, twelve signed settings cover the axes $X,Y,Z$ and all four pairs of measurement signs. Each setting has 125 observations across 25 runs of five repetitions.
+
+Let $x,y\in\{0,1\}$ denote the recorded outcomes, and let $s,t\in\{-1,1\}$ denote the basis signs. For an axis $a$, put $\eta_X=\eta_Z=1$ and $\eta_Y=-1$. Define a binary match
+\[
+ H=\frac{1+\eta_a st(-1)^{x+y}}2.
+\]
+This sign convention reflects the target $\Phi^+$ correlations in the deposited notebook. Indeed $X\otimes X$ exchanges $|00\rangle$ and $|11\rangle$, $Z\otimes Z$ leaves both unchanged, and $Y\otimes Y$ exchanges them with a minus sign. The normalized sum of these basis states thus has eigenvalues $+1,-1,+1$ in axis order.
+
+\topic{Two different summaries.}
+For $n$ observations, deadline $d$ and measured latency $\ell_i$, write
+\[
+ T(d)=\sum_i {\bf 1}\{\ell_i\le d\},\qquad
+ J(d)=\sum_i H_i{\bf 1}\{\ell_i\le d\}.
+\]
+The ratio $J(d)/n$ retains all scheduled observations in the denominator. The conditional match share $J(d)/T(d)$ instead refers only to timely records, and is undefined when none is timely.
+
+The unfiltered archived data use raw device outcomes. This analysis performs neither measurement-error correction nor charge-state filtering. Conditioning on completion time can change the relative frequencies of settings and physical conditions. Combining selected correlations into a state-fidelity claim would require an additional sampling and measurement model. The results below avoid that inference throughout.
+
+\secstart{Identification from marginal counts}
+Suppose a cohort has $n$ records with known latencies and a total of $s$ binary matches. The identities of those matches are hidden. Sort latencies increasingly, breaking ties by the original sequence. Let $X(j)$ count matches through rank $j$. An actual deadline queries the final rank at its latency threshold.
+\begin{proposition}[Attainable prefix counts]
+The compatible values of $X(j)$ are exactly the integers in
+\[
+ [\max(0,s+j-n),\ \min(s,j)].
+\]
+A single assignment attains every lower endpoint simultaneously. A second assignment attains every upper endpoint simultaneously.
+\end{proposition}
+\begin{proof}
+An assignment contributing $x$ in the prefix must fit $x$ matches among $j$ places, and $s-x$ among $n-j$ remaining places. The displayed inequalities are necessary and sufficient by placing those two amounts in the respective segments. Putting all matches last gives the lower curve for every $j$. Putting them first gives the upper curve.
+\end{proof}
+
+\topic{Several cohorts.}
+When the report imposes only these independent count constraints, sum the lower and upper bounds at the cohort-specific timely ranks. The endpoints are simultaneously sharp over all deadlines. Every intermediate integer at one deadline is feasible by adding one match at a time within the allowed cohort intervals. A complete curve selected pointwise between the bounds need not be feasible, since it must also respect the increments of each cohort.
+
+\topic{A sharper report.}
+Subdividing each setting into known experimental runs can only narrow the set of compatible assignments because every refined assignment still obeys the coarser total. Using a finer partition changes what an auditor can infer without assuming independence between delay and agreement.
+
+These are finite versions of classical intersection bounds and partial identification \cite{manski}. The unknowns are associations in a report, not unobserved physical states.
+
+\secstart{How many checkpoint counts are necessary?}
+Reveal the cumulative match count at selected ranks, with counts at zero and $n$ already known. A gap between reported ranks has known length $m$ and match count $c$ given by differencing. At interior rank $j$ its width in possible matches is
+\[
+ w(j)=\min(c,j)-\max(0,c+j-m)
+      =\min(c,m-c,j,m-j).
+\]
+The equality follows by distributing the subtraction across the minimum. At $j=\lfloor m/2\rfloor$ both $j$ and $m-j$ are at least $\min(c,m-c)$. Hence the largest width across all ranks in this gap is exactly $\min(c,m-c)$.
+
+\begin{theorem}[Minimum extra counts]
+Fix an integer width tolerance $q\ge0$ for every rank of a cohort. Starting at the previous cut, extend the next block as far as possible while the less frequent bit occurs at most $q$ times. Repeat to the end. The resulting internal boundaries give the fewest extra cumulative counts guaranteeing the width under a counts-only audit.
+\end{theorem}
+\begin{proof}
+The width formula says that the proposed block condition is necessary and sufficient. Every subblock of an allowed block is allowed because neither bit count increases on deletion. A greedy first block ends at least as late as the first block of any feasible partition. Remove this greedy prefix from an optimal partition. This deletes at least one complete block. Any remaining fragment of a block is feasible by heredity. The remaining suffix therefore needs at most one fewer block than the original optimum. Induction proves optimality, including the single-block case. Internal counts equal the number of blocks minus one.
+\end{proof}
+
+Once the ranks are ordered, a pair of counters implements the scan in linear time. Separate cohorts have independent width requirements and their optima add. A tolerance $q$ for each of $g$ cohorts guarantees width at most $gq$ for the summed deadline count. This sufficient aggregate guarantee may be loose.
+
+\secstart{Reconstructing the deadline association}
+The client timestamp CSV contains request creation and OK in microseconds, a run index, repetition, requested class and signed setting. We join the two outcome JSON files by run, requested class, signed basis and repetition. Every key is unique, and both files have exactly the same set of keys as the timing table. The join assumes the repetition order in each outcome array corresponds to the same local repetition index as the time record, consistent with the source analysis. No outcome values are imputed.
+
+The rows below describe the 100 ms deadline. Each row has 1,500 requests. The last column is the attainable interval after retaining only the twelve signed-setting totals and times within that requested class.
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+Requested & All matches & Timely & Timely matches & Count-only range\\
+\midrule
+0.50&954&1,299&834&753--954\\
+0.55&1,040&1,252&860&792--1,040\\
+0.60&1,048&1,228&847&776--1,048\\
+0.65&1,096&1,121&818&717--1,063\\
+0.70&1,140&1,017&776&657--1,009\\
+0.75&1,174&796&621&470--796\\
+0.80&1,179&398&321&79--398\\
+\midrule
+Total&7,631&7,111&5,077&4,244--6,308\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{What changes with the denominator?}
+The 0.80 class has 321 matches among 398 timely records, or 80.65\%. The 0.55 class has 860 among 1,252, or 68.69\%. But per scheduled request these fractions become 21.40\% and 57.33\%. The reversal is arithmetic. The experiment cycles through a prescribed sequence, so an apparent advantage for any setting can also reflect time-varying conditions and the device configuration.
+
+In particular the table cannot justify lowering a required quality setting to increase throughput. The score concerns raw agreement under the stated deadline. A quality commitment must be established independently.
+
+\secstart{Which information closes the interval?}
+For a single requested class and signed basis, the coarser report groups 125 measurements. The finer report separates the 25 experimental runs. The figure compares the widths after adding across all 84 signed-setting cohorts.
+
+\begin{center}
+\begin{picture}(420,139)
+\small
+\put(0,123){Deadline}\put(83,123){Ambiguity in timely matches}\put(333,123){Counts}
+\color{pale}\linethickness{0.4pt}
+\multiput(83,5)(80,0){4}{\line(0,1){111}}
+\color{black}
+\put(0,100){50 ms}\put(0,78){100 ms}\put(0,56){200 ms}\put(0,34){500 ms}\put(0,12){1 s}
+\put(333,100){2,661 / 1,841}\put(333,78){2,064 / 1,447}
+\put(333,56){1,168 / 814}\put(333,34){406 / 263}\put(333,12){106 / 68}
+\color{ink}\linethickness{4pt}
+\put(83,108){\line(1,0){212.88}}\put(83,86){\line(1,0){165.12}}
+\put(83,64){\line(1,0){93.44}}\put(83,42){\line(1,0){32.48}}
+\put(83,20){\line(1,0){8.48}}
+\color{copper}
+\put(83,102){\line(1,0){147.28}}\put(83,80){\line(1,0){115.76}}
+\put(83,58){\line(1,0){65.12}}\put(83,36){\line(1,0){21.04}}
+\put(83,14){\line(1,0){5.44}}
+\end{picture}
+\end{center}
+\smallnote{\textbf{Figure 1.} Upper blue bars give widths using setting totals. Lower orange bars add run totals. Vertical guides are 1,000 matches apart. All calculations retain the measured latency order.}
+
+\topic{Reporting by rank.}
+We also sort the 125 records of each signed setting by latency and solve the checkpoint problem. The following totals exclude the 84 known final counts.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Width per cohort & 0&1&2&5&10\\
+Extra counts &4,013&1,771&1,113&497&234\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus 497 extra counts bound aggregate width by 420 matches at every deadline, compared with a width of 2,064 for the original report at 100 ms. In contrast, reporting all 25 run totals needs 2,016 independent extra counts and leaves a width of 1,447 there. The rank method also requires the checkpoint positions. It is optimized for this particular question, so those count totals do not imply a corresponding reduction in storage, disclosure or communication cost.
+
+\secstart{Limitations, related work and verification}
+\topic{A reporting convention matters.}
+The theorem treats checkpoint locations as a fixed list once received. An auditor computes bounds from ranks and counts alone. An observer who knows how the list was selected may infer additional bits from a greedy stopping decision. This procedure offers no privacy guarantee. With zero tolerance it identifies the entire bit sequence. The evaluation publishes aggregate totals and the audit code, omitting individual response rows.
+
+The optimality criterion covers every rank in the stable sort. Equal latencies may admit fewer distinct deadline queries. If an operator needs only a few prespecified deadlines, it can instead store those counts directly. Comparisons here concern all ranks and the same per-cohort width.
+
+\topic{Prior work.}
+The experimental design and sign convention are drawn from the original publication and data \cite{pompili,archive}. Quantum state verification and estimation require their own statistical assumptions \cite{verification}. Recent work on age-aware scheduling concerns how recently an entangled state above a fidelity target was delivered \cite{age}. Here the question concerns the joint occurrences of a measured delay and a binary score. Quantile summaries estimate ranks under space constraints \cite{gk}. We study what can be inferred about a separate label after the latency ranks are known. These related areas make broad novelty claims inappropriate.
+
+\topic{Independent finite checks.}
+The test program enumerates all binary words of lengths one through nine. For each total count, it enumerates every attainable prefix count and checks 384 rank constraints. For every word it considers all partitions, 174,762 across the suite, and uses the directly enumerated ambiguity inside each block. The greedy count agrees with the subset optimum on 4,778 word and tolerance combinations.
+
+A prospective study should define the score in advance, obtain a second deployment with synchronized identifiers and assess the width on entirely new runs. If the intended claim concerns the delivered quantum state, retain the calibration, analysis and sampling plan required by that claim. The timing report alone cannot support it.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{pompili} M. Pompili, C. Delle Donne et al. Experimental demonstration of entanglement delivery using a quantum network stack. \emph{npj Quantum Information} 8, 121 (2022). \href{https://doi.org/10.1038/s41534-022-00631-2}{doi:10.1038/s41534-022-00631-2}.
+\bibitem{archive} M. Pompili, C. Delle Donne et al. Data and software supporting the network stack experiment. 4TU.ResearchData, version 1 (2021). \href{https://doi.org/10.4121/16912522.v1}{doi:10.4121/16912522.v1}. The original data are available under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{verification} X.-D. Yu, J. Shang and O. G\"uhne. Statistical methods for quantum state verification and fidelity estimation. \emph{Advanced Quantum Technologies} (2022). \href{https://doi.org/10.1002/qute.202100126}{doi:10.1002/qute.202100126}.
+\bibitem{manski} C. F. Manski. Partial identification with missing data. \emph{International Journal of Approximate Reasoning} 39, 151--165 (2005). \href{https://doi.org/10.1016/j.ijar.2004.10.006}{doi:10.1016/j.ijar.2004.10.006}.
+\bibitem{age} O. Ercetin and Z. Gedik. Fidelity-age-aware scheduling in quantum repeater networks. Preprint (2026). \href{https://arxiv.org/abs/2602.09562}{arXiv:2602.09562}.
+\bibitem{gk} M. Greenwald and S. Khanna. Space-efficient online computation of quantile summaries. \emph{SIGMOD} (2001). \href{https://doi.org/10.1145/376284.375670}{doi:10.1145/376284.375670}.
+\end{thebibliography}
+
+\end{document}
