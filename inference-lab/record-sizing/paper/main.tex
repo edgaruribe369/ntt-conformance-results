@@ -1,0 +1,372 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={TLS Padding Beyond a Fixed Catalog},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, TLS 1.3, adaptive record sizing, record padding, length privacy, order privacy},pdfsubject={An exact overhead ceiling and the cost of record fragmentation}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape TLS Padding Beyond a Fixed Catalog}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied cryptography \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries TLS Padding Beyond a Fixed Catalog\par}
+\vspace{6pt}
+{\large An exact overhead ceiling and the cost of record fragmentation\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/record-sizing}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Record-Sizing.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A sender that conceals retrieval order by repeating equal-sized writes can meet an overhead ceiling on every known file yet miss the ceiling for nearby sizes. We replace a finite catalog with every integer frame length from 446 to 16,384 bytes. Assuming 22 bytes per record, we prove a unique minimax distribution on ten write sizes under a 40\% realized ceiling. The worst expected overhead is 31.0502\%, versus 38.7097\% for the best single size. We give an exact certificate and the interval of ceilings on which the optimum is unchanged. For a separate model of adaptive record sizing, we prove a sharp nine-record startup bound. Replays on OpenSSL and two Go releases use 113 public certificates and 100 signed commit payloads. The stronger size guarantee costs extra average bytes on both collections.
+\end{abstract}
+
+\section{When the next object is two bytes longer}
+
+A directory sends several signed files over one encrypted connection. Suppose an observer knows the collection but should learn nothing more about the order from the sequence of record lengths. One solution chooses a public unit once per connection, then sends only full units. The receiver reads the object length inside the encrypted stream, consumes the object and skips any fill. The number of units depends on the collection and is unchanged by reordering.
+
+What if tomorrow's object differs by two bytes? Consider a 149-byte unit with 22 bytes of overhead per record. A 446-byte frame needs three writes costing 513 bytes. A 448-byte frame needs four writes costing 684 bytes. Relative to a direct 470-byte transmission, the second frame incurs 45.53\% overhead. The unit was admissible at a 40\% ceiling on the earlier certificate catalog \cite{order}. That result was conditional on its inventory.
+
+This paper asks for a guarantee covering every intermediate length. Sections 2--6 give the exact solution and prove uniqueness. Sections 7--8 separate the privacy argument from the cost of fragmentation. Sections 9--11 test the predictions on public objects. The 448-byte example is an arithmetic boundary case. Neither experimental collection exhibited an overrun under the old rule.
+
+\secstart{Two budgets and one public choice}
+
+Let $I=[L,C]\cap\mathbb Z$ with $L=446$, $C=16{,}384$ and $H=22$. Here $L$ is the smallest frame in the original collection, including its four-byte length. The upper endpoint corresponds to the ordinary TLS application content limit \cite{tls}. Use a single connection and exclude observable response boundaries. For a sequence $x_1,\ldots,x_m$ in $I$, choose a unit $u\in\{1,\ldots,C\}$ independently of the sequence and write
+\[
+ N_u=\sum_{i=1}^m \left\lceil x_i/u\right\rceil
+\]
+units of exactly $u$ bytes. The sender zero-fills each frame separately. Any permutation yields exactly the same list of write lengths, conditional even on $u$. This hides order alone. The total count can distinguish different collections.
+
+\topic{Baseline.}
+In the static cost model, each write occupies one TLS application record. Relative to a direct record of $x+H$ bytes, the expansion factor is
+\[
+ A(x,u)=\frac{(u+H)\lceil x/u\rceil}{x+H}.
+\]
+For an input-independent distribution $p$ on $u$, define
+\[
+ \rho(p)=\max_{x\in I}\sum_u p_u A(x,u),\qquad
+ R(p)=\max_{x\in I,\,p_u>0} A(x,u).
+\]
+The first objective caps the expected cost at every fixed size. The second limits every individual choice, including a size chosen after seeing the unit. We minimize $\rho$ subject to $R\le7/5$. The budget is an experimental choice carried over from \cite{order}.
+
+\topic{Why both budgets matter.}
+A large object cannot compensate for an overrun on a small one. Because costs add, multiplying each inequality by $x_i+H$ and summing also bounds the corresponding ratio for a whole fixed stream. The argument needs no independence across objects. The policy uses just one draw. Changing the draw per object would change the observable pattern.
+
+The optimization class is precisely distributions on repeated integer units. It excludes compression, coding across replies, changing the increment inside the session and delays. In particular, a statement of uniqueness below is about the unit distribution, not all possible protocols.
+
+\secstart{A small set of admissible units}
+
+For any finite interval $[L,C]$ and fixed $u$, let $P(u)=\max_{x\in I} A(x,u)$.
+
+\begin{lemma}[End test]
+It suffices to check $L$ and the first and last integers of the form $ku+1$ in $(L,C]$. When no such integer exists, $L$ alone suffices.
+\end{lemma}
+\begin{proof}
+Between consecutive jumps of the ceiling the numerator is constant and the denominator increases. Values at jump starts are $(u+H)(k+1)/(ku+1+H)$. Subtracting the value at $k$ from that at $k+1$ gives a positive multiplier times $1+H-u$, independent of $k$ in sign. Thus the largest jump value occurs at an endpoint.
+\end{proof}
+
+The candidate jump starts are $\lceil L/u\rceil u+1$ and $\lfloor(C-1)/u\rfloor u+1$, retaining only admissible starts. Applying the end test gives the following complete reduction:
+\[
+ \mathcal U=\{u:P(u)\le7/5\}
+ =\{87\}\cup\{100,\ldots,109\}\cup\{130,\ldots,141\}.
+\]
+The best single unit is 107. Its largest factor is $43/31$, attained at $x=536$. At the other extreme, no $u>633$ can pass even the first row, since $u+22>(7/5)468$ for $u\ge634$.
+
+\topic{Finite arithmetic for the reduction.}
+For clarity, the enumeration behind both claims is given here. All divisions on the last line are comparisons of rational numbers.
+\begin{quote}
+For $u=1,\ldots,16{,}384$, start with the row set $\{446\}$. Add the two candidate starts that lie in the interval. Compute the largest of $(u+22)\lfloor(x+u-1)/u\rfloor/(x+22)$ on those rows. Sort the resulting pairs $(P(u),u)$ and retain those with $5P(u)\le7$.
+\end{quote}
+This takes at most three ratios per unit. The exact check in \texttt{interval.py} also finds the least excluded peak, $755/539$ at $u=129$. The full replay includes all 23 admissible units and this first excluded unit.
+
+\secstart{A certificate for the upper bound}
+Define ten positive coefficients by
+\[
+ \alpha_{100}=49,\quad \alpha_{101}=7,\quad \alpha_{130}=19,\quad
+ \alpha_{131}=\cdots=\alpha_{137}=4.
+\]
+All other coefficients are zero. Set
+\[
+ V=\left(\sum_u\frac{\alpha_u}{u+22}\right)^{-1}
+ =\frac{312221997937329480}{238246179301885949},\qquad
+ p_u=V\frac{\alpha_u}{u+22}.
+\]
+These are probabilities. An implementation can draw a uniform integer below the common denominator of the reduced probabilities and partition its range by the integer weights. The coefficients themselves are not probabilities.
+
+\begin{proposition}
+This distribution has $\rho(p)=V$ and $R(p)=760/543$.
+\end{proposition}
+\begin{proof}
+The end test gives the largest realized ratio at $x=521$, $u=130$. The expected bound is equivalent to
+\[
+ D(x)=x+22-\sum_u\alpha_u\lceil x/u\rceil\ \ge 0.
+\]
+Write $d=\sum_u\alpha_u/u<1$. Since $\lceil x/u\rceil\le1+(x-1)/u$ on integers and $\sum\alpha_u=103$, we have $D(x)\ge (1-d)x-81+d$. This is nonnegative for all $x\ge937$. Below that cutoff only 446 and jump starts need checking. The ordered slacks for the 39 distinct candidates are
+\begin{align*}
+ &0,6,4,0,0,0,0,0,0,0,0,3,2,27,28,29,30,31,32,33,\\
+ &34,0,0,54,56,58,60,13,13,10,8,10,12,41,43,25,28,31,34 .
+\end{align*}
+Thus the inequality holds throughout, with equality exactly at
+\[
+ \mathcal X=\{446,701,708\}\cup\{4j+1:130\le j\le137\}.
+\]
+In particular the expected bound is attained.
+\end{proof}
+
+The largest expected overhead is $100(V-1)=31.050159\ldots$ percent. The largest realized overhead is $39.963167\ldots$ percent. The difference is important when a single public choice persists for a long session.
+
+\secstart{Lower bound and uniqueness}
+
+\begin{theorem}
+The probability vector in Section 4 uniquely minimizes the peak expected factor subject to $R\le7/5$.
+\end{theorem}
+\begin{proof}
+Define positive weights on $\mathcal X$ by
+\[
+ b_{446}=\frac{99}{92720},\; b_{701}=\frac1{122\cdot123},\;
+ b_{708}=\frac{2003}{45618240},\;
+ b_{4j+1}=\frac1{(j+22)(j+23)}\;(130\le j\le137).
+\]
+Then $q_x=V(x+22)b_x$ sums to one by substitution. For each admissible unit define
+\[
+ B_u=(u+22)\sum_{x\in\mathcal X}b_x\lceil x/u\rceil-1 .
+\]
+The following table evaluates all 23 constraints. The third column gives the smallest slack in the indicated range.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Units & Count & Minimum $B_u$\\
+\midrule
+87 &1& $2597/48960$\\
+100, 101 &2& $0$\\
+102 through 109 &8& $249/92720$\\
+130 through 138 &9& $0$\\
+139 through 141 &3& $1/160$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two zero rows have equality throughout. Every feasible mixture therefore has $q$-average factor at least $V$. Its largest row cannot be smaller. Equality requires that every positive column be tight and that all rows of $\mathcal X$ attain $V$, because each $q_x>0$.
+
+For any optimum set $a_u=p_u(u+22)/V$, $A=a_{100}+a_{101}$ and $B=\sum_{130}^{138}a_u$. The rows at 446 and 708 give $5A+4B=468$ and $8A+6B=730$. Hence $A=56$ and $B=47$. Subtracting row 701 from row 708 gives $a_{101}=7$. Row 521 minus row 446 gives $A+a_{130}=75$. Successive differences from row 521 through row 549 force $a_{131},\ldots,a_{137}$ to be four each. This leaves $a_{138}=0$ and gives precisely Section 4.
+\end{proof}
+
+\secstart{How much can the ceiling move?}
+
+\begin{corollary}
+For the same domain and objective, the optimum equals $V$ precisely at realized ceilings $R$ in
+\[
+ \left[\frac{760}{543},\frac{755}{539}\right).
+\]
+These endpoints correspond to overheads of approximately 39.9632\% and 40.0742\%.
+\end{corollary}
+\begin{proof}
+At the left endpoint all ten positive columns are admissible. Until the right endpoint, Section 3 shows that every admissible column is among the 23 covered by the lower certificate. Thus the same witnesses suffice. Below the left endpoint unit 130 is forbidden. Since the optimizer at $7/5$ is unique, removing that column forces a strictly larger value whenever the reduced finite problem is feasible.
+
+At the right endpoint the unit 129 becomes available. Use the construction of Section 4 with coefficients
+\[
+ \alpha'_{100}=42,\qquad\alpha'_{129}=29,\qquad
+ \alpha'_{130}=\cdots=\alpha'_{137}=4,\qquad\alpha'_{138}=7/2.
+\]
+The same end test gives realized factor $755/539$. The new expected factor is at most
+\[
+ \left(\sum_u\alpha'_u/(u+22)\right)^{-1}
+ =\frac{174783397479453322560}{133538492725914425399}<V.
+\]
+For the finite inequality, put $a=2\alpha'$ so all arithmetic is integral. For $x=446,\ldots,928$ evaluate
+\[
+ 2(x+22)-\sum_{u:a_u>0}a_u\lfloor(x+u-1)/u\rfloor.
+\]
+The minimum is zero, attained at 446, at $517,521,\ldots,549$ in steps of four, and at 701. For $x\ge929$ the linear bound in Section 4 with the new coefficients is nonnegative. The script \texttt{interval.py} implements the entire finite check. The better witness stays feasible at every larger ceiling.
+\end{proof}
+
+The final witness proves a strict decrease. We have not optimized the new regime. The two endpoints are close because the allowed increments are integral and the limiting rows lie near small changes in the number of units. A change to the minimum frame length or per-record cost requires a new calculation.
+
+\secstart{Moving from writes to observable records}
+TLS allows fragmentation and coalescing of application data \cite{tls}. Distinguish an application write, a TLS record, a transport packet and a complete reply. Only the second is the observable here. Call the write-length sequence $W$ and the ordered TLS-length sequence $Y$.
+
+\begin{lemma}[Common post-processing]
+Fix public state $z$. Suppose that any two permutations $s,t$ of a collection give the same law for $W$ conditional on $z$. If the conditional law of $Y$ given $W=w,z$ is one kernel $K_z(w,\cdot)$ for both permutations, their record-length laws agree.
+\end{lemma}
+\begin{proof}
+For any event $D$, the probability given $s,z$ is
+\[
+ \sum_w K_z(w,D)\Pr(W=w\mid s,z).
+\]
+Replace $s$ by $t$ term by term. The sum is unchanged.
+\end{proof}
+
+The lemma is ordinary post-processing. NetShaper already treats secret-independent packetization this way in a differential privacy setting \cite{net}. Here the premise concerns equality of the entire sequence law under permutations. A fragmenter can remember its previous output, track bytes already sent and respond to public transport parameters. Its conditional law must not use an additional order-dependent signal. Equality of individual record histograms alone does not satisfy the premise.
+
+\topic{A measurable consequence.}
+A client can recover application boundaries independently of TLS record boundaries. In our experiment it reads the four-byte length $n$, consumes $n$ bytes and skips
+\[
+ (-4-n)\bmod u
+\]
+zeros, repeating to end of stream. The Go reader sees the live decrypted byte stream. The Python verifier parses the reassembled plaintext. Neither receives the object list as a parsing aid. A separate harness compares the result with the original order.
+
+\topic{Model dependency.}
+A visible request-response gap, a direction switch at each reply or an order-correlated connection state can fall outside the lemma. We make no statement about timing or confidentiality of the inventory. The next section concerns the cost even when the equality premise holds.
+
+\secstart{An exact bound on startup fragmentation}
+Consider positive writes $w_i$, a maximum content size $C$ and a greedy sender. Each record serves one write. Before a write ends the sender fills the current cap. Let the actual cap of the $j$th record be at least $c_j>0$ and at most $C$. Suppose the lower caps eventually equal $C$. Define
+\[
+ E(i,x)=\min\left\{k>i:\sum_{j=i+1}^k c_j\ge x\right\},
+ \qquad r_0=0,\qquad r_{n+1}=E(r_n,C).
+\]
+
+\begin{theorem}
+With $m=\sum_i\lceil w_i/C\rceil$, the record count is at most $r_m$. The bound is attained for the lower caps themselves with $m$ writes of size $C$. The excess $r_m-m$ is eventually constant.
+\end{theorem}
+\begin{proof}
+The function $E$ is nondecreasing in $x$ and $i$. Starting later removes positive capacity from every candidate interval. The endpoint of any actual write starting after record $i$ is at most $E(i,w)$, by greedy filling. Also $E(i,x+y)\le E(E(i,x),y)$ because the two adjacent intervals together supply at least $x+y$. Splitting each write into pieces of size at most $C$ thus gives an upper bound. Replacing all $m$ pieces by $C$ and using monotonicity gives $r_m$ by induction. Full writes at the lower caps attain it. Once every remaining cap is $C$, each further step adds one.
+\end{proof}
+
+For the two Go versions tested, $c_j=\min(1186j,16384)$ under the observed TLS 1.3 expansion. The implementation starts from 1,208 bytes less 22 bytes, grows arithmetically and can switch early to full capacity under its byte counter \cite{go,cox}. A switch can only increase the cap.
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Static count $m$ &0&1&2&3&4&5\\
+Greedy endpoint $r_m$ &0&5&8&10&12&14\\
+Extra records &0&4&6&7&8&9\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fourteenth cap is already full. The sharp cost here is nine extra records or 198 bytes per uninterrupted sizing period. The replays attain it. A fresh connection may incur the cost again. No such charge arises for the ten selected units, all below the first cap.
+
+\secstart{Two collections and three TLS configurations}
+
+\topic{Original collection.}
+We reused the 113 Certifi DER encodings from \cite{order}, pinned by the bundle digest. Frame sizes are 446--2,011 bytes. Historical certificates are inert application data. Neither client trusts the input collection. Temporary local identities authenticate the server connections.
+
+\topic{A different population of objects.}
+We obtained the first 100 commits returned by the GitHub commits API for \texttt{sigstore/sigstore-python} at a pinned starting commit \cite{api,sig}. Each record was marked verified with reason \texttt{valid} by the service at collection. We used the reported signed payload $P$ and signature $S$ verbatim as UTF-8 bytes. The application object was
+\[
+ \operatorname{u32be}(|P|)\ \Vert\ P\ \Vert\ S.
+\]
+The outer four-byte frame length brings the sizes to 1,101--3,624 bytes. This encoding is our experimental envelope. We did not independently verify the original signing keys or treat a commit as a release attestation. The public manifest contains only commit identifiers, lengths and hashes. The retrieval script checks all digests before replay.
+
+\topic{Design.}
+One full pass has 120,418 or 169,962 framed bytes respectively before fill. We repeat the first collection twice and the second once to exceed 128 KiB in each stream. Every configuration tests the original order, its reverse and a fixed index shuffle, each on its own authenticated connection. This is a deterministic workload on public objects. There is no sampled customer traffic.
+
+Each of the 74 distinct unit sizes is tested in Python with OpenSSL 3.5.10, and in Go 1.26.12 and 1.27.5 with dynamic sizing both enabled and disabled. The set includes every admissible unit, the active units of the earlier capped rule, the first excluded unit, and checks at 1,186 and 1,187 bytes. It also includes exploratory comparison sizes. The conclusions on the entire interval use exact arithmetic, independently of this test grid.
+
+The two Go releases use \texttt{net.Pipe} and AES-128-GCM. The OpenSSL experiment uses memory BIOs and AES-256-GCM. Each observed record has a five-byte header, one inner content type byte and a 16-byte tag. We count application records in one direction, excluding handshake and shutdown. Neither network packetization nor latency is measured.
+
+\secstart{What changed on the wire}
+
+Every within-condition reversal or shuffle matched the original ordered record lengths. We compared vectors directly. We also archived their digests over big-endian four-byte record sizes including the header. Each version ran twice with fresh connection keys and produced the same aggregate file. The totals below count one run per version.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Stack & Connections & Comparisons & Frames & Records\\
+\midrule
+OpenSSL 3.5.10 &444&296&72,372&537,807\\
+Go 1.26.12 &888&592&144,744&1,075,716\\
+Go 1.27.5 &888&592&144,744&1,075,716\\
+\midrule
+Total &2,220&1,480&361,860&2,689,239\\
+\bottomrule
+\end{tabular}
+\end{center}
+A comparison means one pair of complete length traces. Frames are repeated observations of 213 distinct objects. The total volume is 683,548,953 TLS application-record bytes, including all three orders. All measurements use one host.
+
+\topic{Separating order and cost.}
+With dynamic sizing disabled, Go agreed with the OpenSSL length vector in all 148 catalog-unit pairs. With dynamic sizing enabled, it agreed in 138. The remaining ten comparisons correspond to five units in both collections. The table gives the excess per stream versus static recordization.
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Unit & $\le 1{,}186$ &1,187&2,048&4,096&8,192&16,384\\
+\midrule
+Extra records &0&1&1&2&4&9\\
+Extra bytes &0&22&22&44&88&198\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first column covers 69 measured units. At 1,187 the first write produced records of lengths 1,208 and 23. Subsequent writes produced one record of 1,209 bytes. A changed partition across stacks is compatible with exact equality across orders within each stack.
+
+The full reports for both Go releases agree except for version. That is a reproducibility check on one implementation family. OpenSSL supplies the distinct implementation. A cross-stack handshake, independent hardware, network timing and end-user demand remain unmeasured.
+
+\secstart{The cost of preparing for unseen sizes}
+Compare three policies under identical conditions. The first is the capped session distribution fitted to Certifi in \cite{order}. The second is Section 4. The third is the interval-optimal single unit. For the two public collections we give each file equal weight and combine measured costs with the exact probabilities. All positive units for all three policies were exercised on both collections. These are expectations, without simulation noise from sampling units.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{All 15,939 sizes}&\multicolumn{2}{c}{Mean bytes per object}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Rule & Peak expected & Largest realized & Certifi & Commits\\
+\midrule
+Certifi mixture &31.0479\%&45.5319\%&1,315.38&2,053.08\\
+Interval mixture &31.0502\%&39.9632\%&1,344.49&2,105.07\\
+Unit 107 &38.7097\%&38.7097\%&1,348.22&2,115.60\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Where the old ceiling ends.}
+Within the interval there are 52 lengths with a positive probability of exceeding the old ceiling, accounting for 98 size-unit pairs across ten supported units. The maximum probability at any one length is 32.63\%, attained at 461 bytes. Neither public collection includes a violating length. These 52 cases are consequences of exact enumeration. They are not observed incidents.
+
+\topic{The denominator changes the decision.}
+On the full interval the two mixtures differ by roughly 0.00223 percentage points in peak expected overhead. Only the second meets the ceiling there. On Certifi alone the older mixture has a peak expectation of 25.09\%, versus 31.05\% for the interval mixture. On the commits those figures are 22.32\% and 26.97\%. The extra cost for admitting new lengths without refitting is 29.11 and 51.99 mean bytes respectively on these collections.
+
+For a fixed catalog with known admission controls, the specialized rule can be the better fit. For a changing collection subject to a hard limit, the interval rule gives a checkable guarantee independent of the next file's position in the interval. It saves 7.66 percentage points in worst expected overhead compared with the best single unit, with slightly higher maximum realized cost.
+
+\secstart{Scope, prior work and reproducibility}
+\topic{Relation to earlier padding studies.}
+Constrained object padding has been studied with unknown demand \cite{reed} and dependent retrievals \cite{jain}. Their information objectives concern which objects an observer can identify. Here the ordered list of record lengths must have identical laws under permutations of a fixed multiset. We vary the set of allowed object sizes and seek the least maximum expected expansion under a separate cap on each outcome.
+
+Message-level length hiding across multiple TLS records has a long history \cite{messages}. Adaptive record sizing also predates this work \cite{cox}. The specific results offered for comparison are the unique ten-unit distribution with its exact range of validity, the cost of transferring a catalog policy to a complete integer interval and a sharp count bound for a specified greedy fragmenter. The method of linear programming duality and the post-processing principle are established. We make no claim of priority.
+
+\topic{What is reproducible offline.}
+The accompanying \texttt{interval.py} uses rational arithmetic only. It verifies the primal and dual certificates, the rank of the tight system, the two ceiling transitions and every integer row. The program \texttt{compare\_policies.py} verifies the archived costs and calculates the peak and mean comparisons. The Go tests enumerate 16,384 startup schedules and compare the published length traces with the recurrence.
+
+\topic{What requires the public inputs.}
+The retrieval program checks the bundle digest and all 100 commit representations. The signed payload text is absent from the archived results. To repeat the transfers, use the documented Go runs and \texttt{openssl\_replay.py}. The latter depends on the sibling TLS harness and compares exact length vectors. Digests identify what was tested, without establishing future availability of a third-party endpoint.
+
+\topic{Limits and open questions.}
+The guarantee is conditional on framing and observable information. Smaller frames, a negotiated record limit, additional per-record padding, visible barriers or correlated requests may require a different calculation. It would be useful to derive formulas for the support size as a function of the minimum admissible length and the maximum expansion. A separate systems question is how public pacing changes the measured cost when boundary timing must also be concealed.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{6pt}
+\bibitem{order} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/00242f4fb9e73dd206c677add3e3390c2bb81d01/inference-lab/record-order/Record-Order.pdf}{Hiding Object Order in TLS Record Streams}. Working paper, 22 December 2026. Sections 7, 9 and 12 and the corresponding \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/00242f4fb9e73dd206c677add3e3390c2bb81d01/inference-lab/record-order/policies.json}{archived rational weights}.
+\bibitem{tls} E. Rescorla. \href{https://www.rfc-editor.org/rfc/rfc9846.html}{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 9846, July 2026. Sections 5.1, 5.2 and 5.4.
+\bibitem{net} A. Sabzi et al. \href{https://www.usenix.org/system/files/usenixsecurity24-sabzi.pdf}{NetShaper: A Differentially Private Network Side-Channel Mitigation System}. USENIX Security, 2024. Corollary 1 and property P4.
+\bibitem{go} The Go Authors. TLS record writer, \href{https://github.com/golang/go/blob/go1.26.12/src/crypto/tls/conn.go}{Go 1.26.12} and \href{https://github.com/golang/go/blob/go1.27.5/src/crypto/tls/conn.go}{Go 1.27.5}. See \texttt{maxPayloadSizeForWrite} and \texttt{writeRecordLocked}. See also the \href{https://docs.openssl.org/3.5/man3/SSL_CTX_set_split_send_fragment/}{OpenSSL 3.5 fragment size documentation}.
+\bibitem{cox} R. Cox. \href{https://go.googlesource.com/go/+/fa3543e33782fd90e0a8f36366d9889d39a7575e}{Go TLS dynamic record sizing change}, 27 May 2016. Commit \texttt{fa3543e33782}.
+\bibitem{api} GitHub. \href{https://docs.github.com/en/rest/commits/commits}{REST API endpoints for commits}. List commits, signature verification object. Retrieved 23 December 2026.
+\bibitem{sig} Sigstore. \href{https://github.com/sigstore/sigstore-python/commits/26dfcbc8f7a98f578170d9307cdc08ec7e248e7d/}{Python client history starting at commit \texttt{26dfcbc8f7a9}}. First page, 100 entries. The companion manifest pins each identifier and object digest.
+\bibitem{reed} A. C. Reed and M. K. Reiter. \href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}. arXiv:2108.01753.
+\bibitem{jain} P. Jain, A. C. Reed and M. K. Reiter. \href{https://www.usenix.org/conference/usenixsecurity24/presentation/jain}{Near-Optimal Constrained Padding for Object Retrievals with Dependencies}. USENIX Security, 2024.
+\bibitem{messages} A. Delignat-Lavaud et al. \href{https://www.microsoft.com/en-us/research/wp-content/uploads/2017/08/191.pdf}{Implementing and Proving the TLS 1.3 Record Layer}. IEEE Symposium on Security and Privacy, 2017. Section VIII.
+\end{thebibliography}
+\end{document}

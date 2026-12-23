@@ -1,0 +1,387 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Threshold Optima Cannot Coexist},pdfauthor={Edgar Uribe},pdfsubject={Sharp bounds for linked measurements and an electricity case study}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When threshold optima cannot coexist}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newcommand{\HH}{\mathsf H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\project}{\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/continuity-bounds}{\texttt{continuity-bounds}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries When Threshold Optima Cannot Coexist\par}
+\vspace{7pt}
+{\large Sharp bounds for linked measurements and an electricity case study\par}
+\vspace{15pt}
+{\large Edgar Uribe\par}
+\vspace{4pt}
+{\small Working paper \quad 22 December 2026}
+\end{center}
+
+\begin{abstract}
+Suppose a report retains the joint counts for each adjacent pair of measurements but discards how the pairs join into complete histories. How much can separate optimizations at successive thresholds overstate the best possible sum of row minima? We prove that the sharp factor for $N\ge2$ rows is the harmonic number of order $N-1$, with unrestricted scores and measurement count. A three-transition construction attains the bound and realizes the least possible joint optimum for any strictly decreasing positive rank profile above a common floor. We also bound the gap as a function of the number of measurements and show logarithmic growth with only five occupied scores per column. In the opposite direction, one linkage attains all lower bounds at once. We check the theory by integer enumeration, flow witnesses and path prices. In 310 historical German electricity weeks, independent upper bounds overstate the attainable optimum by 22 units out of 4,297 at one percentage point resolution. In a two-step example the separate maxima are 70 and 60 weeks, but the sharp combined limit is 127.
+\end{abstract}
+
+\section{One report, several incompatible answers}
+Suppose a buyer pays according to the worst daily performance in each week. An archive can report every Monday--Tuesday pair, every Tuesday--Wednesday pair and so on, yet omit which pairs came from the same week. A tempting calculation maximizes the number of weeks clearing each payment step and sums the answers. Could one set of weeks actually earn that much?
+
+Consider three histories of four measurements on the scale $0,1,2$. Each entry below is one complete history, with one digit per measurement. All three reconstructions have \emph{identical} adjacent count tables.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Histories & Pass 1 throughout & Pass 2 throughout & Total\\
+\midrule
+\texttt{0222, 1120, 2211} & 1 & 0 & 1\\
+\texttt{0211, 1120, 2222} & 1 & 1 & 2\\
+\texttt{0220, 1122, 2211} & 2 & 0 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+To clear 2 one row must be \texttt{2222}. Removing it forces the other two rows in the second line. At threshold 1 at most two rows can pass, since one starts at zero. Both upper estimates are correct. Their sum, three, exceeds the best possible total by half.
+
+\smallnote{Source, checks and data provenance are available in \project. This paper studies the information in tabulations under an explicit linkage model.}
+
+\secstart{Compatible histories and threshold ranks}
+Let $K\ge2$ and $N\ge1$. For $1\le s<K$ the input $c_s(a,b)$ counts transitions from score $a$ in column $s$ to $b$ in column $s+1$. Each table contains $N$ observations counting multiplicity. Scores are nonnegative integers. The two margins at any interior column agree. Every row has exactly one measurement in each column. There are no further restrictions on matching equal scores.
+
+Construct a layered multigraph with vertices $(s,a)$ for observed scores. Expand a cell of count $c$ into $c$ distinct directed edges between the corresponding vertices. A compatible roster $R$ decomposes all edge copies into $N$ paths from the first to the last layer. Write $\RR$ for the set of such rosters and $w(P)$ for the minimum score on path $P$.
+
+\begin{proposition}[Completion]\label{prop:completion}
+Every set of edge-disjoint full paths can occur in a roster.
+\end{proposition}
+\begin{proof}
+Subtract the path copies. The remaining indegree and outdegree at every inner vertex agree, so pair incoming and outgoing copies arbitrarily there. Edges always advance one layer. The pairings therefore form full paths and use all residual edges.
+\end{proof}
+
+Let $T$ be the maximum observed score. At each $t=1,\ldots,T$ define
+\[
+ S_R(t)=\#\{P\in R:w(P)\ge t\},\qquad
+ L_t=\min_{R\in\RR}S_R(t),\qquad U_t=\max_{R\in\RR}S_R(t).
+\]
+Define the envelope area $\EE$ and the joint optimum $\JJ$ by
+\begin{equation}
+ \EE=\sum_t U_t,\qquad
+ \JJ=\max_{R\in\RR}\sum_{P\in R} w(P)
+     =\max_{R\in\RR}\sum_t S_R(t)\le\EE .
+ \label{eq:joint}
+\end{equation}
+The last equality counts one unit per integer step attained by each history. Arbitrary rational scores can be scaled to integers. For real scores the analogous expression integrates the step function over positive thresholds.
+
+\paragraph{Two ways to read the same curve.}
+Set $p_i=\max(\{t:U_t\ge i\}\cup\{0\})$ for $1\le i\le N$. This is the best possible $i$th largest minimum. Counting the cells under the staircase by rank gives
+\[
+ \EE=\sum_{i=1}^N p_i,\qquad
+ \JJ\ge\max_i i p_i.
+\]
+The rank optimizers may differ. Section~\ref{sec:sharp} demonstrates that even knowing all the $p_i$ can leave the last bound sharp. Throughout, a ratio presumes $\JJ>0$. Otherwise all rank values are zero.
+
+\secstart{Why lower and upper bounds behave differently}
+The following flow facts make precise which part of the problem can be solved one threshold at a time. The single-threshold argument is a specialization of fixed-flow decomposition bounds \cite{zheng}. The nested construction uses the classical priority principle for sink flows \cite{minieka,megiddo}.
+
+\begin{theorem}\label{thm:low}
+At any fixed threshold the attainable counts are exactly the integers from $L_t$ through $U_t$. One roster simultaneously attains all $L_t$.
+\end{theorem}
+\begin{proof}
+Connect a source to each first-column vertex with its observed multiplicity. For the upper bound restrict the network to passing vertices, and connect surviving last-column vertices to a sink with their multiplicities. Every passing set is a feasible flow. An integral maximum flow decomposes into passing paths and extends by Proposition~\ref{prop:completion}. Its value is $U_t$.
+
+For the lower bound keep the full graph. Give each vertex below $t$ an exit to the sink of capacity equal to its multiplicity. Denote the maximum flow by $F_t$. Truncating each failing history at one failure gives a flow, so $S_R(t)\ge N-F_t$.
+
+To complete an integral exit flow, use active and inactive copies of every vertex. Send the used part of every original edge, including source arcs, through active copies and the remainder through inactive copies. Replace a used exit by an active-to-inactive transfer at that vertex. Send the entire last-column histogram to a terminal sink from inactive copies. Conservation on active copies follows from the exit flow. On inactive copies it follows by subtraction. Decomposition gives $F_t$ distinct marked failures. Hence $L_t=N-F_t$.
+
+Activate exits in increasing score groups. At each step augment the previous maximum along simple residual source-to-sink paths. No such path leaves the sink, so previously used exits cannot lose flow. Nor can their aggregate exceed its earlier optimum, since retaining just the prefixes ending at those exits would contradict that optimum. Complete the final flow once. At every prior cutoff it marks the maximum possible number of failures, giving simultaneous attainment.
+
+Finally any two labeled decompositions are connected by swaps of outgoing matches at individual interior vertices. Each swap exchanges two suffixes. With binary pass indicators $a,b$ on the prefixes and $c,d$ on the suffixes, the change is $(a-b)(d-c)$, of magnitude at most one. Walking between extrema visits every intermediate integer.
+\end{proof}
+
+\paragraph{Where compatibility first fails.}
+For $K=2$ the table already fixes the histories. For $K=3$ sort the two endpoint lists in the same order conditional on each middle score. At every cutoff, the passing suffixes overlap in the smaller of their lengths, optimal whenever the middle score passes. The opening example proves that four columns suffice for a conflict.
+
+\secstart{The sharp bound at fixed roster size}\label{sec:sharp}
+Write $\HH_n=\sum_{i=1}^n 1/i$. Set $m$ equal to the smallest score observed anywhere. Every roster contains that measurement and hence $p_N=m$.
+
+\begin{theorem}[Sharp rank bound]\label{thm:sharp}
+For $N=n+1\ge2$,
+\begin{equation}
+ Nm+\max_{1\le i\le n} i(p_i-m)\ \le\ \JJ\ \le\ \EE
+ \ \le\ Nm+\HH_n(\JJ-Nm),\qquad m=p_N.
+ \label{eq:sharp}
+\end{equation}
+For any integers $v_1>\cdots>v_n>0$ and $m\ge0$ there are tables with $p_i=m+v_i$ for $i\le n$ and $p_N=m$ attaining the first inequality with equality. In particular the largest possible $\EE/\JJ$ at fixed $N$ is exactly $\HH_{N-1}$ when the scores and number of columns may vary.
+\end{theorem}
+
+\begin{proof}[Upper estimate]
+Each of the $N$ rows earns at least $m$. A roster witnessing $p_i$ earns at least $i(p_i-m)$ more. Sum $p_i-m\le(\JJ-Nm)/i$ over $i\le n$. For $N=1$ the unique row gives equality $\JJ=\EE$.
+\end{proof}
+
+\paragraph{A three-transition construction.}
+For now take $m=0$. A boundary layer contains one observation of each $v_i$ and one zero. Call the observation with score $v_i$ lane $i$ at that boundary. Process pairs $(i,j)$ with $1\le i<j\le n$ in increasing order of $j$, breaking ties by increasing $i$. For a pair put $a=v_i>b=v_j$. Use the following table entries of multiplicity one. Every other positive score passes through unchanged.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Step & Input multiset & Recorded pairs\\
+\midrule
+1 & $a,b,0$ & $(a,a),\ (b,b),\ (0,a)$\\
+2 & $a,a,b$ & $(a,a),\ (a,b),\ (b,a)$\\
+3 & $a,a,b$ & $(a,a),\ (a,0),\ (b,b)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The result is again a boundary. Take $K=1+3\binom n2$, or two identical columns for $n=1$. Only paths that are positive throughout their \emph{entire} history count as survivors. A single survivor on lane $i$ can keep $a$ at every step. If two survivors enter, both must see $b$. Indeed the $b$ input goes to $a$ in step 2 and needs the only positive exit from $a$ in step 3. The other survivor must take the $a$-to-$b$ edge in step 2. Thus the two swap. This local rule uses ordinary scalar minima.
+
+\secstart{Why the construction is extremal}
+\begin{proof}[Proof of attainment in Theorem~\ref{thm:sharp}]
+Fix any path of positive value $v_h$. At the boundary after processing all pairs with $j\le h$, this path occupies some lane $i\le h$ (use the initial boundary for $h=1$). In every later group $j>h$ it must stay in lane $i$. The only pair touching $i$ in this group is $(i,j)$, and a visit to $v_j$ would lower the path below $v_h$.
+
+At the interaction $(i,j)$, lane $j$ therefore contains no survivor immediately before or after. A second survivor would force both to see $v_j$. A survivor cannot enter from zero or split in two. Count survivors in the suffix $i+1,\ldots,h$ after group $h$. There are at most $h-i$. In group $j$, the pairs before $(i,j)$ do not touch the current suffix $i+1,\ldots,j-1$. At $(i,j)$ append the empty lane $j$ to that suffix. Every subsequent pair in the group acts within the enlarged suffix and preserves its count. Induction leaves at most $h-i$ survivors there. The first $i$ lanes hold at most $i$ more. Consequently at most $h$ rows survive.
+
+If exactly $k$ rows survive, this argument applied to each of them gives value at most $v_k$ apiece. Conversely, keep the first $k$ lanes occupied. Swap at every pair internal to the first $k$, and keep lane $i$ fixed when $i\le k<j$. These $k$ paths have minimum at least $v_k$ and extend by Proposition~\ref{prop:completion}. Thus $p_k=v_k$ and $\JJ=\max_k k v_k$. Adding $m$ to every score shifts all row minima by $m$. Finally choose $m=0$ and $v_k=\operatorname{lcm}(1,\ldots,n)/k$. Then $\EE/\JJ=\HH_n$.
+\end{proof}
+
+\begin{proposition}[Same histograms and upper curve, different joint optimum]
+For each strict profile in Theorem~\ref{thm:sharp} there is a second system with identical one-column histograms and identical $U_t$ at every threshold, but $\JJ=\EE$.
+\end{proposition}
+\begin{proof}
+Sort each column of the construction in decreasing order and form new pair tables by matching equal ranks. Each interior histogram within a pair replaces a boundary zero by $a$ before the common floor is added. Thus every rank is at least its boundary value. Matching by rank attains exactly the boundary minima. The first histogram prevents any larger rank value.
+\end{proof}
+Even a complete curve of optimal pass counts plus every column histogram cannot tell the two systems apart. Their adjacent tables do distinguish them.
+
+\secstart{How many measurements are needed?}
+Write $r=K-1$. A path occupies $r$ edge copies. This gives a second dimension of control independent of $N$.
+
+\begin{theorem}[Measurement bound]\label{thm:depth}
+For any real $\beta>1$,
+\begin{equation}
+ \frac{\EE}{\JJ}\ \le\
+ \ln\beta\left(1+\frac{r}{\beta-1}\right).
+ \label{eq:depth}
+\end{equation}
+The supremum for $K$ columns and unrestricted row counts and scores is $(1+o(1))\ln K$ as $K\to\infty$.
+\end{theorem}
+\begin{proof}
+Let $U(x)$ denote the optimum count clearing a real cutoff $x>0$. Fix $0\le\theta<1$ and take $x_j=\beta^{j+\theta}$. For finitely many consecutive indices, visit the cutoffs in decreasing order. At each cutoff choose an optimal packing of $U(x_j)$ eligible paths in the original graph, and retain each candidate disjoint from all paths retained earlier. Candidates at this cutoff are mutually disjoint.
+
+Credit $x_j$ for each retained path and charge each discarded candidate's $x_j$ to one previously retained path that it intersects. A path retained at $x_\ell$ can block at most $r$ candidates per later packing, because each edge copy lies on at most one such candidate. Its total charge including its own credit is at most
+\[
+ x_\ell+r\sum_{j<\ell}x_j=x_\ell\left(1+\frac r{\beta-1}\right).
+\]
+Retained paths extend to one roster. The sum of their credits is at most $\JJ$. Let the finite ranges exhaust the integers and integrate over $\theta$. Nonnegativity permits interchange, and changing variables on every interval yields
+\[
+ \int_0^1\sum_{j\in\mathbb Z} x_j U(x_j)\,d\theta
+ =\frac1{\ln\beta}\int_0^\infty U(x)\,dx
+ =\frac{\EE}{\ln\beta}.
+\]
+Taking $\beta=1+r\ln(r+1)$ gives an upper estimate $\ln r+\ln\ln r+O(1)$ as $r$ grows.
+
+For the lower estimate, process the pairs of Section~\ref{sec:sharp} by increasing $i+j$. Each lane sees exactly its original incident order. Within a round pairs are disjoint. Use $\lfloor n/2\rfloor$ zero lanes, carrying unused zeros by identity. The positive parts of simultaneous gadgets have distinct scores. Switching among zeros cannot create a positive path. The possible survivor packings are therefore unchanged. For $n\ge2$ there are $2n-3$ rounds and $1+3(2n-3)$ columns, attaining $\HH_n$ with $n+\lfloor n/2\rfloor$ rows. Repeat the last column to fill any extra stages. Choosing $n$ proportional to $K$ proves the lower estimate.
+\end{proof}
+
+\secstart{A sharp bound for a fixed number of payment steps}
+The previous sharp example can require very large score gaps. Consider instead exactly $m$ equally weighted cutoffs $1,\ldots,m$. Scores above $m$ may still distinguish intermediate observations, but pay no extra reward. Here $\EE$ and $\JJ$ use only these cutoffs.
+
+\begin{theorem}\label{thm:steps}
+For $m\ge1$ the sharp ratio with unrestricted row count, column count and intermediate labels is $\HH_m$.
+\end{theorem}
+\begin{proof}
+A roster attaining $U_t$ earns at least $tU_t$ by nesting, hence $\EE\le\HH_m\JJ$. For attainment let $M=\operatorname{lcm}(1,\ldots,m)$, and put $P=m+1$, $Q=m+2$, $G=m+3$. Use $M$ blocks of four columns each. Main row $i$ has constant $P$ before block $i$, constant $Q$ afterwards and block
+\[
+ (a_i,G,G,b_i),\qquad a_i=\min(m,\lfloor M/i\rfloor),\quad
+ b_i=\min(m,\lfloor M/(M+1-i)\rfloor).
+\]
+Call the middle transition $G\to G$ the gate of block $i$, with capacity one. Denote its endpoints by $u_i,v_i$ in temporal order.
+
+For each $s=2,\ldots,m$ and $i\le M-M/s$, add a row linking $v_i$ to $u_j$, where $j=i+M/s$. Give both endpoints score $G$, the column immediately after $v_i$ score $s$, and every intervening column thereafter a distinct bridge-specific constant above $G$. Set all other entries to zero. Retain just the adjacent counts.
+
+A positive path must enter a gate, move forward by bridges or exit forever along a main suffix. Indeed, $P$ vanishes at the last block, the start of each bridge has $s>b_i$, and its interior label identifies that bridge. At a gate entrance the only positive continuation uses the gate. A bridge adds no capacity to it.
+
+For cutoff $t$, let $D=M/t$. A passing path enters at index at most $D$, exits at index at least $M+1-D$ and jumps by at most $D$ each time. Visiting $q$ gates reaches at most $qD$, so $q\ge t$. Charging one unit per gate bounds $\JJ$ by $M$. Main rows earn at least one each, giving equality.
+
+At cutoff $t$, pack the $D$ disjoint gate sequences $r,r+D,\ldots,r+(t-1)D$ for $1\le r\le D$, with their main prefixes and suffixes. Distinct starting and ending rows supply enough copies. These extend to a roster. Thus $U_t=M/t$ and $\EE=M\HH_m$.
+\end{proof}
+\smallnote{Example. At five cutoffs, $M=60$. The individual counts $60,30,20,15,12$ sum to 137, although no roster earns more than 60. The construction controls the reward steps, not the number of recorded score labels.}
+
+\secstart{Five observed scores per column suffice}
+A large score alphabet in each column might seem necessary for a growing gap. The next construction dispenses with private bridge labels.
+
+\begin{theorem}\label{thm:width}
+For $d\ge0$ and $M=2^d$ there are $2M-1$ rows, $4M$ columns, at most five scores in each column and at most $d+5$ scores overall such that
+\[
+ \JJ=M,\qquad \EE=M(1+d/2).
+\]
+\end{theorem}
+\begin{proof}
+Use the same main block pattern as in Theorem~\ref{thm:steps}, now with $P,Q,G$ equal to $M+1,M+2,M+3$. Let $v(x)$ be the largest power of two dividing the positive integer $x$, with $v(0)=M$. Put $a_i=v(i-1)$ and $b_i=v(i)$. Add one bridge for each neighboring pair of gates. This row is zero except for four consecutive $G$ entries from the second endpoint of gate $i$ through the first endpoint of gate $i+1$, inclusive.
+
+The support allows exactly nonempty intervals of gates for positive paths. There is no way to leave $Q$ once it has been reached. A bridge forces the next gate, and the only other positive continuation after a gate is its exit. Each gate has capacity one. At a column the possible scores are $0,P,Q,G$ and at most one endpoint grade.
+
+For cutoff $1\le t\le M$, write $w=2^{\lceil\log_2 t\rceil}$. A passing interval $i,\ldots,j$ has $w$ dividing both $i-1$ and $j$. Its length is at least $w\ge t$. Charging the gates again gives $\JJ\le M$, attained by the main rows. Partitioning into consecutive intervals of length $w$ supplies exactly $M/w$ passing paths. All have distinct entry and exit copies and no bridge conflict. No larger packing is possible and no path passes above $M$. Threshold 1 contributes $M$ to $\EE$. For each $h=1,\ldots,d$ there are $2^{h-1}$ cutoffs with $w=2^h$, contributing $M/2$ in total.
+\end{proof}
+
+\paragraph{Joint order of growth.}
+For at most $D$ scores overall, group the rank values $p_i$ by distinct positive value. Each group's contribution to $\EE$ is at most $\JJ$. Thus the largest ratio, even restricting to five scores per column, has order
+\[
+ \Theta\!\left(\min\{D,1+\ln N,1+\ln K\}\right).
+\]
+For the lower estimate take the largest $d$ with $2^{d+1}-1\le N$, $4\cdot 2^d\le K$, $d+5\le D$. Pad with all-zero rows and copies of the last column. These cannot enlarge a positive packing. When no such $d$ exists, the minimum is bounded and a constant positive table suffices.
+
+\secstart{Checking joint optima without trusting an optimizer}
+It is useful to separate a feasible history, a bound on all histories, and the particular software used to find them. A witness for the first is simply a list of $N$ histories. Re-tabulating the adjacent pairs must reproduce every cell exactly.
+
+\begin{proposition}[Integer price certificate]\label{prop:prices}
+Give each transition cell $e$ a nonnegative integer price $\lambda_e$ and fix an integer denominator $B>0$. For every distinct positive observed score $t$, restrict to vertices of score at least $t$. If every full path in this subgraph costs at least $Bt$, then
+\begin{equation}
+ \JJ\le\left\lfloor\frac{1}{B}\sum_e c_e\lambda_e\right\rfloor.
+\end{equation}
+\end{proposition}
+\begin{proof}
+A positive path is eligible at its own minimum, an observed score. The zero case follows by nonnegativity. Sum the path bounds over any roster, noting that each cell occurs exactly $c_e$ times. The objective is integer.
+\end{proof}
+
+\paragraph{Independent verifier.}
+At threshold $t$ initialize every allowed first vertex with distance zero. At each successive allowed vertex $v$ compute
+\[
+ d(v)=\min_{u\to v}\{d(u)+\lambda_{uv}\}
+\]
+over reachable allowed predecessors. An empty minimum is infinite. The smallest last distance must be at least $Bt$. This takes $O(DE)$ integer operations for $D$ scores and $E$ occupied transition cells across all tables. If the re-tabulated witness matches the price bound, optimality is exact. The test need not find matching prices for every possible input.
+
+\paragraph{Finding candidates.}
+For each positive potential bottleneck $t$, allocate a flow $x^t_e$ on its eligible graph. Enforce conservation at interior vertices and $\sum_t x^t_e\le c_e$ for each cell. Maximize $\sum_t t|x^t|$ where $|x^t|$ is the flow leaving the first layer. With integral flows this has optimum $\JJ$. Label every positive path by its true minimum for one direction. For the other, decompose each flow, then complete the packing. Actual minima can only improve the assigned reward.
+
+We use the linear relaxation to seek prices and a roster. When needed, an integer search seeks a roster. Round the capacity prices at scale $B=100{,}000$ and add the largest nonnegative shortest-path deficit to every first-layer price. Every path crosses that layer once. The separate checker uses integer arithmetic throughout. We assume neither general integrality of the relaxation nor exactness of numerical solver status.
+
+\secstart{An experiment with historical electricity data}\label{sec:data}
+We use the daily Germany series distributed by \texttt{jenfly/opsd}, derived from Open Power System Data \cite{opsd,jenfly}. The dates give a known linkage, allowing a controlled experiment in discarding it. For each complete day $d$ let $W_d$ be the published combined wind and solar generation and $C_d$ the reported consumption. For bin width $b$ in percentage points, use the integer
+\[
+ x_d=\left\lfloor \frac{100 W_d}{b C_d}\right\rfloor .
+\]
+This ratio compares daily totals. It cannot establish simultaneous delivery within the day, source attribution, grid adequacy or the terms of any existing contract.
+
+\paragraph{Design.}
+Take full Monday--Sunday blocks within 2012--2017. Five dates lack the necessary inputs, excluding three of 313 weeks. For each bin width, first measure the 310 actual week minima. Next, retain only the six tables of adjacent weekday scores, losing dates and the joins between tables. Compute all flow bounds, a joint roster and integer prices. The admissible recombinations may mix seasons and years. We deliberately ask what follows from the six released tables alone.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$b$ & Minimum & Observed & $\JJ$ & $\EE$ & $\EE-\JJ$ & At 20\%\\
+\midrule
+1 & 2,849 & 3,474 & 4,297 & 4,319 & 22 & $[2,60]$\\
+2 & 1,324 & 1,660 & 2,139 & 2,145 & 6 & $[0,65]$\\
+5 & 433 & 576 & 793 & 794 & 1 & $[0,68]$\\
+10 & 159 & 212 & 326 & 326 & 0 & $[0,72]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} The five central columns use bin units summed over weeks. Multiply by $b/310$ for the mean in percentage points. The right column counts weeks reaching 20\% on all seven days. Exactly 20 actual weeks did so at every resolution.}
+
+\paragraph{Magnitude.}
+At $b=1$ the mean weekly minimum is 11.21 percentage points before linkage removal. The tables alone allow means from 9.19 to 13.86. Summing separate maxima gives 13.93. The 22-unit overstatement is 0.512\% of the joint optimum or 0.071 percentage points on the mean. The much larger uncertainty is the 1,448-unit spread of possible totals after losing the joins.
+
+A notable distinction appears at $b=10$. One roster can attain all the upper counts because the nonnegative differences sum to zero. Yet the possible count at 20\% still spans 0 through 72. Joint compatibility and recovery of the historical answer are separate properties.
+
+\secstart{Two thresholds expose the entire tradeoff}
+Consider an illustrative rule that awards a point if all seven daily ratios reach 19\%, and one more if all reach 20\%. Use the one-point Monday tables of Section~\ref{sec:data}. We chose the pair after inspecting candidate cutoffs to exhibit a simple conflict. This is a descriptive example with no sampling or significance claim.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Reconstruction & $\ge19\%$ & $\ge20\%$ & Points \\
+\midrule
+Original dated weeks & 28 & 20 & 48\\
+Separate maxima & 70 & 60 & 130\\
+\midrule
+Joint optimum A & 67 & 60 & 127\\
+Joint optimum B & 68 & 59 & 127\\
+Joint optimum C & 69 & 58 & 127\\
+Joint optimum D & 70 & 57 & 127\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} Each of A--D is a complete 310-row reconstruction using exactly the original six adjacent count tables. The separate-maxima row is infeasible.}
+
+\paragraph{Why these are all the efficient pairs.}
+Write $x=S_R(19)$, $y=S_R(20)$. Flow gives $x\le70$ and $y\le60$. For the two-step payment, check prices at 19 against $B$ and at 20 against $2B$. Proposition~\ref{prop:prices} then gives $x+y\le127$. The supplied witnesses fill the entire integer segment at equality. If $x<67$, A dominates the pair. For $67\le x\le70$ choose the witness with the same $x$ and $y=127-x$. These exhaust all undominated possibilities.
+
+In particular, for nonnegative rewards $\alpha,\gamma$ per qualifying week, the exact best compatible payment follows without solving a further optimization problem.
+\[
+ \max_R\{\alpha x+\gamma y\}=
+ \begin{cases}
+ 70\alpha+57\gamma,&\alpha\ge\gamma,\\
+ 67\alpha+60\gamma,&\alpha\le\gamma .
+ \end{cases}
+\]
+A report promising 70 and 60 simultaneously would therefore conflict with its own tables. The original 48 points illustrate how little this upper limit says about the actual payout. For a known two-step contract, retaining the two actual counts suffices. For arbitrary future schedules based on the weekly minimum, retain its histogram before deleting the joins. Neither summary requires retaining the weekly identities.
+
+\secstart{Sensitivity, replication and scope}
+We repeated the analysis for each starting weekday, using complete nonoverlapping blocks within the same calendar span for that start. With 308--310 retained weeks the data overlap heavily across starts. The 28 fits are sensitivity checks on one source.
+\begin{center}
+\begin{tabular}{@{}r rrrrrrr r@{}}
+\toprule
+$b$ & Mon & Tue & Wed & Thu & Fri & Sat & Sun & Largest relative gap\\
+\midrule
+1 &22&14&8&1&8&15&23&0.538\%\\
+2 &6&5&4&2&7&7&9&0.424\%\\
+5 &1&0&1&0&1&2&1&0.254\%\\
+10 &0&0&1&0&0&0&0&0.303\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 3.} Entries are $\EE-\JJ$ in the indicated bin units. Relative gaps divide by that fit's $\JJ$. All 28 joint rosters matched their integer price ceilings. The four Monday certificates and all summary results accompany the paper.}
+
+\paragraph{Independent checks.}
+Whole-row enumeration for three rows, four columns and scores $0,1,2$ gives 91,881 unordered rosters and 54,198 distinct table systems. Exactly four systems lack a simultaneous upper witness. These counts use equal weight per table system, with no population interpretation. A second algorithm propagates the current score and running minimum through each possible integer linkage. On the two-row, four-column grid its vectors agree with whole-row enumeration on all 2,754 systems.
+
+The strict-rank construction is tested in both schedules through seven positive levels by the linkage algorithm. For the five-score construction at $d=5$, the 63-by-128 instance gives 112 versus 32. The code checks its positive paths, the unit gate prices and each threshold flow. Finite checks can refute a faulty construction. The general conclusions depend on the proofs.
+
+\paragraph{Limits of inference.}
+If an owner retains region, season or customer strata, apply the bounds within each known disjoint stratum and add for additive objectives. This can only narrow the joint interval. If exact pair counts are perturbed, unmatched or inferred from different cohorts, the unrestricted linkage model no longer represents the observation process. Balanced margins alone do not prove cohort continuity.
+
+\paragraph{Reproducibility.}
+The archive \project{} contains the proofs, input digest, solver and standard-library verifier. The pinned public revision supplies the historical CSV separately. Synthetic witnesses demonstrate attainability and should never be presented as recovered dates.
+
+\secstart{Position relative to prior work}
+\paragraph{What carries over.}
+Zheng, Ma and Kingsford \cite{zheng} study extremal path mass crossing specified edge sets in a fixed flow. Splitting a failing vertex into an entrance and exit makes the single-threshold question a complement of that problem. Priority for nested sink groups has classical antecedents \cite{minieka,megiddo}. Robust matching also asks which objectives one solution can serve, there using totals of the heaviest edges of a matching \cite{hassin}.
+
+\paragraph{The closest construction.}
+Naves, Sonnerat and Vetta \cite{naves} use a half-grid with reciprocal weights. Their Section 2.1 and Lemma 2 give the key pattern. In a modified objective, crossing another path can lower a path's reward. Their example supplies the harmonic idea and the counting argument. We implement the interaction with three balanced scalar transitions. Here the payoff of a fixed path always depends only on its own scores. The comparison optimizes separate thresholds and one joint sum on the \emph{same} tables. Every residual measurement must be used.
+
+The results to scrutinize for possible novelty are the exact $N-1$ extremum in this observation model, the strict-profile pair with identical histograms and upper curves, the leading constant in measurement count and the five-score construction. The harmonic series, the half-grid and single-cutoff flow reasoning have precedents. A targeted literature comparison cannot establish priority.
+
+\paragraph{Open question.}
+For a given $K$, how much can the additive $\ln\ln K$ slack in the upper estimate be reduced? A second question is the smallest number of occupied scores per column permitting unbounded ratios. The construction proves sufficiency of five. It leaves the smaller widths open here.
+
+\begingroup
+\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{zheng} H. Zheng, C. Ma and C. Kingsford.
+\href{https://doi.org/10.1089/cmb.2021.0444}{Deriving Ranges of Optimal Estimated Transcript Expression due to Nonidentifiability}. J. Comput. Biol., 2022. Theorem 1.
+\bibitem{minieka} E. Minieka. \href{https://doi.org/10.1287/opre.21.2.517}{Maximal, Lexicographic, and Dynamic Network Flows}. Operations Research 21, 517--527, 1973.
+\bibitem{megiddo} N. Megiddo. \href{https://theory.stanford.edu/~megiddo/pdf/optflows.pdf}{Optimal Flows in Networks with Multiple Sources and Sinks}. Mathematical Programming 7, 97--107, 1974.
+\bibitem{hassin} R. Hassin and S. Rubinstein. \href{https://doi.org/10.1137/S0895480198332156}{Robust Matchings}. SIAM J. Discrete Math., 2002.
+\bibitem{naves} G. Naves, N. Sonnerat and A. Vetta. \href{https://www.math.mcgill.ca/vetta/Research.dir/dflows.pdf}{Maximum Flows on Disjoint Paths}. Author manuscript, Section 2.1 and Lemma 2.
+\bibitem{opsd} Open Power System Data. \href{https://data.open-power-system-data.org/time_series/}{Time series data package}. Upstream project.
+\bibitem{jenfly} \texttt{jenfly/opsd}. \href{https://github.com/jenfly/opsd/blob/e62374961f90a1accced6d2bbca5afe7f9e05045/opsd_germany_daily.csv}{German daily series}, revision \texttt{e62374961f90}. Preprocessed dataset used here.
+\end{thebibliography}
+\endgroup
+\end{document}
