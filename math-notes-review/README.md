@@ -2,9 +2,9 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop six questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The examples are calculated models. None reports a new hardware experiment.
+These papers develop eight questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
 
-Start with the newest studies on [cyclic records](05-cyclic-records/main.pdf) and [random tests](06-private-witnesses/main.pdf). See the [two-pass literature review](PRIOR-WORK-3.md) and [222-note screening record](screening-3.csv). The [previous literature review](PRIOR-WORK-2.md) and [previous screening](selection.csv) cover papers 3 and 4.
+Start with the newest studies on [finite majority decisions](07-sequential-majority/main.pdf) and [polarizer stacks](08-polarizer-stacks/main.pdf). See the [two-pass literature review](PRIOR-WORK-4.md) and [222-note screening record](screening-4.csv). Earlier reviews and screening records cover [papers 5 and 6](PRIOR-WORK-3.md) ([screening](screening-3.csv)) and [papers 3 and 4](PRIOR-WORK-2.md) ([screening](selection.csv)).
 
 ## 1. Optimal Bernoulli Schedules for the Boolean OR Function
 
@@ -75,6 +75,30 @@ At 32 pairs, 99% coverage takes **687 patterns** with tuned stationary independe
 - [75 certified optima](06-private-witnesses/optimality.csv) compare achievable counts and universal lower bounds within the stationary class.
 - [114 deadlines](06-private-witnesses/deadlines.csv), [85 stress cases](06-private-witnesses/stress.csv) and [34 limit comparisons](06-private-witnesses/limit.csv) separate fixed counts, random deadlines and approximate limits.
 
+## 7. The Exact Cost of Reading a Finite Majority
+
+[PDF, 16 pages](07-sequential-majority/main.pdf) · [LaTeX](07-sequential-majority/main.tex) · [Code and tables](07-sequential-majority) · [Note 151](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000151-majority-superquadratic-formulas/README.md)
+
+How early can an ensemble return its final vote? The paper uses an ordering of absolute leads to identify the worst expected reading cost and decision error. It computes an exact tradeoff by mixing two policies at the outset, with a separate version for a hard deadline.
+
+With 127 votes, a guaranteed lead of at least 31 and a 1% disagreement limit, the optimal worst-case mean is **26.91 reads**, compared with 51.18 for the best randomized length chosen before observing votes. On held-out inputs from the Wine dataset, 24 of 178 vote lists violated that margin. Their inclusion raised overall expected disagreement to 1.57%. Agreement with the full ensemble and accuracy against labels are separate outcomes.
+
+- [64 designs](07-sequential-majority/designs.csv), [exact certificates](07-sequential-majority/certificates.csv) and [1,199 segments](07-sequential-majority/frontier.csv) show the cost across budgets.
+- [87 deadline calculations](07-sequential-majority/CAPS.md) distinguish average work from the last possible read.
+- [The Wine experiment](07-sequential-majority/WINE.md) includes an offline evaluation and a reproducible five-fold refit.
+
+## 8. Robust Angle Design for Cascaded Polarizers
+
+[PDF, 18 pages](08-polarizer-stacks/main.pdf) · [LaTeX](08-polarizer-stacks/main.tex) · [Code and tables](08-polarizer-stacks) · [Note 191](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000191-matrix-mortality-undecidable/README.md)
+
+How much light can a sequence of imperfectly aligned polarizers transmit? The paper derives a sharp geometric-mean guarantee for dependent errors and separately optimizes minimum power. For a 90° turn at 98% aligned transmission, five degrees of mounting uncertainty move the best count from eleven gaps to seven under the geometric criterion.
+
+In one deliberately uneven tolerance profile, optimizing the geometric mean leaves the weakest assembly at 24.57% of normalized power. Optimizing the minimum raises it to **26.75%**. A detector requiring 25% changes the design decision. The numerical guarantee assumes ideal projection after accounting for insertion loss. Residual coherent leakage can be large enough to matter.
+
+- [2,170 modeled configurations](08-polarizer-stacks/grid.csv), [70 count searches](08-polarizer-stacks/optima.csv) and [72 bias cases](08-polarizer-stacks/means.csv) quantify sensitivity.
+- [34 certified bounds](08-polarizer-stacks/RIGOROUS.md) and [an unequal-radius counterexample](08-polarizer-stacks/FLOOR.md) test the minimum-power calculation.
+- [A laboratory sweep](08-polarizer-stacks/SWEEP.md) checks angular response. [66 coherent examples](08-polarizer-stacks/extinction.csv) examine the limits of the idealized model.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -89,20 +113,24 @@ Run the following from this directory with Python 3.11 or later, without optimiz
 python3 -B verify.py          # papers 1 and 2
 python3 -B verify-next.py     # papers 3 and 4
 python3 -B verify-third.py    # papers 5 and 6
+python3 -B verify-fourth.py   # papers 7 and 8
 ```
 
-To rebuild the PDFs with Tectonic, keep each main source beside its figure. Rebuilding a PDF may change its byte hash.
+To rebuild the PDFs with Tectonic, keep each main source beside its figures. Rebuilding a PDF may change its byte hash.
 
 ```sh
 python3 -B figures.py
 python3 -B figures-next.py
 python3 -B figures-third.py
+python3 -B figures-fourth.py
 tectonic 01-singleton-schedules/main.tex
 tectonic 02-entropy-symmetry/main.tex
 tectonic 03-balanced-readouts/main.tex
 tectonic 04-shared-noise/main.tex
 tectonic 05-cyclic-records/main.tex
 tectonic 06-private-witnesses/main.tex
+tectonic 07-sequential-majority/main.tex
+tectonic 08-polarizer-stacks/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Literature comparison for the first nine papers](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)

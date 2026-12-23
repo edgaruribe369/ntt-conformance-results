@@ -1,0 +1,1187 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Robust Angle Design for Cascaded Polarizers},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, matrix products, polarization optics, robust optimization},pdfsubject={Rank-one products, dependent alignment errors and transmission guarantees}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Robust angle design for cascaded polarizers}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied mathematics \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Robust Angle Design for Cascaded Polarizers\par}
+\vspace{7pt}
+{\large Rank-one products, dependent alignment errors and transmission guarantees\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/08-polarizer-stacks}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Polarizer-Stacks.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A sequence of linear polarizers can transmit light between crossed
+axes. More intermediate plates reduce the nominal rotation per step,
+but every new alignment introduces a possible source of loss. We
+study bounded, centered errors with arbitrary dependence. Two
+opposite alternating placements simultaneously attain the worst
+expected log loss at every gap. This gives a separable convex design
+problem with a one-dimensional inverse and a finite stopping rule
+for the number of plates. We extend the calculation to prescribed
+biases and develop separate bounds for a minimum-power requirement.
+For a quarter turn and 98\% aligned transmission, a five-degree
+uncertainty reduces the best number of gaps from eleven to seven.
+A heterogeneous example shows how maximizing the guaranteed geometric
+mean can lower the power of the weakest assembly. We report a
+small independent fit to published laboratory readings and test
+sensitivity to residual coherent transmission. The results distinguish
+robustness to angle errors from errors in the optical model itself.
+\end{abstract}
+
+\section{When a nearly vanishing product matters}
+
+An optical train between two crossed linear polarizers can transmit
+a positive fraction of the input power if intermediate axes turn
+gradually. Nominal transmission gives one way to choose their number.
+A fixture assembled repeatedly raises other questions. How much
+power is lost by a batch in which neighboring settings are misaligned
+in opposite directions? Would reducing the number of adjustable
+mounts be worth the larger rotation at each step? What changes if a
+detector needs a minimum signal on every assembly?
+
+These questions involve the sizes of products of two by two matrices.
+The geometric point motivating this study appears in the opening
+discussion of Anthropic's Note 191~\cite{note}. A rank-one factor
+has a line as its image and another as its kernel. When the next
+operation takes one to the other, a product vanishes. This elementary
+observation has an earlier history in the work of Bournez and
+Branicky~\cite{bb}. We study prescribed finite products of real
+orthogonal projections with a scalar attenuation, where a small
+angular change can carry the transmitted power close to zero.
+The unbounded existence question for integer matrices in Note 191
+plays no role in this optical problem.
+
+\subsection{What the nominal solution already explains}
+
+Sahu, Nain and Singh~\cite{sahu} derive the product of Malus factors
+with absorption, show that constant angular steps maximize nominal
+power at fixed count, and optimize the number of stages. Their
+small-loss calculation gives an inverse square-root dependence on
+the absorbed fraction. Lessard~\cite{lessard} presents a related
+convexity argument. We use this work as the baseline. A factor on
+field amplitude must be squared before using it as a power factor.
+
+The mathematical ingredients for bounding uncertain losses also
+have clear antecedents. Edmundson~\cite{edm} and Madansky~\cite{mad}
+bound convex expectations given a mean and a support. The theory
+of extremal dependence describes when two quantities should be
+oppositely ordered to maximize a joint criterion~\cite{pw}. We
+show why all neighboring optical losses can attain their individual
+upper bounds at once, solve the resulting angle problem, and give
+a separate check for the largest possible individual loss.
+Our contribution is the combination for a specified mounting model.
+We do not claim a new general expectation inequality or a new
+nominal Malus law.
+
+\subsection{What counts as evidence}
+
+The data serve three distinct purposes. A published 21-point
+laboratory sweep checks the angular shape of a three-polarizer
+experiment. A component specification sets a plausible scale for
+tolerance and leakage. The remaining tables calculate the
+consequences of hypothetical manufacturing and alignment models.
+The sweep has no sequence of plate counts and cannot validate a
+preferred count. The specification supplies no law for the dependence
+of errors. A design result is conditional on the stated inputs.
+
+\section{The optical and probabilistic models}
+
+Let $u(\theta)=(\cos\theta,\sin\theta)^{\mathsf T}$ and let
+$P(\theta)=u(\theta)u(\theta)^{\mathsf T}$. An ideal linear
+polarizer maps a transverse field to its component along $u$.
+For axes $\theta_0,\ldots,\theta_n$ direct multiplication gives
+\begin{equation}\label{eq:product}
+ P(\theta_n)\cdots P(\theta_0)
+ =u(\theta_n)u(\theta_0)^{\mathsf T}
+       \prod_{i=1}^n\cos(\theta_i-\theta_{i-1}).
+\end{equation}
+In a field picture the factors carry signs. Power squares the
+magnitude. We take the incident state after the first polarizer
+to be aligned with that first axis and normalize its power to one.
+An analyzer at the end is held fixed. Any constant attenuation
+of that analyzer is divided out. Each of the $n-1$ added plates
+transmits a fraction $\eta\in(0,1]$ of power along its accepted
+axis. All angular calculations use radians unless marked in degrees.
+
+\paragraph{Counting convention.}
+There are $n$ gaps, $n-1$ added plates and $n+1$ axes counting the
+two fixed endpoints. Seven gaps mean six added plates. For $n=1$
+and a total rotation of $90\ang$ the power is zero.
+Our count search uses $n\ge2$, which imposes at least one added
+plate even on the $45\ang$ comparison. A fixture permitting a direct
+$45\ang$ path should also compare its power of $1/2$.
+
+\paragraph{Nominal rotation and actual settings.}
+Let nominal increments $x_i\ge0$ sum to $A$, with $0<A\le\pi/2$.
+Rotate the interior axis $i$ by error $e_i$ with $|e_i|\le\dd_i$.
+The endpoints satisfy $e_0=e_n=\dd_0=\dd_n=0$. Write
+\[
+ z_i=e_i-e_{i-1},\qquad d_i=\dd_{i-1}+\dd_i,\qquad c=-\log\eta.
+\]
+The actual power and its negative natural logarithm are
+\begin{align}
+ T(x,e)&=\eta^{n-1}\prod_{i=1}^n\cos^2(x_i+z_i),\label{eq:power}\\
+ L(x,e)&=(n-1)c+\sum_{i=1}^n f(x_i+z_i),
+ \qquad f(y)=-2\log\cos y.\label{eq:loss}
+\end{align}
+We use the open angular range
+\begin{equation}\label{eq:domain}
+ 0\le x_i<\pi/2-d_i,\qquad \sum_i x_i=A.
+\end{equation}
+Every realized increment then lies in $(-\pi/2,\pi/2)$. A negative
+increment is allowed after assembly. If the mechanical design
+forbids such reversals it needs the further constraint $x_i\ge d_i$.
+The feasible domain in~\eqref{eq:domain} is nonempty exactly when
+each $d_i<\pi/2$ and the sum of the upper bounds exceeds $A$.
+
+A gap that can reach $\pi/2$ somewhere in the box admits zero
+transmission. Even under centered errors one can place equal mass
+on that error vector and its negative, yielding infinite expected
+log loss. The open range thus has a physical consequence.
+
+\subsection{A mean in decibels and a minimum signal}
+
+Let $\mathcal P_0$ be all joint laws supported on the error box
+with $\E e_i=0$ for each mount. Define
+\[
+ W(x)=\sup_{\nu\in\mathcal P_0}\E_\nu L(x,e),\qquad
+ G(x)=e^{-W(x)},\qquad B(x)=\min_e T(x,e).
+\]
+$G$ is the smallest geometric mean power over these laws. Expected
+loss in decibels is $(10/\log 10)\E L$. A spread in decibel loss
+and a spread in watts have different consequences. For any admissible
+law and a fixed design,
+\begin{equation}\label{eq:order}
+ B(x)\le G(x)\le\exp(\E_\nu\log T)\le \E_\nu T
+ \le\eta^{n-1}.
+\end{equation}
+The last two comparisons follow from concavity of the logarithm and
+the fact that every cosine-squared factor is at most one.
+A guaranteed geometric mean therefore gives a lower bound on
+arithmetic mean power. It alone need not ensure that every individual
+unit clears a signal threshold. A pipeline with a fixed minimum
+detector input should check $B$ directly.
+
+For exact alignment Jensen's inequality, using $f''(y)=2\sec^2 y$,
+gives the unique nominal gaps $A/n$. The best nominal transmission is
+\begin{equation}\label{eq:nominal}
+ T_n^0=\eta^{n-1}\cos^{2n}(A/n).
+\end{equation}
+If the analyzer is also charged an aligned factor $\eta$, every
+entry for the same $\eta$ is multiplied by that factor. The maximizing
+integer is unchanged. This normalization explains how to compare
+\eqref{eq:nominal} to an expression with $\eta^n$ in earlier work.
+
+\section{Sharp loss under arbitrary dependence}
+
+For $0\le x<\pi/2-d$ define the local function
+\begin{equation}\label{eq:w}
+ w_d(x)=\frac{f(x+d)+f(x-d)}{2}
+       =-\log(\cos^2 x-\sin^2 d).
+\end{equation}
+The second equality is the identity
+$\cos(x+d)\cos(x-d)=\cos^2 x-\sin^2 d$ on the positive interval.
+
+\begin{theorem}[One pair of assemblies suffices]\label{th:sharp}
+For every admissible design, the worst expected log loss is
+\begin{equation}\label{eq:sharp}
+ W(x)=(n-1)c+\sum_i w_{d_i}(x_i).
+\end{equation}
+It is attained by taking a fair sign $S$ and choosing
+$e_i=S(-1)^{i-1}\dd_i$ at every interior mount. If all interior
+radii are strictly positive this attaining law is unique.
+\end{theorem}
+\begin{proof}
+Each difference $z_i$ has mean zero and lies in $[-d_i,d_i]$.
+The chord of $f(x_i+\cdot)$ on this interval bounds its graph
+from above. The expected height of the chord is its midpoint,
+giving $w_{d_i}(x_i)$. At $d_i=0$ the same conclusion is immediate.
+The proposed errors yield $z_i=S(-1)^{i-1}d_i$, including the
+last gap. Hence all the separate upper bounds hold with equality
+under a single admissible law.
+
+For positive radii, strict convexity forces $|z_i|=d_i$ almost
+surely at every gap. Two neighboring interior errors must then be
+at opposite ends of their intervals. The first mount chooses the
+sign of the entire sequence. Its zero mean forces the two signs
+to have equal probabilities.
+\end{proof}
+
+\subsection{How much dependence is needed?}
+
+The identity has a quantitative converse. Since $f''\ge2$,
+subtracting $z^2$ from $f(x_i+z)$ leaves a convex function.
+Applying the chord inequality to that difference and summing yields
+\begin{equation}\label{eq:stability}
+ W(x)-\E L(x,e)\ \ge\ \sum_i\big(d_i^2-\E z_i^2\big).
+\end{equation}
+Every term on the right is nonnegative. For a centered pair,
+\[
+ d_i^2-\E z_i^2=(\dd_i^2-\E e_i^2)
+ +(\dd_{i-1}^2-\E e_{i-1}^2)
+ +2(\dd_i\dd_{i-1}+\E e_i e_{i-1}).
+\]
+Approaching the extremal law in expected loss thus requires
+both large individual excursions and strongly negative neighboring
+products where the radii are positive. For independent centered errors,
+the last term alone contributes $2\dd_i\dd_{i-1}$. Quoting a
+tolerance without measuring joint alignment can make the robust
+estimate substantially conservative.
+
+If each mount is independent and takes its endpoints with equal
+probability, the expected angular loss in gap $i$ is
+\[
+ \frac12 w_{d_i}(x_i)+\frac12 w_{|\dd_i-\dd_{i-1}|}(x_i).
+\]
+This follows by separating matching and opposite signs. The same
+law maximizes expected log loss over independent centered errors
+in the given intervals. Condition on all other errors and replace
+one independent marginal by its fair endpoint distribution. The
+conditional objective is convex in that error, so the replacement
+only increases expectation. Repeating for all mounts proves the
+claim. Replacing a dependent marginal by an independent draw would
+lose the conditional mean information used by that argument.
+
+\subsection{Measured bias and an exact extension}
+
+Suppose a calibration run instead supplies prescribed means
+$\E e_i=\mu_i$ with $|\mu_i|\le\dd_i$. Set
+$p_i=(1+\mu_i/\dd_i)/2$ at positive radii and $p_i=1/2$ at
+a fixed axis. For adjacent mounts with $a=p_{i-1}$ and $b=p_i$,
+write $h=\max(0,a+b-1)$. Let $\ell_{st}$ be the angular loss
+$f(x_i+t\dd_i-s\dd_{i-1})$ for $s,t\in\{-1,+1\}$.
+
+\begin{theorem}[Prescribed means]\label{th:bias}
+The largest expected angular loss is the sum over gaps of
+\begin{equation}\label{eq:means}
+ h\ell_{++}+(a-h)\ell_{+-}+(b-h)\ell_{-+}
+                  +(1-a-b+h)\ell_{--}.
+\end{equation}
+One uniform variable suffices to realize all these expectations.
+\end{theorem}
+\begin{proof}
+Given the whole error vector, round each coordinate randomly to
+its own endpoints with conditional mean equal to its realized
+value. Conditional Jensen for the jointly convex loss shows that
+this operation preserves the prescribed means and can only raise
+expected loss. The positive endpoint probabilities must now be
+$p_i$.
+
+For a pair, let $h'$ be the mass of two positive endpoints. Its
+smallest feasible value is $h$. The derivative of expected cost
+in $h'$ is $\ell_{++}+\ell_{--}-\ell_{+-}-\ell_{-+}\le0$ since
+the mixed derivative of $f(x_i+v-u)$ in $u,v$ is $-f''\le0$.
+Integrating that derivative over the rectangle proves the discrete
+inequality even for unequal widths. To attain the minimum overlap
+simultaneously, take one uniform $U$ on $[0,1]$. Use the positive
+endpoint when $U<p_i$ at odd axes and when $U>1-p_i$ at even
+axes. Every pair has the required overlap. A fixed axis takes
+its sole value regardless of its sign label.
+\end{proof}
+
+For independent endpoint errors put $h=ab$ instead in
+\eqref{eq:means}. The theorem also identifies a practical shortcut.
+Each summand is affine in the two marginal probabilities apart from
+a nonpositive multiple of a maximum of two affine functions. With
+uncertain calibration means in intervals, its sum is concave and
+piecewise linear in the $p_i$. Maximizing that sum over the intervals
+is a linear program using auxiliary overlaps constrained by
+$h_i\ge0$ and $h_i\ge p_i+p_{i-1}-1$, together with
+$h_i\le\min(p_i,p_{i-1})$. Testing only the vertices of the box of
+means can miss an interior maximizer on an overlap boundary.
+
+\section{Choosing the nominal angles}
+
+The exact dependence calculation reduces a problem over joint laws
+to a strictly convex allocation of total angle. Each local loss has
+derivatives
+\begin{align}
+ w'_d(x)&=\tan(x+d)+\tan(x-d)
+           =\frac{\sin(2x)}{\cos^2x-\sin^2d},\\
+ w''_d(x)&=\sec^2(x+d)+\sec^2(x-d)\ge2.
+\end{align}
+The derivative starts at zero and diverges at the upper end of
+the feasible interval.
+
+\begin{theorem}[Optimal angle allocation]\label{th:angles}
+For a feasible positive total rotation the unique maximizer of
+$G$ has strictly positive gaps
+\begin{equation}\label{eq:inverse}
+ x_i(\lambda)=\arctan\!\left(
+ \frac{\lambda\cos^2d_i}{1+\sqrt{1+\lambda^2\sin^2d_i\cos^2d_i}}
+ \right),\qquad \sum_i x_i(\lambda)=A .
+\end{equation}
+The equation has one positive solution. Larger gap uncertainty
+radii receive smaller nominal angles, strictly when the radii differ.
+\end{theorem}
+\begin{proof}
+Loss diverges on a singular upper face, so a feasible sublevel
+set through any interior candidate is compact. At a zero gap one
+could transfer a small amount of rotation from a positive gap
+and reduce cost. At the minimum every marginal slope therefore
+equals a positive common multiplier. Substituting $t=\tan x$ in
+$w'_d(x)=\lambda$ gives $\lambda(\cos^2d-t^2\sin^2d)=2t$.
+Rationalizing the positive root yields~\eqref{eq:inverse},
+including $d=0$. Each gap increases strictly from zero to its
+angular limit as $\lambda$ runs from zero to infinity. The sum
+condition has the asserted solution. At fixed positive $x$, the
+slope increases with $d$ throughout the feasible range. Equal
+slopes therefore assign less angle to larger radii.
+\end{proof}
+
+For a common interior tolerance $\dd$, the first and last gaps
+have uncertainty $\dd$ while the others have $2\dd$. Consequently
+even a homogeneous collection of mounts generally calls for two
+different angular steps when the endpoints are fixed. If only the
+total number of plates is at issue, the common aligned factor
+contributes an additive constant for fixed $n$. It affects the
+choice of count and leaves the optimal gaps at that count unchanged.
+
+\begin{corollary}[Cost of an angle setting error]\label{cor:angle}
+Let $x^*$ be the optimum and $y$ another feasible allocation.
+If both allocations satisfy $x_i^*+d_i,y_i+d_i\le b<\pi/2$,
+then
+\[
+ \sum_i(y_i-x_i^*)^2\le W(y)-W(x^*)
+ \le\sec^2 b\sum_i(y_i-x_i^*)^2.
+\]
+\end{corollary}
+\begin{proof}
+The first derivative contributes zero since the displacements sum
+to zero and the marginal slopes agree. On each intervening segment
+the second derivative lies between $2$ and $2\sec^2 b$. Taylor's
+formula proves both inequalities.
+\end{proof}
+
+For example, if the nominal axes on a seven-gap design are rounded
+to a half-degree grid with the endpoints retained, the error on each
+axis is at most a quarter degree. The error of a gap is at most
+half a degree. For $b=25\ang$ the upper bound on added log loss is
+$7\sec^2(25\ang)(\pi/360)^2<0.00065$, provided the rounded design
+stays within that range and remains nonnegative. This is a bound
+on a deterministic change of the nominal setting. Random assembly
+error has already been accounted for by the $d_i$.
+
+\section{How many plates are worth adding?}
+
+Let $W_n^*$ be the minimum of~\eqref{eq:sharp} for $n$ gaps
+with common internal radius $\dd$. For $n=2$ both gaps see only
+one uncertain endpoint. At larger counts the two edge radii remain
+unchanged and each additional internal gap sees two.
+
+\begin{theorem}[A stopping rule and a small-loss law]\label{th:count}
+Put $\alpha=c+4\dd^2$. At every feasible $n\ge2$,
+\begin{equation}\label{eq:tail}
+ W_n^*\ \ge\ \alpha n+\frac{A^2}{n}-c-6\dd^2.
+\end{equation}
+If $\alpha>0$ and some count is feasible, a minimum is attained at
+a finite count. For fixed $A>0$ as $\alpha\downarrow0$, any
+minimizing count $n_*$ satisfies
+\begin{equation}\label{eq:scale}
+ \frac{n_*\sqrt\alpha}{A}\to1,\qquad
+ W_{n_*}^*=2A\sqrt\alpha-c-6\dd^2+O_A(\alpha^{3/2}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Since $f(y)\ge y^2$ on its domain, $w_d(x)\ge x^2+d^2$.
+The sum of squared radii is $(4n-6)\dd^2$, and
+$\sum x_i^2\ge A^2/n$. This proves~\eqref{eq:tail}, which tends
+to infinity for positive $\alpha$ and increases beyond $A/\sqrt\alpha$.
+
+For the matching upper estimate take the nearest integer $m$ to
+$A/\sqrt\alpha$ and use equal nominal gaps $A/m$. For sufficiently
+small positive $\alpha$ the design is feasible, and all realized
+arguments have magnitude $O_A(\sqrt\alpha)$. Taylor expansion
+$f(y)=y^2+O(y^4)$ gives
+\[
+ W_m^*\le \alpha m+A^2/m-c-6\dd^2+O_A(m\alpha^2).
+\]
+Rounding introduces an error of order $\alpha^{3/2}$ by the
+identity $\alpha m+A^2/m-2A\sqrt\alpha=
+\alpha(m-A/\sqrt\alpha)^2/m$. Combining both estimates proves
+the expansion. With $u=n_*\sqrt\alpha/A$ they give
+$u+1/u-2=O_A(\alpha)$, implying $u\to1$.
+\end{proof}
+
+The coefficient four on $\dd^2$ depends on allowing negative
+dependence of neighboring errors. A small-angle calculation using
+independent endpoint errors instead gives
+$\E(e_i-e_{i-1})^2=\dd_i^2+\dd_{i-1}^2$, summing to
+$2(n-1)\dd^2$ for equal radii. The two calculations ask different
+questions. At zero attenuation and zero angular error,
+\eqref{eq:nominal} increases toward one with no finite maximizing
+count for $A>0$. At zero attenuation but fixed positive tolerance,
+the robust optimum is finite.
+
+\section{Optimizing for a minimum signal}
+
+\subsection{Evaluating a proposed design without enumerating every assembly}
+
+A worst realization for $B(x)$ can be taken at a corner of the
+error box. Indeed $L$ is convex in $e$. Every point of a box is
+a convex combination of its vertices, so its loss is at most the
+largest vertex loss. A direct search would examine $2^{n-1}$
+sign assignments for strictly positive radii. There is an exact
+shorter calculation.
+
+Let $D_i=\{-\dd_i,\dd_i\}$ with repeated zero removed. Start
+$M_0(0)=1$. For $v\in D_i$ compute
+\begin{equation}\label{eq:corner}
+ M_i(v)=\min_{u\in D_{i-1}} M_{i-1}(u)\cos^2(x_i+v-u).
+\end{equation}
+Every factor is nonnegative, and conditioning on the preceding error
+separates the last factor from all earlier choices. Induction gives
+$B(x)=\eta^{n-1}M_n(0)$. This uses at most four multiplications
+per stage after evaluating the trigonometric factors. For independent
+uniform signs replace the minimum by the average over $u$ to get
+the conditional mean power. For expected log power use a sum in
+place of the product and average the resulting values.
+
+\subsection{A two-pattern upper bound for any tolerance profile}
+
+Write $z_i^+=(-1)^{i-1}d_i$ and let the two angular losses
+$L_\pm(x)=\sum_i f(x_i\pm z_i^+)$ omit the constant $(n-1)c$.
+Let $\mathcal D$ denote the domain~\eqref{eq:domain}. Define
+\begin{equation}\label{eq:dual}
+ D(p)=\inf_{x\in\mathcal D}\big[pL_+(x)+(1-p)L_-(x)\big],
+ \qquad 0\le p\le1 .
+\end{equation}
+The letter $p$ here is a weight in a lower bound on loss. A
+weight different from $1/2$ need not describe centered errors.
+For any feasible candidate $\widehat x$,
+\begin{equation}\label{eq:sandwich}
+ B(\widehat x)\le B^*=\sup_{x\in\mathcal D}B(x)
+               \le\eta^{n-1}\exp(-D(p)).
+\end{equation}
+The second inequality follows by lower bounding the maximum
+angular loss by the weighted average of two particular corners
+and minimizing over $x$.
+
+The infimum of affine functions is concave in $p$. At an interior
+weight the minimum has a unique attaining vector $x(p)$ by strict
+convexity and divergence at the upper faces. The vector is continuous
+in $p$ on $(0,1)$ by compactness on local sublevel sets and
+uniqueness. Comparing the objectives at $p$ and $p+h$, first
+using $x(p)$ and then $x(p+h)$, gives
+\[
+ D'(p)=L_+(x(p))-L_-(x(p)).
+\]
+One can therefore seek balance of the two losses by bisection in
+$p$. A second monotone search enforces the angle sum. Its local
+slope is
+\begin{equation}\label{eq:weighted}
+ 2p\tan(x_i+z_i^+)+2(1-p)\tan(x_i-z_i^+).
+\end{equation}
+Use zero when this slope at zero is already at least the common
+multiplier. Otherwise invert the increasing slope. The supplement
+\texttt{FLOOR.md} gives a rationalized quadratic formula for this
+step. A zero nominal angle is now possible since the slope at
+zero need not vanish.
+
+\section{When are two patterns enough for every assembly?}
+
+The two patterns in Theorem~\ref{th:sharp} suffice for the mean
+objective even with different tolerances. For the minimum objective
+the situation is more delicate. We first prove an exact result when
+all interior radii are equal. It concerns the angles \emph{after}
+optimization over the two patterns.
+
+\begin{theorem}[Homogeneous minimum-power design]\label{th:homogeneous}
+Suppose all interior radii equal $\dd>0$, $A>0$ and the domain is
+feasible. An interior weight $p$ exists for which
+$L_+(x(p))=L_-(x(p))$. At such a weight both alternating corners
+are worst corners and~\eqref{eq:sandwich} is tight at $x(p)$.
+For even $n$ the choice $p=1/2$ works, so the geometric and
+minimum-power optima coincide.
+\end{theorem}
+
+We prove the result in stages. Define
+\[
+ R_d(x)=\tfrac12[f(x+d)-f(x-d)],\qquad
+ H_d(x)=w_d(x)-f(x).
+\]
+Both are nonnegative on our domain and $R_d$ is strictly increasing
+in $x$ for $d>0$.
+
+\begin{lemma}[Switch condition]\label{lem:switch}
+For a design with equal alternating losses, let
+$r_i=(-1)^{i-1}R_{d_i}(x_i)$ and $S_j=\sum_{i\le j}r_i$, with
+$S_0=S_n=0$. The alternating patterns attain the maximum loss
+if and only if
+\begin{equation}\label{eq:switch}
+ |S_{i-1}+S_i|\le H_{2\dd}(x_i),\qquad 2\le i\le n-1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write any corner as $e_j=q_j(-1)^{j-1}\dd$ on the interior,
+with $q_j=\pm1$ and the conventions $q_0=q_1$ and
+$q_n=q_{n-1}$. If the labels on the two sides of gap $i$ match,
+that gap has loss $w_{d_i}(x_i)+q_i r_i$. When they switch,
+the actual errors agree and the loss is just $f(x_i)$. Subtract
+the total $\sum_i w_{d_i}(x_i)$, equal here to both alternating
+losses. The signed linear term is
+$\sum_i r_i(q_{i-1}+q_i)/2$. Summing by parts and gathering the
+switch terms gives the exact difference
+\[
+ \sum_{i:q_{i-1}\ne q_i}
+ \left[\frac{q_{i-1}-q_i}{2}(S_{i-1}+S_i)-H_{2\dd}(x_i)\right].
+\]
+The conditions suffice term by term. A failed condition gives a
+strictly larger loss using a single switch of the appropriate sign.
+\end{proof}
+
+\begin{lemma}[Edge comparison]\label{lem:edge}
+For an edge angle $a$ of radius $\dd$ and an interior angle $b$
+of radius $2\dd$,
+\[
+ |2R_\dd(a)-R_{2\dd}(b)|\le H_{2\dd}(b)
+ \quad\Longleftrightarrow\quad |a-b|\le\dd .
+\]
+At the optimizer of a weighted pair, two gaps with the same
+perturbation sign and these respective radii differ by at most
+$\dd$.
+\end{lemma}
+\begin{proof}
+The first inequality places $f(a+\dd)-f(a-\dd)$ between
+$f(b)-f(b-2\dd)$ and $f(b+2\dd)-f(b)$. All are increments
+of length $2\dd$. Strict convexity orders them by their starting
+points. For the second assertion, if the larger angle exceeds the
+smaller by more than $\dd$, both arguments of its weighted slope
+are strictly larger than their counterparts. The larger gap is
+positive, so its slope equals the multiplier. The smaller gap has
+slope at least the multiplier even if zero. This contradicts
+strict increase of the tangent.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:homogeneous}]
+For even $n$ take $p=1/2$. The two edge gaps coincide at an angle
+$a$ and all interior gaps have the same angle $b$ when present.
+Reflection exchanges the two patterns, giving balance. For $n=2$
+there is no interior switch. Otherwise the switch coefficients are
+all $2R_\dd(a)-R_{2\dd}(b)$. At equal weights the perturbation
+sign is immaterial for the slopes. Lemma~\ref{lem:edge} gives all
+the required inequalities.
+
+\paragraph{Odd count at a balanced weight.}
+Let $n=2l+1$. There are two positive-sign edge gaps $a$, $l$
+negative-sign interior gaps $b$, and $l-1$ positive-sign interior
+gaps $v$. Uniqueness and symmetry within each type give this
+description. Set
+\[
+ E=R_\dd(a),\qquad J=R_{2\dd}(b),\qquad K=R_{2\dd}(v)
+\]
+and set $K=0$ if $l=1$. The balance equation is
+$2E=lJ-(l-1)K$. For $l=1$ the only switch coefficient vanishes.
+For $l\ge2$ the equal-sign slope comparison gives $|a-v|\le\dd$.
+
+We also need $|a-b|\le\dd$. If $b\ge v$, then
+$a\le b+\dd$ and balance gives $2E\ge J$.
+Since $J\ge f(b)-f(b-2\dd)$, the increment comparison gives
+$a\ge b-\dd$. When $b<v$, we already have $a\ge b-\dd$, and
+$2E\le J\le f(b+2\dd)-f(b)$ gives the other side.
+For an even interior gap $i=2j$ the coefficient $S_{i-1}+S_i$
+is $(l+1-2j)(J-K)$. Its magnitude is at most
+$(l-1)|J-K|=|2E-J|$. For an odd interior gap $2j+1$ it is
+$(l-2j)(J-K)$ with magnitude at most $l|J-K|=|2E-K|$.
+Both bounds imply~\eqref{eq:switch} by Lemma~\ref{lem:edge}.
+
+\paragraph{Existence of balance.}
+As $p$ decreases to zero, $x(p)$ converges to the unique minimizer
+of $L_-$ on the closure of the domain, with singular terms assigned
+infinite loss. Indeed any convergent subsequence has a limiting
+$L_-$ at most the value at every strictly feasible comparison vector
+by lower semicontinuity and optimality at $p$. Interior approximations
+to every finite boundary value then give the assertion. The same
+argument applies to $L_+$ as $p$ increases to one.
+
+At the zero-weight limit, saturation of an upper angle bound would
+make $L_+$ infinite while $L_-$ remains finite. Otherwise the
+one-pattern slope condition gives $x_i=\max(0,h+z_i^+)$ with a
+common $h$ chosen for the sum. Hence $v\ge b$ when $v$ occurs.
+If $b>0$, then $a=b+3\dd$, so the increment comparison gives
+$2E>J$. If $b=0$, positive rotation gives $2E+(l-1)K>0$.
+Thus $L_+>L_-$ near zero. Near one, saturation instead forces
+$L_-$ to diverge. Without saturation the formula is
+$x_i=\max(0,h-z_i^+)$. Now $b>0$, $b\ge v$ when $v$ occurs and
+$b=a+3\dd$ when $a>0$. Hence $2E<J$, also true if $a=0$.
+We obtain $L_+<L_-$ near one. Continuity gives an interior
+balanced weight. The switch condition proves that no other corner
+increases the loss there. This gives equality in~\eqref{eq:sandwich}.
+\end{proof}
+
+One can also tell on which side of $1/2$ the odd-count weight
+lies. At the geometric optimum,
+\begin{equation}\label{eq:sinh}
+ \sinh R_d(x)=\frac{\sin(2x)\sin(2d)}
+ {2(\cos^2x-\sin^2d)}=\frac{\lambda}{2}\sin(2d).
+\end{equation}
+The first equality follows by writing $R_d$ as the logarithm of a
+ratio of cosines. Since $\sin(4\dd)<2\sin(2\dd)$ and the inverse
+hyperbolic sine is strictly concave on the positive axis,
+$2R_\dd(a)>R_{2\dd}(b)$ at equal weights for odd $n\ge3$.
+Here $2\dd<\pi/2$ by feasibility. The derivative of $D$ is then
+positive at $1/2$ and every balancing weight is larger than $1/2$.
+
+The equality for even counts is useful when the objective has not
+yet been chosen. At odd counts a different weight can redistribute
+the angle between the two interior types. The resulting floor
+improvement can be much larger than a small floating-point
+difference, as the examples below show.
+
+\subsection{Why uneven radii require a further check}
+
+A fixed interior axis with zero error can separate the system into
+two sections. Consider six gaps and the five radii
+$(20,20,0,20,20)$ degrees. The two sections have identical
+three-gap uncertainty. Global alternation uses opposite starting
+signs in the two sections. At the geometric optimum each section
+gets half the total rotation by uniqueness and symmetry. Therefore
+the two global alternating losses agree. The best lower bound
+\eqref{eq:dual} from just this pair is obtained at $p=1/2$.
+
+Within either section, however, identity~\eqref{eq:sinh} shows
+that the two local alternating losses differ strictly. Selecting
+the worse orientation independently in each section gives loss
+strictly above the global two-pattern bound at that unique geometric
+optimizer. No other design can attain the bound either, because
+it would have to minimize the strictly convex average of the two
+global losses. The maximum over all corners has an attaining
+minimum by compactness of finite sublevel sets. Hence the two-pattern
+upper bound on the best power floor is strictly optimistic.
+
+One can solve this example exactly in principle. The maximum angular
+losses of the two sections add, as the middle error is fixed. The
+best worst angular loss of one section is convex in the rotation
+assigned to it, by averaging feasible designs and using convexity
+for each realized error. The identical halves should thus receive
+equal rotations. Apply Theorem~\ref{th:homogeneous} at $45\ang$
+to each half and multiply the power factors, charging all five
+added plates. At $\eta=0.995$ the global two-pattern design gives
+a floor of about 0.096442 with upper bound 0.119549. The two-section
+design gives approximately 0.118510. Even with middle radius
+$0.1\ang$, the fixed-middle error remains an allowed realization.
+The former 0.118510 optimum therefore remains an upper bound,
+while the global pair alone gives about 0.119213. These numerical
+illustrations are tested separately from the interval certificates
+in the next section.
+
+\section{Checking an optimum without trusting an optimizer}
+
+A tiny residual from a nonlinear solver is not a bound on the distance
+to the best achievable signal. Here one can bound the power floor
+directly at the displayed angles, without relying on convergence
+of a search.
+
+\begin{theorem}[A certificate at any candidate]\label{th:certificate}
+Let $x$ be feasible and $0\le p\le1$. Write $g_i$ for the slope
+in~\eqref{eq:weighted} at $x$, and $D_0=A(\max_i g_i-\min_i g_i)$.
+Let $T_\pm(x)=\eta^{n-1}\exp(-L_\pm(x))$. If $D_0<1$, then
+\begin{equation}\label{eq:certificate}
+ B(x)\le B^*\le \min\left\{1,
+               \frac{\max(T_+(x),T_-(x))}{1-D_0}\right\}.
+\end{equation}
+The result allows unequal radii and does not require the two
+patterns to be worst at the solution.
+\end{theorem}
+\begin{proof}
+For any feasible $y$, maximum angular loss at $y$ dominates the
+weighted two-pattern average. Convexity bounds that average from
+below by its tangent at $x$. Its value at $x$ is at least
+$\min(L_+(x),L_-(x))$. The linear term satisfies
+\[
+ g\cdot(y-x)\ge A\min_i g_i-A\max_i g_i=-D_0
+\]
+by nonnegativity and the fixed sums. Exponentiating the resulting
+lower bound on loss and using $\exp(D_0)\le1/(1-D_0)$ gives the
+upper bound. The feasible design itself gives the lower bound
+by~\eqref{eq:corner}.
+\end{proof}
+
+\subsection{What was verified by integers}
+
+The separate script \texttt{rigorous.py} reads only the decimal
+angles, tolerances, transmission and dual weight in the design
+file. It treats them as rational numbers and adjusts the final gap
+by the residual required to sum to $90\ang$. The largest absolute
+adjustment was $2\cdot10^{-8}$ degrees. This step matters because a
+nominal design with the wrong total rotation is infeasible regardless
+of the quality of its reported objective.
+
+The script encloses $\pi$ using
+$16\arctan(1/5)-4\arctan(1/239)$ and successive alternating partial
+sums. Angles are converted to outward-rounded intervals on a grid
+of spacing $10^{-40}$. For sine and cosine we use alternating
+Taylor bounds with interval arithmetic and correct sign reversal
+on subtraction. Terms decrease in the tails for these arguments.
+Dividing by a positive lower cosine bound encloses the tangent.
+The corner recursion preserves enclosures because the power
+factors are nonnegative and both multiplication and minimum
+are monotone in them. The upper estimate of the slope range is
+the largest upper endpoint minus the smallest lower endpoint.
+
+All 34 tested optimum intervals have width below
+$7.36\cdot10^{-10}$ of normalized power. The broadest, at eight
+gaps and $1\ang$ uncertainty, lies between
+$0.631232117086$ and $0.631232117822$ after outward rounding.
+The interval checks cover an ideal rank-one model with fixed input
+parameters, not uncertainty in the parameters themselves.
+
+\begin{table}[ht]
+\centering
+\caption{Selected optimal minimum-power intervals with endpoints
+rounded outward. Uniform cases have $\eta=0.98$. The last row
+uses $\eta=0.995$ and radii $(20,20,2,2,2)$ degrees.}
+\label{tab:cert}
+\begin{tabular}{rrrrr}
+\toprule
+Gaps & Radius & Floor at geometric design & Lower & Upper\\
+\midrule
+3&$5\ang$&.379546&.3810758090&.3810758094\\
+3&$10\ang$&.305735&.3155478347&.3155478351\\
+7&$5\ang$&.519339&.5200127585&.5200127590\\
+11&$5\ang$&.484426&.4848107692&.4848107694\\
+6&Unequal&.245728&.2675199686&.2675199690\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Numerical study and design decisions}
+
+\subsection{Plate count dominates small improvements in spacing}
+
+The main grid has 2,170 configurations. It combines two total
+rotations, seven aligned power factors, five tolerance levels and
+31 integers from two through 32. We also use~\eqref{eq:tail} to
+continue the search beyond that range for each of the 70 parameter
+triples. Once the lower bound increases and exceeds the incumbent
+loss, all later integers are excluded. The count search uses ordinary
+floating-point evaluations. The rational certificates above refer
+to the fixed-count floor problem.
+
+\begin{figure}[ht]
+\centering\input{figure.tex}
+\caption{Worst geometric mean power in percent of input for a
+quarter turn, with $\eta=0.98$. Each point optimizes its nominal
+gaps at that count. Curves connect integer choices.}
+\label{fig:count}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Best gap count and guaranteed geometric mean for a quarter
+turn. The last row at zero tolerance gives the unattained supremum.}
+\label{tab:counts}
+\begin{tabular}{rcccc}
+\toprule
+$\eta$ & $0\ang$ & $1\ang$ & $5\ang$ & $10\ang$\\
+\midrule
+.80&4 / .2718&4 / .2708&3 / .2540&3 / .2105\\
+.87&4 / .3495&4 / .3483&4 / .3195&3 / .2490\\
+.90&5 / .3972&5 / .3954&4 / .3537&4 / .2687\\
+.95&7 / .5152&7 / .5116&6 / .4403&4 / .3160\\
+.98&11 / .6524&11 / .6447&7 / .5200&4 / .3469\\
+.995&22 / .8045&20 / .7855&8 / .5755&5 / .3665\\
+1&$\infty$ / 1&45 / .8977&9 / .5991&5 / .3739\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 98\% aligned power and $5\ang$ tolerance, retaining the nominal
+eleven-gap count while optimizing the gaps for uncertainty gives
+$G=0.484811$. Choosing seven gaps gives $G=0.520014$ and removes
+four plates, an increase of 3.52 percentage points of normalized
+power. At seven gaps, simply using equal increments already gives
+$0.519992$. Fine adjustment of those angles contributes only about
+0.0022 percentage points. For that budget, count selection is a
+higher priority than buying finer adjustment solely to reach
+the nominal optimum.
+
+Table~\ref{tab:counts} also shows a limit of grid search. With
+$\eta=1$ and a one-degree tolerance, a search ending at 32 would
+have missed the best count of 45. Equation~\eqref{eq:scale}
+predicts $(\pi/2)/(2\pi/180)=45$ in this case. The agreement
+of integers here is an observation. The expansion does not
+guarantee rounding to the correct count in every case.
+
+\subsection{The distinction between a floor and an average}
+
+\begin{table}[ht]
+\centering
+\caption{Different performance criteria for the geometric design at
+a quarter turn, $\eta=.98$ and $5\ang$ tolerances. The last two
+columns use independent fair endpoint errors.}
+\label{tab:criteria}
+\begin{tabular}{rrrrrr}
+\toprule
+Gaps & Aligned settings & $G$ & $B$ & Independent geo. & Independent mean\\
+\midrule
+4&.49952&.45671&.45671&.47337&.47352\\
+7&.62080&.52001&.51934&.56363&.56400\\
+11&.65238&.48481&.48443&.55803&.55864\\
+15&.63913&.42083&.42058&.51463&.51543\\
+24&.56691&.28383&.28383&.39807&.39911\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Suppose a fixture requires at least $0.52$ of normalized power on
+every assembly, with seven gaps. The geometric design clears $0.52$
+on the geometric criterion and fails on the individual floor.
+The minimum-power design clears it by only about $0.00001276$.
+This is numerically distinguishable under the model. A change in
+actual aligned transmission from 0.9800 to 0.9799 alone multiplies
+the result by $(0.9799/0.9800)^6$ and removes the entire margin.
+An optimum computed to high precision can still be a poor operating
+point if its physical inputs are uncertain.
+
+\subsection{A decision that changes with the objective}
+
+Consider a fixture with five adjustable plates. Two are mounted
+loosely at the input and three are held more accurately near the
+analyzer. Take internal error radii $(20,20,2,2,2)$ in degrees,
+$A=90\ang$ and $\eta=0.995$. These large radii deliberately stress
+the difference between criteria. A detector specification requires
+one quarter of the normalized input on every assembly. At equal
+spacing $G=0.263235$ and $B=0.247123$. The geometric design
+improves $G$ to $0.268258$ but reduces $B$ to $0.245728$. Both
+designs fail the detector specification. A check of $G$ alone
+would have accepted both.
+
+The largest gap radius occurs between the loose plates.
+The geometric design shortens that gap considerably, which protects
+against the loss incurred when those two errors separate. The
+floor design redistributes rotation to balance loss across complete
+assemblies. Entries are nominal gaps in degrees in propagation order.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Objective & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+Geometric &14.921&9.922&14.521&16.858&16.858&16.921\\
+Floor &13.878&11.677&13.389&17.206&16.706&17.145\\
+\bottomrule
+\end{tabular}
+\end{center}
+At weight $p=0.53137811$ the certified optimum lies between
+$0.267519968631$ and $0.267519968909$. This recovers 2.179
+percentage points of floor power over the geometric design and
+passes the illustrative requirement. The certificate uses the
+more precise angles distributed with the paper. Rounding a shop
+drawing to three decimal places would require a new evaluation.
+
+\subsection{Which alignment measurements are valuable?}
+
+A measurement of a repeatable offset can matter as much as a
+measurement of dispersion. Hold the preceding geometric design fixed.
+Prescribe $\E e_i=s_i\dd_i/2$, where $s_i$ takes values in
+$\{-1,0,1\}$. The following entries use the exact endpoint laws for
+these means. The independent column preserves their one-dimensional
+marginals but ignores dependence. In the first row every mean is zero.
+\begin{center}
+\small
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Pattern & Signs of the means & Worst geometric & Independent geometric\\
+\midrule
+Centered & $0,0,0,0,0$ & .268258 & .365788\\
+Same direction & $+,+,+,+,+$ & .364945 & .394363\\
+Alternating & $+,-,+,-,+$ & .256746 & .323975\\
+Reversed & $-,+,-,+,-$ & .280287 & .353680\\
+First plate only & $+,0,0,0,0$ & .301051 & .357338\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two alternating rows use the same absolute biases and the
+same radii. Reversing the biases changes the guaranteed geometric
+mean by 2.35 percentage points. A record of unsigned deviations
+would discard exactly the information needed to tell these cases
+apart. The same-direction row has a larger guarantee partly because
+adjacent errors have less freedom to occupy opposite endpoints.
+The box minimum is identical in every row. Each corner can have
+positive probability under some law with the indicated interior
+means. These calculations give a reason to record signed offsets by
+mount position, including which end of the fixture faced the source.
+
+\section{How far is an ideal projector from a real polarizer?}
+
+The specification for a 25 mm wire grid polarizer~\cite{vendor}
+lists a one-degree alignment tolerance, 87\% transmission with
+a stated tolerance of $\pm2.5\%$ over 420--700 nm, and extinction
+ratios of 348, 885 and 1229 at 450, 550 and 650 nm respectively.
+The angle of incidence is a separate property. The alignment entry
+supplies neither a distribution of installation errors nor a
+guarantee that the entire assembled axis stays within that interval.
+We use $0.87$ as a power scale and $0.845,0.895$ as sensitivity cases.
+We have no measurements of this component.
+
+For an extinction ratio $R$ expressed in power, a residual field
+has relative magnitude $R^{-1/2}$. Retardance gives it a phase
+$\psi$. Both quantities matter in metrology~\cite{hoyo}. In the
+local frame of an added plate use the Jones matrix
+\[
+ D=\sqrt{\eta}
+ \begin{pmatrix}1&0\\0&e^{\mathrm i\psi}/\sqrt R\end{pmatrix},
+ \qquad
+ Q(x)=\begin{pmatrix}\cos x&\sin x\\-\sin x&\cos x\end{pmatrix}.
+\]
+Starting with $v_0=(1,0)^\top$, set $v_i=DQ(x_i)v_{i-1}$ for
+$i=1,\ldots,n-1$ and take the squared modulus of the first
+entry of $Q(x_n)v_{n-1}$. This model assumes coherent propagation
+through the interior and an ideal final analyzer. As $R$ tends to
+infinity, $D$ kills the second component and we recover the
+original product.
+
+Even one added plate explains why simply adding a positive leakage
+allowance can be misleading. At $x_1=x_2=\pi/4$ the output is
+\[
+ P_{\rm out}=\frac{\eta}{4}
+ \left(1-\frac{2\cos\psi}{\sqrt R}+\frac1R\right).
+\]
+The leading perturbation is of order $R^{-1/2}$, with a sign set
+by the phase. Power rejected by a single plate can thus have a
+larger effect on an assembled coherent system than its isolated
+power ratio might suggest.
+
+\begin{table}[ht]
+\centering\small
+\caption{Three added plates, four equal gaps and $R=885$.
+All axes have their nominal setting. Each row uses the same
+aligned power factor on all three plates.}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\eta$ & Rank one & $\psi=0$ & $\psi=\pi$ \\
+\midrule
+.845&.320253&.309039&.331204\\
+.870&.349527&.337288&.361479\\
+.895&.380533&.367209&.393545\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\eta=0.87$ the two phases move power by about 1.2 percentage
+points each way. For scale, in the rank-one calculation a one-degree
+centered uncertainty gives a guaranteed geometric mean near
+$0.3483$, about 0.12 percentage points below nominal. A design
+team refining small angular corrections should first ask whether
+it has characterized residual phase and aligned loss to comparable
+accuracy. The example uses two phases for sensitivity. It supplies
+no bounds for arbitrary phase, multiple reflections, partially
+polarized input or a broad spectrum. In particular it would be
+incorrect to combine the most favorable entries of the phase and
+angular tables into a single guaranteed power.
+
+\section{An external check using a measured angular sweep}
+
+Bonilla Romero, Montoya Trejo and Sandoval Garc\'ia~\cite{lab}
+report an experiment with white light, crossed outer axes and a
+rotating middle plate. Their Table 5 contains 21 detector readings
+at angles from $0\ang$ to $200\ang$ in increments of $10\ang$.
+They report an angular uncertainty of $\pm0.5\ang$ and a power
+uncertainty for each reading. This is a student laboratory report
+available through a third-party viewer. We use it as a check on
+one observable, the location of the angular peak. No original
+measurements were made for this article.
+
+In the ideal case the angular factor is
+$\cos^2\theta\sin^2\theta=(1-\cos4\theta)/8$. A constant detector
+offset and an unknown angular zero lead to the regression
+\[
+ y(\theta)=a+b\cos(4\theta)+h\sin(4\theta).
+\]
+The period is imposed by the model. Put $r=(b^2+h^2)^{1/2}$ and
+$\phi=\operatorname{atan2}(-h,-b)/4$. Then $y=a-r\cos(4(\theta-\phi))$,
+so a peak occurs at $\pi/4+\phi$ with value $a+r$ and a minimum
+has value $a-r$. We perform ordinary least squares and repeat with
+inverse reported power variances as weights. The latter is a
+sensitivity calculation because the angular errors and other
+systematic uncertainties remain unmodeled.
+
+For a third fit, require the curve to touch zero. At fixed phase let
+$u=(1,-\cos4\phi,-\sin4\phi)^\top$, let the rows of $X$ be the
+three regressors and let $y$ now denote the reading vector. Minimize
+$\|y-aXu\|^2$ over $a\ge0$ by taking
+\[
+ a=\max\left(0,\frac{u^\top X^\top y}{u^\top X^\top X u}\right).
+\]
+We search $-45\ang\le\phi<45\ang$ at $0.001\ang$ spacing.
+The common unweighted residual score for any coefficient vector
+$v$ is
+\[
+ \operatorname{RMSE}(v)=\sqrt{\frac{y^\top y-2v^\top X^\top y
+            +v^\top X^\top Xv}{21}}.
+\]
+The aggregate products suffice to recompute all fits and scores.
+They cannot be used to inspect individual residuals.
+
+\begin{table}[ht]
+\centering\small
+\caption{Fitted peak and floor in microwatts. Every RMSE is
+unweighted and in microwatts. Extra digits enable numerical checks.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Criterion & Peak angle & Peak & Floor & RMSE\\
+\midrule
+Ordinary & $47.679\ang$ & .91305&$-.02402$& .03661\\
+Inverse variance & $47.529\ang$ & .90503&$-.02313$&.03702\\
+Zero floor & $47.736\ang$ & .90425& .00000& .03952\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\input{sweep-figure.tex}
+\caption{Angular response fitted to the crossed-axis experiment
+of Bonilla Romero et al.~\cite{lab}. Curves are calculated from
+the fitted coefficients. The original observations remain in
+their Table 5.}
+\end{figure}
+
+Ordinary least squares gives $a=0.444514$, $b=-0.460365$ and
+$h=-0.087136$ in microwatts. Its inferred offset of $2.68\ang$
+agrees with the authors' reported shift of about $2.7\ang$.
+The negative minimum is physically impossible for absolute optical
+power. Forcing a zero floor increases the residual score by
+about 8\%, but moves the inferred peak by only $0.057\ang$.
+The spread among all three peak estimates is less than the stated
+angular uncertainty. A coarse scan can support a useful estimate
+of where to center a finer scan while leaving the minimum power
+poorly determined.
+
+The detector readings are in microwatts. A calibrated input
+reference would be needed to express them as our dimensionless
+power ratio. There is no series of plate counts or repeated
+assemblies in these 21 points. Fitting the peak does not test
+the error law, the count optimizer or the guaranteed floor. The
+reported shift could incorporate instrument zero, fixation of
+the outer axes, or other effects. Assigning it to the middle
+mount alone would go beyond the evidence.
+
+\section{What to measure before committing to a design}
+
+A validation experiment would first fix source spectrum, polarization,
+detector linear range and a reference channel measuring input drift.
+It should record dark readings, aligned insertion losses, polarizer
+axes in a common frame, and relative phase at the same wavelengths.
+These measurements separate an error in the assumed gaps from a
+failure of the projector approximation. The output must be
+normalized in exactly the same way as the prediction.
+
+Next, compare the geometric and minimum-power designs at the same
+count. Test the two alternating configurations deliberately, taking
+account of the calibration uncertainty on those settings. For
+unequal radii, also realize a minimizing sign sequence from the
+two-state recursion. A power reading below the predicted floor by
+more than the combined calibration and measurement uncertainty
+would challenge at least one model assumption. A reading above the
+floor in a finite sample would establish no universal bound.
+
+Finally, remount the plates in a randomized order across days,
+record each signed alignment error, and retain the joint vectors.
+Average the log ratios on this series for comparison to the
+geometric prediction. Estimate an acceptance fraction separately.
+The probability of crossing a detector threshold cannot be read
+off from the geometric mean. A reading below the detection limit
+requires an explicit censoring model before computing logarithms.
+
+\paragraph{Reproducibility.}
+The Python code in this study runs offline with the standard library.
+\texttt{stacks.py} calculates the design grids and Jones examples.
+\texttt{means.py} checks the adjacent laws by integrating a common
+uniform variable. \texttt{floor.py} compares candidate optima to
+exhaustive corner enumeration and \texttt{rigorous.py} uses interval
+calculations on the published decimal designs. \texttt{sweep.py}
+refits the angular curves from cross-products. The data note
+\texttt{SWEEP.md} explains how to check the transcription against
+the source. None of these checks treats hypothetical fixtures as
+measured instruments.
+
+\paragraph{Conclusion.}
+The number of mounts, their signed alignment errors and the
+choice of loss functional all change the recommended settings.
+The two extreme patterns solve the centered geometric problem
+because they attain a scalar chord bound at every gap. Their role
+in the individual minimum is more delicate, and unequal radii
+can require additional patterns. For an optical instrument, the
+most useful result may be the ability to identify which uncertainty
+is large enough to reverse a decision.
+
+\paragraph{Status.}
+ChatGPT assisted with research, drafting, derivations and code. This working paper is pending author review. Its proposed derivations,
+code and comparisons are available for independent review.
+The literature search does not establish priority.
+
+\clearpage
+\begin{thebibliography}{10}\raggedright
+\bibitem{note} Anthropic. \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000191-matrix-mortality-undecidable/tex/idea.tex}{Note 191, matrix mortality, opening geometric discussion}.
+\emph{Crypto Notes}, original release, 2026.
+
+\bibitem{bb} O. Bournez and M. S. Branicky.
+\href{https://www.lix.polytechnique.fr/~bournez/load/Papier-TOCS-2002.pdf}{On the mortality problem for matrices of low dimensions}.
+\emph{Theory of Computing Systems}, 2002.
+
+\bibitem{sahu} R. R. Sahu, R. Nain and V. A. Singh.
+\href{https://doi.org/10.1119/10.0000297}{On the optimization of dissipative chain events}.
+\emph{American Journal of Physics} 88 (2020), 124--130, Section III.
+
+\bibitem{lessard} L. Lessard.
+\href{https://laurentlessard.com/bookproofs/polarization-puzzle/}{Polarization puzzle}. \emph{Book Proofs}, 4 February 2022.
+
+\bibitem{edm} H. P. Edmundson.
+\href{https://www.rand.org/pubs/papers/P982.html}{Bounds on the expectation of a convex function of a random variable}.
+RAND P-982, 1957.
+
+\bibitem{mad} A. Madansky.
+\href{https://doi.org/10.1214/aoms/1177706203}{Bounds on the expectation of a convex function of a multivariate random variable}.
+\emph{Annals of Mathematical Statistics} 30 (1959), 743--746.
+
+\bibitem{pw} G. Puccetti and R. Wang.
+\href{https://doi.org/10.1214/15-STS525}{Extremal dependence concepts}.
+\emph{Statistical Science} 30 (2015), Section 3.1.
+
+\bibitem{vendor} Edmund Optics.
+\href{https://www.edmundoptics.com/p/25mm-dia-protective-overcoat-wire-grid-polarizer/42840/}{25 mm protective overcoat wire grid polarizer}, stock 12-649.
+Mechanical and optical specifications, accessed 23 December 2026.
+
+\bibitem{hoyo} J. del Hoyo et al.
+\href{https://doi.org/10.1016/j.measurement.2025.118190}{High accuracy and precision measurement method of the extinction coefficient and retardance of non-perfect linear polarizers}.
+\emph{Measurement} (2025), 118190.
+
+\bibitem{lab} E. A. Bonilla Romero, O. Montoya Trejo and E. K. Sandoval Garc\'ia.
+\href{https://es.scribd.com/document/421528608/Practica-5-Polarizacion-y-Ley-de-Malus}{Pr\'actica 5. Polarizaci\'on y la Ley de Malus}.
+Facultad de Ciencias, Universidad Nacional Aut\'onoma de M\'exico,
+19 March 2019. Experiment 6, Table 5 and Figures 6 and 11.
+Student laboratory report accessed 23 December 2026.
+\end{thebibliography}
+\end{document}

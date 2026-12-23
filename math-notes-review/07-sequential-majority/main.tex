@@ -1,0 +1,1024 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={The Exact Cost of Reading a Finite Majority},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, sequential analysis, finite populations, optimal stopping},pdfsubject={Minimax stopping with a promised margin and a fixed error budget}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The exact cost of reading a finite majority}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Sequential decision theory \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries The Exact Cost of Reading a Finite Majority\par}
+\vspace{7pt}
+{\large Minimax stopping with a promised margin and a fixed error budget\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/07-sequential-majority}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Sequential-Majority.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A fixed list of $N$ binary votes has an unknown majority and an
+absolute lead of at least $d$. What is the minimum worst-case expected
+number of distinct inspections needed to identify the winner with
+error at most $\varepsilon$ on every admissible list? We give a finite
+solution via two boundary populations. A folded sampling process orders
+the entire distribution of stopping times, while a separate coupling
+orders the decision errors. A supporting price per read and a mixture of
+two threshold rules then certify the exact optimum. For 127 votes, a
+promised lead of 31 and 1\% error, the optimal worst-case mean is
+26.9051 reads, compared with 51.1838 for an optimized random sample
+size chosen in advance. A hard cap changes the optimal policy.
+In a five-fold experiment on the UCI Wine data, assuming that same
+lead without checking it increases disagreement with a full ensemble
+to 1.57\%. We give integer recursions, complete tradeoff curves at
+two sizes, and conditions for applying the guarantee to actual vote lists.
+\end{abstract}
+
+\section{Which cost does a majority decision incur?}
+
+A deployed ensemble contains 127 classifiers. Their predictions on
+one input form a fixed list. Evaluating every classifier produces a
+definite majority. An engineer who can tolerate a small probability
+of disagreeing with that majority might ask for only a few votes.
+A fixed batch simplifies scheduling. A sequential rule can inspect
+more votes when the first few are closely divided. Fair comparison
+requires optimizing both strategies under the same error ceiling.
+
+The answer depends strongly on which lists are possible. An input
+with a majority of one can force an almost complete inspection.
+When the two sides differ by at least a quarter of the population,
+a sample can reveal enough evidence much earlier. The difference is
+large enough to justify asking who can establish a lower bound on the
+margin \emph{before} inspecting the expensive votes.
+
+\paragraph{Connection to Note 151.}
+Anthropic's Note 151~\cite{note} asks about the size of formulas for
+majority and discusses sensitivity at the two closest tallies. A
+formula counts repeated appearances of an input. Our experiment
+charges for reading a distinct position and permits a data-dependent
+stopping time. These resources answer different questions. The close
+tallies motivate a specific conjecture here. The two lists closest
+to a tie among those allowed should control both error and duration.
+For duration this is not immediate. A longer run can revisit a tie
+many times even though the eventual winner has a substantial lead.
+We prove a stochastic ordering of durations for a useful class of
+rules, then show that the class contains an optimum.
+
+\subsection{Results and boundaries of the claim}
+
+The optimization permits arbitrary randomized choices of previously
+unread positions, stopping times and decisions. Its worst case ranges
+over the lists themselves. The result is exact in that model. A simple
+random permutation followed by a threshold test is sufficient even in
+comparison with a policy that chooses the next index adaptively.
+The proof uses permutation invariance in a lower bound. With reliable
+side information about particular classifiers the comparison changes.
+
+We make three distinctions throughout.
+\begin{enumerate}
+\item Error means disagreement with the full majority on the current
+list. A full majority can itself disagree with an external label.
+\item A worst-case mean bounds expected work on every allowed list.
+One run can still need many more inspections. We also optimize under
+a hard limit on the number of reads.
+\item The margin promise is an assumption about the list, not an
+estimate based on an early lead. A separate experiment quantifies
+the price of using an unjustified promise.
+\end{enumerate}
+
+\subsection{Earlier work}
+
+Sequential tests for finite populations have a long history.
+Lai~\cite{lai} studied hypergeometric tests, and Xiong~\cite{xiong}
+studied truncated likelihood procedures and exact calculations of
+power and expected sample size. Novikov~\cite{nov} develops general
+optimal sequential tests with dependent observations, including the
+finite-horizon Bayes recursion and randomization at indifference.
+These are the foundations for our optimization. Waudby-Smith and
+Ramdas~\cite{cs} give confidence sequences for sampling without
+replacement. Their intervals permit many questions about the unknown
+parameter. Our loss charges for one binary decision.
+
+Kato and Nakagawa~\cite{kn} use finite population probabilities
+and monotone boundaries in sequential audit sampling. The
+permutation comparison for error in Section~\ref{sec:ordering} is
+closely related to theirs. Our two-sided problem needs a second
+comparison, since a set of lists on which the decision is positive
+can be monotone even though the number of observations is not.
+Gap majority also occurs in randomized query complexity~\cite{query}.
+Here the entire finite tradeoff and the distinction between an
+expected count and a maximum count matter.
+
+For classifier ensembles, Hern\'andez-Lobato, Mart\'inez-Mu\~noz
+and Su\'arez~\cite{pruning} analyze early decisions using probabilistic
+models. Soto, Su\'arez and Mart\'inez-Mu\~noz~\cite{urn} use a
+finite urn to represent the votes and study stopping under prior
+information about vote totals. We retain the urn experiment. Our
+two-point prior serves to certify a worst-case bound. No fitted
+distribution over the population of future inputs enters the theorem.
+
+The literature review did not establish priority for the synthesis
+below. In particular, we could verify the bibliographic record of
+Lai's paper but could not inspect its full text. We give self-contained
+proofs and identify the additional comparison on which the certificate
+depends.
+
+\section{Experiment, symmetries and a finite lower bound}
+
+Fix odd integers $N$ and $d$ with $1\le d\le N$. List $x$ contains
+$k$ ones and $N-k$ zeros. Its signed margin is $2k-N$. Define
+\[
+ K=(N+d)/2,\qquad L=(N-d)/2,\qquad
+ \mathcal X_d=\{x:k\ge K\ \text{or}\ k\le L\}.
+\]
+Write $T$ for the number of positions read and $D$ for the final bit.
+For a prescribed cap $R\le N$, all paths must stop by $R$.
+The optimization is
+\begin{equation}\label{eq:value}
+ C_R(\eps)=\inf_{\pi}\ \sup_{x\in\mathcal X_d}\E_x^\pi T
+ \quad\text{subject to}\quad
+ \sup_{x\in\mathcal X_d}\PP_x^\pi\{D\ne{\bf1}_{k\ge K}\}\le\eps .
+\end{equation}
+An infeasible value is $+\infty$. The probability space includes the
+policy's own random choices. Readings are exact and each index costs
+one. Re-reading cannot help because the bit is fixed and may be
+remembered. We take $0\le\eps\le1/2$. A fair guess attains the upper
+endpoint at zero cost.
+
+\paragraph{The boundary experiment.}
+Choose $K$ or $L$ ones with probability one half each. Conditional
+on that count, choose a uniform permutation of the bits. Whatever
+unread index is requested, the next bit is a draw without replacement.
+This remains true conditional on a fixed random seed and the history
+of requested indices. Index selection provides no further information
+in this experiment.
+
+For a particular ordered observation prefix of length $t$ with $r$
+ones, write $s=2r-t$. Define
+\begin{equation}\label{eq:counts}
+ A_t(s)=\bin{N-t}{K-r},\qquad B_t(s)=\bin{N-t}{L-r},\qquad
+ H_t(s)=A_t(s)+B_t(s),
+\end{equation}
+with out-of-range binomial coefficients set to zero. They count
+completions under the two signs. The denominator of the prefix
+probability is $Z=2\bin NK$. One must not multiply by $\bin tr$
+until grouping different prefixes with the same tally.
+
+Under this prior a plus decision minimizes conditional error when
+$s>0$ and a minus decision does so when $s<0$. Indeed
+$A_t(s)=\bin{N-t}{(N-t+d-s)/2}$ and $B_t(s)$ replaces $d-s$ by
+$-d-s$. Binomial symmetry and unimodality give the claim.
+At $s=0$ choose a fair sign. The conditional error of stopping is
+\[
+ p_t(s)=\min(A_t(s),B_t(s))/H_t(s)
+\]
+on reachable states. Both signs are possible exactly when
+$r\le L$ and $t-r\le L$ for a feasible prefix. As soon as one
+symbol has been observed $L+1$ times the winner is certain on the
+promised domain. Thus we can take $R\le 2L+1=N-d+1$ without
+affecting an optimum with a looser cap.
+
+\paragraph{Beyond the two boundary populations.}
+Some prefixes possible under an overwhelming majority can have
+$H_t(s)=0$. For our policy such a sequence already stops when either
+count first exceeds $L$. More generally, at a state outside the
+ambiguous band we prescribe a stop with the observed sign. This
+defines the rule on every promised list and makes evaluation possible
+even on lists violating the promise.
+
+\begin{lemma}[A supporting lower bound]\label{lem:dual}
+For a price $c\ge0$, let $v_R(c)$ be the minimum, in the boundary
+experiment, of the probability of error plus $c$ times expected reads.
+Every policy feasible for~\eqref{eq:value} satisfies
+\[
+ \eps+c\sup_{x\in\mathcal X_d}\E_x T\ \ge\ v_R(c).
+\]
+\end{lemma}
+\begin{proof}
+The boundary law is supported on allowed lists. The prior mean of
+each of the two terms is bounded by its separate worst case.
+The prior average of their sum is at least its minimum, including
+when the positions are selected by an adaptive algorithm.
+\end{proof}
+
+The main issue is whether a Bayes rule reaches both worst cases on
+the two boundary populations. The next two sections establish this.
+
+\section{The shape of the optimal continuation region}
+
+For $H_t(s)>0$ let $V_t(s)$ be minimum future error plus future
+reading cost conditional on the prefix. At $R$ it equals $p_R(s)$.
+At any earlier time the recursion is
+\begin{equation}\label{eq:bellman}
+ V_t(s)=\min\{p_t(s),\,c+\E[V_{t+1}(S_{t+1})\mid S_t=s]\},
+\end{equation}
+where $S_t$ is the signed lead. The transition to $s+1$ has
+probability $H_{t+1}(s+1)/H_t(s)$, and similarly for $s-1$.
+The sum of the two numerators is $H_t(s)$ by Pascal's identity.
+Both $p$ and $V$ are even in the lead. The early rule stops at a
+tie in~\eqref{eq:bellman}. The late rule continues at a tie inside
+the ambiguous band. Both stop once the decision is certain.
+
+\begin{lemma}[Value of the next observation]\label{lem:gain}
+Let $G_t(s)=p_t(s)-\E[p_{t+1}(S_{t+1})\mid S_t=s]$. For
+$t<R$ it vanishes off $s=0$ and at a reachable tie satisfies
+$G_t(0)=d/(2(N-t))$.
+\end{lemma}
+\begin{proof}
+From a positive lead, a further vote cannot make the lead negative.
+The plus decision remains optimal, including at a posterior tie.
+Using it after either draw has the same error in expectation as
+stopping now. The argument for a negative lead is symmetric. At a
+tie the prior signs are equally likely. Under the positive sign
+there are $(N-t+d)/2$ remaining ones. Under the negative sign the
+same count applies to zeros. Choosing the sign of the next
+observation therefore improves accuracy by $d/(2(N-t))$.
+\end{proof}
+
+\begin{theorem}[Threshold form]\label{th:shape}
+For either tie convention and every $t$, continuation is equivalent
+to $|s|\le h_t$ on the relevant parity class. Here $h_t=-1$ permits
+no continuation. The thresholds may depend on $t$, $c$ and $R$.
+\end{theorem}
+\begin{proof}
+Write $W_t=p_t-V_t$ for the improvement over an immediate decision.
+It is zero at the cap and outside the ambiguous band. Within that band,
+\begin{equation}\label{eq:option}
+ W_t(s)=\big[G_t(s)-c+
+       \E(W_{t+1}(S_{t+1})\mid S_t=s)\big]_+ .
+\end{equation}
+Suppose $W_{t+1}$ is nonincreasing in absolute lead on its parity
+class. The next absolute lead from $u\ge1$ lies in $\{u-1,u+1\}$.
+From $u+2$ it lies in $\{u+1,u+3\}$. At zero it is one.
+Thus all possibilities at the smaller lead are at most all
+possibilities at the larger lead. The conditional expectation in
+\eqref{eq:option} is nonincreasing regardless of the transition
+probabilities. The immediate gain has the same property by
+Lemma~\ref{lem:gain}. Taking a positive part and extending by
+zero beyond the band preserve the ordering. Induction proves the
+claim for $W$. Strict positivity of the expression inside the
+brackets specifies early continuation, and nonnegativity inside the
+band specifies late continuation.
+\end{proof}
+
+The one-step gain by itself would suggest stopping at any nonzero
+lead. That would discard the option of later reaching a tie.
+Equation~\eqref{eq:option} separates the immediate improvement from
+the value of reaching a state in which additional information matters.
+
+\section{Why two populations control all the others}\label{sec:ordering}
+
+Fix any deterministic symmetric threshold sequence with an obligatory
+stop by $R$, observing a uniform permutation. On stopping, use the
+current sign with a fair tie. Random mixtures chosen before the first
+read inherit all the comparisons below.
+
+\subsection{The decision comparison}
+
+For each possible number $k$ of ones, use the same independent random
+ordering of the $N$ locations in the observation string. Place ones
+on the first $k$ locations of that ordering. This couples uniformly
+random strings of every composition coordinate by coordinate.
+More ones can only increase every signed prefix sum. Use the same
+tie coin for the coupled strings at each time.
+
+Suppose the smaller string concludes plus at time $t$. If the larger
+one stops earlier with minus, the smaller would have hit the negative
+boundary then as well, since it was still reading. If the larger is
+still active at $t$, it reaches the positive stopping region there.
+When a tie can stop, the rule stops at every lead, so the common
+coin handles equality. Thus the final decision is nondecreasing.
+The largest error on positive lists occurs at $K$, and reflection
+gives the same result at $L$ on negative lists.
+
+\subsection{The duration comparison requires a different coupling}
+
+The preceding coupling is inadequate for time. Changing a zero to
+one can move a negative prefix closer to a tie and keep the
+experiment running. Instead fold the process at zero. For positive
+odd $b\le N$ draw the terminal margin uniformly from $\{-b,b\}$
+and take a uniform permutation given that sign. Let $U_t=|S_t|$.
+Reflection makes its law identical to that with fixed terminal
+margin $+b$. Define $M=N-t$ and, for a reachable $u>0$,
+\[
+ \alpha_b=\bin M{(M+b-u)/2},\qquad
+ \beta_b=\bin M{(M-b-u)/2},\qquad
+ z_b(u)=\frac{\alpha_b-\beta_b}{\alpha_b+\beta_b}.
+\]
+Conditional on the signed history ending in $+u$, these completion
+counts specify the two posterior weights. Conditional on $-u$ they
+are exchanged. Since all histories at a signed state yield the same
+weights, the folded history also gives a Markov transition.
+
+\begin{lemma}[An outward drift comparison]\label{lem:drift}
+From a positive folded lead $u$ the probability of stepping to $u+1$
+is
+\begin{equation}\label{eq:drift}
+ P_b(t,u)=\frac{M-u+b z_b(u)}{2M}.
+\end{equation}
+At a state reachable for two positive margins this probability is
+nondecreasing in $b$. From zero the next folded lead is one.
+\end{lemma}
+\begin{proof}
+At signed lead $+u$ and terminal margin $+b$ the remaining count
+of ones is $(M+b-u)/2$. For terminal margin $-b$ it is
+$(M-b-u)/2$. Averaging gives~\eqref{eq:drift}. By binomial symmetry
+$\alpha_b\ge\beta_b$. When all four counts are positive, the ratio
+$\alpha_b/\beta_b$ changes as $b$ increases by two by a factor
+\[
+ \frac{(M-b+u)(M+b+u+2)}
+      {(M+b-u+2)(M-b-u)}\ \ge 1 .
+\]
+This follows by cancelling adjacent binomial coefficients.
+Feasible $b$ at fixed $u$ form an interval on the parity lattice
+from the restrictions $|b-u|\le M$ and $1\le b\le N$.
+Once $\beta_b$ vanishes it stays zero and $z_b=1$. Consequently
+$z_b$ is nonnegative and nondecreasing, as is $b z_b$.
+\end{proof}
+
+\begin{theorem}[Ordering every deadline]\label{th:ordering}
+For positive odd $b_1\le b_2$ and the same symmetric thresholds,
+\[
+ \PP_{b_2}(T>t)\le\PP_{b_1}(T>t)\qquad(0\le t\le N).
+\]
+Here the subscript specifies the actual absolute terminal margin.
+\end{theorem}
+\begin{proof}
+Run the two full folded processes even past their hypothetical
+stopping times. When they coincide, couple the outward decisions
+by a common uniform variable using Lemma~\ref{lem:drift}. If
+the smaller-margin process has smaller lead, the two leads differ
+by at least two since they have the same parity. One step cannot
+reverse their order. They start equal at zero, so $U_t^{(1)}\le
+U_t^{(2)}$ at all times. Survival requires staying below each
+successive cutoff. Every path surviving in the second experiment
+therefore survives in the first. Reflection removes the auxiliary
+randomization of the terminal sign.
+\end{proof}
+
+In particular every nondecreasing function of duration has its
+largest expectation at the boundary. The claim concerns a common
+rule across populations. It does not compare the time used by
+two separately tuned rules. The distinction is important when
+a promised margin changes the stopping criterion itself.
+
+\section{From a supporting price to the minimax frontier}
+
+A deterministic policy on a finite horizon has a finite tree of
+possible histories. Its prior error and mean define a point $(e,m)$.
+Randomization makes the attainable pairs their convex hull. A
+policy with internal coins is equivalent here to a mixture over
+plans with all those coins fixed in advance. We need only the
+lower boundary of the hull, exposed by minimizing $e+cm$.
+
+\begin{theorem}[Exact finite solution]\label{th:main}
+Write $e_R$ for the prior error of deciding by the sign after all
+$R$ inspections. The cap is feasible if and only if
+$\eps\ge e_R$. For $e_R<\eps<1/2$ there is a price $c>0$ such
+that the early and late optimal rules have pairs $(e_-,m_-)$
+and $(e_+,m_+)$ with $e_-\ge\eps\ge e_+$. If $e_->e_+$ use
+the late rule with probability
+\begin{equation}\label{eq:mix}
+ q=\frac{e_- -\eps}{e_- -e_+}.
+\end{equation}
+When the risks coincide either rule suffices. The optimum is
+\begin{equation}\label{eq:exact}
+ C_R(\eps)=(1-q)m_-+q m_+
+                 =\frac{v_R(c)-\eps}{c}.
+\end{equation}
+At the minimum feasible error take the early rule for $c=0$.
+At $\eps=1/2$ guess at once.
+\end{theorem}
+\begin{proof}
+Seeing all $R$ observations can simulate any earlier stop, so the
+smallest prior error is $e_R$. The fixed sign rule attains that
+error on the boundary and no more elsewhere by the decision
+comparison. This also proves the feasibility statement.
+
+For an interior target take a supporting line of the finite lower
+hull through the optimal prior point at that risk. The error
+constraint binds, since randomizing toward an immediate fair guess
+would otherwise reduce the mean. A nontrivial lower segment has
+positive read price. At a positive price the earliest and latest
+optimal policies can be obtained recursively by stopping or
+continuing at indifference. Stopping uses zero future reads, while
+continuing uses at least one. At a strict continuation choice take
+the corresponding extremum in both children. Induction therefore
+minimizes or maximizes the mean within the entire optimal face.
+With $c>0$, error on that face is $v_R(c)-cm$, so these policies
+also give its largest and smallest errors.
+
+Theorem~\ref{th:shape} permits both rules to be realized by symmetric
+cutoffs on a random permutation. Their mean and error both attain
+their maxima at the two boundary compositions. Mixing once with
+probability~\eqref{eq:mix} preserves those comparisons, and the prior
+values are equal to the worst cases. Lemma~\ref{lem:dual} now
+proves~\eqref{eq:exact} against all competitors. At $c=0$ the
+earliest minimum-error rule minimizes prior mean among policies
+of minimum prior error. Any feasible competitor at $\eps=e_R$
+must belong to that class, giving the endpoint assertion.
+\end{proof}
+
+\subsection{A zero-error anchor and the fixed-sample benchmark}
+
+At zero error and with no binding cap, the earliest decision occurs
+at the first appearance of $L+1$ copies of either symbol. Before that
+instant both winners remain possible and every individual ordered
+prefix has positive probability under both boundary hypotheses.
+For a population with $K$ ones the stopping time is the position of
+the $(L+1)$st one. Its exact mean and largest attainable value are
+\begin{equation}\label{eq:zero}
+ C_N(0)=\frac{(L+1)(N+1)}{K+1},\qquad T_{\max}=2L+1.
+\end{equation}
+Indeed the $N-K$ zeros split uniformly among the $K+1$ spaces before,
+between and after the ordered ones. Exchangeability gives expected
+gap $(N-K)/(K+1)$. Sum the first $L+1$ gaps and add $L+1$.
+The bound is attained by a prefix with $L$ of each symbol.
+
+For a deterministic sample of length $t$, an exact lower bound on
+worst-case error comes from the same prior. Counting prefixes and
+choosing their most probable sign gives
+\begin{equation}\label{eq:fixed}
+ e_t=\frac{1}{Z}\sum_{r=0}^t\bin tr
+          \min\left\{\bin{N-t}{K-r},\bin{N-t}{L-r}\right\}.
+\end{equation}
+The sign rule on a random permutation attains it. The sequence is
+nonincreasing. In fact $e_{2j}=e_{2j-1}$ for $2j\le N$, since
+a single observation from an odd time has zero immediate value
+by Lemma~\ref{lem:gain}. Randomizing a length independently of the
+observations gives the lower convex envelope of $(t,e_t)$, including
+$(0,1/2)$. The envelope need not interpolate adjacent odd lengths.
+We compare the adaptive rule with this stronger benchmark because
+the former is also permitted to randomize.
+
+\paragraph{Which quantity is optimized?}
+An upper bound on the number of reads cannot improve upon the
+first deterministic length passing~\eqref{eq:fixed}. An adaptive
+policy may always be run after collecting a whole batch of that
+maximum size, concealing its later observations until needed.
+Thus the saving established here is in the mean and, for selected
+comparisons, in particular quantiles. It never circumvents a
+minimum necessary worst-case cap.
+
+\section{The computation as a checkable certificate}
+
+The posterior probabilities are convenient for the proofs.
+A much simpler computation is possible with counts. At each
+ambiguous prefix keep two integers $a$ and $b$, respectively the
+number of future mistakes across all boundary completions and
+the sum of additional reads over the same completions. A fair
+decision at a tie has integral total error there since $A=B$.
+A stop gives $(\min(A,B),0)$. If the two possible continuations
+have pairs $(a_0,b_0)$ and $(a_1,b_1)$, a read gives
+\begin{equation}\label{eq:int}
+ (a_0+a_1,\ H+b_0+b_1).
+\end{equation}
+At a certain state both future counts vanish. At a hard cap use the
+stop pair even at an ambiguous state. Compare the two choices for
+$c=u/v$ by minimizing $v a+u b$. Division by $Z$ is required only
+at the root.
+
+The children of the tie state have equal values by reflection.
+They must still be added twice. Conversely two different histories
+with the same tally share a stored value but no extra combinatorial
+factor is applied in~\eqref{eq:int}. The parent already distinguishes
+its two next observations. These details account for common factors
+of two in attempted reproductions.
+
+\subsection{Searching the supporting prices}
+
+Begin with two attainable points $(e_A,m_A)$ and $(e_B,m_B)$, ordered
+by $m_A<m_B$, bracketing the target. Initially they are the immediate
+guess and the earliest minimum-error policy. Set
+\[
+ c=\frac{e_A-e_B}{m_B-m_A}.
+\]
+If a minimizing policy at this price strictly improves on their
+common objective, insert this point and retain a bracket around
+$\eps$. If both ends already minimize, solve for the earliest and
+latest minimizers and use~\eqref{eq:mix}. An exact hit at the
+target needs no interpolation.
+
+Every inserted point lies strictly between the endpoints in mean.
+To see this, each retained point minimizes the objective at some
+price. The chord slope gives an intermediate price, and the
+optimal mean is nonincreasing in price by adding the two optimality
+inequalities at any pair of prices. A strict improvement rules out
+either old mean. The finite horizon supplies only finitely many
+deterministic plans, so the search terminates. The full frontier can
+be enumerated by applying the same split recursively to both
+subintervals.
+
+One backward sweep costs $O(R^2)$ states or fewer, since the band
+narrows after $L$ votes. This counts arithmetic operations, with
+binomial coefficients available, and excludes the cost of large
+integer arithmetic. At most $O(R)$ rows of cutoffs and two rows
+of values need be held for one price. The implementation also
+caches binomial counts and intermediate policies to speed repeated
+targets. We give no polynomial bound on the number of frontier
+segments required for arbitrary inputs.
+
+\subsection{An independent forward evaluation}
+
+For any true tally $k$, start at $(0,0)$ with one active prefix.
+For each continuing prefix count at $(t,r)$, add that multiplicity
+to each possible child. At a stop, multiply the prefix count by
+$\binom{N-t}{k-r}$ and deposit the result in bin $t$. Dividing
+by $\binom Nk$ gives the distribution of $T$. Incorrect signs
+contribute the same weights to a separate error counter and
+ties contribute half weight. We propagate the two policies
+separately and mix their distributions at the end. This forward
+computation checks the backward objective without using any prices.
+
+\paragraph{Certificate contents.}
+For each instance the released fractions give $c$, both risks
+and means, the mixing weight and the dual value. A reader can
+recheck optimality by computing one Bellman sweep and checking
+\[
+ v_R(c)=e_-+cm_-=e_++cm_+=\eps+c C_R(\eps).
+\]
+The two policy values alone certify feasibility only after checking
+their error and cost on all allowed lists or using the ordering
+theorems. Equality to the independent Bellman minimum supplies the
+lower bound. A pair of feasible rules with equal scores would not
+suffice by itself.
+
+\section{A complete example with seven votes}
+
+Take $N=7$, $d=3$, so that the boundary populations contain five or
+two ones. The error ceiling is $1/10$. The prior sample space has
+$2\binom75=42$ strings. Table~\ref{tab:small} lists the integer
+numerators of the fixed-length errors. Five reads are needed for
+a deterministic batch. A mixed batch can use one read with probability
+$7/20$ and five reads otherwise, yielding a mean of $18/5$.
+
+\begin{table}[ht]
+\centering
+\caption{Fixed lengths in the seven-vote example. The prior error
+is the second row divided by 42.}\label{tab:small}
+\begin{tabular}{lrrrrrr}
+\toprule
+Read count &0&1&2&3&4&5\\
+\midrule
+Error numerator &21&12&12&6&6&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At price $1/9$ an early policy returns the first observed vote.
+It has mean one and error $2/7$. The late policy inspects two
+positions. If they agree, it chooses their sign. If they disagree,
+it continues until a symbol appears three times in total.
+Under a five-one population the only wrong early pair is $00$,
+of probability $(2/7)(1/6)=1/21$. The split-pair probability is
+$10/21$. Conditional on a split, the remaining population has
+four ones and one zero. The expected position of its second one
+is $12/5$. Thus the late policy has mean
+$2+(10/21)(12/5)=22/7$ and error $1/21$.
+
+Their scores are both $25/63$. The equality is optimal, as can be
+seen without software. At prefix $11$ the error of a stop is
+$1/11$ since its two completion counts are 10 and 1. Even a
+single extra read costs $1/9$. At a split pair a stop costs $1/2$,
+while completion for certain costs $(12/5)/9$. At a subsequent
+lead of one after three observations the minority posterior is
+$1/5$. The next observation increases that lead
+with probability $(4/5)(3/4)=3/5$. Otherwise the four observations
+tie, and a single read then determines the winner at a price below
+$1/2$. The cost of continuing at the three-vote state is thus
+$(1+2/5)/9=7/45<1/5$. This verifies all later choices by backward
+comparison. At the first vote the two plans tie by their scores
+and symmetry, and the root score is below $1/2$.
+
+The late plan is chosen with probability $39/50$. Substitution gives
+\[
+ \PP(\text{error})=\frac1{10},\qquad
+ \E T=1+\frac{39}{50}\left(\frac{22}7-1\right)=\frac{187}{70}.
+\]
+The supporting lower bound is
+$9(25/63-1/10)=187/70$, giving equality. The gain over the
+mixed batch is $65/252$ of its expected work. Randomizing separately
+at every visited state with this same probability would have no
+general justification. The certificate mixes complete plans.
+
+\section{What the finite frontier looks like}
+
+\begin{table}[ht]
+\centering
+\caption{Optimal means at 1\% error, with no additional cap.
+The gain compares with the optimal length drawn before seeing the votes.
+P95 is a boundary quantile of the adaptive rule.}
+\label{tab:main}
+\begin{tabular}{rrrrrrr}
+\toprule
+$N$&$d$&Fixed&Mixed batch&Sequential&Gain (\%)&P95\\
+\midrule
+31&1&31&30.380&29.496&2.91&31\\
+31&7&23&22.952&16.190&29.46&24\\
+63&15&37&36.653&21.994&39.99&38\\
+127&1&127&124.460&123.506&0.77&127\\
+127&13&101&100.972&71.952&28.74&103\\
+127&31&53&51.184&26.905&47.43&52\\
+127&63&17&16.085&7.686&52.22&16\\
+255&1&255&249.900&248.933&0.39&255\\
+255&25&175&174.385&110.320&36.74&179\\
+255&63&65&63.543&30.437&52.10&63\\
+255&127&19&17.081&7.986&53.25&16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first and fourth rows show how little room is left for
+adaptation when the closest possible vote must be covered.
+At $N=127,d=1$ the best mixed batch makes an immediate guess on
+2\% of runs and reads all 127 votes on the others. This is
+permitted by the per-list error budget, which averages over the
+algorithm's randomness. A system that forbids decisions before a
+minimum number of reads needs an additional constraint. Giving the
+batch policy the same opportunity to randomize prevents overstating
+the benefit of adaptation.
+
+The number of segments of the complete lower frontier grows from
+68 at $(31,7)$ to 1,131 at $(127,31)$. Very short segments can
+have endpoints equal at the precision of a printed table. The
+integer totals in \texttt{frontier.csv} retain the distinction.
+
+\begin{figure}[ht]
+\centering\input{figure.tex}
+\caption{The 127-vote experiment with a promised margin of 31.
+Each point uses the same 1\% policy and changes the true margin.
+Expected reads and disagreement are each plotted as percentages,
+with reads divided by 127. Points to the left of 31 violate the
+promise.}\label{fig:margin}
+\end{figure}
+
+\subsection{One operational policy}
+
+For $(N,d,\eps)=(127,31,0.01)$, $K=79$ and $L=48$. The supporting
+price is approximately 0.00207547 per inspection. The early
+rule reaches error 0.01035242 at mean 26.73533. The late rule
+reaches error 0.00984012 at mean 26.98216. The late rule is used
+with probability 0.68791639, rounded here only for presentation.
+The rules differ at one time. At read 21, the early version
+continues up to absolute lead five and the late version up to
+seven. An implementation can defer the extra random choice until
+the state with lead seven at that read, because all earlier
+instructions coincide.
+
+The deterministic batch needs 53 votes. At 51 reads its error is
+0.01017924, unchanged at 52. At 53 it is 0.00822851. Mixing 51
+and 53 reads with probability 0.09188590 on the longer count gives
+the 51.18377 mean in the table. A policy that discards its random
+choice and always selects the shorter plan would exceed the ceiling,
+both for this mixed batch and for the adaptive early rule.
+
+\begin{table}[ht]
+\centering
+\caption{The same adaptive rule at different true margins. The
+first four rows violate the promise. Error is a probability. The
+last three columns count reads.}\label{tab:miss}
+\begin{tabular}{rrrrrr}
+\toprule
+True lead & Ones & Error & Mean & Median & P95\\
+\midrule
+1&64&.462132&46.316&44&87\\
+7&67&.257004&44.229&43&84\\
+15&71&.094588&38.400&35&75\\
+29&78&.013382&28.092&25&54\\
+\midrule
+31&79&.010000&26.905&23&52\\
+33&80&.007448&25.794&23&48\\
+47&87&.000843&19.803&18&35\\
+63&95&.000050&15.520&14&25\\
+95&111&$1.64\cdot10^{-8}$&10.629&10&16\\
+127&127&0&8&8&8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A deadline is a separate engineering constraint}
+
+For the uncapped optimum in this example, the median is 23 and the
+99th percentile is 63. The maximum is 97. If the queue only reserves
+space for 53 individual reads, canceling every longer job and deciding
+on the current sign changes the error. We instead impose the cap in
+the recursion and optimize again.
+
+\begin{table}[ht]
+\centering
+\caption{Reoptimization under a hard cap. The floor is the lowest
+error possible under that cap. Mean and percentiles refer to the
+minimum-mean design meeting 1\% error at $N=127,d=31$.}
+\label{tab:caps}
+\begin{tabular}{rrrrr}
+\toprule
+Cap&Error floor&Mean reads&P95&P99\\
+\midrule
+51&.010179&infeasible&--&--\\
+52&.010179&infeasible&--&--\\
+53&.008229&30.710&50&52\\
+55&.006575&29.195&49&54\\
+59&.004037&27.921&52&57\\
+63&.002328&27.361&52&60\\
+65&.001719&27.211&52&61\\
+97&0&26.905&52&63\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 53 permitted reads the extra cost over the uncapped optimum
+is about 3.81 reads on average. Increasing the cap to 63 recovers
+roughly 88\% of that penalty. The optimal mean cannot increase
+as a cap is relaxed, since the old rule is still feasible. A
+quantile need not share this behavior, as the changes at 53, 55
+and 59 demonstrate. The stochastic comparison of
+Theorem~\ref{th:ordering} holds at fixed policy.
+
+If each read costs $u$ units and a sequential decision adds
+$v$ units per completed read, the uncapped decision at the
+boundary beats the mixed batch in expected work when
+$(u+v)26.90513<u\,51.18377$. The break-even ratio is about
+$v/u=0.9024$. At the cap of 53 it falls to about 0.667.
+Parallel batch execution, shared feature extraction and variable
+per-voter costs invalidate this simple conversion to elapsed time.
+
+\section{A held-out ensemble experiment on the Wine data}
+
+\subsection{Dataset and protocol}
+
+We used the 178 observations and 13 chemical measurements in the
+UCI Wine dataset of Aeberhard and Forina~\cite{wine}, using the
+version pinned in~\cite{mirror}. The task here is binary. We
+predict whether an observation belongs to the second of the three
+cultivars, labeled 1 in the zero-based copy. There are 71 positives.
+This conversion was selected to study a fixed binary vote. It
+changes the prediction problem from the original three-class task.
+
+For each original cultivar, assign its occurrences in source order
+to folds $0,1,2,3,4$ in rotation, starting from zero. Each fold
+is held out once. We fit 127 small binary trees on the other four
+folds. For each tree, take 48 distinct training cases uniformly
+without replacement, draw two candidate features at every split,
+and minimize the weighted Gini impurity among admissible split
+points. Thresholds keep at least three observations on each side.
+We split to depth two at most. Ties in split score prefer the
+lower feature index, then the lower threshold. A terminal label
+is one only for a strict majority. All feature comparisons preserve
+the decimal order of the original CSV. No test labels select a split.
+
+We fixed the pseudorandom generator seed to $20261223$ plus the
+held-out fold number. Each forest makes hard decisions combined by
+a majority vote. An implementation that averages
+leaf probability estimates could produce a different predictor.
+The experiment was designed to supply observed vote margins,
+without tuning its prediction accuracy. The folds are a reproducible
+partition of one historical dataset. They are neither independent
+replications nor evidence about future drift.
+
+\begin{table}[ht]
+\centering
+\caption{Held-out composition of the binary experiment. A narrow case
+has absolute lead below 31. The margins use all 127 tree predictions.}
+\label{tab:folds}
+\begin{tabular}{rrrrrr}
+\toprule
+Fold&Cases&Positives&Full vote mistakes&Narrow cases&Minimum lead\\
+\midrule
+0&37&15&0&2&15\\
+1&36&14&3&8&3\\
+2&36&14&4&6&9\\
+3&35&14&3&4&7\\
+4&34&14&3&4&7\\
+\midrule
+All&178&71&13&24&3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How a deterministic dataset yields an exact risk calculation}
+
+Each held-out case $i$ produces a fixed count $k_i$. Given that
+count, randomizing the order of the 127 predictions gives exactly
+the finite experiment already studied. Predictions from two trees
+can be highly correlated across inputs. Conditional on the current
+list, that dependence does not enter the without-replacement calculation.
+The order must still be randomized independently of its values.
+
+Let $q_i$ be the conditional disagreement found by forward enumeration
+and let $b_i$ indicate that the full decision is wrong relative to
+the cultivar label. Because the response is binary, the expected
+mistake indicator of the sequential policy is
+\begin{equation}\label{eq:truth}
+ b_i(1-q_i)+(1-b_i)q_i=b_i+(1-2b_i)q_i .
+\end{equation}
+This formula can decrease when the original vote was wrong.
+The difference in average mistake rates in absolute value cannot
+exceed average disagreement. In particular, a small change in
+classification accuracy can obscure a substantial number of changed
+answers. We report both.
+
+\begin{table}[ht]
+\centering
+\caption{Policies designed for 1\% disagreement. Percentages are
+averages over the finite sample with exact integration over inspection
+order and policy randomization. The inside column includes only cases
+satisfying the stated margin.}\label{tab:wine}
+\begin{tabular}{rrrrrr}
+\toprule
+$d$ & Outside & Reads & Disagree (\%) & Inside (\%) & Label error (\%)\\
+\midrule
+1&0&42.870&0.0719&0.0719&7.3210\\
+7&3&34.079&0.1347&0.0160&7.3788\\
+15&7&25.602&0.5240&0.0389&7.4361\\
+31&24&15.590&1.5674&0.0450&7.5245\\
+47&38&10.604&2.8178&0.0612&7.8377\\
+63&52&6.972&4.3472&0.1152&8.4922\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The $d=1$ rule is valid on every odd binary list. Its average
+inspection count on the data is far below the worst-case 123.506.
+The full vote error is $13/178=7.3034\%$ and the sequential
+expectation is approximately 7.3210\%. The expected disagreement
+is less than a tenth of a percentage point. If exact agreement
+is mandatory the $d=1$ zero-error rule takes 80.929 reads on
+average on these same lists. Thus part of the apparent saving over
+127 comes just from ending when the leader cannot be caught.
+
+The $d=31$ design behaves differently. Among the 154 inputs
+satisfying the promise, its disagreement averages 0.0450\%.
+The 24 other inputs raise the all-case figure to 1.5674\%.
+At the closest observed margin the conditional risk is about
+38.81\%. Even tuning for zero error \emph{within} a false promise
+leaves about 0.6334\% average disagreement on the full dataset
+at $d=31$. The apparent contradiction disappears once we specify
+which lists the guarantee covers.
+
+\begin{figure}[ht]
+\centering\input{wine-figure.tex}
+\caption{Average reads on the 178 held-out cases (left to right in
+increasing promised lead). The two policies at each setting aim at
+zero disagreement or 1\% disagreement on the promised domain.
+A faster setting can lose its guarantee outside the domain.}
+\label{fig:wine}
+\end{figure}
+
+\subsection{Deployment and validation risk}
+
+For illustration suppose each hard prediction costs two microseconds
+and each sequential read adds a quarter microsecond of scheduling
+work. A serial full prediction takes 254 microseconds under that
+assumption. On the observed workload, the $d=1$ exact rule costs
+about 182.1 microseconds and the 1\% rule about 96.5. At the
+closest possible tally the same 1\% rule costs roughly 277.9
+microseconds on average, more than a full pass. The finite
+theorem bounds the read count. It cannot decide whether this
+hypothetical runtime model fits a particular processor.
+
+Two checks are useful before investing in such a scheduler.
+First, obtain an independent basis for the margin promise, or set
+$d=1$. An empirical distribution of past margins can inform workload
+planning without proving a pointwise guarantee on a future list.
+Second, compare timing at the actual batch size against a fully
+evaluated vectorized implementation, including the costs of making
+a permutation, selecting the policy, computing features and fetching
+a tree. A saving in number of tree calls can be erased by stalls
+or uneven execution across workers.
+
+The random permutation is part of the proof. A fixed order can put
+all 48 negative votes first in a list of 79 positives and 48
+negatives. The reported $d=31$ rule stops on eight identical initial
+observations. In that order it returns the wrong sign with certainty.
+The same problem arises if fast models finish first and their votes
+are used immediately when latency depends on the label. A scheduled
+uniform subset must be observed as specified, with an explicit policy
+for missing votes.
+
+\paragraph{A contamination budget.}
+If a fraction at most $\rho$ of the incoming lists violate the
+promise and their disagreement is at most $b$, overall disagreement
+is at most $(1-\rho)\eps+\rho b$ for $b\ge\eps$. At $d=31$ and
+$\eps=0.01$, the monotone decision comparison bounds $b$ by the
+margin-one value 0.462132 rounded upward. An overall budget of
+0.015 would therefore permit at most about 1.10\% contamination
+under this sufficient bound. The 24 observed violations among
+178 rows are far outside that allowance. A monitoring procedure
+must measure the margin on a sample with full votes, including
+cases that the production rule would have stopped early.
+
+\clearpage
+\section{Reproduction, limitations and conclusions}
+
+Run these commands in the article directory with Python 3.11 or
+later, using ordinary assertions. Reproduction of the released
+tables needs only the standard library and no network access.
+\begin{verbatim}
+python3 -B audit.py
+python3 -B study.py --check
+python3 -B caps.py --check -v
+python3 -B wine.py --check
+\end{verbatim}
+To repeat training, obtain the pinned source in~\cite{mirror}
+using the instructions in \texttt{WINE.md} and run
+\texttt{wine.py --source wine\_data.csv --check}. The script
+validates the input checksum and reproduces the full vote histogram
+before rechecking the policy results. The offline path starts at
+that histogram. No per-sample feature vectors are needed to
+recompute the stopping distributions.
+
+The suite checks a full unfolded decision tree at small sizes,
+reconstructs the supporting values, verifies the cutoffs and
+cross-checks the forward distributions for positive and negative
+margins. The 64 primary comparisons include their exact fraction
+certificates. A separate set contains 87 read caps, of which 52
+are feasible. The callback implementation in \texttt{caps.py}
+draws indices as they are requested, without first computing
+all the predictions. For replication, \texttt{votes.csv} contains
+147 nonempty groups indexed by fold, target and vote count.
+The extra file \texttt{wine.csv} evaluates 24 policy settings.
+
+The result depends on equal inspection costs, exact binary votes
+and access to a genuinely randomized order in the model. It does
+not optimize weighted ensembles, multiclass plurality, noisy reads
+or a policy informed by classifier-specific metadata. Supporting
+prices certify the stated finite optimization. They cannot
+justify a promise learned on the same cases used to evaluate it.
+
+The operational lesson is that the margin and the deadline should
+be specified together. The threshold form gives a compact decision
+table. The folded process identifies a worst distribution for its
+entire duration. The two boundary tallies are then enough to
+certify mean inspection cost against every competing policy.
+When the guaranteed lead is small, an implementation should start
+by comparing with the earliest error-free stop and measuring the
+cost of drawing one additional vote.
+
+\paragraph{Status and assistance.}
+Working paper pending author and independent review. ChatGPT assisted
+with derivations, literature searches, drafting and code. The
+ensemble results use a public dataset and a constructed prediction
+procedure. The timing examples are assumptions. No hardware timings
+or field trials were collected. We make no priority claim and did
+not independently verify the formula bounds of Note 151.
+
+\clearpage
+\begin{thebibliography}{11}\small\raggedright
+\bibitem{note} Claude.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000151-majority-superquadratic-formulas/tex/intro.tex}{Majority needs superquadratic formulas}.
+Anthropic Note 151, introduction, December 2026.
+\bibitem{lai} T. L. Lai.
+\href{https://doi.org/10.1214/aos/1176344554}{Sequential tests for hypergeometric distributions and finite populations}.
+\emph{Annals of Statistics} 7 (1979), 46--59. Bibliographic reference.
+\bibitem{xiong} X. Xiong.
+\href{https://docs.lib.purdue.edu/dissertations/AAI9334445/}{Sequential tests for hypergeometric distribution}.
+Purdue dissertation, abstract.
+\bibitem{nov} A. Novikov.
+\href{https://dml.cz/bitstream/handle/10338.dmlcz/140077/Kybernetika_45-2009-2_8.pdf}{Optimal sequential multiple hypothesis tests}.
+\emph{Kybernetika} 45 (2009), 309--330, Remark 6.
+\bibitem{cs} I. Waudby-Smith and A. Ramdas.
+\href{https://arxiv.org/abs/2006.04347}{Confidence sequences for sampling without replacement}.
+NeurIPS 2020.
+\bibitem{kn} M. Kato and K. Nakagawa.
+\href{https://arxiv.org/abs/2604.06116}{Sequential audit sampling for finite populations with exact and simulation-based guarantee}.
+2026 preprint, Theorem 3.1 and Appendix C.
+\bibitem{query} M. G\"o\"os and G. Maystre.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2021.18}{A majority lemma for randomised query complexity}.
+CCC 2021, article 18.
+\bibitem{pruning} D. Hern\'andez-Lobato, G. Mart\'inez-Mu\~noz and A. Su\'arez.
+\href{https://doi.org/10.1109/TPAMI.2008.204}{Statistical instance-based pruning in ensembles of independent classifiers}.
+\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 31 (2009), 364--369.
+\bibitem{urn} V. Soto, A. Su\'arez and G. Mart\'inez-Mu\~noz.
+\href{https://papers.nips.cc/paper_files/paper/2016/file/d1a21da7bca4abff8b0b61b87597de73-Paper.pdf}{An urn model for majority voting in classification ensembles}.
+NeurIPS 2016.
+\bibitem{wine} S. Aeberhard and M. Forina.
+\href{https://doi.org/10.24432/C5PC7J}{Wine}.
+UCI Machine Learning Repository, 1992, CC BY 4.0. We recoded the
+target and computed cross-validated vote counts.
+\bibitem{mirror} Scikit-learn contributors.
+\href{https://github.com/scikit-learn/scikit-learn/blob/f159b78dc59f250cdde8fe391a21f0bc871960ad/sklearn/datasets/data/wine_data.csv}{Wine CSV, release 1.6.1}.
+Pinned numerical source for the experiment.
+\end{thebibliography}
+\end{document}
