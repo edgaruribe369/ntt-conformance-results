@@ -2,11 +2,13 @@
 
 [Edgar Uribe](https://github.com/edgaruribe369) · [Research papers](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
-## [Applied cryptography and encrypted record lengths](inference-lab/tls-padding/)
+## [Applied cryptography and encrypted record lengths](inference-lab/)
 
-[Padding TLS Records Under Distribution Shift](inference-lab/tls-padding/TLS-Padding.pdf) · A sharp bound for TLS record-length privacy under shifting traffic. With two extra reference bits per pair, the ten-group test with ML-DSA-65 and Ed25519 saved 2.40% of record bytes over the smaller-budget rule.
+- [Hiding Object Order in TLS Record Streams](inference-lab/record-order/paper/main.tex) · An exact framing rule to hide retrieval order for a known multiset. On 113 public certificates a session choice reduced worst expected overhead from 35.97% to 25.09% with a 40% ceiling on each outcome.
+- [Pooling Signed Replies Before TLS Fragmentation](inference-lab/pooled-replies/paper/main.tex) · An optimal distribution for pooled two-size replies. In a signed certificate replay, packing alone explained all savings in one grouping. Changing the rule saved an additional 14.30 bytes per triple in an exploratory second grouping.
+- [Padding TLS Records Under Distribution Shift](inference-lab/tls-padding/TLS-Padding.pdf) · A sharp bound for TLS record-length privacy under shifting traffic. With two extra reference bits per pair, the ten-group test with ML-DSA-65 and Ed25519 saved 2.40% of record bytes over the smaller-budget rule.
 
-[Signature and TLS tests](inference-lab/tls-padding/wire.py) · [Advisory review](inference-lab/tls-padding/ADVISORIES.md) · [Cite the paper](papers/cite/TLS-Padding.bib)
+[Signed object replay](inference-lab/record-order/) · [Pooling tests](inference-lab/pooled-replies/) · [Advisory review](inference-lab/tls-padding/ADVISORIES.md) · [Cite the studies](inference-lab/CITATION.md)
 
 ## [Exact decisions and metadata privacy in model systems](inference-lab/)
 
@@ -18,7 +20,7 @@
 - [When One Tool Check Supports Both Answers](inference-lab/shared-checks/Shared-Checks.pdf) · When can a fixed set of weighted checklists be decided without evaluating every shared tool result? The document-routing experiment saved two calls over cancellation.
 - [Private Precision Menus](inference-lab/precision-menus/Private-Menus.pdf) · The expected cost of keeping an adapter choice private while retaining a best precision method at every empirical tolerance.
 
-[Cite these papers](inference-lab/CITATION.md) · [Download the research kit](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/inference-lab/Inference-Research-Kit.zip) · [Compare prior work](inference-lab/PRIOR-ART.md)
+[Cite these papers](inference-lab/CITATION.md) · [Download the research kit](https://github.com/edgaruribe369/ntt-conformance-results/archive/refs/heads/main.zip) · [Compare prior work](inference-lab/PRIOR-ART.md)
 
 ## [Information and privacy across public disclosures](public-disclosure/)
 

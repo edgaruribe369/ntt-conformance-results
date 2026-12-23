@@ -1,0 +1,368 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Pooling Signed Replies Before TLS Fragmentation},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, TLS 1.3, signed replies, length privacy, pooled padding, stochastic dominance},pdfsubject={Optimal block sizes in bytes under a common length distribution}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Pooling Signed Replies Before TLS Fragmentation}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied cryptography \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Pooling Signed Replies Before TLS Fragmentation\par}
+\vspace{6pt}
+{\large Optimal block sizes in bytes under a common length distribution\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/pooled-replies}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Pooled-Replies.bib}{BibTeX}}
+\end{center}
+
+
+
+\begin{abstract}
+A sender can concatenate signed replies and pad their total size before splitting the result into TLS application records. Suppose each reply has one of two sizes and the sender has fresh independent reference observations from every group. We require the distribution of the entire ordered record-length vector to be identical for all private group sequences, at every unknown vector of group rates. We derive the optimal common distribution by conditioning on balanced sample totals. An exact comparison with padding individual replies shows a strict gap for every block size $n\ge3$ in a family with two deficient groups. The gap tends to one quarter of a reply-size increment per block before accounting for record overhead. We also construct a capped binomial rule that avoids searching through group assignments. For exponentially many groups in an interior regime it achieves the same first two asymptotic terms as the optimum. On public certificates, the rule saved zero bytes beyond repacking for a key-type split and 14.30 bytes per triple in an exploratory calendar split.
+\end{abstract}
+
+\section{A block changes what the sender must hide}
+Consider a reply containing one signed receipt or two. Each signature must reach the recipient intact. If an observer knows which records belong to each reply, a short first reply followed by a long second one can be distinguished from the reverse. A sender with permission to wait for both replies can instead place them in one stream. Splitting that stream by a public size rule can leave both orderings with the same record lengths.
+
+That simple observation only handles permutations. Suppose one group of requests needs two receipts more often than another. The total size itself can now distinguish the groups. How much padding is necessary when the rates are unknown? And how much of the saving comes from concealing individual boundaries, independently of sending fewer record headers?
+
+We solve a balanced sampling model from \cite{many} for the pooled setting. Sections 2--4 give the optimal law and a concrete example. Sections 5--7 compare visible boundaries with pooling. Sections 8--10 derive a faster alternative and its asymptotic accuracy. Sections 11--12 report finite checks and place the results in context. Sections 13--14 separate two sources of savings on public certificates.
+
+\secstart{What is observed and what may change}
+Fix $n$ replies and $G\ge2$ private groups. For each fixed label sequence $s\in[G]^n$, write $a_g$ for the number of labels equal to $g$. The live indicator $X_j$ equals one for a short reply of $\ell$ bytes and zero for a long reply of $H=\ell+\Delta$ bytes, with $\ell,\Delta$ positive integers. These sizes include all per-reply parsing information. Let $S=\sum_j X_j$. The application must preserve the replies and their order, so their raw size is $nH-\Delta S$.
+
+\topic{Balanced observations.}
+Live indicators have probabilities $p_{s_j}$, unknown to the sender. Group $g$ contributes $n-a_g$ additional reference indicators with the same rate $p_g$. All observations are independent given $s$. There are $n$ observations per group, of which $n(G-1)$ in total are references. Let $I_g$ count the ones among group $g$'s $n$ observations. The sender knows all observations and labels and can use independent private randomness.
+
+\topic{Record model.}
+The observer knows the block boundaries and sees the vector of encrypted TLS application-record lengths, in order. Assume a fixed overhead $e$ per record and a common public cap $B$ on variable bytes per record. Define
+\[
+ w(z)=z+e\lceil z/B\rceil,\qquad z>0.
+\]
+The overhead includes the header, inner content type and fixed cipher expansion. Variable bytes include padding. The sender may add bytes inside an agreed framing convention. We assume the receiver can identify where the replies end, and packed records of $B$ variable bytes followed by any positive remainder are feasible. The cap must respect TLS limits, including any negotiated constraint on the inner plaintext \cite{tls,limit}. Actual record boundaries require validation.
+
+\topic{Privacy criterion.}
+For every $p\in[0,1]^G$ the same randomized algorithm must give the same length-vector law for every $s$. The observer does not see acquisition of reference bits, per-reply boundaries in the pooled stream, application contents, timing or other traffic. Each new block uses fresh data. The criterion does not make lengths independent of actual payload size. We minimize expected transmitted record bytes for each $p$ among algorithms satisfying the criterion for all $p$.
+
+\secstart{The optimal law for a pooled stream}
+\begin{theorem}\label{pool}
+At fixed $I$, let $S_a$ be the conditional live count for allocation $a$, and put
+\[
+ T_r(I)=\min_{a_1+\cdots+a_G=n}\Pr(S_a\ge r\mid I),
+ \qquad 0\le r\le n.
+\]
+The optimal sender transmits $nH-\Delta K^*$ variable bytes in packed records, where $\Pr(K^*\ge r\mid I)=T_r(I)$. This rule minimizes expected bytes simultaneously at every rate vector. It also minimizes every nondecreasing function of the total transmitted bytes in expectation.
+\end{theorem}
+\begin{proof}
+From any visible record vector subtract $e$ per record and sum to obtain $z\ge nH-\Delta S$. Set $K=\max\{0,\lceil(nH-z)/\Delta\rceil\}$. Then $0\le K\le S$ and $nH-\Delta K\le z$. Replacing the output by packed records of this smaller or equal total cannot cost more, since $z$ requires at least $\lceil z/B\rceil$ records. The replacement is a deterministic function of the visible vector, so privacy is preserved. Conversely $K$ determines this vector and is recoverable from it.
+
+Conditional on $I$, the short observations in each group form a uniform subset of the specified size, independently across groups. Thus the conditional probabilities of any event in $K$ are independent of $p$. They are the coefficients of its probability in the basis
+\[
+ \prod_{g=1}^G \binom n{I_g}p_g^{I_g}(1-p_g)^{n-I_g}.
+\]
+Divide by $\prod_g(1-p_g)^n$ on the open cube and substitute $u_g=p_g/(1-p_g)$ to see linear independence. Equal probabilities at every $p$ therefore force equal conditional laws for every $I$. The converse follows by averaging.
+
+Since $K\le S_a$, each tail is bounded by $T_r$. These minima decrease weakly from one, and appending $T_{n+1}=0$ defines a probability law. Given live count $x$, draw $U$ uniformly between the right tails at $x+1$ and $x$ of its actual conditional distribution, including the lower endpoint only. Over $x$, $U$ is uniform on $[0,1)$. Return the largest $r$ with $U<T_r$. This realizes the target law with $K^*\le x$. Since the packed cost decreases with $K$, the claim follows.
+\end{proof}
+
+\secstart{Different thresholds need different allocations}
+For a group of total $i$ with $d$ live positions, the number of short live observations has probability generating polynomial
+\[
+ Q_{i,d}(z)=\frac{1}{\binom ni}\sum_j\binom dj\binom{n-d}{i-j}z^j.
+\]
+Here and below out-of-range binomial coefficients vanish. The coefficients count completions of the short set among $n$ positions. Multiply $Q_{I_g,a_g}$ across groups to obtain the law of $S_a$.
+
+\topic{Reducing the search.}
+If $d$ groups are active, sort their totals. Replacing them by the $d$ smallest totals overall cannot increase any tail. Indeed couple the two short subsets of each group by taking initial segments of the same uniform permutation. Each replacement gives a subset of the former live short set. Retain the original multiplicities in sorted order. Every such replacement is itself admissible. Thus only the smallest $\min(G,n)$ totals enter the minimum. Enumerating positive compositions of $n$ into $d$ parts over $d\le\min(G,n)$ takes at most $2^{n-1}$ allocations, since each composition is specified by a subset of the $n-1$ gaps.
+
+\begin{center}\small
+\begin{tabular}{crr@{\hspace{20pt}}crr@{\hspace{20pt}}crr}
+\toprule
+$a$&$\ge1$&$\ge2$&$a$&$\ge1$&$\ge2$&$a$&$\ge1$&$\ge2$\\
+\midrule
+022&96&96&121&96&90&220&96&88\\
+031&96&96&130&96&96&310&96&\textbf{84}\\
+040&96&96&211&\textbf{95}&85&400&96&96\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 1.} Right-tail numerators with common denominator 96 at $n=4$, $I=(2,3,3)$. The three digits give the three live multiplicities. Exchanging the last two groups leaves the probabilities unchanged.}
+
+Only $(2,1,1)$ minimizes the first tail. Only $(3,1,0)$ and $(3,0,1)$ minimize the second. The remaining tails vanish in the minimum by using the first group alone. Consequently $K^*$ has masses $(1,11,84)/96$ at counts $0,1,2$, with mean $179/96$. Choosing a single worst allocation for every threshold would miss the optimum. The next question is whether even this law can be realized if the observer sees the short positions themselves.
+
+
+\secstart{When individual boundaries remain visible}
+Suppose each reply must reveal its own padded size. A reply between $\ell$ and $H-1$ bytes may be rounded down to $\ell$ and a reply at least $H$ to $H$, preserving every original reply. Thus the visible output can be modeled as a set $Y$ of short positions contained in the live short set $X$. The conditional equality argument of Theorem~\ref{pool} applies to every event in $Y$.
+
+\topic{Symmetry.}
+Randomly permute positions before acting and undo the permutation afterward. The resulting law remains common across labels and preserves every objective depending only on $|Y|$. At each $I$, every particular subset of size $j\ge1$ now has the same probability $x_j$. Put $x_0=1-\sum_{j=1}^n\binom njx_j$.
+
+\begin{proposition}\label{upward}
+At fixed $I$ the exact feasibility conditions for this law are $x_j\ge0$ for $0\le j\le n$ and, for each nonempty proper upward closed family $\mathcal U$ of subsets and every label sequence $s$,
+\[
+ \sum_{j=1}^n b_j(\mathcal U)x_j
+ \le\Pr(X\in\mathcal U\mid I,s),\qquad
+ b_j(\mathcal U)=\#\{A\in\mathcal U:|A|=j\}.
+\]
+\end{proposition}
+\begin{proof}
+An upward closed family contains every superset of each member. Necessity follows from $Y\subseteq X$. For sufficiency build a flow network. Supply each live mask its probability from the source. Give each desired output mask an edge to the sink with its required mass. Connect a live mask to every submask by unit-capacity edges. For a set of output masks, its possible suppliers are its upward closure. Demand on the set is at most demand on that closure, which by assumption is at most neighboring supply. These are exactly the cut conditions for flow of value one. Dividing the resulting flow by each positive live mass gives a sampling rule.
+\end{proof}
+
+The pooled constraints use only families of the form $|X|\ge r$. Individual positions impose all the additional constraints above. In the next family one such constraint suffices to produce an exact gap.
+
+\secstart{Two groups with one long observation each}
+Suppose exactly two groups have total $n-1$ and every other group has total $n$. Write $C=\binom n2$ and $J=\lfloor n^2/4\rfloor$. Let $D$ denote the set of long output positions for individual padding. Its size $m$ is at least one almost surely by the constant pattern on a deficient group. For pooling define $m=n-K^*$.
+
+\begin{theorem}\label{gap}
+For $n\ge2$, the least conditional means of $m$ are $1+C/n^2$ for individual padding and $1+J/n^2$ for pooling. The increase in expected short count from pooling is
+\[
+ \frac{C-J}{n^2}=\frac{\lfloor(n-1)^2/4\rfloor}{n^2}.
+\]
+\end{theorem}
+\begin{proof}
+With $a,b$ live positions in the deficient groups, both actual long observations are live with probability $ab/n^2$. This is maximized at $a+b=n$ with the most balanced split, giving $J/n^2$. No allocation can require more than two long outputs. Applying Theorem~\ref{pool} gives pooled masses $1-J/n^2,J/n^2$ at $m=1,2$.
+
+For individual padding take a split into two nonempty parts of sizes $a,b$ with $a+b=n$. When both long observations are live, $D$ must meet both parts. Conditional on $m$, $D$ is uniform by symmetry. Give it a random order. Meeting both parts requires an adjacent pair crossing the split. Each of the $m-1$ consecutive pairs crosses with probability $ab/C$. By the union bound
+\[
+ ab/n^2\le \Pr(D\text{ meets both parts})\le(\E m-1)ab/C.
+\]
+This proves the lower bound. The next paragraph constructs equality for all patterns.
+\renewcommand{\qedsymbol}{}\end{proof}
+
+\topic{A common target.}
+Assign mass $(n+1)/(2n^2)$ to each singleton long set, and $1/n^2$ to each unordered pair. The two levels have total masses $(n+1)/(2n)$ and $C/n^2$. They add to one and give the desired mean. We must still realize these masses without ever shortening an actual long reply.
+
+\secstart{A coupling and its cost in record bytes}
+\topic{Completing Theorem~\ref{gap}.}
+Partition the positions into $A,B'$ according to the two deficient groups, assigning perfect-group slots arbitrarily to either part. Map each deficient group's live observations to their actual positions and its references bijectively to the remaining positions by a fixed rule. Let $U,V$ be their two independent uniform long positions. Every actual long lies in
+$D_0=(\{U\}\cap A)\cup(\{V\}\cap B')$.
+Use this rule, taking each of two listed choices with equal probability.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Case & First choice & Second choice\\
+\midrule
+$U\in A,\ V\in B'$ & $\{U,V\}$ & $\{U,V\}$\\
+$U\in B',\ V\in A$ & $\{U\}$ & $\{V\}$\\
+Same part & $D_0$ & $\{U,V\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All choices contain $D_0$. Each pair in the same part comes from two equiprobable orders with a half chance each. A crossing pair has one order with full probability. For $j\in A$, the singleton $\{j\}$ receives mass $1/n^2$ from $U=V=j$, plus $(|A|-1)/(2n^2)$ from its own part and $|B'|/(2n^2)$ from the reverse crossing. The other part is symmetric. This proves equality. \hfill$\square$
+
+\topic{Separating padding from fragmentation.}
+Write $W_m=w(n\ell+m\Delta)$. If both policies are charged the same packed cost schedule, their optimal expected cost difference is exactly $(C-J)(W_2-W_1)/n^2$ whenever $\Delta\ge e$. For a proof use the balanced split above. Let $h_m$ be the probability that a uniform $m$-set crosses it. Then $h_1=0$, $h_2=J/C\ge1/2$, $h_3=3h_2/2$ when defined, since a crossing triple has two crossing pairs. For $m\ge4$, $h_m\le 2h_2$.
+
+Every cost increment is at least $d=\Delta+e\lfloor\Delta/B\rfloor$ and at most $d+e\le2d$. Thus $W_m-W_1\ge(h_m/h_2)(W_2-W_1)$ for $m\ge1$. Take expectations using $\E h_m\ge J/n^2$. The displayed coupling attains equality. If instead each visible reply is fragmented separately, its exact block optimum is $n w(\ell)+(1+C/n^2)[w(H)-w(\ell)]$. This latter difference from pooling includes record overhead.
+
+\secstart{A sharp lower rule without searching allocations}
+Let $I_{(1)}\le\cdots\le I_{(G)}$ be the ordered totals and $k=I_{(1)}$. Write $K^*$ for the optimal pooled count at these totals. The following rule uses only $n,k$ to specify the target. The coupling still uses the actual totals and multiplicities.
+
+\begin{theorem}
+If $Z\sim\mathrm{Bin}(n,k/n)$, then $K_0=\min(k,Z)$ is feasible. For $G\ge n$,
+\[
+ 0\le\E[K^*\mid I]-\E K_0
+ \le \frac1n\sum_{j=1}^n (I_{(j)}-k),
+\]
+where $K_0$ is evaluated at the fixed totals. The rule is exact whenever at least $n$ groups have total $k$.
+\end{theorem}
+\begin{proof}
+Reduce all totals to $k$ by nesting the short subsets along independent uniform permutations. This can only decrease the available count. Under any allocation $a$ of the $n$ live positions, the reduced count has mean $k$ and is distributed as a sum of $n$ independent Bernoulli variables with possibly unequal probabilities.
+
+For the last assertion, the generating polynomial for one group using $d$ positions is proportional to the coefficient of $t^{n-d}$ in $(t+z)^k(t+1)^{n-k}$. For $\operatorname{Im}z>0$, the segment joining $-z$ and $-1$ excludes zero. All roots in $t$ of each derivative lie on that segment, by Gauss--Lucas. Thus the coefficient is nonzero there. Its real coefficients and nonnegative terms imply all its zeros in $z$ are real and nonpositive. Normalizing at one gives a product of Bernoulli generating polynomials, adding zero probabilities to reach $d$ factors. Multiply over groups. This uses the classical representation discussed by Hui and Park \cite{hui}.
+
+For each $1\le r\le k$, the lower tail through $r-1$ is bounded above by the binomial lower tail by Hoeffding's comparison \cite{hoeff,tang}, proved below. This gives feasibility. For the upper bound put one request in each of the $n$ smallest groups. Their sum $T$ has independent bits of means $I_{(j)}/n$. Also $K^*\le k$ in law by a constant pattern. Thus $K^*$ is stochastically bounded by $\min(k,T)$. Common uniforms couple $T\ge Z$ and clipping cannot increase $\E(T-Z)$.
+\end{proof}
+
+\secstart{Comparison and implementation}
+\topic{Lower tails at integer mean.}
+For $0<k<n$ and $0\le j<k$, maximize $\Pr(S\le j)$ over sums of $n$ independent Bernoulli variables with probabilities summing to $k$. Among maximizers minimize the sum of squared probabilities. Fix all variables except two, of probabilities $p,q$, with $p+q$ fixed. Write $R$ for the remaining sum. The objective is a constant plus
+\[
+ pq\,[\Pr(R=j)-\Pr(R=j-1)].
+\]
+Thus any two interior probabilities coincide. Indeed, a negative bracket would favor an endpoint and a nonnegative bracket would favor averaging, using the secondary criterion for ties. Deterministic sums cannot maximize since the binomial has positive lower tail.
+
+Let $d$ probabilities be one and $m$ interior probabilities equal $b$. Then $d\le j$ and $mb=k-d$ is a positive integer. Pair an interior probability with any endpoint. After removing the fixed ones from $R$, the bracket compares successive masses of $\mathrm{Bin}(m-1,b)$ at $j-d$ for a zero endpoint or $j-d+1$ for a one endpoint. In either case the index is at most $mb$, a mode by the adjacent mass ratio. Hence averaging would either improve the objective or lower the sum of squares, a contradiction. All probabilities must be $k/n$. The cases $k=0,n$ are immediate.
+
+\topic{Exact ranks.}
+To sample $K_0$ on observing live count $x$, place a uniform rank in the right-tail interval $[\Pr(S>x),\Pr(S\ge x))$ for the actual allocation. Return the largest $j$ for which $\Pr(K_0\ge j)$ exceeds that rank. The unconditional rank is uniform at the given totals. The implementation uses integer ranks with common denominator $n^n\prod_{g:a_g>0}\binom{n}{I_g}$. Convolution requires $O(n^2)$ arithmetic operations after reading the totals, with nonconstant bit cost.
+
+\topic{Exact checks.}
+The verifier \texttt{alloc.py} considered every sorted total vector for one through three groups at lengths one through ten, and four groups at lengths one through seven, including zero totals. It checked 117,157 allocations and 664,648 quantile intervals. Among 2,141 vectors, 483 had no single allocation minimizing all tails through $k$, as in Table 1. The interval test uses integer endpoints and recovers the target masses exactly.
+
+\secstart{Second-order savings with many groups}
+The expected short count of the lower rule is
+\[
+ F_n(k)=k-k(1-k/n)\Pr(Z=k).
+\]
+Indeed the expected excess over $k$ is $k[\Pr(Z'\ge k)-\Pr(Z>k)]$ for $Z'\sim\mathrm{Bin}(n-1,k/n)$ by marking a success. The difference in brackets equals $(1-k/n)\Pr(Z'=k)$ and $\Pr(Z'=k)=\Pr(Z=k)$ for $k<n$. The endpoint $k=n$ is direct.
+
+For $1\le k<n$, the ratio $F_n(k)/k$ increases with $k$. Indeed the ratio of successive deficits $1-F_n(k)/k$ is $(1+1/k)^k(1-1/(n-k))^{n-k}<1$. Thus $F_n(k)\ge k[1-(1-1/n)^n]$, with equality at $k=1$. At least $n$ minimum groups make this bound sharp for that state.
+
+\begin{theorem}
+Suppose all groups have the same fixed rate $0<p<1$ and $\alpha_n=(\log G)/n\to\alpha\in(0,-\log(1-p))$. Let $x_n\in(0,p)$ solve $D(x_n\Vert p)=\alpha_n$ for large $n$, with $D(x\Vert p)=x\log(x/p)+(1-x)\log((1-x)/(1-p))$. Both the optimal pooled rule and the lower rule have expected short count
+\[
+ n x_n-\sqrt{\frac{n x_n(1-x_n)}{2\pi}}+O(\log n).
+\]
+\end{theorem}
+\begin{proof}
+The points $x_n$ eventually lie in a compact subinterval of $(0,p)$ where $-D'$ is bounded below by some $c>0$. Enlarge the interval slightly if necessary. Set $C=5/c$. A binomial Chernoff bound and the union bound give $\Pr(k<n x_n-C\log n)\le n^{-5}$. Indeed Markov's inequality applied to $e^{tI_g}$ with $t=\log[x(1-p)/(p(1-x))]<0$ gives $\Pr(I_g\le nx)\le e^{-nD(x\Vert p)}$.
+
+At $j=\lceil n x_n+C\log n\rceil$ Stirling's formula gives $G\Pr(I_g=j)\ge c_1 n^{9/2}$ for some $c_1>0$. The number of such groups has variance at most its mean. Chebyshev's inequality bounds the probability of fewer than $n$ by $O(n^{-9/2})$. Thus except on an event of negligible expected contribution the first $n$ totals are within $O(\log n)$ of $nx_n$. The preceding bound gives an $O(\log n)$ gap between the two rules. Finally $\Pr(Z=k)=[2\pi k(1-k/n)]^{-1/2}(1+O(n^{-1}))$ uniformly on that interval, giving the expansion.
+\end{proof}
+
+
+\topic{Translation to bytes.}
+For fixed sizes, overhead and record cap, both rules therefore have expected record cost
+\[
+ (1+e/B)\left[n(H-\Delta x_n)+\Delta\sqrt{n x_n(1-x_n)/(2\pi)}\right]+O(\log n).
+\]
+Indeed the difference between $w(z)$ and $(1+e/B)z$ lies in $[0,e]$. This estimate excludes the $n(G-1)$ reference draws, which grow exponentially in this regime.
+
+\secstart{Exact finite checks}
+The two verifiers use different representations. The first convolves the completion counts $Q_{i,d}$ from Section 4 over every allocation. The second treats masks separately and computes the minimum probability of each upward family in Proposition~\ref{upward}. Its count thresholds also give the optimal pooled law.
+
+\begin{center}
+\begin{tabular}{crrrrrr}
+\toprule
+$n$ & Families & Profiles & States & Strict gaps & Largest gap & One maximum\\
+\midrule
+2 & 4 & 3 & 3 & 0 & 0 & 11\\
+3 & 18 & 8 & 10 & 2 & $1/9$ & 223\\
+4 & 166 & 24 & 35 & 12 & $1/8$ & 3344\\
+5 & 7,579 & 94 & 126 & 52 & $4/25$ & 44555\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{\textbf{Table 2.} All sorted positive $n$-tuples of totals for $n$ groups. Gaps are conditional mean short counts per block, pooled minus individual. The last column gives the digits of a maximizing tuple. The two-deficient family attains a maximum at each tested size. We do not extrapolate this extremality to larger sizes.}
+
+\topic{Checking optimality.}
+Construct upward families recursively by splitting on the final position. The family without that position must be a subset of the one with it. Conversely every such pair gives an upward family. Exclude the empty and full families. For each profile $b=(b_1,\ldots,b_n)$ from Section 5, retain the smallest right side $u_b$ across families of that profile and all multiplicities from Section 4. Grouping equal labels into consecutive slots preserves the comparison because the profile is unchanged by any permutation.
+
+For the mean, set $c_j=j\binom nj$. The verifier solves the rational linear program maximizing $c^\top x$ subject to $b^\top x\le u_b$, $x\ge0$, over $j\ge1$. The family of all nonempty sets already ensures $x_0\ge0$. A certificate consists of a feasible $x$ and weights $\lambda_b\ge0$ with $\sum_b\lambda_b b\ge c$ and $\sum_b\lambda_b u_b=c^\top x$. Multiplying the constraints and summing proves optimality. The archive includes all 174 exact certificates. A separate enumeration checked the coupling of Section 7 through $n=40$ over 858 splits and 1,389,076 outcomes of the two missing positions and the fair coin.
+
+\secstart{Relevance and limits of the comparison}
+\topic{Frequency of a strict gain.}
+At any fixed interior $p$ and $n\ge3$, the event in Theorem~\ref{gap} has strictly positive probability. The pooling advantage in expected short count is nonnegative at every other vector of totals. For equal rates $p_g=p$ the event probability is exactly
+\[
+ \binom G2 \big[n(1-p)p^{n-1}\big]^2 p^{n(G-2)} .
+\]
+With fixed $G$ and $p=1-c/n$, $c>0$, it tends to $\binom G2 c^2 e^{-Gc}$. Therefore the limiting inferior of the unconditional mean advantage per block is at least $\binom G2 c^2 e^{-Gc}/4$. For fixed $p<1$ the same event instead becomes exponentially rare. A conditional gap near one quarter is not a universal fraction of traffic saved.
+
+\topic{Why equal populations appear in the analysis.}
+The rules must have a common law for every unknown vector of rates. If equality of the population rates were guaranteed in advance, the raw independent reply sizes would already have a common distribution. The equal-rate calculations measure the price of a universal requirement at a particular population. They cannot justify padding merely because the group count is large.
+
+\topic{Prior work.}
+Reed and Reiter \cite{reed} study object-size padding including unknown demand. Jain, Reed and Reiter \cite{jain} include dependent retrievals. Xiao et al.\ \cite{xiao} analyze one-sided perturbations. The lattice of distributions under stochastic dominance \cite{lattice} supplies the general principle behind the minimum of tails. None of those general ideas is claimed as new here. Our earlier balanced router formulation \cite{many} treated visible positions. The TLS study \cite{shift} treated a different reference budget as well as calibration changes. We require matched rates and fresh independent references throughout.
+
+The specific claims for comparison are the conditional count construction for a packed stream, the all-size two-group deficiency gap, and the second-order approximation. A literature search does not establish priority. The unresolved practical questions include queueing cost, fragmentation behavior on other stacks and the cost of collecting references without exposing their use. This statistical guarantee addresses neither the security of an underlying signature scheme nor other observable channels.
+
+\secstart{Separating packing from the padding decision}
+We ran a local TLS 1.3 comparison with the 113 distinct DER certificates in a pinned Certifi bundle \cite{certifi}. Each application frame carries the original certificate preceded by its length in four big-endian bytes. We classify these 446--2,011 byte frames into logical slots of $\ell=1{,}024$ or $H=2{,}048$ bytes, using the smallest fitting slot. The theorem optimizes these two logical sizes. A sender allowed to optimize over exact DER lengths has a different problem.
+
+\topic{Design.}
+For each of the eight label triples, draw 1,024 independent blocks with replacement, uniformly within each group. For every position draw once from each of two groups, use the indicated group for the reply and the other as a reference. Each split therefore has 8,192 blocks. The seeded samples use all 113 distinct frames as live replies in both splits. References are local observations, with their acquisition cost excluded. The group labels are experimental. They do not describe actual request patterns.
+
+\topic{Three paired transfers.}
+First send the optimal visible-position mask for three replies from \cite{many}, with one TLS record per padded slot. Next send the \emph{identical} padded bytes packed into chunks of up to $B=2{,}048$ bytes. Finally concatenate the original frames, add zero bytes at the end up to the pooled target capacity and use the same packing. This preserves order. We verify the recovered frames under the applicable parsing rule with the block end given.
+
+\topic{Where the extra saving comes from.}
+Let $K$ count short slots released by the ordered rule. For every totals vector except $(2,2)$ the two target count laws agree, checked by exact enumeration. At $(2,2)$ the ordered probabilities at one and two are $1/3,2/3$. The pooled probabilities are $2/9,7/9$. We move mass $1/9$ from one to two by promoting only when $K=1$ and $S\ge2$. If the labels are constant, all these one-slot outcomes qualify and the promotion probability is $1/3$. For mixed labels, $\Pr(S=1\mid I)=2/9$ and $K=1$ is then forced. The remaining eligible mass is $1/9$, so every eligible outcome is promoted.
+
+Let $p_1,p_2$ be the group short rates. By independence, the probability of $(2,2)$ is $9p_1^2(1-p_1)p_2^2(1-p_2)$. The additional expected bytes saved beyond repacking are exactly
+\[
+ (1{,}024+22)\,p_1^2(1-p_1)p_2^2(1-p_2).
+\]
+Each promotion removes one size increment and one record. Packing alone saves $22\Pr(K\ge2)$ bytes in expectation.
+
+\secstart{Observed sizes on two certificate groupings}
+The first split is by subject key type. Of 74 RSA frames, 15 fit the smaller slot. All 39 EC frames fit. This makes the expression at the end of Section 13 zero. After observing this result we explored a second grouping by the year validity starts. Before 2016, 23 of 49 frames fit, versus 31 of 64 for 2016 or later. This exploratory comparison uses the same objects.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Application-record bytes & Key type & Start year\\
+\midrule
+Individual records &45,700,096&43,751,424\\
+Same padding, packed &45,681,198&43,719,788\\
+Pooled rule, packed &45,681,198&43,602,636\\
+\midrule
+Packing alone saved &18,898&31,636\\
+Further saving from rule &0&117,152\\
+Combined as \% of individual &0.0414\%&0.3401\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Of the 1,033 calendar blocks with totals $(2,2)$, 175 qualified for promotion and 112 were promoted. The further saving decomposes as 114,688 bytes of padding and 2,464 bytes of record overhead. In the key-type split every byte saved came from packing.
+
+\topic{Prediction and sampling variation.}
+The measured paired savings per block were $2.307$ bytes for key type and $18.163$ for start year, against the exact predictions $2.345$ and $18.621$. The standard errors were $0.074$ and $1.340$ bytes. With sample variance $s_j^2$ of the paired difference in label stratum $j$, the estimated variance of the equally weighted mean is $\sum_{j=1}^8 s_j^2/(64\cdot1{,}024)$. This describes simulation noise conditional on the catalogs and design. It does not quantify uncertainty about other populations.
+
+\topic{Reproduction.}
+The program \texttt{field.py} uses three local TLS connections per split. OpenSSL 3.5.10 negotiated \texttt{TLS\_AES\_256\_GCM\_SHA384}. The measured overhead was 22 bytes per record. The run checked 142,750 records and 147,456 frame recoveries across the three policies and both splits. Repeating with the same sampling seeds and fresh connection keys reproduced the totals. The payloads serve as data, with no change to the trust store.
+
+The gain is small even before charging for waiting and reference acquisition. A practical evaluation should first compare against repacking alone. Only the second row of savings measures what a new count distribution contributes.
+
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{6pt}
+\bibitem{certifi} Certifi. \href{https://github.com/certifi/python-certifi/blob/bf6a4859116b0cba96673893e394298bbe529b1f/certifi/cacert.pem}{Python certificate bundle}. Snapshot \texttt{bf6a4859116b}. See the companion \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/record-order}{source manifest} and its inventory checks.
+\bibitem{many} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/a06bcb150c64fa9011820e6044746a5437788460/inference-lab/multigroup-routing/Many-Groups.pdf}{Private Early Exits Across Many Groups}.
+Working paper, 2026. Sections 2--10 give the balanced observation model and small ordered optima.
+\bibitem{tls} E. Rescorla.
+\href{https://www.rfc-editor.org/rfc/rfc9846.html}{The Transport Layer Security (TLS) Protocol Version 1.3}.
+RFC 9846, July 2026. See Sections 5.1, 5.2 and 5.4.
+\bibitem{limit} M. Thomson. \href{https://www.rfc-editor.org/rfc/rfc8449.html}{Record Size Limit Extension for TLS}. RFC 8449, August 2018, Section 4.
+\bibitem{hui} S. Hui and C. J. Park.
+\href{https://doi.org/10.1080/03610926.2012.705941}{The Representation of Hypergeometric Random Variables using Independent Bernoulli Random Variables}.
+\emph{Communications in Statistics -- Theory and Methods}, 43(19), 4103--4108, 2014.
+\bibitem{hoeff} W. Hoeffding.
+\href{https://doi.org/10.1214/aoms/1177728178}{On the Distribution of the Number of Successes in Independent Trials}.
+\emph{Annals of Mathematical Statistics}, 27(3), 713--721, 1956.
+\bibitem{tang} W. Tang and F. Tang.
+\href{https://arxiv.org/abs/1908.10024}{The Poisson Binomial Distribution -- Old \& New}. Theorem 2.1, arXiv:1908.10024.
+\bibitem{reed} A. C. Reed and M. K. Reiter.
+\href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}. arXiv:2108.01753.
+\bibitem{jain} P. Jain, A. C. Reed and M. K. Reiter.
+\href{https://www.usenix.org/conference/usenixsecurity24/presentation/jain}{Near-Optimal Constrained Padding for Object Retrievals with Dependencies}. USENIX Security, 2024.
+\bibitem{xiao} H. Xiao, J. Wan, E. Shi and S. Devadas.
+\href{https://people.csail.mit.edu/devadas/pubs/one_sided_noise.pdf}{One-Sided Bounded Noise: Theory, Optimization Algorithms and Applications}.
+\bibitem{lattice} M. Nendel.
+\href{https://arxiv.org/abs/1909.03740}{A Note on Stochastic Dominance and Compactness}. arXiv:1909.03740.
+\bibitem{shift} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/1f29ff5083249cfadf93455d7fe5a7b04feeec1e/inference-lab/tls-padding/TLS-Padding.pdf}{Padding TLS Records Under Distribution Shift}.
+Working paper, 2026. Sections 4--10 treat mismatch and multiplicative rate changes.
+\end{thebibliography}
+\end{document}
+

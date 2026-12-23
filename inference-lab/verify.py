@@ -26,7 +26,8 @@ if __name__ == '__main__':
             'count-privacy':['pairs','transcript','costs'],
             'reference-reuse':['finite','noise','batch','check','router'],
             'multigroup-routing':['verify_filter','window','verify_pair','reduced','manycheck','check_many','shift'],
-            'tls-padding':['bonus','compare','certificate','paired']}
+            'tls-padding':['bonus','compare','certificate','paired'],
+            'record-order':['game','audit','compact'],'pooled-replies':['alloc','ordered']}
     for folder,names in suites.items():
         work=HERE/folder
         for test in names:

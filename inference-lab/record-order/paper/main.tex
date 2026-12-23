@@ -1,0 +1,403 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Hiding Object Order in TLS Record Streams},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, TLS 1.3, ML-DSA, record padding, length privacy, order privacy},pdfsubject={Optimal framing and the value of a shared random choice}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Hiding Object Order in TLS Record Streams}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied cryptography \quad / \quad 22 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Hiding Object Order in TLS Record Streams\par}
+\vspace{6pt}
+{\large Optimal framing and the value of a shared random choice\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/inference-lab/record-order}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Record-Order.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+An encrypted stream may reveal the order in which a client retrieves signed objects. Suppose an observer can see the ordered lengths of application records but cannot see where one reply ends and the next begins. What is the smallest bandwidth cost of hiding order for every fixed multiset? For a stationary sender releasing blocks of $b$ objects, we reduce the optimum over independent randomized encoders to integer rounding in a common residue class. A deterministic encoder can match or improve every block's expected cost. In contrast, choosing a public framing policy once per session can strictly lower the maximum expected expansion across sizes. On 113 public certificates the best fixed policy's worst expansion was $35.97\%$. A session mixture achieved $25.09\%$ while enforcing a $40\%$ ceiling on every realization. We give rational certificates and an in-memory TLS 1.3 replay including 16 historical Sigstore root files. Mean-cost improvements over power-of-two framing were modest and did not consistently transfer to later objects.
+\end{abstract}
+
+\section{What a sender can hide}
+Consider a directory that delivers several signed objects over one encrypted connection. A public manifest might already disclose which objects are present. The order in which a client needs them may still be sensitive. If the response sizes are 500, 1100 and 1600 bytes, a separate, tightly sized record for each one exposes their order. Sending a fixed 1600 bytes each hides more than order and costs 1600 bytes even for the smallest object.
+
+An intermediate policy sends repeated equal-size records. With 550 bytes per record the three objects use one, two and three records respectively. All six orderings give the same six lengths, assuming the end of each response is invisible. The reader needs the length inside the encrypted frame to distinguish real data from padding.
+
+We ask when such a repeated pattern is optimal, what batching changes and when randomness pays. Sections 2--8 give the structural results. Sections 9--14 test them on public artifacts. This is a length-only property, conditional on the multiset. It does not hide which objects occurred.
+
+\secstart{Observation model and wire cost}
+Fix a finite catalog of objects $i$ with positive application lengths $a_i$, including any private framing fields. An object can occur repeatedly. The sender accumulates exactly $b\ge1$ objects and flushes them together before processing the next block. For each ordered block $x$ it emits a finite nonempty sequence $w$ of encrypted application records. The records of one block must have sufficient capacity to carry that block alone.
+
+\topic{Alphabet.}
+A symbol $c\in\{1,\ldots,C\}$ denotes an application record carrying $c$ content bytes, including any application padding. Each record costs $c+H$ bytes for a fixed overhead $H>0$. The observer sees these lengths in order. We can subtract $H$ without loss. Write $|w|$ for the number of records and
+\[
+ B(w)=\sum_{c\in w}c,\qquad L(w)=B(w)+H|w|,
+ \qquad B(w)\ge\sum_{i\in x}a_i,
+\]
+where both sums count repeated occurrences. The sender can fill any unused capacity with padding. No object is compressed or dropped.
+
+\topic{Privacy.}
+The observable is the concatenation of record sequences, including the total number of records. For every whole number of blocks, any two input streams differing by a permutation must induce identical laws on that concatenation. There are no visible block markers. This gives equality even if the observer knows the input multiset. It need not give equality between different multisets.
+
+\topic{Sender classes.}
+A stationary sender uses a fixed distribution $P_x$ per block, drawing independently across blocks conditional on their inputs. Section 7 allows one independent public policy choice for the session. Section 8 instead lets a deterministic sender use its past. Unless specified otherwise the objective is expected wire bytes per object at frequencies $\pi_i$, where $\pi_i\ge0$ and $\sum_i\pi_i=1$. These frequencies weight the cost. The privacy condition holds even on inputs of zero weight.
+
+\topic{Boundary of the claim.}
+The record stream excludes handshake messages, timing, packet boundaries, user actions, requests and transport acknowledgments. The sender must control recordization. A visible delay after every object or a new connection for each one may reveal the boundaries removed from this model.
+
+\secstart{Two blocks suffice}
+\begin{lemma}
+For a stationary sender it is sufficient to check invariance on streams of exactly one and two blocks.
+\end{lemma}
+\begin{proof}
+Any input permutation factors into adjacent swaps. If a swap falls within a block, that block's law is unchanged by the one-block test. If it crosses a boundary, the concatenated two-block law is unchanged by the second test. Independence permits concatenating the unchanged laws on either side of the affected region. Iterate the swaps.
+\end{proof}
+
+\begin{theorem}[Deterministic reduction]\label{least}
+For every feasible stationary rule there exists a deterministic stationary rule satisfying the same privacy condition whose cost on each block is at most the original expected cost on that block.
+\end{theorem}
+\begin{proof}
+Order finite words first by $L$, then by number of letters, then lexicographically. There are only finitely many words below any given cost. This is a well-order, and attaching identical words on either side preserves strict order. Indeed, the first two criteria are additive. In the remaining tie the two words have the same number of letters, so the first difference is preserved.
+
+For each input $x$, select the least word $w_x$ of positive probability. Its capacity is feasible. In the support of the concatenation of two independent draws on $x,y$, the least word is precisely $w_xw_y$. That pair has positive probability and every other pair gives a word no smaller, by the two-sided order. Multiple decompositions of one word cannot cancel positive mass.
+
+Equal laws have equal least words. Both tests therefore remain true for the deterministic selections. Their costs are the minimum supported costs in their respective blocks. Apply the lemma.
+\end{proof}
+
+\topic{Why the hypothesis matters.}
+A public coin held fixed across blocks need not allow the two individually cheapest decisions to occur together. Our proof uses the product support exactly once. It applies to unbounded but almost surely finite word lengths. It does not assert that the original output is deterministic or that two-block tests certify arbitrary stateful implementations.
+
+\secstart{From records to one common unit}
+\begin{lemma}[Commutation]\label{comm}
+A collection of nonempty finite words that commute pairwise consists of powers of one nonempty word.
+\end{lemma}
+\begin{proof}
+This is the classical commutation property of words \cite{words}. For completeness, fix a word $u$ from the collection and choose the shortest nonempty word $z$ commuting with $u$. For any $v$ commuting with $u$, the equality $vu^m=u^mv$ for large $m$ shows $v$ is a prefix of the infinite repetition of $u$. So is $z$, and $|v|\ge|z|$. Write $v=zv'$. Using $zu=uz$ in $vu=uv$ and cancelling the initial $z$ gives $v'u=uv'$. Continue until the remainder is empty, by minimality. Thus every $v$ is a power of $z$.
+\end{proof}
+
+Now take the deterministic selections of Theorem~\ref{least}. Exchanging entire blocks gives $w_xw_y=w_yw_x$. By Lemma~\ref{comm} write $w_x=z^{e(x)}$ with positive integer exponents. Let $S=B(z)$. Among words of capacity $S$ the smallest possible cost is
+\[
+ g(S)=S+H\lceil S/C\rceil.
+\]
+A sequence of full chunks and an optional final partial chunk achieves the bound. Replacing $z$ by this cheapest unit preserves all concatenation identities and capacities. The new unit need not be primitive.
+
+\begin{proposition}[Unit assignments]\label{affine}
+The exponent of a block with multiplicities $m_i$ is
+\[
+ e(x)=\frac{1}{b}\sum_i m_i k_i,\qquad
+ k_i=e(i^b)\equiv r\pmod b
+\]
+for one residue $r$ shared by the entire catalog.
+\end{proposition}
+\begin{proof}
+Fix an anchor object $0$. Exchanging an occurrence of $i$ in $x$ with an anchor in $0^b$ gives
+\[
+ e(x)-e(x-i+0)=e(0^{b-1}i)-e(0^b)=d_i.
+\]
+One-block privacy makes order irrelevant. Iterating yields $e(x)=e(0^b)+\sum_i m_i d_i$. Thus $k_i=e(0^b)+bd_i$, proving both assertions.
+\end{proof}
+
+\secstart{The exact bandwidth formula}
+For each positive integer $S$ and residue $r\in\{0,\ldots,b-1\}$ let
+\[
+ t_i(S)=\left\lceil\frac{ba_i}{S}\right\rceil,\qquad
+ k_i(S,r)=t_i(S)+\big((r-t_i(S))\bmod b\big),
+\]
+using residues in $[0,b-1]$.
+
+\begin{theorem}[Stationary optimum]\label{station}
+Across independent stationary randomized senders the least expected number of bytes per object is
+\[
+ \boxed{\displaystyle
+ \min_{\substack{1\le S\le b\max_i a_i\\0\le r<b}}
+ \frac{g(S)}{b}\sum_i\pi_i k_i(S,r).}
+\]
+This holds for any workload with the specified expected object frequencies at a fixed whole-block horizon. Dependence between inputs does not affect the optimum.
+\end{theorem}
+\begin{proof}
+A constant block $i^b$ requires $Sk_i\ge ba_i$. Proposition~\ref{affine} forces a common residue, so every such $k_i$ is at least the displayed rounded value. Conversely those values give a positive integer exponent for every block. Summing $Sk_i\ge ba_i$ over its members and dividing by $b$ proves capacity. The total exponent of the emitted stream depends only on its multiset. Each object contributes $g(S)k_i/b$ to wire cost, so averaging gives the expression. A unit larger than $b\max_i a_i$ can be shortened to that bound without changing the exponents. Theorem~\ref{least} covers all independent randomized senders.
+\end{proof}
+
+\topic{An example where the residue matters.}
+Take $b=2$ and objects of 400 and 1200 bytes. With $S=800$ the homogeneous blocks require one and three units. Both exponents are odd, so a mixed block needs exactly two. Restricting to even exponents at this $S$ would require two and four units. A public observer sees only the total number of repetitions. Thus a stream ordered as two small then two large objects and one alternating small and large generates the same four units.
+
+\secstart{A finite search without scanning all lengths}
+\begin{proposition}
+It suffices to consider
+\[
+ S\in\bigcup_i\{\lceil ba_i/d\rceil:d=1,\ldots,ba_i\},
+ \qquad r\in\{t_i(S)\bmod b:i\}.
+\]
+\end{proposition}
+\begin{proof}
+Given feasible exponents, decrease $S$ to $\max_i\lceil ba_i/k_i\rceil$. All constraints still hold and the unit cost decreases weakly. Some $i$ attains this maximum. If $k_i>ba_i$ the value is one and the finite set still contains it. Rounding anew can only improve the cost. For the residue claim, if no $t_i$ has the chosen residue, every $k_i>t_i$. Decreasing all exponents by one preserves positivity and feasibility at the previous cyclic residue and strictly decreases cost.
+\end{proof}
+
+For $N=ba_i$, write $\lceil N/d\rceil=1+\lfloor(N-1)/d\rfloor$. There are $O(\sqrt{N})$ distinct values, by separating $d\le\sqrt{N}$ and larger $d$. If the current quotient is $v>0$, advance directly to $\lfloor(N-1)/v\rfloor+1$. The last value is one. This gives an exact search with no discretization of TLS sizes.
+
+\topic{Independent checks.}
+The program \texttt{audit.py} compares the reduced search to scanning every unit and residue on all 84 sorted triples of lengths in $1,\ldots,7$, four block sizes and three capacities, for 1,008 instances at overhead two. It verifies 512,622 ordered outputs including compacted streams. One-block tests cover all these instances. Two-block tests cover all triples for $b\le3$ and $(1,4,7)$ for $b=4$. In the application it also compares both searches at $b=1$ for every measured catalog.
+
+\topic{Limits.}
+The objective is additive bytes with a fixed header and authentication expansion per record. A simultaneous latency objective could favor a larger unit with fewer records. The search does not estimate that tradeoff. A final incomplete block also requires a public convention and is excluded here.
+
+\secstart{Drawing once for the entire session}
+For $b=1$ let each object fit one unpadded record. The expansion factor at unit $s$ is
+\[
+ A_{is}=\frac{(s+H)\lceil a_i/s\rceil}{a_i+H},\qquad s\le\max_i a_i\le C.
+\]
+A sender may choose a public policy once, independently of the requests. We require order privacy even conditional on that choice. The objective is the largest \emph{expected} expansion over objects fixed independently of the policy draw. Optionally require every realized expansion to be at most $R$.
+
+\begin{theorem}\label{game}
+Let $\mathcal S$ be the reduced units from Section 6, dropping any column with some $A_{is}>R$ when a ceiling is imposed. If $\mathcal S$ is nonempty, the optimum over mixtures of stationary order-private policies is
+\[
+ \min_{\mu\in\Delta(\mathcal S)}\max_i\sum_s\mu_s A_{is}.
+\]
+Here $\Delta$ denotes the set of probability vectors. An optimum is certified by any probability vectors $\mu,\nu$ satisfying
+\[
+ \max_i(A\mu)_i=\min_s(\nu^\mathsf T A)_s.
+\]
+\end{theorem}
+\begin{proof}
+For each public choice separately, select least words, replace the common unit by a cheapest one and reduce the exponents and unit as in Sections 4--6. These steps never increase any object's cost, so also preserve a realized ceiling. The resulting mixture uses only the stated columns. Every column is itself feasible. For every candidate mixture $\lambda$, the weighted average $\nu^\mathsf T A\lambda$ is bounded above by its largest row value and below by the smallest weighted column value. Equality at $\mu$ proves optimality.
+\end{proof}
+
+The certificate procedure uses a numerical linear program to propose supports. It solves the active equations over rational numbers and checks all inequalities, both normalizations and equality of the two values. \texttt{policies.json} stores the resulting fractions. A reviewer can check them without relying on solver tolerances.
+
+Randomness has no advantage for a known linear average of costs. It can lower a maximum of expectations, which is a different objective. A workload chosen after seeing the public draw does not have the same guarantee. This is why we also report the largest individual realization.
+
+\secstart{What changes with sender memory}
+A deterministic causal sender may remember previous blocks. Assume invariance at every whole-block horizon. Let $F(M)$ be the cumulative word for histogram $M$ of objects after complete blocks, and let $A(M)=\sum_i M_i a_i$.
+
+\begin{proposition}[Common prefix characterization]
+All $F(M)$ are prefixes of one infinite sequence. Write $Q(M)=B(F(M))$. The integer excess $Q(M)-A(M)$ vanishes at zero and is nondecreasing under multiset inclusion. Conversely these conditions suffice. If $0=q_0<q_1<\cdots$ are the distinct attained capacities, the smallest cumulative cost at $Q(M)=q_j$ for those prescribed capacities is
+\[
+ q_j+H\sum_{\ell=1}^j\left\lceil(q_\ell-q_{\ell-1})/C\right\rceil .
+\]
+\end{proposition}
+\begin{proof}
+Order privacy makes $F$ well defined. Causality makes $F(M)$ and $F(N)$ prefixes of $F(M+N)$. Thus they are comparable. Unbounded total input implies unbounded word length. Each added block needs its own capacity, so excess cannot decrease. Conversely concatenate a shortest sequence of records filling each successive capacity gap. After a new block emit the segment between the old and new endpoints. It has sufficient capacity by monotonicity of the excess and its end depends only on the histogram. Each attained capacity must be a record boundary in the common sequence, so the separate gap bounds are necessary.
+\end{proof}
+
+\topic{A constructive use.}
+Keep the capacities of a stationary optimum. Its attainable unit counts are sums of the single-block exponents with repetition, including the empty sum. Mark those counts through the desired horizon, then split the capacity between consecutive marks into as few records as possible. The sender can compute marks as needed from the public catalog. This never costs more than the original unit repetition and may merge several records early in the stream. It is optimal for those capacities only.
+
+For example, the one-object Certifi solution in Section 11 uses a 306-byte unit and its smallest exponent is two. The first reachable positive capacity is 612 bytes. Combining the first two records saves one 22-byte expansion without delaying a flush. We make no general optimality claim for randomized senders with persistent private state.
+
+\secstart{Two public collections of signed objects}
+The question for the experiments is how much the theoretical restrictions cost on actual signed bytes. We used two small, reproducible catalogs. The sizes and signatures are real. The demand, grouping and arrival order are controlled laboratory inputs.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Source & Objects & Minimum bytes & Maximum bytes\\
+\midrule
+Certifi CA certificates, DER &113&442&2,007\\
+Sigstore root metadata, JSON &16&4,809&6,911\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The size ranges precede the application framing in Section 10. Each entry gets equal weight. Files and digests are specified in \texttt{sources.json}. The source data remain with the original projects \cite{certifi,sigstore}.
+
+\topic{Certificates.}
+At the pinned revision we extracted 113 distinct certificate encodings from the PEM bundle. We checked direct self-issuance and signature verification on 110. Three historical certificates with SHA-1 signatures were included as bytes without that check. The library issued a deprecation warning about a nonpositive serial number in the collection. Future parsers may decline this material. We used the original encodings throughout, including the historical entries.
+
+\topic{Root history.}
+For Sigstore we retained the complete file bytes of versions 1 through 16. Separately, we encoded each signed portion using the canonical JSON rules for the types in this archive, verified ECDSA signatures with P-256 and SHA-256 and counted distinct authorized key identifiers. We used the initial version as a supplied starting point and checked its own role. Every one of the subsequent 15 transitions reached the threshold of three under both the previous and new root roles, checked separately as in the threshold step of TUF \cite{tuf}.
+
+Empty signature fields received no votes. At version 12 two such fields accompanied three valid votes in each role check. Versions 13 and 14 each had one empty entry in the previous-role check. These observations illustrate why the file size can vary even at a common threshold. They did not prevent any tested transition from reaching quorum.
+
+\topic{Scope of verification.}
+No historical record was installed or accepted as current trust material. The experiment makes no judgment about freshness, expiration or trust. Root checks followed the prescribed version order. The later reversal of transport payloads is a comparison of record lengths only.
+
+\secstart{What crossed the TLS connection}
+Each application frame begins with a four-byte big-endian length followed by the original payload. A second condition, labeled $+$, appends a 64-byte Ed25519 signature and a 3,309-byte ML-DSA-65 signature \cite{ed,ml}. Separate domain prefixes bind each test signature to the algorithm, collection and complete length-prefixed object. Fresh local keys add 3,373 bytes per object without replacing any original signature. This exercises signed application payloads. It does not change the TLS handshake.
+
+\topic{Record path.}
+The program \texttt{replay.py} uses the in-memory transport from \cite{prior}. Python 3.12.16 and OpenSSL 3.5.10 negotiated TLS 1.3 with \texttt{TLS\_AES\_256\_GCM\_SHA384}. The client checked a temporary P-256 server certificate and hostname. The signing backend was \texttt{cryptography} 50.0.0 with OpenSSL 4.0.1. Each write produced one checked application record with a five-byte header, one inner type byte and 16 bytes of authentication overhead. Here $H=22$ and $C=16{,}384$ \cite{tls,limit}. Section 13 separately limits application chunks to 512 bytes.
+
+Frames are concatenated for a block and zero-filled at the application layer to its chosen capacity. Each received payload is compared byte for byte and each added signature verified. The harness supplies block boundaries and expected identities to the checker. In a framed protocol the receiver could parse $b$ lengths and compute the remaining pad from the known policy and decoded sizes. Independent boundary discovery and network scheduling were not tested.
+
+\topic{Accounting.}
+For $N$ objects we repeat the catalog $b/\gcd(N,b)$ times to obtain complete blocks. We compare the ordered record lengths with those for the fully reversed stream. For the session policies we exercise every supported unit and compute the expectations exactly. The table summarizes one run.
+\begin{center}
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Distinct payloads &129& Frames received &34,600\\
+Added signatures &258& Signature checks &33,696\\
+Logical traces &312& Reversal comparisons &152\\
+TLS records &221,832& Record bytes &112,697,136\\
+\bottomrule
+\end{tabular}
+\end{center}
+These traces share a single connection per run. All reversal comparisons matched, and 9,230 pairs of objects and supported units matched the cost model. Repeating with fresh keys reproduced the aggregate output exactly. Repeated transmissions are not independent sources of evidence.
+
+\secstart{Average cost and transfer to later objects}
+First minimize total bytes, with $b=1$. Direct framing sends one unpadded record per object. Fixed framing sends the maximum length each time and also conceals more information about the multiset. The grid comparator chooses the cheapest power of two from 64 to 16,384. The exact search considers all units through the reduction of Section 6. Ties prefer fewer records, then smaller units.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Collection & Direct & Fixed & Grid & Exact & Units, grid / exact\\
+\midrule
+Certifi &1,087.65&2,033&1,294.05&1,268.46&256 / 306\\
+Certifi $+$ &4,460.65&5,406&4,895.79&4,785.84&512 / 823\\
+Sigstore &5,688.25&6,937&6,241.13&6,082.13&512 / 640\\
+Sigstore $+$ &9,061.25&10,310&9,610.13&9,509.06&1,024 / 1,301\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Entries are mean TLS record bytes per object. The last column is the content capacity of one unit in bytes. The exact policy costs 4.94--16.62\% above direct framing. The gain relative to the grid is 1.05--2.55\% on the same data used to choose each unit.
+
+\topic{Chronological comparison.}
+We sorted the certificates by their UTC validity start, retaining file order for ties. For roots we used version order. For each method we chose the unit on the first $\lfloor N/2\rfloor$ entries, froze it and measured the remaining 57 or 8 entries. The two methods use the same split and the same held-out frames. The table gives held-out totals and the saving $100(1-L_{\rm exact}/L_{\rm grid})$.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Collection & Units, grid / exact & Grid bytes & Exact bytes & Saving\\
+\midrule
+Certifi &256 / 358&72,558&72,960&$-0.55\%$\\
+Certifi $+$ &512 / 449&277,680&271,767&$2.13\%$\\
+Sigstore &512 / 541&52,332&51,796&$1.02\%$\\
+Sigstore $+$ &512 / 1,098&79,566&82,880&$-4.17\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The grid used fewer bytes on two of the four held-out comparisons. The certificate split uses a single snapshot of surviving roots. Start dates do not reconstruct past stores. The signature conditions reuse the same objects, and eight later versions are a small test. This is an exploratory comparison without a population-level estimate.
+
+\secstart{How much does a session choice buy?}
+Now minimize the maximum across catalog sizes of the expected overhead relative to sending that object directly. For a unit distribution $\mu$ this is $100(\max_i(A\mu)_i-1)$ percent. The following values are obtained by exact rational verification, rounded for display. Fixed here means a single repeated unit chosen to minimize that maximum. It differs from maximum-size padding in Section 11.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+& Fixed unit & \multicolumn{2}{c}{Unrestricted mix} & \multicolumn{2}{c}{Mix with 40\% ceiling}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Collection & Peak & Peak mean & Largest & Peak mean & Largest\\
+\midrule
+Certifi &35.97&24.31&99.42&25.09&39.77\\
+Certifi $+$ &12.99&9.57&90.65&9.57&26.66\\
+Sigstore &10.71&7.77&25.78&7.77&25.78\\
+Sigstore $+$ &8.63&6.11&17.70&6.11&17.70\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The largest column is the worst realized overhead over supported choices and sizes. A mean guarantee can coexist with an expensive individual session. After seeing the unrestricted values we explored $R=1.4$ as an operating ceiling. It is a policy example, not an externally specified requirement.
+
+\topic{A checkable example.}
+For Certifi, 113 frames give 98 distinct sizes and 518 reduced candidate units. The best single unit is 121 bytes, giving peak factor $858/631$. The unrestricted mixture uses 28 units. With the ceiling only 61 candidate units remain and the optimum uses 17. The certificate file records the positive weights on units and on sizes. The latter witness that every allowed single unit has weighted cost at least the reported optimum. The upper and lower witnesses match exactly in all eight programs.
+
+The reduction from 35.97 to 25.09 is 10.88 percentage points in the worst expected overhead. It is not an average bandwidth saving. With objects equally frequent, the capped policy costs 1,315.38 bytes per object, above the 1,268.46 achieved by explicitly minimizing the mean. The ceiling applies only to the supplied inventory. Recheck or change the policy before admitting new sizes if the ceiling must hold.
+
+The workload must be independent of the public choice for this expected cost bound to apply. Drawing a new unit for each object would both change the probability model and risk making the order visible.
+
+\secstart{Batching helps, but compaction eventually stops}
+With a fixed application limit of 512 bytes per chunk, the optimal single-object costs for Certifi, Certifi $+$, Sigstore and Sigstore $+$ are respectively 1,268.46, 4,797.53, 6,095.25 and 9,632.00 bytes. This is a separate application policy. At the usual 16,384-byte limit the observed costs below use the stationary optimum for each $b$. The last columns compare the further reduction from Section 8 with its limit on one uninterrupted stream.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{4}{c}{Bytes per object, stationary}&\multicolumn{2}{c}{Bytes saved, $b=8$}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Collection & $b=1$ & 2 & 4 & 8 & Replay & Limit\\
+\midrule
+Certifi &1,268.46&1,259.66&1,259.66&1,259.66&242&242\\
+Certifi $+$ &4,785.84&4,783.19&4,783.19&4,783.19&1,210&1,210\\
+Sigstore &6,082.13&6,079.69&6,073.13&6,071.88&2,134&2,442\\
+Sigstore $+$ &9,509.06&9,509.06&9,509.06&9,506.06&2,222&4,950\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{corollary}
+For prescribed capacities from an optimal stationary repeating unit, the total savings from merging across unattainable endpoints are bounded independently of stream length. The average savings per object tend to zero.
+\end{corollary}
+\begin{proof}
+Let $d$ be the greatest common divisor of the possible single-block exponents. Replacing the unit by a minimum-cost unit of capacity $dS$ and dividing all exponents by $d$ preserves feasibility and privacy. We have $g(dS)\le d g(S)$ by concatenation. Strict inequality would improve every block, contradicting optimality.
+
+Divide the exponents by $d$. Their nonnegative sums contain every sufficiently large integer, a numerical semigroup fact \cite{num}. Indeed, modulo the least normalized exponent $m$ the sums form a subgroup, since a finite additive monoid in a group contains inverses. They generate every residue by the gcd condition. After choosing a representative for each residue, adding copies of $m$ covers every integer above their maximum. Thus all sufficiently late gaps have capacity $dS$ and cost exactly $d g(S)$. Only finitely many earlier gaps can help.
+\end{proof}
+
+The program \texttt{compact.py} stops after $m$ consecutive normalized marks. For Certifi with $b=1$ the entire saving is the first 22 bytes. With $b=8$ on Sigstore $+$ all counts from 472 units onward are reachable. Repeatedly resetting a stream would alter the boundary model.
+
+\secstart{Which result should guide a decision?}
+\begin{center}
+\IfFileExists{tradeoffs.pdf}{\includegraphics[width=\linewidth]{tradeoffs.pdf}}{%
+\small
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{Mean savings vs.\ grid}&\multicolumn{2}{c}{Peak overhead}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Collection & Full & Later & Single & Capped mix\\
+\midrule
+Certifi & $1.98\%$ & $-0.55\%$ & $35.97\%$ & $25.09\%$\\
+Certifi $+$ & $2.25\%$ & $2.13\%$ & $12.99\%$ & $9.57\%$\\
+Sigstore & $2.55\%$ & $1.02\%$ & $10.71\%$ & $7.77\%$\\
+Sigstore $+$ & $1.05\%$ & $-4.17\%$ & $8.63\%$ & $6.11\%$\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\smallnote{\textbf{Figure 1.} Left, savings of the mean-cost search relative to a grid tuned on the same training objects. Negative values favor the grid. Right, worst expected overhead above direct framing for a single minimax unit and a mixture with a realized ceiling. Both right-hand policies use the full catalog. The two panels have different denominators.}
+
+\topic{Use case.}
+A sender distributing a public collection of signed resources may want to conceal retrieval order. If the catalog is stable and the goal is average bytes, the deterministic search is enough. If the goal is to limit the expected cost imposed on any particular object, a shared choice improves the tested bound. If the object inventory must also stay private, neither guarantee is sufficient. An explicit inventory-hiding policy is then a more appropriate comparator.
+
+\topic{Relation to prior work.}
+Multi-record length hiding and message-level APIs predate this work \cite{pironti,delignat}. Constrained padding has been studied for unknown demand \cite{reed} and dependent retrievals \cite{jain}. Our previous controller \cite{prior} equalizes distributions across groups with fresh references. Here the equivalence relation is instead equality of multisets, with invisible flush boundaries. The claims to compare are the least-word reduction, common-residue optimum and strict separation between per-block and per-session choices. The classical algebra and linear programming principles are established. Priority remains open.
+
+\topic{What the evidence supports.}
+The tests establish the measured lengths on one implementation. They do not establish timing privacy, application latency, behavior of a second TLS stack or resistance to traffic analysis with richer observations. Even a perfect match in lengths is of little value if the next request signals the preceding boundary. A meaningful external replication would prespecify a new catalog, hide boundaries in the protocol, test two independent transports and account for waiting time.
+
+\clearpage
+\begin{thebibliography}{99}\small\setlength{\itemsep}{6pt}
+\bibitem{words} D. Perrin. \href{https://doi.org/10.1017/CBO9780511566097.004}{Words}. In M. Lothaire, \emph{Combinatorics on Words}, Chapter 1. Cambridge University Press.
+\bibitem{num} M. Bras-Amorós. \href{https://doi.org/10.3390/sym11111406}{Ideals of Numerical Semigroups and Error-Correcting Codes}. \emph{Symmetry} 11(11), 1406, 2019. Section 2.1 on coprime generators.
+\bibitem{tls} E. Rescorla. \href{https://www.rfc-editor.org/rfc/rfc9846.html}{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 9846, July 2026. See Sections 5.1, 5.2 and 5.4.
+\bibitem{limit} M. Thomson. \href{https://www.rfc-editor.org/rfc/rfc8449.html}{Record Size Limit Extension for TLS}. RFC 8449, Section 4.
+\bibitem{ed} S. Josefsson and I. Liusvaara. \href{https://www.rfc-editor.org/rfc/rfc8032.html}{Edwards-Curve Digital Signature Algorithm (EdDSA)}. RFC 8032, 2017.
+\bibitem{ml} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\bibitem{certifi} Certifi. \href{https://github.com/certifi/python-certifi/blob/bf6a4859116b0cba96673893e394298bbe529b1f/certifi/cacert.pem}{Python certificate bundle}. Snapshot \texttt{bf6a4859116b}, file \texttt{certifi/cacert.pem}.
+\bibitem{sigstore} Sigstore. \href{https://github.com/sigstore/root-signing/tree/4d1c0b15fe1c8f8277b115d6265a951cca4e162a/metadata/root_history}{Root signing history}. Snapshot \texttt{4d1c0b15fe1c}, files 1--16 in the root history.
+\bibitem{tuf} J. Cappos et al., eds. \href{https://theupdateframework.github.io/specification/latest/}{The Update Framework Specification}, version 1.0.37, October 2026. Section 5.3, steps 4 and 5.
+\bibitem{pironti} A. Pironti and N. Mavrogiannopoulos. \href{https://datatracker.ietf.org/doc/html/draft-pironti-tls-length-hiding-02}{Length Hiding Padding for the Transport Layer Security Protocol}. Expired Internet-Draft, revision 02.
+\bibitem{delignat} A. Delignat-Lavaud et al. \href{https://www.microsoft.com/en-us/research/wp-content/uploads/2017/08/191.pdf}{Implementing and Proving the TLS 1.3 Record Layer}. IEEE Symposium on Security and Privacy, 2017.
+\bibitem{reed} A. C. Reed and M. K. Reiter. \href{https://arxiv.org/abs/2108.01753}{Optimally Hiding Object Sizes with Constrained Padding}. arXiv:2108.01753.
+\bibitem{jain} P. Jain, A. C. Reed and M. K. Reiter. \href{https://www.usenix.org/conference/usenixsecurity24/presentation/jain}{Near-Optimal Constrained Padding for Object Retrievals with Dependencies}. USENIX Security, 2024.
+\bibitem{prior} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/1f29ff5083249cfadf93455d7fe5a7b04feeec1e/inference-lab/tls-padding/TLS-Padding.pdf}{Padding TLS Records Under Distribution Shift}. Working paper, 2026. See the accompanying \texttt{wire.py} for the TLS harness.
+\end{thebibliography}
+\end{document}

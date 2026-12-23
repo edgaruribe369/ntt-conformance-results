@@ -36,6 +36,14 @@ These working papers position individual claims against the closest publications
 
 [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846.html) specifies TLS records and padding. [Reed and Reiter](https://arxiv.org/abs/2108.01753) cover constrained padding with unknown demand. [Jain, Reed and Reiter](https://www.usenix.org/conference/usenixsecurity24/presentation/jain) address dependent object retrievals. [Chen et al.](https://arxiv.org/abs/2206.00129) study transfer of group parity under distribution shift. The [working paper](tls-padding/TLS-Padding.pdf) makes a narrower claim about a fixed number of fresh observations and two output lengths. Compare Sections 3–5 on the forced-event lower bound and balanced budget with Sections 6–12 on the full pair optimizer and its exact diameter. The [advisory review](tls-padding/ADVISORIES.md) concerns published issues and the limits of the positive-path tests.
 
+## Order privacy on one stream
+
+[Message APIs for TLS](https://www.microsoft.com/en-us/research/wp-content/uploads/2017/08/191.pdf) and [multi-record padding](https://datatracker.ietf.org/doc/html/draft-pironti-tls-length-hiding-02) predate this work. The [order paper](record-order/paper/main.tex) studies permutations with an unchanged multiset when flush boundaries are invisible. Compare the deterministic reduction and common-residue optimum in Sections 3–6, the shared public choice in Section 7 and the bounded saving for fixed capacities in Section 13. [Commutation of words](https://doi.org/10.1017/CBO9780511566097.004) and [numerical semigroups](https://doi.org/10.3390/sym11111406) provide classical tools.
+
+## Pooling across replies
+
+The [pooled study](pooled-replies/paper/main.tex) has visible block ends and private group labels. It uses [stochastic dominance](https://arxiv.org/abs/1909.03740) and the related [visible-position controller](multigroup-routing/Many-Groups.pdf). The specific candidates for review are the all-size conditional gap in Sections 6–7 and the approximation in Sections 8–10. The repacking control in Sections 13–14 separates changes in record count from reductions in padding. The two new studies reuse the same certificate catalog and TLS library.
+
 ## How to challenge a result
 
 Please identify the exact theorem or measurement, a prior statement or counterexample, and the assumptions needed to compare them. For a timing report give the host, runtime and compiler, workload, full control, repeated pass timings and the number of changed decisions.

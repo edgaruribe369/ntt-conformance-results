@@ -2,6 +2,12 @@
 
 [Author profile](https://github.com/edgaruribe369) · [Release announcement](ANNOUNCEMENT.md) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Machine-readable catalog](index.json)
 
+## Can an encrypted stream conceal the order of signed objects?
+
+[Hiding Object Order in TLS Record Streams](../inference-lab/record-order/paper/main.tex) studies invisible reply boundaries with the inventory held fixed. [Pooling Signed Replies Before TLS Fragmentation](../inference-lab/pooled-replies/paper/main.tex) studies private group sequences when the end of each block is visible. Both include controlled TLS 1.3 experiments using the same 113 public certificates. The first also replays 16 historical Sigstore root files.
+
+[Public data and tests](../inference-lab/record-order/) · [Paired comparison](../inference-lab/pooled-replies/) · [Prior research](../inference-lab/PRIOR-ART.md)
+
 ## Can a signed response hide its group after traffic changes?
 
 [Padding TLS Records Under Distribution Shift](../inference-lab/tls-padding/TLS-Padding.pdf) studies record sizes with ML-DSA-65 and Ed25519 signatures inside TLS 1.3. The paper proves a sharp limit on the distance between length distributions and tests a two-record padding rule. The heterogeneous ten-group replay saved 2.40% of record bytes against the optimal smaller-budget rule under the shared-change assumption.
@@ -16,10 +22,12 @@
 
 ## Papers by Edgar Uribe
 
-22 December 2026 · 20 PDFs covering 19 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
+22 December 2026 · 20 PDFs and two LaTeX manuscripts covering 21 studies. The transform brief is a shorter account of the full transform paper. The papers share some experiments, so comparisons repeated in later studies do not count as independent replications.
 
 | Paper | Version and length | Project | Cite |
 | --- | --- | --- | --- |
+| [Hiding Object Order in TLS Record Streams](../inference-lab/record-order/paper/main.tex) | LaTeX · 15 pp. | [Applied cryptography](../inference-lab/record-order/) | [BibTeX](cite/Record-Order.bib) · [RIS](cite/Record-Order.ris) |
+| [Pooling Signed Replies Before TLS Fragmentation](../inference-lab/pooled-replies/paper/main.tex) | LaTeX · 15 pp. | [Applied cryptography](../inference-lab/pooled-replies/) | [BibTeX](cite/Pooled-Replies.bib) · [RIS](cite/Pooled-Replies.ris) |
 | [Padding TLS Records Under Distribution Shift](../inference-lab/tls-padding/TLS-Padding.pdf) | Working paper · 20 pp. | [Applied cryptography](../inference-lab/tls-padding/) | [BibTeX](cite/TLS-Padding.bib) · [RIS](cite/TLS-Padding.ris) |
 | [Private Early Exits Across Many Groups](../inference-lab/multigroup-routing/Many-Groups.pdf) | Working paper · 22 pp. | [Inference privacy](../inference-lab/multigroup-routing/) | [BibTeX](cite/Many-Groups.bib) · [RIS](cite/Many-Groups.ris) |
 | [When Can a Router Reuse Its References?](../inference-lab/reference-reuse/Reference-Reuse.pdf) | Working paper · 21 pp. | [Calibration and privacy](../inference-lab/reference-reuse/) | [BibTeX](cite/Reference-Reuse.bib) · [RIS](cite/Reference-Reuse.ris) |
