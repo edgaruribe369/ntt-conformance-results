@@ -2,7 +2,7 @@
 
 Edgar Uribe · Working paper · 22 December 2026
 
-[Full manuscript in LaTeX](paper/main.tex) · [BibTeX](../cite/Record-Order.bib) · [RIS](../cite/Record-Order.ris) · [Companion study on pooled replies](../pooled-replies/)
+[PDF](Record-Order.pdf) · [Full manuscript in LaTeX](paper/main.tex) · [BibTeX](../cite/Record-Order.bib) · [RIS](../cite/Record-Order.ris) · [Companion study on pooled replies](../pooled-replies/)
 
 Suppose someone already knows which signed files you will fetch. Can they learn which one you needed first? This paper assumes the observer sees the ordered lengths of server application records and has no indication of where each reply ends. The goal is identical length sequences in distribution across every ordering of the same collection, counting repeats. Timing, packetization, requests and visible flush markers are outside this guarantee.
 

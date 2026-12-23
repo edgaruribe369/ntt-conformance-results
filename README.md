@@ -1,11 +1,12 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [Research papers](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 25 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## [Applied cryptography and encrypted record lengths](inference-lab/)
 
-- [Hiding Object Order in TLS Record Streams](inference-lab/record-order/paper/main.tex) · An exact framing rule to hide retrieval order for a known multiset. On 113 public certificates a session choice reduced worst expected overhead from 35.97% to 25.09% with a 40% ceiling on each outcome.
-- [Pooling Signed Replies Before TLS Fragmentation](inference-lab/pooled-replies/paper/main.tex) · An optimal distribution for pooled two-size replies. In a signed certificate replay, packing alone explained all savings in one grouping. Changing the rule saved an additional 14.30 bytes per triple in an exploratory second grouping.
+- [TLS Padding Beyond a Fixed Catalog](inference-lab/record-sizing/Record-Sizing.pdf) · A 40% ceiling for every framed size from 446 through 16,384 bytes. The optimal randomized rule cuts peak expected overhead from 38.71% to 31.05% compared with the best single unit. [Proof and TLS replays](inference-lab/record-sizing/)
+- [Hiding Object Order in TLS Record Streams](inference-lab/record-order/Record-Order.pdf) · An exact framing rule to hide retrieval order for a known multiset. On 113 public certificates a session choice reduced worst expected overhead from 35.97% to 25.09% with a 40% ceiling on each outcome.
+- [Pooling Signed Replies Before TLS Fragmentation](inference-lab/pooled-replies/Pooled-Replies.pdf) · An optimal distribution for pooled two-size replies. In a signed certificate replay, packing alone explained all savings in one grouping. Changing the rule saved an additional 14.30 bytes per triple in an exploratory second grouping.
 - [Padding TLS Records Under Distribution Shift](inference-lab/tls-padding/TLS-Padding.pdf) · A sharp bound for TLS record-length privacy under shifting traffic. With two extra reference bits per pair, the ten-group test with ML-DSA-65 and Ed25519 saved 2.40% of record bytes over the smaller-budget rule.
 
 [Signed object replay](inference-lab/record-order/) · [Pooling tests](inference-lab/pooled-replies/) · [Advisory review](inference-lab/tls-padding/ADVISORIES.md) · [Cite the studies](inference-lab/CITATION.md)
@@ -23,6 +24,8 @@
 [Cite these papers](inference-lab/CITATION.md) · [Download the research kit](https://github.com/edgaruribe369/ntt-conformance-results/archive/refs/heads/main.zip) · [Compare prior work](inference-lab/PRIOR-ART.md)
 
 ## [Information and privacy across public disclosures](public-disclosure/)
+
+[The Price of One More Hash](public-disclosure/merkle-lesson/Proof-Choices.pdf) is a guided lesson on Merkle proofs. In a fixed-order example with 128 requests, allowing one extra digest cuts the number of required layouts from 128 to 16. [Reproduce all 2,048 checks](public-disclosure/merkle-lesson/)
 
 Three working papers by Edgar Uribe cover sequential disclosure, Hamming-code layouts and statistical simulation. The package contains full proofs, LaTeX sources, 16 reproducible experiments and five additional tests.
 
@@ -47,6 +50,10 @@ A model update can change fewer tokens overall and still miss a customer's agree
 How much pairing information does a team need to preserve its release rules? This mathematical companion connects model updates, two-hop TLS and retry histories. With both marginal histograms known, just 16 additional counts settled a 99% zero-new-failures rule across 23 adapter comparisons. Preserving every transition table took 101.
 
 [Read the proofs and results](release-lab/decision-counts/) · [Download 33 offline tests](https://github.com/edgaruribe369/ntt-conformance-results/raw/refs/heads/main/release-lab/decision-counts/convergence-kit.zip) · [Faster multi-record loading](release-lab/activation/)
+
+## [When Threshold Optima Cannot Coexist](continuity-bounds/paper/Threshold-Optima.pdf)
+
+How much can a report overstate when it combines the best result for each threshold? A sharp harmonic bound and 28 fits to German electricity data illustrate the gap between separate and simultaneous optima. [Tests and certificates](continuity-bounds/)
 
 ## Projects
 

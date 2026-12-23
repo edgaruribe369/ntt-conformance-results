@@ -2,7 +2,7 @@
 
 Edgar Uribe · Working paper · 22 December 2026
 
-[Full manuscript in LaTeX](paper/main.tex) · [BibTeX](../cite/Pooled-Replies.bib) · [Prior work on visible positions](../multigroup-routing/Many-Groups.pdf) · [TLS padding under distribution shift](../tls-padding/TLS-Padding.pdf)
+[PDF](Pooled-Replies.pdf) · [Full manuscript in LaTeX](paper/main.tex) · [BibTeX](../cite/Pooled-Replies.bib) · [Prior work on visible positions](../multigroup-routing/Many-Groups.pdf) · [TLS padding under distribution shift](../tls-padding/TLS-Padding.pdf)
 
 **Can a sender use less padding by waiting for a block of signed replies?** Yes, in a two-size model with hidden reply boundaries. Packing the same bytes into fewer TLS records saves some overhead. A second saving comes from changing how much padding is necessary. The paper separates the two.
 

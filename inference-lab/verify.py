@@ -27,11 +27,14 @@ if __name__ == '__main__':
             'reference-reuse':['finite','noise','batch','check','router'],
             'multigroup-routing':['verify_filter','window','verify_pair','reduced','manycheck','check_many','shift'],
             'tls-padding':['bonus','compare','certificate','paired'],
-            'record-order':['game','audit','compact'],'pooled-replies':['alloc','ordered']}
+            'record-order':['game','audit','compact'],'pooled-replies':['alloc','ordered'],
+            'record-sizing':['interval','compare_policies']}
     for folder,names in suites.items():
         work=HERE/folder
         for test in names:
             expected=work/('results.json' if test=='padding' else test+'-results.json')
+            if test=='compare_policies':
+                expected=work/'comparison.json'
             args=[sys.executable,'-B',test+'.py']
             if folder=='precision-menus' and test=='verify':
                 args.append('--lp')

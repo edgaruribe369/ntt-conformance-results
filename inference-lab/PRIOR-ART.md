@@ -38,11 +38,15 @@ These working papers position individual claims against the closest publications
 
 ## Order privacy on one stream
 
-[Message APIs for TLS](https://www.microsoft.com/en-us/research/wp-content/uploads/2017/08/191.pdf) and [multi-record padding](https://datatracker.ietf.org/doc/html/draft-pironti-tls-length-hiding-02) predate this work. The [order paper](record-order/paper/main.tex) studies permutations with an unchanged multiset when flush boundaries are invisible. Compare the deterministic reduction and common-residue optimum in Sections 3–6, the shared public choice in Section 7 and the bounded saving for fixed capacities in Section 13. [Commutation of words](https://doi.org/10.1017/CBO9780511566097.004) and [numerical semigroups](https://doi.org/10.3390/sym11111406) provide classical tools.
+[Message APIs for TLS](https://www.microsoft.com/en-us/research/wp-content/uploads/2017/08/191.pdf) and [multi-record padding](https://datatracker.ietf.org/doc/html/draft-pironti-tls-length-hiding-02) predate this work. The [order paper](record-order/Record-Order.pdf) studies permutations with an unchanged multiset when flush boundaries are invisible. Compare the deterministic reduction and common-residue optimum in Sections 3–6, the shared public choice in Section 7 and the bounded saving for fixed capacities in Section 13. [Commutation of words](https://doi.org/10.1017/CBO9780511566097.004) and [numerical semigroups](https://doi.org/10.3390/sym11111406) provide classical tools.
 
 ## Pooling across replies
 
-The [pooled study](pooled-replies/paper/main.tex) has visible block ends and private group labels. It uses [stochastic dominance](https://arxiv.org/abs/1909.03740) and the related [visible-position controller](multigroup-routing/Many-Groups.pdf). The specific candidates for review are the all-size conditional gap in Sections 6–7 and the approximation in Sections 8–10. The repacking control in Sections 13–14 separates changes in record count from reductions in padding. The two new studies reuse the same certificate catalog and TLS library.
+The [pooled study](pooled-replies/Pooled-Replies.pdf) has visible block ends and private group labels. It uses [stochastic dominance](https://arxiv.org/abs/1909.03740) and the related [visible-position controller](multigroup-routing/Many-Groups.pdf). The specific candidates for review are the all-size conditional gap in Sections 6–7 and the approximation in Sections 8–10. The repacking control in Sections 13–14 separates changes in record count from reductions in padding. The two new studies reuse the same certificate catalog and TLS library.
+
+## A ceiling for every size in an interval
+
+[The interval study](record-sizing/Record-Sizing.pdf) asks how a rule fitted to a list of files transfers to every integer length in a specified range. [Go's dynamic record sizing](https://go.googlesource.com/go/+/fa3543e33782fd90e0a8f36366d9889d39a7575e) and [OpenSSL fragment limits](https://docs.openssl.org/3.5/man3/SSL_CTX_set_split_send_fragment/) affect how application writes turn into records. [NetShaper](https://www.usenix.org/system/files/usenixsecurity24-sabzi.pdf) models timing and traffic observations under a broader privacy objective. Compare the exact interval certificate in Sections 3–6, the greedy fragmentation model in Section 8 and the price of the hard ceiling in Section 11. The study makes no claim of historical priority.
 
 ## How to challenge a result
 
