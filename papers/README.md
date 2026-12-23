@@ -1,6 +1,6 @@
 # Research papers by Edgar Uribe
 
-**53 PDFs · 675 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
+**55 PDFs · 695 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
 
 Each title opens a specific version of the PDF. For revised quantum networking papers the main entry cites version 2. The v1 links preserve the original studies. The tables include working papers, field studies, a companion brief and a guided lesson. Several papers use the same experiments. The page count includes the companion material.
 
@@ -19,6 +19,15 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 Use the individual record beside the paper. Include the section, theorem or table when citing a particular result. For example, Edgar Uribe (2026), [*TLS Padding Beyond a Fixed Catalog*](https://github.com/edgaruribe369/ntt-conformance-results/blob/8aa5d67f034f5ecd2672f24bfadfd8a500466753/inference-lab/record-sizing/Record-Sizing.pdf), working paper, 23 December, Section 11. For experimental results, link to the matching code and data, such as the [TLS experiment](https://github.com/edgaruribe369/ntt-conformance-results/tree/8aa5d67f034f5ecd2672f24bfadfd8a500466753) and cite the original datasets.
 
 The papers are author-posted drafts. Posting here does not imply peer review or venue acceptance. The [BibTeX collection](../research.bib) also includes related software and project citations. To check the PDFs, run `sha256sum -c papers/SHA256SUMS` from the root of the repository containing this catalog. The checksums identify the PDFs at [this revision](https://github.com/edgaruribe369/ntt-conformance-results/tree/a41ce494a07c8f0d1b29f149629ea2a5036855d4).
+
+## Mathematics working papers
+
+[Working papers and replication files](../math-notes-review/). The authorship and review status are stated in each manuscript.
+
+| Document | Main finding or question | Cite and reproduce |
+| --- | --- | --- |
+| [Optimal Bernoulli Schedules for the Boolean OR Function](https://github.com/edgaruribe369/ntt-conformance-results/blob/f72a569ffb0276c9adf00fd646f1ec73f8c13a3c/math-notes-review/01-singleton-schedules/main.pdf)<br>Working paper · 9 pp. | A sharp leading constant and a limit law for independent Bernoulli sampling, with finite bounds and a 36-case channel study of delay, loss and reliability. | [BibTeX](cite/Singleton-Schedules.bib) · [RIS](cite/Singleton-Schedules.ris) · [LaTeX](../math-notes-review/01-singleton-schedules/main.tex) · [Code](../math-notes-review/01-singleton-schedules/) |
+| [Averaging Copy Penalties in Quantum Entropy Inequalities](https://github.com/edgaruribe369/ntt-conformance-results/blob/f72a569ffb0276c9adf00fd646f1ec73f8c13a3c/math-notes-review/02-entropy-symmetry/main.pdf)<br>Working paper · 11 pp. | A bound for fixed representatives in Note 220, a conditional comparison with Peng, and a sensitivity analysis for 122 marginal entropies. | [BibTeX](cite/Entropy-Symmetry.bib) · [RIS](cite/Entropy-Symmetry.ris) · [LaTeX](../math-notes-review/02-entropy-symmetry/main.tex) · [Code](../math-notes-review/02-entropy-symmetry/) |
 
 ## Cryptography and discrete mathematics
 
