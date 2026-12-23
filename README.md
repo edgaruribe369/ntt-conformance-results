@@ -1,6 +1,12 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 46 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 53 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## Cryptography and discrete mathematics
+
+**[7 working papers](crypto-notes-review/)** · [Where to Restrict Edge Weights on a Cycle](crypto-notes-review/07-cycle-lists/main.pdf) · [What Finite Checks Establish in a Collection of 222 Research Notes](crypto-notes-review/06-evidence/main.pdf)
+
+The series combines a review of [222 research notes](crypto-notes-review/note-index.csv) with independent calculations and offline tests. Two graph papers study the difference between finding a valid assignment and counting how many exist. The other five cover transport, signature formats, one-use reservations, caching and payment rights. The companion laboratory records 52 earlier tests. The papers identify additional experiments separately.
 
 ## Renewal timing under repeated checks
 
