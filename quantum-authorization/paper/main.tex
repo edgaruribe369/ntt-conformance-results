@@ -1,0 +1,334 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Should a Quantum Link Recheck Access?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum network security, cryptographic migration, Quantum-Authorization},pdfsubject={Authorization deadlines for repeated entanglement requests}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When Should a Quantum Link Recheck Access?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum network security \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries When Should a Quantum Link Recheck Access?\par}
+\vspace{6pt}
+{\large Authorization deadlines for repeated entanglement requests\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/quantum-authorization}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quantum-Authorization.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A quantum network controller can stop issuing new commands while a command already in flight still awaits an outcome. We give separate bounds for the two delays. For serialized requests, we compute the fewest policy checks attaining the same late-outcome measure as checking every command. We also solve the exact check-budget problem with a hard limit on dispatch age. A replay of 402,553 command intervals from a Delft experiment gives 61,458 checks at a 20 ms grace period with hindsight. A causal rule uses 48,458 checks to limit dispatch age and incurs a larger outcome tail. Thirteen of 10,500 requests account for 58.9\% of the irreducible tail at this interface. The times are measured. The access policies are counterfactual. We close with a local signature-verification experiment and an explicit timing test for a prospective controller.
+\end{abstract}
+
+\section{The decision behind a retry}
+Suppose an application is authorized to request a pair. The network keeps trying while an operator changes the application's permissions. The service owner may want to know two things. When will the last new operation start under the old decision? How long can an old operation remain unresolved?
+
+Cisco's October 2026 description of its research controller includes retries, state transitions and resource release \cite{cisco,architecture}. The classical decision path is a natural place to ask both questions. Neither the physical switching rate nor the request completion rate supplies the answer.
+
+We use public client timestamps from Pompili et al.\ \cite{delft,data}. The experiment records neither policy decisions nor revocations. We impose a policy on the timeline, hold all command times fixed, and compute the best possible result under that model. No experiment here evaluates a vendor's access controls.
+
+\secstart{What a policy change can affect}
+Within each request let $s_i$ be the dispatch of command $i$ and $e_i$ the recorded outcome. Assume $s_i<e_i<s_{i+1}$, with time expressed in integer ticks. Request boundaries are mandatory checks. We count a request's first decision at its first dispatch. A group $[i,j]$ consists of consecutive commands sharing a decision at $s_i$. Rechecking consults current policy with zero delay in the first model. We introduce positive delay in Section~10.
+
+For one hypothetical policy change at time $t$, suppress all groups that have yet to begin. Finish the admitted group unchanged. A record from a completed group cannot count again. At a grace $L\ge0$, count the times $t$ for which an admitted group's last outcome is later than $t+L$. This set for $[i,j]$ is $(s_i,e_j-L)$ when nonempty, up to immaterial endpoint conventions. Denote its length by $[e_j-s_i-L]_+$, where $[x]_+=\max(0,x)$. Different groups contribute disjointly within a request. Summing lengths over requests gives
+\[
+ M_L(P)=\sum_{[i,j]\in P}[e_j-s_i-L]_+.
+\]
+Use the same construction with $s_j$ in place of $e_j$ for the last-dispatch measure $D_L(P)$. The maximum dispatch age is
+\[
+ A(P)=\max_{[i,j]\in P}(s_j-s_i).
+\]
+Thus $D_L(P)=0$ exactly when $A(P)\le L$.
+
+\topic{Units and limits.}
+The measure counts possible policy-change times, in seconds after conversion. It is neither a number of incidents nor a probability. Division by a specified observation length would have a probabilistic interpretation only under uniform sampling there. We include internal gaps when a later dispatch can still occur under the old decision. We exclude waiting before the first command. An outcome can include delay in reporting an event. We never infer when physical activity ended.
+
+\secstart{A lower bound that one can attain}
+Let $P_1$ check every command and define $F_L=M_L(P_1)$. A command longer than $L$ contributes the excess of its duration over $L$ even if every command has a fresh decision. This floor belongs to the chosen interface and the assumption that an admitted command continues.
+
+\begin{theorem}[Fewest checks at the floor]
+At any $L\ge0$, every partition satisfies $M_L(P)\ge F_L$. Equality holds precisely when every nonsingleton group has span $e_j-s_i\le L$. The following rule minimizes the number of checks among all such partitions. Start a group at the first remaining command. Append commands while their outcomes are at most $L$ after that first start. Always allow a singleton. Repeat at the next uncovered command. The result attains $F_y$ for every $y\ge L$.
+\end{theorem}
+\begin{proof}
+If a group contains only commands of duration at most $L$, their individual contributions vanish. Equality requires and suffices that the group's whole contribution vanish. Otherwise, write its span as the sum of durations and intervening gaps. Subtract the positive singleton contributions. For a group containing $m\ge1$ durations greater than $L$, the excess equals the sum of short durations, all gaps and $(m-1)L$. In a nonsingleton it is strictly positive because gaps are positive. Singletons always agree with their own contributions.
+
+Permissible groups remain permissible on deleting an initial segment. Replace the first group of any optimal partition by the longest permissible prefix. Delete the absorbed groups and trim any partly absorbed group. The check count cannot rise. Induct on the remaining suffix. The same group spans still qualify when $L$ increases, proving simultaneous equality.
+\end{proof}
+
+\topic{Example.}
+Take intervals $[0,4]$, $[5,9]$, $[10,38]$ in milliseconds with $L=10$. One check gives 28 ms. Two checks, before the first and third commands, give 18 ms. A third check changes nothing. An earlier cancellation point inside the last command would change the model.
+
+\secstart{What can be guaranteed without foresight?}
+At each new dispatch compare the current time with the last check. Renew exactly when its age would exceed $A$. On a new request always check. No future completion time is used.
+\begin{theorem}[Start age and the outcome tail]
+The age rule uses the fewest checks satisfying $A(P)\le A$, even compared with a planner knowing the whole record. Every partition meeting this age bound satisfies
+\[
+ M_{L+A}(P)\le F_L\qquad\text{for all }L\ge0.
+\]
+The shift $A$ cannot be reduced uniformly for this class of schedules.
+\end{theorem}
+\begin{proof}
+The farthest admissible endpoint is the last start at most $s_i+A$. Apply the prefix exchange of Section~3. For the outcome claim,
+\[
+ [e_j-s_i-L-A]_+\le[e_j-s_j-L]_+
+ \le\sum_{k=i}^j[e_k-s_k-L]_+.
+\]
+Sum over groups. For any positive $A$ in continuous units, use a first command shorter than $A$ at zero and a second at $A$. Choose $L$ at least the first duration and shorter than the second. Grouping both attains equality, and any smaller shift violates it. Rescale the time grid to give integer examples with $A\ge2$ ticks. For $A=0$ singleton equality suffices.
+\end{proof}
+
+\topic{The information gap.}
+There is a stronger reason to distinguish the two guarantees. Suppose the decision to renew is irrevocable at dispatch, the controller has no bound on the next completion time, and the record may stop after any command. If a controller ever appends a second command, a continuation in which that command exceeds $L$ forces a strict loss above $F_L$ by Section~3. Hence a causal controller guaranteeing equality on every such history must check every command. The 61,458 figure in the abstract is a hindsight benchmark.
+
+The shifted inequality compares lengths aggregated across the record. It does not place the bad times of one policy inside those of another. A hard age limit and an aggregate objective should be evaluated separately.
+
+\secstart{Buying exactly the available checks}
+Let $V(k)$ be the least $M_L$ with exactly $k$ groups and optional dispatch limit $A$. The feasible counts run from the minimum number of groups through the command count $n$. Splitting a group preserves the dispatch bound and cannot increase loss. A policy that can afford $k$ checks therefore has no need to accept greater loss than $V(k)$ in hindsight.
+
+\begin{lemma}[Balancing two partitions]
+Given two feasible partitions with $a,b$ groups, there are feasible partitions with $\lfloor(a+b)/2\rfloor$ and $\lceil(a+b)/2\rceil$ groups whose total loss is no greater.
+\end{lemma}
+\begin{proof}
+Within one request represent a group by the edge from boundary $i-1$ to $j$. Sort the two schedules' starts together. If two ends are inverted, their edges are nested. Reassign the earlier end to the earlier start and the later end to the later start. Both new groups are contained in the outer group, so they are nonempty and satisfy the age limit. The hinge $f(x)=[x-L]_+$ has nondecreasing increments. For ordered start times $u\le v$ and ordered outcomes $w\le z$ this gives
+\[
+ f(w-u)+f(z-v)\le f(z-u)+f(w-v).
+\]
+Hence sorting all the ends against the sorted starts cannot increase cost.
+
+Combine the boundary lists, retaining duplicates including both origins and both terminal points. Sorted starts omit the last two entries, sorted ends omit the first two. Thus each edge steps forward two positions. Alternating the sorted cuts between two paths realizes those edges. Duplicate request ends go one to each path. Alternating across the global list of end indices preserves all such cuts and balances the total counts, even when a request changes which path receives the first cut.
+\end{proof}
+
+\begin{corollary}
+$V(k-1)+V(k+1)\ge2V(k)$ at every interior feasible $k$.
+\end{corollary}
+\begin{proof}
+Apply the lemma to minimizing paths at the two neighboring counts. Each output costs at least $V(k)$.
+\end{proof}
+
+\secstart{A computable certificate of optimality}
+Charge an integer price $p\ge0$ for every group. Within one request set $H_0=0$ and compute
+\[
+ H_j=p+\min_{i\le j,\ s_i\ge s_j-A}
+ \{H_{i-1}+[e_j-s_i-L]_+\}.
+\]
+Allow all starts if there is no age limit. The sum of final values over requests is $H(p)$.
+\begin{theorem}
+For any feasible $k$ the optimum equals $H(p)-pk$ at a suitable nonnegative integer price. With $U$ the sum of request spans, a witness and certificate can be computed in $O(n\log(2+U)+n\log(2+n))$ arithmetic operations using $O(n)$ memory.
+\end{theorem}
+\begin{proof}
+The recurrence tries all last groups. Every $k$-group solution costs at least $H(p)-pk$. Since $V$ is nonincreasing, integer and discretely convex, the slope magnitudes $V(k)-V(k+1)$ decrease weakly with $k$. Choosing a price between the two neighboring magnitudes makes $k$ minimize $V(r)+pr$. At the largest count take zero, and at the smallest take $U+1$.
+
+For a given price, admissible starts split at $s_i=e_j-L$. On the older side minimize $H_{i-1}-s_i$ and add $e_j-L$. On the newer side minimize $H_{i-1}$. Both windows move forward. Keep each minimum in a queue, discarding expired indices in front and dominated candidates at the back. Insert each index afresh on transition to the older side. Each index enters each queue at most once. Store predecessors and break ties by fewest or most checks.
+
+Increasing price cannot increase a minimizing count, as follows by adding the two optimality inequalities at distinct prices. Search for the first price whose smallest minimizing count is at most $k$. Integrality of the slopes ensures the largest minimizing count there is at least $k$. Balance the two optimal schedules. Their combined price is unchanged and neither can improve on $H(p)$, so both remain optimal. Retain the smaller bracket containing $k$ and repeat until a schedule has $k$ groups. Each merge takes linear time and halves the gap up to rounding.
+\end{proof}
+
+\secstart{A trace of entanglement requests}
+The Delft network-stack experiment \cite{delft,data} provides two timestamp files for the 30 September 2021 fidelity-versus-rate run. We use the client's request creation and OK pairs, and command and outcome pairs. All intervals are in microseconds on the source clock. The seven requested settings from 50 to 80 each account for 1,500 requests. They describe requested quality. They do not certify the state of any individual output.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Recorded quantity & Value\\
+\midrule
+Requests & 10,500\\
+Interface commands & 402,553\\
+Commands per request & 1--3,207\\
+Request-active time & 1,561.82366 s\\
+Time before first command & 119.43874 s\\
+Within-command elapsed time & 1,426.70250 s\\
+Between-command gaps & 15.68242 s\\
+Longest command interval & 58.09862 s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Assign commands to the unique enclosing request. Every request is nonempty and the last outcome always equals the request OK time. Of 392,053 internal gaps, 392,038 last 40 microseconds and 15 last 60. A command interval can represent many hardware attempts or a pause. The timestamps cannot establish an optical stopping time or a physical cancellation interface.
+
+\topic{Why keep the long intervals?}
+Pompili et al.\ describe a 20 ms scheduling bin and exclude requests lasting over ten seconds from a mean-latency calculation. Our objective weights elapsed time, so we keep every row and report a separate exclusion analysis. The choice of 20 ms as a primary scenario gives a recognizable timescale. No source identifies it as an access-control requirement.
+
+The loader verifies the archive and each CSV using SHA-256. It processes the two CSVs without executing the archived software. Derived timings and comparisons credit the authors under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\secstart{Most of the floor comes from a few requests}
+The table holds the original timeline fixed. The once-per-request policy acts at the first command. The offline policy minimizes the checks that attain the floor. The causal policy enforces maximum dispatch age $A=L$. Mass columns are seconds. Counts are decisions.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Grace & Once mass & Floor & Offline count & Causal count & Causal mass\\
+\midrule
+10 ms & 1,347.605 & 510.383 & 119,471 & 80,256 & 675.498\\
+20 ms & 1,267.390 & 453.259 & 61,458 & 48,458 & 567.692\\
+100 ms & 888.811 & 337.440 & 18,499 & 17,076 & 398.197\\
+1 s & 310.911 & 270.822 & 10,628 & 10,606 & 275.206\\
+10 s & 140.523 & 136.957 & 10,520 & 10,511 & 138.381\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{picture}(425,100)
+\small
+\put(0,78){All requests}
+\put(0,47){Up to 10 s}
+\put(0,16){Above 10 s}
+\color{ink}\linethickness{10pt}
+\put(103,81){\line(1,0){245}}
+\put(103,50){\line(1,0){100.65}}
+\color{copper}
+\put(103,19){\line(1,0){144.35}}
+\color{black}
+\put(355,78){453.259}
+\put(211,47){186.197}
+\put(255,16){267.062}
+\end{picture}
+\end{center}
+\smallnote{\textbf{Figure 1.} Contributions to $F_{20\,\mathrm{ms}}$ in seconds, separated by total request duration. Thirteen long requests contribute more than the other 10,487 together.}
+
+At 20 ms, 3,614 commands exceed the grace and four equal it. The offline count is 84.7\% below checking every command. The causal rule gives $D_{20\,\mathrm{ms}}=0$ and $M_{40\,\mathrm{ms}}=419.489$ s, below the 20 ms singleton floor as predicted. At the original grace its mass exceeds the floor by 114.433 s.
+
+Only 0.124\% of requests exceed ten seconds. Dropping them changes the offline count from 61,458 to 61,249 yet removes 58.9\% of the floor. Counting renewals alone would obscure the reason to investigate long outstanding commands.
+
+\secstart{An aggregate can hide old decisions}
+For $L=20$ ms, solve the exact-budget problem. We present the dual price in microseconds per check and the penalized minimum in seconds. Multiplying the price by the count, converting to seconds and subtracting it from the penalized minimum recovers the loss.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+Checks & Cap & Price & $H(p)$ & $M_L$ & Max age (ms)\\
+\midrule
+20,000 & --- & 20,040 & 1,477.80926 & 1,077.00926 & 58,117.86\\
+40,000 & --- & 20,040 & 1,477.80926 & 676.20926 & 32,959.34\\
+48,458 & --- & 13,640 & 1,184.21506 & 523.24794 & 32,939.98\\
+50,000 & 20 ms & 16,400 & 1,337.21316 & 517.21316 & 20.00\\
+55,000 & 20 ms & 4,980 & 740.31812 & 466.41812 & 20.00\\
+60,000 & 20 ms & 660 & 493.29290 & 453.69290 & 19.98\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{The danger of a single score.}
+With 48,458 checks, one optimal unconstrained schedule has mass 523.248 seconds but allows a dispatch 32.940 seconds after the decision. The causal schedule at the same count caps the age at 20 milliseconds, with mass 567.692 seconds. Other optimal schedules may tie on the aggregate measure. The unconstrained objective alone cannot certify the hard age bound.
+
+\topic{A budget decision.}
+At 60,000 checks and a 20 ms dispatch limit, the best offline mass is within 0.434 seconds of the 453.259-second floor. The exact certificate is
+\[
+ 493{,}292{,}900-660\cdot60{,}000=453{,}692{,}900
+\]
+in microseconds. This is an opportunity to measure whether additional policy checks are worth more than a finer cancellation interface.
+
+The optimization holds all service times fixed and prices every decision equally. It charges no cryptographic execution time. We now separate the timing of an authorization decision from the time it becomes usable.
+
+\secstart{Making verification time explicit}
+Suppose one serial policy worker starts an evaluation at time $t$, timestamps its view of current policy then, and makes the result available by $t+d$. It can authorize new dispatches only through $t+A$. Assume $0<2d\le A$. For an unchanged approving policy, begin at the later of request creation and worker availability, and refresh every $A-d$ ticks while the request is open. Finish any outstanding check after closure and discard it. A new request must receive its own decision.
+
+\begin{proposition}
+After its first result the request has continuous coverage through closure. A spacing larger than $A-d$ cannot ensure continuous coverage against the specified delay.
+\end{proposition}
+\begin{proof}
+The worst-case valid windows are $[t+d,t+A]$. The next starts at $t+(A-d)+d=t+A$. Their worker intervals do not overlap since $A-d\ge d$. Any larger spacing permits a gap at full delay.
+\end{proof}
+
+Count starts with no timely authorization on the unchanged record. A real controller would defer or reject such a start. This replay records the conflict and leaves later timestamps untouched. It includes refreshes issued while a command is outstanding, including those never used.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$d$ ($\mu$s) & Checks & Requests late & Starts uncovered\\
+\midrule
+250 & 84,304 & 0 & 0\\
+500 & 85,318 & 74 & 74\\
+1,000 & 87,404 & 285 & 287\\
+2,000 & 92,007 & 757 & 809\\
+5,000 & 108,985 & 2,464 & 3,167\\
+10,000 & 156,811 & 7,001 & 16,526\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{All rows assume $A=20$ ms. A delay bound must include synchronization error, policy propagation, dispatch overhead and verification as applicable. No such bound was measured in Delft. The table tests hypothetical budgets.}
+
+\secstart{A local signature experiment}
+Would an ordinary software verification fit entirely in the measured gap after one command outcome and before the next command? We ran a local comparison on a shared x86-64 environment reporting an AMD EPYC 9V74. Python 3.12.16 used \texttt{cryptography} 50.0.0 with an OpenSSL 4.0.1 backend. We used Ed25519 \cite{ed}, ML-DSA-65 \cite{ml} and the two verifications in sequence on the same inert 128-byte record. This last row measures two operations. It does not define a combined signature scheme.
+
+For each algorithm we generated an ephemeral key and signed 1,024 distinct records before timing. After one warm-up round we collected six rounds in rotating order with the same public key for each algorithm. The elapsed time includes the Python call, elapsed scheduling time and verification. It excludes key lookup, signing, policy computation, serialization and transmission.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Work & Signature bytes & Median ($\mu$s) & 95th percentile ($\mu$s)\\
+\midrule
+Ed25519 & 64 & 108.37 & 333.43\\
+ML-DSA-65 & 3,309 & 195.89 & 556.64\\
+Both sequentially & 3,373 & 304.90 & 1,113.33\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+None of the 6,144 timed calls per row completed within 60 microseconds, the largest observed internal gap. The environments differ. This rejects the simple fit assumption for the locally measured samples. Other hardware, a persistent authenticated session or preparation before the gap could give different results.
+
+\topic{A test for a controller team.}
+Record the policy snapshot time, decision arrival, command dispatch, device acknowledgment and eventual outcome separately. Enforce the authorization age at dispatch. Keep any already-running cancellation policy separate. Recheck after a change of principal, tenant, operation or request. A valid signature authenticates a record under its verification key. The controller must still enforce scope, current authorization, freshness and replay handling. Never substitute a latency percentile for a worst-case bound.
+
+\secstart{Prior work and checks}
+Time-limited leases are established in distributed systems \cite{leases}. Authorization decisions and revocation are established security architecture concerns \cite{nist,revoke,itu}. Quantum networking has its own separation between classical signaling, entanglement quality and probabilistic operations \cite{rfc,delft,qnode}. The results here concern a classical policy boundary. They do not prove quantum state security, key secrecy or operator compliance.
+
+\topic{Algorithmic scope.}
+The budget problem has the structure of a fixed-link shortest path with Monge costs \cite{monge}. The exchange principle and parametric optimization have substantial prior art. Our specific contribution is the paired dispatch and outcome objective, a constructive certificate with request boundaries and an optional start-age limit, and a replay that distinguishes hindsight from causal guarantees. Equivalent formulations may exist in other application areas.
+
+\topic{Independent checks.}
+A separate implementation assigned measured commands to requests by the first enclosing OK time and matched all five floor results. Direct interval-cell checks compared 76,050 small trace and grace pairs and 1,132,083 partition and grace combinations. A separate partition enumerator checked 58,208 optimal budgets and 17,389 infeasible counts, including multiple requests and bounded dispatch age. It checked 86,850 alternating merges and 24,068 shifted tail bounds. The periodic refresh implementation agreed with direct coverage checks at 128,520 discrete instants.
+
+\topic{What would change the conclusion?}
+A device that can interrupt work at a verified internal boundary can lower the floor. A shared controller that queues work across tenants can lengthen the refresh delay. Independent clock errors, asynchronous notifications or a missing outcome can invalidate the log model. A field test should record cancellations as well as successful requests, include long pauses, and freeze the comparison rule before collecting a second record.
+
+The first operational decision is which event a policy must bound. A dispatch restriction needs a current decision at dispatch. An outcome restriction also needs a demonstrated way to stop or retire work already in flight.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{cisco} Cisco. \href{https://blogs.cisco.com/news/quantum-networking-gets-a-control-plane}{Quantum Networking Gets a Control Plane}. 6 October 2026. Research prototype announcement.
+\bibitem{architecture} Outshift by Cisco. \href{https://outshift.cisco.com/blog/quantum/cisco-quantum-network-controller}{The missing layer in quantum networking}. Architecture and workflow description, 2026.
+\bibitem{delft} M. Pompili, C. Delle Donne et al. Experimental demonstration of entanglement delivery using a quantum network stack. \emph{npj Quantum Information} 8, 121 (2022). \href{https://doi.org/10.1038/s41534-022-00631-2}{doi:10.1038/s41534-022-00631-2}.
+\bibitem{data} M. Pompili, C. Delle Donne et al. Supporting data and software for the network-stack demonstration. 4TU.ResearchData, version 1 (2021). \href{https://doi.org/10.4121/16912522.v1}{doi:10.4121/16912522.v1}. Two fidelity-sweep client timestamp files.
+\bibitem{ed} S. Josefsson and I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). \href{https://www.rfc-editor.org/rfc/rfc8032}{RFC 8032}, 2017.
+\bibitem{ml} NIST. Module-Lattice-Based Digital Signature Standard. \href{https://doi.org/10.6028/NIST.FIPS.204}{FIPS 204}, 2024.
+\bibitem{leases} C. Gray and D. Cheriton. Leases. An efficient fault-tolerant mechanism for distributed file cache consistency. \emph{SOSP}, 1989. \href{https://web.stanford.edu/class/archive/cs/cs240/cs240.1076/readings/89-leases.pdf}{Paper}.
+\bibitem{nist} S. Rose et al. Zero Trust Architecture. \href{https://doi.org/10.6028/NIST.SP.800-207}{NIST SP 800-207}, 2020.
+\bibitem{revoke} T. Lodderstedt et al. OAuth 2.0 Token Revocation. \href{https://www.rfc-editor.org/rfc/rfc7009}{RFC 7009}, 2013.
+\bibitem{rfc} W. Kozlowski et al. Architectural Principles for a Quantum Internet. \href{https://www.rfc-editor.org/rfc/rfc9340}{RFC 9340}, 2023.
+\bibitem{qnode} C. Delle Donne, M. Iuliano, B. van der Vecht et al. An operating system for executing applications on quantum network nodes. \emph{Nature} (2025). \href{https://doi.org/10.1038/s41586-025-08704-w}{doi:10.1038/s41586-025-08704-w}.
+\bibitem{monge} A. Aggarwal, B. Schieber and T. Tokuyama. Finding a minimum-weight $k$-link path in graphs with the concave Monge property and applications. \emph{Discrete \& Computational Geometry} (1994). \href{https://research.ibm.com/publications/finding-a-minimum-weight-k-link-path-in-graphs-with-the-concave-monge-property-and-applications}{IBM Research}.
+\bibitem{itu} ITU-T. \href{https://www.itu.int/rec/T-REC-X.1716/en}{X.1716}. Authentication and authorization in quantum key distribution network, 2024. A related setting with different service semantics.
+\end{thebibliography}
+
+\end{document}

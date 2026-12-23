@@ -1,0 +1,367 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Forecast Precision in Quantum Key Networks},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum communications, cryptographic migration, Quantum-Forecast},pdfsubject={Storage, imperfect targets and service eligibility}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Forecast Precision in Quantum Key Networks}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum communications \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries Forecast Precision in Quantum Key Networks\par}
+\vspace{6pt}
+{\large Storage, imperfect targets and service eligibility\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/quantum-forecast}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quantum-Forecast.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+Consider a quantum key service with fixed eligibility for a separately approved source. At a given storage capacity, a planner assigns the least independent volume needed to preserve future service. We give a threshold for each decision and use these thresholds to compute the full storage versus perfect-preview curve in $O(n\log n)$ time. A single downward error of one unit at an unknown positive target can erase all guaranteed storage savings from preview under this policy. Upward errors behave differently. We derive a linear scan for isolated errors and a separate test for simultaneous errors. In twelve replays using measured railway rates and modeled load, preserving zero targets allowed a positive margin without increasing independent volume. We distinguish errors in representing an exact target from errors in forecasting future receipts.
+\end{abstract}
+
+\section{The number sent to a controller}
+A planner computes how much stock a key service should retain. A controller receives the target in a representation with fewer digits. Does rounding down save capacity? Can rounding up waste an independently limited service? Even a system with exact forecasts must choose how to transmit and interpret these numbers.
+
+The service has a primary inventory. Some work is already authorized for an independently supplied service, whose availability we assume within stated limits. Work requiring the primary service keeps that requirement. Where a policy requires two cryptographic contributions together, neither is replaceable through this model.
+
+An earlier pilot \cite{pilot} measured how far one particular capacity had to look ahead. Here we compute all capacities together and ask which numbers need protection from representation error. The key distinction is between staying feasible and preserving the minimum independent volume. A policy can deliver every request and still consume more independent capacity than necessary.
+
+\secstart{A clipped inventory policy}
+Let $s_i,d_i$ be supply and demand in slot $i$, with at most $u_i\le d_i$ eligible units. All counts are nonnegative integers. Set $g_i=d_i-s_i$. At decision time $t_i$ the current totals are known. Times increase strictly. Storage starts full at $I_0=B$, with no expiration. Flows net within a slot and excess is discarded. A policy uses a nonnegative target $T_i$ and assigns
+\begin{align*}
+ y_i&=I_{i-1}-g_i,\\
+ x_i&=\min\{u_i,[\min(B,T_i)-y_i]_+\},\\
+ I_i&=\min(B,y_i+x_i),\qquad [z]_+=\max(0,z).
+\end{align*}
+The inner clipping prevents a target above capacity from deliberately creating spill. The outer eligibility limit applies even if the target remains unmet. Negative inventory means failure. Conditional on successful service the objective is to minimize $\sum_i x_i$.
+
+\begin{theorem}[Fixed targets]
+Put $Q_n=0$ and compute backward
+\[
+ Q_{i-1}=[Q_i+g_i-u_i\mathbf{1}_{\{T_i\ge Q_i\}}]_+.
+\]
+All requests are served exactly when $B\ge\max_{0\le i\le n}Q_i$.
+\end{theorem}
+\begin{proof}
+Suppose the suffix needs $Q_i$ on exit. A capacity below $Q_i$ is impossible. Otherwise if $T_i\ge Q_i$, the policy reaches at least $Q_i$ precisely when $y_i+u_i\ge Q_i$. When $T_i<Q_i$ a stock below $Q_i$ cannot be raised to it by this rule. In that case $y_i\ge Q_i$ is necessary and sufficient. Enforcing nonnegative entering stock gives the recurrence. Backward induction proves necessity. Starting at $B$ and applying the same inequalities forward proves sufficiency.
+\end{proof}
+
+This test takes a linear scan even for a poor forecast. It evaluates a completed record. Applying it before a future period requires an independently justified description of that period.
+
+\secstart{Full information and minimum volume}
+Let $R_n=0$, $R_{i-1}=[R_i+g_i-u_i]_+$ and $B_0=\max_i R_i$. Without a specified target, these are the least suffix stocks and minimum capacity. Indeed the largest permitted assignment still needs $I_{i-1}\ge R_{i-1}$. Conversely the policy $T_i=R_i$ satisfies the preceding theorem at $B_0$. Call this policy the full plan.
+\begin{proposition}
+At each $B\ge B_0$ the full plan minimizes independent volume among all successful plans.
+\end{proposition}
+\begin{proof}
+The full plan ends slot $i$ at $\max(R_i,\min(B,I_{i-1}-g_i))$. Any other successful plan must reach $R_i$ and cannot reduce its own pre-assignment balance except by capacity clipping. Induction implies its inventory is at least that of the full plan at every date.
+
+Write spill as $w_i=[I_{i-1}-g_i+x_i-B]_+$. The full plan spills nothing when assigning positive independent volume, since its target is at most $B$. Otherwise its rival starts at least as full and assigns at least zero, so the rival spills at least as much. Summing the inventory recursion gives
+\[
+ \sum_i x_i=I_n-B+\sum_i g_i+\sum_i w_i.
+\]
+Both the terminal stock and total spill are minimal under the full plan.
+\end{proof}
+
+\begin{lemma}
+Define $F_0=B$ and $F_i=\min(B,[F_{i-1}-g_i]_+)$. Then under the full plan $I_i=\max(R_i,F_i)$.
+\end{lemma}
+\begin{proof}
+At the origin $B\ge R_0$. If $F_{i-1}\ge R_{i-1}$, substitute directly. Otherwise $R_{i-1}>0$ and $R_{i-1}-g_i=R_i-u_i\le R_i$. Both balances before clipping are then at most $R_i$, so the full plan ends at $R_i$ and $F_i\le R_i$.
+\end{proof}
+The auxiliary $F$ can cover a shortfall without eligibility limits. It is a device for the proof and does not prescribe a permitted service assignment.
+
+\secstart{One cutoff per decision}
+Let $G_i=\sum_{r\le i}g_r$ and $G_0=0$. Put $E_i=G_i+R_i$. When $u_i=0$ or $E_i\le G_{i-1}$ set $K_i=0$. Otherwise let $j$ be the last index in $[0,i-1]$ with $G_j\ge E_i$, or $-1$ when absent. Define
+\[
+ K_i=E_i-\min_{j<k\le i-1}G_k.
+\]
+\begin{theorem}[Capacity cutoff]
+For every $B\ge B_0$, the full plan uses positive independent volume in slot $i$ exactly when $B<K_i$. All $K_i$ take $O(n\log n)$ arithmetic operations and linear space.
+\end{theorem}
+\begin{proof}
+A positive assignment requires positive eligibility and $I_{i-1}<R_i+g_i=E_i-G_{i-1}$. When the right side and eligibility are positive, $R_{i-1}$ is strictly smaller than this threshold. The lemma reduces the test to $F_{i-1}<E_i-G_{i-1}$.
+
+Invert the complementary inequality backward. For $z>0$, $F_k\ge z$ requires $B\ge z$ and, if $k>0$, $F_{k-1}\ge z+g_k$. These conditions suffice as well. Successive requirements are $E_i-G_k$, stopping when the first nonpositive requirement makes all earlier checks redundant or when the origin is reached. The largest positive requirement is precisely $K_i$.
+
+Maintain two stacks of prefix indices. For the first, remove trailing values no greater than the next $G_k$ before appending it. The remaining values decrease strictly and a later dominating point always replaces an earlier one in a last-crossing query. Binary search yields $j$. The second stack removes trailing values no smaller than $G_k$. Its values increase strictly and its first retained index greater than $j$ realizes the suffix minimum. Initially process prefix zero. Every index enters and leaves at most once per stack, plus two binary searches per slot.
+\end{proof}
+This representation replaces a new forward simulation for each capacity by a comparison for each decision.
+
+\secstart{The complete preview curve}
+\begin{theorem}[One-sided targets]
+If $0\le T_i\le R_i$ for every slot, then
+\[
+ B_{\min}(T)=\max\{B_0,\ \max_{i:T_i<R_i}K_i\}
+\]
+with empty maxima taken as zero.
+\end{theorem}
+\begin{proof}
+Until a first difference in assignment, the stocks coincide. A smaller target cannot change a zero assignment. At any positive full assignment $x_i=R_i-y_i\le u_i$, a strict target reduction strictly decreases the assignment, leaving less than the necessary suffix stock. Hence success requires complete targets at all positive assignments. If this holds, induction shows the whole plan is reproduced. Apply the capacity cutoff.
+\end{proof}
+
+Put $Z_j=\sum_{r\le j}(g_r-u_r)$ and let $e(i)$ be the earliest maximizer of $Z_j$ for $j\ge i$. Unrolling the full recurrence gives $R_i=Z_{e(i)}-Z_i$. A perfect preview of $h$ seconds takes the same maximum over completed future slots satisfying $t_j\le t_i+h$, including $i$. It reaches $R_i$ exactly when $h\ge\lambda_i=t_{e(i)}-t_i$. The theorem gives both directions of the tradeoff,
+\begin{align*}
+ B_{\min}(h)&=\max\{B_0,\max_{i:\lambda_i>h}K_i\},\\
+ h_{\min}(B)&=\max_{i:K_i>B}\lambda_i\qquad(B\ge B_0).
+\end{align*}
+A reverse scan obtains the earliest suffix maxima by replacing ties. Group equal delays and traverse them in decreasing order. Store a breakpoint only when the running capacity maximum strictly increases. With the cutoffs, this takes $O(n\log n)$ work. For a single horizon, a sliding maximum of $Z$ followed by the fixed-target test takes linear work.
+
+\topic{What is known when.}
+A preview includes no partial future slot and assumes the exact supply and eligibility through its endpoint. The curve is a historical information benchmark. Unknown loads or forecast errors require an additional model.
+
+\secstart{The price of one understated target}
+\begin{corollary}
+If the only allowed error is a reduction by one integer unit at at most one unknown positive full target, the least capacity guaranteeing service for every such history equals $B_{\min}(0)$.
+\end{corollary}
+\begin{proof}
+By the one-sided theorem the largest minimum capacity over the permitted single errors is $\max\{B_0,\max_{R_i>0}K_i\}$. With strictly increasing timestamps, $R_i>0$ exactly when $\lambda_i>0$. Substitute $h=0$ in the preview formula.
+\end{proof}
+
+For a fixed feasible capacity, an index is sensitive to such a reduction if $K_i>B$ and $R_i>0$. The theorem quantifies over a possible error at any one index. Most indices may have no effect at all.
+
+\topic{An example with two slots.}
+Use an initially full store with $B=1$, no supply, unit demands and eligibility $(1,0)$. The exit targets are $(1,0)$. The full plan assigns the first request independently to preserve the single primary unit for the second. Lower the first target by one. The policy consumes the primary unit immediately. Its second request cannot use the independent service, so service now requires capacity two. This is exactly the zero-preview requirement.
+
+\topic{Why rounding direction matters.}
+The full plan has no extra margin at a positive assignment. A target slightly below its requirement can therefore matter even for high-precision counters. The result relies on that minimum-assignment rule. A different policy can spend additional independent volume, place a reserve floor on selected slots, or request an explicit upper estimate.
+
+A one-unit error in the field calculations means one billionth of a normalized rate-second. It is an arithmetic stress case. It would be incorrect to describe the experiment as losing one physical key or observing a failure in an installed key manager.
+
+\secstart{Protecting a range of targets}
+Suppose every target may vary in $L_i\le T_i\le U_i$. We first allow the whole box, including its corners.
+\begin{theorem}[Corner tests]
+The lower corner determines whether all histories succeed. Conditional on success, the upper corner determines the largest independent volume. If only a subset of the box is allowed, these tests give sufficient bounds.
+\end{theorem}
+\begin{proof}
+The pre-spill balance under the policy is
+\[
+ \max\{y_i,\min(y_i+u_i,\min(B,T_i))\}.
+\]
+This is nondecreasing in $y_i$ and $T_i$. Applying the inventory cap and taking the positive excess over the cap are both monotone. Induction therefore orders the exiting stock and spill at every slot. The lower corner is hardest for feasibility. Conservation from Section~3 then orders the total independent volume. The two corners attain the respective extrema when both are permitted.
+\end{proof}
+
+\topic{The largest cost-free allowance.}
+Choose a set of indices $J$. Let $L_i=R_i$ and $U_i=R_i+m\mathbf{1}_{i\in J}$. The lower corner succeeds for $B\ge B_0$. The upper test determines exactly when every target vector in this box costs the same as the optimum. All $m\ge B$ yield identical clipped upper targets. If $m=B$ preserves the optimum the allowance is unbounded. Otherwise binary search over integers in $[0,B]$ takes $O(n\log(2+B))$ operations.
+
+Two choices of $J$ have different practical meanings. Allowing every slot to rise models a uniform additive guard. Allowing only slots with $R_i>0$ represents a system that can certify exact zeros separately. A zero produced by truncation does not meet that premise.
+
+\topic{Controller detail.}
+If a controller omits the inner capacity clip, an excessive target can consume extra eligible volume solely to spill it. Our code includes a test with abundant current supply and a nearly empty target to distinguish the two rules.
+
+\secstart{Isolated and simultaneous errors}
+Let $I_i,x_i$ be the full-plan trajectory at a feasible capacity. Define
+\[
+ W_n=0,\qquad W_{i-1}=\min(B-I_{i-1},x_i+W_i).
+\]
+\begin{theorem}
+Increase only $R_i$ by $m\ge0$. The cost-free allowance is unlimited if $I_i+W_i=B$ or $x_i+W_i\ge u_i$. Otherwise the largest cost-free increase is $I_i+W_i-R_i$. All individual margins take linear time.
+\end{theorem}
+\begin{proof}
+By monotonicity and conservation an increase is cost-free exactly when terminal stock and all spills remain unchanged. Interpret $W_i$ as the largest extra stock after slot $i$ that subsequent baseline targets can absorb. The terminal allowance is zero. Entering slot $i$ with excess $e$ first offsets up to $x_i$ units of independent work. The remaining excess $[e-x_i]_+$ must be at most $W_i$, which already enforces the storage cap. If the baseline spills, $I_i=B$ and $x_i=W_i=0$, so no excess is safe. Also $e\le B-I_{i-1}$. This proves the backward formula.
+
+Raising only the current target adds exactly
+\[
+ \min\{u_i-x_i,\ B-I_i,\ [R_i+m-I_i]_+\}
+\]
+to exiting inventory. This follows by substitution and also gives zero when baseline spill fills the store. Comparing with $W_i$ proves the two cases.
+\end{proof}
+
+\topic{Two harmless changes can interact.}
+Take three unit demands, no receipts, eligibility $(1,1,0)$ and $B=2$. Targets $(1,1,0)$ use one independent unit. Raising only the first positive target moves the assignment from the second slot to the first. Raising only the second cannot exceed its eligibility. Each isolated change is free even at arbitrary magnitude. Raising both by one uses two independent units. The second slot can no longer absorb the excess created in the first.
+
+This example explains why a list of single-slot tolerances can misstate the effect of a rounding rule applied throughout an entire record.
+
+\secstart{Twelve field-derived planning cases}
+We use 16,555 COW and 11,050 T12 readings on railway fiber from 24 January through 13 February 2023 \cite{rail,data}. Multiply each normalized rate by its gap in seconds. Hold either the earlier or later value throughout the gap. This yields a supply proxy in normalized rate-seconds. An integer unit is $10^{-9}$ of that quantity. The trace does not measure customer requests.
+
+Use a modeled demand of 0.95 per second. Allow 1, 5 or 10 percent of each slot's demand to be served independently. For each of the four series and timing conventions, take the integer midpoint of the fully planned minimum capacities with 0 and 1 percent eligibility, rounded down. Keep it fixed for all three eligibility levels. The table shows rounded capacities. Compute all comparisons before rounding.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Series & Hold & Eligible & Full & No preview & Seconds & Sensitive\\
+\midrule
+COW & Earlier & 1\% & 1,032.94 & 1,063.15 & 1,290 & 5\\
+ & & 5\% & 910.08 & 1,051.16 & 210 & 1\\
+ & & 10\% & 759.03 & 1,041.18 & 0 & 0\\
+COW & Later & 1\% & 1,129.42 & 1,159.63 & 1,650 & 5\\
+ & & 5\% & 1,005.93 & 1,142.73 & 0 & 0\\
+ & & 10\% & 854.88 & 1,128.48 & 0 & 0\\
+T12 & Earlier & 1\% & 96.93 & 205.96 & 3,390 & 36\\
+ & & 5\% & 48.73 & 199.88 & 310 & 4\\
+ & & 10\% & 33.53 & 174.54 & 150 & 1\\
+T12 & Later & 1\% & 94.58 & 175.13 & 3,380 & 34\\
+ & & 5\% & 51.32 & 169.43 & 310 & 3\\
+ & & 10\% & 35.17 & 124.36 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Full and no preview are required capacities. Seconds and sensitive slots refer to fixed capacity, respectively 1,048.80, 1,145.52, 152.21 and 135.57 in group order. Earlier T12 at 1\% has 36 sensitive slots out of 11,049. This count describes sensitivity, not the likelihood of a forecast error.}
+
+\secstart{A discontinuity in required storage}
+With T12 held earlier and 1\% eligibility, required capacity at 3,389 seconds of preview is 175.277. At 3,390 seconds it falls to 140.604. The chosen capacity of 152.206 becomes feasible at that exact boundary.
+
+\begin{center}
+\begin{picture}(425,202)
+\small
+\put(45,186){Required capacity in normalized rate-seconds}
+\color{pale}\linethickness{0.45pt}
+\multiput(45,32)(0,40){4}{\line(1,0){360}}
+\color{black}
+\put(7,28){90}\put(7,68){130}\put(7,108){170}\put(7,148){210}
+\put(45,14){0}\put(135,14){\makebox(0,9){1,000}}
+\put(225,14){\makebox(0,9){2,000}}\put(315,14){\makebox(0,9){3,000}}
+\put(405,14){\makebox(0,9){4,000}}
+\put(168,0){Preview in seconds}
+\color{copper}\linethickness{1pt}\put(45,94.206){\line(1,0){360}}
+\put(51,99){Fixed capacity 152.206}
+\color{ink}\linethickness{1.3pt}
+\put(45.000,147.9618){\line(1,0){14.400}}
+\put(59.400,146.5368){\line(0,1){1.4250}}
+\put(59.400,146.5368){\line(1,0){13.500}}
+\put(72.900,145.0168){\line(0,1){1.5200}}
+\put(72.900,145.0168){\line(1,0){14.400}}
+\put(87.300,143.5918){\line(0,1){1.4250}}
+\put(87.300,143.5918){\line(1,0){13.500}}
+\put(100.800,142.1668){\line(0,1){1.4250}}
+\put(100.800,142.1668){\line(1,0){13.500}}
+\put(114.300,140.6468){\line(0,1){1.5200}}
+\put(114.300,140.6468){\line(1,0){14.400}}
+\put(128.700,139.2218){\line(0,1){1.4250}}
+\put(128.700,139.2218){\line(1,0){13.500}}
+\put(142.200,137.7968){\line(0,1){1.4250}}
+\put(142.200,137.7968){\line(1,0){13.500}}
+\put(155.700,136.3718){\line(0,1){1.4250}}
+\put(155.700,136.3718){\line(1,0){13.500}}
+\put(169.200,134.8518){\line(0,1){1.5200}}
+\put(169.200,134.8518){\line(1,0){14.400}}
+\put(183.600,133.4268){\line(0,1){1.4250}}
+\put(183.600,133.4268){\line(1,0){13.500}}
+\put(197.100,132.0018){\line(0,1){1.4250}}
+\put(197.100,132.0018){\line(1,0){13.500}}
+\put(210.600,130.4818){\line(0,1){1.5200}}
+\put(210.600,130.4818){\line(1,0){14.400}}
+\put(225.000,128.9618){\line(0,1){1.5200}}
+\put(225.000,128.9618){\line(1,0){14.400}}
+\put(239.400,127.5368){\line(0,1){1.4250}}
+\put(239.400,127.5368){\line(1,0){13.500}}
+\put(252.900,126.1118){\line(0,1){1.4250}}
+\put(252.900,126.1118){\line(1,0){13.500}}
+\put(266.400,124.5918){\line(0,1){1.5200}}
+\put(266.400,124.5918){\line(1,0){14.400}}
+\put(280.800,123.1668){\line(0,1){1.4250}}
+\put(280.800,123.1668){\line(1,0){13.500}}
+\put(294.300,121.7418){\line(0,1){1.4250}}
+\put(294.300,121.7418){\line(1,0){13.500}}
+\put(307.800,120.2218){\line(0,1){1.5200}}
+\put(307.800,120.2218){\line(1,0){14.400}}
+\put(322.200,118.7968){\line(0,1){1.4250}}
+\put(322.200,118.7968){\line(1,0){13.500}}
+\put(335.700,117.2768){\line(0,1){1.5200}}
+\put(335.700,117.2768){\line(1,0){14.400}}
+\put(350.100,82.6039){\line(0,1){34.6729}}
+\put(350.100,82.6039){\line(1,0){12.600}}
+\put(362.700,81.1789){\line(0,1){1.4250}}
+\put(362.700,81.1789){\line(1,0){13.500}}
+\put(376.200,79.6589){\line(0,1){1.5200}}
+\put(376.200,79.6589){\line(1,0){14.400}}
+\put(390.600,40.0925){\line(0,1){39.5664}}
+\put(390.600,40.0925){\line(1,0){13.500}}
+\put(404.100,38.9295){\line(0,1){1.1630}}
+\put(404.100,38.9295){\line(1,0){0.900}}
+\end{picture}
+\end{center}
+
+\smallnote{\textbf{Figure 1.} The 27 reported levels of the exact step function. The line changes when a completed future slot first enters the preview. The smaller steps before 3,390 seconds do not establish adequacy at the selected capacity.}
+
+At 3,840 seconds another step brings the requirement down from 137.659 to 98.092. The last drop at 3,990 seconds reaches the fully informed minimum of 96.929. These discontinuities are properties of the recorded time grid and the assumed slot semantics.
+
+\topic{Practical reading.}
+An operator comparing two planning services quoted at similar lookahead durations would need to know which slots each includes. A one-second difference at a boundary has a large effect here. Changing the rate-hold convention shifts the first feasible duration at its own midpoint to 3,380 seconds. Future slot lengths and rates can move it again.
+
+\secstart{What to round and where}
+Round each full target independently to multiples of 0.001, 0.01, 0.1 and 1 normalized rate-second. In all 48 comparisons, rounding down required the zero-preview capacity. Rounding upward served the full load with the minimum independent volume at the selected capacities. These are observations under four particular grids. The guarantee for any single downward error follows separately from Section~6.
+
+For the second comparison permit upward errors only at positive targets. Compare a simultaneous box against one unknown changed index. Each table cell gives the two maximum cost-free increases in that order.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Profile & 1\% & 5\% & 10\%\\
+\midrule
+COW earlier & 1.520 / 33.719 & 13.510 / 57.210 & 23.485 / 23.485\\
+COW later & 1.995 / 28.354 & 18.890 / 48.340 & 33.140 / 33.140\\
+T12 earlier & 1.520 / 3.889 & 7.600 / 15.243 & 23.061 / 51.297\\
+T12 later & 1.425 / 3.773 & 7.125 / 15.602 & 22.621 / 22.621\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If zero targets can rise as well, the simultaneous cost-free margin is zero in every case. A one-unit increase in normalized rate-seconds at all targets costs one extra normalized rate-second in nine cases and two extra in three. Preserving zeros keeps the additional cost at zero in all twelve. The distinction is between a true zero and a small positive value that was encoded as zero.
+
+\topic{A representation experiment.}
+A candidate interface could represent an independently established zero exactly and round a positive certified upper target upward within a budget. To evaluate that interface, first verify whether a zero is identifiable at decision time. Measure the frequency of false zeros and changes in independently served volume under the same workload. A report that contains only rounded predictions cannot establish the premise. This calculation does not solve demand forecasting or certify a zero before the future occurs.
+
+\secstart{Validation and related work}
+The reference suite enumerates 6,175 short streams with supplies and demands from zero to two and every permissible quota. It checks 160,435 arbitrary target vectors, 25,477 active-set comparisons and 35,983 horizons. Another 1,000 seeded streams extend the horizon through ten slots. The upper-corner suite tests 41,346 configurations including targets above capacity.
+
+An independent implementation checked 1,500 more seeded streams with 16,465 inventory dynamic programs and 57,401 upper corners. The isolated-error scan matched 37,282 direct perturbations. A separate field reader using rational parsing tested 157 reported capacity levels, 145 one-second predecessors, 48 rounding pairs and 24 box boundaries. The primary replay made 372 distinct profile-duration comparisons. All agreed.
+
+\topic{Relation to existing results.}
+Two-sided reflection is classical \cite{reflection}. Work on volume flexibility already uses lookahead for inventory control \cite{flex}. Forecast horizons also arise in storage scheduling \cite{prat,ofoe}. The distinguishing question here is which slots require exact targets as storage changes, under a specified eligibility-limited rule. The full curve, one-error identity and two different upper margins are the contributions evaluated here. The search cannot rule out equivalent formulations.
+
+Quantum network allocation and buffer-aware relay control are active subjects \cite{rejo,relay}. End-to-end service allocation and dependability have dedicated ITU recommendations \cite{itu}. Our single-store result does not allocate routes, change an application's required security profile or establish any network-wide guarantee.
+
+\topic{Next validation.}
+Collect authorized aggregate counts of attempted demand, delivery, loss, spill, expiry and independent use. Test one predeclared encoding on an unused period. Compare the observed decision timeline with the clipped recurrence before interpreting its bounds. A deployment with shared independent capacity, nonfungible keys, expiration or priority queues requires its own constraints.
+
+\smallnote{Public measurements by Jiří Weiss \cite{data} are credited under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Derived calculations integrate rates and add modeled demand and eligibility. No secret key material is used.}
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem{pilot} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/540c4e7d0f90baac2caa78f47abba375a672e1f1/quantum-continuity}{Which quantum communication commitments can an operator keep?} Research note and pilot (2026).
+\bibitem{rail} J. Weiss et al. Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method. \emph{Quantum Information Processing} 25 (2026). \href{https://doi.org/10.1007/s11128-026-05215-z}{doi:10.1007/s11128-026-05215-z}.
+\bibitem{data} J. Weiss. Railway testbed normalized rates. \href{https://doi.org/10.5281/zenodo.15873852}{Zenodo, doi:10.5281/zenodo.15873852}. Files \texttt{data\_T12.txt} and \texttt{data\_COW.txt}.
+\bibitem{reflection} L. Kruk, J. Lehoczky, K. Ramanan and S. Shreve. An explicit formula for the Skorokhod map on $[0,a]$. \emph{Annals of Probability} (2007). \href{https://doi.org/10.1214/009117906000000890}{doi:10.1214/009117906000000890}.
+\bibitem{flex} J. Gijsbrechts et al. Optimal robust inventory management with volume flexibility. Matching capacity and demand with the lookahead peak-shaving policy. \emph{Production and Operations Management}. \href{https://doi.org/10.1111/poms.14069}{doi:10.1111/poms.14069}.
+\bibitem{prat} E. Prat et al. How long is long enough? Finite-horizon approximation of energy storage scheduling problems. \href{https://arxiv.org/abs/2411.17463}{arXiv:2411.17463}.
+\bibitem{ofoe} N. T. Ofoe, W. Wang and L. Wu. On the detection of minimum forecast horizon for real-time scheduling of energy storage systems in smart grid. \href{https://arxiv.org/abs/2511.12029}{arXiv:2511.12029}.
+\bibitem{rejo} P. P. Rejo et al. Orchestrating key scarcity. Global capacity allocation in hybrid QKD-PQC networks. \href{https://arxiv.org/abs/2610.27332}{arXiv:2610.27332}.
+\bibitem{relay} F. Lauterbach, M. Mehic and M. Voznak. Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply. \emph{Optical Switching and Networking} (2026). \href{https://doi.org/10.1016/j.osn.2026.100878}{doi:10.1016/j.osn.2026.100878}.
+\bibitem{itu} ITU-T. \href{https://www.itu.int/rec/T-REC-Y.3823/en}{Y.3823}, end-to-end quality of service allocation, and \href{https://www.itu.int/rec/T-REC-Y.3833/en}{Y.3833}, dependability in quantum key distribution networks.
+\end{thebibliography}
+
+\end{document}
