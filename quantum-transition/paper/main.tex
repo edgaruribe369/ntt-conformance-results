@@ -41,12 +41,12 @@
 \vspace{12pt}
 {\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
 \vspace{3pt}
-{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/quantum-transition}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quantum-Reserve.bib}{BibTeX}}
+{\small Working paper v2 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/quantum-transition}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quantum-Reserve.bib}{BibTeX}}
 \end{center}
 
 
 \begin{abstract}
-A link can negotiate post-quantum key agreement while a different mechanism authenticates its peer. A quantum key distribution (QKD) service adds a separate question of supply. We give a rule for reporting those properties separately, then study how much initial inventory a QKD service would need if order within reporting blocks were unavailable. The worst reserve follows from four numbers per block. For $k$ blocks we recover a minimum-cost reporting plan in $O(k\log(k+1))$ operations after summarization. We apply it to 315 published laboratory rate measurements under explicitly modeled timing and demand. In one seven-block scenario, four detailed summaries reduce the sufficient reserve from 1,142 to 391 units. This is a reduction in uncertainty about a fixed workload. The underlying device generates no additional keys.
+How much detail must a quantum key distribution service retain to establish a bound on its key reserve? We give a sharp bound on the cost of losing order within reporting blocks and an exact adaptive algorithm for selecting detailed reports. On 372 jobs from seven public files, the planner matched all reference costs and ran 1.48 to 2.32 times as fast as a one-pass control across seven batches on one machine. In 73,394 Cambridge inventory readings, exactly 186 of 1,147 blocks needed detail to certify the observed 201-key decline under the specified reporting model. We also derive a linear-time reserve calculation for unknown request timing. Field observations and modeled demand are separated throughout. These results concern computation and reporting, with no change to physical key generation.
 \end{abstract}
 
 \section{A decision at two different scales}
@@ -340,13 +340,235 @@ At 15 dB and 95\% load, a planner with 391 units of capacity cannot certify the 
 
 At the same setting and load, five-row blocks instead of fifteen yield an all-coarse reserve of 503. Reporting all 105 rows as one unordered block raises it to 2,080. Smaller reports can narrow uncertainty while increasing the number of reporting events.
 
+\secstart{Why the tree lost on short inputs}
+
+The original benchmark in Section 11 measured 20.491 ms for the segment tree and 18.287 ms for the suffix dynamic program (DP). An asymptotic comparison in the number of blocks obscures the main difference. The reference method pays for the suffix values it actually encounters. It never carried more than four into a block on these jobs.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Number of states & 1 & 2 & 3 & 4\\
+\midrule
+Reference, before processing a block & 958 & 786 & 122 & 6\\
+Revised, after processing a block & 971 & 794 & 106 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+There are 1,872 block visits in 216 jobs. The reference tests only 5,840 candidate transitions. The tree constructs 216 index structures and makes 6,004 prefix-query and 12,700 update calls counting recursive entries, with 13,996 calls to pass down deferred increments. The counts quantify different kinds of work. They cannot assign percentages of elapsed time to individual functions.
+
+\topic{Controlling for the scan.}
+Both published implementations revisit the input to compute the two summaries. A stronger control keeps the reference recurrence and links while computing both summaries together with explicit comparisons in one pass. Across sixteen rotated repeats, the reference, tree, fused reference and adaptive solver took 18.114, 20.496, 6.341 and 3.577 ms respectively, in median batch time. All return complete plans.
+
+The scan change alone explains much of the improvement over the original reference. The remaining factor of $6.341/3.577=1.77$ compares two one-pass implementations. It includes differences in state representation, bookkeeping and the treatment of a single surviving state. These components were changed together. The percentage slowdown in an individual run is platform dependent.
+
+\smallnote{Revision 2 retains the original timing record. Sections 14 onward report new runs. All calculations use public rates or inventory counts, never secret values.}
+
+\secstart{An exact adaptive planner}
+
+Let $T_i$ be the cumulative deficit after block $i$ and $L_i$ the lowest cumulative deficit reached in the original order through that block, including time zero. For a partial plan let $f$ be the smallest prefix total attainable over all its permitted orders and $e$ its reporting cost. Start from $(0,0)$. The largest possible trailing deficit is $T_i-f$.
+
+\begin{proposition}[Dominance and update]
+A state $(f,e)$ dominates $(f',e')$ if $f\ge f'$ and $e\le e'$. First check that the original order never exceeds reserve $H$. For block $i$ let $b_i$ denote the highest cumulative deficit in that ordered block, including its start. Each feasible incoming state has the following options.
+\[
+\begin{array}{lll}
+\text{Detailed} & f\ge b_i-H
+   &(\min(f,L_i),e+c_i)\\
+\text{Coarse} & f\ge T_{i-1}+u_i-H
+   &(\min(f,T_i-u_i),e)
+\end{array}
+\]
+Keeping only undominated pairs and one witness per pair preserves the optimal cost and an attaining plan.
+\end{proposition}
+\begin{proof}
+Crossing deficits pair the lowest prior total with the highest available current total. These extrema lie in different blocks. Internal detailed deficits are safe by the original-order check. A coarse block has internal maximum $u_i$, already covered because $f\le T_{i-1}$. Placing its negative increments first gives minimum $T_i-u_i$. For detailed reporting the cumulative minimum can include $L_{i-1}$ because every incoming floor is at most $L_{i-1}$. This proves the updates. Both tests become easier with larger $f$, and each update is monotone in $f$. Any continuation of a dominated state therefore works at no greater cost from its dominator. Induction proves the claim.
+\end{proof}
+
+No ordering needs to attain both extrema simultaneously. A worst crossing and a worst future suffix are separate tests. The single-pass implementation maintains the original-order check while computing $b_i,L_i,T_i,u_i$.
+
+\secstart{How large can the frontier become?}
+
+For the first $j$ blocks put
+\[
+ F_j=\min(0,\min_{1\le i\le j}(T_i-u_i)),\qquad
+ Q_j=\max(F_j,T_j-H).
+\]
+The first quantity is the lowest cumulative total possible under entirely coarse reporting. The second incorporates the reserve test.
+
+\begin{theorem}[Width and fallback]
+For integer deficits and an integer limit, the number of undominated pairs after $j$ feasible blocks is at most
+\[
+        1+\min\{j,L_j-Q_j\}.
+\]
+The $j+1$ bound is sharp. With any fixed width cap and a restart of Section 10's algorithm on overflow, the planner recovers an optimum in $O(n+k\log(k+1))$ operations and $O(k)$ auxiliary entries.
+\end{theorem}
+\begin{proof}
+Every attainable floor lies between $F_j$ and $L_j$. A feasible suffix requires $T_j-f\le H$. Each floor equals the minimum of $L_j$ and the coarse minima of the blocks left unordered, since those blocks can only lower their original minima. At most $j+1$ distinct values occur, and at most $L_j-Q_j+1$ integers are available. At a given floor only the cheapest plan matters.
+
+For sharpness use $j$ blocks $(i,-i)$, $1\le i\le j$, unit costs and $H=2j$. Every subset is feasible. For each $h=0,\ldots,j$, the cheapest plan with floor $-h$ leaves the first $h$ blocks coarse and costs $j-h$. Improving the floor strictly increases the cost. All $j+1$ pairs survive.
+
+With fixed cap $W$, generating and ordering up to $2W$ candidates per block costs a bounded amount. Immutable predecessor links use at most $O(Wk)$ entries. On overflow discard the partial search and rerun the exact tree on the original replayable input. This adds at most the cost of Theorem 6.
+\end{proof}
+
+Dominance pruning has a long history in dynamic programming \cite{lists}. The implementation fixes $W=32$. It never discards a state solely to meet this cap.
+
+\secstart{Seven measured inputs across three studies}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Source & Records & Jobs & Measured quantity\\
+\midrule
+IrelandQCI, original & 315 & 216 & Laboratory rate\\
+IDQ Clavis3 & 769 & 24 & Laboratory rate\\
+IDQ ClavisXGR & 23,409 & 24 & Laboratory rate\\
+Toshiba LE production variant & 17,274 & 24 & Laboratory rate\\
+Czech rail, COW & 16,555 & 36 & Normalized rate\\
+Czech rail, T12 & 11,050 & 36 & Normalized rate\\
+Cambridge, TREL--CAPE & 73,394 & 12 & Global key count\\
+\midrule
+Total & 142,766 & 372 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Laboratory.}
+The additional IrelandQCI files are complete attenuation sweeps \cite{data}. We use one hypothetical second per row in file order and integer bit demand at 95 or 99\% of the mean, rounded down. Rows span different operating points. They test the algorithm on measured inputs without representing a stationary production link. We exclude the overlapping 25-sample file. The original workload retains its 256-bit convention.
+
+\topic{Field rates.}
+Weiss reports normalized rates measured alongside railway infrastructure \cite{rail,railfile}. For each pair of consecutive timestamps, assign the earlier value to the interval and multiply the deficit by its duration in seconds. Demand rates are 0.95, 0.99 or 1 in normalized units. We scale by $10^9$ for exact integer arithmetic. The data span 21 calendar days. Holding a value between readings is a modeling choice.
+
+\topic{Observed inventory.}
+The Cambridge file contains 24 hours of counts \cite{cam,camfile}. Each increment for our calculation is the earlier count minus the later one. No demand series is invented. All six new files use blocks of 8, 64 or 256 increments, retaining short tails. Test the ordered maximum and 110\% of it rounded down, with the two price rules of Section 11.
+
+\secstart{Performance on the expanded benchmark}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Batch & Reference & Tree & Fused & Adaptive & Fused / adaptive\\
+\midrule
+Original & 14.07 & 16.27 & 5.62 & 3.00 & 1.88\\
+Clavis3 & 10.42 & 13.91 & 3.35 & 2.26 & 1.48\\
+ClavisXGR & 376.29 & 666.23 & 134.29 & 69.00 & 1.95\\
+Toshiba LE & 264.41 & 444.43 & 129.68 & 61.63 & 2.10\\
+Rail COW & 440.87 & 786.93 & 197.79 & 103.56 & 1.91\\
+Rail T12 & 261.60 & 486.53 & 127.50 & 54.87 & 2.32\\
+Cambridge & 565.43 & 1,213.08 & 244.56 & 107.46 & 2.28\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\noindent Median wall milliseconds per entire batch, with ratios from unrounded times. Batch sizes differ. Compare methods within rows. CPython 3.12.16, Linux x86-64, one environment.\par}
+
+After validation and warmup, twelve repetitions balance position and immediate predecessor among the four methods. Timings include the scan and plan recovery. Input preparation and checking are excluded. Short batches use eight loops per sample. Raw wall and process times are provided.
+
+All four methods agreed on the minimum cost of every job. Every returned witness passed a separate reserve, price and index check. The largest observed frontier had ten states. Across the seven batches the adaptive solver was 4.26--5.45 times as fast as the original reference and 1.48--2.32 times as fast as the fused control. Repetitions share data and hardware. They are not independent network trials.
+
+\topic{When the tree wins.}
+On the sharp family from Section 16 at $k=128$, the adaptive solver restarted after 32 blocks. Its median time was 1.351 ms against 1.053 for direct tree use. At $k=1{,}024$ on the original synthetic family, the respective times were 7.043 and 6.920 ms. The restart preserves correctness and asymptotic complexity while imposing an observable overhead.
+
+\secstart{How stable is the measured advantage?}
+
+Consider the comparison with the strongest reference on the measured inputs. For each workload and repetition, divide the fused control's wall time by the adaptive planner's wall time. A ratio above one favors the adaptive method. Each observation times an entire batch. Each row uses the same timing runs as the preceding table.
+
+\begin{center}
+\input{paired.tex}
+\end{center}
+{\small\noindent Figure 1. Fused time divided by adaptive time, logarithmic scale. Blue points show all twelve paired runs per batch with small vertical offsets for visibility. Short orange marks give the median of the ratios. The long line at one indicates equal times.\par}
+
+\topic{Interpreting the spread.}
+The adaptive method had lower wall time in 83 of 84 pairs. In 71 pairs the ratio exceeded 1.5. The original short batch produced the only reversal, at 0.83. The shortest sweep batch produced a ratio above six. Timing outliers are retained. Using process CPU time also gave 83 wins. The median of paired ratios can differ from the ratio of two marginal medians reported on the preceding page.
+
+\topic{What remains uncertain.}
+The observations reuse a process, interpreter and host. The seven rows represent only three underlying studies. A binomial test treating all 84 pairs as independent field deployments would overstate the evidence. A replication should run the pinned jobs with fresh processes on another architecture and compare the distribution of paired ratios before inferring portability.
+
+\secstart{What Cambridge actually needed to report}
+
+Let $y_t$ be the recorded count in the TREL--CAPE global key store \cite{camfile}. Setting $x_t=y_{t-1}-y_t$ gives the identity
+\[
+ \max_{a\le b}\sum_{t=a+1}^b x_t=\max_{a\le b}(y_a-y_b).
+\]
+The right side is the greatest recorded decline from an earlier peak. A running-maximum scan gives 201 keys. We ask how many detailed reports are necessary to preserve that statement under our model of unordered net changes.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Width & Blocks & Coarse bound & Detailed at 201 & Detailed at 221\\
+\midrule
+8 & 9,175 & 209 & 186 & 0\\
+64 & 1,147 & 264 & 186 & 184\\
+256 & 287 & 458 & 186 & 186\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{An independent optimality check.}
+At each width, leave one block coarse and every other block detailed. If the bound exceeds 201, that block must be detailed in any feasible plan since coarsening can only enlarge the uncertainty set. Precomputed left and right summaries allow one such test per block in linear total time after summarization.
+
+Exactly 186 blocks fail individually at every tested width. These are the blocks containing a recorded inventory increase after the initial fill. Detailing those 186 alone restores the bound of 201. This supplies matching lower and upper bounds without relying on the planner's internal decisions. At width 64 it uses 16.2\% of the blocks. Each remaining block still needs a coarse summary.
+
+\topic{Limits of the statement.}
+The count differences already reflect accepted arrivals and withdrawals. They cannot identify gross demand, lost requests or the capacity required for a different service. The uncertainty set permits every within-block ordering of net changes, including orders that could be excluded with additional inventory constraints. The result concerns reporting the observed decline under that information model.
+
+\secstart{A second question about request timing}
+
+Even perfect supply records leave demand uncertain. Suppose a block contains ordered, nonnegative supplies $y_1,\ldots,y_n$. Requests $d_i$ obey $0\le d_i\le c_i$ with a known total $D\le\sum_i c_i$. The capacities can vary with the time between readings. Independent blocks may use different totals. The earlier reserve model still nets production and requests in each slot.
+
+\begin{theorem}[Unequal request ceilings]
+Write $C_j=\sum_{t=1}^j c_t$, $S_j=\sum_{t=1}^j y_t$, with $C_0=S_0=0$. The largest possible segment deficit in a block is
+\[
+ \max_{0\le i\le j\le n}\big\{\min(D,C_j-C_i)-(S_j-S_i)\big\}.
+\]
+The four worst summary entries can be computed in $O(n)$ operations and composed exactly across independent blocks.
+\end{theorem}
+\begin{proof}
+Fill the interval first, up to the smaller of $D$ and its available request capacity. The remaining demand fits outside since the entire block can accommodate $D$. This proves both necessity and attainability. Fixing $i=0$ or $j=n$ gives prefix or suffix maxima. The net is $D-S_n$.
+
+For a fixed end $j$, let $p$ be the smallest start index with $C_j-C_p\le D$. Among $i<p$ the demand term is saturated. Taking $p-1$ when available maximizes $S_i$ and therefore the deficit. Among $p\le i\le j$, maximize
+\[
+ (C_j-S_j)-(C_i-S_i).
+\]
+The boundary $p$ never retreats as $j$ increases. Maintain a deque of candidates in increasing order of $C_i-S_i$, removing expired indices from the front and dominated indices from the back. Each index enters and leaves at most once. Include an empty interval with value zero. This proves the time bound. A crossing segment uses two independently selectable endpoints and fixed intermediate totals, proving exact composition.
+\end{proof}
+
+The moving-window calculation is related to classical length-constrained segment problems \cite{window}. Here a cumulative request ceiling determines the boundary.
+
+\secstart{When better supply reports are insufficient}
+
+Consider the original seven blocks at 15 dB, 95\% nominal load. Each has fifteen slots with a total of $15\cdot1{,}290$ requested units. Permit up to 1,419 units in one slot while keeping every block total fixed. With ordered supply the exact worst reserve rises from 391 to 2,551. By comparison, discarding supply order at fixed requests raised it to 1,142. Request timing therefore matters more in this scenario.
+
+\topic{A field-derived sensitivity check.}
+For each railway series take 64 consecutive intervals per block, retaining the final partial block. Set $D$ to 0.95 times the duration of each block, and allow the nominal rate, 105\% or 110\% of it as the instantaneous ceiling multiplied by each interval's duration. The recorded rates are normalized. Reserve units here are normalized rate times seconds.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Series & Rate used in gap & Constant & 105\% cap & 110\% cap\\
+\midrule
+COW & Earlier & 1,064.7 & 1,251.2 & 1,658.8\\
+COW & Later & 1,161.6 & 1,350.4 & 1,717.3\\
+T12 & Earlier & 207.5 & 1,039.2 & 1,903.2\\
+T12 & Later & 176.6 & 1,024.0 & 1,868.3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The earlier-rate T12 example increases by a factor of 9.17, while COW increases by 1.56. That contrast changes with load. At unit nominal rate, the same ratios are about 1.13 on both series. The full grid includes three widths, three nominal rates, two choices of interval rate and three ceilings. Enumeration agrees in 7,465 small unequal-ceiling examples.
+
+These are worst-case schedules under stated constraints. Neither trace contains matching request counts. A field validation would need independently observed demand totals, enforceable ceilings and actual service outcomes. Measurement guidance such as ITU-T Y.3827 \cite{qos} provides context for the collection plan.
+
 \secstart{Evidence, prior work and the next decision}
 
 \topic{Checking the calculation.}
-A direct inventory simulator checks the ordered threshold and, whenever positive, one unit below it on all 3,280 sequences up to length seven over $\{-2,0,3\}$. For all 729 six-slot sequences over that alphabet we used three two-slot blocks. We enumerated all eight choices of detail and all permitted internal permutations, comparing direct segment sums to the mixed-report bound. At each integer limit from zero through 18 we also compared the optimizer with exhaustive search under block costs $(3,1,2)$. The accompanying tests passed. The general results follow from the proofs.
+A direct inventory simulator checks the ordered threshold and, whenever positive, one unit below it on all 3,280 sequences up to length seven over $\{-2,0,3\}$. For all 729 six-slot sequences over that alphabet we used three two-slot blocks. We enumerated all eight choices of detail and all permitted internal permutations, comparing direct segment sums to the mixed-report bound. At each integer limit from zero through 18 we also compared the optimizer with exhaustive search under block costs $(3,1,2)$. The adaptive planner passed 41,553 small exhaustive cases, 8,000 seeded comparisons and explicit restart tests.
 
 \topic{Relation to earlier work.}
-Weiss et al.\ modeled key storage depletion using empirical rates and Markov chain Monte Carlo \cite{weiss}. Their approach addresses probabilistic behavior. Here the question is deterministic sufficiency over specified finite orderings. Classical reservoir sizing and maximum segment sums supply the ordered calculation \cite{vogel,gibbons}. The two-boundary bound and selection of detailed reports under an inventory limit are the proposed contributions for comparison. No claim of priority is made.
+Weiss et al.\ modeled key storage depletion using empirical rates and Markov chain Monte Carlo \cite{weiss}. Their approach addresses probabilistic behavior. Here the question is deterministic sufficiency over specified finite orderings. Classical reservoir sizing and maximum segment sums supply the ordered calculation \cite{vogel,gibbons}. The proposed contributions concern the sharp reporting bound, exact plan recovery, adaptive state reduction and uncertain demand. No claim of priority is made.
 
 \topic{Next measurement.}
 A useful follow-up would record time-aligned accepted production, demand, expiration, spill, usable inventory and matched delivery at both endpoints of a consenting service. Before examining a later period, fix the demand rule, retention format and horizon. Compare predicted capacity with a direct replay of that period. Start with one store and account separately for authentication and operational overhead. Only after validating those assumptions should a study consider several consumers or routes.
@@ -367,8 +589,18 @@ For broadly deployed software, key agreement, authentication and record protecti
 \bibitem{vogel} R. M. Vogel and J. R. Stedinger. \href{https://doi.org/10.1016/0022-1694(87)90184-3}{Generalized storage-reliability-yield relationships}. Journal of Hydrology 89, 303--327 (1987).
 \bibitem{gibbons} J. Gibbons. \href{https://arxiv.org/abs/1109.0782}{Maximum Segment Sum, Monadically}. Distilled tutorial, 2011.
 \bibitem{interval} G.-T. Chen and C.-B. Yang. \href{https://par.cse.nsysu.edu.tw/~cbyang/person/publish/J25Interval_seq.pdf}{Efficient Algorithms for the Increasing Interval Subsequence Problems}. Journal of Information Science and Engineering 41, 525--541 (2025).
-\bibitem{data} J. Horgan et al. \href{https://zenodo.org/records/21792844}{QKD Network Characterisation and Coexistence Datasets with Standardised Performance Metrics and Experimental Methods}. Zenodo, version 2, August 4, 2026. \href{https://zenodo.org/records/21792844/files/characterisation_perturbation_baseline.csv?download=1}{Baseline CSV}.
+\bibitem{data} J. Horgan et al. \href{https://zenodo.org/records/21792844}{QKD Network Characterisation and Coexistence Datasets with Standardised Performance Metrics and Experimental Methods}. IrelandQCI Deliverable D4.2, Zenodo v2, August 4, 2026. \href{https://zenodo.org/records/21792844/files/characterisation_perturbation_baseline.csv?download=1}{Baseline CSV}.
 \bibitem{weiss} J. Weiss, M. Lucki, P. Hampl and L. Boh\'a\v{c}. \href{https://doi.org/10.1088/1402-4896/ae4f3a}{Key storage depletion analysis in quantum key distribution systems using Markov Chain Monte Carlo simulation}. Physica Scripta 101, 115004 (2026).
+\bibitem{lists} G. L. Nemhauser and Z. Ullmann. \href{https://doi.org/10.1287/mnsc.15.9.494}{Discrete Dynamic Programming and Capital Allocation}. Management Science 15(9), 494--505, 1969.
+\bibitem{rail} J. Weiss et al. \href{https://doi.org/10.1007/s11128-026-05215-z}{Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method}. Quantum Information Processing 25, 187 (2026).
+\bibitem{railfile} J. Weiss. \href{https://doi.org/10.5281/zenodo.15873852}{Railway infrastructure QKD testbed data}. Zenodo. Normalized COW and T12 traces.
+\bibitem{cam} J. F. Dynes et al. \href{https://doi.org/10.1038/s41534-019-0221-4}{Cambridge quantum network}. npj Quantum Information 5 (2019), Fig. 3b.
+\bibitem{camfile} J. F. Dynes et al. \href{https://doi.org/10.17863/CAM.44524}{Data relating to Cambridge Quantum Network}. University of Cambridge, Apollo (2023), file \texttt{3b\_1.txt}.
+\bibitem{window} M. S. Alam and A. Mukhopadhyay. \href{https://arxiv.org/abs/1108.4972}{Algorithms for the Problems of Length-Constrained Heaviest Segments}. arXiv:1108.4972, 2011.
+\bibitem{qos} ITU-T. \href{https://www.itu.int/rec/T-REC-Y.3827/en}{Y.3827, Quantum key distribution networks --- Measurement methodology for quality of service parameters}. April 2025.
 \end{thebibliography}
+
+\topic{Data and version history.}
+The three deposits are credited above under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Computed changes, aggregates and timing scenarios are derived for this study. The \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/quantum-transition}{reproduction package} includes source URLs, digests, results and tests. The \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/b68458e13199e3c76ca3527b5d34a532c6c8f720/quantum-transition/Quantum-Reserve.pdf}{original paper} preserves the first benchmark.
 
 \end{document}

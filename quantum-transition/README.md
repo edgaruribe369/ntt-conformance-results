@@ -1,32 +1,41 @@
 # How Much Key Material Must a Link Hold?
 
-[Edgar Uribe](https://github.com/edgaruribe369) · Working paper · 23 December 2026
+[Edgar Uribe](https://github.com/edgaruribe369) · Working paper v2 · 23 December 2026
 
-[Paper](Quantum-Reserve.pdf) · [LaTeX](paper/main.tex) · [BibTeX](../papers/cite/Quantum-Reserve.bib) · [RIS](../papers/cite/Quantum-Reserve.ris) · [Checksums](SHA256SUMS)
+[Read v2](Quantum-Reserve.pdf) · [Source](paper/main.tex) · [BibTeX](../papers/cite/Quantum-Reserve.bib) · [RIS](../papers/cite/Quantum-Reserve.ris) · [Original paper](https://github.com/edgaruribe369/ntt-conformance-results/blob/b68458e13199e3c76ca3527b5d34a532c6c8f720/quantum-transition/Quantum-Reserve.pdf) · [Reproduce](REPLAY.md) · [Next studies](prospects/PROSPECTS.md)
 
-How can an organization evaluate key supply on a dedicated quantum key distribution link while migrating ordinary TLS connections to post-quantum cryptography? Sections 1–4 separate key agreement, peer authentication, record protection and delivery of usable keys. Sections 5–11 address reserve planning with incomplete reporting. Sections 12–14 apply it to public data.
+How much can a reviewer establish about a quantum key distribution link if some records lose their ordering? The paper gives an exact reserve bound and finds the cheapest set of blocks for which order-sensitive summaries are needed.
 
-**Worked decision.** At 15 dB and 95% modeled load, preserving ordered summaries of four out of seven blocks lowers the sufficient reserve from 1,142 to 391 modeled 256-bit units. A device produces the same amount of key material in both calculations. The difference comes from what a planner can certify.
+**Cambridge field example.** A full day of 73,394 key-store counts showed a maximum peak-to-later-trough decline of 201 global keys. In groups of 64 changes, forgetting internal order raised the upper bound to 264. Keeping detailed summaries of exactly 186 of 1,147 blocks restored the observed bound. Each of those 186 was individually necessary. Count differences cannot identify unserved demand or gross traffic.
 
-## Algorithms and checks
+## What changed in v2
 
-- [reserve.py](reserve.py) computes the reserve and a reference dynamic program. [fast_cost.py](fast_cost.py) recovers an optimal reporting plan in O(n + k log(k+1)) operations and O(k) extra space for n observations and k blocks.
-- [cover_check.py](cover_check.py) independently verifies the 108 unit-price optima by enumerating covers of the conflicting pairs. The reference and tree solvers also check variable prices.
-- [benchmark.json](benchmark.json) gives every timing sample. Both solvers return a plan. The tree took 12% longer on 216 short laboratory-derived cases and ran 53.7 times as fast on a synthetic 1,024-block stress case in one local environment. These are computation times for choosing reports.
+- Sections 14–16 explain why the tree cost more on short inputs. The [adaptive planner](adaptive.py) computes both summaries together, prunes dominated states and restarts with the exact tree if more than 32 states survive. A proof and a matching worst-case family explain the fallback.
+- Sections 17–20 compare four plan-producing methods on 372 jobs from seven files across three studies. All minimum costs matched. Measured-input median speedups over the original reference range from 4.26× to 5.45×. Against the stronger fused control, the range is 1.48× to 2.32×. A deliberately wide synthetic case favors using the tree directly.
+- Sections 21–22 bound demand uncertainty with different limits in each time interval. The [prospect studies](prospects/PROSPECTS.md) also test missing inventory observations and shared reports for several load profiles.
 
-## Replay
+## Use the exact planner
 
-See [the measurement guide](REPLAY.md) for the pinned [Horgan et al. dataset](https://zenodo.org/records/21792844) and assumptions. Only the 315 rates and their attenuation settings come from measurements. Slot duration, file-order timing, demand and cost are assumptions. No secret keys are used. With the baseline CSV in the current folder, run the following offline checks using Python 3.12.
+From this folder with Python 3.12, each signed increment is demand minus usable supply, in consistent integer units. Supply and demand are netted within each slot. A block may have its original order or any permutation. Costs are nonnegative. The output is a minimum cost and one-based list of detailed blocks, or `None` when the limit cannot be met.
 
-```sh
-data=characterisation_perturbation_baseline.csv
-QKD_BASELINE_CSV="$data" python3 -B -m unittest -v
-python3 -B reserve.py --csv "$data" | cmp - results.json
-python3 -B cover_check.py --csv "$data" | cmp - cover.json
-python3 -B benchmark.py --csv "$data"
+```python
+from adaptive import choose_adaptive
+from reserve import reserve
+
+blocks = [[2, -2], [5], [-3, 3]]
+cost, detailed = choose_adaptive(blocks, budget=5, prices=[2, 1, 4])
+assert cost == 6 and detailed == [1, 3]
+assert reserve(blocks, detailed) == 5
 ```
 
-The final command prints a fresh timing record. Wall times will vary. Without the dataset, `python3 -B -m unittest -v` still runs the offline suite and skips the CSV-dependent test.
+Supply replayable lists. Tied optima may give different valid plans. The benchmark times compute reporting plans on one machine. They do not measure key generation or live network throughput.
+
+## Evidence and reproduction
+
+[Input manifest](inputs.json) · [Plan checks](field_checks.json) · [Raw paired times](field_times.json) · [Cambridge certificate](cambridge.json) · [Stress cases](stress.json) · [Checksums](SHA256SUMS)
+
+The three sources are [Horgan et al., IrelandQCI D4.2](https://doi.org/10.5281/zenodo.21792844), [Weiss, Czech railway testbed](https://doi.org/10.5281/zenodo.15873852) and [Dynes et al., Cambridge Quantum Network](https://doi.org/10.17863/CAM.44524), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We provide derived summaries and calculations. Download the original public data using the replay guide. No secret values are used.
+
 
 ## Terms and reproduction
 
