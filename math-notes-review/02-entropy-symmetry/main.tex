@@ -1,0 +1,694 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Averaging Copy Penalties in Quantum Entropy Inequalities},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quantum entropy, Zhang-Yeung inequality, symmetrization},pdfsubject={From a worst conditional entropy to a bound for a fixed representative}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Averaging copy penalties in quantum entropy}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\ZY}{\operatorname{ZY}}
+\newcommand{\av}{\mathbb{E}}
+\newcommand{\eps}{\varepsilon}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum information theory \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Averaging Copy Penalties\\in Quantum Entropy Inequalities\par}
+\vspace{7pt}
+{\large From a worst conditional entropy to a bound for a fixed representative\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/02-entropy-symmetry}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Entropy-Symmetry.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A penalty for approximate quantum copies can depend heavily on whether
+one measures the worst ordered pair or the mean over a family.
+We give a general conversion for balanced entropy forms. Tensoring over
+permutations controls the mean value of the form. A finite optimization
+over downward closed sets bounds the loss in returning to a prescribed
+representative. Applied to the intermediate inequality in the Lean
+source of Anthropic's Note 220, this yields
+$\ZY+(11907/10)\Delta\ge0$ on its original 28 systems, where the
+displayed theorem uses $10^5\Delta$. A separate comparison gives
+$\ZY+(17/10)\Delta\ge0$ conditional on Peng's proposed twelve-party
+inequality. We specify both dependencies and provide exact checks of
+the coefficient calculations. Eight analytic examples and a continuity estimate quantify when the
+bounds can diagnose inconsistent marginal data. Neither coefficient
+is asserted optimal.
+\end{abstract}
+
+\section{The question and the two inputs}
+Given several quantum systems meant to represent the same variable,
+one can ask what error is incurred by looking at just one of them.
+We study the particular penalty in Note 220 \cite{note}, keeping its
+distinguished registers and all 172 ordered terms. This makes it possible
+to compare constants for the same linear inequality.
+
+For a finite-dimensional state let $S(X)$ be the von Neumann entropy of
+the marginal on $X$, in bits. Write $S(X\mid Y)=S(XY)-S(Y)$,
+$I(X;Y\mid Z)=S(X\mid Z)-S(X\mid YZ)$ and $I(X;Y)=I(X;Y\mid\emptyset)$.
+Use the Zhang--Yeung form \cite{zy}
+\begin{align*}
+ \ZY(a,b,c,d)={}& I(a;b)+2I(c;d\mid a)+I(c;d\mid b)\\
+ &+ I(a;c\mid d)+I(a;d\mid c)-I(c;d).
+\end{align*}
+There are $m_v$ distinct registers $v_i$ for label $v$. In the application
+$(m_a,m_b,m_c,m_d)=(6,6,8,8)$. Unless averaged, the form uses $v_1$
+for each label. Define
+\begin{equation}\label{pen}
+ h^v_{ij}=S(v_i\mid v_j),\qquad
+ \Delta_v=\sum_{i\ne j}h^v_{ij},\qquad
+ \delta_v=\frac{\Delta_v}{m_v(m_v-1)},\qquad
+ \Delta=\sum_v\Delta_v .
+\end{equation}
+Let $\eps$ be the maximum of all $h^v_{ij}$ for $i\ne j$.
+
+\paragraph{Input A, from the original note.}
+Theorem 1.1 of Note 220 gives $\ZY+10^5\Delta\ge0$.
+An intermediate assertion has a different form,
+\begin{equation}\label{input}
+ \ZY+C\eps\ge0\quad\text{on every finite-dimensional state.}
+\end{equation}
+The TeX proof ends with $C=92\cdot708=65136$ after taking a limit.
+The theorem \texttt{zhangYeung\_of\_copies} in the accompanying Lean
+source \cite{lean} uses $C=92\cdot388=35696$ when every directed term
+is bounded above by $\eps$. We use each as a stated input and keep the
+calculations separate. The displayed $10^5\Delta$ statement alone
+would not justify substituting the maximum for the sum.
+
+\paragraph{Input B, an independent comparison.}
+Section~\ref{pengsec} uses Theorem 15 of Peng \cite{peng}, a recent
+preprint with a different linear form on twelve parties. This assumption
+is unnecessary for our first bound. The distinction matters because
+an inequality involving fewer parties does not by itself yield a smaller
+penalty for the prescribed representatives.
+
+\begin{theorem}\label{results}
+For the 28-register layout of Note 220 the following implications hold.
+\begin{enumerate}
+\item Under \eqref{input} with $C\ge0$,
+\[
+ \ZY+C\max_v\delta_v+
+ \frac56\Delta_a+\frac13\Delta_b+\frac58(\Delta_c+\Delta_d)\ge0.
+\]
+In particular the uniform coefficient of $\Delta$ can be taken as
+$11907/10$ under the Lean input, or $65161/30$ under the TeX input.
+\item Under Input B,
+\[
+ \ZY+\frac{17}{10}\Delta_a+\frac35\Delta_b+
+            \frac{41}{56}(\Delta_c+\Delta_d)\ge0 .
+\]
+In particular $\ZY+(17/10)\Delta\ge0$ under this assumption.
+\end{enumerate}
+\end{theorem}
+
+The rest of the argument uses entropy additivity on products, strong
+subadditivity (SSA) and weak monotonicity (WM) \cite{lr}. For disjoint
+systems, these last two facts read
+\[
+ S(X\mid YZ)\le S(X\mid Y),\qquad
+ S(X\mid Y)+S(X\mid Z)\ge0 .
+\]
+In particular, we never assume nonnegative individual conditional
+entropies. The two directions between halves of a pure Bell pair both
+give $-1$ bit. WM pairs entries in a single row of $h^v$ with different
+conditioning registers.
+
+\section{Moving one representative}
+Let $F=\sum_{T\subseteq V}\beta_T S(T)$ use one register for each label
+in a finite set $V$. Take $\beta_\emptyset=0$. The form is balanced if
+$\sum_{T\ni v}\beta_T=0$ for every $v$. Let $\overline F$ denote its
+expectation for a uniformly and independently chosen representative
+in each family. Fix $v$, suppress its superscript, let $m=m_v\ge5$,
+and write $r_i=\sum_{j\ne i} h_{ij}$. A sum of at least two entries
+in a row is nonnegative. Indeed, summing WM over all pairs of $s\ge2$
+entries counts their sum $s-1$ times. In particular
+\begin{equation}\label{row}
+ r_i\ge0,\qquad r_i\ge h_{ij}+h_{ik}\quad(i,j,k\text{ distinct}).
+\end{equation}
+The second inequality uses $m-3\ge2$ entries in the remainder.
+Thus $\Delta_v\ge0$ and $\eps\ge0$.
+
+For $J\subseteq V\setminus\{v\}$ put $\alpha_J=\beta_{J\cup\{v\}}$.
+A family $\mathcal D$ of contexts is a down-set if it contains every
+subset of each of its members. Define
+\[
+ -p_v=\min_{\mathcal D}\sum_{J\in\mathcal D}\alpha_J,\qquad
+ q_v=\max_{\mathcal D}\sum_{J\in\mathcal D}\alpha_J,\qquad
+ b_v=\max(2p_v,q_v).
+\]
+The empty down-set is admissible, so both $p_v$ and $q_v$ are nonnegative.
+
+\begin{lemma}\label{swap}
+For every balanced form with $m_v\ge5$ and every fixed tuple of
+representatives, one has
+\[
+ F\ \ge\ \overline F-\sum_v b_v\,\Delta_v/m_v .
+\]
+\end{lemma}
+\begin{proof}
+Fix the other representatives. Let the old register be $x$ and the
+prospective new one $y$ in the same family. When they differ choose a
+third $z$ distinct from both. For a context $J$ of other representatives,
+put $V_x(J)=S(x\mid yJ)$ and $U_x=h_{xy}+h_{xz}$. Here the subscripts
+denote registers within the family. Define $V_y,U_y$ by exchanging
+$x$ and $y$. Then
+\[
+ S(xJ)-S(yJ)=V_x(J)-V_y(J),\qquad
+ -h_{xz}\le V_x(J)\le h_{xy}.
+\]
+The lower bound uses WM with the disjoint conditioning sets $yJ$ and
+$z$, and the upper bound uses SSA. Also $V_x$ decreases under inclusion
+of contexts. The function $V_x+h_{xz}$ takes values in $[0,U_x]$.
+Its positive superlevel sets are down-sets. Integrating their indicators
+and using $\sum_J\alpha_J=0$ gives
+\[
+ -p_v U_x\le\sum_J\alpha_J V_x(J)\le q_v U_x .
+\]
+This also holds when $U_x=0$. Applying the upper estimate to $V_y$ yields
+$F(x)-F(y)\ge-p_v U_x-q_v U_y$.
+
+Choose $y$ uniformly from all $m$ registers, and when $y\ne x$ choose
+$z$ uniformly from the remaining $m-2$. Count both costs as zero for
+$y=x$. Each conditioning register other than $x$ occurs equally often
+in each of the two slots of $U_x$. For $U_y$ apply \eqref{row}. Thus
+\[
+ \av U_x=2r_x/m,\qquad
+ \av U_y\le(\Delta_v-r_x)/m .
+\]
+The expected loss is at most
+$[2p_v r_x+q_v(\Delta_v-r_x)]/m\le b_v\Delta_v/m$.
+This bound is uniform in the other representatives. Replace the labels
+successively and add the bounds.
+\end{proof}
+
+\paragraph{Computing the four finite optimizations.}
+In the next table a string denotes a context, so $cd$ stands for the
+set $\{c,d\}$. The coefficients in the second column sum to zero.
+\begin{center}\small
+\begin{tabular}{clrrr}
+\toprule
+$v$ & Nonzero $\alpha_J$ written as a formal sum & $-p_v$ & $q_v$ & $b_v$\\
+\midrule
+$a$ & $-\emptyset-b+3c+3d-4cd$ & $-2$ & 5 & 5\\
+$b$ & $-a+c+d-cd$ & $-1$ & 2 & 2\\
+$c$ & $-2\emptyset+3a+b+3d-4ad-bd$ & $-2$ & 5 & 5\\
+$d$ & $-2\emptyset+3a+b+3c-4ac-bc$ & $-2$ & 5 & 5\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, in row $a$ the maximum includes $\emptyset,c,d$, and
+the minimum includes just $\emptyset,b$. In row $c$ the maximum takes
+the empty context and all three singletons. For the minimum, including
+$ad$ costs both $a$ and $d$, and including $bd$ costs at least its
+offsetting singleton $b$. Hence the empty context alone attains the
+minimum. Row $d$ follows by symmetry. In row $b$ the pair $cd$ requires
+both positive singletons. These checks also follow by enumerating all
+20 down-sets of the three-label Boolean lattice.
+
+\section{Tensor averaging and the Note 220 bound}
+\begin{theorem}\label{tensor}
+Suppose the balanced form $F$ obeys $F+C\eps\ge0$ on all states of
+the given layout, in arbitrary finite dimensions, with $C\ge0$.
+Then
+\[
+ F+C\max_v\delta_v+\sum_v b_v\Delta_v/m_v\ge0 .
+\]
+\end{theorem}
+\begin{proof}
+Let $G=\prod_v\mathfrak S_{m_v}$ act by relabeling registers.
+Take the tensor product of one relabeled copy of the state for every
+element of $G$. Group factors occupying the same position into a single
+larger register. There are still $\sum_v m_v$ registers, each of finite
+dimension. Every marginal entropy is the sum of the corresponding
+marginal entropies across factors. This step uses independent tensor
+factors. An ordinary mixture of relabeled states would introduce an
+entropy of mixing.
+
+In each family the image of a fixed ordered pair of distinct registers
+is uniform over all such pairs. The new directed term is consequently
+$|G|\delta_v$ at every position in family $v$. The form evaluated on
+the representatives becomes $|G|\overline F$, since the chosen labels
+vary independently. Apply the assumed bound to this product and divide
+by $|G|$. This gives $\overline F+C\max_v\delta_v\ge0$.
+Lemma~\ref{swap} finishes the proof.
+\end{proof}
+
+For $\ZY$, substitution from the table proves the first assertion of
+Theorem~\ref{results}. The scalar coefficient follows from
+$\max_v\delta_v\le\Delta/30$ and $\max_v b_v/m_v=5/6$.
+In particular $(92\cdot388)/30+5/6=11907/10$.
+The improvement comes from averaging the directed terms before taking
+a maximum. Averaging the original inequalities separately would leave a
+maximum inside each summand.
+
+\paragraph{How much can one gain without symmetrizing?}
+A related sharp estimate for a single family explains why a direct
+comparison of the maximum with the sum has a limitation.
+
+\begin{lemma}\label{sharp}
+For $m\ge5$, $\Delta_v\ge(m-1)\max_{i\ne j}h_{ij}$. Equality is possible
+with a positive maximum.
+\end{lemma}
+\begin{proof}
+Fix $i,j$. For each $k\notin\{i,j\}$ choose any $\ell$ distinct from
+$i,j,k$. The chain rule, SSA and WM give
+\[
+ h_{ij}=h_{kj}+S(i\mid jk)-S(k\mid ij)
+       \le h_{kj}+h_{ik}+h_{k\ell}.
+\]
+Sum over $k$ and add $h_{ij}$ to both sides. Row $i$ now contributes
+$r_i$ on the right. Each used pair in row $k$ contributes at most $r_k$
+by \eqref{row}, and $r_j\ge0$. The right side is at most $\Delta_v$.
+For equality take one mixed register and independent pure registers
+elsewhere. The mixed register has a constant positive row and the
+other rows vanish.
+\end{proof}
+
+\section{Comparison with a twelve-party inequality}\label{pengsec}
+We now derive the second assertion of Theorem~\ref{results} separately.
+The following notation records the assignment needed to check the
+dependence on Peng's equation (44) \cite{peng}. The two rows
+use twelve distinct physical registers in total. Letters in
+the table are family labels.
+\begin{center}
+\begin{tabular}{c|cccccc}
+\toprule
+$i$ & $A_i$ & $B_i$ & $X_i$ & $X'_i$ & $Y_i$ & $Y'_i$\\
+\midrule
+1 & $c$ & $d$ & $a$ & $a$ & $a$ & $a$\\
+2 & $c$ & $d$ & $b$ & $b$ & $b$ & $b$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Write $L_i=A_i B_i X_i X'_i$ for $i=1,2$, $L_0=Y_1 Y'_1 Y_2 Y'_2$,
+$U=A_1 B_1 A_2 B_2$, and
+$E=E_1 F_1 E_2 F_2=X_1 X'_1 Y_1 Y'_1$ in that order.
+Set $d(R,T)=S(R\mid T)+S(T\mid R)$. Input B says the following
+expression is nonnegative for every state on the twelve registers,
+\begin{align}
+ P={}&3 I(U;E)-\sum_{i=0}^2 S(L_i)\nonumber\\
+ &+\sum_{i=1}^2 \big[d(X_i,X'_i)+d(Y_i,Y'_i)+d(X_i,Y_i)\big]\nonumber\\
+ &+\sum_{i=1}^2 \big[S(A_i\mid E_i)+S(X_i\mid A_i)
+             +S(B_i\mid F_i)+S(Y_i\mid B_i)\big].\label{pform}
+\end{align}
+Peng already identifies the reduction of this expression when labels
+are exact copies. We need a quantitative estimate when they differ.
+
+\begin{lemma}\label{deletion}
+Assign the occurrences of each label uniformly without replacement from
+its family, independently across families. For a block $T$ of registers
+with $n_v(T)$ occurrences of label $v$, the absolute difference between
+its expected entropy and the mean entropy of one representative of each
+label present is at most
+\[
+ \sum_v (n_v(T)-1)_+\,\delta_v ,
+\]
+provided each family present has at least one spare beyond its occurrences
+in $T$. Here $u_+=\max(u,0)$.
+\end{lemma}
+\begin{proof}
+Choose the retained occurrences by position before sampling. Delete the
+others in a fixed order. For one deletion let $x$ be removed, $y$ retained
+from its family and $Z$ the rest of the current block excluding $x,y$.
+Select a uniformly random spare $z$ from that family outside the original
+block. The entropy increment satisfies
+\[
+ -S(x\mid z)\le S(x\mid yZ)\le S(x\mid y).
+\]
+Both ordered pairs $(x,z)$ and $(x,y)$ are marginally uniform among
+distinct pairs. Taking expectations bounds the increment between
+$-\delta_v$ and $\delta_v$. Sum these bounds. The retained occurrences
+are independent uniform choices across families.
+\end{proof}
+
+Apply Input B to the random twelve-register marginal. In each term of
+\eqref{pform} expand into entropies and retain one occurrence per label.
+Writing $S_T$ for the collapsed symbol with label set $T$, the resulting
+form is
+\begin{align*}
+ &-S_a-2S_c-2S_d-S_{ab}+3S_{ac}+3S_{ad}\\
+ &\hspace{35mm}{}+S_{bc}+S_{bd}+3S_{cd}-4S_{acd}-S_{bcd}.
+\end{align*}
+This is the expansion of $\ZY$. The expectation of the collapsed form
+is $\overline{\ZY}$ by linearity. The error coefficients from
+Lemma~\ref{deletion} are as follows.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Source in \eqref{pform} & $\delta_a$ & $\delta_b$ & $\delta_c$ & $\delta_d$\\
+\midrule
+$3I(U;E)$ &18&0&6&6\\
+Six symmetric terms &6&6&0&0\\
+Eight directed terms &0&0&0&0\\
+Three block entropies &2&2&0&0\\
+\midrule
+Total &26&8&6&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, $S(E)$ and $S(UE)$ each lose three occurrences of $a$,
+both with absolute coefficient three. The symmetric terms within a
+family have expected value $2\delta_v$ each. No block exhausts a family.
+Consequently
+\[
+ 0\le\av P\le\overline{\ZY}+26\delta_a+8\delta_b+6\delta_c+6\delta_d .
+\]
+Applying Lemma~\ref{swap} costs a further $b_v\Delta_v/m_v$ for each
+family. In order $a,b,c,d$ the resulting coefficients are
+\[
+ \frac{26}{30}+\frac56,\quad
+ \frac{8}{30}+\frac26,\quad
+ \frac6{56}+\frac58,\quad
+ \frac6{56}+\frac58 .
+\]
+This proves the second assertion of Theorem~\ref{results}. \hfill$\square$
+
+\section{Scope, evidence and limits}
+The grouped V\'amos table used in Note 220 still separates each of
+these scalar inequalities from SSA and WM. Give the empty set value
+zero, single labels value two, pairs other than $ab$ value three, and
+all remaining sets value four. Assign any physical subset the value
+of its label set. Every same-label conditional is zero. Substitution
+gives $\ZY=-1$. The table obeys SSA and WM, as one can verify over
+all $16^3$ triples of label sets, including overlaps. This is a formal
+witness to non-implication. It does not describe a physical state.
+
+The program \texttt{certificates.py} checks this witness, the coefficient
+expansion, all down-sets, the row identities, the collapse counts and the
+rational bounds. The script neither rebuilds the upstream Lean project
+nor verifies the quantum premises of Peng's preprint. No claim of
+formal verification is made for the new arguments.
+
+Pippenger \cite{pip} studied the cone defined by the basic inequalities.
+Berta, Fanizza and Fraser \cite{bff} report separation already on five
+parties. Our comparison concerns the size of a specified error term on
+28 parties. It leaves the unpenalized four-party question unresolved.
+In particular, even the example attaining Lemma~\ref{sharp} gives no
+positive lower bound on the best coefficient for $\ZY$. A natural next
+problem is to minimize the transfer cost while respecting compatibility
+between the conditional entropy functions for different labels. Here
+we bound those functions separately.
+
+
+\section{Eight states with known marginal entropies}
+A practical question for a quantum information laboratory is whether
+a reconstructed set of entropies is consistent with the stated model.
+Before interpreting a discrepancy, a laboratory can run its analysis on
+states whose marginal entropies are known. These tests can expose a
+reversed conditioning direction, accidental clipping of a negative
+term, or a change of representative during data processing.
+
+The program \texttt{examples.py} evaluates eight analytic models,
+each with 172 directed terms and all $6^2 8^2=2304$ representative
+tuples. The outputs are theoretical values evaluated numerically.
+No experimental observations enter these tables. Write $Z$ for the
+distinguished value of $\ZY$ and $\bar Z$ for its mean over tuples.
+
+\subsection{Product, entangled and correlated examples}
+In the first model each family is a pure GHZ block,
+$(|0\rangle^{\otimes m}+|1\rangle^{\otimes m})/\sqrt2$, independent of
+the other families. Every nonempty proper marginal of a block has entropy
+one bit. Every directed conditional within a family therefore vanishes.
+An entangled source can have zero penalty. This criterion alone cannot
+tell a coherent GHZ block from a shared classical bit.
+
+For the next two cases use independent qubits, either a single maximally
+mixed $a_6$ and otherwise pure qubits, or all maximally mixed qubits.
+For the Bell example use $(|00\rangle+|11\rangle)/\sqrt2$ on $c_1,c_2$
+and pure independent qubits elsewhere. Its two negative entries of
+$-1$ are offset by twelve positive entries of $+1$, giving $\Delta_c=10$.
+A program that clipped negative entries would incorrectly return 12.
+
+For the four remaining cases take two independent fair bits $T,U$.
+Registers in $a,c,d$ contain $T$ and those in $b$ contain $U$.
+Use the corresponding diagonal density operator. The clean case and
+three perturbations share this base distribution. Set $p=1/1024$ and
+$h=h_2(p)$, where $h_2$ is binary entropy in bits.
+\begin{itemize}
+\item Flip one $a$ register by an independent Bernoulli bit of parameter
+$p$. Each direction between this register and each clean register in
+its family contributes $h$. Hence $\Delta_a=10h$. If the chosen $a$
+register is noisy, then $I(c;d\mid a)=h$ and $Z=2h$.
+Otherwise $Z=0$. Thus $\bar Z=h/3$ wherever the noise is placed.
+\item Replace $c_8$ by a flagged erasure of $T$ with probability $p$.
+This register has three symbols. The noisy register given a clean
+register has entropy $h$. In the reverse direction the value is $p$.
+Consequently $\Delta_c=7(h+p)$. When the erased register represents
+$c$, substitution gives $Z=p$. Thus $\bar Z=p/8$.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & $\min h_{ij}$ & $\eps$ & $\Delta$ & $Z$ & $\bar Z$\\
+\midrule
+Four GHZ blocks &0&0&0&0&0\\
+Only $a_6$ mixed &0&1&5&0&0\\
+All mixed independently &1&1&172&0&0\\
+Bell pair in $c$ &$-1$&1&10&0&0\\
+Shared bits &0&0&0&0&0\\
+Flip $a_6$ &0&0.011174&0.111738&0&0.003725\\
+Flip $a_1$ &0&0.011174&0.111738&0.022348&0.003725\\
+Erase $c_8$ &0&0.011174&0.085053&0&0.000122\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two flip rows show why a transfer bound is needed. The same family
+penalties and the same mean coexist with different values on the
+reported registers. Permuting labels during data pooling would leave
+the error summary unchanged while changing the quantity under test.
+
+\subsection{Which bound is informative?}
+For a bound $Z\ge-B$, the table gives three allowances. $B_{\rm max}$
+is $35696\eps$, $B_{\rm avg}$ is the weighted first part of
+Theorem~\ref{results} using the Lean input, and $B_{\rm P}$ is the
+weighted conditional comparison with Peng. Values are in bits.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Model & $B_{\rm max}$ & $B_{\rm avg}$ & $B_{\rm P}$ (conditional)\\
+\midrule
+GHZ or shared classical bits &0&0&0\\
+Only $a_6$ mixed &35696&5953.50&8.5000\\
+All mixed independently &35696&35801.00&151.0000\\
+Bell pair in $c$ &35696&6380.54&7.3214\\
+Either flip &398.86&133.05&0.1900\\
+Erase $c_8$ &398.86&54.27&0.0623\\
+\bottomrule
+\end{tabular}
+\end{center}
+Averaging helps when a few bad directed terms dominate the maximum.
+For uniform independent noise in the fully mixed row the average and
+maximum coincide. The transfer cost then makes $B_{\rm avg}$ larger
+by 105 bits. Where both estimates are available, take their minimum.
+This observation also prevents a misleading comparison between the
+uniform coefficient and the source's intermediate bound.
+
+There is a further baseline. Dropping all nonnegative information terms
+in $\ZY$ gives $Z\ge-I(c;d)$. By the Araki--Lieb inequality \cite{al},
+$I(c;d)\le2\min(S(c),S(d))$, at most two bits for a pair of qubits.
+Several large allowances in the table are therefore vacuous at this
+dimension. In the two flip cases the actual $I(c;d)$ is one bit, so
+the conditional comparison improves that elementary guarantee while the
+averaged estimate alone does not. No example here has negative $Z$.
+
+\section{Error propagation for an experimental consistency test}
+The observed entropies will usually come from several marginal estimates.
+A negative value of a fitted expression can arise from estimation error.
+We give a deterministic tolerance for that situation. In this section
+all registers are qubits. The flagged erasure example would require a
+dimension change in every marginal containing its three-symbol register.
+
+\subsection{Which measurements are needed?}
+There are $28$ one-register and $86$ distinct within-family two-register
+entropies in \eqref{pen}. The expansion of $Z$ requires six additional
+cross-family pairs and two triples. Its one-register terms already occur
+in the penalty. Thus evaluating the fixed inequality requires 122
+distinct marginal entropies, of at most three qubits each. This count
+concerns mathematical inputs. A single experimental setting may supply
+many inputs, and a single entropy estimate may require many settings.
+The tensor product in Theorem~\ref{tensor} is only a proof device.
+
+Measuring purity is insufficient in general. Brydges et al.\ \cite{brydges}
+used randomized measurements to obtain second R\'enyi entropies on a
+trapped-ion system. For spectra $(1/2,1/2,0,0)$ and $(2/3,1/6,1/6,0)$
+the purity is $1/2$ in both cases, so $S_2=1$ bit. The von Neumann
+entropies are $1$ and $1.251629\ldots$ bits. Such joint ranges have been
+studied by Harremo\"es and Tops{\o}e \cite{purity}. Substituting a
+purity-derived $S_2$ in the present inequalities changes the quantity
+being tested. Estimating reduced states is one possible route to
+the required entropies. Tomography costs depend on dimension, rank,
+precision and measurement access \cite{haah}.
+
+\subsection{A simultaneous tolerance}
+Assume every estimated marginal is a density matrix within trace distance
+$t$ of its true marginal, simultaneously, where trace distance is half
+the trace norm of the difference. Define
+\[
+ t_r=\min(t,1-2^{-r}),\qquad
+ e_r=h_2(t_r)+t_r\log_2(2^r-1),\qquad u=e_1+e_2 .
+\]
+Audenaert's continuity bound \cite{aud} gives an entropy error of at most
+$e_r$ on $r$ qubits. The cap uses monotonicity up to the maximum of
+the continuity bound.
+
+\begin{theorem}\label{tol}
+Write $\widehat R=\widehat Z+\widehat B$ for the residual computed
+from the estimates. Let $R$ be its true value for the same bound.
+Then $|\widehat R-R|\le E_Z+K u$, where
+$E_Z=5e_1+12e_2+5e_3$ and
+\[
+\begin{array}{lr}
+ \text{Allowance } B & K\\ \hline
+ 10^5\Delta & 17200000\\
+ 35696\eps & 35696\\
+ B_{\rm avg} & 35801\\
+ B_{\rm P}\ \text{(conditional)} & 151 .
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+Sum the absolute coefficients in the expansion of $Z$ by subset size
+to obtain $5,12,5$. A directed term has error at most $u$. The same
+holds for each family mean, their maximum and the maximum directed
+term, since the maximum is Lipschitz in the supremum norm.
+For $B_{\rm avg}$ the transfer contribution is at most
+$[30(5/6+1/3)+112(5/8)]u=105u$. For $B_{\rm P}$ it is the complete
+weighted sum $[30(17/10+3/5)+112(41/56)]u=151u$.
+The remaining two rows follow directly.
+\end{proof}
+
+If the true bound applies, $\widehat R<-(E_Z+Ku)$ contradicts the joint
+assumptions. The test cannot identify which assumption failed. A
+consistent residual also cannot prove that all the marginal estimates
+come from one physical state. If confidence statements are available
+only for individual marginals, one may allocate failure probability
+$\alpha/122$ to each for a simultaneous guarantee of at least $1-\alpha$
+by the union bound. This does not require independence between estimates.
+
+\begin{center}\input{figure.tex}\end{center}
+\noindent\textbf{Figure 1.} Worst-case residual error from
+Theorem~\ref{tol} versus a hypothetical common trace-distance cap.
+Both axes use logarithmic scales. The three curves correspond to the
+displayed Note 220 bound, the averaged Lean input and the conditional
+comparison with Peng. Lower curves permit a more sensitive test at
+the same input precision.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+$t$ & $E_Z$ & Note 220 & Averaged & Conditional\\
+\midrule
+$10^{-3}$ &0.2840&419689&873.85&3.9685\\
+$10^{-4}$ &0.03571&53399&111.18&0.5045\\
+$10^{-5}$ &0.004302&6483&13.50&0.06121\\
+$10^{-6}$ &0.0005033&762.54&1.588&0.007198\\
+$10^{-8}$ &$6.495\cdot10^{-6}$&9.911&0.02064&0.00009350\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $t=10^{-6}$ a hypothetical residual of $-0.01$ bits lies inside
+the averaged bound's tolerance. It falls outside the conditional
+comparison's tolerance if that residual was computed for the latter
+inequality. These are different residuals and must be computed
+separately. The script \texttt{uncertainty.py} also inverts the bound.
+For a target tolerance of $0.01$ bits, the respective sufficient caps
+are approximately $7.41\cdot10^{-12}$ for the displayed note,
+$4.67\cdot10^{-9}$ for the averaged estimate and $1.42\cdot10^{-6}$
+for the conditional comparison. These are worst-case sufficient
+precisions. Achievable laboratory precision must be assessed separately.
+
+\paragraph{Operational interpretation.}
+First retain register identities and signed conditionals. Then compare
+each residual against its own uncertainty and the elementary
+$I(c;d)$ baseline. If a discrepancy survives these checks, investigate
+how state preparation, marginal fitting and calibration varied across
+runs before drawing a conclusion about a proposed inequality.
+The example calculations give a way to test that analysis pipeline
+without asserting a physical violation.
+
+\section{Reading the constants}
+For a comparison on the same scale, consider a state for which only
+$\Delta$ is reported. The bound in each row below is of the form
+$\ZY\ge -K\Delta$. The first row is the published statement. Subsequent
+rows are deductions with their respective inputs.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Input and argument & $K$\\
+\midrule
+Note 220, Theorem 1.1 & $100000$\\
+Lean intermediate bound and Lemma~\ref{sharp} alone & $35696/5$\\
+TeX intermediate bound and Theorem~\ref{tensor} & $65161/30$\\
+Lean intermediate bound and Theorem~\ref{tensor} & $11907/10$\\
+Peng (44) with Lemmas~\ref{swap} and \ref{deletion} & $17/10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, suppose $\Delta=10^{-3}$ bits. The first row permits
+a deficit of 100 bits. The fourth row bounds the deficit by $1.1907$
+bits. If Input B holds, the final row bounds it by $0.0017$ bits.
+These are allowances in inequalities. No example here realizes those
+deficits. When the full vector of family penalties is available, the
+weighted bounds in Theorem~\ref{results} retain additional information.
+
+\paragraph{Status and disclosure.}
+This working paper is pending author and independent review. ChatGPT
+assisted with the derivations, literature search, writing and code.
+The comparison establishes no claim of priority.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{note} Claude. An inequality for quantum entropy beyond strong
+subadditivity. Anthropic, 22 December 2026.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000220-quantum-entropy-new-inequality/tex/intro.tex}{Note 220, Theorem 1.1}
+and \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000220-quantum-entropy-new-inequality/tex/inequality.tex}{Section 7, Step 3}.
+\bibitem{lean} Claude. Note 220, accompanying formalization, commit
+\texttt{a9d52cd52f43}.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000220-quantum-entropy-new-inequality/lean/QuantumEntropy/Inequality.lean\#L53-L68}{Inequality.lean, lines 53--68}.
+\bibitem{peng} X. Peng. Nonpolyhedrality of the quantum entropy cone.
+\href{https://hexagonmath.org/pdf/2612.02058v1}{Hexagon 2612.02058v1},
+14 December 2026, Theorem 15, equations (44) and (48).
+\bibitem{bff} M. Berta, M. Fanizza and T. C. Fraser. The quantum entropy
+cone beyond strong sub-additivity.
+\href{https://hexagonmath.org/2612.02554v1}{Hexagon 2612.02554v1},
+16 December 2026.
+\bibitem{zy} Z. Zhang and R. W. Yeung. On characterization of entropy
+function via information inequalities. \emph{IEEE Trans. Inf. Theory}
+44 (1998), 1440--1452.
+\bibitem{lr} E. H. Lieb and M. B. Ruskai. Proof of the strong subadditivity
+of quantum-mechanical entropy. \emph{J. Math. Phys.} 14 (1973), 1938--1941.
+\bibitem{pip} N. Pippenger. The inequalities of quantum information theory.
+\emph{IEEE Trans. Inf. Theory} 49 (2003), 773--789.
+\bibitem{al} H. Araki and E. H. Lieb. Entropy inequalities.
+\emph{Commun. Math. Phys.} 18 (1970), 160--170.
+\bibitem{brydges} T. Brydges et al.
+\href{https://doi.org/10.1126/science.aau4963}{Probing R\'enyi entanglement entropy via randomized measurements}.
+\emph{Science} 364 (2019), 260--263.
+\bibitem{purity} P. Harremo\"es and F. Tops{\o}e.
+\href{https://doi.org/10.1109/18.959272}{Inequalities between entropy and index of coincidence derived from information diagrams}.
+\emph{IEEE Trans. Inf. Theory} 47 (2001), 2944--2960.
+\bibitem{haah} J. Haah et al. \href{https://arxiv.org/abs/1508.01797}{Sample-optimal tomography of quantum states}.
+\emph{IEEE Trans. Inf. Theory} 63 (2017), 5628--5641.
+\bibitem{aud} K. M. R. Audenaert.
+\href{https://arxiv.org/abs/quant-ph/0610146}{A sharp continuity estimate for the von Neumann entropy}.
+\emph{J. Phys. A} 40 (2007), 8127--8136.
+\end{thebibliography}
+\end{document}

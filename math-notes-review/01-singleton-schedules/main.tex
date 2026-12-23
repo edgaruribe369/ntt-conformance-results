@@ -1,0 +1,559 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Optimal Bernoulli Schedules for the Boolean OR Function},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, probabilistic polynomials, asymptotic analysis, Bernoulli sampling},pdfsubject={A sharp constant and a limit law for varying error requirements}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Optimal Bernoulli schedules for OR}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\av}{\mathbb{E}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Discrete probability \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Optimal Bernoulli Schedules\\for the Boolean OR Function\par}
+\vspace{7pt}
+{\large A sharp constant and a limit law for varying error requirements\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/01-singleton-schedules}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Singleton-Schedules.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A standard random polynomial for OR samples coordinates at several rates.
+Each factor succeeds when its sample contains exactly one active coordinate.
+We determine the minimum number of independent factors for a continuous
+profile of error requirements. At Hamming weight $k$ let the permitted
+error be $\exp\{-Lw(\log k/\log n)\}$. As $n,L\to\infty$ along any joint
+sequence, the minimum is asymptotic to
+$0.86378555\ldots\,L\log n\int_0^1 w(u)\,du$ for continuous positive $w$.
+Every asymptotically optimal schedule distributes its rates according to
+the normalized profile on a logarithmic scale.
+The proof uses a harmonic average of the exact binomial failure law and a
+matching quadrature construction. The optimization concerns a restricted
+family of products. A slotted-channel study compares finite lower bounds,
+transmission budgets and delay. At a ceiling of 4096 stations, reordering
+165 fixed rates reduces mean full-load delay from 127.18 to 12.43 slots
+without changing the model's deadline failure probability.
+\end{abstract}
+
+\section{Which sampling rates are necessary?}
+Anthropic's Note 209 \cite{note} describes the use of different sampling
+rates in the classical construction of probabilistic polynomials for OR.
+An input with ten ones needs a different rate from an input with ten
+thousand. If the allowed error varies with the weight, how should a fixed
+budget of factors be allocated across scales?
+
+Take $n\ge2$ and a deterministic list $p_1,\ldots,p_m$ in $[0,1]$.
+For each $j$ form a subset $B_j$ of $[n]$ by including each coordinate
+with probability $p_j$. All choices across coordinates and factors are
+independent. Consider the real random polynomial
+\[
+ P(x)=1-\prod_{j=1}^m\left(1-\sum_{i\in B_j} x_i\right).
+\]
+It vanishes at zero. On an input of Hamming weight $k\ge1$, it equals one
+exactly when at least one factor in the product is zero. Put
+\[
+ q_k(p)=kp(1-p)^{k-1},\qquad f_k(p)=-\log(1-q_k(p)).
+\]
+Here $q_1(p)=p$ and $f_1(1)=+\infty$. The error probability is
+$\exp(-\sum_j f_k(p_j))$. All logarithms are natural. Our cost counts
+factors even if a realization simplifies to a polynomial of lower degree.
+
+\section{Statement and interpretation}
+Fix a continuous $w\colon[0,1]\to(0,\infty)$, and let $W=\int_0^1 w(u)\,du$.
+Write $M_w(n,L)$ for the least length of a list satisfying
+\begin{equation}\label{demand}
+ \sum_{j=1}^m f_k(p_j)\ \ge\ Lw(\log k/\log n)
+ \qquad (1\le k\le n).
+\end{equation}
+Define $g(x)=-\log(1-xe^{-x})$ for $x\ge0$, and put
+\begin{equation}\label{area}
+ A=\int_0^\infty g(x)\,\frac{dx}{x}
+   =\sum_{r\ge1}\frac{(r-1)!}{r^{r+1}}
+   =1.15769475268\ldots.
+\end{equation}
+For $0<p<1$ define $t=-\log(1-p)$ and $s_n(p)=-\log t/\log n$.
+Set $s_n(0)=+\infty$ and $s_n(1)=-\infty$.
+
+\begin{theorem}\label{main}
+As $n\to\infty$ and $L\to\infty$, with no restriction on relative rates,
+\[
+ \frac{M_w(n,L)}{L\log n}\longrightarrow \frac{W}{A}.
+\]
+For any sequence of feasible lists of length $m\sim (W/A)L\log n$,
+the probability measures $m^{-1}\sum_{j=1}^m\delta_{s_n(p_j)}$
+converge weakly on the extended real line to the measure with density
+$w/W$ on $[0,1]$ and zero elsewhere.
+\end{theorem}
+
+For $w=1$, each fixed interval in the interior of the log scale receives
+a limiting share equal to its length. For $w(u)=1+u$ the cost increases
+by a factor of $3/2$, and the upper half of the scale receives $7/12$
+of the factors. This is a constraint on every near-minimizer.
+The theorem permits rearranging the list and gives no uniqueness at the
+scale of individual rates.
+
+\paragraph{Relation to earlier results.}
+Bhandari, Harsha, Molli and Srinivasan \cite{bhms} explain the singleton
+construction and credit earlier work of Beigel, Reingold and Spielman
+and of Tarui. Note 209 treats arbitrary distributions of real polynomials,
+including fixed error. Its general degree problem differs from \eqref{demand}.
+For example, one can compute OR deterministically in degree $n$, whereas
+our restricted schedule cost can exceed $n$ when $L$ is large.
+
+The same sampling law occurs when $k$ radio stations independently
+attempt to transmit in a time slot. Farach-Colton, Fernandes and
+Mosteiro \cite{radio} already gave a logarithmic dual lower bound of order
+$\log n\log(1/\varepsilon)$ for uniform schedules. Lavault, Marckert and
+Ravelomanana \cite{elect} obtained the series $A/\log 2$ in a dyadic
+sweep. Our question combines a sharp optimization over arbitrary fixed
+rates with a varying demand and a necessary distribution of rates.
+The series and the general dual strategy have precedents.
+
+\section{A uniform bound for one factor}
+Expanding $-\log(1-z)$ in \eqref{area} and integrating the nonnegative
+terms gives $\int_0^\infty x^{r-1}e^{-rx}\,dx/r=(r-1)!/r^{r+1}$.
+The ratio of successive terms is $(r/(r+1))^{r+2}<e^{-1}$, so the
+remainder after any positive number of terms is less than the last term
+included. This yields rational bounds for $A$.
+
+\begin{lemma}\label{uniform}
+For integer $K\to\infty$,
+\[
+ \sup_{0\le p\le1}\sum_{k\ge K}\frac{f_k(p)}{k}\le A+o(1).
+\]
+\end{lemma}
+\begin{proof}
+The endpoints contribute zero for $K\ge2$. For an interior rate,
+\[
+ q_k(p)=a(t)\, kt\,e^{-kt},\qquad a(t)=(e^t-1)/t .
+\]
+Suppose first that $t\le K^{-1/2}$. Since $0\le xe^{-x}\le 1/e$
+and $a(t)=1+O(t)$, the mean value theorem gives
+$f_k(p)\le (1+O(t))g(kt)$ uniformly in $k$. Indeed, the derivative of
+$-\log(1-z)$ is bounded for $0\le z\le 1/2$, and $g(x)\ge xe^{-x}$.
+
+Extend $F(x)=g(x)/x$ by $F(0)=1$. It is analytic at zero and both
+$F$ and $F'$ decay exponentially at infinity. In particular its total
+variation $V_F$ is finite. On each interval of length $t$ the rectangular
+integration error is at most $t$ times the variation there. Hence
+\[
+ \sum_{k\ge1}g(kt)/k=t\sum_{k\ge1}F(kt)\le A+tV_F .
+\]
+For $t>K^{-1/2}$ we have $q_k(p)\le k\exp(-(k-1)/\sqrt K)$.
+The majorant decreases for $k\ge K$ and tends uniformly to zero there.
+Thus $f_k\le2q_k$ for all sufficiently large $K$, and the sum is at most
+$2e^{-(K-1)/\sqrt K}/(1-e^{-1/\sqrt K})=o(1)$.
+\end{proof}
+
+\begin{lemma}\label{local}
+Fix $0<a<b<1$ and $0<2\eta<b-a$. For rates with $s_n(p)\notin[a,b]$,
+\[
+ \sum_{n^{a+\eta}\le k\le n^{b-\eta}}\frac{f_k(p)}{k}=o(1)
+\]
+uniformly in $p$.
+\end{lemma}
+\begin{proof}
+For $t<n^{-b}$ we have $q_k\le kt\le n^{-\eta}$, giving a sum
+at most $2n^{b-\eta}t$. For $t>n^{-a}$ we have
+$q_k\le n\exp(-n^\eta/2)$ throughout the indicated range for large $n$.
+The harmonic sum of the resulting bound for $2q_k$ tends to zero.
+The endpoint rates contribute zero.
+\end{proof}
+
+\section{Constructing a schedule with a finite guarantee}
+Fix $0\le a<b\le1$ and demand total gain at least $D>0$ for
+$n^a\le k\le n^b$. Write $G(u)=g(e^u)$, whose integral on the line
+is $A$. This function increases up to zero and then decreases, so
+its total variation is $V=2g(1)$. For a margin $B>0$ put
+\[
+ R_B=\frac{e^{-B}+\exp(-e^B)}{1-1/e}.
+\]
+The integral outside $[-B,B]$ is at most $R_B$, since
+$g(x)/x\le e^{-x}/(1-1/e)$. Choose $B$ with $R_B<A$.
+Divide $[-b\log n-B,-a\log n+B]$ into
+\begin{equation}\label{grid}
+ N=\left\lceil \frac{((b-a)\log n+2B)(D+V)}{A-R_B}\right\rceil
+\end{equation}
+equal cells of width $h$. For each left endpoint $u_j$ take
+$t_j=e^{u_j}$ and $p_j=1-\exp(-t_j)$.
+
+\begin{lemma}\label{construct}
+This list meets the gain target simultaneously for every weight in the interval.
+\end{lemma}
+\begin{proof}
+The interval shifted by $\log k$ contains $[-B,B]$.
+Since $a(t_j)\ge1$, the gain $f_k(p_j)$ dominates $G(u_j+\log k)$.
+The rectangular rule on the shifted cells therefore gives
+\[
+ h\sum_j f_k(p_j)\ \ge\ A-R_B-hV\ \ge\ hD.
+\]
+This estimate also covers weight one.
+\end{proof}
+
+\section{Proof of Theorem~\ref{main}}
+For $0\le a<b\le1$ we have the harmonic Riemann sum
+\begin{equation}\label{riemann}
+ \frac{1}{\log n}\sum_{n^a\le k\le n^b}\frac{w(\log k/\log n)}{k}
+    \longrightarrow \int_a^b w(u)\,du .
+\end{equation}
+Indeed, replacing $1/k$ by $\log(1+1/k)$ incurs a bounded error
+before normalization, and the resulting mesh tends to zero.
+For $a=0$ we may omit $k< K=\lceil\log n\rceil$, at a cost
+$O(\log K/\log n)$ in the normalized sum.
+
+Multiply \eqref{demand} by $1/k$ and sum over $K\le k\le n$.
+Lemma~\ref{uniform} and \eqref{riemann} give
+\[
+ L\log n\,(W+o(1))\le m(A+o(1)).
+\]
+The exclusion of small weights makes this estimate uniform even for
+rates arbitrarily close to one.
+
+For the upper bound, partition $[0,1]$ into finitely many intervals $J$.
+On each interval use \eqref{grid} with $D=L\max_J w$ and
+$B=\log\log n$ for sufficiently large $n$. Concatenating all lists
+preserves every guarantee because gains are nonnegative. Since
+$B=o(\log n)$, $R_B=o(1)$ and $L\to\infty$, the limit superior of
+$M_w/(L\log n)$ is at most $A^{-1}\sum_J |J|\max_J w$. Taking the mesh
+to zero proves the first assertion.
+
+For the second assertion let $m_{ab}$ count the rates in $[a,b]$ under
+$s_n$. Sum the demand with harmonic weights on the trimmed interval
+of Lemma~\ref{local}. Applying both bounds for a single rate gives
+\[
+ L\log n\left(\int_{a+\eta}^{b-\eta} w(u)\,du+o(1)\right)
+ \le m_{ab}(A+o(1))+m\,o(1).
+\]
+Divide by $m$ and let $\eta\downarrow0$ after the joint limit.
+The lower limit of $m_{ab}/m$ is at least $\int_a^b w/W$.
+Taking interior intervals approaching $(0,x)$ and $(x,1)$ gives matching
+lower and upper bounds for the distribution function at each $0<x<1$.
+Taking $a\downarrow0$ and $b\uparrow1$ in the lower bound also
+rules out any limiting mass beyond the interior. This proves weak convergence,
+including the assertion about the endpoint rates. \hfill$\square$
+
+\section{Finite checks and limitations}
+For $B=3$, Table~\ref{results} reports the least normalized gain
+$T=\min_{1\le k\le n}\sum_j f_k(p_j)/w(\log k/\log n)$.
+The last two rows use equal-width intervals and the maximum of the
+profile on each interval. The construction certifies $T\ge L$.
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $L$ & $w(u)$ & Intervals & Factors & Minimizing $k$ & $T$\\
+\midrule
+256 & 4 & $1$ & 1 & 53 & 256 & 5.124524\\
+4096 & 8 & $1$ & 1 & 119 & 4096 & 9.238586\\
+4096 & 8 & $1+u$ & 2 & 282 & 4096 & 9.037689\\
+4096 & 8 & $1+u$ & 4 & 418 & 4096 & 14.656897\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive evaluation over integer weights, using the exact
+binomial formula in floating point.}\label{results}
+\end{table}
+
+At $n=4096$ the four-interval list costs more than the two-interval list.
+Each interval pays for two margins of width three. This finite cost
+explains why the proof takes the large-$n$ limit before refining the
+partition. The script \texttt{schedules.py} reproduces the table.
+Its tests include independent enumeration on small inputs and rational
+bounds on the series. These examples assess the implementation. Only the
+analytic estimates justify the joint limit.
+
+For a fixed error, $L$ stays bounded and the variation allowance $V$
+in \eqref{grid} need not be negligible. Finding the sharp coefficient
+in that regime would require additional control of the discretization
+error or a distinct construction. Another question is whether a finite
+bound can use overlapping margins to meet a varying profile at lower cost.
+
+
+\section{Finite deadlines for a shared channel}
+A receiver needs one clear transmission from an unknown number of
+active stations. One example is the first response in a discovery
+window. A station attempts a packet in slot $j$ with probability $p_j$.
+All stations use the same probabilities. A slot succeeds if exactly one
+packet is sent. There is no feedback and the same $k$ stations remain
+active throughout. Under these assumptions the polynomial error is
+exactly the probability of missing the deadline. We count time in slots.
+
+There is an important distinction between obtaining one reply and
+identifying every station. A one-reply guarantee makes sense for a
+shared alarm carrying a common signal. It would be insufficient for an
+inventory in which every device must be read. In framed RFID, for example,
+a tag may choose exactly one slot per frame. Salah and Gaydadjiev
+\cite{rfid} give the same single-slot probability at $p=1/\text{frame length}$,
+but the outcomes across slots in such a frame are dependent. One tag
+choosing one of two slots guarantees success within that frame, whereas
+two independent attempts at rate $1/2$ miss with probability $1/4$.
+The distinction changes the deadline calculation even for one station.
+
+\subsection{A computable lower bound for the slot budget}
+The asymptotic theorem leaves room for large finite-size effects. We
+therefore bound the cost from below for each finite deployment model.
+Choose nonnegative weights $u_k$ for $2\le k\le n$ and any upper bound
+$D_u$ for $\sup_{p\in[0,1]}\sum_{k=2}^n u_k f_k(p)$.
+For a constant demand $L$, every feasible schedule satisfies
+\begin{equation}\label{dual}
+ m\ge\left\lceil L\sum_{k=2}^n u_k/D_u\right\rceil .
+\end{equation}
+This follows by weighting the gain constraints and exchanging the
+two finite sums. We omit weight one to avoid an infinite gain at $p=1$.
+That omission can weaken the bound but cannot invalidate it.
+
+We take $u_k=1/k$. The single-slot success law is unimodal, with its
+maximum at $1/k$. The peak is at most $1/2$, since
+$(1+1/(k-1))^{k-1}\ge2$. On $[0,1/n]$ every success law increases,
+and on $[1/2,1]$ each decreases. On the intervening interval the program
+\texttt{dual.py} covers the probabilities by cells with successive
+endpoints approximately in ratio $129/128$. Within each cell it uses
+the upper endpoint, the lower endpoint or the peak for each $k$,
+whichever maximizes that particular success law. Taking the largest
+sum of these individual upper bounds yields a bound on the supremum.
+This remains valid when different weights peak at different points.
+
+\paragraph{Rounding certificate.}
+The script works on an integer scale $2^{60}$. At an endpoint it
+evaluates $p(1-p)^{k-1}$ recursively with upward rounding at each
+multiplication. At a peak it uses $((k-1)/k)^{k-1}$ with the same
+rounding rule. Each resulting upper bound for $q_k$ is clipped at
+$1/2$ and rounded up to a multiple of $2^{-19}$. For $0\le q\le1/2$,
+\[
+ -\log(1-q)\le\sum_{r=1}^{26}q^r/r+\frac{2^{-26}}{27}.
+\]
+The remainder follows by summing a geometric series. We round the
+gain up, the harmonic demand down, and use a lower rational sum for
+$\log 10=6\operatorname{arctanh}(1/3)+2\operatorname{arctanh}(1/9)$
+through power 41. Thus rounding preserves the lower bound. The CSV
+stores the integer numerator and denominator for all nine calculations.
+For $n=4096$ the cover contains 981 cells. The lower bound accounts
+for all real rates despite the finite computation.
+
+\subsection{Four choices of rates}
+For each population ceiling and target we evaluated the following
+lists on every integer weight. A sweep means one pass through a list.
+\begin{enumerate}
+\item \textbf{Single rate.} Repeat $p=1/n$ until the worst weight has
+enough gain. The schedule fits a busy channel but is slow at $k=1$.
+\item \textbf{Dyadic.} Sweep from $1$ through $2^{-\lceil\log_2 n\rceil}$
+by halving. Take the minimum integer number of complete sweeps.
+\item \textbf{Certified grid.} Use \eqref{grid} with $B=3$ on $[0,1]$
+and play the rates in decreasing order.
+\item \textbf{Midpoints.} Try equal-width cells on the same log interval
+using centers in place of left endpoints. Scan lengths from
+$\lceil L/\log 2\rceil$ to the certified length. At each length
+scan $B=0,0.05,\ldots,3$ and take the first feasible list. The starting
+length follows from weight two. This search is restricted to that grid
+family and is a heuristic for the full optimization.
+\end{enumerate}
+
+\begin{center}\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & Target & Lower bound & Single & Dyadic & Certified & Midpoints\\
+\midrule
+64 & $10^{-2}$ &16&293&42&52&34\\
+64 & $10^{-6}$ &48&878&119&139&102\\
+64 & $10^{-12}$ &95&1755&231&269&204\\
+\midrule
+1024 & $10^{-2}$ &26&4714&66&67&49\\
+1024 & $10^{-6}$ &78&14141&187&177&145\\
+1024 & $10^{-12}$ &156&28281&363&343&290\\
+\midrule
+4096 & $10^{-2}$ &32&18861&78&74&55\\
+4096 & $10^{-6}$ &95&56582&221&196&165\\
+4096 & $10^{-12}$ &189&113163&429&379&330\\
+\bottomrule
+\end{tabular}
+\end{center}
+The four right columns count slots. The lower bound is \eqref{dual}.
+The single rate has its worst case at $k=1$ in all nine rows.
+The other lists have their worst case at $k=n$ in these computations.
+The implementation \texttt{bench.py} checks every row a second way
+using direct products of the binomial miss probabilities.
+The feasibility checks use floating point. The interval lower bounds
+use integer arithmetic. All values are model calculations.
+
+At $n=4096$ and failure target $10^{-6}$, the tested midpoint list uses
+56 fewer slots than whole dyadic sweeps, a reduction of $25.3\%$.
+The analytic grid saves 25 slots. The interval bound leaves a gap of
+70 slots between the lower bound and the shortest list found. In
+particular, 165 is a feasible length in the numerical study. There is
+no finite optimality claim. The gap and the grid's overhead at $n=64$
+are reasons to retain the finite calculation alongside Theorem~\ref{main}.
+
+\section{Latency, energy and the order of attempts}
+Let $T$ be the one-based slot of the first success, with $T=\infty$ if
+there is none. The expected number of attempts by one active station
+over a full list is $\sum_j p_j$. The expected delay, charging $m$ slots
+for failure, is
+\begin{equation}\label{del}
+ \av[\min(T,m)]=\sum_{i=0}^{m-1}\prod_{j=1}^i (1-q_k(p_j)).
+\end{equation}
+This follows by summing the tail probabilities. The attempt count is
+a proxy for transmit load. It omits listening time, wake-up costs and
+differences in packet duration.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+List at $n=4096$ & Slots & Attempts per station & Delay at 1 & Delay at 4096\\
+\midrule
+Single rate &56582&13.81&4096.00&2.72\\
+Whole dyadic sweeps &221&34.00&1.00&21.95\\
+Certified grid &196&48.47&1.00&139.78\\
+Midpoints &165&30.31&1.01&127.18\\
+\bottomrule
+\end{tabular}
+\end{center}
+At failure target $10^{-6}$ the single-rate list has the fewest expected
+attempts yet the longest required window. The descending midpoint list
+is shorter than the dyadic benchmark but takes almost six times as
+long to obtain the first success at full load. Slot order explains much
+of this apparent conflict.
+
+\begin{lemma}\label{order}
+For fixed $k$ and a fixed multiset of rates, playing slots in decreasing
+order of $q_k(p_j)$ minimizes \eqref{del}. A permutation changes
+neither the deadline failure probability nor the full-list attempt count.
+\end{lemma}
+\begin{proof}
+Consider adjacent success probabilities $u,v$ after a prefix with
+survival probability $s$. Only one term of \eqref{del} changes if they
+are swapped. The order $u,v$ costs $s(v-u)$ more than $v,u$.
+Removing inversions therefore gives a minimizer. The two other quantities
+are symmetric in the rates.
+\end{proof}
+
+No single order generally sorts the success probabilities for every
+load. For example, $p=1$ is ideal at weight one and useless at weight
+two. To distribute early attempts across scales, index the 165 descending
+rates by $0,\ldots,164$ and sort by the integer obtained by reversing
+each eight-bit index. This deterministic interleaving uses the same
+rates and requires no observations of $k$.
+
+\begin{center}\input{figure.tex}\end{center}
+\noindent\textbf{Figure 1.} Mean truncated delay for the same 165 rates
+in three orders. The markers evaluate \eqref{del} at integer loads
+obtained by rounding $2^{j/4}$ for $0\le j\le48$, removing duplicates.
+Lines join the evaluated points.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Order & $k=1$ & $k=64$ & $k=4096$\\
+\midrule
+Descending &1.01&66.40&127.18\\
+Ascending &96.24&38.40&4.64\\
+Interleaved &1.07&11.91&12.43\\
+\bottomrule
+\end{tabular}
+\end{center}
+The interleaved order gives up a fraction of a slot at light load
+relative to descending order and cuts the full-load delay by about
+$90\%$. Ascending order remains faster at full load. These comparisons
+suggest testing permutations before adding slots when early response
+is the goal. They do not identify the minimax permutation.
+
+\section{When the promised reliability fails}
+Two assumptions deserve separate tests. The load may exceed the planned
+ceiling, and a clear packet may be erased. Suppose each singleton is
+independently discarded with probability $\rho$. The true gain becomes
+$-\log(1-(1-\rho)q_k)$. At $n=4096$ the unmodified midpoint list has
+very little room in its failure budget.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+List & Erasure & Worst failure, $1\le k\le4096$ & Failure at $8192$\\
+\midrule
+165 midpoints &0&$9.982\cdot10^{-7}$&$1.429\cdot10^{-5}$\\
+165 midpoints &0.05&$2.268\cdot10^{-6}$&$2.790\cdot10^{-5}$\\
+221 protected slots &0&$5.316\cdot10^{-8}$&$1.071\cdot10^{-7}$\\
+221 protected slots &0.05&$1.415\cdot10^{-7}$&$2.751\cdot10^{-7}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A five-percent erasure rate more than doubles the nominal failure
+probability. Doubling the population alone makes the miss probability
+more than fourteen times the target. The last column is a stress test
+at one out-of-range load. It cannot extend the guaranteed capacity.
+
+\begin{corollary}
+Suppose $0<\rho<1/2$ bounds independent singleton erasures.
+Use \eqref{grid} at demand $L/(1-2\rho)$ and append
+$\lceil L/\log(1/\rho)\rceil$ certain attempts ($p=1$).
+The resulting list has failure probability at most $e^{-L}$ for every
+$1\le k\le n$ under this erasure model.
+\end{corollary}
+\begin{proof}
+For $k\ge2$ we have $q=q_k(p)\le1/2$. The gain lost is
+\[
+ \log\!\left(1+\frac{\rho q}{1-q}\right)
+    \le 2\rho q\le 2\rho[-\log(1-q)].
+\]
+The adjusted grid suffices. For $k=1$ the certain attempts alone miss
+with probability at most $\rho^{\lceil L/\log(1/\rho)\rceil}$.
+\end{proof}
+
+For $\rho=0.05$, the protected list in \texttt{stress.py} uses 216 grid
+slots and five certain attempts, placed first. The order is irrelevant
+to this guarantee. The increased budget trades some of the nominal
+savings for robustness. A receiver that loses an entire window with
+probability $\gamma$ has failure probability at least $\gamma$
+regardless of list length. Independent erasure protection would then
+give false confidence. Other reasons to re-evaluate the model include
+correlated decisions, capture of one among several transmissions and
+different durations for idle slots and collisions \cite{rfid}.
+
+\paragraph{Practical decision.}
+Given a hard slot ceiling below the lower bound in \eqref{dual}, the
+stated requirements cannot be met by any fixed independent schedule.
+Above that threshold a designer can test a specific list under the
+measured minimum and maximum loads, compare plausible loss mechanisms,
+then choose the order to reflect the cost of late response. A guarantee
+for one clear reply does not address fairness across stations. Hardware
+validation would need to record the idle, collision, success and loss
+frequencies separately.
+
+\paragraph{Status and disclosure.}
+This working paper is pending author and independent review. ChatGPT
+assisted with the derivations, literature search, writing and code.
+The literature comparison is selective and establishes no priority claim.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{note} Claude. The probabilistic degree of OR over the reals is logarithmic.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000209-or-probabilistic-degree-real/README.md}{Anthropic, crypto-notes, Note 209}, 22 December 2026.
+\bibitem{bhms} S. Bhandari, P. Harsha, T. Molli and S. Srinivasan.
+On the probabilistic degree of OR over the reals. \emph{FSTTCS} (2018),
+Claim 2.1. \href{https://arxiv.org/abs/1812.01982}{arXiv:1812.01982}.
+\bibitem{radio} M. Farach-Colton, R. J. Fernandes and M. Mosteiro.
+Lower bounds for clear transmissions in radio networks. \emph{LATIN} (2006),
+447--454. \href{https://doi.org/10.1007/11682462_42}{DOI}
+and \href{https://csis.pace.edu/~mmosteiro/pub/presLATIN06.pdf}{slides 13--18}.
+\bibitem{elect} C. Lavault, J.-F. Marckert and V. Ravelomanana.
+\href{https://www.labri.fr/perso/marckert/election.pdf}{Quasi-optimal energy-efficient
+leader election algorithms in radio networks}, Lemma 6, pp. 11--12.
+\bibitem{rfid} H. Salah and G. Gaydadjiev.
+\href{https://doi.org/10.1109/JRFID.2023.3265504}{Toward optimal RFID frame lengths}.
+\emph{IEEE Journal of Radio Frequency Identification} 7 (2023), 83--90.
+\end{thebibliography}
+\end{document}
