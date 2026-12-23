@@ -1,0 +1,599 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,geometry,xcolor,tabularx,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What Can Key Meters Tell Us About Demand?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Quantum networks, cryptographic migration, Demand-Uncertainty},pdfsubject={Demand uncertainty in quantum key distribution networks}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape What Can Key Meters Tell Us About Demand?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\secstart}[1]{\clearpage\section{#1}}
+\newcommand{\np}[1]{\clearpage\section{#1}}
+\newcommand{\smallnote}[1]{\par\smallskip{\small\noindent #1\par}}
+
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\topic}[1]{\par\smallskip\noindent{\color{ink}\bfseries #1}\quad}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\opt}{V_{H,R}}
+\definecolor{copper}{HTML}{B15322}
+\definecolor{pale}{HTML}{D6DFE5}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Quantum networks \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\Large\bfseries What Can Key Meters Tell Us About Demand?\par}
+\vspace{6pt}
+{\large Demand uncertainty in quantum key distribution networks\par}
+\vspace{12pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/demand-uncertainty}{Code and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Demand-Uncertainty.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+How much storage would have sufficed if a quantum key service had reported only periodic totals? For integer withdrawals with cumulative meter bounds we identify the complete interval of possible reserves and construct a schedule for every value. We give linear scans for the worst case under fixed receipts, independently metered receipts and a demand-triggered batch policy. The last case separates uncertainty in timing from assumptions about replenishment. On a railway rate trace we reproduce a $9.17\times$ worst-to-flat ratio with modeled demand. On a Cambridge record the measured inventory decline is 201 keys. For a conditional withdrawal reconstruction with 64-interval totals, the upper endpoint is 232 with fixed receipt times and 202 with delayed batch feedback. The refill rule therefore changes the bound by 30 keys. Neither dataset identifies all attempted requests.
+\end{abstract}
+
+\section{Which conclusion survives a change of data?}
+A service can finish the day with ample stock yet run short before a refill. A daily total hides when the keys were needed. It can also hide a second fact. If the refill was ordered because the store was low, moving demand should move the refill.
+
+A previous railway calculation \cite{prior} allowed demand to rise 10\% above a constant rate while preserving totals. Its largest reserve on one trace was more than nine times the flat estimate. We ask whether this multiplier survives changes in the meter, the traffic unit and the refill rule.
+
+The main practical result is a way to report what the counters determine. Give a lower endpoint, an upper endpoint and a concrete history for either. If a plausible change in the refill policy moves an endpoint, record that dependence before using the result to size anything.
+
+\secstart{What the counters actually say}
+Let a slot be the gap between two successive readings. Its duration need not be constant. Slot $i$ has usable receipts $s_i$ and withdrawals $d_i$. Write
+\[
+ S_j=\sum_{i=1}^j s_i,\qquad X_j=\sum_{i=1}^j d_i,\qquad S_0=X_0=0.
+\]
+All counts are nonnegative integers unless the model explicitly permits fluid amounts. In the fixed-receipt experiment the proposed service must honor all withdrawals with a store of capacity $H$, initially full. It discards overflow, has no expiry and nets both flows within each slot. Thus
+\[
+ I_0=H,\qquad I_j=\min(H,I_{j-1}+s_j-d_j).
+\]
+A negative value signals failure. We study the minimum $H$ that prevents failure along a specified finite history. We call this its \emph{reserve}.
+
+\begin{proposition}[Classical storage identity]
+The required reserve is
+\[
+ R(X,S)=\max_{0\le i\le j\le n}
+ \{X_j-X_i-(S_j-S_i)\}.
+\]
+\end{proposition}
+\begin{proof}
+The distance $H-I_j$ from full starts at zero and evolves as the positive part of the previous distance plus $d_j-s_j$. By induction it is the largest net demand of any interval ending at $j$, including the empty one. The greatest distance is at most $H$ precisely when inventory stays nonnegative.
+\end{proof}
+
+\topic{A four-slot example.}
+Take receipts $(0,0,2,0)$ and a final meter reading of two. With a one-unit ceiling, the paths of increments $(1,1,0,0)$ and $(0,0,1,1)$ need two units and one unit respectively. To require zero, both withdrawals would have to occur at the only receipt slot, which violates the ceiling. A flat fractional demand of $1/2$ needs one unit. Whether the store can be empty just before the third slot depends on the order of events within it.
+
+\secstart{Inferring possible histories from meters}
+Suppose readings are incomplete. Let $c_j$ bound the increment in slot $j$, let $C_j=\sum_{k\le j}c_k$ with $C_0=0$, and let $\ell_j,u_j$ be lower and upper cumulative readings. The uncertainty set is
+\[
+ \mathcal X=\{X\in\mathbb Z^{n+1}\mid X_0=0,\ 
+ \ell_j\le X_j\le u_j,\ 0\le X_j-X_{j-1}\le c_j\}.
+\]
+The increment condition starts at $j=1$. Set $\ell_0=u_0=0$. An unobserved point can use bounds $[0,C_j]$. Exact boundary readings encode block totals. Bounded measurement error permits uncertainty across blocks.
+
+\begin{lemma}[Two passes]
+Initialize $a=\ell,\ b=u$. In increasing order $j=1,\ldots,n$ set
+\[
+ a_j\gets\max(a_j,a_{j-1}),\qquad b_j\gets\min(b_j,b_{j-1}+c_j).
+\]
+In decreasing order $j=n-1,\ldots,0$ set
+\[
+ a_j\gets\max(a_j,a_{j+1}-c_{j+1}),\qquad b_j\gets\min(b_j,b_{j+1}).
+\]
+An index with $a_j>b_j$ certifies inconsistency. Otherwise $a,b$ are the coordinatewise least and greatest members of $\mathcal X$.
+\end{lemma}
+\begin{proof}
+Every update preserves every feasible path between the bounds by the adjacent increment inequalities. The first pass makes the lower path nondecreasing and bounds upward steps of the upper path. In the reverse pass, raising $a_j$ cannot raise it past $a_{j+1}$, since the latter only increased. Lowering $b_j$ to $b_{j+1}$ gives a zero step. If it remains unchanged, the original step bound still holds because $b_{j+1}$ only decreased. The other two step inequalities follow directly from the reverse updates. The original bands still contain both paths whenever they are ordered. The fixed origin then holds as well.
+\end{proof}
+
+The remainder assumes consistency. Treating each uncertain reading independently after propagation can still produce an impossible pair of endpoints. We next construct compatible pairs.
+
+\secstart{The largest possible reserve}
+\begin{theorem}[Exact interval bounds]
+For $i\le j$ the greatest and least increments over all feasible paths are
+\[
+ U_{ij}=\min(C_j-C_i,b_j-a_i),\qquad
+ L_{ij}=\max(0,a_j-b_i).
+\]
+Each bound has a witness extending through the end of the record.
+\end{theorem}
+\begin{proof}
+The bounds follow by summing increment constraints and using the tightened readings. For the upper bound follow $a$ through $i$, then take
+\[
+ X_t=\min(b_t,a_i+C_t-C_i),\qquad t\ge i.
+\]
+Both paths in this minimum are nondecreasing with increments at most $c_t$. Their minimum has the same property, agrees with $a_i$ at the join and dominates $a$ by the latter's own increment bound. Its value at $j$ gives $U_{ij}$. For the lower bound follow $b$ through $i$, then take $\max(a_t,b_i)$. This path stays below $b$ and attains $L_{ij}$ by the same increment argument.
+\end{proof}
+
+\begin{theorem}[Worst reserve in linear time]
+Write $R_+=\max_{X\in\mathcal X}R(X,S)$. Then
+\[
+ R_+=\max_{i\le j}\{U_{ij}-S_j+S_i\}.
+\]
+Both the value and a maximizing path take $O(n)$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+Maxima over paths and intervals commute. For fixed $j$, let $p$ be the first $i\le j$ with $a_i-C_i\le b_j-C_j$. It exists at latest at $j$. Both $a-C$ and $b-C$ are nonincreasing, so $p$ can only advance. The two candidates are
+\[
+ b_j-S_j-\min_{i<p}(a_i-S_i),\quad
+ C_j-S_j-\min_{p\le i\le j}(C_i-S_i).
+\]
+Skip an empty prefix. Update its minimum as $p$ advances. For the second minimum, keep indices in increasing order, removing expired indices from the front and dominated values from the back before inserting $j$. Each index enters and leaves at most once. Retain the winning pair and use its upper witness.
+\end{proof}
+
+\secstart{The smallest possible reserve}
+For a proposed integer capacity $H\ge0$, the test $R(X,S)\le H$ amounts to one constraint for every pair of times. It is enough to carry the smallest earlier value of $X_i-S_i$. Set $x_0=m_0=0$ and iterate
+\begin{align*}
+ x_j&=\min\{b_j,\ x_{j-1}+c_j,\ H+S_j+m_{j-1}\},\\
+ m_j&=\min\{m_{j-1},x_j-S_j\}.
+\end{align*}
+Stop with failure as soon as $x_j<a_j$.
+
+\begin{theorem}[Feasibility and minimum]
+This test succeeds exactly when there exists a compatible path with reserve at most $H$. On success it returns the greatest such path. The smallest feasible reserve $R_-$ can be found in $O(n\log(2+R_+))$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+First the recurrence never forces a decrease. Both $b_j$ and $x_{j-1}+c_j$ dominate $x_{j-1}$. For each $i<j-1$, the constraint at $j-1$ gave
+\[
+ x_{j-1}\le H+S_{j-1}+x_i-S_i\le H+S_j+x_i-S_i.
+\]
+For $i=j-1$ the final inequality follows from $H\ge0$ and nondecreasing supply. Taking the minimum over all such $i$ proves the claim. The third term enforces every reserve constraint ending at $j$. Thus completion gives a feasible path.
+
+Conversely, let $Y$ be any feasible path under $H$. If $Y_i\le x_i$ through $j-1$, each of the three upper bounds on $Y_j$ is at most the corresponding term used to compute $x_j$. Induction gives $Y_j\le x_j$ through any first failure, which would contradict $Y_j\ge a_j$. This proves the decision test and greatest-path claim. Feasibility is monotone in $H$. Binary search with infeasible sentinel $-1$ and feasible endpoint $R_+$ gives the complexity.
+\end{proof}
+
+\topic{Interpretation.}
+A proposed capacity below $R_-$ fails on every compatible history. One at least $R_+$ covers them all. Inside this range the observations leave a genuine ambiguity.
+
+\secstart{Every intermediate reserve is attainable}
+Endpoint bounds alone could leave gaps when a key is indivisible. In this model the integer values form one interval.
+\begin{theorem}[No gaps]
+For fixed supply, the image of $\mathcal X$ under $R$ is exactly
+$\{R_-,R_-+1,\ldots,R_+\}$. Given the two endpoint witnesses, an additional $O(n\log(2+C_n))$ operations suffice to construct any requested value in this set.
+\end{theorem}
+\begin{proof}
+Take minimizing and maximizing paths $P,Q$ and put $M_i=\min(P_i,Q_i)$. Pointwise minimum preserves monotonicity and the increment ceilings. It also preserves the bands, so $M$ is feasible. For either $Y=P$ or $Y=Q$ consider
+\[
+ Z_i(h)=\min(Y_i,M_i+h),\quad 0\le h\le \max_i(Y_i-M_i).
+\]
+Each path starts at zero, lies between $M$ and $Y$, and retains the step constraints. As $h$ increases by one, each coordinate increases by zero or one. Consequently every interval difference changes by at most one in absolute value. The maximum over the intervals also changes by at most one.
+
+Traverse the first sequence in reverse from $P$ to $M$ and the second forward to $Q$. An integer-valued walk with these endpoints and steps of magnitude at most one takes every intermediate value. For a target $r$, start on the second walk when $R(M,S)\le r$ and the reversed first walk otherwise. Keep endpoints bracketing $r$ in value. Evaluate the middle index and replace the endpoint on the same side of $r$. Even without monotonicity the bracket persists, so two adjacent indices suffice. A scan evaluates each candidate in linear time. Each walk has at most $C_n$ steps.
+\end{proof}
+
+\topic{What this proves about a meter.}
+For an exact final count and hard slot ceilings the method can show two incompatible explanations of a service decision. For instance, a reserve of 210 can be sufficient in one history and insufficient in another, even when every recorded total is identical. Section~15 gives a measured example under explicit reconstruction assumptions.
+
+\secstart{When both meters are incomplete}
+Now the cumulative receipts $S$ also belong to a set of paths with nonnegative bounded increments and cumulative bands. Denote their tightened extremes by $\alpha,\beta$. Assume the feasible pairs form a Cartesian product. This assumption concerns permitted histories and requires no probability model.
+
+\begin{theorem}[Two meters]
+The joint maximum equals
+\[
+ \max_{i\le j}\big\{\min(C_j-C_i,b_j-a_i)-\max(0,\alpha_j-\beta_i)\big\}.
+\]
+It and a jointly attaining pair can be computed in $O(n)$ operations.
+\end{theorem}
+\begin{proof}
+For each interval take the upper demand witness and the lower supply witness independently. The maximum over intervals is then exact. In addition to the demand switch $p$ of Section~4, let $q$ be the first $i$ with $\beta_i\ge\alpha_j$. It exists by $j$ and moves only forward. Splitting the starts gives the following candidates, with empty regions omitted.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Starts & Best value for this region\\
+\midrule
+$i<\min(p,q)$ & $b_j-\alpha_j+\max(\beta_i-a_i)$\\
+$p\le i<q$ & $C_j-\alpha_j+\max(\beta_i-C_i)$\\
+$q\le i<p$ & $b_j-a_q$\\
+$\max(p,q)\le i\le j$ & $C_j-C_{\max(p,q)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both maxima run over the starts in their own row. The first is a growing prefix. For the second, add indices as $q$ advances and discard indices before $p$ in a decreasing double-ended queue. The other rows use nondecreasing $a,C$. Total work is linear by the same single-entry argument as before.
+\end{proof}
+
+\topic{Where independence matters.}
+A store may order keys when it reaches a threshold. A high-demand path paired with delayed receipts can then violate the order rule, even if both paths separately match their meters. Relaxing such a coupling to a product gives an upper bound when the product contains all valid pairs. We next keep the coupling explicitly.
+
+\secstart{A demand-triggered replenishment rule}
+Specialize to $c_j=1$, known final total $D$, integer batch size $B\ge1$ and no external receipts. For each $k=1,\ldots,\lfloor D/B\rfloor$, let $t_k$ be the first time cumulative demand reaches $kB$. Credit $B$ units at the end of slot $t_k+\lambda_k$, where the delay $\lambda_k$ is an integer in $[0,B-1]$. Ignore credits after $n$. The delay is attached to the batch number. Its clock follows the trigger when demand moves.
+
+This is a fixed-quantity replenishment model. It presumes the upstream service can honor the specified lags. It applies to a consumption counter that resets every $B$ units. A different physical store capacity need not produce that trigger rule in a deployed system.
+
+\begin{theorem}[Latest trigger suffices]
+For each batch let
+\[
+ T_k=\min\{t:a_t\ge kB\},\qquad v_k=\min(n,T_k+\lambda_k-1).
+\]
+Under simultaneous netting, the largest reserve over all feasible paths equals
+\[
+ \max\left\{D\bmod B,\ 
+  \max_k\left[\min(b_{v_k},\,kB+v_k-T_k)-(k-1)B\right]\right\}.
+\]
+Omit the inner maximum if no batch completes. The value and a demand schedule attaining it take linear time.
+\end{theorem}
+
+\topic{Why the latest trigger can be worse.}
+A long low-demand period before an order can leave more room for a sharp increase during the delivery delay. The largest allowable cumulative count at a later date can only rise. This is why a single latest feasible crossing time per batch is enough, even when the meter has missing readings.
+
+\topic{Timing is part of the claim.}
+If one key is needed in a slot with an immediate one-key refill, the net deficit can be zero. A service that must release the key before receiving the refill needs at least one key. The theorem concerns post-slot inventory. No physical minimum should be inferred without settling this ordering.
+
+\secstart{Proof of the replenishment formula}
+\begin{proof}
+Each batch requires at least $B$ slots after the previous trigger, because increments are binary. Thus the previous credit posts strictly before the next trigger. Cumulative receipts never exceed cumulative withdrawals. Consequently $X_j-S_j$ is nonnegative and starts at zero. Its maximum equals $R(X,S)$.
+
+Between credits the deficit is nondecreasing. For a given batch $k$ with trigger $t$, the last boundary before credit within the record is
+\[
+ v=\min(n,t+\lambda_k-1).
+\]
+At $v$ exactly $k-1$ credits have arrived. This includes the case $\lambda_k=0$, with $v=t-1$. A final incomplete batch contributes $D\bmod B$ if all credits post. If the last credit is pending, $v=n$ already captures the larger final deficit. No earlier batch can remain pending then.
+
+The feasible trigger times are the integers from the first $b_t\ge kB$ through the first $a_t\ge kB$. Necessity follows from the bands. For every $t$ in this interval define
+\[
+ X_i=\begin{cases}
+ \min(b_i,kB-1),&i<t,\\
+ \min(b_i,kB+i-t),&i\ge t.
+ \end{cases}
+\]
+The path hits $kB-1$ at $t-1$ and $kB$ at $t$ by the binary step bound. Before $t$, $a_i\le kB-1$. Afterwards $a_i\le kB+i-t$ because $a_t\le kB$. Thus the whole path is feasible and attains the largest possible $X_v$, namely $\min(b_v,kB+v-t)$.
+
+As $t$ advances while $v<n$, this expression is nondecreasing since the second argument is constant. When $v=n$ the expression is $D$, because a feasible path can reach $D$ from $kB$ in the remaining slots. Thus the latest trigger maximizes the candidate. The indices $T_k$ can be found in one forward scan. Construct the path above for a winning batch. If the remainder wins, every feasible path has at least that terminal deficit, so $b$ suffices.
+\end{proof}
+
+\smallnote{If each delay ranges independently from zero to an upper limit below $B$, choosing all upper limits is exact for the worst case. For each fixed path this choice can only decrease cumulative receipts at each date, and the deficit remains nonnegative.}
+
+\secstart{A bound that needs no supply trace}
+How much can the timing of withdrawals alone change a reserve? Let $N$ be a feasible nominal cumulative demand schedule. In this section the supply trajectory stays fixed as demand varies.
+\begin{proposition}[Sharp additive error]
+For any nondecreasing $S$ starting at zero,
+\[
+ 0\le R_+(S)-R(N,S)\le \max_{X\in\mathcal X}R(X,N).
+\]
+The upper bound is attained for the choice $S=N$ when nominal receipts are allowed.
+\end{proposition}
+\begin{proof}
+On every interval the net demand is the sum of demand in excess of $N$ and the net under $N$. Maximizing the two terms separately gives the inequality. The nominal member gives nonnegativity. Taking $S=N$ makes the second term identically zero.
+\end{proof}
+
+\begin{corollary}[Two boundary blocks]
+Suppose each block has an exact total $D_r$ and a time-proportional nominal load. In a fluid model with rate capped at $(1+\rho)$ times its own block mean, $\rho\ge0$, the reserve increase is at most
+\[
+ (D_{(1)}+D_{(2)})\,\frac{\rho}{1+\rho},
+\]
+where the two largest totals are padded by zero if needed. Without any peak restriction, omit the fraction.
+\end{corollary}
+\begin{proof}
+Entire blocks cancel. A segment intersects at most two partial blocks. A fraction $u$ of a block can carry excess at most
+$D_r[\min(1,(1+\rho)u)-u]$, maximized at $u=1/(1+\rho)$. Without a peak limit its excess is at most $D_r$. Summing proves both bounds. With divisible time and independent blocks one can place the earlier large total in its final fraction and the later one in its initial fraction, with $S=N$. The intervening full blocks cancel, attaining the capped bound.
+\end{proof}
+
+A large ratio requires a small flat reserve relative to the possible boundary excess. This explains why transfer across datasets cannot be judged from the peak percentage alone.
+
+\secstart{Whole keys and a burst allowance}
+A one-second slot with average demand below one can have a fractional ceiling that forbids even a single withdrawal. We therefore study a second model motivated by arrival curves \cite{network}. Reset it at each block boundary. Within a block define nonnegative integrated allowances $r_i$, cumulative $A_j=\sum_{i\le j}r_i$ and $A_0=0$. Require an integer total $D\le A_n$ and nonnegative integer increments with
+\[
+ X_j-X_i\le A_j-A_i+h\quad (i<j),\qquad h\in\mathbb Z,\quad h\ge1.
+\]
+Here $h$ is a single slack for an entire interval. The model places no separate binary ceiling on a slot.
+
+\begin{theorem}[Integer arrival envelope]
+On any nonempty interval $(i,j]$, the maximum compatible integer demand is
+\[
+ \min(D,\lfloor A_j-A_i\rfloor+h).
+\]
+\end{theorem}
+\begin{proof}
+Both terms are necessary. To attain them, first form the integer path
+\[
+ Y_t=\begin{cases}
+ \lceil A_t-A_i\rceil,&t\le i,\\
+ \lfloor A_t-A_i\rfloor+h,&t>i.
+ \end{cases}
+\]
+Subtract $Y_0$ to set the origin. It is nondecreasing through the join. For an interval on a single side the rounding excess is less than one. For a crossing interval the initial endpoint rounds upward and the final endpoint downward before the $h$ allowance. All interval inequalities follow. Its total is
+\[
+ \lfloor A_n-A_i\rfloor+\lfloor A_i\rfloor+h\ \ge\ \lfloor A_n\rfloor\ \ge D.
+\]
+The target interval initially carries $\lfloor A_j-A_i\rfloor+h$. Remove whole increments outside the target first, then inside as needed to reach the desired total. Decreasing any increments preserves all upper bounds. The surviving target count is exactly the claimed minimum.
+\end{proof}
+
+When $h=0$, two slots with allowances $1/2,1/2$ cannot carry an integer total of one. The positive-slack condition matters.
+
+\secstart{Computing the burst bound across blocks}
+For each block with a fixed receipt history summarize four quantities. Let $z$ be total demand minus receipts. Let $p,s,m$ be the largest possible net demand on a prefix, suffix and arbitrary subinterval respectively, allowing empty intervals. Different maxima can use different histories.
+
+\begin{proposition}[Linear scan and composition]
+One block takes linear time. For adjacent independent blocks with summaries $(z,p,s,m)$ and $(w,q,r,u)$, the combined summary is
+\[
+ (z+w,\ \max(p,z+q),\ \max(r,s+w),\ \max(m,u,s+q)).
+\]
+\end{proposition}
+\begin{proof}
+Prefix and suffix values follow by fixing one endpoint in the previous theorem. For an end $j$, split starts $i<j$ according as $A_j-A_i\ge D-h$ or the reverse strict inequality. On the first part, demand can reach $D$. The greatest net uses the latest such start because $S$ is nondecreasing. On the other part the best value is
+\[
+ h+\left\lfloor A_j-S_j-\min_i(A_i-S_i)\right\rfloor,
+\]
+since receipts are integer and the floor is monotone. The split advances monotonically. The same queue as in Section~4 maintains the active minimum. Include zero for the empty segment.
+
+A combined prefix can end on the left or consume the whole left and a right prefix. A suffix is symmetric. Any segment crossing the join is a left suffix plus a right prefix. Their maxima can be realized together because histories of different blocks are independent and totals are fixed. This proves the formula. Repeated merging takes linear total work.
+\end{proof}
+
+\topic{Choosing the slack retrospectively.}
+For observed increments, the necessary real excess is $\max_{i\le j}(X_j-X_i-A_j+A_i)$. Compute it by the positive-part recurrence of Section~2. Round the largest training value up and require at least one. Testing later blocks with their own known totals checks coverage under a fixed slack. It does not forecast those totals.
+
+\secstart{Replication on two railway rate series}
+Weiss et al.\ report measurements on railway fiber \cite{rail,raildata}. The public files span 24 January to 13 February 2023 and contain 16,555 COW and 11,050 T12 rate readings. For each positive time gap, multiply seconds by the earlier normalized rate, then repeat with the later one. We use billionths of a normalized rate-second as the count unit. These are proxies for supply. Absolute throughput and application demand cannot be recovered from this operation.
+
+Use a modeled rate of 0.95 and cap of 1.045. Report exact nominal totals every 64 gaps and at the end. The three capacity columns below are in normalized rate-seconds, rounded after optimization.
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Series & Rate held & Minimum & Flat & Maximum & Max/flat\\
+\midrule
+T12 & Earlier & 96.799 & 207.482 & 1,903.222 & 9.173\\
+T12 & Later & 105.574 & 176.550 & 1,868.275 & 10.582\\
+COW & Earlier & 740.930 & 1,064.669 & 1,658.827 & 1.558\\
+COW & Later & 815.536 & 1,161.621 & 1,717.258 & 1.478\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Where the first ratio comes from.}
+The maximum for T12 with earlier readings occurs on $(6535,6650]$, from 09:41:50 to 14:54:30 UTC on 5 February. The excess above flat is 1,695.740. The sharp supply-independent bound of Section~10 is 1,979.800 for these demand constraints. A path attaining the upper reserve need not be typical. No attempted request series accompanies these supplied measurements.
+
+\topic{Dependence on the reporting clock.}
+Move the first boundary through all 64 possible offsets, keeping both partial ends. For earlier T12 the minimum, median and maximum ratios are 7.898, 8.735 and 9.444. For earlier COW they are 1.520, 1.587 and 1.624. Instead, place boundaries at the first reading on or after each 15-minute, one-hour or three-hour mark from the start. Earlier T12 gives 1.577, 3.461 and 8.974. A count of samples is a poor substitute for a duration here.
+
+\secstart{What Cambridge records and what we infer}
+The Cambridge network study describes a 100G application using the TREL--CAPE global key store and replenishment around an 800-key threshold toward 1,000 keys \cite{cam,camdata}. The inventory series underlying Figure~3b contains 73,394 readings on 28--29 March 2018. From the first 1,000-key fill at second 26, we use 73,370 gaps spanning 86,374 seconds. Of these, 60,366 last one second and 13,004 last two. The maximum decline from any prior level is 201 keys. This fact needs no flow reconstruction.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Inventory change & $-1$ & $0$ & $+199$ & $+200$\\
+\midrule
+Frequency & 37,262 & 35,922 & 101 & 85\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{A conditional identification argument.}
+Assume one constant integer credit $B$ on each positive step, no other receipts, no loss, spill or expiry, and zero or one served withdrawal per gap. A $+199$ step implies $B\in\{199,200\}$ and a $+200$ step implies $B\in\{200,201\}$. Thus $B=200$. Subtract the observed change from the inferred receipts in each gap. The totals reconcile exactly,
+\[
+ 1{,}000+186\cdot200-37{,}363=837.
+\]
+The 37,363 count is conditional. Refused requests would never lower the inventory. Adding arbitrary refused attempts to a served-only record can leave every inventory reading unchanged.
+
+\topic{Timing cross-check.}
+From three accompanying cumulative one-time-pad traffic counters, drop missing observations and exclude startup transfers. Increments above 10,000 bytes separate the large events from smaller ones, which never exceeded 1,479 bytes. Pair 44 direct and 142 first-relay events in time order with the 186 positive store changes. All agree within one second, 176 exactly. Using the other relay leg gives agreement within two seconds. The counters corroborate timing but cannot determine batch size, losses or refused demand.
+
+\secstart{What changing the refill rule changes}
+Start with the reconstructed binary withdrawals. Keep exact totals over consecutive groups of 8, 64 or 256 observed intervals, plus a short tail. The figure compares two worst-case replays with the same withdrawal constraints.
+
+\begin{center}
+\begin{picture}(430,131)
+\small
+\put(0,115){\makebox(80,10)[l]{Intervals}}
+\put(85,115){\makebox(290,10)[l]{Largest compatible post-slot deficit (keys)}}
+\color{pale}\linethickness{0.45pt}
+\multiput(90,20)(90,0){4}{\line(0,1){86}}
+\color{black}
+\put(90,1){\makebox(0,11){200}}
+\put(180,1){\makebox(0,11){240}}
+\put(270,1){\makebox(0,11){280}}
+\put(360,1){\makebox(0,11){320}}
+\put(0,88){\makebox(40,10)[r]{8}}
+\put(0,58){\makebox(40,10)[r]{64}}
+\put(0,28){\makebox(40,10)[r]{256}}
+\color{ink}\linethickness{2pt}
+\put(94.5,93){\line(1,0){6.75}}
+\put(94.5,63){\line(1,0){67.5}}
+\put(94.5,33){\line(1,0){281.25}}
+\put(101.25,93){\circle*{6}}
+\put(162,63){\circle*{6}}
+\put(375.75,33){\circle*{6}}
+\put(109,88){\makebox(30,10)[l]{205}}
+\put(170,58){\makebox(30,10)[l]{232}}
+\put(383,28){\makebox(30,10)[l]{327}}
+\color{copper}
+\multiput(94.5,33)(0,30){3}{\circle*{6}}
+\multiput(58,28)(0,30){3}{\makebox(29,10)[r]{202}}
+\end{picture}
+\end{center}
+\smallnote{\textbf{Figure 1.} \textcolor{ink}{Blue} fixes the receipt times. \textcolor{copper}{Orange} preserves each batch's delay after the trigger. The observed inventory decline was 201. The horizontal scale starts at 200 to resolve the difference.}
+
+\topic{Fixed receipts.}
+With exact 64-interval totals the attainable integer range is $[200,232]$. Allow each interior cumulative reading to move independently by one key and the range becomes $[199,234]$. An error of five gives $[199,242]$. If both meters retain only exact 64-interval totals with independent ceilings of one withdrawal and 200 receipts per slot, the upper endpoint becomes 265. This last relaxation allows splitting a receipt across slots.
+
+\topic{Triggered receipts.}
+Match the $k$th increase to the $(200k)$th reconstructed withdrawal. Delays of zero through three slots occur 2, 74, 93 and 17 times respectively. Moving those delays with their triggers gives a maximum of 202 at every width. Even retaining only the final total gives 202. The first 93 events have a maximum lag of three slots and none of the next 93 exceeds it. Using three slots for every batch also gives 202. The measured delays in wall time range from zero to four seconds. Under a five-slot sensitivity case the maximum at width 64 rises to 204. This within-day check reuses the inferred counts. It cannot establish how the controller would behave on a new workload.
+
+\secstart{A cap can pass or fail on the same day}
+The railway model uses a 10\% peak allowance. For Cambridge define a flat schedule within each known block by its inferred total divided by its duration. At the native cadence, every one of the 1,146 positive 64-interval blocks contains a withdrawal above 110\% of its slot's nominal amount. The fluid worst-to-flat ratio of $206.532/201.724=1.024$ is consequently a counterfactual. Even removing the peak limit yields only $264/201.724=1.309$ with those totals and fixed receipts.
+
+\topic{A bound before optimization.}
+The two largest block totals sum to 66. The largest observed drop between block boundaries is 200. Every compatible fixed-receipt schedule, including flat, needs at least 200. Section~10 therefore bounds the ratio by $1+66/(11\cdot200)=1.03$ at the fluid ceiling and by $1+66/200=1.33$ without it.
+
+\topic{Holding the report totals fixed.}
+Create 22 reports of 3,840 seconds and a final 1,894-second block. Aggregate both flows into slots using the first sample at or after each boundary. Verify identical duration, receipts and withdrawals in every report across grids. A failure means a report contains at least one slot above 110\%. Floor each slot cap to obtain the integer ranges when the replay passes.
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Slot & Count & Failed / 23 & Replay & Flat & Integer range\\
+\midrule
+Native & 73,370 & 23 & 201 & 253.75 & ---\\
+5 s & 17,275 & 23 & 201 & 252.08 & ---\\
+10 s & 8,638 & 23 & 201 & 250.00 & ---\\
+15 s & 5,759 & 13 & 201 & 250.00 & ---\\
+30 s & 2,880 & 0 & 201 & 250.00 & $[200,399]$\\
+60 s & 1,440 & 0 & 200 & 250.00 & $[200,439]$\\
+120 s & 720 & 0 & 200 & 250.00 & $[200,476]$\\
+240 s & 360 & 0 & 200 & 200.43 & $[200,458]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Capacities are in global key counts, with fractional amounts for the flat comparison. A dash withholds the integer interpretation because the inferred schedule violates its cap. Coarser netting can conceal a decline that was visible inside a slot.}
+
+\secstart{Why alignment matters}
+The first passing aligned grid in Section~16 uses 30-second slots. Now retain every report boundary, shift interior slot edges by each integer offset, and snap forward to the next available reading. Offset zero means the aligned grid. For every phase test the full record, then repeat excluding the first and last slot of each report to isolate the effect of short edges.
+
+\begin{center}
+\begin{picture}(427,133)
+\small
+\put(0,117){\makebox(65,10)[l]{Slot}}
+\put(63,117){\makebox(225,10)[l]{Share of offsets passing all reports}}
+\put(315,117){\makebox(99,10)[l]{Passing / tested}}
+\color{pale}\linethickness{0.4pt}
+\multiput(63,4)(120,0){3}{\line(0,1){106}}
+\color{black}
+\put(0,93){15 s}\put(0,73){30 s}\put(0,53){60 s}\put(0,33){120 s}\put(0,13){240 s}
+\put(316,93){0 / 15}\put(316,73){2 / 30}\put(316,53){27 / 60}
+\put(316,33){87 / 120}\put(316,13){207 / 240}
+\color{copper}\linethickness{3.7pt}
+\put(63,79){\line(1,0){104}}\put(63,59){\line(1,0){240}}
+\put(63,39){\line(1,0){240}}\put(63,19){\line(1,0){240}}
+\color{ink}
+\put(63,74){\line(1,0){16}}\put(63,54){\line(1,0){108}}
+\put(63,34){\line(1,0){174}}\put(63,14){\line(1,0){207}}
+\end{picture}
+\end{center}
+\smallnote{\textbf{Figure 2.} \textcolor{ink}{Lower blue bars and counts} include edges. \textcolor{copper}{Upper orange bars} exclude them. Vertical guides mark 0, 50 and 100\%. The two passing 30-second phases are 0 and 9 seconds. Excluding edges admits 13 of 30.}
+
+\topic{Why averaging helps a ceiling.}
+Within a fixed report, if all fine slots satisfy a time-proportional ceiling then summing preserves it on a coarser union. The converse fails since a busy slot may merge with an idle one. With fractional loads every feasible coarse slot can in turn be spread proportionally over its finer slots. Preserving the old endpoints shows that the worst fluid deficit cannot increase on a nested coarsening with fixed reports. Integer floors can prevent this lifting. Even with exact counts the ratio can rise when the flat denominator falls.
+
+\topic{What changes if we keep 64 slots?}
+Keep 64 slots per report while widening a slot to 600 seconds. Only three reports remain. The worst fluid ratio rises to $3{,}055.42/259=11.797$, but the reconstructed replay is $196/259=0.757$. The larger multiplier reflects a different observation model. It cannot validate a realized railway demand ratio.
+
+\secstart{A small burst allowance on the same trace}
+Return to native readings. Set $r_i=1.1D\,\Delta t_i/T$ within each block of duration $T$ and inferred total $D$. Use the first $\lfloor m/2\rfloor$ of $m$ blocks for the slack calculation in Section~12. Count later blocks that violate the resulting interval rule. Keep the receipt history fixed when calculating the maximum.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Block & Fitted $h$ & Violations at 1 & Later failures & Worst & Replay\\
+\midrule
+8 gaps & 2 & 364 & 0 / 4,586 & 205 & 201\\
+64 gaps & 2 & 787 & 0 / 574 & 209 & 201\\
+256 gaps & 30 & 283 & 0 / 144 & 278 & 201\\
+3,840 s & 2 & 23 & 0 / 12 & 504 & 201\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallnote{Violations at one key count blocks in the entire record. The last row uses clock boundaries. It retains the same native gaps as every other row. Worst and replay are post-slot reserves in keys.}
+
+\topic{One key makes a difference.}
+In the 64-gap case the largest excess is $109/95$ keys in both halves. A one-key allowance excludes 787 blocks. A two-key allowance admits the entire reconstructed record. Its worst reserve of 209 differs from the binary model's 232. An interval limit controls brief concentrations across many adjacent slots. It also permits more than one withdrawal within a slot, so these two feasible sets need not be nested.
+
+\topic{Why two keys cannot be a universal setting.}
+For 256-gap blocks the maximum training excess reaches $43{,}857/1{,}495$ while the later maximum is $337/303$. A slack chosen from the first period can therefore be much larger than needed later. Likewise the same fitted slack of two gives 209 or 504 under different reporting schedules.
+
+All model choices were explored on this record. The chronological split is a diagnostic within a single day. It provides no population coverage estimate. A new period, with the model and cadence frozen in advance, is needed for predictive validation.
+
+\secstart{Verification and reproducibility}
+The implementation uses integer arithmetic for meter constraints, critical intervals and witnesses. Railway rates are read as decimals. Fluid computations use a common denominator from the block durations, with floating-point conversion only for descriptive statistics and display. Time costs count arithmetic operations. Large common denominators can increase bit complexity.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Test family & Exhaustive cases & Additional seeded cases\\
+\midrule
+Fixed supply, banded withdrawals & 219,661 & 2,000\\
+Two independent meter paths & 20,881 & 3,000\\
+Delayed batches & 17,948 & 1,000\\
+Integer burst summaries & 4,316 & 5,000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Enumeration.}
+For the first row enumerate through three slots with caps in $\{0,1,2\}$, ordered band endpoints in $\{0,1,2,3\}$ and supplies in $\{0,2\}$. The suite rejects 131,660 inconsistent inputs and checks the remaining 88,001 against direct enumeration, including a witness for each reserve. The delayed-batch cases use binary paths through seven slots, ordered feasible extremes with matching totals, $B$ from one to four and all allowed lag sequences.
+
+\topic{Separate checks.}
+A second implementation constructs 92,841 integer interval witnesses, checks 1,000 two-block merges, enumerates 4,000 further paired-meter cases and reconstructs 6,485 reserve witnesses. An optional linear program verifies minima on the Cambridge comparisons. It keeps meter and receipt boundaries and the instants before receipts, with summed step limits between retained points. Within a receipt-free stretch a maximum deficit can end at its right boundary and start at its left. For any fixed integer reserve the constraints have integer difference bounds, so flooring all feasible cumulative values preserves them. Rounding the continuous optimum up therefore gives the minimum integer capacity. The independent checks matched 18 grid settings and three native widths.
+
+\topic{Replay.}
+The accompanying repository provides source digests, expected JSON, the complete scripts and this document's source. Input files come from the original deposits. No key values enter the analysis. We transformed the rate and counter files cited in \cite{raildata,camdata} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\secstart{Prior results and scope of the contribution}
+The full-record recurrence is classical storage sizing. Sequent-peak reservoir methods \cite{reservoir} and backlog bounds in deterministic network calculus \cite{network} supply direct precedents. The latter also motivates an affine traffic envelope. Cumulative meter constraints are a special case of temporal difference constraints \cite{temporal}. The moving extrema are related to constrained heaviest-segment algorithms \cite{segment}. The paper makes no priority claim for these components.
+
+\topic{Inventory and feedback.}
+Bounded uncertain demand is established in robust inventory optimization \cite{robust}. Fixed-quantity orders and lead times have a substantial literature, including stochastic models with emergency orders \cite{orders}. The trigger rule here is deliberately narrower. Its input is a finite collection of incomplete cumulative readings and a lag assigned to each successive batch. The objective is the largest post-slot deficit over histories consistent with those readings.
+
+\topic{Quantum key management.}
+Weiss et al.\ investigate key storage depletion through simulation \cite{depletion}. Chaudhary et al.\ study key reservoirs on intermittently available optical resources \cite{opp}. Recent work addresses buffer-aware relay assistance \cite{relay} and capacity allocation across hybrid networks \cite{rejo}. These studies address reliability and active management. Our calculation concerns a finite historical record. It cannot assign a probability to the worst path or certify that a relay can supply it.
+
+\topic{Difference from the earlier paper.}
+The earlier work \cite{prior} includes the exact-block upper calculation and the original T12 ratio. Here we add banded readings, constructive identification of all integer reserves, independent supply uncertainty, a delayed-trigger formula and an integer burst analysis. The Cambridge comparison exposes the consequence of fixing a receipt calendar when replenishment responds to consumption.
+
+The comparison covered the cited literatures and their closely related terminology. A different formulation may contain an equivalent algorithm. The useful claim is that these explicit formulas, proofs and field replays can be tested together. A claim of first discovery would require a wider review.
+
+\secstart{A test that could settle the field question}
+For a prospective test, the operator should retain synchronized nonsecret counts at the finest permitted resolution. The following pairs resolve different ambiguities.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.36\linewidth}X@{}}
+\toprule
+Record together & Question answered\\
+\midrule
+Attempts, retries, refusals and fulfilled withdrawals & Does the served history hide unmet requests or repeated attempts?\\
+Usable deliveries, discarded overflow, expiry and losses & Does a stock decrease count service, or did material leave the store for another reason?\\
+Trigger time, receipt time, batch size and route & Can one reuse delay by batch index across periods and routes?\\
+Time precision, ordering and meter resets & Can two events net within a slot, and do differences represent counts?\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\topic{Falsification protocol.}
+Fix units, workload class, report boundaries, peak rule, lag model and comparison dates before inspecting a second trace. Hide interior readings. Compute the feasible range, expose the full trace, and test every assumption separately. A compatible fixed-supply history outside the interval would contradict the calculation. A longer delivery lag challenges the feedback model. An attempted-load spike absent from the served record challenges the reconstruction. Each outcome calls for a different correction.
+
+Report both $R_+/R(N,S)$ and the actual attempted-load ratio under the same declared receipt convention. When the flat reserve is zero, publish the absolute difference. For a reactive policy, evaluate a separate replay with delays measured independently of the record being scored.
+
+\topic{Conclusion.}
+The $9.17\times$ figure is reproducible as a sensitivity calculation. Neither public deposit establishes it as a realized requirement. In Cambridge, a change in refill assumptions moves the 64-gap worst case by 30 keys. For an operator deciding which telemetry to retain, recording the trigger and delivery times may be as informative as collecting more withdrawal samples.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{3pt}
+\bibitem{prior} E. Uribe. \emph{How Much Key Material Must a Link Hold?} Working paper, v2, 2026, Sections 21--22.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/f6b72c489c9a709c8bfce737d0540acec6f6d70b/quantum-transition/Quantum-Reserve.pdf}{Archived version}.
+\bibitem{network} J.-Y. Le Boudec and P. Thiran. \emph{Network Calculus}. Springer, 2001. \href{https://leboudec.github.io/netcal/}{Author edition}, Chapters 1.4--1.5.
+\bibitem{rail} J. Weiss et al. Performance assessment of fiber-optic railway infrastructure QKD testbed by upper bounded deviation method. \emph{Quantum Information Processing} 25, 187 (2026). \href{https://doi.org/10.1007/s11128-026-05215-z}{doi:10.1007/s11128-026-05215-z}.
+\bibitem{raildata} J. Weiss. Railway testbed normalized rate data. Zenodo. \href{https://doi.org/10.5281/zenodo.15873852}{doi:10.5281/zenodo.15873852}. Files \texttt{data\_T12.txt} and \texttt{data\_COW.txt}.
+\bibitem{cam} J. F. Dynes et al. Cambridge quantum network. \emph{npj Quantum Information} 5 (2019), Figure 3b. \href{https://doi.org/10.1038/s41534-019-0221-4}{doi:10.1038/s41534-019-0221-4}.
+\bibitem{camdata} J. F. Dynes et al. Data relating to Cambridge Quantum Network. University of Cambridge, Apollo. \href{https://doi.org/10.17863/CAM.44524}{doi:10.17863/CAM.44524}. Files \texttt{3b\_1.txt} through \texttt{3b\_4.txt}.
+\bibitem{reservoir} R. M. Vogel and J. R. Stedinger. Generalized storage-reliability-yield relationships. \emph{Journal of Hydrology} (1987). \href{https://doi.org/10.1016/0022-1694(87)90184-3}{doi:10.1016/0022-1694(87)90184-3}.
+\bibitem{temporal} R. Dechter, I. Meiri and J. Pearl. Temporal constraint networks. \emph{Artificial Intelligence} 49 (1991). \href{https://doi.org/10.1016/0004-3702(91)90006-6}{doi:10.1016/0004-3702(91)90006-6}.
+\bibitem{segment} Md. Shafiul Alam and A. Mukhopadhyay. Algorithms for the problems of length-constrained heaviest segments (2011). \href{https://arxiv.org/abs/1108.4972}{arXiv:1108.4972}.
+\bibitem{robust} D. Bertsimas and A. Thiele. A robust optimization approach to inventory theory. \emph{Operations Research} 54 (2006). \href{https://doi.org/10.1287/opre.1050.0238}{doi:10.1287/opre.1050.0238}.
+\bibitem{orders} O. Boxma, D. Perry and W. Stadje. Stationary analysis of an $(R,Q)$ inventory model with normal and emergency orders. \emph{Journal of Applied Probability} 60 (2023). \href{https://doi.org/10.1017/jpr.2022.43}{doi:10.1017/jpr.2022.43}.
+\bibitem{depletion} J. Weiss et al. Key storage depletion analysis in quantum key distribution systems using Markov Chain Monte Carlo simulation. \emph{Physica Scripta} (2026). \href{https://doi.org/10.1088/1402-4896/ae4f3a}{doi:10.1088/1402-4896/ae4f3a}.
+\bibitem{opp} S. Chaudhary et al. Opportunistic QKD. Preprint (2026). \href{https://arxiv.org/abs/2604.12982}{arXiv:2604.12982}.
+\bibitem{relay} F. Lauterbach, M. Mehic and M. Voznak. Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply. \emph{Optical Switching and Networking} (2026). \href{https://doi.org/10.1016/j.osn.2026.100878}{doi:10.1016/j.osn.2026.100878}.
+\bibitem{rejo} P. P. Rejo et al. Orchestrating key scarcity. Preprint (2026). \href{https://arxiv.org/abs/2610.27332}{arXiv:2610.27332}.
+\end{thebibliography}
+
+\end{document}
