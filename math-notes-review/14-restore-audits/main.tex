@@ -1,0 +1,1520 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What Does a Clean Restore Drill Certify?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, restore testing, acceptance sampling, minimax design},pdfsubject={Minimax sampling of clustered backups under a hard budget}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape What does a clean restore drill certify?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Reliability theory \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries What Does a Clean Restore Drill Certify?\par}
+\vspace{7pt}
+{\large Minimax sampling of clustered backups under a hard budget\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/14-restore-audits}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Restore-Audits.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+An operator restores a random subset of backups, validates selected
+objects and sees no failures. How many failed objects can the operator
+rule out when the cost of opening an archive limits coverage?
+We study a fixed inventory of equally sized archives, a hard budget
+on every drill and a cap on validations per opened archive. No
+probabilistic model of how failures cluster is required. We reduce
+the design problem to a finite matrix with exact rational entries,
+derive successively stronger lower bounds by conditioning on partial
+failure patterns, and give matching witnesses for a concrete decision.
+With ten archives of eight objects, a setup cost of three checks, a
+depth cap of five and a budget of 65 checks, every fixed depth profile
+can miss five failures with probability above 5\%. A randomized choice
+between two profiles reduces the sharp worst risk to 4.6972\%.
+A simple five-in-eight rule achieves 4.7321\%. Losing just one result
+uniformly at random pushes even the redesigned optimum above 5\%.
+If any one selected failure can go unreported, the optimum becomes
+21.4332\%. We give an executable audit of all certificates, a
+measurement-cost example grounded in a published backup pricing
+scenario, and explicit limits on what a clean drill says about future
+recovery.
+\end{abstract}
+
+\noindent\textbf{Keywords}\quad acceptance sampling, disaster recovery,
+finite populations, minimax design, cluster sampling, missing results
+
+\section{The decision behind a clean report}
+
+A recovery team has time to mount a few large backup images and check
+many objects inside each one. A second team proposes mounting every
+image and checking fewer objects per image. Either plan will produce
+an impressive list of completed checks. Both teams want to make the
+same statement after a clean drill. If five or more objects in the
+inventory had been unrestorable, the chance of issuing a clean report
+would have been at most one in twenty.
+
+Neither the number of checks nor the number of opened images settles
+this question. A schedule that opens few images can miss a concentration
+of failures in one image. A schedule that opens every image spends more
+of the budget on setup and can miss failures spread over several images.
+In the example we develop below, the distinction changes whether the
+team can make its statement. Even the best single depth profile fails
+the requirement. Randomizing the profile itself, in addition to drawing
+the images and objects randomly, succeeds without increasing the budget.
+
+The motivating question is how much a small set of observations can
+certify about a much larger object. The spot-checking theme of
+Anthropic's Note 204~\cite{note} suggested asking this question about
+restore drills. The mathematical setting here is acceptance sampling
+on a fixed list of restore outcomes. We make no inference about
+cryptographic algorithms or their strength. An encrypted backup is
+tested through the organization's authorized recovery path. A pass requires a successful restore and application validation.
+
+\subsection{What the operator will decide}
+
+We use a binary reporting rule. A drill issues the proposed certificate
+only if every required validation passes. A failure or an unaccounted
+result ordinarily triggers investigation and withholds the certificate.
+The probability we limit is the chance of \emph{issuing} that certificate
+when the inventory contains at least the specified number of failed
+units. Chance here comes from the audit design, even if an entire
+archive shares a single operational cause of failure.
+
+Three design decisions must be separated. First choose the target
+inventory and a validation rule which decides what one failure means.
+Next choose a sampling design and a reporting rule before examining
+responses. Only then evaluate the evidence from the actual drill.
+Changing the target from ten selected images to all company backups,
+or replacing a selected but inaccessible object with an easier one,
+changes the experiment.
+
+A concrete convention may help. One object is a named application
+fixture at a specified recovery point. A validation brings the
+fixture into an isolated environment through approved processes,
+loads it, and checks a predeclared application invariant against an
+independently maintained expected result. If a mount fails and the
+protocol regards all requested objects within that mount as failed,
+that event supplies multiple failures with perfectly dependent
+outcomes. No independence assumption is needed. If a mount can fail
+because of a transient capacity limit caused by the number of other
+mounts sampled, the fixed-outcome model may be inappropriate. We
+discuss this boundary in Section~\ref{sec:scope}.
+
+\subsection{Main results}
+
+The paper develops three calculations. The first gives an exact
+reduction from labeled, possibly sequential zero-failure drills to
+distributions over short lists of depths. An all-clean execution path
+captures the false-certificate probability of a large class of adaptive
+procedures. The second calculation constructs a sequence of lower
+bounds by specifying part of the failed inventory and completing it
+uniformly at random. The sequence joins a familiar pooled sampling
+bound to the exact clustered optimum and gives a diagnostic for claims
+based only on the number of items tested. The third calculation
+quantifies the cost of treating missing validations as successes.
+The answer changes substantially with the mechanism by which results
+go missing.
+
+The worked case includes a small rational certificate that can be
+verified without trusting a numerical solver. Its scale comes in part
+from a public restore-testing example. The validation units, processing
+costs and budget are explicit scenario assumptions. We have no production
+failure sample and report no provider failure rate.
+
+\section{Finite inventory, cost and risk}
+
+There are $m$ labeled archives and $n$ labeled units per archive, with
+$N=mn$. Let $\Omega$ be the set of $N$ archive-unit pairs and
+$F\subseteq\Omega$ the set of units which would fail validation under
+the stated drill conditions. Let $K$ be a prespecified positive integer
+no greater than $N$. The claim of interest is $|F|<K$.
+
+Each newly opened archive costs $c\ge0$ tokens. Every distinct unit
+validated in it costs one further token. A drill can validate at most
+$L$ units in one archive, where $1\le L\le n$, and has budget $B$.
+Take $B,c$ to be nonnegative integers for the enumeration algorithm.
+The mathematical arguments extend directly to real costs by using
+integer feasible depths. For a sample $S$ write $t_i$ for the number
+of selected units in archive $i$ and put
+\begin{equation}
+ d(t)=\sum_{i=1}^m t_i,\qquad
+ s(t)=\sum_{i=1}^m 1_{\{t_i>0\}},\qquad
+ d(t)+c\,s(t)\le B,\qquad 0\le t_i\le L .
+ \label{eq:budget}
+\end{equation}
+This is a pathwise budget. A policy that occasionally exceeds $B$ in
+exchange for low average cost lies outside the model.
+
+We require a clean drill on a flawless inventory to issue a certificate.
+This convention excludes the uninformative rule that never certifies.
+For the basic test, a preselected sample certifies if and only if
+$H=|S\cap F|=0$. Let $\mathcal D$ denote its distribution, chosen
+independently of $F$. Define
+\begin{equation}
+ R_K(\mathcal D)=\max_{\substack{F\subseteq\Omega\\ |F|\ge K}}
+         \PP_{\mathcal D}(S\cap F=\varnothing),\qquad
+ V_K=\min_{\mathcal D} R_K(\mathcal D),
+ \label{eq:risk}
+\end{equation}
+where all samples drawn by $\mathcal D$ satisfy \eqref{eq:budget}.
+The empty sample is allowed so the definition also covers budgets
+too small to open one archive. It gives risk one.
+
+\begin{lemma}[Exactly $K$ failed units suffice]\label{lem:monotone}
+In \eqref{eq:risk} the maximum equals the maximum over $|F|=K$.
+The same reduction holds for a report issued when $H\le g$ for a
+fixed integer $g\ge0$.
+\end{lemma}
+
+\begin{proof}
+For every realized $S$, adding elements to $F$ cannot decrease $H$.
+Every set of size greater than $K$ contains a $K$-subset. The report
+indicator of the larger set is bounded above by that of the subset.
+Take expectations and maximize.
+\end{proof}
+
+For a fixed design $R_K$ is nonincreasing in $K$. The minimax
+value has the same monotonicity. Increasing $B$ or $L$ can only
+enlarge the feasible policy set, so it cannot increase $V_K$.
+These observations permit sharp declarations of minimum budget and
+maximum tolerable incompleteness once the boundary cases are solved.
+
+\subsection{The confidence statement}
+
+Suppose the design guarantees $R_K(\mathcal D)\le\alpha$. Report
+$U=K-1$ on a clean drill and $U=N$ otherwise. For every fixed $F$,
+\[
+              \PP_{\mathcal D}\{|F|>U\}\le\alpha .
+\]
+If $|F|<K$ the event is empty. Otherwise it requires a clean certificate
+and is bounded by construction. Thus $U$ is a one-sided confidence
+bound for the inventory count in repeated use of the stated procedure.
+It says nothing by itself about the conditional probability of an
+inventory being bad given a clean report. That would require a model
+for the inventory before seeing the sample. Nor does a clean report
+guarantee that a particular critical object was among those successfully
+restored.
+
+If a service publishes a result only on successful days, the preceding
+coverage statement still refers to the original experiment. Conditioning
+on publication changes the denominator. A service-level decision should
+record the number of planned drills, completions, exceptions and
+withheld certificates separately.
+
+\subsection{Sequential execution with early termination}
+
+In practice a team can stop at the first failed result and investigate.
+It may also choose the next archive based on which checks have already
+passed. For the strict clean rule there is a useful simplification.
+
+\begin{theorem}[All-clean path]\label{thm:path}
+Consider a sequential policy whose choices depend on its independent
+randomness, previously queried identities and pass or fail indicators
+only. Suppose the policy respects \eqref{eq:budget} on every path,
+certifies on every all-pass path and never certifies after a failure.
+Then there is a distribution on feasible subsets with exactly the same
+certification probability for every fixed $F$.
+\end{theorem}
+
+\begin{proof}
+Fix all random choices in advance. Run the policy against a fictitious
+inventory in which every query passes, and record the distinct queried
+units as $S$. In the actual inventory, the run agrees with this
+fictitious execution until the first failed unit. If $F$ misses $S$,
+no divergence occurs and the policy certifies. If $F$ intersects $S$,
+the earliest such query prevents certification. Thus for every random
+seed the certificate indicator is $1_{\{S\cap F=\varnothing\}}$.
+The fictitious execution is feasible, so the induced law of $S$
+satisfies the same budget.
+\end{proof}
+
+An early stop can save work on a bad inventory. It cannot improve the
+best worst-case probability in \eqref{eq:risk} under this reporting
+rule. The argument uses only the all-clean path. It does not justify
+reducing every adaptive procedure that tolerates failures or receives
+additional signals such as response times. The missing-result
+extensions below optimize preselected samples.
+
+\section{An exact game on integer partitions}
+
+There are $\binom{N}{K}$ possible failed sets and potentially many more
+candidate samples of different sizes. The model has a useful symmetry.
+Permute the archives and independently permute the $n$ object labels
+within each archive. These permutations preserve the cost, depth cap
+and binary intersection rule. They also act transitively on sets with
+the same sorted list of within-archive counts.
+
+Let $\mathcal T$ contain the nonincreasing integer vectors $t$ satisfying
+\eqref{eq:budget}. We call such a vector a depth profile. A profile
+policy first assigns those depths uniformly to the labeled archives,
+then independently draws the prescribed number of distinct units
+uniformly in each archive. Let $\mathcal X_K$ contain the nonincreasing
+vectors $x$ of length $m$, with entries between zero and $n$ and
+sum $K$. Each $x$ describes a failure pattern. Denote the clean
+probability of profile $t$ against pattern $x$ by $M(t,x)$.
+
+\begin{theorem}[Symmetry reduction]\label{thm:game}
+The minimax risk over all labeled sample distributions is
+\begin{equation}
+ V_K=\min_{\pi\in\Delta(\mathcal T)}
+       \max_{x\in\mathcal X_K}\sum_{t\in\mathcal T}\pi_t M(t,x)
+     =\max_{\nu\in\Delta(\mathcal X_K)}
+       \min_{t\in\mathcal T}\sum_{x\in\mathcal X_K}\nu_x M(t,x).
+ \label{eq:game}
+\end{equation}
+Here $\Delta$ denotes the probability simplex on its argument. The
+same result holds for preselected samples and any common report rule
+depending only on $H$, provided the worst case reduces to $K$.
+\end{theorem}
+
+\begin{proof}
+Average an arbitrary sample distribution over a uniform relabeling.
+Against a fixed failed set the resulting probability is the average
+of the original probabilities against its relabelings. It cannot exceed
+the original worst risk. In an invariant sample distribution every
+sample having the same profile is equally likely, conditional on
+that profile. Uniform assignment of depths followed by independent
+within-archive sampling implements exactly that law. Against it, only
+the failure pattern matters. This proves the first expression.
+The second follows from finite linear programming duality applied to
+the first expression with an epigraph variable for its maximum.
+\end{proof}
+
+A fixed profile in \eqref{eq:game} already includes random assignment
+of depths and random draws of units. The term fixed in comparisons
+below refers to the sorted depth list. A deterministic list of named
+objects can perform far worse. If it leaves at least $K$ objects
+unchecked, all $K$ failures could lie outside that list and the
+worst probability is one.
+
+The distribution $\nu$ on the right of \eqref{eq:game} is a proof
+device. Its support describes failure patterns which jointly limit
+what any design can guarantee. It is unrelated to a forecast of how
+often these patterns occur. To certify a claimed optimum $v$, provide
+two probability vectors with
+\begin{equation}
+   \sum_t\pi_t M(t,x)\le v\quad\text{for every }x,\qquad
+   \sum_x\nu_x M(t,x)\ge v\quad\text{for every }t .
+ \label{eq:dual}
+\end{equation}
+Averaging either system against the other distribution forces equality
+on the opposing positive support. These are finite rational checks
+when the input data are rational.
+
+\subsection{Computing the entries}
+
+For $a$ draws within an archive with $b$ failed units, define the
+polynomial
+\[
+ P_{a,b}(z)=\frac{1}{\binom na}
+    \sum_{\ell=0}^{\min(a,b)}
+         \binom b\ell\binom{n-b}{a-\ell}z^\ell .
+\]
+Out-of-range binomial coefficients are zero. Conditional on the
+assignment of depths the numbers of selected failures in distinct
+archives are independent random variables because the sampling
+choices are independent. Their generating functions multiply. For a
+report tolerating up to $g$ selected failures, the matrix entry is
+\begin{equation}
+ M_g(t,x)=\frac1{m!}\sum_{\sigma}
+     \sum_{\ell=0}^g[z^\ell]\prod_{i=1}^m P_{t_{\sigma(i)},x_i}(z),
+ \qquad M=M_0 ,
+ \label{eq:entry}
+\end{equation}
+where $\sigma$ ranges over all archive permutations. No randomness
+of the failure indicators was used in this multiplication.
+
+The zero-hit factor for one archive is
+\[
+ P_{a,b}(0)=\frac{\binom{n-b}{a}}{\binom na}
+           =\frac{\binom{n-a}{b}}{\binom nb}.
+\]
+For $K\le n$, a concentration of all failures in one archive has
+clean probability
+\begin{equation}
+ M(t,(K,0,\ldots,0))=
+ \frac{\sum_i\binom{n-t_i}{K}}{m\binom nK}.
+ \label{eq:one}
+\end{equation}
+For $K\le m$, one failure in each of $K$ distinct archives has
+probability
+\begin{equation}
+ M(t,(1,\ldots,1,0,\ldots,0))=
+ \frac{\sum_{|J|=K}\prod_{i\in J}(n-t_i)}{\binom mK n^K}.
+ \label{eq:sep}
+\end{equation}
+At a fixed total draw count the first expression favors evenly
+distributed depths. The function $a\mapsto\binom{n-a}{K}$ has
+nonnegative discrete second differences for $K\ge2$. Balancing two
+unequal depths therefore cannot increase \eqref{eq:one}. By contrast,
+balancing two depths increases or preserves \eqref{eq:sep}. Holding
+the other factors fixed leaves a sum of a constant, a multiple of the
+two remaining untested counts' fixed sum and a nonnegative multiple
+of their product. That product rises on balancing. This tension
+helps explain the benefit of randomizing the depth profile.
+Intermediate failure patterns must also be checked.
+
+\subsection{Avoiding factorial enumeration}
+
+Only archives with positive failure counts need be matched explicitly.
+Write $x^+=(x_1,\ldots,x_r)$ for the positive entries. Let
+$T$ be the multiset of the remaining depths, $c_a(T)$ the multiplicity
+of $a$ in it, and $T-a$ the result of removing one copy. Define
+$C(T,x^+,g)$ as a count of admissible draws summed over ordered
+assignments of the positive entries to distinct archives. Then
+\begin{align}
+ C(T,x^+,g)
+ &=\sum_{a\in T_{\rm distinct}} c_a(T)
+   \sum_{\ell=0}^{\min(a,x_1,g)}
+      \binom{x_1}{\ell}\binom{n-x_1}{a-\ell}
+      C(T-a,x^+_{\rm tail},g-\ell),\label{eq:recur}\\
+ C(T,\varnothing,g)&=\prod_{a\in T}\binom na .\nonumber
+\end{align}
+In the base case the product uses multiplicity. Dividing the result
+by $(m)_r\prod_i\binom n{t_i}$ gives \eqref{eq:entry}, where
+$(m)_r=m!/(m-r)!$. To prove the recursion, condition on the assigned
+depth for the first positive failure count. There are $c_a(T)$ choices
+of a labeled archive with that depth and the two binomial factors
+count the choices of selected failed and successful units. Removing
+that archive leaves exactly the stated subproblem. Identical positive
+counts may be labeled arbitrarily because their common multiplicity
+cancels in the normalization.
+
+Caching results by remaining depths, positive suffix and tolerance
+allows many matrix entries to share calculations. At fixed starting
+profile the number of possible residual depth multisets is at most
+$\prod_a(1+c_a(T))$. The suffix length follows from how many archives
+have been removed. There are at most $g+1$ remaining tolerances.
+These bounds are useful for small depth caps. They do not promise
+a small optimization for arbitrarily many archives or large caps.
+
+\subsection{Removing dominated schedules}
+
+With exactly $s$ archives opened, we may increase depths up to a total
+\begin{equation}
+                   D_s=\min(sL,B-cs)
+ \label{eq:sat}
+\end{equation}
+whenever $D_s\ge s$. Couple each larger sample to the original by
+extending random within-archive lists. Extra draws cannot turn a
+detected failure into a clean result. Thus it suffices to consider
+positive partitions of $D_s$ into $s$ parts bounded by $L$, followed
+by $m-s$ zeros. If $D_s=sL$ and the unused budget can pay for another
+archive and one draw, and $s<m$, that full profile can also be
+discarded. When no positive schedule is feasible retain the empty
+one.
+
+This reduction preserves the optimum for both the strict rule and
+the fixed tolerance $H\le g$. A related coupling for a uniformly
+lost result appears in Section~\ref{sec:missing}. In the principal
+example these reductions leave 55 candidate rows and seven failure
+patterns, in place of $\binom{80}{5}=24{,}040{,}016$ individually
+labeled failed sets.
+
+\section{A hierarchy of partial failure patterns}
+\label{sec:hierarchy}
+
+A designer given only the number of validated objects may be tempted
+to use the probability from a simple random sample without replacement.
+We first locate this quantity as a lower bound. We then strengthen
+the bound by retaining some information about clustering. This gives
+an independent way to rule out optimistic claims, even on instances
+where solving the full design problem would be expensive.
+
+\subsection{The pooled floor and equality}
+
+Write $D_*=\max_{t\in\mathcal T}d(t)$. If the $K$ failed objects
+are placed uniformly over all $K$-subsets, every deterministic sample
+of size $d$ misses all of them with probability
+\begin{equation}
+                  Q_K(d)=\frac{\binom{N-d}{K}}{\binom NK}.
+ \label{eq:pooled}
+\end{equation}
+The average over this population of failure patterns is a lower bound
+on the worst risk. Since $Q_K$ is nonincreasing, we obtain
+\begin{equation}
+           R_K(\mathcal D)\ge \E_{\mathcal D} Q_K(d(S))
+                     \ge Q_K(D_*) .
+ \label{eq:floor}
+\end{equation}
+Here $d(S)$ denotes the cardinality of the sample. The second inequality
+uses the hard cap on every realized cost.
+
+\begin{theorem}[When pooling is exact]\label{thm:equal}
+Assume $1\le K\le N-D_*$. Equality
+$R_K(\mathcal D)=Q_K(D_*)$ holds if and only if the sample size is
+$D_*$ almost surely and every $K$-subset has the same probability of
+being contained in the untested set. In that case, every $j$-subset
+with $0\le j\le K$ has probability
+$\binom{N-D_*}{j}/\binom Nj$ of being untested.
+\end{theorem}
+
+\begin{proof}
+For $d<D_*$ the difference $Q_K(d)-Q_K(d+1)$ is
+$\binom{N-d-1}{K-1}/\binom NK>0$. Hence equality in the second step
+of \eqref{eq:floor} forces constant size. Equality of the maximum and
+the average in the first step forces the same value for every failed
+$K$-set, since every such set has positive weight. These conditions
+also suffice.
+
+For the final statement fix a $j$-set $J$ and sum the indicators that
+the $K$-sets containing $J$ are untested. If $J$ is untested, exactly
+$\binom{N-D_*-j}{K-j}$ of them are untested. Otherwise none are.
+Taking expectations and dividing gives
+\[
+ \PP(J\text{ untested})=
+  \frac{\binom{N-j}{K-j}Q_K(D_*)}
+       {\binom{N-D_*-j}{K-j}}
+   =\frac{\binom{N-D_*}{j}}{\binom Nj}.
+\]
+\end{proof}
+
+This is a weighted version of the familiar incidence balance of
+a combinatorial design~\cite{block}. It is a useful obstruction to
+attaining the pooled floor. In a system where all maximum-size profiles
+leave several archives unopened, untested pairs within an archive can
+be overrepresented. Equality at any $K\ge2$ in the theorem requires
+the correct pair frequency as well. If $D_*>N-K$ the pooled floor
+is zero and the strict-size part of the proof need not hold.
+
+\subsection{Condition on a small pattern, then complete it}
+
+For $0\le j\le K$ let $a\in\mathcal X_j$ specify the pattern of $j$
+marked failures. Select a labeled set with that pattern uniformly among
+its relabelings. Complete it to a $K$-set by choosing $K-j$ of the
+remaining $N-j$ objects uniformly without replacement. Define
+$C_j(t,a)$ to be the clean probability against this random completion.
+The case $j=0$ places all $K$ failures uniformly. With $j=K$ no
+completion is necessary and $C_K=M$.
+
+For the strict clean rule, conditioning on missing the marked failures
+gives
+\begin{equation}
+ C_j(t,a)=M(t,a)\,
+              \frac{\binom{N-j-d(t)}{K-j}}{\binom{N-j}{K-j}} .
+ \label{eq:complete}
+\end{equation}
+Take the right side as zero when $N-j<d(t)$. If the sample misses
+the marked failures, all $d(t)$ sampled objects remain among the
+$N-j$ candidates for completion. This explains the factor and why
+using a fresh independent population for the additional failures
+would give the wrong answer.
+
+For the rule $H\le g$ let $p_h(t,a)$ be the probability of exactly
+$h$ hits among the marked failures. Write
+\[
+  \mathcal H(U,D,b,r)=
+  \frac{\sum_{i=0}^{\min(b,D,r)}
+    \binom bi\binom{U-b}{D-i}}{\binom UD}
+\]
+for the chance of at most $r$ hits in $D$ draws from $U$ objects
+with $b$ marked. Only terms with $p_h>0$ need be evaluated. The
+completed probability becomes
+\begin{equation}
+ C_{j,g}(t,a)=\sum_{h=0}^{\min(j,d(t),g)}
+  p_h(t,a)\,\mathcal H(N-j,d(t)-h,K-j,g-h).
+ \label{eq:completemiss}
+\end{equation}
+Exactly $d(t)-h$ of the selected objects are still eligible for the
+uniform completion. The same recursion \eqref{eq:recur} provides the
+small-pattern hit probabilities by differencing cumulative entries.
+
+\begin{theorem}[Nested lower bounds]\label{thm:hierarchy}
+Let $W_{j,g}$ be the value of the game \eqref{eq:game} with columns
+$\mathcal X_j$ and entries $C_{j,g}$. Let $V_{K,g}$ denote the
+full preselected value for $H\le g$. Then
+\begin{equation}
+ W_{0,g}=W_{1,g}\le W_{2,g}\le\cdots\le W_{K,g}=V_{K,g}.
+ \label{eq:series}
+\end{equation}
+In particular $W_{0,0}=Q_K(D_*)$. Any design $\pi^{(j)}$ optimal
+at level $j$ gives the upper bound
+\[
+       V_{K,g}\le U_{j,g}:=
+       \max_{x\in\mathcal X_K}\sum_t\pi_t^{(j)}M_g(t,x).
+\]
+\end{theorem}
+
+\begin{proof}
+Complete a $j$-pattern in two steps. Choose one more failure uniformly
+from the unmarked objects, then choose the remaining $K-j-1$
+uniformly from those left. Conditional on the new sorted pattern,
+the labeled set of $j+1$ marked failures is uniform among its
+relabelings by symmetry. The probabilities of the resulting patterns
+depend only on the preceding pattern and the archive sizes. They are
+independent of the schedule. Every column at level $j$ is therefore a
+convex combination of columns at level $j+1$, with the same coefficients
+for every row. Taking maxima over columns and then minima over rows
+of mixed strategies proves the inequalities.
+
+The uniform empty and single-mark experiments both produce a uniform
+$K$-set by transitivity on singletons. The endpoint $j=K$ is exact.
+The pooled floor follows because at $j=0$ there is just one column and
+a maximum-size sample minimizes it. Finally every policy obtained
+from a reduced game is feasible in the original one. Evaluating all
+full patterns against its support gives the asserted upper bound.
+\end{proof}
+
+The proof gives an explicit transition. If the marked pattern has
+$u_b$ archives with $b$ marks, the next mark goes to a member of that
+class with probability $u_b(n-b)/(N-j)$. Increment one such entry
+and reorder. This transition offers an independent check on the
+closed form \eqref{eq:completemiss}. The lower bounds can be used
+without computing any upper bounds. Evaluating $U_{j,g}$ still
+requires the full list of patterns, but only against the selected
+support. These upper bounds need not be monotone because the reduced
+games may pick different schedules at each step.
+
+\subsection{A two-column diagnostic at arbitrary $K$}
+
+For $m,n,K\ge2$ and the strict rule, two marked failures can be
+in the same or in distinct archives. Put $u_i=n-t_i$, $U=N-d(t)$
+and $A=\sum_i u_i(u_i-1)$. The two level-two entries are
+\begin{equation}
+ \frac{\binom{U-2}{K-2}}{\binom{N-2}{K-2}}
+ \left(\frac{A}{mn(n-1)},\
+       \frac{U(U-1)-A}{m(m-1)n^2}\right).
+ \label{eq:pair}
+\end{equation}
+For $U<K$ use the zero vector. The numerators count ordered untested
+pairs of each kind. Thus $W_{2,0}$ can be obtained by taking the
+lower envelope of finitely many lines in one mixing probability.
+The dual chooses a probability of a same-archive marked pair.
+Each profile then has a linear expected loss, and the best lower bound
+is the maximum over that probability of the minimum of these lines.
+
+For a fixed $s$ and $D_s$, the linear loss in \eqref{eq:pair} is
+affine in $A$. Only its two extremes need to be inspected.
+The smallest $A$ is attained by distributing the $D_s$ checks among
+the $s$ opened archives with depths differing by at most one. The
+largest $A$ is attained by giving each opened archive one check, then
+filling one at a time to $L$ until the residual budget is exhausted.
+Indeed $A$ differs from $\sum_i t_i^2$ by a constant at fixed total.
+Moving one unit from a larger to a smaller depth whenever their
+difference exceeds one decreases that sum. Moving one in the reverse
+direction under the bounds increases it, until at most one positive
+depth is strictly between one and $L$.
+
+It follows that the two-column lower bound for any $K$ needs no
+enumeration of partitions of $K$. At most two candidate lines per
+possible number of openings suffice after the saturated-row reduction.
+For $K=2$ this is the exact answer. For larger $K$ it gives a
+computable impossibility test. If $W_{2,0}$ exceeds a proposed risk
+target, the proposed budget cannot achieve it. Passing the test does
+not guarantee feasibility.
+
+\subsection{A small case with an exact closed-form solution}
+
+Let $m=2$, $n=3$, $c=1$, $L=2$, $B=4$ and $K=2$. The two maximal
+depth lists are $(2,0)$ and $(1,1)$. Both use two checks. The first
+opens one archive and leaves one token unused because the depth cap
+is binding. The second pays for two openings. The complete matrix is
+\[
+ \begin{array}{c|cc}
+          & (2,0) & (1,1)\\ \hline
+ (2,0)& 1/2 &1/3\\
+ (1,1)& 1/3 &4/9
+ \end{array}
+\]
+where row labels refer to checks and column labels to failures.
+The better fixed row gives $4/9$. Choosing the first row with
+probability $2/5$ equalizes the two columns at $2/5$.
+This is $\binom42/\binom62$, so the pooled lower bound proves
+optimality. In fact the two profiles occur in the proportions of
+a uniform two-object sample, since six of the fifteen pairs lie in
+one archive. This elementary example isolates the value of profile
+randomization even when the number of checked units is constant.
+
+\section{An 80-object decision with a sharp budget threshold}
+\label{sec:example}
+
+We now use the following scenario throughout unless indicated otherwise.
+Ten recovery points each contain eight predeclared validation units.
+An opening costs three tokens, each validation costs one, and no more
+than five units are checked within one opened recovery point.
+The operator proposes a budget of 65 tokens. The tolerance is
+$\alpha=1/20$ for a certificate claiming at most four failed units.
+The corresponding bad population starts at $K=5$.
+
+\subsection{Which inputs are measured and which are assumptions?}
+
+Example 3 on the AWS Backup pricing page~\cite{pricing} describes a
+monthly restore-testing calculation in the US East (N.\ Virginia)
+Region. Table~\ref{tab:source} reconstructs its inputs and arithmetic.
+We use the ten EBS snapshots and the per-recovery-point evaluation
+component as a reference scale. The example is public documentation
+of an illustrative bill. It contains no observation about failure
+probabilities or the effectiveness of a validation.
+
+\begin{table}[htbp]
+\centering
+\caption{Reconstruction of the two components of the public pricing
+example. Storage here means the charge for data restored in that example.
+Prices are illustrative US dollars.}
+\label{tab:source}
+\begin{tabular}{lrrrrr}
+\toprule
+Resource & Points & GB each & Evaluation & Storage & Total\\
+\midrule
+EBS &10&64&15.00&0.00&15.00\\
+EFS &15&50&22.50&15.00&37.50\\
+\midrule
+Combined &25& &37.50&15.00&52.50\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the source calculation, the evaluation amount is \$1.50 per
+recovery point. The EFS restored warm data contribute $750$ GB at
+\$0.02 per GB, while the EBS restored storage line in that example is
+zero. The provider notes that retaining restored resources can create
+further charges. The provider's restore-testing documentation also
+distinguishes orchestration from optional validation~\cite{restore}.
+A job completion is not itself the application-level observation in
+our model.
+
+For the mathematical scenario, take one token to represent a planning
+allowance of \$0.50. Treat opening one EBS recovery point as three
+tokens and assume each application validation consumes one additional
+token of internal resources. The 65-token budget is then \$32.50 of
+modeled work against just the ten EBS recovery points. The EFS row
+above is included to validate the arithmetic and illustrate a different
+resource class. It is excluded from the homogeneous experiment. The
+eight validation units, the token cost of checking one, the cap of
+five and the budget of 65 are choices made for this study. They are
+neither provider rules nor measured workload costs.
+
+We assume the setup cost is incurred for budget purposes whenever a
+recovery point is selected. The validation cost represents work
+\emph{after} the archive has been made available. Sampling fewer
+fixtures within a recovery point need not reduce the underlying
+storage restoration charge. Costs of retaining resources, parallel
+execution, operations staff and exceptions require separate planning.
+All guarantees below also hold without a dollar interpretation if a
+team can justify the integer resource constraints in its own units.
+
+\subsection{A matching upper and lower bound}
+
+The saturated profiles use eight, nine or ten archives. Eight
+openings permit $40$ checks, nine permit $38$ and ten permit $35$.
+There is one saturated profile with eight openings, eleven with nine
+and 43 with ten. The fully packed eight-opening profile has the largest
+sample size. Yet it fails to open the archive containing five failures
+with probability $2/10$ in the concentrated pattern. Its pooled risk
+would have been only
+$\binom{40}{5}/\binom{80}{5}=333/12166\simeq0.02737$.
+The actual 20\% risk for this pattern is more than seven times that
+number.
+
+Define two profiles, with the labels randomly reassigned on each drill,
+\begin{align*}
+ t^A&=(5,5,4,3,3,3,3,3,3,3),\\
+ t^B&=(5,5,5,5,5,4,3,3,3,0).
+\end{align*}
+Profile $A$ opens every archive. Profile $B$ leaves one unopened.
+Both use exactly 65 tokens. For $0\le p\le1$, let $\pi(p)$ select
+profile $A$ with probability $p$ and $B$ otherwise.
+
+\begin{theorem}[Exact value at the decision boundary]\label{thm:main}
+For $(m,n,c,L,B,K)=(10,8,3,5,65,5)$ the strict clean-rule optimum is
+\begin{equation}
+        V_5=\frac{108951}{2319508},\qquad
+        p_*=\frac{1458431}{2319508}
+ \label{eq:main}
+\end{equation}
+where $\pi(p_*)$ attains $V_5$. The best fixed profile has risk
+$6717/131072$. Thus $V_5<1/20$ while every fixed profile exceeds
+$1/20$.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Clean probabilities in percent for every five-failure pattern.
+Trailing zeros in the first column are implicit. The last two columns
+are mixed policies. Values are rounded for display.}
+\label{tab:pay}
+\begin{tabular}{lrrrr}
+\toprule
+Pattern & $A$ & $B$ & $p_*$ & $5/8$\\
+\midrule
+$5$&1.2500&10.5357&4.6972&4.7321\\
+$4+1$&2.8591&5.8988&3.9876&3.9990\\
+$3+2$&3.8988&3.9668&3.9241&3.9243\\
+$3+1+1$&4.1930&4.0547&4.1417&4.1411\\
+$2+2+1$&4.6892&3.5276&4.2580&4.2536\\
+$2+1+1+1$&5.0421&3.5164&4.4757&4.4700\\
+$1+1+1+1+1$&5.4211&3.4710&4.6972&4.6898\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+The row entries against the concentrated and fully spread patterns,
+in that order, are exactly
+\[
+ \begin{array}{c|cc}
+ A&1/80&31975/589824\\
+ B&59/560&143309/4128768 .
+ \end{array}
+\]
+These follow directly from \eqref{eq:one} and \eqref{eq:sep}.
+Equalizing the two column averages gives $p_*$ in \eqref{eq:main}.
+The remaining five averages from \eqref{eq:recur} are all smaller
+as shown in Table~\ref{tab:pay} and recorded as fractions in
+\texttt{patterns.csv}. This establishes the upper bound.
+
+For the lower bound put weight $100645/579877$ on the concentrated
+pattern and $479232/579877$ on the spread pattern. Write
+$u_i=8-t_i$ and $e_5(u)=\sum_{|J|=5}\prod_{i\in J}u_i$. The required
+check \eqref{eq:dual} on any saturated profile is
+\begin{equation}
+ 100645\,\frac{\sum_i\binom{u_i}{5}}{560}
+ +479232\,\frac{e_5(u)}{252\cdot 8^5}
+ \ \ge\ \frac{108951}{4}.
+ \label{eq:certificate}
+\end{equation}
+It requires just the two extreme pattern formulas. The following
+finite enumeration specifies the complete arithmetic verification.
+For $s=8,9,10$ take every nonincreasing vector of $s$ positive integers
+at most five with sum $D_s$ from \eqref{eq:sat}. Pad by zeros to
+length ten. The minima of the left side divided by $579877$ are,
+respectively, the values in Table~\ref{tab:dual}. To reproduce the
+enumeration, choosing a first entry of a remaining sum $D$ in $s'$
+positions with upper bound $l$ requires trying every integer between
+$\lceil D/s'\rceil$ and $\min(l,D-s'+1)$, inclusive. Subtract that
+entry, decrease $s'$ by one and set $l$ to the chosen entry. Terminate
+at $s'=0$ with zero remaining sum. This lists each eligible vector once.
+
+For an independent way to evaluate $e_5$, start with $e_0=1$ and
+$e_1=\cdots=e_5=0$. For each $u_i$, update $e_j\gets e_j+u_i e_{j-1}$
+for $j=5,4,\ldots,1$. This multiplies the generating polynomial by
+$1+u_i z$ through degree five. The provided table \texttt{profiles.csv}
+records all 55 values, including every intermediate pattern used to
+compute the maximum of each row. The minimum of those row maxima is
+$6717/131072$, attained at $(5,5,5,5,3,3,3,2,2,2)$. The lower-bound
+inequality and the upper witness together prove \eqref{eq:main}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact dual check grouped by openings. The middle column counts
+depth profiles. The last column is the smallest expected miss against
+the displayed two-pattern lower-bound distribution.}
+\label{tab:dual}
+\begin{tabular}{rrr}
+\toprule
+Opened archives & Profiles & Minimum dual expectation\\
+\midrule
+8 & 1 & $127199/2319508$\\
+9 &11 &$108951/2319508$\\
+10&43 &$108951/2319508$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The lower bound uses a deliberately chosen distribution over the
+two extreme patterns. It is entirely possible for a different
+parameter set to require intermediate patterns. The missing-result
+game below provides one such example. An analysis that routinely
+checks only the extremes would miss it.
+
+\subsection{A simpler rule with an exact tolerance interval}
+
+Implementing the rational probability $p_*$ is unnecessary for a
+5\% specification. The first and last rows of Table~\ref{tab:pay}
+require
+\begin{equation}
+                \frac{31}{52}\le p\le\frac{315647}{402580}.
+ \label{eq:interval}
+\end{equation}
+The other five linear inequalities are satisfied throughout this
+interval, as can be checked at its two endpoints using the archived
+fractions. Thus \eqref{eq:interval} is necessary and sufficient among
+these two-profile mixtures. Taking $p=5/8$ gives the exact worst
+risk $53/1120$. Draw a uniform integer from one to eight. Use profile
+$A$ on the first five outcomes and $B$ on the remaining three. Shuffle
+the depths uniformly over the ten recovery points, then draw uniform
+distinct units independently at the prescribed depths.
+
+\begin{figure}[htbp]
+\centering
+\input{mixture.tex}
+\caption{The two binding pattern risks as a function of the probability
+of profile $A$. The horizontal line marks the 5\% limit. The remaining
+five inequalities were also checked. The guarantee applies to the
+randomized experiment over the profile draw.}
+\label{fig:mix}
+\end{figure}
+
+Conditioning on the realized profile after drawing it destroys the
+reason for the improvement. For example, a team that elects to run
+only draws of type $A$ faces the 5.4211\% entry in
+Table~\ref{tab:pay}. A team that repeatedly redraws until a preferred
+archive can be omitted has changed the conditional distribution of
+depth assignments as well. The full randomized protocol should be
+part of the audit record. It is legitimate to log the realized
+profile. The guarantee concerns the procedure that generated it.
+
+\subsection{The actual budget transition}
+
+Table~\ref{tab:budget} compares exact optima at several budgets. A
+fixed profile first crosses the 5\% threshold at 66 tokens. The mixed
+policy first crosses at 65. Verification of the neighboring budgets
+suffices for the minimum claim because larger budgets include all
+smaller-budget strategies. For the mixed policy the exact value at 64
+tokens is $122539/2361533$, which is strictly greater than $1/20$.
+For fixed profiles at 66 the best value is $5241/114688$.
+The economic saving in this example is one token. The more substantial
+distinction is that permitting one selectively missing record
+can invalidate the original guarantee at every budget compatible with
+the cap.
+
+\begin{table}[htbp]
+\centering
+\caption{Worst probability of issuing a false certificate in percent for
+$K=5$. Each policy is redesigned at each budget. Missing-result laws
+are specified in Section~\ref{sec:missing}. Fixed means one depth
+profile with random assignment and complete reporting.}
+\label{tab:budget}
+\begin{tabular}{rrrrr}
+\toprule
+Tokens & Complete & Fixed & One random loss & One selective loss\\
+\midrule
+60&7.5500&8.8414&8.3104&27.3158\\
+62&6.2981&7.1439&6.9701&24.9077\\
+64&5.1890&5.7495&5.7758&22.1832\\
+65&4.6972&5.1247&5.2363&21.4332\\
+66&4.2221&4.5698&4.7247&20.1318\\
+68&3.3929&3.6100&3.8171&17.3668\\
+70&2.6935&2.8002&3.0465&14.8161\\
+75&1.4663&1.4694&1.6878&11.2654\\
+80&0.7416&0.7416&0.8652&6.9214\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{budget.tex}
+\caption{Optimized risks near the decision threshold in the same
+80-object experiment. One random loss means that a uniformly selected
+result is missing after the cost has been incurred. The mixed curve
+uses complete results.}
+\label{fig:budget}
+\end{figure}
+
+A restriction on maximum checks per archive can have a larger effect
+than a change in budget. Table~\ref{tab:cap} fixes the 65-token limit
+and varies $L$. For $L=2$ or $3$ every archive can be tested to the
+cap. The best schedule then follows by monotonicity without solving a
+game. At $L=4$ even the best mixture narrowly fails the risk requirement.
+At $L=5$ it succeeds. At $L=8$ the cap has disappeared, yet the best
+fixed profile still fails. Setup cost alone can make varying the depth
+profile worthwhile.
+
+\begin{table}[htbp]
+\centering
+\caption{Effect of local capacity at 65 tokens, $K=5$. The number of
+profiles is after the saturated-row reduction. Rates are percentages.}
+\label{tab:cap}
+\begin{tabular}{rrrr}
+\toprule
+Cap $L$ & Profiles & Optimal mixture & Best fixed\\
+\midrule
+2&1&23.7305&23.7305\\
+3&1&9.5367&9.5367\\
+4&6&5.1492&5.3385\\
+5&55&4.6972&5.1247\\
+6&229&4.5847&5.1023\\
+7&602&4.5396&5.1023\\
+8&1232&4.5297&5.1023\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The cost of one missing result}\label{sec:missing}
+
+An audit report can contain no recorded failures for several reasons.
+Every required object may have passed. One selected validation may
+have been lost at random. Or a result may be absent precisely because
+the restore was slow, inaccessible or incomplete. We calculate both
+a favorable and an unfavorable missing-result model. We assume the
+cost of selecting and attempting the validation is paid in either
+case. The basic alternative is to decline certification when any
+required result is missing.
+
+\subsection{One uniformly lost validation}
+
+Suppose the drill preselects $d>0$ objects. Exactly one of their
+results, chosen uniformly and independently of the outcomes given
+the sample, will not reach the report. The remaining $d-1$ results
+must all be clean. Let $M_{\rm rand}$ denote this probability.
+If $H=0$ it is one conditional on the sample. If $H=1$ it is $1/d$.
+If $H\ge2$ it is zero. Thus
+\begin{equation}
+       M_{\rm rand}(t,x)=M_0(t,x)
+                     +\frac{M_1(t,x)-M_0(t,x)}{d(t)} .
+ \label{eq:random}
+\end{equation}
+For an empty sample we use the uninformative risk one. Symmetry and
+the reduction to $K$ failures hold as before. The saturated-profile
+reduction also holds. Give every selected object an independent
+continuous random priority and discard the one with smallest priority.
+When more objects are added, every previously retained object remains
+retained. This couples the two reported samples by inclusion.
+
+At 65 tokens the optimal probability for this rule is
+\[
+          \frac{371454149}{7093883853}\simeq0.0523626 .
+\]
+This value is the result of redesigning the profile mixture after
+allowing for one missing result. The original simplified mixture would
+give a slightly worse $0.0525281$. One extra token suffices under
+the independent uniform-loss assumption. If evidence for that assumption
+is lacking, this calculation may seriously understate the risk.
+
+\subsection{One selectively missing validation}
+
+Now suppose as many as $g$ required results can be absent, and any
+missing pattern of that size may occur after the sample is selected.
+The system issues a certificate whenever all reported validations
+pass. Impose no assumption on the relationship between which results
+are missing and their values. Given a sample, a clean report is
+possible precisely when $H\le g$. Indeed if more than $g$ failures
+are selected, at least one must remain reported. If at most $g$ are
+selected, there is an admissible missing pattern containing every
+failure. Consequently the sharp worst reporting mechanism gives
+$M_g$ in \eqref{eq:entry}. This upper envelope represents a lack of
+information about missingness. It does not assert any intent or
+particular operational cause.
+
+For $g=1$ the optimal design at 65 tokens has a different structure.
+It assigns weight $172/311$ to $(5,5,4,4,4,4,4,4,4,0)$ and
+$139/311$ to $(5,5,5,5,5,5,5,5,0,0)$. Its matching lower bound
+uses weight $274/311$ on $3+2$ and $37/311$ on $4+1$. Both are
+intermediate failure patterns. Evaluating the rational constraints in
+\eqref{eq:dual} gives
+\[
+                    V_{5,1}=\frac{2333}{10885}
+                            \simeq0.214332 .
+\]
+The two patterns binding the strict rule would miss the reason this
+one is difficult. A schedule that frequently finds exactly one failure
+can be very effective for strict reporting but weak when that finding
+can be lost.
+
+There is also a simple impossibility result independent of the
+calculation at 65 tokens. At 80 tokens the team can validate five
+units in every archive. Every admissible sample can be extended to
+these depths, so no larger budget helps while $L=5$. Consider the
+pattern with one failed unit in each of five distinct archives. Under
+the saturated uniform design the number of hits has a binomial law
+with five trials and success probability $5/8$. Its lower tail is
+\begin{equation}
+     (3/8)^5+5(5/8)(3/8)^4=\frac{567}{8192}>0.05 .
+ \label{eq:impossible}
+\end{equation}
+The symmetry reduction makes this a lower bound for every policy in
+the preselected model. The full calculation confirms equality for
+this cap. In particular, additional budget alone cannot restore
+the proposed 5\% statement. The team must change the reporting rule,
+the validation cap, the target, or the experiment itself.
+
+\subsection{What a clean run of the simpler policy permits}
+
+Rather than redesign for each desired conclusion, a team may adopt
+the same five-in-eight policy and ask which failure counts that
+procedure can rule out. Table~\ref{tab:invert} evaluates the exact
+maximum over all patterns at each count. It shows how the certificate
+changes when the same drill loses one result under different mechanisms.
+
+\begin{table}[htbp]
+\centering
+\caption{Risk in percent for the same simple mixed design at 65 tokens.
+$K$ is the number of failed units to exclude. The final column gives
+one worst pattern for complete reporting.}
+\label{tab:invert}
+\begin{tabular}{rrrrl}
+\toprule
+$K$ & Complete & Random loss & Selective loss & Complete pattern\\
+\midrule
+1 &54.8438&56.0938&100.0000&$1$\\
+2 &29.8872&31.2704&80.8036&$1+1$\\
+3 &16.1967&17.3364&57.5136&$1+1+1$\\
+4 &8.7346&9.5641&38.5831&$1+1+1+1$\\
+5 &4.7321&5.2528&24.9136&$5$\\
+6 &3.7500&3.9156&15.5987&$6$\\
+7 &3.7500&3.7500&9.5389&$7$\\
+8 &3.7500&3.7500&5.7246&$8$\\
+9 &1.7708&1.8229&3.7500&$8+1$\\
+10&0.8301&0.8796&2.7827&$8+1+1$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At level 5\% the respective clean-report upper bounds for $|F|$
+are four, five and eight objects. Each is calibrated to a specified
+reporting mechanism. An operator cannot select the mechanism which
+looks most favorable after the fact. In particular, a timeout associated
+with the restore operation itself is weak evidence for assuming that
+a completely random result went missing.
+
+The plateau for complete reporting from six through eight failures
+has a simple explanation. With all failures in one archive, any sample
+of at least three objects in that archive must encounter a failure
+when at most two objects there are successful. Profile $A$ always
+opens that archive. Profile $B$ sometimes omits it. The unconditional
+probability of that omission is $(3/8)(1/10)=0.0375$. Enumeration
+confirms that no other pattern at these counts has a larger miss
+probability. A ninth failure cannot fit in the same archive, so the
+risk drops again.
+
+\subsection{An incomplete sampling frame is a separate problem}
+
+Suppose the 80-object manifest is complete for the modeled archives
+but at most $u$ additional objects may have been left off the manifest.
+These additional objects have zero probability of selection. If the
+target concerns at least $K$ failures in the enlarged inventory, the
+number within the frame is at least $(K-u)_+$, where
+$z_+=\max(z,0)$. Under no further information about those omissions
+the sharp worst risk equals $R_{(K-u)_+}$ within the frame, with
+$R_0=1$ for the complete clean rule. The upper bound follows by
+monotonicity. For attainment, allocate as many failures as allowed
+outside the frame and use a worst eligible pattern for the remainder.
+
+One possibly omitted object therefore changes the five-failure
+risk of the simplified complete-report design from 4.7321\% to
+8.7346\%. This is larger than the effect of one uniformly missing
+result. A missing manifest entry cannot be repaired by obtaining
+perfect logs of the sampled items. Conversely, reconciling the manifest
+does not resolve a loss mechanism after selection. The two controls
+address different quantities.
+
+\section{What the hierarchy measures in the worked problem}
+
+Table~\ref{tab:levels} evaluates the nested lower bounds of
+Theorem~\ref{thm:hierarchy}. The right endpoint of each displayed
+interval comes from taking an optimizer of the partially specified
+problem and testing it against every full pattern. At zero marked
+failures the pooled calculation suggests an attainable risk as low
+as 2.7371\%. Its schedule maximizes the number tested, yet a particular
+placement gives a 20\% risk. Two marked failures already show that
+the pooled lower bound is unattainable. Four marked failures narrow
+the gap appreciably, but the 5\% decision still lies within it.
+
+\begin{table}[htbp]
+\centering
+\caption{Lower and feasible upper bounds in percent at 65 tokens.
+Each column pair uses its own optimizer. Marking all $K$ failed units
+gives the exact value. A dash indicates a level above $K$.}
+\label{tab:levels}
+\begin{tabular}{r r rr rr rr}
+\toprule
+&&\multicolumn{2}{c}{$K=5$, strict}
+  &\multicolumn{2}{c}{$K=5$, selective}
+  &\multicolumn{2}{c}{$K=8$, strict}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$j$ & Patterns & Lower & Upper & Lower & Upper & Lower & Upper\\
+\midrule
+0 & 1&2.7371&20.0000&17.9434&22.9365&0.2653&20.0000\\
+1 & 1&2.7371&20.0000&17.9434&22.9365&0.2653&20.0000\\
+2 & 2&3.1683&20.0000&18.8776&22.9365&0.3071&20.0000\\
+3 & 3&3.8510&8.3530&20.8647&22.9365&0.4475&10.0000\\
+4 & 5&4.2648&6.4713&21.0073&21.4597&0.5350&6.6779\\
+5 & 7&4.6972&4.6972&21.4332&21.4332&0.6219&4.8156\\
+6 &11&---&---&---&---&0.6851&1.9150\\
+7 &15&---&---&---&---&0.7014&1.4630\\
+8 &22&---&---&---&---&0.7262&0.7262\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the selectively missing validation at $K=5$, even the pooled
+lower bound exceeds 5\% at 65 tokens. There is no need to solve the
+full game merely to reject that proposed budget. In contrast, when
+$K=8$ and strict reporting applies, the upper bound at level five is
+already below 5\%. A feasible schedule has been found even though
+the exact optimum is much lower. A design review can stop once the
+two sides of the calculation place the decision unambiguously on one
+side of the risk limit. Computing the best attainable value is a
+different objective.
+
+The numerical gap at a given level reflects how many aspects of
+clustering the lower-bound experiment retains. It is not a statistical
+uncertainty interval. All schedules and patterns are finite, and the
+only approximation in Table~\ref{tab:levels} is display rounding.
+When exact values matter, the fractions in \texttt{hierarchy.csv}
+should be used.
+
+\section{Operational interpretation and failure boundaries}
+\label{sec:scope}
+
+\subsection{Inventory definition is part of the evidence}
+
+A backup service often holds several recovery points for the same
+application, across versions or retention tiers. Counting each file,
+each application and each point as a unit produces three different
+risk statements. The proposed inventory should specify the restore
+point identity, application version, object or fixture identity,
+required environment and validation rule. The source of the expected
+validation result should be identified in advance. Otherwise an
+incomplete or corrupted expected result could make the test pass
+despite an unsuccessful recovery.
+
+This is a validation design for ordinary authorized restores of
+encrypted backups. An inability to access an approved recovery
+dependency can be a failure under a predeclared end-to-end test.
+A successful run demonstrates the selected operations under the
+tested conditions. It supplies no assurance about confidentiality
+or the strength of any cryptographic mechanism. Standard availability
+of the approved recovery environment is an input to the experiment.
+
+NIST SP 800-53 control enhancement CP-9(2) discusses restoration
+testing using samples~\cite{nist}. It does not supply the numerical
+risk target, object definition or protocol in this paper. Operational
+acceptance should also assess full application startup, dependencies,
+order of recovery and time to restore. A clean set of individual
+fixtures cannot establish that a complete system will be restored
+within its recovery-time objective.
+
+\subsection{Unequal sizes, critical units and correlated failures}
+
+Identical sizes make the depth permutation valid. If an archive has
+hundreds of validation units while another has only two, uniformly
+permuting depths may violate feasibility and alter probabilities.
+A direct extension groups archives into classes with common size,
+cost and cap. Relabel only within a class. A row is a list of depth
+profiles by class, a column a list of failure patterns whose combined
+size is $K$. For the strict rule, conditional on the chosen row and
+column the matrix entry is the product of the class-specific clean
+probabilities if the sampling randomness is independent across classes.
+For $g>0$ multiply the class hit-generating functions and take the
+first $g+1$ coefficients. The proof of Theorem~\ref{thm:game}
+then applies with the smaller symmetry group. The number of profiles
+and patterns can grow quickly.
+
+A weighted impact target is also possible in principle. For example,
+one failed transaction ledger might matter more than many cached
+reports. An inventory-count certificate does not prevent a single
+such loss. One option is to validate mandatory objects with certainty
+and allocate the residual budget to a clearly separated population.
+For weighted failure criteria one must replace the cardinality columns
+by inclusion-minimal sets crossing the weight threshold. Removing
+unnecessary failed units from any qualifying set proves sufficiency
+by monotonicity. Relabeling remains valid only among units with equal
+weights and identical operational constraints. We have not applied
+the equal-size numerical thresholds to these extensions.
+
+Arbitrary clustering in the \emph{fixed} failed set is allowed. A common
+dependency may make a hundred units fail together. A different issue
+arises if the outcome for one object depends on which other objects
+are selected. A congested validation environment, workload-dependent
+throttling, or reuse of temporary restored state may produce exactly
+this dependence. Then a single $F$ may not describe all possible
+samples. An organization should either define stable, isolated test
+conditions or develop a model of joint execution. The preceding
+guarantees do not cover an arbitrary response of the environment
+to the selected schedule.
+
+\subsection{Repeating drills without changing the claim}
+
+For independent redraws of the same fixed design on an unchanged
+inventory, the probability of $r$ consecutive clean reports for a
+particular $F$ is the $r$th power of its one-drill probability.
+Requiring every drill to be clean therefore yields sharp worst
+risk $R_K^r$ in this repeated experiment. This consumes up to $rB$
+tokens and assumes each drill receives its own local allowance.
+A cap that applies cumulatively across drills changes the feasible
+set. Reusing exactly the same sampled identities on successive dates
+does not provide this improvement against the same fixed $F$.
+
+A rule that permits retries until one successful drill is found moves
+the risk in the opposite direction. Under the same independence
+conditions the probability of any clean report in $r$ attempts is
+$1-(1-R_K)^r$ at a maximizing failed set. For the simplified
+five-in-eight policy, two attempts with either clean report accepted
+give about 9.24\% under the five-failure scenario. Requiring both
+clean gives about 0.224\%. A report should therefore state whether
+a second run is confirmatory, a replacement for a technical failure
+under a predeclared rule, or a new audit after a changed inventory.
+
+\subsection{An implementation record}
+
+A useful drill log preserves the initial target and budget, the manifest
+version, the randomization procedure, the selected depth profile,
+the selected archive and fixture identities, result status for every
+selected fixture and the reason for each missing observation. The
+mathematical check needs counts and a sampling protocol. It does not
+require publishing any private fixture data. An independent reviewer
+can recompute the schedule distribution on integer indexes and examine
+operational evidence under the organization's access controls.
+
+A team using the main case could predeclare the following decision.
+Run the five-in-eight mixture, validate all selected objects and issue
+an upper count of four only on a fully documented clean run. Withhold
+that certificate on a missing validation. Escalate any failed critical
+fixture independently of the count rule. Review the manifest before
+sampling, because the bound at five failures no longer holds for the
+larger frame when one additional object may be omitted. These are
+illustrative choices tied to the worked assumptions. Other consequence
+levels will call for a different $K$ or $\alpha$.
+
+\section{Related work and the limits of the contribution}
+
+We checked two groups of prior results. The first search started
+from zero-failure acceptance sampling and two-stage inspection.
+A zero-acceptance rule on a finite simple random sample leads directly
+to \eqref{eq:pooled}. Its use in industrial acceptance sampling is
+well established~\cite{pass}. The complication here is that two
+equal-size samples may require different numbers of archive openings.
+An assumption of uniform sampling over all subsets of a particular
+size may quietly allocate positive probability to schedules that exceed
+the budget.
+
+Cameron and Baldock~\cite{cameron} analyze probabilities for two-stage
+surveys and the cost tradeoff between sampling more groups and
+increasing the within-group sample. Hund, Bedrick and
+Pagano~\cite{hund} compare approaches to cluster lot quality assurance
+sampling and the implications of different specifications of clustering.
+These results are direct precedents for treating group selection and
+within-group selection jointly. Our main calculation imposes only
+a global threshold on the number of failed units, keeps the inventory
+fixed and uses an actual cost cap for each realized schedule.
+The aim is to protect against every allocation of that threshold
+over the archive list. No clustering parameter is estimated.
+
+The second search looked for the same mathematics from other directions.
+Stark's conservative audit work~\cite{stark} illustrates risk calibration
+against a family of configurations inconsistent with a proposed
+conclusion. Search games such as Lidbetter's multiple-object
+model~\cite{lidbetter} use randomized strategies and dual distributions
+to prove worst-case guarantees. The objective in that work concerns
+the expected cost of finding multiple objects. Here the objective is
+the probability of encountering no failed unit within a deterministic
+budget. Balanced inclusion frequencies, used in
+Theorem~\ref{thm:equal}, are familiar from block
+designs~\cite{block}. The passage from one level of conditional
+averages to the next in Theorem~\ref{thm:hierarchy} uses ordinary
+sampling without replacement and convexity.
+
+The scope of our contribution is the exact combination of a capped
+number of checks per archive, a fixed charge each time an archive is
+opened, a global finite failure count, and optimization over randomized
+depth profiles. The partial-pattern calculations give a family of lower
+bounds for this model and the worked example gives explicit witnesses
+for a decision reversal under missingness. We make no priority claim
+for the ingredients or for a general theory of minimax sampling.
+The two literature passes do not exclude an equivalent formulation
+in another audit or survey setting. A larger empirical investigation
+would be needed to identify common parameter ranges and evaluate
+measurement costs in operating environments.
+
+Compared with an analysis of simultaneous quorum loss, the unknown
+in this paper is a fixed subset of restore outcomes. The random object
+is an inspection policy chosen before the outcomes are revealed.
+The counter summaries and common-mean assumptions in our earlier
+finite-fleet paper~\cite{prior} are not inputs. A connection to
+checkpoint scheduling would require timing information about restored
+states and a separate policy for interruption and restart. This
+calculation focuses on the statistical evidence from completed tests.
+
+\section{Reproduction and numerical verification}
+
+The computational artifact uses Python's standard library. The tables
+and all comparison decisions use rational arithmetic. The only
+floating-point conversions needed to draw the included figures are
+the coordinates for typesetting. The study uses no simulated estimates
+of the optimization objective. One small sampler demonstrates the
+simple implementable mixture on synthetic integer indexes.
+
+\subsection{Solving a finite game and checking the answer}
+
+For completeness, we describe the solver transformation. Let
+$A=M+\mathbf 1\mathbf 1^\top$ denote the matrix obtained by adding
+one to every entry. Its entries are positive. Consider the primal and
+dual programs
+\begin{equation}
+ \max_{u\ge0}\{\mathbf 1^\top u:A^\top u\le\mathbf 1\},
+ \qquad
+ \min_{v\ge0}\{\mathbf 1^\top v:A v\ge\mathbf 1\}.
+ \label{eq:trans}
+\end{equation}
+With common optimal value $z$, normalize $u$ and $v$ by $z$.
+The resulting row and column distributions satisfy
+\eqref{eq:dual} with value $1/z-1$. To see the transformation directly,
+a row distribution with maximum expected shifted entry $a$ can be
+divided by $a$ to give a feasible vector of sum $1/a$. Every feasible
+nonzero vector conversely yields by normalization a distribution
+with maximum shifted entry at most the reciprocal of its sum.
+The dual statement follows the same way. Positivity ensures $z$
+is finite and positive.
+
+The implementation starts with one row and one column, solves the
+restricted program with an exact simplex tableau and evaluates both
+normalized strategies against the entire opposing lists. It adds
+a violating column or row and repeats until the two bounds agree.
+Each iteration that continues adds a previously absent action. Thus
+there are finitely many expansions. The simplex pivot rule uses the
+smallest eligible variable index for entry and the smallest indexed
+leaving basic variable among tied minimum ratios. Its purpose is to
+handle degenerate tableaus reproducibly~\cite{bland}. The direct
+inequalities are checked before returning, including nonnegativity
+and unit total mass of both probability vectors.
+
+The main result can also be checked independently of this solve.
+Compute the two analytic columns \eqref{eq:one} and \eqref{eq:sep}
+for the 55 profiles and verify \eqref{eq:certificate}. Then compute
+the seven pattern probabilities only for the two proposed rows and
+check the upper inequalities. This is considerably less work than
+deriving an optimal mixture from scratch. The supplementary fixed-row
+claim does require the maxima over all seven columns of each row.
+
+\subsection{Rebuilding the results}
+
+From the paper directory, run
+\begin{verbatim}
+python3 -B -m unittest -q test_drill
+python3 -B study.py --check
+tectonic --only-cached main.tex
+\end{verbatim}
+The final command requires an available Tectonic installation with the
+usual packages cached. The standard tests enumerate small labeled
+samples and failure masks, compare completion probabilities against
+full enumeration, check saturated-row coverage and pair formulas,
+test the two-profile solution and its probability interval, verify
+the independent lower bound, and check results for missing validations
+and degenerate budgets. The study driver regenerates seven tables and
+two vector drawings in memory. Omitting \texttt{--check} writes the
+generated outputs.
+
+The pinned numerical inputs from the public cost example are stored
+in \texttt{inputs.csv}. The resulting charge components are in
+\texttt{scale.csv}. The complete strict game at 65 tokens is in
+\texttt{profiles.csv}, and \texttt{patterns.csv} records both proposed
+profiles, the two mixed policies and the dual support. The files
+\texttt{budget.csv}, \texttt{cap.csv}, \texttt{sensitivity.csv} and
+\texttt{hierarchy.csv} contain the other experiments. Trailing zeros
+in depth and failure lists are omitted for readability. Exact
+fractions, rather than the rounded percentages in the paper, should
+be used to check a boundary decision.
+
+\section{Conclusion}
+
+In the 80-object experiment a modest change to the sampling protocol
+takes the best attainable risk from above 5\% for one fixed depth
+profile to below 5\% for a mixture. In this case randomizing archive identities and units within archives
+is insufficient without randomizing the depth profile too. A second conclusion
+is more consequential for a recovery team. One uniformly missing
+result removes the guarantee at the original budget. Permitting one
+selectively missing validation prevents the same guarantee at every
+budget under the original depth cap.
+
+The appropriate operational response depends on which assumption
+is most uncertain. A team with reliable outcome reporting can compare
+depth profiles against an explicit failure-count target. A team with
+unreconciled results should first decide how exceptions affect
+certification. A team with incomplete inventory must address coverage
+of the frame itself. None of these steps establishes future recovery
+performance without evidence that the tested conditions represent
+the recovery task.
+
+\paragraph{Status and disclosure.}
+Working paper pending author and independent review. ChatGPT assisted
+with literature review, mathematical development, programming,
+numerical checks and manuscript preparation. The public pricing inputs
+are illustrative. No operational system was accessed or tested.
+
+\begin{thebibliography}{11}
+
+\bibitem{note}
+Anthropic, Claude.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000204-testable-codes-log-redundancy/README.md}{Note 000204}.
+\emph{Crypto Notes}, revision \texttt{a9d52cd}. Spot-checking
+motivation only.
+
+\bibitem{pricing}
+Amazon Web Services.
+\href{https://aws.amazon.com/backup/pricing/}{AWS Backup pricing},
+Example 3, restore testing Amazon EBS and Amazon EFS backups. Input
+values transcribed in the artifact.
+
+\bibitem{restore}
+Amazon Web Services.
+\href{https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html}{Restore testing}.
+\emph{AWS Backup Developer Guide}, sections on configuration,
+recovery point selection and validation.
+
+\bibitem{nist}
+Joint Task Force.
+\href{https://doi.org/10.6028/NIST.SP.800-53r5}{Security and Privacy Controls for Information Systems and Organizations}.
+NIST SP 800-53, revision 5, control CP-9(2), 2020.
+
+\bibitem{pass}
+NCSS.
+\href{https://www.ncss.com/wp-content/themes/ncss/pdf/Procedures/PASS/Acceptance_Sampling_for_Attributes_with_Zero_Nonconformities.pdf}{Acceptance sampling for attributes with zero nonconformities}.
+PASS documentation, finite lot calculations.
+
+\bibitem{cameron}
+A. R. Cameron and F. C. Baldock.
+\href{https://pubmed.ncbi.nlm.nih.gov/9541948/}{Two-stage sampling in
+surveys to substantiate freedom from disease}.
+\emph{Preventive Veterinary Medicine}, 1998.
+
+\bibitem{hund}
+L. Hund, E. J. Bedrick and M. Pagano.
+\href{https://doi.org/10.1371/journal.pone.0129564}{Choosing a cluster
+sampling design for lot quality assurance sampling surveys}.
+\emph{PLoS ONE} 10, e0129564, 2015.
+
+\bibitem{stark}
+P. B. Stark.
+\href{https://doi.org/10.1214/08-AOAS161}{Conservative statistical
+post-election audits}.
+\emph{Annals of Applied Statistics} 2(2), 550--581, 2008.
+
+\bibitem{lidbetter}
+T. Lidbetter.
+\href{https://doi.org/10.1137/120893938}{Search games with multiple
+hidden objects}. \emph{SIAM Journal on Control and Optimization}, 2013.
+
+\bibitem{block}
+\href{https://sites.pitt.edu/~kaveh/Chap7-MATH1050.pdf}{Block designs},
+Chapter 7, introductory counting identities for $t$-designs.
+University of Pittsburgh course materials.
+
+\bibitem{bland}
+R. G. Bland.
+\href{https://doi.org/10.1287/moor.2.2.103}{New finite pivoting rules
+for the simplex method}.
+\emph{Mathematics of Operations Research} 2(2), 103--107, 1977.
+
+\bibitem{prior}
+E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/12-quorum-risk}{How Much Failure Telemetry Does a Quorum Need?}
+Working paper 12, 2026.
+
+\end{thebibliography}
+\end{document}

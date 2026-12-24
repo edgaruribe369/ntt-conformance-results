@@ -1,0 +1,1551 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={The Cost of Retiring Encryption Keys on Time},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, key lifecycle management, robust scheduling, encrypted archives, advance information},pdfsubject={Exact work bounds for recoverable archives under uncertain service}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape The cost of retiring encryption keys on time}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ph}{\varphi}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Systems reliability \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries The Cost of Retiring Encryption Keys on Time\par}
+\vspace{7pt}
+{\large Exact work bounds for recoverable archives under uncertain service\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/13-key-retirement}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Key-Retirement.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+An encrypted archive must remain readable after old wrapping keys
+leave service. A new primary key by itself does not update the
+archive. We ask how many durable envelope renewals are necessary
+when maintenance capacity varies and up to $f$ service opportunities
+can disappear. For a common cohort with renewal interval $L$ we
+give an exact calendar feasibility test and a causal rule that
+minimizes work on every prefix of every allowed history among all
+policies providing the same guarantee. Without advance notice its
+worst total occurs on a history with no outages. For constant
+capacity and a fixed global outage allowance, the long-run work
+per epoch is $N/(L-f)$ for $N$ records, compared with $N/L$ when
+the future is known. We derive the exact rate at every intermediate
+length of reliable advance notice. At the feasibility boundary,
+one more epoch of notice can remove the entire leading premium.
+A finite computation shows when that threshold still leaves a
+positive bill. On a calendar with 250 scheduled service days,
+two additional shifts suffice for a modeled 480,000-record cohort
+that fails the original contract despite ample annual capacity.
+The tests use integer service counts and require no key material.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Key lifecycle management, recoverability,
+robust scheduling, advance information, finite-horizon optimization.
+
+\section{Rotation, retirement and the work between them}
+
+An archive operator wants to retire an old key on Friday. A restore
+from an earlier backup still depends on it. The new key is already
+active and every wrapping and unwrapping operation is correct.
+There is nevertheless an unresolved question. Can every record
+that needs the old key be moved in time, while preserving the next
+retirement deadline as well?
+
+The distinction is present in current service documentation.
+Google Cloud KMS describes a rotation as changing the active
+version for new encryption. It leaves earlier data dependent on
+earlier versions until separately migrated \cite{grot,gre}.
+AWS KMS documents automatic rotation with earlier key material
+available for decrypting existing data \cite{aws}. An application
+that chooses a hard retirement date has added a requirement beyond
+ordinary automatic rotation. We study that requirement for an
+application-managed envelope index. We do not infer a cloud
+provider's internal lifecycle from the model.
+
+\subsection{The mathematical question behind the operational one}
+
+Suppose $N$ envelopes are all current at time zero. A maintenance
+epoch can safely replace at most $c_t$ envelope records, each
+refreshed under a version with a full $L$-epoch service horizon.
+A replaced record continues to reference the same encrypted data.
+Over the contract, at most $f$ of the scheduled service epochs can
+lose their entire renewal capacity. Can the operator provide
+continual coverage, and what total work must it budget? What is
+the value of learning the next few outages in advance?
+
+Consider ten envelopes with room for two renewals a day. Each
+record must be renewed within six days of its previous renewal.
+Only one maintenance outage is allowed over the entire horizon.
+Even if no outage ever occurs, a controller without advance
+notice has to complete all ten renewals during the first five
+days. At the end of the fifth day it still has to allow for a
+lost sixth day. At the end of the sixth day the same reasoning
+applies to the seventh, this time with the first day's work outside
+the next six-day interval. The argument repeats indefinitely while
+the budget remains unspent.
+
+A planner given the actual outage date can concentrate extra
+work near that date. A controller denied the date must repeatedly
+pay for a contingency that may never materialize. An exact advance
+warning of four future days still leaves the leading work rate
+unchanged in this example. Five future days remove the leading
+premium. The difference is a property of the information available
+when the record is scheduled.
+
+\subsection{Origin and contribution}
+
+Anthropic's Note 14 \cite{note} formalizes standards clause by clause.
+Its examples include a correspondence between specified key-wrap
+operations at common input lengths and round-trip statements at
+the algorithm level. We assume successful authorized recovery with
+the correct inputs throughout. A proof about one operation does
+not supply a schedule that keeps those inputs available at future
+restore times. Our question is about that missing lifecycle
+condition. None of the following theorems is a statement about
+the strength of an encryption algorithm.
+
+Papers 10 and 11 of this series \cite{ten,eleven} put an
+interruption budget on a single computation and charged for
+attempted checkpoints. Here there are many continuously needed
+records. An outage suppresses service across all of them. Our unit
+of work is a \emph{committed} migration. We allow a separate daily
+capacity and a separate total-work constraint. In particular, a
+failed attempt can use real resources without contributing any
+of the work counted here.
+
+The paper makes four claims under the model below.
+\begin{enumerate}
+\item A single rolling capacity test is necessary and sufficient
+for robust coverage. It gives a local certificate for a bad plan.
+\item An explicit rule minimizes cumulative completed work on every
+history and at every time. This yields exact finite totals for
+arbitrary calendars without advance notice.
+\item For uniform service the finite costs with no information
+about future outages and with complete information both have
+closed forms. The limiting work with intermediate notice has a
+threshold that depends on utilization.
+\item A finite dynamic program computes the cost of a specified
+notice contract. A separate planning calculation finds the minimum
+added service needed to repair a broad class of calendars.
+\end{enumerate}
+
+Parts of this argument use classical interval covering, repeated
+service and optimization with decisions under uncertainty. Our
+claim concerns the combination of the information model, the exact
+cost formulas and their application to continuing envelope coverage.
+Section~\ref{sec:prior} compares the closest literature.
+
+\section{Precisely what must remain available}\label{sec:model}
+
+\subsection{Lifecycle assumptions}
+
+Envelope encryption uses a data encryption key for the payload
+and a key encryption key to protect that data key \cite{envelope}.
+For this paper an item is one independently renewable envelope
+record. The archive may have a large payload, but size enters only
+through the capacity estimate if renewing the envelope leaves
+the payload untouched. If one renewal serves several payloads,
+count that unit once only if it really has a common commit and
+recovery boundary.
+
+Assume an authorized service can publish a replacement envelope
+record, verify its durable association with the payload, and keep
+the preceding record available until the replacement is effective.
+At each epoch the service has access to a current wrapping version
+whose permitted service horizon extends a full $L$ epochs from
+that renewal. One implementation model is a sequence of new
+versions with overlapping eligibility for recovery. No version
+has its retirement date extended by using it later. If a single
+primary stays in place for several epochs and every record wrapped
+under it expires on the same date, the full-horizon assumption may
+fail. That deployment needs actual version-specific due dates.
+
+A record last renewed at the end of epoch $s$ can bridge to the
+renewal operation in epoch $s+L$. At the end of that epoch the
+old version can no longer be counted for coverage. Thus two
+renewals exactly $L$ apart are allowed. At time zero every record
+has full life. To cover the ends of epochs $1,\ldots,T$ each
+record must occur at least once in every complete interval of
+$L$ consecutive epochs within $1,\ldots,T$. For $T<L$ no renewal
+is required. There is no assumed renewal beyond the final epoch.
+
+\subsection{What a lost slot means}
+
+An outage in this model takes the scheduled renewal service out
+of use. It need not interrupt the read service or the durability
+of any existing record. A deployment with a common read and write
+outage cannot derive uninterrupted read availability from this
+analysis. Our guarantee is the persistence of an eligible wrapping
+record, conditional on the rest of the restore path working.
+
+Write $c_t\ge0$ for the nominal integer capacity at epoch $t$.
+A planned closure has $c_t=0$. An allowed outage set $D$ contains
+at most $f$ positive-capacity epochs and has realized capacities
+\[
+ b_t=c_t\,\mathbf 1_{\{t\notin D\}} .
+\]
+There is one global allowance for the entire horizon. Spending it
+in January constrains the set of histories remaining in September.
+We never reset it at the end of a window. Distinct outages may be
+adjacent. There is no assumed probability law.
+
+Before making the decision at $t$ the controller knows $D$ through
+$\min(T,t+w)$, including the status of epoch $t$. The integer
+$w\ge0$ measures \emph{guaranteed} future notice. A forecast that
+can be wrong does not justify treating those future slots as
+known. For $w=0$ current capacity is still observed before the
+decision. A controller learns nothing else about future disruptions.
+In particular it cannot assume that all $f$ outages will occur.
+
+\subsection{Objectives and contract boundaries}
+
+Let $x_t$ be the number of distinct renewals committed at $t$,
+and $A_t=\sum_{j=1}^t x_j$, with $A_0=0$. A safe policy produces
+a valid schedule for every $D$. If two histories agree on the
+observed prefix, their decisions through $t$ agree. Write
+\begin{equation}\label{eq:objective}
+ W_w(T)=\min_{\pi\ \mathrm{safe}}\ \max_{|D|\le f} A_T^\pi(D)
+\end{equation}
+with the other parameters suppressed. Put $W_w(T)=+\infty$ if
+no safe policy exists. Let $W_{\rm full}$ denote the cost with
+complete knowledge and $W_{\rm clear}$ the minimum for a calendar
+known never to lose any service. These are different baselines.
+The first permits outages and discloses them. The second excludes
+them.
+
+The objective counts completed renewals. A separate limit on
+requests begun, a penalty for opening a maintenance window, or
+time-dependent prices can change an optimal policy. A deadline
+contract with both service and total-work limits $c_t$ and $B$
+is feasible exactly when $W_w(T)\le B$. We use this comparison
+only for budgets in the same units as $A_T$.
+
+\section{From many records to one sequence of counts}
+
+Index the records $0,\ldots,N-1$ in any fixed order. All intervals
+include both endpoints.
+
+\begin{lemma}[Cyclic assignment]\label{lem:cyclic}
+An integer count sequence satisfying $0\le x_t\le\min(b_t,N)$
+can be assigned to records with full coverage if and only if
+\begin{equation}\label{eq:windows}
+ A_e-A_{e-L}\ge N,\qquad L\le e\le T .
+\end{equation}
+An assignment at $t$ uses only the counts through $t$.
+\end{lemma}
+\begin{proof}
+If every record is renewed in each window then the sum of renewals
+in that window is at least $N$. Conversely, at $t$ renew the
+records with indices $A_{t-1},\ldots,A_t-1$ modulo $N$.
+No record occurs twice at the same epoch. Consecutive epochs
+concatenate into a single sequence of integer indices. Every
+block of at least $N$ consecutive indices contains every residue,
+so \eqref{eq:windows} gives the required coverage.
+\end{proof}
+
+Under the common-life assumptions a plan need only specify a batch
+size and a cursor. Correct operation would require durable accounting
+of the cursor and commit sequence, with recovery after partial
+publication. The reference scheduler emits ranges and does not
+implement that storage protocol.
+
+\subsection{The binding calendar}
+
+For a list $v$ of nonnegative numbers let $R_j(v)$ be its sum
+after dropping the $j$ largest elements, with value zero if there
+are at most $j$ entries. For an interval $I$ use the notation
+$c_I=(c_i:i\in I)$. Define
+\begin{equation}\label{eq:limit}
+ N_*=\min_{\substack{I\subseteq[1,T]\ {\rm interval}\\ |I|=L}}
+                  R_f(c_I).
+\end{equation}
+The minimum of an empty set here is $+\infty$.
+
+\begin{theorem}[Robust admission]\label{th:admit}
+A safe schedule with no total-work limit exists for every notice
+length $w$ exactly when $N\le N_*$. For $N>N_*$, a minimizing
+window and its $f$ largest available capacities give an explicit
+certificate of infeasibility.
+\end{theorem}
+\begin{proof}
+Choose an interval attaining the minimum. Losing its largest
+positive service epochs, up to $f$ of them, is an allowed history.
+If the remaining capacity is below $N$, no assignment can cover
+every record. Conversely every realized window has capacity at
+least $N$ when \eqref{eq:limit} holds. Replacing individual
+capacities above $N$ by $N$ preserves that property. Taking
+$x_t=\min(b_t,N)$ and using Lemma~\ref{lem:cyclic} gives a safe
+causal assignment.
+\end{proof}
+
+Advance notice cannot repair an admission failure in this model.
+It can reduce the budget required \emph{after} the capacity check
+has passed. The theorem recognizes common outages across the fleet.
+Giving each record a separate outage set would change the feasible
+assignments.
+
+Take $L=4$ and $f=1$. A repeated calendar $(2,2,2,2)$ supports six
+records. The calendar $(4,0,4,0)$ has the same sum over every four
+epochs and supports only four. The lost service is valued by its
+size, so a small number of high-capacity epochs can be a liability
+even when every ordinary rolling total is identical.
+
+\section{One causal schedule minimizes every prefix}\label{sec:policy}
+
+A controller can reason from a future window back to the present.
+Fix a history $D$. Put $h_t=\min(t+w,T)$ and
+$z_t=|D\cap[1,h_t]|$. For $t\le e$ define
+\begin{equation}\label{eq:residual}
+ S_t(e)=\sum_{i=t+1}^{\min(e,h_t)} b_i+
+          R_{f-z_t}\big(c_{[h_t+1,e]}\big)
+\end{equation}
+with empty lists worth zero. This is the smallest service still
+available through $e$ among continuations that agree with all
+observations at $t$. It spends any remaining outages where they
+remove the most service from the unrevealed part. The calculation
+includes outages revealed beyond $e$ when counting $z_t$. Those
+outages cannot be moved elsewhere on a compatible history.
+
+\subsection{A necessary condition at decision time}
+
+Consider a complete window $[e-L+1,e]$ containing the present
+epoch $t$. On some continuation the rest of this window provides
+only $S_t(e)$ service. Every policy safe on all histories must have
+already done at least $N-S_t(e)$ operations within the window by
+the end of $t$. In particular its cumulative work $P$ satisfies
+\begin{equation}\label{eq:forced}
+ P_t\ge P_{e-L}+N-S_t(e).
+\end{equation}
+The continuation witnessing this bound can differ for each $e$.
+They need not be simultaneously realizable. Each one constrains
+the same decision because the controller has seen the same
+history. Using realized future service instead would give the
+controller additional information.
+
+Define $A_0=0$ and
+\begin{equation}\label{eq:lazy}
+ A_t=\max\left\{A_{t-1},\
+  \max_{\max(t,L)\le e\le\min(T,t+L-1)}
+                  [A_{e-L}+N-S_t(e)]\right\}.
+\end{equation}
+An empty inner maximum is ignored. At $t$ commit $A_t-A_{t-1}$
+renewals in cyclic order. The right side uses only observations
+through $h_t$ and previously calculated totals.
+
+\begin{theorem}[Simultaneous prefix optimality]\label{th:prefix}
+Suppose $N\le N_*$. The policy \eqref{eq:lazy} is safe. For any
+other safe policy $\pi$ with the same notice and any allowed
+history $D$,
+\[
+             A_t(D)\le A_t^\pi(D),\qquad 0\le t\le T .
+\]
+In particular maximizing \eqref{eq:lazy} over histories computes
+$W_w(T)$. With $w=0$ the outage-free history attains that maximum
+for every prefix of every nominal calendar.
+\end{theorem}
+
+\begin{proof}
+The increments are nonnegative integers. Each inner term is at
+most $A_{t-1}+N$, since $e-L\le t-1$. To prove it is at most
+$A_{t-1}+b_t$ as well, first suppose $e-L=t-1$. Then the entire
+window consists of today and its continuation. By the admission
+test applied to every compatible history, $b_t+S_t(e)\ge N$.
+For $e-L<t-1$ the same window constrained yesterday's choice.
+The least remaining service as seen yesterday satisfies
+\[
+ S_{t-1}(e)\le b_t+S_t(e),
+\]
+because minimizing over yesterday's larger set of histories can
+only reduce the lower bound. Consequently
+\[
+ A_{e-L}+N-S_t(e)
+ \le A_{e-L}+N-S_{t-1}(e)+b_t\le A_{t-1}+b_t .
+\]
+These two arguments cover every inner term. Thus each chosen
+increment is a legal batch. When $t=e\ge L$, $S_t(t)=0$, so
+\eqref{eq:windows} follows. Cyclic assignment proves safety.
+
+For optimality, suppose the competitor has no smaller cumulative
+total through all times preceding $t$. Its $t$th total must be at
+least the preceding one and must satisfy \eqref{eq:forced} for
+every inner term. Monotonicity of the maximum proves the induction
+step. Since the claim holds for each path and prefix it implies
+minimax optimality at $T$.
+
+For $w=0$, no part of the suffix in \eqref{eq:residual} is known.
+On the clear history $z_t=0$ always. On any other history the
+unspent allowance can only be smaller, so every remaining-service
+floor is weakly larger. Another induction in \eqref{eq:lazy}
+proves the clear history dominates every realized prefix.
+\end{proof}
+
+The theorem gives a lower bound on each policy's cumulative work,
+not on its individual batch sizes. Moving an early renewal forward
+can reduce a later batch. It also gives simultaneous optimality for
+any objective increasing in all cumulative totals. For example,
+if nonnegative per-commit prices $p_t$ decrease over time, total
+cost can be rewritten as
+\[
+ p_T A_T+\sum_{t=1}^{T-1}(p_t-p_{t+1})A_t .
+\]
+Every coefficient is nonnegative, so the same rule minimizes
+cost on each path. Increasing future prices can invalidate this
+conclusion. A single record, two slots and $L=2$, with no outages,
+already favors an early renewal when the second price is higher.
+
+\subsection{Checking an answer by disjoint intervals}\label{sec:pack}
+
+For a fixed realized history and a start $a\in[1,T-L+1]$ let
+$1\le d\le L$, $t=a+d-1$ and $e=a+L-1$. Assign a value
+\[
+        v(a,d)=N-S_{a+d-1}(a+L-1)
+\]
+to the shorter interval $[a,a+d-1]$. Any safe controller on that
+history must have done at least this much work in the shorter
+interval. Negative values can be ignored.
+
+\begin{lemma}[Disjoint certificate]\label{lem:pack}
+On each history $A_T$ from \eqref{eq:lazy} equals the largest sum
+of values of any family of disjoint shorter intervals.
+\end{lemma}
+\begin{proof}
+Adding \eqref{eq:forced} on disjoint intervals proves the lower
+bound. For equality, start at $T$. When the outer maximum in
+\eqref{eq:lazy} can take $A_{t-1}$, reduce $t$ by one. Otherwise
+record an interval attaining the inner maximum and continue
+at its start minus one. The recorded intervals are disjoint and
+their values sum to $A_T-A_0$.
+\end{proof}
+
+Thus a file can contain both a feasible plan and a certificate
+that no smaller total suffices. For the fixed path, the certificate
+uses obligations that the controller faced at the relevant times.
+With limited notice these obligations can exceed the optimum that
+an observer who has seen the entire path could reconstruct
+afterwards. Omitting what the operator knew when each decision
+was taken changes the optimization problem.
+
+\section{An exact price for future information}\label{sec:uniform}
+
+Take $c_t=c>0$, $T\ge L$, $0\le f<L$ and
+$1\le N\le c(L-f)$. Let $[x]_+=\max(x,0)$ and set
+\[
+       p=L-f,\quad T=kL+r,\quad T-f=mp+s,\qquad
+       0\le r<L,\quad 0\le s<p .
+\]
+The symbols $p,m,s$ always refer to the shortened interval in
+this section. A full-information controller still faces the same
+global $f$ and can prepare for actual losses.
+
+\begin{theorem}[Three finite budgets]\label{th:three}
+The smallest total budgets are
+\begin{align}
+ W_{\rm clear}&=kN+[N-c(L-r)]_+,\label{eq:clear}\\
+ W_{\rm full}&=kN+[N-c[p-r]_+]_+,\label{eq:full}\\
+ W_0(T)&=mN+[N-c(p-s)]_+.\label{eq:zero}
+\end{align}
+Thus a single global allowance of finitely many outages can impose
+a cost growing linearly with the contract length, even though its
+cost for the fully informed controller is at most one additional
+cohort.
+\end{theorem}
+
+We prove the three expressions separately. The first concerns a
+finite horizon with an incomplete final cycle, the second the worst
+placement of missing capacity, and the third a repeated obligation
+to be prepared.
+
+\subsection{The clean calendar}
+
+For a deterministic uniform calendar of length $H=qP+j$ with
+$0\le j<P$, let the required coverage be $N$ per window of
+length $P$ and $N\le cP$. Suppose $H\ge P$. The first $j$ slots
+must contain at least $[N-c(P-j)]_+$ operations, since the rest
+of the first window has room for at most $c(P-j)$. After those
+$j$ slots there are $q$ disjoint windows. Each requires $N$.
+
+For equality use the length-$P$ pattern whose cumulative counts
+through position $i$ are $[N-c(P-i)]_+$ for $0\le i\le P$,
+then repeat it and stop after $H$ slots. Every $P$-window has
+exactly $N$ operations. Lemma~\ref{lem:cyclic} assigns them.
+Putting $H=T$ and $P=L$ proves \eqref{eq:clear}.
+
+\subsection{An upper bound that counts each lost date once}
+
+A difficulty in the fully disclosed problem is that one outage
+can be counted in many overlapping windows. We give an argument
+using inequalities for cumulative work. It keeps an individual
+capacity from being charged repeatedly.
+
+For a fixed history consider sequences of lower-bound deductions,
+starting with value zero at index zero. There are three permitted
+steps, with all indices kept between zero and $T$.
+\begin{align*}
+ i&\longrightarrow i+1 &\text{add }&0,\\
+ i&\longrightarrow i+L &\text{add }&N,\\
+ i&\longrightarrow i-1 &\text{add }&-b_i.
+\end{align*}
+They express monotonicity, coverage and the service limit.
+Every such deduction ending at $i$ is a lower bound on the
+corresponding cumulative total. Feasibility is known by
+Theorem~\ref{th:admit}. Consequently no segment returning to the
+same index can have positive value. Remove repeated-index segments
+without decreasing the bound. A maximum therefore exists at each
+index among finitely many sequences with no repeated index.
+
+Let $B_i$ be those maxima. Appending any legal step proves that
+$B$ itself satisfies all three families of inequalities, with
+$B_0=0$. Its increments can be clipped at $N$ without spoiling
+coverage, since a window containing a clipped entry still has at
+least $N$. The clipped sequence gives a feasible assignment and
+therefore has total at least $B_T$. Its total was at most $B_T$,
+so equality holds. This proves that the largest bound at $T$ is
+the full-information optimum on this history.
+
+Suppose a maximizing deduction makes $j$ steps of length $L$.
+It must move backwards at least $[jL-T]_+$ times. In a sequence
+with distinct indices the backward steps use distinct dates, and
+at most $f$ of those dates have zero service. Its value is at most
+\begin{equation}\label{eq:deduce}
+                 jN-c[jL-T-f]_+ .
+\end{equation}
+For $j\le k$ this is at most $kN$. For $j=k+1$ it is
+$(k+1)N-c[p-r]_+$. From $j=k+1$ to $j=k+2$ the positive-part
+argument increases in effective value by at least $L-f=p$,
+including the case where it was initially negative. Each subsequent
+step increases the penalty by $cL$. Since $N\le cp$, larger $j$
+cannot improve the bound.
+
+The $k$ disjoint full windows give $kN$ as a lower bound. To
+obtain the other candidate when $r>0$, use the windows $[1,L]$
+and $[r+1,r+L]$ followed by $k-1$ disjoint windows of length $L$.
+The only overlap has length $L-r$. Put up to $f$ outages in this
+overlap. Its remaining service is $c[L-r-f]_+$. Adding the $k+1$
+demands and deducting this possible double count gives exactly
+the other candidate. When $r=0$ that candidate is at most $kN$.
+This proves \eqref{eq:full}.
+
+\subsection{The same loss allowance with no notice}
+
+By Theorem~\ref{th:prefix} it suffices to evaluate \eqref{eq:lazy}
+on the clear path. For each full window $[a,a+L-1]$, at time
+$a+p-1$ the controller must already have completed $N$ operations
+since $a$. All $f$ remaining slots in that window could be lost.
+These length-$p$ prefixes run from start 1 to start $T-L+1$.
+They are precisely the complete length-$p$ windows in a horizon
+of length $T-f$.
+
+Conversely, any sequence respecting the capacity and these
+shortened windows meets every necessary prefix inequality on
+the clear path. At position $d<p$ of a window, the completed work
+in that window is at least $N-c(p-d)$, because only $p-d$ service
+epochs remain in its shortened prefix. At $d\ge p$ it already
+contains $N$. These are the right sides in \eqref{eq:forced}
+after subtracting the initial total. The minimum shortened-window
+solution therefore bounds the recurrence on the clear path from
+above by induction. The previous paragraph gives the reverse
+bound. Applying the clean result to $P=p,H=T-f$ proves
+\eqref{eq:zero}. The last $f$ epochs of the original clear calendar
+can be left empty.
+
+The construction of the last paragraph computes the value on
+one history. To respond to an actual outage the controller
+recomputes \eqref{eq:residual}. Blindly repeating the clear pattern
+while dropping lost batches need not be safe.
+
+\subsection{A persistent premium for a finite number of outages}
+
+For fixed $N,L,c,f$ and $T\to\infty$, Theorem~\ref{th:three} gives
+\begin{align}
+ \frac{W_0(T)}{W_{\rm full}}&\longrightarrow \frac{L}{L-f},
+ &
+ W_0(T)-W_{\rm full}
+ &= \frac{Nf}{L(L-f)}T+O_{N,L,c,f}(1).
+ \label{eq:asym}
+\end{align}
+For $L=2$, $f=1$ and enough capacity to renew the entire cohort in
+one epoch, no notice can almost double the renewal budget. This
+example is a statement about a small ratio of opportunities to
+tolerated losses. It does not predict that a long-lived production
+system has this ratio.
+
+For a second example use $L=30$, $f=3$, $c=30000$, $N=480000$.
+At $T=365$ the two fully known budgets coincide at 5,760,000.
+The zero-notice requirement is 6,240,000. The 480,000 difference
+is one complete additional pass in the first year. It grows with
+the horizon even though the same total of just three losses is
+allowed. Looking back over a year with no outages and comparing
+actual work to a plan built with hindsight would call this work
+unnecessary. Such a comparison ignores the guarantee that the
+controller was required to maintain.
+
+\section{How much advance notice is enough?}\label{sec:notice}
+
+Advance notice matters through the part of each window that is
+both still in the future and known to be usable. A service forecast
+for next year cannot substitute for certainty about the status of
+the next few days. We retain constant $c$, a fixed global allowance
+$f$, and the feasibility assumptions of Section~\ref{sec:uniform}.
+
+\subsection{A formula for every notice length}
+
+Let $p=L-f$ and define
+\begin{equation}\label{eq:rho}
+ \rho_w=\begin{cases}
+ \max\left\{N/L,\ (N-cw)/(p-w)\right\}, &0\le w<p,\\
+ N/L,&w\ge p.
+ \end{cases}
+\end{equation}
+
+\begin{theorem}[Advance notice]\label{th:notice}
+For every $T\ge L$ the following finite inequalities hold,
+\begin{equation}\label{eq:ratefinite}
+ (T-L)\rho_w\le W_w(T)\le T\rho_w+cfw.
+\end{equation}
+In particular $\lim_{T\to\infty}W_w(T)/T=\rho_w$ for fixed
+parameters. For $f>0$ the least integer notice that reaches the
+fully informed limiting rate is
+\begin{equation}\label{eq:threshold}
+             w_*=\left\lceil\frac{Nf}{cL-N}\right\rceil .
+\end{equation}
+If $f=0$ the least notice is zero.
+\end{theorem}
+
+\begin{proof}
+On the clear path consider an interval of length $d$ in
+Lemma~\ref{lem:pack}. Let $h=L-d$ be the remaining slots until
+the window closes. Among them the first $\min(w,h)$ are known to
+work. The rest can lose at most $f$ slots. The value of the
+interval on this path is therefore
+\begin{align}
+ g_d
+ &=N-c\left[\min(w,h)+[h-w-f]_+\right]\nonumber\\
+ &=N-c\max\{\min(w,h),h-f\}.\label{eq:g}
+\end{align}
+Here and below an interval of negative value can be left out.
+We first prove $\max_{1\le d\le L}g_d/d=\rho_w$.
+
+If $w<p$, then for $d\le p-w$ the value is $N-c(p-d)$.
+Its ratio to $d$ is $c+(N-cp)/d$, nondecreasing because $N\le cp$.
+For $p-w\le d\le L-w$ the value is the constant $N-cw$.
+If positive its largest ratio here is at $p-w$. If nonpositive,
+none of these ratios can dominate $N/L$. Over $L-w\le d\le L$
+the value is $N-c(L-d)$ with nondecreasing ratio. Thus the only
+two candidates are $p-w$ and $L$. If $w\ge p$ and $h\ge w$,
+the value is at most $N-cw\le0$. For $h<w$ use the last
+increasing-ratio argument again. This proves \eqref{eq:rho}.
+
+On the clear path repeat a maximizing length $d$ starting at
+$1,1+d,1+2d,\ldots$ as long as the corresponding full window is
+contained in the horizon. These are disjoint shorter intervals.
+Their number is $\lfloor(T-L)/d\rfloor+1$ and their total
+value is at least $(T-L)\rho_w$. This proves the lower bound.
+
+On another history and for the same interval the number of
+remaining undisclosed outages can only decrease. Relative to the
+clear calculation, the value can therefore increase by at most
+$c$ times the number of disclosed outage dates in the next $w$
+epochs following its endpoint. For a disjoint family all these
+endpoints are distinct. One actual outage can be charged to at
+most $w$ such endpoints. The sum of the clear contributions is
+at most $\rho_w$ times the sum of the lengths, at most $T\rho_w$.
+The total additional contribution is at most $cfw$.
+Lemma~\ref{lem:pack} proves the upper bound. Division by $T$ gives
+the limit.
+
+Finally for $w<p$ the inequality
+$(N-cw)/(p-w)\le N/L$ is equivalent to
+$Nf\le w(cL-N)$. For positive $f$ the denominator is positive
+and the resulting threshold is at most $p$ by $N\le cp$.
+This proves \eqref{eq:threshold}.
+\end{proof}
+
+For $w\ge L-1$ the full window status is already known at the
+first epoch of each window. Equation~\eqref{eq:residual} then
+uses the realized remaining capacity only, regardless of how many
+outages remain available. The prefix recurrence with this notice
+is identical on each path to the full-information recurrence.
+One may therefore replace larger $w$ by $L-1$ in the computation.
+At $w=0$ the upper bound in \eqref{eq:ratefinite} has no extra term.
+
+\subsection{The abrupt transition at maximum load}
+
+At $N=cp$ and $f>0$ the second candidate in \eqref{eq:rho}
+equals $c$ at every $0\le w<p$. Hence
+\begin{equation}\label{eq:cliff}
+ \rho_0=\cdots=\rho_{p-1}=c,\qquad
+ \rho_p=\frac{cp}{L}.
+\end{equation}
+One additional epoch removes $cf/L$ units of required work per
+epoch in the limit. At the boundary a wide range of shorter
+notices buys no improvement in that leading rate. Below the
+boundary the decrease can be much smoother. Where the second
+term strictly dominates and $w$ is treated as a real interpolation,
+its derivative is $(N-cp)/(p-w)^2$. The derivative is negative
+below saturation and its magnitude grows as the remaining
+denominator shrinks. Operational notice still takes integer values.
+
+\begin{figure}[htbp]
+\centering\input{notice.tex}
+\caption{Worst total commitments over 120 epochs at $L=10$, $c=10$
+and two possible outages. Each dot is an exact finite computation.
+At 80 records the value stays at 1180 through seven epochs of
+notice. The eighth reduces it to 970, and the ninth to 960. At
+60 records most of the improvement occurs much earlier.}
+\label{fig:notice}
+\end{figure}
+
+The discontinuity concerns an integer information contract.
+It gives no assurance that a forecast with high historical accuracy
+can replace hard notice. An operator who learns about every
+planned outage but receives no promise about sudden service
+failures faces two different uncertainty sets. Treating both
+kinds as announced would understate the reserve required for the
+second set.
+
+\subsection{Why the finite threshold can be later}
+
+At $N=60$, $L=10$, $c=10$ and $f=2$ the threshold
+\eqref{eq:threshold} is three. For $T=120$ the full-information
+budget is 720. With three epochs of notice the clean path costs
+720 but outages at 12 and 21 require 730. The difference has
+a short certificate.
+\begin{itemize}
+\item At the end of 5 the controller sees through 8. Slots 9 and 10
+could both be lost, so the first five slots must contain at least
+30 commitments.
+\item At the end of 11 it sees the loss of 12 and the service at
+13 and 14. The remaining allowance could remove 15. Thus the
+interval $[6,11]$ must contain at least 40 commitments to protect
+the window $[6,15]$.
+\item The window $[12,21]$ loses its last slot, forcing 60
+operations on $[12,20]$. The ten complete disjoint windows starting
+at $21,31,\ldots,111$ force another 600.
+\end{itemize}
+The sum is $30+40+60+600=730$. The losses imagined at time 5
+and time 11 are not the same as the actual second loss. Each was
+possible when its corresponding decision was made. This is exactly
+where a fixed-history audit with full hindsight can go wrong.
+Four epochs of notice suffice to reduce the worst cost to 720.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Clear-path and worst total work for $N=60$ and $N=80$.
+Other inputs are those of Figure~\ref{fig:notice}. The 60-record
+case has a three-epoch threshold in the limit and four epochs for
+exact equality here. The corresponding thresholds for 80 records
+are eight and nine.}\label{tab:preview}
+\begin{tabular}{rrrrrrr}\toprule
+&\multicolumn{3}{c}{$N=60$}&\multicolumn{3}{c}{$N=80$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$w$ & Clear & Worst & $\rho_w$ & Clear & Worst & $\rho_w$\\\midrule
+0&880&880&$15/2$&1180&1180&10\\
+1&840&840&$50/7$&1180&1180&10\\
+2&780&800&$20/3$&1180&1180&10\\
+3&720&730&6&1180&1180&10\\
+4&720&720&6&1180&1180&10\\
+5&720&720&6&1180&1180&10\\
+6&720&720&6&1180&1180&10\\
+7&720&720&6&1180&1180&10\\
+8&720&720&6&960&970&8\\
+9&720&720&6&960&960&8\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Computing the finite worst case without enumerating calendars}
+\label{sec:algorithm}
+
+With $w>0$ checking just the clear path can underestimate cost,
+as Table~\ref{tab:preview} shows. Direct enumeration over the
+possible lost dates costs up to $\sum_{j=0}^f\binom{T}{j}$ paths.
+The objective also contains a policy optimization. The prefix
+result eliminates the latter and Lemma~\ref{lem:pack} turns the
+remaining calculation into a maximum over two finite choices,
+the history and a family of intervals. Both are maxima. We may
+optimize them jointly without exchanging a minimum and a maximum.
+
+\subsection{The compressed state}
+
+At boundary $t$, let $M_t(z,m)$ be the largest value of a
+disjoint family ending by $t$ among histories for which $z$ outages
+have been disclosed through $h_t$ and $m$ records the outage bits
+on $t+1,\ldots,t+w$. A bit beyond the horizon is zero. The state
+counts a disclosed loss even if its date has not arrived. A
+planned closure is always known from the calendar and never
+needs a loss bit.
+
+At boundary zero all masks on positive-capacity slots among the
+first $w$ epochs compatible with $f$ are possible with value zero. To advance from $t$ to $t+1$
+discard the first bit, shift the remaining ones, and append the
+newly revealed bit for $t+1+w$. It can be one only if the date
+exists, capacity is positive and $z<f$. A new one increments $z$.
+We write $\mathcal P_{a,t}$ for repeated application from $a$ to
+$t$ with no added reward, retaining the largest value in each
+resulting state.
+
+For a fixed start boundary $a$ and $a<t\le a+L\le T$, let
+\[
+       B_{a,t}(z,m)=\big[\mathcal P_{a,t} M_a\big](z,m).
+\]
+The disjoint interval starting at $a+1$ and ending at $t$ has
+value $N-S_t(a+L)$. The residual is a function of $t,a,z,m$
+and the nominal calendar only. Thus the update for $M_t$ is the
+larger of the one-step extension without reward and all legal
+values
+\begin{equation}\label{eq:dp}
+ B_{a,t}(z,m)+N-S_t(a+L),\qquad
+ \max(0,t-L)\le a\le \min(t-1,T-L).
+\end{equation}
+Ignore unreachable states. Skipping a negative reward is always
+possible by successive one-step extensions. The last answer is
+$\max_{z,m}M_T(z,m)$.
+
+\begin{theorem}[Exact finite evaluation]\label{th:dp}
+The preceding recurrence computes $W_w(T)$ on any feasible
+calendar. With residuals precomputed, at most
+$O(TL(f+1)2^w)$ state transitions suffice for values alone.
+Only masks with at most $f$ nonzero bits are needed. A witness
+history can be recovered as well.
+\end{theorem}
+\begin{proof}
+An optimal interval family ending by $t$ either uses no interval
+ending at $t$, or has a final interval $[a+1,t]$. In the first
+case a one-step extension suffices. In the second all preceding
+intervals end by $a$. Their values depend on information known
+at their endpoints. Later disclosures cannot change them. Any
+prefix with the same $z,m$ at $a$ can be continued by the same
+sequence of new bits. The total spent allowance and the future
+bits already committed are exactly the information that constrains
+the continuations. Maximizing among those prefixes loses no option.
+This proves the recurrence by induction, and the two maxima and
+Lemma~\ref{lem:pack} give the stated answer.
+
+There are at most $(f+1)2^w$ states at a boundary. For each $a$
+extend its table successively for up to $L$ steps and update
+each target as it is reached. Each state has at most two one-step
+extensions. This gives the transition bound. Standard backtracking
+or retaining an attaining history in each state supplies a witness.
+\end{proof}
+
+The transition bound excludes precomputation and copying histories.
+For example the known part of a residual can be precomputed by
+prefix sums per mask and the unknown part by listing each short
+suffix in descending order. The reference implementation favors
+direct evaluation, caches residuals and stores an attaining tuple
+of lost dates. Its output is checked by running the prefix
+recurrence again on the witness. This is practical for the small
+notice horizons reported here. The bound is exponential in $w$
+if $f$ grows with $w$. With fixed small $f$ it is enough to count
+$\sum_{j=0}^{\min(f,w)}\binom{w}{j}$ masks. At $w=0$ one path
+suffices by Theorem~\ref{th:prefix}.
+
+\subsection{Work and state in a live controller}
+
+Computing a single decision by \eqref{eq:lazy} needs only the
+preceding $L$ cumulative totals, the notice record and the current
+spent allowance. Repeatedly sorting the remaining capacities
+for each endpoint uses $O(L^2\log(L+1))$ time per decision.
+For a faster implementation, scan endpoints in increasing order.
+Add each known capacity directly. For the unknown part maintain
+the $f-z_t$ largest entries seen so far in a minimum heap and a
+sum of everything else. A new entry can either join the sum,
+fill the heap, or replace its smallest member. This gives
+$O(L\log(f+2))$ time per decision without dependence on $N$
+other than integer bit lengths. Actually executing the batches
+still takes work proportional to their size.
+
+The schedule can exceed an operational rate even when the
+recurrence is cheap to evaluate. The integer cap must represent
+durable completions by the cutoff, including validation, metadata
+publication and any reserved time for retries. The mathematical
+comparison applies to those completions. Counting only calls
+dispatched would change $b_t$ and invalidate the proof.
+
+\section{Repairing a calendar that fails admission}\label{sec:repair}
+
+The admission test locates an interval lacking enough service.
+It is often cheaper to amend a small number of such intervals
+than to provision a permanently larger fleet. We first describe
+a case where this planning problem is exact and then show why
+a naive extension fails.
+
+\begin{theorem}[Minimum added capacity under a common ceiling]
+\label{th:repair}
+Let $0\le c_i\le C$ and suppose every complete window already
+contains at least $f$ slots with capacity $C$. Extra integer service
+$y_i$ can be bought at a common unit price up to $C-c_i$ at each
+slot. A new positive slot is itself subject to outages. To meet
+a target $N$, process the windows in increasing order of their
+endpoints. For each window $I$ fill the deficit
+\[
+  \left[N+fC-\sum_{i\in I}(c_i+y_i)\right]_+
+\]
+by adding units at the latest available positions within $I$,
+respecting the ceiling. If a deficit cannot be filled, the target
+is impossible. Otherwise this allocation minimizes $\sum_i y_i$.
+\end{theorem}
+\begin{proof}
+The $f$ largest capacities in each window sum to $fC$ both before
+and after any additions. Thus the displayed constraints are
+exactly the robust admission test. Regard each position $i$ as
+having $C-c_i$ spare units. We must select sufficiently many in
+each interval. This is the interval demand problem \cite{hitting}.
+
+For completeness, fix a minimum solution containing every unit
+already chosen by the algorithm. In the next window a positive
+deficit forces at least that many more units of the solution
+within this window. Replace as needed by the latest available
+units chosen by the algorithm. Each replacement can move weakly
+right, matching the extra units in descending order. Previously
+processed windows remain covered by the already fixed units.
+For any later window containing a displaced unit, the new position
+is no earlier and is no later than the current endpoint, hence
+still in that later window. The optimum can therefore retain all
+new choices. This proves minimality by induction. Failure to fill
+even one window at the ceiling proves infeasibility.
+\end{proof}
+
+The theorem minimizes added \emph{capacity}. A calendar with
+minimum purchased capacity need not minimize renewal work among
+all calendars costing the same. Neither objective accounts for
+a fixed staffing charge to open a second shift. If all open days
+have the same capacity $C$, all closed days have zero and $N$
+is a multiple of $C$, each positive addition in the algorithm
+opens a full shift. In this case minimizing added capacity also
+minimizes the number of new equal-size shifts.
+
+The requirement about $f$ saturated slots cannot simply be
+dropped. For a two-epoch calendar $(2,2)$, ceiling 4 and one
+possible outage, a target of 2 is already feasible. Requiring a
+total of $2+4$ would charge for two unnecessary units. With fewer
+than $f$ saturated slots, the identity of the largest capacities
+can change during the repair. The rolling test remains valid after
+a proposed repair, but the linear deficit above can overstate
+its cost.
+
+\section{A calendar study for a managed archive}\label{sec:calendar}
+
+\subsection{Constructing a capacity scale}
+
+Our first input is the public Cloud KMS quota table \cite{quota}.
+In its post-transition section the Cloud HSM default is three
+million usage tokens per minute, and one symmetric encryption or
+decryption consumes 100 such tokens. The table describes a soft
+regional metric and project-specific limits can vary. The listed
+number is neither a measured processing rate nor a guaranteed
+allocation. We use it as a unit conversion for a hypothetical
+maintenance contract.
+
+Suppose an operator reserves 20 percent of this reference capacity
+for ten minutes on each staffed date. Model each successful renewal
+as two operations in the same pool and assume the rest of the
+pipeline can complete that volume. This gives the illustrative
+daily capacity
+\begin{equation}\label{eq:scale}
+ C=\frac{3{,}000{,}000\cdot0.20\cdot10}{2\cdot100}=30{,}000 .
+\end{equation}
+An actual wrapper renewal can be charged differently. Changing
+the assumed number of charged operations, quota share or guaranteed
+completion fraction changes $C$. For instance, four operations
+instead of two halve every capacity of the fixed-day calendar and
+therefore halve its maximum admissible cohort, up to rounding.
+The study uses no sampled production throughput, account data
+or customer archive.
+
+The second input is the list of eleven observed dates in the
+2026 holiday schedule published by the US Office of Personnel
+Management \cite{opm}. We use those eleven dates as a reproducible
+staffing assumption, including July 3. The exercise does not attempt
+to reconstruct all actual office closures or the schedules of
+cloud providers. Combining these dates with weekends leaves 250
+staffed days out of 365. We apply the same hypothetical capacity
+scale to the whole year. The dates supply only the pattern of
+closures, with no claim about which quotas applied historically.
+
+\subsection{Comparisons at equal annual service}
+
+We compare five calendars. Daily and Weekday allocate $C$ on
+every date and every weekday respectively. Observed removes the
+eleven dates above from Weekday. Smooth spreads the Observed annual
+total $S$ across all 365 dates, giving the $j$th date
+$\lfloor jS/365\rfloor-\lfloor(j-1)S/365\rfloor$. MWF uses
+the same rule but distributes $S$ across just the 147 Mondays,
+Wednesdays and Fridays in the Observed list. It therefore requires
+higher service per open date. Neither Smooth nor MWF is assumed
+available under the common ceiling in Theorem~\ref{th:repair}.
+They are alternative staffing and throughput arrangements.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Service dates, annual capacity and the largest supported
+cohort with $L=30$. The last three calendars share the same
+annual capacity. $f$ counts additional lost service dates over
+the whole year.}\label{tab:calendar}
+\begin{tabular}{lrrrrr}\toprule
+Calendar& Dates & Annual & $f=0$ & $f=1$ & $f=3$\\\midrule
+Daily&365&10,950,000&900,000&870,000&810,000\\
+Weekday&261&7,830,000&600,000&570,000&510,000\\
+Observed&250&7,500,000&540,000&510,000&450,000\\
+Smooth&365&7,500,000&616,438&595,890&554,794\\
+MWF&147&7,500,000&510,204&459,183&357,141\\\bottomrule
+\end{tabular}
+\end{table}
+
+At the same annual service, Smooth supports 197,653 more records
+than MWF under the three-loss contract. Two effects act together.
+The minimum nominal rolling total changes with spacing, and three
+lost dates remove more service when it is concentrated. The
+ratio $554794/357141$ is about 1.55. This is an admission ratio
+at the stated interval and loss allowance. It does not compare
+the monetary costs of running the two calendars.
+
+\begin{figure}[htbp]
+\centering\input{calendars.tex}
+\caption{Robust cohort size for three equal-total calendars and
+three possible service losses. Steps reflect the number and sizes
+of service dates contained in the least favorable window. Points
+are calculated at integer intervals from 14 through 45 days.}
+\label{fig:calendar}
+\end{figure}
+
+\subsection{The 480,000-record decision}
+
+For $N=480000$ and $L=30$ the simplest annual check counts 12
+full 30-day cycles requiring at least $5{,}760{,}000$ operations.
+The Observed calendar offers 7,500,000, and even subtracting three
+full service dates leaves 7,410,000. Yet it fails. The first binding
+interval is May 23 through June 21. Only 18 dates are staffed.
+Three losses leave room for 450,000 records. Under the model at
+least 30,000 records in that interval cannot have a current
+renewal. That number measures a shortfall in the stated contract.
+It is not an estimate of data lost in an actual archive.
+
+There are five complete 30-day windows with just 18 staffed dates.
+Their start dates are May 23, June 6, June 13, October 31 and
+November 7. Two of these windows, starting May 23 and October 31,
+are disjoint. Each needs at least 30,000 new positions. The
+algorithm adds one shift on Sunday June 21 and one on Sunday
+November 29. The first shift lies in all three early deficient
+windows. The second lies in both late ones. Every other window
+already had at least 19 service dates. Thus an explicit lower
+bound of 60,000 added positions is achieved. The new dates are
+also eligible to be lost. The robust count uses the largest
+three capacities in each revised window, with no special
+protection assigned to the additions.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Minimum service purchases on the Observed calendar.
+The last column evaluates worst work without notice on the
+specific repaired calendar. Partial shifts cost linearly in
+this calculation.}\label{tab:staff}
+\begin{tabular}{rrrr}\toprule
+Records & Added capacity & Dates with additions & Worst work\\\midrule
+420,000&0&0&6,240,000\\
+450,000&0&0&6,750,000\\
+465,000&30,000&2&6,990,000\\
+480,000&60,000&2&7,230,000\\
+495,000&165,000&9&7,425,000\\
+510,000&270,000&9&7,620,000\\
+540,000&570,000&19&7,950,000\\
+570,000&870,000&29&8,250,000\\\bottomrule
+\end{tabular}
+\end{table}
+
+Increasing the target by 15,000 beyond 480,000 requires 105,000
+more capacity, across seven more dates. At 480,000 the original
+19-date windows had no slack after three losses. As soon as the
+target exceeds their capacity those windows also need attention.
+The relevant cost for growth planning is the transition between
+two rows, not a multiple of the average capacity per record.
+
+\subsection{Reading the daily plans}
+
+The accompanying \texttt{plans.csv} records the repaired calendar
+and two trajectories of the same zero-notice policy. One has no
+losses and the other loses May 26, 27 and 28. At the end of
+May 25 both histories have 2,850,000 completions. On the next
+three dates the first trajectory completes 90,000 more, while
+the second completes none. Both operate again on May 29.
+
+Over the entire horizon the clear trajectory commits 7,230,000
+renewals. The one with all three losses early commits 6,570,000.
+The reduction is 660,000, far exceeding the 90,000 service positions
+lost. The reason is informational. After May 28 on the second
+history no losses remain possible under the contract. Later
+operations can be deferred toward the actual deadlines.
+The first trajectory continues to hold a margin for three losses.
+
+If the controller had been promised a clear calendar from the
+start, the repaired calendar would require 6,120,000 renewals.
+The price of retaining the guarantee on a clear year is therefore
+1,110,000 commitments. Under the assumed two-operation accounting
+it is 2,220,000 additional charged operations, before counting
+errors or retries. This conditional estimate holds for the repaired
+calendar. It does not price the value of a restore, staffing costs
+or the storage required for retained versions.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Sensitivity to the interval, keeping the original 250-day
+calendar and three-loss requirement. Work is for 480,000 records
+without notice. A dash means no feasible assignment.}
+\label{tab:duration}
+\begin{tabular}{rrrr}\toprule
+$L$ in days & Supported records & Margin in records & Work\\\midrule
+28&450,000&$-30,000$&---\\
+30&450,000&$-30,000$&---\\
+31&480,000&0&6,840,000\\
+35&600,000&120,000&5,640,000\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:duration} changes the model's interval to quantify
+sensitivity. An organization with a fixed retirement requirement
+cannot treat extension as a routine scheduling action. The two-shift
+repair keeps the original 30 days. Another possibility is to
+purchase a more uniform service guarantee. Under Smooth at the
+same annual total, 480,000 records require a worst-case 6,391,238
+renewals. Staffing, automation and assurance costs determine which
+calendar is economically available.
+
+
+\subsection{Could a restore drill replace the calendar check?}
+
+The shortfall above is a statement about guaranteed coverage
+over every permitted history. A drill samples outcomes under
+one realized history. To quantify the distinction, consider a
+separate experiment on the $N=480000$ records. Freeze a snapshot
+and assume a validation reports correctly whether the required
+restore would succeed for the selected record. Assume every
+record is reachable at equal cost. The companion paper
+\cite{fourteen} treats the harder case of unequal access costs
+between opening an archive and checking one more unit inside it.
+
+If a fixed $K$-set of records would fail, a uniform draw of $m$
+distinct records misses it with probability
+\begin{equation}\label{eq:snapshot}
+    Q_K(m)=\frac{\binom{N-m}{K}}{\binom NK}.
+\end{equation}
+A larger fixed failure set can only reduce the probability of
+a clean report. Conversely, among all samples of size at most
+$m$, no procedure certifying on every clean sample has a smaller
+worst miss probability under these observations. Average over a
+uniformly chosen failed $K$-set. Conditional on a particular sample
+of size $j\le m$ the chance of disjointness is $Q_K(j)\ge Q_K(m)$.
+Thus at least one fixed failed set has risk at least $Q_K(m)$.
+The same reasoning applies to the all-pass selection path of a
+sequential drill. Uniform sampling attains the bound.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Minimum checks for a 5 percent miss limit on one snapshot
+with perfect, complete reporting. The last column uses one fewer
+check to show how tightly the integer threshold binds.}
+\label{tab:snapshot}
+\begin{tabular}{rrrr}\toprule
+Failing records $K$ & Minimum $m$ & $Q_K(m)$ & $Q_K(m-1)$\\\midrule
+1&456,000&0.05000000&0.05000208\\
+2&372,669&0.04999939&0.05000033\\
+5&216,345&0.04999959&0.05000054\\
+10&124,255&0.04999902&0.05000042\\
+100&14,165&0.04999788&0.05000862\\
+1,000&1,435&0.04992738&0.05003192\\
+30,000&47&0.04814872&0.05135897\\\bottomrule
+\end{tabular}
+\end{table}
+
+A drill designed for an event as broad as 30,000 failures needs
+only 47 checks in this idealized experiment. If exactly one
+critical record fails, that same drill misses it with probability
+$1-47/480000$, over 99.99 percent. A five-percent miss limit for
+a single arbitrary failure needs 456,000 checks. Where the identity
+of a required critical record is known, test it directly. Random
+sampling of the remaining population answers a different question.
+
+This comparison does not identify a missed renewal with a measured
+restore failure. It uses the magnitude of the calendar deficit as
+a hypothetical failure count. A clean audit today cannot rule out
+an adverse future calendar, and the scheduling proof cannot certify
+the payload or the restore software. The two forms of evidence
+belong together precisely because their failure conditions differ.
+
+\section{What a successful calculation still leaves unresolved}
+\label{sec:limits}
+
+\subsection{A restore boundary can span more than one key}
+
+The model requires a complete inventory of the records a future
+restore could use. Consider a live database and an older backup
+that carries a frozen copy of the original envelope. Updating the
+live record succeeds and passes a read test. If the restore still
+reads the frozen copy, that backup has received zero effective
+renewals. One live success cannot be counted against both obligations.
+Conversely, a single authoritative replaceable catalog consulted
+by multiple restore points could let one commit serve them all.
+
+These distinctions occur in product documentation. Microsoft
+describes how Azure SQL backups and backed-up logs can depend on
+previous protectors after rotation \cite{azure}. Amazon S3 documents
+restrictions on changing server-side encryption for objects with
+Object Lock retention or a legal hold, and separate considerations
+for versions and replication \cite{s3}. An immutable copy with no
+supported replacement method and an unchanged dependency is outside
+the positive-capacity model. Treating it as a schedulable record
+could create a false conclusion of recoverability.
+
+A useful initial classification is by the operation the authorized
+restore process actually follows. A directly replaceable envelope
+can enter the calculation if its commit semantics are met. A
+service-managed historical dependency needs a service-specific
+retention plan. A frozen payload plus a mutable external catalog
+needs evidence that restoration can use the updated catalog even
+when recovering an old backup of the catalog itself. A missing
+inventory is an unresolved dependency. A schedule cannot establish
+its absence.
+
+\subsection{The meaning of retirement}
+
+NIST's key-management guidance distinguishes periods for applying
+protection and processing already protected information \cite{nist}.
+A wrapping version can stop accepting new work while still being
+needed for authorized recovery. The date in this paper is the
+last time a restore may rely on a version under the assumed
+service contract. Rotation, loss of access and destruction are
+distinct events. In particular, the scheduler computes no evidence
+about erasure of old copies. An unused renewal budget is not an
+authorization to destroy key material.
+
+The calendar only covers the stated endpoints. A procedure that
+checks recoverability once per day says nothing about a mid-day
+publication gap unless the old mapping remains usable until the
+new one commits. Other risks include stale indexes, indirect
+dependencies, inconsistent snapshots, uncaptured replicas and
+identity or permission changes. Any one of these can prevent
+recovery with every planned renewal completed on time. Independent
+restore drills check a different part of that claim.
+
+\subsection{A small failure of the common-cohort assumption}
+
+When objects have different active intervals, even diligent checks
+of aggregate compulsory work can miss conflicts. Consider five
+periods with one service position each, $L=3$, no outages and
+objects $A,B,C,D,E$ needing coverage only within the respective
+active intervals
+\[
+             [1,3],\quad[1,5],\quad[1,5],\quad[2,4],\quad[3,5].
+\]
+An object must be renewed in every length-three window contained
+in its active interval. For any interval $I$ an elementary
+necessary condition is
+\begin{equation}\label{eq:hetero}
+    \sum_j\left\lfloor\frac{|I\cap I_j|}{3}\right\rfloor
+    \le |I|.
+\end{equation}
+Each summand counts disjoint mandatory windows for one object.
+All 15 inequalities pass. For lengths one and two the sum is
+zero. For lengths three, four and five the sums are three, four
+and five respectively.
+
+Yet five renewals cannot suffice. Every object needs at least
+one, leaving just one for each. For either long object its
+one renewal must lie in the intersection of $[1,3]$, $[2,4]$
+and $[3,5]$, which consists only of day 3. Both cannot use
+the single position. Adding a second position on day 4 works.
+Assign $A$ to 1, $B$ to 3, $C$ to 2 and 5, and $D,E$ to 4.
+The extra position permits an earlier first visit and a later
+second visit for one long object. The example explains why
+independent cohorts cannot automatically be pooled using
+\eqref{eq:limit}. A conservative alternative partitions capacity
+between synchronized groups and tests each allocation separately.
+This can waste capacity and should be labeled a sufficient test.
+
+\subsection{Loss allowances are assumptions about the future}
+
+A fixed allowance naturally fits a finite maintenance contract.
+The asymptotic statements keep $f$ fixed as $T$ grows to isolate
+the cost of uncertainty. They give no empirical prediction of
+how many service disruptions a growing fleet will experience.
+If losses are allowed to recur in every window, an early loss
+does not permanently release an equal amount of future margin.
+Likewise a sudden service reduction during a batch can leave an
+unknown committed prefix. Our decision rule sees today's usable
+capacity before choosing its output. It does not resolve delayed
+acknowledgements or simultaneous partial failures.
+
+If the available capacity is uncertain but bounded below, a
+conservative input can be the guaranteed number of verified
+commits. If no positive guarantee is justified, a quota-derived
+number is only a scenario. An operator can stress the analysis by
+reducing all capacities, by concentrating reductions in particular
+periods and by withholding credit for unverifiable commits. The
+appropriate loss model must come from a documented service
+assumption or an explicit planning exercise.
+
+\section{Prior work and claim boundaries}\label{sec:prior}
+
+\subsection{Key management, storage and recovery}
+
+The first search examined the distinction between primary-version
+changes and migration of old records. The distinction is explicit
+in the product manuals and standards already cited. Kallahalla
+et al.\ \cite{plutus} considered lazy changes to protected files
+under different access semantics. Kayem et al.\ \cite{kayem}
+examined proactive resource management for keys and encrypted
+replicas. The idea that key management consumes resources and can
+be deferred or anticipated has substantial prior work. Here the
+constraint is a continuing service deadline for a population that
+may never be rewritten by its owners.
+
+\subsection{Repeated service, losses and future information}
+
+The second search used scheduling terminology independently of
+the application. Windows scheduling requires a service event for
+each client in every window of its specified length
+\cite{windows}. N\'u\~nez-del-Toro and coauthors \cite{multi}
+consider service over a finite horizon with resets after early
+visits. Cyclic service for identical clients is elementary in
+this setting. For fully disclosed capacity the selection of
+operations can also be viewed as an interval demand-hitting problem
+\cite{hitting}. The exchange in Theorem~\ref{th:repair} uses
+that established method. Removing the largest $f$ capacities in
+a single window is the integer form of budgeted uncertainty
+\cite{budget}.
+
+A particularly close precedent is Bahraini et al.\ \cite{loss},
+who shorten maximum exchange intervals to tolerate packet losses
+and adapt to acknowledged losses. Their loss restrictions apply
+in successive windows. In the present question, $f$ counts losses
+over the entire contract. These assumptions can agree about the
+worst individual window and still produce different service
+obligations after actual losses. We do not claim that the
+shortening $L-f$ for robust schedulability is new.
+
+Advance channel information has been studied for information age
+\cite{age}, including prediction over a finite horizon. A hard
+age constraint with an online energy objective appears in
+\cite{energy}. Jak\v{s}i\v{c} and Rusjan \cite{inventory}
+value advance disclosure of binary supply availability in inventory
+management. These works motivate comparing information contracts.
+Our cost is the least cumulative number of successful renewals
+sufficient on all histories, subject to one shared capacity calendar
+and one finite outage allowance.
+
+The most specific results proposed for review are the
+simultaneous prefix characterization under partial disclosure,
+the three finite prices, and the exact rate in
+\eqref{eq:rho} with its saturation threshold. The searches did
+not identify the same combination of formulas and assumptions.
+They cannot establish priority. In particular, standard results
+on interval demands and multi-stage optimization may yield
+alternative derivations.
+
+\section{Verification and reproduction}
+
+The reference implementation accepts integer capacities. It runs
+offline and never needs a key, encrypted object, account identifier
+or cloud credential. The small independent reference game in
+\texttt{audit.py} tracks labeled objects, renewal dates and
+possible disclosures. It enumerates legal decisions and takes the
+worst continuation over observations, without invoking cyclic
+assignment or the prefix recurrence as its oracle.
+
+Across 2,951 small games, 2,017 are feasible. The audit compares
+4,811 histories and 20,161 prefix values to the separate
+calculation. It compares finite worst-case searches with direct
+enumeration, and checks the uniform formulas on 1,494 calendars.
+The long-run rate is compared against maximizing every possible
+interval length. Separate enumeration checks 2,683 bounded
+augmentation cases. These finite counts describe computational
+coverage. The general statements depend on the proofs.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reproducible exhibits, excluding header rows. A blank
+work field in an infeasible case is intentional.}
+\begin{tabular}{lrl}\toprule
+File & Rows & Contents\\\midrule
+\texttt{uniform.csv}&1,000&Three finite work budgets\\
+\texttt{notice.csv}&60&Exact notices, rates and witnesses\\
+\texttt{calendars.csv}&960&Capacity and first binding window\\
+\texttt{work.csv}&480&Calendar decisions, 445 feasible\\
+\texttt{staffing.csv}&16&Minimum extra service and dates\\
+\texttt{audit-scale.csv}&7&Single-snapshot audit thresholds\\
+\texttt{plans.csv}&730&Two complete daily plans\\\bottomrule
+\end{tabular}
+\end{table}
+
+From the paper directory use Python 3.11 or later in normal mode.
+The first three commands use only the standard library. The last
+requires the TeX resources used for typesetting.
+\begin{verbatim}
+python3 -B audit.py
+python3 -B study.py --check
+python3 -B snapshot.py --check
+tectonic main.tex
+\end{verbatim}
+The reproduction code regenerates all numerical files and the
+two vector plots in memory, comparing them to the recorded bytes.
+The public input dates and quota constants are listed in
+\texttt{inputs.json} with source URLs. The remaining inputs are
+explicit scenarios. No deployment telemetry was collected.
+
+To reproduce the case where three epochs of notice cost more than
+full disclosure, the following statements print the certificate
+in Section~\ref{sec:notice}.
+\begin{verbatim}
+from retirement import schedule, worst
+c = [10] * 120
+cost, lost = worst(c, 10, 60, 2, 3)
+assert cost == 730
+p = schedule(c, 10, 60, 2, 3, (12, 21))
+assert p.total == cost
+print(p.critical)
+\end{verbatim}
+Each triple gives the first position, final position and compulsory
+volume of one disjoint interval. A different worst history can
+tie. The test checks the value and the displayed witness separately.
+
+\section{Conclusion}
+
+The work associated with retiring a wrapping version depends on
+the service a controller can count on before every affected record
+expires. The minimum rolling capacity determines whether a plan
+exists. Disclosed information then determines what that plan must
+spend. With no advance disclosure the worst bill can be paid on a
+perfectly clear calendar. With reliable notice the leading cost
+can fall to the full-information rate, sometimes in one step. These
+results separate three decisions often combined in one renewal
+estimate. An operator can test whether the calendar is adequate,
+whether a guaranteed notice period is worth purchasing, and which
+additional service positions close a specific deficit.
+
+Before applying the calculation, the operator must establish that
+each counted commit really changes the restore dependency and
+that the promised completion rate covers all relevant steps.
+The calculation cannot determine whether a retired key remains
+necessary in an unexamined backup. That is a separate inventory
+and recovery question.
+
+\paragraph{Status and disclosure.} This is a working paper pending
+author and independent review. ChatGPT assisted with literature
+review, proofs, writing, implementation and testing. The modeled
+calendars and results are independent calculations. They are not
+service commitments or recommendations by the organizations
+whose documents supply the input scales.
+
+\begin{thebibliography}{99}\small
+\bibitem{note} Claude, Anthropic.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/README.md}{Cryptographic standards in Lean, clause by clause}.
+Note 14, revision \texttt{a9d52cd}, sections on correctness
+and key wrapping.
+
+\bibitem{ten} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/10-replay-budgets}{Checkpointing Under Deadlines and Write Budgets}.
+Working paper 10, 2026.
+
+\bibitem{eleven} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/e43c711db92e1c4945403646a0f4e78b198abb52/math-notes-review/11-critical-checkpoints/main.pdf}{The Critical Write Budget for Checkpoint Recovery}.
+Working paper 11, 2026.
+
+\bibitem{fourteen} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/14-restore-audits}{What Does a Clean Restore Drill Certify?}
+Working paper 14, 2026.
+
+\bibitem{nist} NIST.
+\href{https://doi.org/10.6028/NIST.SP.800-57pt1r5}{Recommendation for Key Management, Part 1, General}.
+Special Publication 800-57 Part 1, revision 5, 2020, Sections 5.3.5--5.3.6.
+
+\bibitem{grot} Google Cloud.
+\href{https://docs.cloud.google.com/kms/docs/key-rotation}{Key rotation}.
+Cloud KMS documentation, effects on earlier versions.
+
+\bibitem{gre} Google Cloud.
+\href{https://docs.cloud.google.com/kms/docs/re-encrypt-data}{Re-encrypting data}.
+Cloud KMS documentation.
+
+\bibitem{envelope} Google Cloud.
+\href{https://docs.cloud.google.com/kms/docs/envelope-encryption}{Envelope encryption}.
+Cloud KMS documentation, data keys and wrapping keys.
+
+\bibitem{aws} Amazon Web Services.
+\href{https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html}{Rotate AWS KMS keys}.
+AWS Key Management Service Developer Guide.
+
+\bibitem{azure} Microsoft.
+\href{https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-byok-key-rotation?view=azuresql}{Rotate a transparent data encryption protector}.
+Azure SQL documentation, considerations for backups.
+
+\bibitem{s3} Amazon Web Services.
+\href{https://docs.aws.amazon.com/AmazonS3/latest/userguide/update-sse-encryption.html}{Updating server-side encryption for existing data}.
+Amazon S3 User Guide, restrictions and considerations.
+
+\bibitem{quota} Google Cloud.
+\href{https://docs.cloud.google.com/kms/quotas}{Cloud Key Management Service quotas}.
+Tables for the post-February 16, 2026 model, HSM usage and
+tokens per operation. Input values retained with the artifact.
+
+\bibitem{opm} US Office of Personnel Management.
+\href{https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/?year=2026}{Federal Holidays}.
+2026 Holiday Schedule, eleven listed observances.
+
+\bibitem{plutus} M. Kallahalla et al.
+\href{https://static.usenix.org/events/fast03/tech/full_papers/kallahalla/kallahalla_html/index.html}{Plutus, Scalable Secure File Sharing on Untrusted Storage}.
+USENIX FAST, 2003.
+
+\bibitem{kayem} A. Kayem, P. Martin, S. Akl and W. Powley.
+\href{https://doi.org/10.1109/SASO.2008.57}{A Framework for Self-Protecting Cryptographic Key Management}.
+SASO, 2008.
+
+\bibitem{windows} A. Bar-Noy, R. Ladner, J. Christensen and T. Tamir.
+\href{https://doi.org/10.1145/1412228.1412234}{A General Buffer Scheme for the Windows Scheduling Problem}.
+ACM Journal of Experimental Algorithmics 13, 2008.
+
+\bibitem{multi} C. N\'u\~nez-del-Toro et al.
+\href{https://doi.org/10.1016/j.ejor.2015.12.002}{Scheduling Policies for Multi-Period Services}.
+European Journal of Operational Research 251(3), 751--770, 2016.
+
+\bibitem{hitting} Datta Krupa R., A. Basu Roy, M. De and S. Govindarajan.
+\href{https://doi.org/10.1007/978-3-319-53007-9_24}{Demand Hitting and Covering of Intervals}.
+CALDAM, 2017, Section 2.
+
+\bibitem{budget} D. Bertsimas and M. Sim.
+\href{https://doi.org/10.1287/opre.1030.0065}{The Price of Robustness}.
+Operations Research 52(1), 35--53, 2004.
+
+\bibitem{loss} M. Bahraini, M. Zanon, P. Falcone and A. Colombo.
+\href{https://doi.org/10.1109/TAC.2021.3096917}{Scheduling and Robust Invariance in Networked Control Systems}.
+IEEE Transactions on Automatic Control 67(6), 3075--3082, 2022.
+
+\bibitem{age} S. Banerjee, R. Bhattacharjee and A. Sinha.
+\href{https://arxiv.org/abs/2001.05471}{Fundamental Limits of Age-of-Information in Stationary and Non-stationary Environments}.
+arXiv:2001.05471, 2020.
+
+\bibitem{energy} K. Saurav and R. Vaze.
+\href{https://arxiv.org/abs/2103.16425}{Online Energy Minimization Under A Peak Age of Information Constraint}.
+arXiv:2103.16425, 2021.
+
+\bibitem{inventory} M. Jak\v{s}i\v{c} and B. Rusjan.
+\href{https://doi.org/10.15458/2335-4216.1273}{The value of sharing advance capacity information under zero-full supply capacity availability}.
+2009.
+\end{thebibliography}
+\end{document}

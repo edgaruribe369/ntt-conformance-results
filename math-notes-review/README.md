@@ -2,11 +2,11 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop twelve questions inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
+These papers develop fourteen questions inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
 
-Start with [the critical checkpoint budget](11-critical-checkpoints/main.pdf) and [quorum risk from limited telemetry](12-quorum-risk/main.pdf). The [two-pass literature comparison](PRIOR-WORK-6.md) explains the overlap with known results. The [222-note screening register](screening-6.csv) distinguishes title screening from closer reading.
+Start with [the cost of retiring encryption keys](13-key-retirement/main.pdf) and [the evidence from a clean restore drill](14-restore-audits/main.pdf). The [two-pass prior-work comparison](PRIOR-WORK-7.md) explains which ideas have precedents. The [222-note register](screening-7.csv) records how the sources were screened.
 
-Earlier comparisons cover [papers 9 and 10](PRIOR-WORK-5.md) ([screening](screening-5.csv)), [papers 7 and 8](PRIOR-WORK-4.md) ([screening](screening-4.csv)), [papers 5 and 6](PRIOR-WORK-3.md) ([screening](screening-3.csv)) and [papers 3 and 4](PRIOR-WORK-2.md) ([screening](selection.csv)).
+Earlier comparisons cover [papers 11 and 12](PRIOR-WORK-6.md) ([screening](screening-6.csv)), [papers 9 and 10](PRIOR-WORK-5.md) ([screening](screening-5.csv)), [papers 7 and 8](PRIOR-WORK-4.md) ([screening](screening-4.csv)), [papers 5 and 6](PRIOR-WORK-3.md) ([screening](screening-3.csv)) and [papers 3 and 4](PRIOR-WORK-2.md) ([screening](selection.csv)).
 
 ## 1. Optimal Bernoulli Schedules for the Boolean OR Function
 
@@ -141,6 +141,22 @@ A 24-site model with 1% marginal failure and pairwise independence allows a seve
 
 The [population-size study](12-quorum-risk/extension.csv) shows how the worst case changes when a panel must fit a larger exchangeable fleet. See [attaining distributions](12-quorum-risk/independence.csv), [counter designs](12-quorum-risk/design.csv) and [missing-data sensitivity](12-quorum-risk/erasures.csv). The applied study uses 491 public cloud impact groups as hypothetical stress cases. Regional mentions alone cannot measure service downtime.
 
+## 13. The Cost of Retiring Encryption Keys on Time
+
+[PDF, 23 pages](13-key-retirement/main.pdf) · [LaTeX](13-key-retirement/main.tex) · [Solver and tests](13-key-retirement) · [Note 14](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/README.md)
+
+Even a year without outages can require the most maintenance work when a finite loss allowance must remain available. The paper proves the least work required at every time, derives the price of reliable advance notice and shows how to repair an infeasible calendar.
+
+A 480,000-record scenario fails five rolling checks despite sufficient annual capacity. Two extra shifts repair it at the minimum possible added capacity under the specified ceiling. See [the daily plans](13-key-retirement/plans.csv), [calendar sensitivity](13-key-retirement/calendars.csv) and [single-snapshot sampling bounds](13-key-retirement/audit-scale.csv). The service rates are illustrative. A renewal must genuinely replace the historical restore dependency.
+
+## 14. What Does a Clean Restore Drill Certify?
+
+[PDF, 22 pages](14-restore-audits/main.pdf) · [LaTeX](14-restore-audits/main.tex) · [Solver and tests](14-restore-audits) · [Note 204](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000204-testable-codes-log-redundancy/README.md)
+
+A drill on 80 units in ten archives can miss five failed units with worst-case probability 5.1247% under the best fixed depth profile. Randomizing the depth profile lowers the optimum to 4.6972% under the same budget. If one result is lost uniformly and a clean report is still allowed, even the best redesigned procedure exceeds 5%.
+
+See [all profile checks](14-restore-audits/profiles.csv), [budget and reporting sensitivity](14-restore-audits/budget.csv) and [partial-pattern bounds](14-restore-audits/hierarchy.csv). The probabilities describe how often the specified drill would certify an inventory with at least five failed units. They do not give the probability that an inventory is healthy after a clean report.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -158,6 +174,7 @@ python3 -B verify-third.py    # papers 5 and 6
 python3 -B verify-fourth.py   # papers 7 and 8
 python3 -B verify-fifth.py    # papers 9 and 10
 python3 -B verify-sixth.py    # papers 11 and 12
+python3 -B verify-seventh.py  # papers 13 and 14
 ```
 
 To rebuild the PDFs with Tectonic, keep each main source beside its figures. Rebuilding a PDF may change its byte hash.
@@ -181,6 +198,8 @@ tectonic 09-certified-attention/main.tex
 tectonic 10-replay-budgets/main.tex
 tectonic 11-critical-checkpoints/main.tex
 tectonic 12-quorum-risk/main.tex
+tectonic 13-key-retirement/main.tex
+tectonic 14-restore-audits/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Initial literature comparison](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)
