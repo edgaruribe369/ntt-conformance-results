@@ -1,0 +1,296 @@
+\section{What six local restore traces actually determine}
+\label{sec:empirical}
+
+An operator inherits four reports. Each contains the joint timing
+histogram of three of the four stages in a restore. The missing
+stage differs across reports. Before adding a fifth report, the
+operator can ask three successively weaker questions. Do these
+histograms determine the full table? Do they determine the distribution
+of total binned time? Do they at least determine the deadline needed
+by 95 percent of the recorded requests? The answers depend on the
+reported counts as well as the grid.
+
+\subsection{Six traces and fourteen grids}
+
+Trace 0 is the published trace of Paper 15 \cite{fifteen}. Traces
+1 through 5 repeat the same experiment on the same host. In each
+run a local process creates 96 synthetic objects, split equally
+among two sizes (64 KiB and 1 MiB) and two part counts (one and
+sixteen). Each part has a fresh data key. A temporary file holds
+the protected payload and an in-memory database holds the catalog.
+The harness uses the PyCA implementation of AES key wrapping and
+AES-GCM \cite{pyca}. A restore reads the catalog, prepares the
+keys, reads the file and opens the authenticated parts. The timer
+includes authentication and assembly. An additional byte comparison
+with the generated object occurs outside the timer.
+
+After two warm-up passes, each run records 24 shuffled passes over
+all 96 objects. The seed fixes the same visit order across runs.
+It does not fix the objects or keys. The published files contain
+13,824 verified restores, of which 11,520 enter this analysis. We
+exclude the first four recorded passes per run to keep the same
+1,920-row evaluation cohort as the earlier study. Each row records
+four consecutive durations in integer nanoseconds. We verify that
+these add to the reported total and that each pass covers every
+object and position exactly once.
+
+For a width $\Delta$, divide each duration by $\Delta$ and round
+down separately. Denote the resulting indices by $x_i$ and their
+sum by $S$. We use the observed maximum of each coordinate as its
+ceiling and denote their sum by $M$. The report of interest consists
+of the $M$ cumulative counts $C_t=\#\{S\le t\}$ for $0\le t<M$.
+The total at $M$ is already known. The 14 widths, in microseconds,
+are
+\[
+ 5,\ 7.5,\ 10,\ 12.5,\ 15,\ 20,\ 22.5,\ 25,\ 27.5,\ 30,\
+ 35,\ 40,\ 45,\ 50 .
+\]
+The 25 microsecond grid comes from Paper 15. The width sweep,
+observed ceilings and later query comparisons are exploratory.
+The 84 combinations reuse the same events across grids. The six
+runs share the host, workload design and access schedule. Counts
+of combinations describe this experiment and carry no sampling
+interpretation for a storage fleet.
+
+\subsection{Exact reconstruction conditional on the reports}
+
+For every grid we project the observed table onto its four triples.
+From this point the search receives only the resulting marginal
+counts and the grid. A candidate cell must have positive count in
+all four projections. A zero residual in a projection rules out all
+its remaining cells. A single remaining cell must take the entire
+residual. We propagate these two implications until neither applies.
+If cells remain, select the cell with the smallest upper bound from
+its four residuals. Try every nonnegative integer up to this bound,
+subtract the chosen count, and repeat. A negative residual or a
+positive residual without a candidate rejects the branch.
+
+Every feasible table survives the branch corresponding to its
+chosen count at each step. Two distinct branches disagree on at
+least one cell, and the program checks all four projections of
+every completed table. We then group the tables by their cumulative
+count vectors. This last step matters because different joint tables
+can assign the same mass to every sum. The search can grow rapidly
+on other inputs. These experiments give no bound on its cost for
+a large new report.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The earlier 25 microsecond grid. Rank is the number of
+extra exact readings for a universal design on the indicated box.
+The final columns count cells in the observed table and cells
+surviving the initial support intersection. Every row has just one
+feasible table.}
+\label{tab:empgrid}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Run & Ceilings & $M$ & Rank & Observed & Candidates\\\midrule
+0 & $(2,2,12,20)$ &36 &33 &172 &173\\
+1 & $(1,2,108,26)$ &137 &134 &154 &154\\
+2 & $(0,2,13,18)$ &33 &0 &148 &148\\
+3 & $(1,2,13,19)$ &35 &32 &144 &144\\
+4 & $(1,2,20,17)$ &40 &37 &152 &152\\
+5 & $(1,3,20,26)$ &50 &47 &125 &125\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:empgrid} changes the operational reading of the
+earlier experiment. On trace 0, Paper 15 recovered three withheld
+readings using the margins and 33 further readings. For these
+particular margins even those 33 are unnecessary. Nonnegativity
+forces the full four-dimensional histogram. This is compatible
+with a rank of 33 over the unrestricted family of input laws.
+Trace 1 shows an even larger separation. Its observed read-time
+ceiling raises the universal rank to 134 while the reported
+margins again determine the table. An independent calculation
+in \texttt{check\_transfer.py} bounds each candidate count above
+and below using the sums of the bounds of its neighbors on each
+projection line. One tightening sweep sufficed on each of these
+six grids, including the extra candidate in trace 0.
+
+Across all 84 combinations, 22 have a constant coordinate. In
+these degenerate cases omitting that coordinate already gives the
+whole table. Another 46 combinations have positive ceilings in
+every coordinate and a unique feasible table. The remaining 16
+have several tables and several cumulative profiles. All six
+runs are ambiguous at 5 microseconds, none at 7.5, and five each
+at 10 and 12.5. These grids need not be nested. Even when one grid
+coarsens another, aggregating its margins can erase constraints
+used to identify the finer table. A recommendation to coarsen
+until uncertainty disappears needs its own test.
+
+\subsection{How much information separates the remaining profiles?}
+
+For fixed margins let $K$ denote the number of distinct cumulative
+profiles. An arbitrary fixed-length label that distinguishes them
+needs at least $\lceil\log_2 K\rceil$ bits. The restricted encoder
+at tick $t$ records the lowest $h_t$ bits of $C_t$. A width of
+zero omits that reading. If a tick varies over a range of length
+$D_t=\max C_t-\min C_t$, a modulus strictly greater than $D_t$
+separates all its values. Thus widths larger than
+$\lceil\log_2(D_t+1)\rceil$ need never be tried. Starting at the
+label bound, \texttt{finite.py} enumerates width allocations by
+total cost and tests for distinct codewords. The first successful
+allocation minimizes the bit count within this restricted family.
+
+\begin{table}[htbp]
+\centering\small
+\caption{All six runs at 5 microseconds. Spread is the largest
+difference, in restores, at any one tick among compatible profiles.
+The final two columns count bits given the margins and a shared
+encoding rule.}
+\label{tab:empbits}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+Run & Tables & Profiles & Varying ticks & Spread & Label & Low bits\\\midrule
+0&28&28&8&11&5&6\\
+1&6&6&7&5&3&3\\
+2&243&141&10&16&8&9\\
+3&728&527&10&17&10&10\\
+4&22&22&7&10&5&6\\
+5&2&2&4&3&1&1\\\bottomrule
+\end{tabular}
+\end{table}
+
+For trace 3 in Table~\ref{tab:empbits}, only 80 candidate
+cells remain after the initial reductions, accounting for 409
+restores. There are 728 ways to fill them but only 527 resulting
+profiles. Take one bit each at ticks 12 and 13 and two bits each
+at ticks 14 through 17. The resulting ten bits distinguish every
+profile. Nine bits permit only 512 labels. Over the 16 ambiguous
+cases the restricted encoder meets the label bound 13 times and
+uses one more bit in the other three. The allocation is chosen
+after seeing the complete margins. An online monitor that has
+discarded the original observations cannot generally go back and
+collect the selected bits. A second pass, temporary state or a
+precommitted design has a cost.
+
+\paragraph{One decision can cost less than a profile.}
+In the same 527-profile example the count at tick 17 ranges from
+851 to 865. The actual count is 862. To certify 45 percent by that
+tick would require 864, so the margins leave the answer open. Yet
+all 527 profiles reach 95 percent for the first time at tick 100.
+Indeed, within each of the 84 combinations, every compatible
+profile gives the same binned 95th percentile. This observation
+does not assert a common percentile across grids or runs.
+The following additional check runs beside \texttt{finite.py}.
+\begin{small}
+\begin{verbatim}
+from finite import Counter, ROOT, SOURCE, WIDTHS, read, report, profiles
+for j in range(6):
+    rows = read(SOURCE if j == 0 else ROOT / f"run{j}.csv")
+    for w in WIDTHS:
+        a = Counter(tuple(v // w for v in x) for x in rows)
+        M = sum(map(max, zip(*a)))
+        curves = profiles(report(a), M)[-1]
+        qs = {next((t for t, v in enumerate(c) if v >= 1824), M)
+              for c in curves}
+        assert len(qs) == 1
+        if (j, w) == (3, 5000):
+            z = [c[17] for c in curves]
+            assert (min(z), max(z), qs) == (851, 865, {100})
+            assert sum(n for x, n in a.items() if sum(x) <= 17) == 862
+\end{verbatim}
+\end{small}
+
+\section{What an operator would have to store and verify}
+\label{sec:engineering}
+
+\subsection{Count the existing reports too}
+
+Consider three simple encodings using unsigned 16-bit fields.
+Each includes four ceilings and the total, costing ten bytes. The
+grid width and field order are agreed in advance. Each sparse map
+starts with one length field. A triple row stores three coordinates
+and one count, while a full row stores four coordinates and one
+count. The dense cumulative array stores one count per tick and
+its length follows from the ceilings. For $A$ positive rows summed
+over the four triple maps and $J$ positive joint cells, the costs
+in bytes are
+\[
+ B_{\mathrm{triples}}=18+8A,\qquad
+ B_{\mathrm{joint}}=12+10J,\qquad
+ B_{\mathrm{curve}}=10+2M .
+\]
+All fields fit on the archived grids. These are exact sizes for
+the stated format. They exclude transport framing, compression,
+identification of the cohort and the memory used to compute the
+report. The triple column does not include supplemental residues.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Storage in bytes, before any supplemental readings.
+A full table supports more queries than a single cumulative array.}
+\label{tab:empbytes}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+Run & Width ($\mu$s) & $A$ & $J$ & Triples & Joint & Curve\\\midrule
+0&25&371&172&2,986&1,732&82\\
+1&25&333&154&2,682&1,552&284\\
+0&5&2,128&844&17,042&8,452&388\\
+3&5&2,085&851&16,698&8,522&370\\\bottomrule
+\end{tabular}
+\end{table}
+
+On all 84 grids the direct curve is smaller than the full sparse
+table, which in turn is smaller than the four sparse projections
+combined. Consider trace 3 at 5 microseconds. The ten-bit result
+concerns a supplement to 16,698 bytes already available. An operator
+starting from scratch who needs only this curve can store it in
+370 bytes. The stronger case for reconstruction is a retrospective
+question about an existing report, or a setting where different
+teams already need the projections for other decisions. Even then,
+the cost of creating the supplementary report and of agreeing on
+its schema matters. A low-bit representation inside a process
+does not guarantee a smaller message in a fixed-width protocol.
+
+\subsection{Historical evidence and the validation boundary}
+
+The sum of four separately rounded times is not the elapsed time.
+For raw duration $Z$ we have $\Delta S\le Z<\Delta(S+4)$.
+At the 5 microsecond width the four discarded fractions can add
+almost 20 microseconds. For example, knowing that the binned
+95th percentile is 100 places the corresponding raw order statistic
+in $[500,520)$ microseconds. It does not decide whether the raw
+95th percentile meets a 510 microsecond limit. For one contractual
+deadline, retain an aligned counter on the final validated outcome,
+together with the scheduled total and evidence of complete coverage.
+
+What counts as completion matters equally. NIST assessment procedures
+for backup controls include testing backup reliability and integrity
+and restoring selected functions from a sample \cite{nist}. AWS
+Backup distinguishes a restore job from an optional validation step
+\cite{aws}. Our separate \texttt{contract.py} fixture uses an
+illustrative requirement of 95 validated restores out of 100 within
+100 milliseconds of scheduled start. These thresholds are choices
+for the fixture. The local measurements above do not exercise
+this end-to-end requirement.
+
+The fixture freezes four windows of 25 scheduled attempts. An
+explicit timeout, denial or failed application check stays in the
+denominator. A missing slot, shifted window, duplicate, unresolved
+writer change, merged attribute set or unsupported restore path
+makes the report indeterminate. Two pairs of synthetic histories
+show why an auditor would care. First, let all jobs finish in
+80 milliseconds. Six failed application checks change a perfect
+result into 94 successes while preserving the entire job-time
+histogram. Second, let all checks succeed at 100 milliseconds
+and move six to 101 milliseconds. Every check remains in the same
+10 millisecond floor bin. The verdict again reverses.
+
+A counter wrap also carries different evidence from a reset.
+Fixed-width wrapping counters have a long operational precedent
+\cite{rfc}. OpenTelemetry provides separate semantics for gaps and
+resets \cite{otel}. With continuity established, readings 250 and
+4 modulo 256 permit an increment of 10 or 266, among others. An
+upper bound of 265 selects 10. An upper bound of 266 leaves both
+possible. A writer restart between the readings invalidates this
+comparison altogether. The seven offline tests include these cases
+and the two pairs of histories above.
+
+The fixture assumes trustworthy producer and validation records.
+It cannot authenticate its inputs. The four triple reports also
+deserve access controls of their own. On 68 grids their union
+recovers the full binned table, even though no single report stores
+four coordinates. This finding concerns counts. Neither event order
+nor individual identities follow from it. Review combined releases
+under a data minimization policy \cite{minimization}, keep any
+identifiers needed for reconciliation inside the authorized audit,
+and retain only the evidence the decision requires.

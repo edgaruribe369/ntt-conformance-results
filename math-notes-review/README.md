@@ -2,7 +2,13 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-This collection contains sixteen numbered working papers and a combined checkpoint study. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+This collection contains seventeen numbered working papers and a combined checkpoint study. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+
+## Information sufficiency under resource constraints
+
+[Research program](RESEARCH-PROGRAM.md) · [17 · How Many States Does a Recovery Test Need?](17-finite-telemetry/main.pdf) · [Offline verification](verify-program.py)
+
+The program connects the five priority studies below. Paper 17 gives the exact size of an additive report for simultaneous quotas and shows what it discloses when the test passes. The timing study checks 84 sets of reports from six synthetic traces. [Practical audit tests](17-finite-telemetry/CONTRACT.md) distinguish completed jobs from validated restores.
 
 ## Publication priorities
 
@@ -197,6 +203,12 @@ A common phase partition lets multiple policies share a set of deadline readings
 
 The archive example needs 288 movable credits at 112 per date with same-day information, or 224 with one date of notice. Allowing fixed purchases alongside movable credits changes how much that notice is worth. The study includes 81,920 verified local synthetic envelope replacements and a counterexample with arbitrarily long required notice.
 
+## 17. How Many States Does a Recovery Test Need?
+
+[PDF, 17 pages](17-finite-telemetry/main.pdf) · [Proof checks and measurements](17-finite-telemetry/) · [Prior research](17-finite-telemetry/PRIOR-WORK.md)
+
+For eight classes requiring 95 successes in 100 attempts each, an optimal additive state uses 28 bits versus 54 for the packed count vector. Every passing additive state determines the entire vector. A separate Smith normal form argument gives the extra precision required to transfer deadline readings between policies. The historical experiments compare a particular decision, a curve and a joint timing table.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -208,6 +220,7 @@ The entropy paper rounds the trace-distance thresholds to three significant digi
 Run the following from this directory with Python 3.11 or later, without optimization. Testing needs only the standard library.
 
 ```sh
+python3 -B verify-program.py   # paper 17 and security validation
 python3 -B verify-recovery.py  # addenda and papers 15 and 16
 python3 -B verify-revisions.py # combined 10–11 and revisions of 12 and 13
 python3 -B verify.py          # papers 1 and 2
@@ -245,6 +258,7 @@ tectonic 14-restore-audits/main.tex
 tectonic 10-11-checkpoint-recovery/main.tex
 tectonic 15-joint-telemetry/main.tex
 tectonic 16-recovery-capacity/main.tex
+tectonic 17-finite-telemetry/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Initial literature comparison](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)

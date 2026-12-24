@@ -1,0 +1,815 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Many States Does a Recovery Test Need?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, encrypted recovery, integer matrices, additive summaries, telemetry},pdfsubject={Exact additive quotas and finite timing reports}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Additive quotas and recovery tests}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries How Many States Does a Recovery Test Need?\par}
+\vspace{6pt}
+{\large Exact additive quotas and finite timing reports\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 17 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/17-finite-telemetry}{Source, data and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Finite-Telemetry.bib}{BibTeX}}
+\end{center}
+\begin{abstract}
+How much state must a distributed audit retain when its final answer
+is one bit? Suppose class $i$ has at most $L_i$ validated successes
+and requires at least $r_i$. A deterministic report adds fixed
+increments in a finite abelian group and must recognize every
+simultaneous quota pass. Put $s_i=L_i-r_i+1$. We prove the exact
+minimum number of states is $\prod_i s_i+\sum_i r_i\prod_{j\ne i}s_j$.
+A family of distinguishable inputs gives the lower bound. A diagonal
+matrix with a rank-one update gives a matching group and a direct
+integer encoder. Every correct additive state uniquely identifies
+the count vector on passing inputs. We then study what pre-existing timing reports can
+certify. The largest Smith factor of a binomial matrix gives an exact
+criterion for transferring finite-width readings between policies.
+Across six local synthetic restore traces on fourteen grids, 68 of
+84 sets of triple histograms determine the entire four-way table.
+One remaining report permits 527 cumulative curves, all with the
+same binned 95th percentile. The evidence establishes finite
+identifiability, with no prospective service guarantee.
+\end{abstract}
+\noindent\textbf{Keywords.} Additive summaries, integer matrices, bounded counts,
+Smith normal form, restore validation, contingency tables.
+
+\section{The decision comes first}
+
+Consider an archive with eight required recovery classes. Its
+operator schedules 100 attempts in each class. A success requires
+an approved restore path and a successful application check by
+the chosen deadline. Every class must supply at least 95 successes.
+An excellent aggregate success rate can hide one failing class.
+A full vector of counts answers the question but may contain more
+information than the decision requires.
+
+Collectors can submit partial counts. They may also
+need to retract a batch after correcting a validation error.
+A simple abstraction assigns each success in a class a fixed group
+element. The coordinator adds partial reports and subtracts
+retracted reports. We ask for the smallest such group that always
+gives the correct decision at the end. The cost counts distinct
+values of the report. It excludes the evidence for which attempts
+belong to the cohort and the computation needed to update the report.
+
+For the eight classes above, an ordinary dense enumeration of
+the count vector needs 54 bits. The exact additive optimum is
+28 bits. If a trusted collector already sees the final counts and
+only needs to transmit the verdict, one bit suffices. If each
+attempt is terminal and cohort coverage is exact, the operator
+may instead count failures up to a cap. This change of model
+matters for interpreting the saving.
+
+\subsection{One framework for two kinds of evidence}
+
+A legal history $h$ has a report $R(h)$ and a required answer
+$Q(h)$. A decoder exists precisely when
+\begin{equation}\label{eq:fiber}
+ R(h)=R(h')\ \Longrightarrow\ Q(h)=Q(h')
+ \qquad\text{for all legal }h,h'.
+\end{equation}
+Necessity follows by applying the decoder. For sufficiency assign
+the common answer to each report that can occur. This elementary
+observation says little about cost until the legal histories,
+permitted reports and desired answers are specified.
+
+The first problem takes all bounded count vectors as legal and
+optimizes a group-valued report. The second fixes existing,
+aligned lower-dimensional histograms. We ask what remains
+undetermined under integral arithmetic, then compute the possible
+answers on measured reports. The transfer theorem concerns
+all histograms of arbitrary total. The finite experiments condition
+on particular reports and exploit their zeros.
+
+Paper 12 \cite{twelve} uses linear dimension to study alternative
+quorum placements. Paper 15 \cite{fifteen} turns the same question
+into one about deadlines. Papers 13 and 16 \cite{thirteen,sixteen}
+ask how much protected capacity makes a deadline attainable
+during outages. The combined checkpoint study \cite{flag} prices
+a different limit, the maximum number of writes an interrupted
+job may start. Here we address what evidence survives when a
+report itself has a budget. A positive result can serve as one
+input to those planning models. It cannot validate the failure
+or service assumptions of a scheduling theorem.
+
+\section{The exact size of an additive quota report}
+
+Fix $d\ge1$, positive integer limits $L_i$ and integer quotas
+$1\le r_i\le L_i$. Write
+\[
+ X=\prod_i\{0,\ldots,L_i\},\qquad
+ Q(x)=\mathbf 1\{x_i\ge r_i\ \text{for every }i\}.
+\]
+A report consists of a finite abelian group $G$, elements $g_i\in G$
+and a fixed decoding function on $G$. The state is
+$f(x)=\sum_i x_i g_i$. We require correct decoding for every
+$x\in X$. The sum itself is defined on all integer vectors.
+Negative partial corrections are allowed. The box is a promise
+at the time of the decision. All vectors in the box must be
+considered, even if a particular system would impose further
+conservation laws. There is no independent side channel for
+the total number of successes.
+
+Define
+\begin{equation}\label{eq:count}
+ s_i=L_i-r_i+1,\qquad P=\prod_i s_i,\qquad
+ D=P+\sum_i r_i\prod_{j\ne i}s_j .
+\end{equation}
+\begin{theorem}[Exact simultaneous quota cost]\label{th:quota}
+The minimum number of distinct report values on $X$ is $D$.
+The minimum order of a supporting group is also $D$. Both minima
+are attained by reduction modulo the columns of the integer matrix
+\[
+ B=\operatorname{diag}(s_1,\ldots,s_d)+r\mathbf 1^{\mathsf T}.
+\]
+A fixed-length representation of the state therefore needs exactly
+$\lceil\log_2 D\rceil$ bits when the addition rule may be chosen
+with the representation.
+\end{theorem}
+
+\subsection{Which differences force a wrong decision?}
+
+If $f(x)=f(y)$ then $x-y$ belongs to the kernel of $f$.
+Every other pair with the same difference has equal reports.
+Two inputs that both fail can still be forced to occupy distinct
+states. The obstruction is a translate of their difference that
+changes the answer.
+
+\begin{lemma}\label{lem:unsafe}
+Let $v\ne0$ be integral with $|v_i|\le L_i$. Some
+orientation of $v$ is the difference of a passing vector and a
+failing vector in $X$ if and only if there are no two indices
+$i,j$ with $v_i\ge s_i$ and $v_j\le-s_j$.
+\end{lemma}
+\begin{proof}
+A passing vector minus any legal vector is at least
+$r_i-L_i=1-s_i$ in every coordinate. This rules out opposing
+large differences in either orientation. Conversely, choose
+$u\in\{v,-v\}$ with $u_i\ge1-s_i$ for every $i$ and at least
+one positive entry. Such an orientation exists by hypothesis,
+including when all nonzero entries have the same sign.
+Set $a_i=\max(r_i,u_i)$ and $b_i=a_i-u_i$.
+Both points lie in $X$. For $u_i<0$ use
+$r_i-u_i\le r_i+s_i-1=L_i$. The first point passes. Every
+positive entry of $u$ makes the corresponding coordinate of $b$
+strictly smaller than its quota. Thus $b$ fails.
+\end{proof}
+
+\subsection{A family that must be distinguished}
+
+Let $\mathcal S$ contain exactly those $x\in X$ with no ordered
+pair $i<j$ for which $x_i<r_i$ and $x_j\ge s_j$. All passing
+inputs are in $\mathcal S$. For the remaining inputs let $i$
+be the first failed quota. The possible values are
+\[
+ [r_j,L_j]\quad(j<i),\qquad [0,r_i-1]\quad(j=i),\qquad
+ [0,s_j-1]\quad(j>i)
+\]
+on integer intervals. Their number is $r_i\prod_{j\ne i}s_j$.
+Together these disjoint classes have size $D$.
+
+Suppose $x,y\in\mathcal S$ have a difference at least $s_i$ at
+$i$ and at most $-s_j$ at $j$. Then $y_i\le L_i-s_i=r_i-1$
+and $y_j\ge s_j$. If $i<j$ this contradicts $y\in\mathcal S$.
+If $j<i$, use $x_j<r_j$ and $x_i\ge s_i$ instead.
+By Lemma~\ref{lem:unsafe}, every nonzero difference in this family
+is forbidden in the kernel. Hence any correct report takes at
+least $D$ values.
+
+\subsection{A matching quotient}
+
+Take $G=\mathbb Z^d/B\mathbb Z^d$ and let $g_i$ be the class of
+the $i$th unit vector. By the rank-one determinant formula and
+the integer index formula \cite{smith},
+\[
+ |G|=\det B=P\left(1+\sum_i r_i/s_i\right)=D.
+\]
+To check correctness let $v=x-y=Bz$ with $x,y\in X$, and put
+$t=\sum_i z_i$. Then $v_i=s_i z_i+r_i t$.
+If $t>0$ some $z_i\ge1$, giving $v_i\ge s_i+r_i=L_i+1$,
+which is impossible. The opposite sign excludes $t<0$.
+If $t=0$ and $z\ne0$, some coordinate of $z$ is positive and
+another is negative. Thus $v$ has both large signs in
+Lemma~\ref{lem:unsafe}. Such a pair cannot straddle the decision.
+This proves the upper bound in Theorem~\ref{th:quota}. It also
+shows that every state has one representative in $\mathcal S$,
+since $\mathcal S$ injects into a group of its own size.
+
+\begin{corollary}[Information retained on a pass]\label{cor:privacy}
+For every correct additive group report, the state of a passing
+input identifies the entire count vector among all legal inputs.
+This holds at any state budget.
+\end{corollary}
+\begin{proof}
+Two passing points are both in $\mathcal S$, on which every correct
+report is injective. A failing point cannot share the state of a
+passing point by correctness.
+\end{proof}
+
+This is a limitation on information minimization. If several
+operators can inspect a state that is intended only to convey
+a yes or no, every pass distinguishes all class counts compatible
+with that decision. In the eight-class example, $6^8=1,679,616$
+different passing vectors must all remain distinct. This is
+identifiability given the map and its promises. It says nothing
+about the probability of a given input or the ease of decoding
+an arbitrary implementation. The explicit encoder below makes
+the distinction operational. A trusted coordinator can keep the
+mergeable state internal and export a separate verdict when
+recipients need only the decision.
+
+The reductions in the count of states occur among failing inputs.
+For a quota near the limit, there are relatively few ways to pass.
+For $r_i=1$ a passing region can occupy much of the box.
+This distinction predicts when a saving is possible.
+
+\section{An encoder without a table of all states}
+
+A determinant gives the group order but leaves an implementation
+question. How can a collector compute a short label for a vector
+after adding or subtracting partial reports? A lookup table of
+$D$ representatives can be prohibitive. We give a direct algorithm
+that uses only integer arithmetic.
+
+For any $x\in\mathbb Z^d$ define
+\[
+ u_i(t)=\left\lfloor\frac{x_i-r_i t}{s_i}\right\rfloor,\qquad
+ U(t)=\sum_i u_i(t).
+\]
+Choose the largest integer $t$ with $U(t)\ge t$. This exists since
+$U(t)-t$ decreases strictly from positive to negative as $t$
+increases from $-\infty$ to $+\infty$. Doubling and integer
+bisection find it without an a priori bound on intermediate counts.
+
+\begin{lemma}[Canonical representative]
+Initialize $z_i=u_i(t+1)$. Increase entries from the last toward the
+first, raising each as far as $u_i(t)$ or until $\sum_i z_i=t$.
+Then $y=x-Bz$ is the representative of $x$ in $\mathcal S$.
+\end{lemma}
+\begin{proof}
+The endpoint sums satisfy $U(t+1)\le t\le U(t)$. For fixed $t$,
+the inequalities $0\le x_i-r_i t-s_i z_i\le L_i$ are equivalent to
+\[
+ u_i(t+1)\le z_i\le u_i(t).
+\]
+Here the lower endpoint follows by taking a ceiling and substituting
+$L_i=s_i+r_i-1$. Thus $y\in X$. Moreover $y_i<r_i$ precisely when
+$z_i>u_i(t+1)$, and $y_j\ge s_j$ precisely when $z_j<u_j(t)$.
+An earlier entry can be increased only after every later entry has
+reached its upper endpoint. These two properties cannot occur at
+$i<j$. This proves $y\in\mathcal S$.
+\end{proof}
+
+Index passing representatives first in mixed radix with bases
+$s_i$. Append the blocks ordered by first failed quota, replacing
+the corresponding base $s_i$ by $r_i$ and using the coordinate
+intervals in the proof. A report passes exactly when its zero-based
+label is below $P$. To merge two labels, decode their representatives,
+add them, compute the new representative and rank it. To retract
+a label, negate its representative before adding. Ordinary addition
+of the packed labels modulo $D$ generally implements the wrong
+group operation.
+
+Writing $H=2+\max_i |x_i|$, a bracket of order $H$ suffices since
+$r_i\ge1$. The search costs $O(d\log H)$ integer operations and the
+two mixed-radix conversions take $O(d)$ more. These counts treat
+integer arithmetic as a unit operation. Products and labels have
+growing bit lengths. An implementation must avoid silent overflow.
+
+\subsection{A complete two-class example}
+
+Take $L_1=L_2=4$ and $r_1=r_2=3$. The full vector has 25
+possibilities. Here $B$ has diagonal entries 5 and off-diagonal
+entries 3, so its determinant is 16. The quotient uses four bits.
+Figure~\ref{fig:labels} gives every label, with the last coordinate
+varying fastest inside each mixed-radix block.
+
+\begin{figure}[htbp]
+\centering
+\begingroup
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{r|rrrrr}
+\multicolumn{1}{r}{}&\multicolumn{5}{c}{Class 1 successes}\\
+Class 2 & 0 & 1 & 2 & 3 & 4\\\hline
+4 & \textbf{13} &12&15&\textcolor{ink}{\textbf{1}}&\textcolor{ink}{\textbf{3}}\\
+3 & 9&11&14&\textcolor{ink}{\textbf{0}}&\textcolor{ink}{\textbf{2}}\\
+2 & 8&10&\textbf{13}&12&15\\
+1 & 5&7&9&11&14\\
+0 & 4&6&8&10&\textbf{13}\\
+\end{tabular}
+\endgroup
+\caption{The four labels 0 through 3 each certify a distinct passing
+input. Label 13 represents three different failures. Moving two
+units to the right and two down is a column difference of $B$
+and preserves the label wherever both points are legal.}
+\label{fig:labels}
+\end{figure}
+
+For example, the first two collectors might report $(2,1)$ and
+$(1,2)$. Their labels 9 and 10 combine to the label 0 of $(3,3)$.
+Adding the two integer labels modulo 16 gives 3, a different
+passing point. Subtracting $(1,0)$ from that wrong point leaves
+a pass, whereas correcting the actual total gives $(2,3)$ and
+a failure. Testing only the first merge's verdict would miss this
+implementation error.
+
+\subsection{When the number matters}
+
+\begin{table}[htbp]
+\centering\small
+\caption{State counts for equal limits and quotas. Full bits encode
+the joint count vector by dense mixed radix. Group bits encode a
+label in the optimal quotient.}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Classes & Limit & Quota & $D$ & Full bits & Group bits\\\midrule
+4&24&23&752&19&10\\
+8&100&95&214,430,976&54&28\\
+6&64&1&75,161,927,680&37&37\\
+8&100&100&801&54&10\\
+16&1,000&995&7,488,166,064,357,376&160&53\\\bottomrule
+\end{tabular}
+\end{table}
+
+For fixed limits and increasing numbers of classes, put
+$L_i=L$, $r_i=r$ and $s=L-r+1$. The exact count becomes
+$s^d(1+dr/s)$. Before bit rounding, the saving is
+\[
+ d\log_2((L+1)/s)-\log_2(1+dr/s).
+\]
+When $r=L$, all classes must be perfect. A single sum modulo
+$1+\sum_i L_i$ suffices because hitting the largest total is
+equivalent to meeting all quotas. When $r=1$ and only insertions
+are permitted, a bitmap merged by Boolean OR needs $d$ bits.
+An inverse does not exist for this operation. It is a good choice
+if the workload does not need corrections.
+
+For the eight-class example, a controller with reliable completion
+records could count failures per class, saturating at six. The
+resulting $7^8$ states need 23 bits. With even more freedom, a local
+agent can test its own complete class and send a flag. These are
+serious alternatives. The additive optimum matters where reports
+can be combined in arbitrary order and later removed by adding
+their inverses. A production comparison should measure cost per
+merge, memory alignment, batch identifiers and the cost of
+reconciling late or duplicate validations.
+
+\paragraph{An operational warning.}
+The representative can be a different failing vector from the
+one observed. Its first failed class need not identify the class
+that actually failed. For example, with limits $(2,2)$ and quotas
+$(1,1)$, the two counts $(0,2)$ and $(2,0)$ have the same label.
+Their difference is a column difference of $B$. Operators needing
+per-class remediation should retain that evidence separately.
+
+\section{From deadlines to integer measurement matrices}
+
+Many archives already hold timing reports collected for other
+purposes. Their question is what additional readings are needed.
+We now fix the baseline instead of choosing all measurements.
+We write $C_t$ for the cumulative \emph{count} through time $t$,
+before dividing by a population total.
+
+\subsection{The integral version of the timing model}
+
+Let $x_i\in\{0,\ldots,n_i\}$ be integer durations with $n_i\ge1$.
+Their joint histogram has nonnegative integer entries. We know all
+histograms obtained by deleting one coordinate, computed on exactly
+the same events. A fixed partition launches requests within a block
+together and runs its $b$ blocks sequentially. A Boolean, monotone
+rule $g_F$ in each block $F$ decides completion from the arrived
+subset. It rejects the empty set and accepts the full set. Two
+policies may use different rules on the same partition. Both
+evaluate the same potential durations.
+
+Following \cite{fifteen}, define
+\[
+ k=b-1,\quad M=\sum_F\min_{i\in F} n_i,\quad R=M-k,\qquad
+ \lambda=\prod_F\sum_{A\subseteq F}(-1)^{|F|-|A|}g_F(A).
+\]
+Here $M$ is the length of the possibly undetermined part of the
+profile. Later counts can exist, but their differences are zero
+when the baseline is held fixed. In a sequential sum of singleton
+blocks $M=\sum_i n_i$ and $\lambda=1$.
+
+\begin{lemma}[Integer variation]\label{lem:vari}
+Over pairs of tables with identical exact deletion margins, the
+polynomials of cumulative count differences for all policies on
+a common partition have the form
+\begin{equation}\label{eq:profile}
+ \lambda (1-z)^k H(z),\qquad H\in\mathbb Z[z],\quad\deg H<R .
+\end{equation}
+The same $H$ serves every policy in a pair. Without an upper bound
+on the table total, every integer $H$ in this range can occur.
+\end{lemma}
+\begin{proof}
+In each coordinate replace the unit basis by adjacent differences
+$e_j-e_{j+1}$ and the final unit $e_{n_i}$. This triangular change
+is unimodular. Summation kills the differences and keeps the unit.
+In the tensor basis, zero deletion margins retain exactly tensors of
+differences in every coordinate. In one block a signed completion
+count cancels unless the queried tick equals every difference
+index in that block. If all indices coincide at $u$, its mass
+polynomial is the alternating coefficient of the rule times
+$z^u(1-z)$. Multiplication across blocks and cumulation give
+\eqref{eq:profile}. Every exponent from zero to $R-1$ occurs as
+a sum of allowed indices, so take integer combinations. Splitting
+a signed array into positive and negative parts yields two legal
+histograms with the same margins. Their size can depend on $H$.
+\end{proof}
+
+\subsection{The arithmetic cost of omitting ticks}
+
+Omit $k$ ticks $U\subseteq\{0,\ldots,M-1\}$, keeping the other
+$R$ ticks $I$. Write $C$ for the $k$ by $M$ matrix with entries
+$C_{jt}=\binom{t}{j}$ for $0\le j<k$. Put $A=C_U$. Write $T$
+for the coefficient matrix of multiplication by $(1-z)^k$
+on the $R$ coefficients of $H$, and $E=T_I$ for its retained
+rows. The integer binomial coefficients are evaluated before
+reducing modulo any integer.
+
+\begin{lemma}\label{lem:smith}
+The square matrices $E$ and $A$ have isomorphic integer cokernels.
+Their largest Smith invariant is the same, taking it to be one
+when the cokernel is trivial.
+\end{lemma}
+\begin{proof}
+Expansion in powers of $z-1$ gives $\ker C=T\mathbb Z^R$ over
+the integers. The first $k$ columns of $C$ form a unit triangular
+matrix. Hence $y\mapsto C_I y$ modulo $A\mathbb Z^k$ maps
+$\mathbb Z^R$ onto $\mathbb Z^k/A\mathbb Z^k$. Its kernel
+consists of vectors extendible by omitted coordinates to an
+element of $\ker C$, precisely $E\mathbb Z^R$. The determinant
+of $A$ is nonzero by polynomial interpolation. The resulting
+finite groups have the same exponent, which is their largest
+Smith invariant \cite{smith}.
+\end{proof}
+
+\begin{theorem}[Transfer between policies]\label{th:transfer}
+Let $a$ and $c$ be the alternating coefficients of the measured
+and requested policies. Let $s_*$ be the largest invariant of
+$A$. With exact deletion margins and arbitrary window sizes,
+retained readings of the first policy modulo $m\ge2$ determine
+all readings of the second modulo $m$ if and only if
+\begin{equation}\label{eq:criterion}
+                 \gcd(m,a s_*)\mid c .
+\end{equation}
+For a prime $p$, suppose the target uses $w$ digits modulo
+$p^w$ and $v_p(c)<w$. If $a\ne0$, the least uniform number of
+base-$p$ digits per retained reading is
+\[
+            h_*=w-v_p(c)+v_p(a)+v_p(s_*).
+\]
+If $p^w$ divides $c$ the margins alone suffice. If $a=0$ and
+$p^w$ does not divide $c$, no precision suffices.
+\end{theorem}
+\begin{proof}
+Agreement on the report requires $aEh=0$ modulo $m$ for a
+difference of coefficient vectors $h$. Agreement on the target
+requires $ch=0$, since the first $R$ rows of $T$ are unit
+triangular. By Lemma~\ref{lem:vari} these tests run over all integer
+$h$. In Smith coordinates a diagonal entry $d$ of $E$ requires a
+coordinate divisible by $m/\gcd(m,ad)$. All such coordinates
+vanish after multiplication by $c$ modulo $m$ exactly when
+$\gcd(m,ad)\mid c$. Earlier factors divide the last, giving
+\eqref{eq:criterion}. For the unequal word lengths, an observation
+of $h'$ digits forces valuation at least
+$\max(0,h'-v_p(ad))$ in the corresponding coordinate. The required
+valuation is $w-v_p(c)$ when positive. Use the largest invariant
+again. The exceptional cases follow directly from the two tests.
+\end{proof}
+
+\subsection{Which integers govern a missing reading?}
+
+There is a short way to compute $s_*$ without constructing $E$.
+For $u\in U$ write
+\[
+ \ell_u(x)=\prod_{v\in U\setminus\{u\}}\frac{x-v}{u-v}.
+\]
+The least common multiple of the reduced denominators of
+$\ell_u(x)$ for $u\in U$ and $x=0,\ldots,k-1$ is $s_*$.
+Indeed, the least positive $q$ making $qA^{-1}$ integral is the
+exponent of the cokernel. The rows of $A^{-1}$ are exactly the
+coefficients of $\ell_u$ in the binomial basis. Evaluating at the
+first $k$ consecutive integers is an invertible integer change
+of coordinates. Use the empty least common multiple one at $k=0$.
+
+For the sequential sum, the question of zero extra digits has a
+classical arithmetic description. The leading terms of the
+binomial polynomials give
+\[
+ |\det A|=\frac{\prod_{u<v,\ u,v\in U}(v-u)}
+                 {\prod_{j=0}^{k-1}j!}.
+\]
+For a prime $p$, this determinant is a unit modulo $p$ precisely
+when the occupancies of the residue classes of $U$ modulo $p^j$
+differ by at most one for every $j\ge1$. To see this, count pairs
+congruent at each power in the numerator and subtract the same
+count on the consecutive set $0,\ldots,k-1$. The difference
+summed over powers is the valuation. Each summand is nonnegative,
+since moving an item from a class to one smaller by at least two
+strictly reduces the number of congruent pairs. Equality holds
+exactly at balanced occupancies. This argument and the test are
+established results in integer interpolation and sampling
+\cite{volkov,bysz,osgood}. Test powers until the classes must be
+singletons or empty. The power appearing in the word size alone
+does not set that stopping point.
+
+The determinant detects a loss of precision. The largest factor
+quantifies it. For $U=\{0,3,6\}$ the determinant is 27, but the
+greatest common divisor of the two-row minors is three. The largest
+factor is nine. A three-digit ternary target on the singleton
+policy needs five retained digits, not six. On Paper 15's grid
+$U=\{3,17,32\}$ gives determinant and largest factor
+$3045=3\cdot5\cdot7\cdot29$. Its inverse needs no surplus binary
+digits although a ternary target needs one.
+
+\begin{table}[htbp]
+\centering\small
+\caption{All 7,140 choices of three omissions from 36 ticks for
+a sequential sum. Extra digits are paid per retained reading to
+preserve a specified binary output width for unrestricted totals.}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Surplus digits&0&1&2&3&4&5&6&7&8&9\\\midrule
+Choices&2,916&1,440&720&1,080&432&356&124&60&8&4\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{How finite windows change the answer}
+
+Residues determine a count in $[0,N]$ if $N<m$. Aligned margins
+can extend that guarantee past a wrap. The following bound applies
+to singleton phases, at least two of them, with $n=\min_i n_i>0$.
+
+\begin{theorem}[A sufficient window and a sharp family]
+Fix exact deletion margins for a cohort of size $N$. At any one
+deadline the count discrepancy between two feasible histograms is
+at most $\lfloor Nn/(n+1)\rfloor$. If $Nn<m(n+1)$, retained
+readings modulo $m$ determine the entire \emph{absolute} cumulative
+profile for every choice of $k$ omissions. Equality in the window
+condition can permit different answers.
+\end{theorem}
+\begin{proof}
+Match observations on all coordinates except one with ceiling $n$.
+The sum of right-minus-left differences of the unmatched coordinate
+is zero because its marginal is known from a different deletion.
+In a pair where the left sum passes a deadline and the right fails,
+the increment is at least one. All other increments are at least
+$-n$. If $H$ pairs cross in that direction, then
+$0\ge H-(N-H)n$. The excess left successes cannot exceed $H$.
+Reverse the roles for the other sign. Equal residues now imply
+zero discrepancies at retained ticks under the strict window
+condition. Since $E$ has full rational rank these ticks determine
+the rest.
+
+For three binary durations put $m/2$ copies of each even-parity
+cell in one sample and $m/2$ copies of each odd-parity cell in
+another, for even $m$. Both have size $2m$ and identical pair
+histograms. Their cumulative difference is $(m/2,-m,m/2)$.
+The sole retained middle reading agrees modulo $m$. Both omitted
+readings differ even modulo $m$.
+\end{proof}
+
+\subsection{A precise boundary on the binary cube}
+
+Suppose $b\ge2$ singleton phases are binary. Then $R=1$. Keep
+only tick $t$, and write $a=\binom{b-1}{t}$ and
+$q=m/\gcd(m,a)$. The first possible total permitting an ambiguity
+of the full absolute profile is exactly $2^{b-1}q$. Indeed the
+integer kernel consists of integral multiples of the alternating
+unit cube. A multiple $h$ has positive mass $2^{b-1}|h|$ and
+changes the retained count by $(-1)^t a h$. The least nonzero
+multiple invisible modulo $m$ has magnitude $q$. The two signs
+supply feasible samples of that size and identical extra rows
+pad them to every larger size. An absolute ambiguity here may
+leave every residue unchanged. This is why recovering a residue
+and interpreting it as an actual count are separate tasks.
+
+\subsection{Coarser reports can lose constraints}
+
+For $L\ge1$ place $L$ observations at each of the four triples
+\[
+ (0,0,0),\quad(1,2,2),\quad(2,1,3),\quad(3,3,1).
+\]
+Every first coordinate has a single partner in each other
+coordinate. The pair reports force the full table. Divide every
+coordinate by two and round down. The result is the even binary
+cube with weight $L$ per occupied cell. Its three pair reports
+each assign $L$ to every pair. The compatible tables have common
+even weight $a$ and odd weight $L-a$, for $a=0,\ldots,L$, since
+each coordinate line has sum $L$. Their cumulative counts are
+\[
+                    (a,\;3L-2a,\;3L+a).
+\]
+Thus the original fine reports determine the coarsened curve,
+but publishing only their coarsenings leaves $L+1$ curves possible.
+For the reverse behavior of table uniqueness, start with the
+even binary example and add one observation at $(2,2,2)$. The
+pair reports isolate that observation and leave the original
+ambiguity. After coarsening, every pair is supported on equal
+coordinates and the coarsened joint table is unique. The target
+table changes with resolution. No deterministic reduction of
+a report can improve the information for a fixed target.
+
+For a nonconstant threshold in $a$ the final answer has two
+possibilities. Any additive report in a finite group varies on
+this family as $h_0+a g$. If the order $p$ of $g$ is at most
+$L$, a pair of parameter values spaced by $p$ straddles the
+cut. For the cut $a\ge c$ take the lower value $\max(0,c-p)$.
+Thus at least $L+1$ group states are necessary and counting $a$
+modulo $L+1$ suffices. Lowest binary digits of the first reading
+cost $\lceil\log_2(L+1)\rceil$ bits. Using only the middle reading
+costs one more digit because its slope is $-2$. A reporter
+permitted to evaluate the final threshold before transmission
+needs only one bit.
+
+\paragraph{The finite design problem.}
+For a fixed set of baseline reports, let $\mathcal C$ be the
+finite set of compatible cumulative profiles. A fixed choice of
+low-bit widths $h_t$ distinguishes all profiles exactly when each
+distinct pair $c,c'$ has a tick with
+$h_t>v_2(c_t-c'_t)$, using $v_2(0)=+\infty$. This follows by
+testing equality of residues. For a particular decision, impose
+this requirement only on pairs with different answers. This is
+a constrained test selection problem. Widths must be shared
+functions of the baseline information or have their communication
+cost charged explicitly.
+
+\input{empirical.tex}
+
+\section{Independent checks and reproducibility}
+
+The comparisons below have different purposes. The tests check
+finite outputs and the interpretation of models. They cannot settle
+historical priority, prove an infinite family by enumeration, or
+replace an operational restore drill.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Computational checks. Different rows count different objects.}
+\begin{tabular}{@{}lr@{}}\toprule
+Test & Count\\\midrule
+Ordered quota specifications, dimensions one through three &258\\
+Canonical representatives checked in pairs by translated witnesses &46,800\\
+Admissible ordered merges &93,195\\
+Group homomorphisms searched up to the predicted optimum &298,031\\
+Equal-width transfer decisions &22,528\\
+Unequal-width transfer decisions &4,320\\
+Raw multiset histograms in finite-window checks &56,235\\
+Threshold widths in nested-grid examples &6,240\\
+Trace and bin-width pairs checked by separate solvers &84\\\bottomrule
+\end{tabular}
+\end{table}
+
+For each of 106 small quota specifications with $D\le12$ in
+the 258-case study, \texttt{exhaustive.py} enumerates all finite
+abelian groups through order $D$ by invariant factors. It assigns
+every possible tuple of generators, including assignments that
+generate only a subgroup. A map works if its images of passing and
+failing points are disjoint. The search found 509 valid maps, all
+of order $D$ and at least one for every specification. The separate
+implementation \texttt{quota.py} checks canonical conversion,
+column translations, inverses, addition and the lower-bound
+witnesses.
+
+The first timing solver assigns an integer to a cell, propagates
+forced values and branches. The second, \texttt{verify\_fibers.py},
+eliminates variables in exact arithmetic and enumerates free
+coordinates. For the 16 ambiguous reports it examined 7,222 free
+tuples. In the largest example 11 free cells give 6,144 candidates
+before imposing all bounds. Both methods found the same 728 tables
+and 527 profiles. The second method also checks all reported
+designs and rules out cheaper solutions by branching on unresolved
+pairs where the simple counting bound is insufficient.
+
+\paragraph{Reproduction.}
+Use Python 3.11 or later with assertions enabled. Run
+the supplied driver from the collection directory.
+\begin{verbatim}
+python3 -B verify-program.py
+\end{verbatim}
+The saved-data checks need no external packages or service access.
+The optional measurement harness in Paper 15 requires PyCA
+cryptography. The repository includes all five new timing files,
+the original sibling trace, code, a two-pass literature comparison
+and a description of the security validation fixture.
+
+\section{Prior work and limits of the contribution}
+
+\paragraph{Additive reporting.}
+The theory of linear sketches under modular updates
+\cite{hosseini} studies when streaming computations have efficient
+linear representations. Interactive Boolean broadcast
+\cite{kowshik} includes a block computation cost for AND that
+shares the $d+1$ count for the Boolean special case. Their models
+differ in communication rules and allowed computations. The
+special case requiring every trial to succeed follows immediately
+by considering all prefixes of a sequence of the required updates.
+Repeated prefix states would permit deleting a nonempty interval
+without changing the all-success report. For $r_i=1$, a matrix
+with $s_i$ copies of each standard column and one all-ones column
+has Gram matrix $B$. The corresponding determinant and volume
+relation has established precedents \cite{dall}. Our main candidate
+for further review is the exact optimum under simultaneous unequal
+quotas in the stated group model, including the explicit encoder.
+
+\paragraph{Arithmetic and contingency tables.}
+The ingredients of the policy result include integer switching
+components \cite{hajdu}, Smith reduction \cite{smith}, and
+integer interpolation \cite{volkov,bysz,osgood}. The contribution
+to examine is the exact transfer rule for the aligned timing
+workload, including different input and target word lengths.
+Studies of disclosure from contingency tables \cite{dobra},
+nonnegative tomography \cite{petra} and verification-based sparse
+recovery \cite{efte} already address support reduction and fixed
+entries. We use these ideas to distinguish what an operational
+report establishes about the table, the curve and the decision.
+Reconstructing an aggregate distribution is not identification
+of a person or a recovery of encryption material.
+
+\paragraph{Open tests.}
+A deployment comparison would have to justify the group restriction
+with real correction traffic. It should freeze the cohort and quotas
+before collection, benchmark a plain vector, a saturated failure
+counter when applicable, and the quotient under the same workload,
+and include memory, instructions per merge and reconciliation costs.
+A separate mathematical question is the best achievable size if the
+only permitted group is a product of native binary counters. Another
+is how a trusted total changes the lower bound. The present results
+do not resolve either restriction.
+
+\section{Conclusion}
+
+A final pass bit can have an exact, much larger cost when the
+intermediate evidence must be additive and reversible. The quota
+problem admits a matching construction and lower bound. In the
+timing problem a real dimension, a modular precision requirement
+and the information missing from an observed report can give
+different answers. For the six measured traces, a percentile was
+fixed even when hundreds of full curves remained possible.
+For the application tests, a precise timing curve alone could
+still omit the fact needed to declare success.
+
+\paragraph{Status and disclosure.}
+AI-assisted GitHub working paper pending author and external
+review. ChatGPT assisted with derivations, measurements,
+implementation, drafting, searches and separate calculations.
+The studies use synthetic records. Research priority, external
+replication and practical performance are unverified.
+
+\begin{thebibliography}{99}\small
+\bibitem{twelve} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/2485bd336cc406023d5a99bd45c232c4c34a1215/math-notes-review/12-quorum-risk/main.pdf}{How Much Failure Telemetry Does a Quorum Need?} Working paper, 2026.
+\bibitem{flag} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/2485bd336cc406023d5a99bd45c232c4c34a1215/math-notes-review/10-11-checkpoint-recovery/main.pdf}{Adaptive Checkpointing Under Write Budgets}. Working paper, 2026.
+\bibitem{thirteen} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/2485bd336cc406023d5a99bd45c232c4c34a1215/math-notes-review/13-key-retirement/main.pdf}{The Cost of Retiring Encryption Keys on Time}. Working paper, 2026.
+\bibitem{fifteen} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/2485bd336cc406023d5a99bd45c232c4c34a1215/math-notes-review/15-joint-telemetry/main.pdf}{What Separate Timers Reveal About Encrypted Recovery}. Working paper, 2026.
+\bibitem{sixteen} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/2485bd336cc406023d5a99bd45c232c4c34a1215/math-notes-review/16-recovery-capacity/main.pdf}{How Fast Must Standby Service Arrive?} Working paper, 2026.
+\bibitem{smith} R. P. Stanley. \href{https://math.mit.edu/~rstan/papers/snf_survey.pdf}{Smith normal form in combinatorics}.
+\bibitem{volkov} V. V. Volkov and F. V. Petrov. \href{https://arxiv.org/abs/1108.3212}{On the interpolation of integer-valued polynomials}.
+\bibitem{bysz} J. Byszewski, M. Fr\k{a}czyk and A. Szumowicz. \href{https://arxiv.org/abs/1506.02696}{Simultaneous p-orderings and minimising volumes in number fields}.
+\bibitem{osgood} B. Osgood, A. Siripuram and W. Wu. \href{https://arxiv.org/abs/1204.0992}{Discrete sampling and interpolation. Universal sampling sets for discrete bandlimited spaces}.
+\bibitem{pyca} Python Cryptographic Authority. \href{https://cryptography.io/en/latest/hazmat/primitives/}{Authenticated encryption and key wrapping interfaces}.
+\bibitem{nist} NIST. \href{https://doi.org/10.6028/NIST.SP.800-53Ar5}{Assessing Security and Privacy Controls in Information Systems and Organizations, SP 800-53A Rev. 5, CP-09}.
+\bibitem{aws} AWS Backup. \href{https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html}{Restore testing}.
+\bibitem{rfc} IETF. \href{https://www.rfc-editor.org/rfc/rfc2578.html}{Structure of Management Information Version 2, RFC 2578, Section 7.1.6}.
+\bibitem{otel} OpenTelemetry. \href{https://opentelemetry.io/docs/specs/otel/metrics/data-model/}{Metrics data model}.
+\bibitem{minimization} OpenTelemetry. \href{https://opentelemetry.io/docs/security/handling-sensitive-data/}{Handling sensitive data}.
+\bibitem{hosseini} K. Hosseini, S. Lovett and G. Yaroslavtsev. \href{https://arxiv.org/abs/1809.09063}{Optimality of linear sketching under modular updates}.
+\bibitem{kowshik} H. Kowshik and P. R. Kumar. \href{https://arxiv.org/abs/1105.1242}{Optimal computation of symmetric Boolean functions in collocated networks}.
+\bibitem{dall} A. Dall and J. Pfeifle. \href{https://arxiv.org/abs/1404.3876}{A polyhedral proof of the matrix tree theorem}.
+\bibitem{hajdu} L. Hajdu and R. Tijdeman. \href{https://math.unideb.hu/sites/default/files/inline-files/disctom8.pdf}{Algebraic aspects of discrete tomography}.
+\bibitem{dobra} A. Dobra and S. E. Fienberg. \href{https://www.stat.cmu.edu/tr/tr734/tr734.html}{Bounds for cell entries in contingency tables induced by fixed marginal totals}.
+\bibitem{petra} S. Petra and C. Schnörr. \href{https://arxiv.org/abs/1208.5894}{Average case recovery analysis of tomographic compressive sensing}.
+\bibitem{efte} Y. Eftekhari et al. \href{https://arxiv.org/abs/1104.0224}{Density evolution analysis of node-based verification-based algorithms in compressed sensing}.
+\end{thebibliography}
+\end{document}
