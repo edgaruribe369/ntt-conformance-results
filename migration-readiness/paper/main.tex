@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={Ready Between Releases},pdfauthor={Edgar Uribe}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\PASS}{\textsc{Pass}}
+\newcommand{\FAIL}{\textsc{Fail}}
+\newcommand{\HOLD}{\textsc{Hold}}
+\newcommand{\down}{\mathord{\downarrow}}
+\newcommand{\Reach}{\operatorname{Reach}}
+\newcommand{\CP}{\operatorname{CP}}
+\title{\vspace{-1.4em}\textbf{Ready Between Releases}\\[5pt]\large Exact Partial-Order Certificates for Post-Quantum Migration Under Asynchronous System Updates}
+\author{Edgar Uribe}
+\date{December 24, 2026\\\small Research preprint, version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+Post-quantum primitives alone do not establish readiness to migrate. Independently updated peers pass through heterogeneous configurations; successful final-state tests leave intermediate compatibility, negotiated key exchange, and authentication unresolved. We formulate a finite, test-derived migration contract on a partially ordered set of atomic update events. A local phase tuple is reachable exactly when the downward closure of its entry events avoids its exit events. This gives explicit counterexample prefixes, exact disjunctive synthesis of safe precedence orders, minimum prerequisite ideals for permanent readiness gates, and an exact optimization trading remaining test burden against a modeled completion horizon. Local OpenSSL 3.5.10 experiments yield 405 baseline TLS 1.3 observations across 81 configurations and 1,280 observations across an extended 256-configuration matrix. Identical configured capability sets with explicitly different preferences yield different observed joint readiness. We replay the measured baseline matrix over 14 selected RPC dependencies from a pinned public microservice manifest (not a deployed application test). Compared with a global two-axis wave, our dependency-scoped model needs 107 rather than 441 strict precedence relations; across 62 deliberately skewed synthetic duration profiles its completion critical path is 52 rather than 100 units. Typical-duration profiles show substantially smaller modeled gains. Independent finite validations test the order, gate, and evidence optimization theorems. The certificate is conditional on complete inventory, stable test identities, explicit policy decomposition and an atomic monotone event model; it is neither an attack analysis nor a proof that any cryptographic implementation or live system is secure.
+\end{abstract}
+\noindent\textbf{Keywords:} post-quantum cryptography; TLS 1.3; crypto agility; partial orders; interoperability; verification; proof obligations.
+\section{Why a successful upgrade is not a readiness proof}
+NIST's final transition report IR 8547, released October 27, 2026, describes the move away from quantum-vulnerable public-key cryptography \cite{moody2026transition}. NIST's crypto-agility guidance concerns the ability to change cryptography while maintaining security and operation \cite{barker2026agility}. The 2024 standards include ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures \cite{fips203,fips204}. RFC 10024 specifies hybrid ECDHE--ML-KEM mechanisms for TLS 1.3; the hybrid key exchange framework RFC 9954 is informational \cite{rfc10024,rfc9954}. The ML-DSA TLS authentication work referenced here is an Internet-Draft, not asserted to be a final RFC \cite{tlsmldsa}. Neither adoption of a KEM nor a library option establishes all authentication, key management, or system-level properties.
+
+The urgency is structural rather than a prediction of the date of a quantum computer. In the familiar migration-time/data-lifetime argument \cite{mosca}, if a protection horizon is $x$, an uncertain planning time until a relevant quantum capability is $z$, and an organization needs $y$ to change the protection mechanism, $x+y>z$ expresses a planning concern. For retained ciphertext with a long confidentiality lifetime, the objective is to bring forward the time at which the required protection is actually in force; an upgrade completion date is not necessarily that time. This relationship is not a quantum-capability estimate, not a deadline for every organization, and not a quantitative proof of exposure. Local regulatory requirements, confidentiality lifetime, session handling, key retirement and dependencies have to be separately assessed. The CISA/NSA/NIST readiness guidance and NCSC migration timelines emphasize preparing and inventorying systems \cite{cisa2023readiness,ncscpqc}.
+\paragraph{Intuition.}
+Imagine two departments exchanging securely locked parcels. They each learn a new kind of lock, then stop supporting the old one. If either removes the old lock before its partner can handle the new one, they may not communicate. If both support both, their ordinary selection rules may still choose the old lock. Even perfect final-state compatibility cannot establish safety along the route.
+\paragraph{Scope.}
+The result is a finite contract for readiness under all permitted update orders, not a new primitive. All comparisons are offline. No public services, customer traffic, production credentials, induced downgrades or cryptanalysis are involved. A failed compatibility condition is a modeled policy failure, not a discovered vulnerability.
+
+\section{Cryptographic observation model}
+Let $i$ denote a configuration dimension, not necessarily a machine. Examples are offered TLS groups, verifier trust set, credential issuer, certificate signing policy, session-draining state or key-management configuration. Distinct dimensions update independently. A peer-to-peer TLS profile has at least the key exchange and server authentication dimensions, which we vary separately.
+
+A test record has an identity $d$ binding the tested implementation/binary/provider, endpoint configurations including list order, credentials and trust policy, protocol and session type, harness and expectation. In practice it should also bind termination points, firmware, certificate lifecycle and policy revision as applicable; this experiment records a controlled fixture identity, not an organization-wide identity. Let $T_d(\tau)$ be one of $\PASS,\FAIL,\HOLD$ for a predicate and phase tuple $\tau$. An absent, expired, incomplete, contradictory or different-identity result is $\HOLD$. Multiple observations support a record, but the model relies on stable classification at the declared granularity. A passing sample cannot prove deterministic cryptographic behavior for all inputs.
+
+The experiment's availability predicate requires a verified TLS 1.3 connection and exact application-record round trips. The K predicate requires availability plus actual negotiated X25519MLKEM768. The A predicate requires availability plus actual peer TLS CertificateVerify ML-DSA-65, and the tested leaf and locally trusted root key/signature types ML-DSA-65. The root self-signature is not the trust decision; the anchor is locally configured. These checks concern a narrow synthetic server authentication policy; they do not prove production identity, client authentication, correct issuance/revocation, cryptographic security of code, or full end-to-end protection. Joint evidence is $K\land A$. Separate gates permit confidentiality migration to proceed independently of a later authentication target where policy allows.
+
+Represent a policy as a conjunction of explicitly scoped predicates. For example, an isolated edge can have four dimensions, plus a fifth for an active readiness gate. A key service reachable through two gateways may require a predicate on a larger workflow. Measuring all pairs does \emph{not} establish a three-way property, or protection after TLS termination. There is no default closure over unlisted peers; an unaccounted-for asset or code path invalidates the coverage claim.
+
+\section{Reachability of intermediate configurations}
+\subsection{Events and atomicity}
+Let $n$ dimensions have stage counts $m_i\ge 1$ and stages $0,\ldots,m_i-1$. Event $e_{i,k}$, $1\le k<m_i$, atomically enters stage $k$. The events form a finite strict partial order $P=(E,\prec)$ including every intra-dimension chain
+$e_{i,1}\prec\cdots\prec e_{i,m_i-1}$. All events eventually occur; each predecessor completes at or before its successor starts. No rollback or optional transition is implicit. Observable completions are atomic and full schedules are linear extensions of $P$. Intermediate prefixes include the empty and full state.
+
+The ideal $I\subseteq E$ of completed events is downward closed, and phase $a_i(I)=|I\cap \{e_{i,k}\}_k|$. Write $\down S=S\cup\{u:\exists v\in S, u\prec v\}$.
+\begin{lemma}[Prefix--ideal equivalence]\label{lem:ideals}
+The sets of events occurring at prefixes of linear extensions are exactly the order ideals of $P$.
+\end{lemma}
+\begin{proof}
+A prefix contains the predecessors of each included event. Conversely, topologically sort an ideal and then its complement. There is no precedence from the complement to the ideal, by downward closure; concatenation is a linear extension.
+\end{proof}
+For scope $S\subseteq[n]$ and local tuple $\tau=(a_i)_{i\in S}$, define
+\[
+ A_\tau=\{e_{i,a_i}:i\in S,a_i>0\},\qquad
+ B_\tau=\{e_{i,a_i+1}:i\in S,a_i+1<m_i\}.
+\]
+These are real entry and exit events. A missing initial entry or terminal exit imposes no additional relation.
+\begin{theorem}[Exact coexistence certificate]\label{thm:reach}
+A tuple $\tau$ is reachable at a prefix of some permitted schedule if and only if $\down A_\tau\cap B_\tau=\varnothing$. When reachable, $I_\tau=\down A_\tau$ is a witness ideal. Otherwise an exit precedes an entry.
+\end{theorem}
+\begin{proof}
+By the chain condition $a_i(I)=a_i$ exactly when the existing entry is in $I$ and the existing exit is not. Thus $I$ realizes $\tau$ iff $A_\tau\subseteq I$ and $I\cap B_\tau=\varnothing$. Any ideal containing $A_\tau$ contains its downward closure. If the closure is disjoint from $B_\tau$, it realizes the tuple, and by Lemma~\ref{lem:ideals} is a feasible prefix. Otherwise an exit lies in the closure of an entry. Entry and exit cannot coincide (distinct dimensions or consecutive events in one dimension), so this is a strict precedence. No own-dimension exit precedes its entry.
+\end{proof}
+\begin{corollary}[Finite exclusion clause]\label{cor:clause}
+To exclude a tuple with $k=|S|$ distinct dimensions, the order must imply at least one valid inequality
+\[
+ e_{i,a_i+1}\prec e_{j,a_j},\qquad i,j\in S,\quad i\ne j
+\]
+where both events exist. There are at most $k(k-1)$ candidates.
+\end{corollary}
+An empty clause cannot exclude a reachable tuple. An individually forbidden mandatory phase cannot be scheduled away; a forbidden all-initial or all-terminal tuple cannot be avoided by ordering. For a pair there are at most two orientations. Pairwise reachability suffices for coexistence of a consistent tuple: any unreachable tuple has a two-dimension witness. This is emphatically not a rule that pairwise \emph{tests} imply a larger tuple's passing outcome.
+\subsection{Audit and complexity}
+Let $\mathcal{L}$ be the local predicates with scopes $S_\ell$ and tables $T_\ell$. Universal readiness requires
+\[
+ \forall \ell\in\mathcal{L},\ \forall \tau\in\prod_{i\in S_\ell}[0,m_i-1]:
+ \quad\Reach_P(\tau)\Longrightarrow T_\ell(\tau)=\PASS.
+\]
+Necessity follows from the witness schedule for each reachable nonapproved tuple. Sufficiency holds since every prefix restricts to a reachable tuple for each predicate, and the declared policy is their conjunction. A counterexample returns an order and prefix length. If inventory or factorization is incomplete, this result applies only to the stated contract. With $N=|E|$, bitset transitive closure uses Boolean Warshall updates ($O(N^3)$ elementary Boolean operations; bitsets accelerate row unions). Each tuple needs at most $k$ predecessor bitset unions and one intersection. Table enumeration depends on $\sum_\ell\prod_{i\in S_\ell}m_i$, not on the number of schedules or full product $\prod_i m_i$. Large scopes remain expensive.
+
+\paragraph{Atomic groups.}
+If truly indivisible multiple-dimension commits share a single event, quotient them by that event, retain precedence and use non-strict reachability in the entry/exit intersection (equality possible). The ideal proof is unchanged. If consecutive transitions of one dimension merge, the absent observable stage must be removed. Equal timestamps do not establish atomicity. The implementation tests independent events, not grouped commits.
+\section{Constructing a safe order rather than hoping for one}
+A candidate order $Q$ extends mandatory $P$. Let $\mathcal{F}$ be all forbidden tuples, including unknowns if strict certification is required. Any valid order must imply an orientation from each clause in Corollary~\ref{cor:clause}. A two-stage binary dimension with only one real event is instructive: forbidding state $(1,0)$ forces the second dimension's event before the first. Two opposite forbidden mixed states form an infeasible two-cycle. Three individually feasible binary constraints can similarly combine into a directed cycle. Widening interoperability (introducing a tested transitional stage) or truly atomic changes may change feasibility; assuming simultaneous scheduling does not.
+
+Let $w_e>0$ be a deterministic event-duration model with unbounded parallel execution resources, and predecessor completion at or before successor start. The least feasible duration for a given $Q$ is
+\[
+ F_Q(v)=w_v+\max_{u\prec_Q v} F_Q(u),\qquad
+ \CP(Q)=\max_v F_Q(v)
+\]
+with an empty predecessor maximum of zero and $\CP(Q)=0$ if $E=\varnothing$. Every chain bounds any schedule below by its weight; starting each event as soon as its predecessors finish attains the longest chain. Actual delays, resource limits and interruptions are not modeled.
+\begin{theorem}[Exact precedence synthesis]\label{thm:order}
+An exact minimum-$\CP$ universally safe extension, if any exists, is obtained by branching on one valid orientation for an unresolved forbidden tuple, adding it to the order, taking transitive closure and rejecting cycles. Prune a branch if its current weighted longest chain cannot improve the best feasible leaf.
+\end{theorem}
+\begin{proof}
+Each leaf resolving all clauses is valid by Theorem~\ref{thm:reach}. Let $Q^*$ be any feasible extension. At every unresolved clause it implies at least one valid orientation; choose that branch. Because every chosen relation is in $Q^*$, no cycle is introduced and the current closure stays a subrelation of $Q^*$. The search resolves at least one previously unresolved clause per step, hence terminates with a safe subrelation $Q'$ of $Q^*$. Its longest chain cannot exceed that of $Q^*$; any chain in $Q'$ also exists in $Q^*$. The current longest chain is a monotone lower bound as relations are added; cost pruning cannot eliminate a strictly better solution. Searching all surviving branches is therefore exact.
+\end{proof}
+This is a finite exponential-in-clauses procedure in the worst case; the implementation uses memoized closure and branch bounds, not a claim of generally efficient optimization. Without a time objective, any safe serial schedule corresponds to a safe total-order DAG, and vice versa by choosing a linear extension. Universal safety of an order is stronger than existence of one safe schedule respecting it.
+
+\section{When can a stronger policy be claimed?}
+Do not conflate an available system with a post-quantum-ready system. Assume a baseline-safe order $P$ already exists for availability and other mandatory properties. A readiness gate permits a claim once a prerequisite ideal $H$ is complete; it does not alter rollout feasibility. The claim remains active for every subsequent prefix. Test-derived local policy tables for the gate's stronger property mark forbidden and unknown tuples. Let $\mathcal{B}$ be the reachable nonapproved tuples.
+\begin{theorem}[Exact gate prerequisites]\label{thm:gate}
+A prerequisite ideal $H$ is a valid permanent gate if and only if
+\[
+           H\cap B_\tau\ne\varnothing\quad\forall\tau\in\mathcal{B}.
+\]
+A reachable bad tuple whose exit set is empty makes such a gate impossible.
+\end{theorem}
+\begin{proof}
+For an already reachable tuple $\tau$, there exists a post-gate ideal realizing it exactly when $H\cap B_\tau=\varnothing$. Necessity follows because any post-gate ideal contains $H$ and omits $B_\tau$. Conversely the union $H\cup\down A_\tau$ is an ideal containing $H$ and the entries; it omits the exits since both summands do. It realizes the bad tuple after activation and extends to a full schedule. Hence a sound gate must hit every bad tuple's exit set, and hitting all exits is sufficient to rule out every bad tuple after activation. If an exit set is empty no ideal can hit it.
+\end{proof}
+For nonnegative additive prerequisite costs $c_e$, the minimum ideal is exactly the following binary optimization:
+\[
+ \begin{array}{ll}
+ \min & \sum_{e\in E}c_e x_e\\
+ \mathrm{s.t.}& x_v\le x_u\quad \text{for each mandatory edge }u\to v,\\
+ &\displaystyle\sum_{b\in B_\tau}x_b\ge 1\quad\forall\tau\in\mathcal{B},\\
+ &x_e\in\{0,1\}.
+ \end{array}
+\]
+The first set of inequalities imposes downward closure, the second is precisely Theorem~\ref{thm:gate}; each feasible vector is a sound gate and all sound gates yield feasible vectors. The objective is an abstract additive cost, not elapsed time or monetary cost. If timing is desired, compute the completion time of the chosen prerequisites under the stated schedule and duration model, not their sum. Independent KEM and authentication predicates may produce different gate ideals. Treating unknowns optimistically instead of as blockers yields at most a relaxation; it cannot authorize activation.
+
+\section{The evidence--parallelism frontier}
+A migration can have enough successful tests to justify a strict order but not enough to justify the fastest order. Conversely it may be more valuable to observe new configurations than to impose additional waits. Index each tuple by its scoped predicate and test identity. Separate known failed tuples $F$ from untested or stale tuples $U$, with all remaining required cells approved at their exact identities. For any order $Q$, let
+\[
+  R(Q)=\{\tau\in U:\down_Q A_\tau\cap B_\tau=\varnothing\}.
+\]
+Every element of $R(Q)$ must be resolved before universal certification, whereas cells outside it cannot occur under that order. Under distinct per-cell observation obligations, this is exactly the outstanding test roster; a nonempty roster is not approval even if some tests are free. A sufficient completion of the roster means \emph{actual approved observations}, not a guarantee that they can be obtained.
+
+Given model horizon $L$ and nonnegative prices $p_\tau$, consider
+\[
+ \operatorname*{lexmin}_{Q\supseteq P}
+   \left(\sum_{\tau\in R(Q)}p_\tau,\CP(Q)\right)
+ \quad\text{s.t.}\quad
+ \CP(Q)\le L,\quad \Reach_Q(f)=0\ (f\in F).
+\]
+The first objective is pending observation work; the second breaks ties by modeled completion duration.
+\begin{theorem}[Exact pending-evidence planner]\label{thm:pending}
+The optimum is obtained by branching on exclusion orientations for unresolved failed tuples, and for each reachable unknown branching on exclusion orientations or a mark that the tuple remains reachable. Reject cycles, violated marks, horizon violations and branches whose lexicographic lower bound cannot improve the incumbent.
+\end{theorem}
+\begin{proof}
+A marked tuple must remain reachable. Check marks after every closure update: once excluded it cannot become reachable by adding constraints. At a complete leaf, resolved fail clauses are excluded and the mark set equals $R(Q)$; it is admissible by construction. Fix an arbitrary admissible $Q^*$. Follow an implied orientation for each failure and each unknown excluded by $Q^*$, and mark each remaining reachable unknown. Closures remain subrelations of $Q^*$; excluded tuples are indeed excluded, and marks cannot be violated since a subrelation cannot exclude a tuple that is reachable in the larger order. The resulting relation has the same roster and a no-longer critical path. Nonnegative prices make the summed marked prices a lower bound on any surviving extension; the current critical path is also a lower bound. All prunings are sound and the finite branch tree has an optimal leaf if an admissible order exists.
+\end{proof}
+ 
+Two independent binary changes with safe initial and final tuples, but both mixed tuples unknown, illustrate the trade-off. Unit duration and horizon 1 allow only overlapping independent transitions and require both mixed observations; horizon 2 allows either order, so only one mixed observation is required. A missing terminal tuple cannot be eliminated. If a pending test returns failure, move it to $F$ and re-plan. For guarantees without observing unknowns, hold all unknown cells as forbidden. Prices model distinct bundles; a shared experiment proving multiple table entries requires a separate cost-sharing formulation. The pair solver and separate higher-order clause solver supplied with this research are exact under their stated models; the pending implementation is pairwise, though the proof extends to finite clauses of larger scopes.
+
+\input{experiment.tex}
+
+\section{Structural minimum in the measured three-stage contract}
+The replay's baseline matrix has the form, for peer stages $k_c,k_s,a_c,a_s\in\{0,1,2\}$,
+\begin{align*}
+ V&=\mathbf{1}\{|k_c-k_s|\ne2\}\,\mathbf{1}\{|a_c-a_s|\ne2\},\\
+ K&=V\,\mathbf{1}\{\min(k_c,k_s)\ge1\},\qquad A=V\,\mathbf{1}\{\min(a_c,a_s)\ge1\}.
+\end{align*}
+This is a descriptive identity verified on every baseline cell, not a law of TLS.
+\begin{proposition}[Least relation for this network model]\label{prop:least}
+On a graph of measured-contract links, every universally available monotone order must include $e_{i,1}\prec e_{j,2}$ and $e_{j,1}\prec e_{i,2}$ for every adjacent pair $i,j$ on each independent axis. Given availability, permanent K and A gates must respectively follow stage 1 of every incident dimension of that type. With the chosen K-before-A gate policy, the closure of these relations and local chains is the least universally approved order for the modeled K/A predicates.
+\end{proposition}
+\begin{proof}
+Opposite legacy and required endpoint stages $(0,2)$ on either axis violate availability regardless of the other axis. Both boundary events exist only in the orientation $e_{i,1}\prec e_{j,2}$; Corollary~\ref{cor:clause} forces this relation. The opposite mixed combination forces the other orientation across stage indices. All excluded mixed pairs imply availability on every edge by the measured formula. At the K gate, if stage 1 of an incident K dimension is not a predecessor, the ideal generated by the gate event can omit it, leaving that dimension in phase 0. The incident K predicate then fails, even though availability holds. The argument for A is identical. Requiring every such stage 1 before its corresponding gate suffices for the stronger predicate by the measured formula and monotone phases. The K-before-A relation is specified policy, not derived cryptography. All listed relations are necessary and their closure suffices; hence it is least. These edges cannot create cycles, because stage-1 events precede stage-2 events and gates, and gates do not precede physical events.
+\end{proof}
+The least order permits more mixed cells than a global barrier, hence potentially demands more test evidence. If an organization has only global-wave evidence, it cannot simply drop the barrier. This does not generalize monotonicity to W or omitted configurations.
+
+\section{Independent mathematical validation}\label{sec:validation}
+We checked the criterion and optimizers against independently implemented finite enumeration baselines. Tests are on abstract policy instances, not deployed systems.
+\begin{center}
+\small
+\begin{tabular}{p{0.66\linewidth}r}
+\toprule
+Independent finite comparisons & Count\\
+\midrule
+Stage-pair reachability: 253 exhaustive and 1,200 seeded DAGs & 40,794\\
+Critical-path synthesis (592 exhaustive, 1,600 seeded, 100 weighted) & 2,292\\
+Larger workflow tuple reachability & 48,993\\
+Workflow minimum critical path & 500\\
+Pending-roster/horizon: 2,349 exhaustive, 600 seeded & 2,949\\
+Gate candidate-ideal/policy comparisons (1,000 posets) & 80,420\\
+Gate weighted-minimum comparisons including controls & 4,010\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reachability we enumerated full stage vectors and tested membership and predecessor closure directly. The independent parallel batch DP checks all subsets of simultaneous completions; the weighted oracle enumerates integer completion times and constructs finish-before-start relations directly. Pair minimization returned 676 feasible and 1,616 infeasible cases; workflow minimization 309 and 191. For pending synthesis, the oracle enumerates small optional-edge subsets, removes cycles, computes longest paths by direct topological removal and determines reachable cells by stage-vector enumeration. It finds 533 feasible and 2,416 infeasible problem/horizon instances. Each agreed with the respective solver. Counts are comparisons, not independent real systems.
+
+The gate oracle enumerates ideals, uses explicit policy table lookups after each candidate and compares the hitting formulation and witnesses. It performs 16,511 bad/unknown tuple comparisons across strict and optimistic evaluations, of which 12,669 are reachable, with 57,414 unsafe prefix witnesses. Strict versus optimistic feasibility differs in 154 confidentiality and 142 authentication cases (296 policy instances), demonstrating the effect of holding missing evidence. Each seeded test records its seed. Finite agreement complements rather than replaces the proofs.
+\paragraph{Sharp controls.}
+Two binary components with both mixed states forbidden cannot be independently updated, even when both endpoints pass. A three-component precedence cycle cannot be repaired by local scheduling choices. A unary forbidden mandatory stage cannot be eliminated by order. All pairs of central stages can be allowed while a central triple is prohibited; for three 3-stage components with unit durations a forbidden central triple needs critical path 4 instead of 2.
+
+\section{Operational use without overclaiming}
+For an authorized asset inventory, an engineer may construct version-pinned stage dimensions and policy scopes, design owned local fixtures with test identities, attach positive and incompatible configuration observations, and split availability, negotiated key exchange, and authentication into distinct categories. Require strict approval of every reachable cell under the chosen order. For each unknown, obtain the missing test report or change the proposed order; for each failed cell, use the witness prefix to explain why the scope cannot be approved. If an order is safe, evidence and the gate ideal establish the precise scope of the claim. Export test identity, policy revision, required event attestations and witness information; this research does not implement signed production attestations.
+\begin{center}
+\small
+\begin{tabular}{p{0.26\linewidth}p{0.65\linewidth}}
+\toprule
+Readiness dimension & Evidence needed beyond a simple capability inventory\\
+\midrule
+Confidentiality & Actual negotiated group, policy for every termination hop, retention and session lifecycle.\\
+Authentication & Actual handshake signing, verified trust path, identity and chain/issuer lifecycle, client authentication where required.\\
+Availability & Interoperability across mixed peer artifacts, expected controlled negative results, exact application behavior under owned tests.\\
+Persistent data & Separate storage/envelope policy, recovery/restore paths, key rewrap and retirement evidence.\\
+Other protocols & Separate scoped tests for VPN/IKE, SSH, signed updates, code signing, device identities, or other protocols with their own standards.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The latter rows are proposed coverage categories, \emph{not} experiments here. For existing sessions either stop the gate until all prior-session state is drained, represent it explicitly, or limit the claim to new full connections. Renewal, rollback, replicas that are not atomically updated, persistent connections, session resumption/PSKs, policy refresh, certificate expiry/revocation, trust-anchor updates, proxy termination and recovery workflows can create additional states that must not be hidden behind a single stage. Other cryptographic primitives have different requirements. A safe finite policy contract cannot repair incomplete specifications or establish hardware/implementation security, randomness quality or algorithm security. Version changes invalidate unbound evidence; inventory drift and policy drift require revalidation. More realistic stochastic or capacity-constrained durations require a separate optimization and validation.
+
+\section{Relation to prior art and contribution boundary}
+The prefix--ideal representation and global predicate detection in distributed systems are established (e.g., Stoller and Garg \cite{stoller1997predicate,gargpredicate}). Theorem~\ref{thm:reach} is a directly derived special case for stage tuples, not a claim to invent order ideals or predicate detection. Ajmani, Liskov and Shrira studied distributed software upgrades under mixed versions \cite{ajmani2006upgrade}; Reitblatt et al. formalized consistent network updates \cite{reitblatt2012network}. The cryptographic transition standards and readiness guidance address replacing algorithms and assessing dependencies \cite{moody2026transition,barker2026agility,microsoftreadiness}. ETSI TR 104 016 explicitly addresses dependency digraphs, parallel migrations with retained legacy compatibility, and risk-based ordering adjusted for interoperability and cycles \cite{etsi104016}. Loebenberger et al. formalize cryptographic migration dependencies using strongly connected atomic clusters, a quotient DAG and topological migration depth \cite{loebenberger2026formal}. Sharma et al. use dependency-aware risk scores and reversed topological planning with a simulated interoperability criterion \cite{sharma2026dependency}. Nzetchuen et al. describe test functions and a migration oracle to discover implicit dependencies \cite{nzetchuen2026implicit}; this complements rather than removes our need for complete declared scopes. Thus dependency graphs, atomic clusters, test functions and orderly migration are established. Our contract uses measured multistage tuples and explicit all-prefix evidence. The distinctive integration in this article is a test-derived cryptographic configuration contract, independent K and A declarations, explicit exact order and gate prerequisites, and a quantified pending-evidence/critical-path optimization. Disjunctive ordering, binary optimization, and longest paths are standard mathematical techniques. The literature search is not a proof of priority or exhaustive novelty. The strongest empirical finding is the observed divergence between capabilities and negotiation on the local library, coupled to an exactly analyzed mixed-stage contract on a public topology; this is not a new attack or production performance result.
+
+\section{Conclusion}
+Transition readiness is an assertion about every configuration the system can actually enter and the policy evidence for that configuration. We give exact certificates and counterexamples for the finite monotone partial-order model, a constructive least relation in the particular measured contract, and algorithms to budget missing tests without marking them passed. This links migration urgency to the time of a defensible permanent protection claim. The local TLS test and topology replay demonstrate the method, while the supplied independent tests and proofs permit reproduction. Production validation requires complete system-specific inventory, fresh scoped tests and richer state models; the next research challenge is certifying those richer contracts without impractical evidence workload.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

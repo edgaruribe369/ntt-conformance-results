@@ -1,0 +1,132 @@
+\section{Empirical evaluation}\label{sec:experiment}
+We separate the real library experiment from the topology and scheduling replay. The first measures TLS negotiation with synthetic credentials; the second tests the order certificates under a public dependency graph and a transferable fixture contract. The graph supplies actual dependency metadata, not actual cryptographic configurations, traffic or rollout durations.
+
+\subsection{Measured TLS 1.3 configuration matrix}
+The implementation under test was OpenSSL 3.5.10 (runtime version string dated December 1, 2026). ML-KEM and ML-DSA are standardized in FIPS 203 and 204 \cite{fips203,fips204}; the hybrid group is specified for TLS 1.3 in RFC 10024 \cite{rfc10024}. In contrast, the ML-DSA TLS authentication specification consulted here is an Internet-Draft \cite{tlsmldsa}. This experiment evaluates the implementation and configuration selected, not conformance certification against all these documents.
+
+Table~\ref{tab:profile} defines independent endpoint settings for the key-exchange axis K and server-authentication axis A. The group and signature lists are in explicit preference order. Server A controls the available credential(s) and signature list; client A controls the corresponding trust anchors and acceptable signature list. The three baseline stages are $L=0,T=1,P=2$. The alternate dual-support profile W has the same capabilities as T but reversed order. W is a separate experimental control, not a fourth monotone stage.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Profile & K: ordered group list & A: ordered signature list\\
+\midrule
+L (legacy) & X25519 & ecdsa\_secp256r1\_sha256\\
+T (transition) & X25519MLKEM768, X25519 & mldsa65, ecdsa\_secp256r1\_sha256\\
+P (required) & X25519MLKEM768 & mldsa65\\
+W (alternate) & X25519, X25519MLKEM768 & ecdsa\_secp256r1\_sha256, mldsa65\\
+\bottomrule
+\end{tabular}
+\caption{Independent K and A profile axes. L and P have only the corresponding synthetic certificate/root types; T and W have both.}
+\label{tab:profile}
+\end{table}
+
+Each trial generated fresh ECDSA P-256 and ML-DSA-65 root/leaf credentials in process memory. Both leaf certificates contained the synthetic hostname \nolinkurl{local-migration-fixture.invalid}. Each root signed its corresponding leaf, and the client trust store contained only the specified synthetic roots: no external CA store was consulted. Both endpoints were restricted to TLS 1.3. Every cell used fresh SSL contexts and connection objects, with cache, tickets and early data disabled. The nonblocking handshake communicated over paired memory BIOs, with no sockets, external targets, production keys or transcripts. We required a successful handshake, hostname and chain verification, exactly two certificates in the verified chain, explicit checks of leaf and root signatures, a nonresumed connection, and exact application record delivery in both directions. The root was independently provisioned as a trust anchor; its self-signature is not the source of trust.
+
+For an available connection, the key exchange is read from \texttt{SSL\_get0\_group\_name}, and actual peer handshake signing from \texttt{SSL\_get0\_peer\_signature\_name} \cite{openssl}. The latter is distinguished from leaf/root key and certificate signature types, which the fixture also records. This matters because a cipher-suite name or key-exchange group is not evidence of the negotiated authentication method. The checks implement the availability, K, A and joint predicates defined above. All records are classification observations from this fixture; neither timings nor key bytes are recorded.
+
+\paragraph{Baseline result.}
+Independent selection of K and A on each peer yields $3^4=81$ unique cells, each executed in five trials with newly generated credentials per trial, for a total of 405 observations. Table~\ref{tab:tls-results} shows the disjoint observation classes. The predicates were stable across the five fixture trials; an independent parser also checked the raw CSVs against an explicit expected fixture contract.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measured class & Baseline observations & Extended observations\\
+\midrule
+No available connection & 160 & 300\\
+Classical KEX and ECDSA & 45 & 245\\
+Hybrid KEX and ECDSA & 60 & 245\\
+Classical KEX and ML-DSA & 60 & 245\\
+Hybrid KEX and ML-DSA & 80 & 245\\
+\midrule
+Total & 405 & 1,280\\
+\bottomrule
+\end{tabular}
+\caption{Actual library observations. Five trials each for 81 baseline and 256 extended cells. The extended matrix repeats the baseline profiles, so cells across columns are not disjoint unique configurations.}
+\label{tab:tls-results}
+\end{table}
+
+Writing a cell as $(k_u,a_u,k_v,a_v)\in\{0,1,2\}^4$, the following compact equalities held for all 81 baseline cells:
+\begin{align*}
+V &= [|k_u-k_v|\ne 2]\,[|a_u-a_v|\ne 2],\\
+K &= V[\min(k_u,k_v)\geq1],\\
+A &= V[\min(a_u,a_v)\geq1],\qquad J=K A.
+\end{align*}
+Here brackets are Boolean indicators; $V$ denotes availability and $J$ the joint policy class. The equalities summarize this measured contract for these profiles, not a theorem about TLS or arbitrary implementations. Of 245 available baseline observations, 60 satisfy K but not A and another 60 satisfy A but not K. A single-axis migration can therefore be observable without establishing the other axis's target. If both axes are updated together at each endpoint, the observed restriction, with clients indexing rows and servers columns in $L,T,P$ order, is
+\[
+V=\begin{pmatrix}1&1&0\\1&1&1\\0&1&1\end{pmatrix},
+\qquad
+J=\begin{pmatrix}0&0&0\\0&1&1\\0&1&1\end{pmatrix}.
+\]
+Either final-state test by itself would miss the incompatible legacy/required intermediate cells.
+
+\paragraph{Preference-order control.}
+Next we included W independently on each axis, producing $4^4=256$ distinct cells and 1,280 observations. All T/T, T/W, W/T and W/W synchronized endpoint pairs have identical configured capability sets. In this build the first two negotiate hybrid KEX and ML-DSA; the latter two negotiate X25519 and ECDSA. No forced downgrade or attack is attempted. Rather, this is a controlled difference in the normal configured negotiation policy. Thus a contract key based on unordered capabilities alone would identify cells whose actual readiness observations differ. The fixture demonstrates why list order, selected credential path, version and session policy belong to test identity. We do not generalize the preference outcome to other TLS providers.
+
+\subsection{Public-manifest replay: a dependency-scoped contract}
+We extract declared service-address metadata from the Online Boutique demonstration application \cite{onlineboutique}, pinned at an immutable commit retrieved December 24, 2026:
+\begin{center}\small\nolinkurl{097f332bca595d1fa12c1550cf993467bbf5dab3}\end{center} The artifact stores service names, address-variable names, ports, manifest paths and five exact Git blob identifiers. As a provenance check, we independently re-fetched those manifests on the pinned commit and checked the recorded blob identifiers and address values. Only factual extracted metadata is redistributed; the upstream project is Apache-2.0 licensed.
+
+The replay selects 14 directed RPC dependencies across ten services: seven from the frontend, six from checkoutservice and one from recommendationservice. The HTTP load-generator input, Redis side dependency and optional shopping-assistant address without a base deployment manifest are excluded; the resulting graph is not a complete deployment inventory. We treat each selected edge as if the measured baseline fixture contract applied uniformly. This assignment is synthetic and does not establish that the source application uses TLS, that a service mesh is installed, or that any of its actual dependencies negotiate the measured algorithms.
+
+Represent each service by independent three-stage K and A dimensions, plus two binary global requirement gates. The gate events activate the stronger K and A obligations respectively, ordered K-before-A for this explicitly chosen policy. Thus there are 22 dimensions and 42 events, with $4\cdot3^{20}=13{,}947{,}137{,}604$ nominal joint states before imposing any precedence. Each edge contributes three local predicates: availability on four dimensions (81 candidate cells), and K and A gated predicates on five dimensions each (162 candidate cells each). Availability is required throughout. Each gated predicate evaluates true when its gate is inactive or the corresponding measured evidence is present. The graph has 42 predicate scopes totaling 5,670 candidate local cells. This test reuse is a modeling assumption: a real migration must supply per-identity evidence across each applicable dependency and larger-scope obligations.
+
+We compare four precedence designs. All four contain the permanent dimension chains and K-before-A gate order.
+\begin{enumerate}
+\item \textbf{Uncoordinated:} only the gate order is imposed beyond the dimension chains. It is an intentionally inadequate negative control.
+\item \textbf{Scoped:} for every directed dependency and each axis, each endpoint's first transition precedes the other endpoint's second transition, in both directions. Each service's K first transition precedes the K gate, and each A first transition precedes the A gate.
+\item \textbf{Layer-wave:} in each axis, every service's first transition precedes every service's second transition, with the same gate prerequisites as Scoped.
+\item \textbf{All-wave:} all first transitions in both axes precede all second transitions in both axes. Both axes' first transitions are prerequisites to the K gate; the same A-gate prerequisite is retained.
+\end{enumerate}
+These are specified candidate policies, not optimized schedules inferred from data. In Scoped, the local precedences forbid legacy/required coexistence across each dependency independently on each axis, and the gate prerequisites force all first transitions on the respective axis. Together with the measured truth table this proves the corresponding modeled conjunction for every allowed order. The implementation also verifies the result by enumerating local scopes using Theorem~\ref{thm:reach} rather than enumerating all joint states.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Plan & Explicit / closure & Availability P/F & K-gate P/F & A-gate P/F\\
+\midrule
+Uncoordinated & 1 / 21 & 686/448 & 1,526/742 & 1,526/742\\
+Scoped & 77 / 107 & 686/0 & 1,078/0 & 910/0\\
+Layer-wave & 221 / 231 & 686/0 & 1,078/0 & 910/0\\
+All-wave & 431 / 441 & 434/0 & 658/0 & 658/0\\
+\bottomrule
+\end{tabular}
+\caption{Replay audit. Explicit counts exclude implicit dimension chains (but may include redundant explicit relations); closure counts all distinct strict precedence relations. P/F are reachable projected cells classified pass/fail, summed over edge scopes. Zero holds in the complete-evidence runs. These are not global state counts, measured network failures, failure probabilities or distinct empirical handshakes.}
+\label{tab:replay}
+\end{table}
+
+Table~\ref{tab:replay} shows that Scoped and both wave policies satisfy all reachable local obligations under the assigned contract. Scoped has fewer strict precedence relations than Layer-wave or All-wave (107 versus 231 and 441). Scoped and Layer-wave preserve the same local projected coverage counts; this does not assert equality of their global reachable state sets. Uncoordinated has a concrete prefix witness for the checkout-to-cart availability tuple $(0,0,0,2)$: both cart authentication transitions occur before checkout's first authentication transition. This is a deficient modeled rollout, not an outage report.
+
+\paragraph{Missing-evidence control.}
+Remove the checkout-to-cart measured-contract assignment for the single tuple $(1,1,1,1)$ and re-audit Scoped. No precedence relation is changed. Availability now has 685 passes and one hold; K-gate 1,076 passes and two holds; A-gate 908 passes and two holds, with zero explicit failures. The gated-table construction conservatively withholds both gate variants of the omitted physical tuple. The first hold has a four-event prefix witness: cart K1, cart A1, checkout K1, checkout A1. Thus it is reachable, not merely an untested impossible cell. Absence of a failure is insufficient for readiness when evidence is missing. This deletion is a deliberate audit-input control, not an observation of missing evidence in the public application.
+
+\subsection{Timing sensitivity: modeled, not measured}
+We quantify the cost of precedence constraints using positive synthetic event durations, unlimited parallel update capacity, no preemption, and immediate starts when all predecessors finish. For duration $w(e)$, completion is computed as $w(e)+\max_{v\prec e}f(v)$, with an empty maximum zero. Two families of duration profiles are imposed on all four comparison orders.
+\begin{itemize}
+\item 100 deterministic profiles: physical durations are integers 1--5 generated by reducing the first two bytes of SHA-256 of the trial and event identifiers modulo five, plus one. Both gate durations equal one. These are reproducible synthetic weights, not sampled rollout logs.
+\item A deliberately skewed family of 62 ordered distinct service pairs with no selected dependency in either direction. For each pair $(u,v)$, the first K transition of $u$ and second K transition of $v$ each last 50 units; all other events last one unit.
+\end{itemize}
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Plan & Typical completion & Typical K/A median & Stress completion & Stress K/A\\
+\midrule
+Uncoordinated (unsafe) & 8/10/10 & 1/2 & 51 & 1/2\\
+Scoped & 8/10/10 & 6/7 & 52 & 51/52\\
+Layer-wave & 9/10/10 & 6/7 & 100 & 51/52\\
+All-wave & 9/10/10 & 6/7 & 100 & 51/52\\
+\bottomrule
+\end{tabular}
+\caption{Synthetic model: minimum/median/maximum typical completion, median typical gate completions, and the invariant values observed across all 62 stress profiles. All numbers are abstract duration units, not seconds or measured system latency.}
+\label{tab:timing}
+\end{table}
+
+There is no median completion improvement in the 100 typical profiles (Table~\ref{tab:timing}). Under deliberately unequal durations, nonadjacent slow transitions can overlap in Scoped but are serialized by both waves. Across the specified 62 cases this gives 52 versus 100 abstract completion units, a 48\% reduction in modeled critical path relative to either wave. Gate activation times are unchanged versus the waves in those stress profiles. It would therefore be incorrect to claim a 48\% speedup in either production migration time or quantum-protection activation. The stress construction shows a particular source of avoidable serialization. Real deployment batches, operators, traffic drains, hardware, issuer constraints and load are absent from this model; these may dominate the actual result.
+
+\subsection{Reproduction and limits}
+The artifact includes the C fixture, its raw observations, baseline and alternate-priority matrices, expected-policy checker and local reproduction script; it also includes extracted metadata, the Python replay and exact audit/timing output. The reproducibility check recompiled the fixture and used freshly randomized credentials: the CSV, JSON and version-tagged log artifacts reproduced byte-for-byte. Re-running the replay independently matched both its JSON and diagnostic log exactly. No network interaction is necessary to repeat the experiment from the bundled inputs, and no external compute or production testing was used.
+
+The library axis uses one OpenSSL build and synthetic credentials: repeated observations do not imply cross-version stability or prove coverage of arbitrary input. The study does not test certificate issuance or revocation, client authentication, resumption, mid-session rekeying, multiple termination points or application TLS behavior. It is not a FIPS validation, cryptographic security proof, penetration test or vulnerability report. The topology replay assumes atomic monotone transitions and conjunction of local predicates; unmodeled dependencies or changing configuration identity may invalidate its certificate. A practical organization should establish a complete scoped contract using its own authorized representative deployments, treat unexplained/missing records as holds, and model intermediate states of credential rotation, draining, rollback and independent instances rather than infer assurance from a final-state handshake or from this illustrative graph.
