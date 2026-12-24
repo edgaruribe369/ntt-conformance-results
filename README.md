@@ -1,6 +1,6 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 71 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 72 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
 
@@ -54,6 +54,10 @@ The series combines a review of [222 research notes](crypto-notes-review/note-in
 
 - [The Cost of Moving One Renewal Window](renewal-recourse/Renewal-Recourse.pdf) · In a model with two groups of 100 certificates, changing one renewal window forces 101 reservations to move at zero slack. With slack equal to 25% of a window, the minimum expected count falls to 43.19. [Tests](renewal-recourse/) · [Cite](papers/cite/Renewal-Recourse.bib)
 - [Which Events Must Agree?](calendar-inspection/Calendar-Inspection.pdf) · One check ruled out each of 114 selected overestimates. Alternative schedules kept 40 peaks too high. Five checks per claim recovered all 580 modeled peaks. [Tests](calendar-inspection/) · [Cite](papers/cite/Calendar-Inspection.bib)
+
+## Adaptive timing audits in quantum networks
+
+[How Much Link Time Can an Audit Recover?](notification-time/Notification-Time.pdf) · For 8,999 binary status changes, the first 35 reads in four batches can guarantee resolution of only 1/900 of the timeline. The paper also bounds a two-batch policy using published summaries of 15,000 quantum network requests. [Run the offline tests](notification-time/) · [Cite the paper](papers/cite/Notification-Time.bib)
 
 ## Joint service limits in quantum networks
 
