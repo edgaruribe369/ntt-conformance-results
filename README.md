@@ -1,6 +1,10 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 87 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 88 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## Quantum key storage
+
+[The Cost of Unknown Refills in Parallel Quantum Key Stores](gap-reserve/Gap-Reserve.pdf) · With four of five sources active and three refills, a modeled reserve of 1.25 batches suffices at equal rates. Weighting the sources by published optical rates raises the minimum to 1.259322 batches without advance notice. [Run the offline tests](gap-reserve/) · [Cite the paper](papers/cite/Gap-Reserve.bib)
 
 ## ML-DSA root rotation
 

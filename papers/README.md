@@ -1,6 +1,6 @@
 # Research papers by Edgar Uribe
 
-**87 PDFs · 1,257 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
+**88 PDFs · 1,272 pages · 24 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
 
 Each title opens a specific version of the PDF. For revised quantum networking papers the main entry cites version 2. The v1 links preserve the original studies. The tables include working papers, field studies, a companion brief and a guided lesson. Several papers use the same experiments. The page count includes the companion material.
 
@@ -18,7 +18,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 Use the individual record beside the paper. Include the section, theorem or table when citing a particular result. For example, Edgar Uribe (2026), [*TLS Padding Beyond a Fixed Catalog*](https://github.com/edgaruribe369/ntt-conformance-results/blob/8aa5d67f034f5ecd2672f24bfadfd8a500466753/inference-lab/record-sizing/Record-Sizing.pdf), working paper, 23 December, Section 11. For experimental results, link to the matching code and data, such as the [TLS experiment](https://github.com/edgaruribe369/ntt-conformance-results/tree/8aa5d67f034f5ecd2672f24bfadfd8a500466753) and cite the original datasets.
 
-The papers are author-posted drafts. Posting here does not imply peer review or venue acceptance. The [BibTeX collection](../research.bib) also includes related software and project citations. To check the PDFs, run `sha256sum -c papers/SHA256SUMS` from the root of the repository containing this catalog. The checksums identify the PDFs at [this revision](https://github.com/edgaruribe369/ntt-conformance-results/tree/450a8bd74aff0849c48b4baaf96f2d10bd4a1078).
+The papers are author-posted drafts. Posting here does not imply peer review or venue acceptance. The [BibTeX collection](../research.bib) also includes related software and project citations. To check the PDFs, run `sha256sum -c papers/SHA256SUMS` from the root of the repository containing this catalog. The checksums identify the PDFs at [this revision](https://github.com/edgaruribe369/ntt-conformance-results/tree/f2465828ceffcf1d228dc517fe53c1740f8f2c3d).
 
 ## Mathematics working papers
 
@@ -75,6 +75,7 @@ The papers are author-posted drafts. Posting here does not imply peer review or 
 
 | Document | Main finding or question | Cite and reproduce |
 | --- | --- | --- |
+| [The Cost of Unknown Refills in Parallel Quantum Key Stores](https://github.com/edgaruribe369/ntt-conformance-results/blob/f2465828ceffcf1d228dc517fe53c1740f8f2c3d/gap-reserve/Gap-Reserve.pdf)<br>Working paper · 15 pp. | With four of five sources active and three refills, a modeled reserve of 1.25 batches suffices at equal rates. Weighting the sources by published optical rates raises the minimum to 1.259322 batches without advance notice. | [BibTeX](cite/Gap-Reserve.bib) · [RIS](cite/Gap-Reserve.ris) · [Project](../gap-reserve/) |
 | [When Renewal Targets Are Redrawn](https://github.com/edgaruribe369/ntt-conformance-results/blob/a41ce494a07c8f0d1b29f149629ea2a5036855d4/renewal-polling/Renewal-Polling.pdf)<br>Working paper · 20 pp. | One reset of stored renewal times can produce the worst expected batch even when multiple resets are allowed. The paper gives optimal calendars and tests timing routines from Certbot and Boulder offline. | [BibTeX](cite/Renewal-Polling.bib) · [RIS](cite/Renewal-Polling.ris) · [Project](../renewal-polling/) |
 | [The Cost of Moving One Renewal Window](https://github.com/edgaruribe369/ntt-conformance-results/blob/7cca802be20090f491a820d2a89a04591b6d773a/renewal-recourse/Renewal-Recourse.pdf)<br>Working paper · 22 pp. | In a model with two groups of 100 certificates, changing one renewal window forces 101 reservations to move at zero slack. With slack equal to 25% of a window, the minimum expected count falls to 43.19. | [BibTeX](cite/Renewal-Recourse.bib) · [RIS](cite/Renewal-Recourse.ris) · [Project](../renewal-recourse/) |
 | [Which Events Must Agree?](https://github.com/edgaruribe369/ntt-conformance-results/blob/7cca802be20090f491a820d2a89a04591b6d773a/calendar-inspection/Calendar-Inspection.pdf)<br>Working paper · 12 pp. | One check ruled out each of 114 selected overestimates. Alternative schedules kept 40 peaks too high. Five checks per claim recovered all 580 modeled peaks. | [BibTeX](cite/Calendar-Inspection.bib) · [RIS](cite/Calendar-Inspection.ris) · [Project](../calendar-inspection/) |
