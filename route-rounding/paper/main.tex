@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{letterpaper,margin=1in,headheight=15pt,headsep=15pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={From Fractional Plans to Whole Keys}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Reserve guarantees for quantum key relay}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\NN}{\mathbb Z_{\ge0}}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\setlength{\emergencystretch}{3em}
+\title{\bfseries From Fractional Plans to Whole Keys\\[6pt]
+\large Causal rounding and sharp reserve bounds for overlapping quantum relay routes}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+A feasible fractional key-relay plan can fail to produce an integer dispatch, even with three disjoint routes and no routing changes. We give a causal rounding theorem for a fixed menu of $m$ authorized routes with arbitrary shared links and saturating key stores. For a link used by $k$ routes, let $A_j=j(H_m-H_j)$, where $H_j$ is harmonic. Adding at most $\lfloor A_{m-k}\rfloor$ usable opening units and $\lfloor A_{m-k}+A_k\rfloor$ storage units suffices on every branch of an explicit partially observed receipt tree, independent of its depth and cardinality. Exclusive links need zero additional opening stock and at most $\lfloor H_{m-1}\rfloor$ storage units. Common trunks need neither. A sorted score cutoff implements each batch in $O(m\log m)$ rational arithmetic operations independent of the numeric demand. We give a sharper exact one-slot bound $\lfloor k(m-k)/m\rfloor$, prove it optimal for universal per-link guarantees, and compute the exact separate reserves needed by any given rounded policy. In 306 modeled contracts informed by 968 published secure-key-rate observations, fractional and mixed-integer solvers agreed on feasibility in all cases. Every feasible solver witness rounded without additions in that replay. Feasible fractional mixtures reveal sensitivity to policy choice and the rounding rule. The remaining integrality gaps are established by explicit constructions and exhaustive controls.
+\end{abstract}
+
+\section{Use case and contribution}
+In a trusted-relay quantum key distribution (QKD) service, transmitting through an authorized route can consume one matched unit of key material at each traversed link. The planning service may have an estimated fractional dispatch across routes even though usable units are indivisible. Moreover, the inventory needed before the first receipt and the tank capacity needed after future receipts are operationally different resources. A route menu and trust policy are inputs to this work. The formulation sits at the count-admission layer of the key management and control functions discussed in ITU-T Y.3803 and Y.3804 and ETSI GS QKD 018 \cite{y3803,y3804,etsi}.
+
+The two-route predecessor \cite{uribe} compiles an exact viability envelope from individual and cross-route pair stock inequalities. Section~\ref{sec:limits} exhibits a fixed-eligibility three-route case whose feasible opening stocks cannot be described by any intersection of unweighted stock-subset lower bounds. A separate three-route construction has a feasible fractional plan and no integer plan at the same installed capacity. These distinctions motivate a resource guarantee that applies to any fractional policy and an exact checkpoint that determines what a particular rounded policy actually needs.
+
+The main ingredients are as follows. We apply an established discrepancy invariant to overlapping link membership and an explicit observation tree. We combine it with exact interval constraints for saturating inventory to derive separate capacity and opening-stock guarantees. We give a direct batch algorithm by a discrete majorization argument, an optimal single-slot guarantee, worst-case constructions, and local controls using two published QKD measurement sources. The application does not alter the generated keys, route authorization, trust boundaries, or cryptographic protocols.
+
+\section{Model and information available to a policy}
+Fix $m$ routes serving a common service pair, and a finite set of joint receipt scenarios. For each physical link $e$, let $T_e\subseteq[m]$ be the nonempty set of routes using it. Let capacity $C_e$, usable opening stock $I_e$, and protected floor $F_e$ be nonnegative integers with $I_e\le C_e$. In a slot $t$ of a scenario, $R_{te}$ nonnegative integer usable receipts arrive before service. The observable prefix includes demand $d_h\in\NN$ and history of permitted notices. It may pool different physical receipt prefixes and stocks in one observation node $h$. The receipt history is not assumed visible in full or free of delay.
+
+An allocation $x_h\in\RR^m_{\ge0}$ satisfies $\sum_j x_{hj}=d_h$. It is shared by all physical prefixes represented at $h$. A policy is integer if each allocation is integer. For a physical path, write $D_{te}=\sum_{j\in T_e}x_{h_tj}$ for the link debit. The post-service inventory is
+\begin{equation}
+P_{te}=\min(C_e,P_{t-1,e}+R_{te})-D_{te},\qquad
+P_{0e}=I_e,\qquad P_{te}\ge F_e.
+\label{eq:inventory}
+\end{equation}
+A feasible policy satisfies this on every physical path. For a given fractional policy, the rounded action uses only that node's allocation and the discrepancies retained along its observation prefix. The choice may assign a unit to a route with zero fractional allocation at that node. Consequently the theorem assumes a fixed menu of authorized routes with no instantaneous route limits other than demand and link inventories. Expiry, per-epoch key binding, link-state-dependent authorization, asynchronous reservation, and delivery failure require an extended contract.
+
+\begin{lemma}[Exact physical interval constraints]
+\label{lem:inventory}
+For a fixed policy, feasibility is equivalent to the stock fit $I_e\le C_e$ and, for each path and link,
+\begin{align}
+\sum_{u=1}^{t}D_{ue}
+ &\le I_e+\sum_{u=1}^{t}R_{ue}-F_e &&\text{for each }t,\label{eq:prefix}\\
+\sum_{u=a}^{t}D_{ue}
+ &\le C_e+\sum_{u=a+1}^{t}R_{ue}-F_e &&\text{for }1\le a\le t.\label{eq:interval}
+\end{align}
+\end{lemma}
+\begin{proof}
+Expand \eqref{eq:inventory} recursively. At time $t$, its value is the minimum of the candidate $I_e+\sum_{u=1}^{t}(R_{ue}-D_{ue})$ and the $t$ candidates $C_e-\sum_{u=a}^{t}D_{ue}+\sum_{u=a+1}^{t}R_{ue}$ for $1\le a\le t$. The first represents the initial stock baseline. Each other candidate chooses the capacity arm at slot $a$ and propagates through the receipt arm thereafter. The formula follows by induction, since adding a common amount distributes through a minimum and the new capacity arm contributes the $a=t$ candidate. The minimum is at least $F_e$ exactly when every candidate is at least $F_e$.
+\end{proof}
+
+\section{The route discrepancy invariant}
+Let $H_j=\sum_{i=1}^j 1/i$, $H_0=0$, and $A_j=j(H_m-H_j)$ for $0\le j\le m$. All route discrepancies are fractional cumulative allocations minus integer cumulative allocations, with zero sum and zero initial vector. For a vector $z$, let $S_k(z)$ be the sum of its largest $k$ entries. Define
+\[
+\mathcal P_m=\{z\in\RR^m:\ \textstyle\sum_j z_j=0,\
+ S_k(z)\le A_k\ (1\le k<m)\}.
+\]
+The discrete greedy rule adds a nonnegative vector $p$ of sum one and subtracts one from a coordinate attaining the largest resulting value. The top-subset invariant and argument below are the one-processor cup-game calculation, also used in packetization and chairman assignment \cite{adler,kuszmaul,rosenblum,coppersmith}. We include the proof to specify the signed normalization and exact-fill assumption.
+
+\begin{lemma}[Unit updates preserve $\mathcal P_m$]
+\label{lem:greedy}
+If $z\in\mathcal P_m$, $p\ge 0$ and $\sum p=1$, then $z+p-\mathbf 1_i\in\mathcal P_m$ for a maximizing coordinate $i$ of $z+p$.
+\end{lemma}
+\begin{proof}
+Sum is preserved. Take a top $k$ set $U$ in the new vector. If $i$ belongs to $U$, its new sum is at most $A_k+1-1$. Otherwise the pre-subtraction value at $i$ is at least the average of $z+p$ over $U$. Hence the sum over $U$ is at most $k/(k+1)$ times the pre-subtraction sum over $U\cup\{i\}$, which is at most $k(A_{k+1}+1)/(k+1)=A_k$. This includes $k=m-1$ with $A_m=0$.
+\end{proof}
+
+\subsection{One batch by selecting scores}
+At a node let $z$ be the inherited discrepancy, $x$ its fractional allocation, $d=\sum_jx_j$, and $a=z+x$. Take the $d$ largest scores from the $m$ descending streams $a_j,a_j-1,a_j-2,\ldots$, breaking cross-stream ties in fixed route order. If $g_j$ entries come from stream $j$, output $g$. Zero demand gives zero output.
+
+\begin{lemma}[Batch majorization]
+\label{lem:majorize}
+For any nonnegative integer vector $n$ of sum $d$, the residual $a-g$ is majorized by $a-n$. In particular $a-g\in\mathcal P_m$ whenever $z\in\mathcal P_m$.
+\end{lemma}
+\begin{proof}
+If $n\ne g$, take $i$ with $n_i<g_i$ and $j$ with $n_j>g_j$. By score order
+\[
+a_i-n_i\ \ge\ a_i-g_i+1\ \ge\ a_j-g_j\ \ge\ a_j-n_j+1.
+\]
+Transfer one unit of integer allocation from $j$ to $i$. The two residual coordinates move closer in the majorization order. Indeed the adjusted pair is a convex combination of the original pair and its swap, with weight $1/(a_i-n_i-a_j+n_j)$ on the swap. Its entry gap before transfer is at least one. Every top-subset sum can only decrease, since a maximum of linear subset sums is convex and invariant under permutations. Each transfer reduces the $\ell_1$ distance of the allocation to $g$ by two, proving the majorization claim. If $d>0$, apply Lemma~\ref{lem:greedy} $d$ times with $p=x/d$, obtaining an integer reference allocation $n$ with residual in $\mathcal P_m$. The first claim implies $a-g\in\mathcal P_m$. At $d=0$, $x=0$ and no operation is needed.
+\end{proof}
+
+\paragraph{Implementation without demand-proportional iteration.}
+Set $b_j=\lfloor a_j\rfloor+1$. At integer level $L$ the total number of scores with integer part at least $L$ is $Q(L)=\sum_j(b_j-L)_+$. For $d>0$, solve $Q(\lambda)=d$ over the reals and let $L=\lfloor\lambda\rfloor$. The function is continuous, strictly decreasing for arguments below $\max b_j$, and has a unique positive-demand root. Sort $b_j$ descending. For $v$ active streams, $\lambda=(\sum_{j=1}^v b_j-d)/v$. Scan prefixes until this value is at or above the next breakpoint, or the last prefix is reached. The prefix condition ensures it is at or below the least included breakpoint, by the failure to stop at the preceding prefix. At ties either active-set convention yields the same root. Each stream contributes $\max(0,b_j-1-L)$ scores strictly above bucket $L$. Distribute the remaining units to streams with $b_j>L$ in decreasing order of the fractional part of $a_j$, with stable ties. Each such stream contributes at most one at level $L$. The sort and scan take $O(m\log m)$ arithmetic operations per observed node, independent of numeric $d$ in the arithmetic count. Bit complexity still depends on route allocations, demand, and denominators along paths.
+
+\paragraph{Exact observation-tree causality.}
+Copy each resulting discrepancy to all child observation nodes. Releases, hidden receipts and inventories are never used in the local operation. An induction from zero shows that the same rounded action is assigned to every physical prefix with the same notice history. This allows later decisions to use a newly observed message without allowing earlier decisions to depend on it.
+
+\section{From route discrepancy to usable keys and storage}
+\begin{theorem}[Separate reserve guarantees]
+\label{thm:main}
+For every feasible causal fractional policy, the batch rule gives a feasible causal integer policy if each link used by $k$ routes receives additions
+\[
+B_I(k)=\floor{A_{m-k}},\qquad
+B_C(k)=\floor{A_{m-k}+A_k}
+\]
+to opening stock and installed capacity, respectively. The guarantee is independent of the number of branches and slots, and applies to integer per-slot protected floors as well.
+\end{theorem}
+\begin{proof}
+For a link with member set $T$ of size $k$, every end-of-slot discrepancy sum lies in $[-A_{m-k},A_k]$, by $\mathcal P_m$ and the zero total sum. Along any physical path, excess integer debit over fractional debit in a prefix is minus the end sum, at most $A_{m-k}$. In an interval $[a,t]$, the excess is the discrepancy sum at the end of $a-1$ minus that at the end of $t$, at most $A_k+A_{m-k}$. The original fractional debits satisfy \eqref{eq:prefix} and \eqref{eq:interval}. The left sides under integer rounding and original right sides are integers. An excess over an original right side bounded by a real $\delta$ is therefore at most $\lfloor\delta\rfloor$. Adding the displayed amounts suffices. Stock fit follows from $I_e\le C_e$ and $B_I(k)\le B_C(k)$. The same proof permits a time-dependent integer floor on the right side at each time $t$.
+\end{proof}
+
+Exclusive links ($k=1$) have $A_{m-1}=(m-1)/m$ and $A_1+A_{m-1}=H_{m-1}$. They need no additional usable opening stock and at most $\lfloor H_{m-1}\rfloor$ installed storage units. Common trunks ($k=m$) have exactly the same debit under both policies and need neither addition. At $m=3$, each nontrivial proper membership needs at most one storage unit and zero opening units. At central membership the bound can grow linearly with $m$. Sections~\ref{sec:oneslot} and \ref{sec:limits} show why neither the logarithmic exclusive-link behavior nor exact integer feasibility can be assumed in general overlap.
+
+\begin{corollary}[Two routes need no augmentation]
+For two routes, rounding the cumulative route-one allocation down at every node and assigning each slot's remaining integer demand to route two gives a feasible integer policy at the original resources.
+\end{corollary}
+\begin{proof}
+Along each observation history, the difference of consecutive cumulative floors is between zero and the integer demand. Each route-one discrepancy lies in $[0,1)$ and route two has its negative. For either route, any interval excess is strictly less than one, and common-link excess is zero. Invoke Lemma~\ref{lem:inventory} and integer right sides. Even with integer instantaneous min and max on the two routes, this action preserves them because route one's increment is either floor or ceiling of that slot's fractional route-one allocation.
+\end{proof}
+
+\subsection{Exact sizing for a returned policy}
+The theorem provides a resource bound before seeing the particular rounding choices. Exact sizing for a fixed rounded policy can be smaller. On a path maintain $V_0=I$ and $V_t=V_{t-1}+R_t-D_t$ for the opening arm, and $W_1=C-D_1$, $W_t=\min(C,W_{t-1}+R_t)-D_t$ for $t>1$ for the capacity arms. With each maximum taken over paths and times, set
+\[
+p^*=\max(0,\max(F-V_t)),\quad
+q^*=\max(0,\max(F-W_t)),\quad
+\widehat q=\max(q^*,I+p^*-C).
+\]
+Lemma~\ref{lem:inventory} implies every feasible addition pair satisfies $p\ge p^*$ and $q\ge\max(q^*,I+p-C)$. Thus $(p^*,\widehat q)$ is the coordinatewise smallest addition pair for that policy. The verifier takes linear work in the supplied physical scenario slots after computing the link debits. A failure can be explained by one link, one scenario, and one violated prefix or saturation interval. This minimum is specific to the rounded policy. Other integer policies may use less inventory.
+
+\section{An optimal one-slot bound}
+\label{sec:oneslot}
+For a single slot, score selection starting at $z=0$ allocates each floor then distributes the remaining units to the largest fractional remainders. We derive a link-specific exact worst-case additive bound for this policy and match it by an instance where every integer allocation needs the same uniform guarantee.
+
+\begin{theorem}[Sharp one-slot bound by membership]
+\label{thm:slot}
+At one slot, additions of $\lfloor k(m-k)/m\rfloor$ to both installed capacity and usable opening stock suffice for links with $k$ memberships. For each $1\le k<m$, no smaller uniform addition on the class of links with that size suffices on all instances. Installed-capacity and opening-stock necessity can each be forced separately.
+\end{theorem}
+\begin{proof}
+The cases $k=0,m$ have zero debit change. Write $f_1\ge\cdots\ge f_m$ for the ordered fractional remainders and $w=\sum f_i\in\{0,\ldots,m-1\}$. If $w=0$, all allocations are already integral. Otherwise the first $w$ routes receive one increment over floor. Their signed integer-minus-fractional errors are $1-f_i>0$, and the other routes have errors $-f_i\le0$. To bound an arbitrary $k$-subset's excess, maximize its summed error.
+
+For $k\le w$, it selects the $k$ smallest remainders within the first $w$. They are the $k$ largest terms in the suffix of length $m-w+k$. The suffix sum is at least $k$, since the discarded $w-k$ terms are at most one and the grand sum is $w$. Thus the subset excess is at most
+\[
+k-\frac{k^2}{m-w+k}\ \le\ \frac{k(m-k)}m.
+\]
+For $k\ge w$, the maximizing subset contains all $w$ selected routes and $k-w$ smallest unselected remainders. Its excess is the sum $J$ of the remainders on the excluded $m-k$ routes, by zero total error. Their average is at most each selected remainder. Consequently $w\ge J+wJ/(m-k)$ when $k<m$, and $J\le w(m-k)/(m-k+w)\le k(m-k)/m$. The floor is justified as in Theorem~\ref{thm:main}.
+
+For necessity, create one distinguished link for every $k$-subset of the route menu. Put demand $k$ in one slot. The fractional split $k/m$ per route debits $k^2/m$ on each link. Give each link capacity $\lceil k^2/m\rceil$ and, for the stock example, opening stock equal to capacity and zero receipt. Every integer split has support size at most $k$, so some link containing the support sees debit $k$. Hence the minimum uniform opening addition is at least $k-\lceil k^2/m\rceil=\lfloor k(m-k)/m\rfloor$, even if capacity itself can grow. For the capacity example, instead give each link zero opening stock and a receipt of $k$. Capacity $\lceil k^2/m\rceil$ is the fractional bottleneck, and the same integer support forces capacity $k$ on some link regardless of opening stock. To realize this abstract incidence as paths, use one stage per distinguished link with a parallel bypass (a separate two-edge path if a simple graph is required). Each authorized route chooses the distinguished arc at precisely the stages that contain its label. Give bypasses ample resources. The authorization list consists of the declared $m$ paths through the stages.
+\end{proof}
+
+Taking $k=\lfloor m/2\rfloor$ yields an order-$m$ universal worst case for arbitrary overlap. The construction has $\binom{m}{k}$ distinguished links and is not a claim about typical topology size. At central membership the multi-slot prefix bound and this one-slot lower bound differ by an asymptotic factor of at most $2\log 2$ in the worst-case route-count comparison. The statement is about uniform sufficiency across the link class. It does not require uniform additions for a known computed policy.
+
+\section{Where exact fractional and subset methods fail}
+\label{sec:limits}
+\paragraph{Unweighted subset stock envelopes fail with three disjoint routes.}
+Take capacity $(2,2,2)$ and initial stocks $s=(s_A,s_B,s_C)$ with zero opening receipts. Slot-one demand is two. At slot two the controller observes one of two receipt vectors $(0,0,2)$ and $(0,2,0)$, with demand three. After the first decision, let $v$ be residual stock. The two branches require $v_A+v_B\ge1$ and $v_A+v_C\ge1$, respectively, because the other link refills to two. Adding them gives
+\[
+2s_A+s_B+s_C\ \ge\ 4+x_A,
+\]
+where $x_A$ is the first-slot allocation to $A$. Thus $(0,1,2)$ is infeasible. Yet each singleton minimum on the feasible stock set is zero, every pair minimum is one, and the total minimum is three. For upper witnesses of the minima, viable stocks include $(0,2,2),(2,0,1),(2,1,0),(1,0,2),(1,2,0)$; feasibility follows by directly choosing an opening split preserving both residual inequalities. The residual inequalities imply the pair minima for $AB$ and $AC$, and if $s_B=s_C=0$ then viability needs $v_A\ge1$ in addition to having spent two on $A$, contradicting its capacity. Total stock must have at least three because two are spent and residual stock cannot be zero. The rejected vector satisfies all these minima. An unweighted subset lower bound valid on viable stocks has right side no larger than the minimum for its subset, so such bounds cannot exclude this point.
+
+\paragraph{Three routes, no opening shortage, yet a storage gap.}
+Use three disjoint links with capacities two and opening stocks one. Slot-one demand is one with zero receipts and a common notice. At slot two, observe a target $i$ with zero receipt on $i$ and receipt two on the other two routes. Slot-two demand is one. At slot three, observe one of the other two labels, $\ell\ne i$, which alone receives two units, and demand four. Thus slot-two residuals must obey $v_i+v_j\ge2$ for both $j\ne i$. Adding these and using slot-two total debit one forces $x_i\le1/2$ at the first decision, as $v_i\le1-x_i$ and the total residual stock at slot two is $4-x_i$. The fractional first split $(1/3,1/3,1/3)$ and slot-two split of $1/2$ on each non-target route leave $v_i=2/3$ and the other two residuals at $3/2$, satisfying both tests. An integer first action assigns all demand to one route and violates its target branch. Theorem~\ref{thm:main} guarantees feasibility with one additional capacity unit per link and unchanged opening stock. The integer example at $m=4,k=2$ from Theorem~\ref{thm:slot} gives a separate one-slot gap on overlapping routes. No claim about the computational hardness of general routing is needed for either example.
+
+\section{Relation to existing work}
+The harmonic top-subset bound is known in cup games \cite{adler,kuszmaul}. Online greedy apportionment is also treated by Coppersmith et al.\ \cite{coppersmith}; improved offline weighted discrepancy \cite{liureis} uses a different availability of future input. Earlier interval discrepancy results \cite{litman} and fluid-to-packet transformations establish the wider scheduling context. Rosenblum, Goemans and Tarokh \cite{rosenblum} use harmonic discrepancy for a one-input switch and study packetization buffer bounds, with a journal extension to switching networks \cite{rosenblumjournal}. In these works queues hold packets pending transmission. Here each route decision consumes resources simultaneously across already authorized links. Each link's requirements are governed by both its initial usable inventory and all potential saturation intervals. The result transfers the established rounding principle to this explicit physical and information contract and makes its limits testable.
+
+For QKD, Popa and Popescu \cite{popa} use multicommodity optimization for key-management forwarding. Lauterbach, Mehic and Voznak \cite{lauterbach} propose buffer-aware local assistance, including a per-hop protected reserve. Rejo et al.\ \cite{rejo} study joint allocation and routing for hybrid QKD--PQC networks. These are natural comparisons for future measurements because they address control policy or resource assignment. Our guarantee concerns the separate conversion step from a feasible fractional causal dispatch to indivisible counted units. It cannot replace eligibility, fractional-policy generation, spatial path selection, or deployable key-management logic.
+
+\section{Reproducible evaluation}
+\subsection{Source observations and contract construction}
+The two sets of rate inputs are 341 monthly averages across 11 published links in the Hefei metropolitan study of Chen et al.\ \cite{chen}, and 627 device-level rate observations for the Toshiba LE Research testbed at 9, 12 and 15 dB in the IrelandQCI August 2026 release \cite{horgan}. The data directories record source links, checksums, conditions, licensing and newline normalization. The Chen rates cover active polling periods. The selected Ireland files have ordered rows without documented per-row timestamps. We use the former as windowed monthly values and the latter as ordered observations with no asserted time scale. Both are converted to modeled integer counts using fixed normalizations. The tested routes, capacities, demands, observation delays and cross-link alignment are hypothetical.
+
+The generator defines 51 distinct receipt/demand profiles spanning realizable disjoint-interior, group-shared and crossing-overlap patterns with a common trunk. Each inventory case has eight scenarios and ten slots. We replay one nominal case and one exact boundary case for a fixed round-robin dispatch under each profile. The boundary is exact for the fixed policy and does not claim a minimum resource requirement among policies. Each of 102 resulting inventory cases is assessed under reporting lags of zero, two or ten modeled slots, for 306 feasibility comparisons. The workload tests independently verify all route layouts, 288 static allocation controls, and hundreds of individual boundary drops.
+
+\subsection{Fractional and integer comparison}
+The reference LP and MILP share each split by observable prefix and give each physical scenario separate auxiliary stocks. They impose $P_t+D_t\le C$ and $P_t+D_t\le P_{t-1}+R_t$ and the protected floor. Any feasible auxiliary sequence is dominated by the actual stock trajectory for the same splits, by direct induction through the monotone minimum. With integral splits and physical inputs, the actual trajectory is integral even though auxiliary stocks may be real. Returned feasible splits are reconstructed as rationals and verified by exact physical replay. Reported numerical infeasibility statuses from HiGHS are independent of the rounding implementation. The gap constructions above also have exhaustive integer controls and exact proofs.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Witness input & Cases & Feasible LP/MILP & Causal at base & Stateless at base\\
+\midrule
+LP feasibility witness & 306 & 208 / 208 & 208 & 208\\
+LP--fixed midpoint & 153 & 153 / 153 & 107 & 115\\
+\bottomrule
+\end{tabular}
+\caption{Modeled feasibility. The 153 midpoint comparisons are a second input policy for the fixed-boundary subset of the first row, not new independent cases. At-base counts apply among feasible instances. Stateless rounds each slot without discrepancy memory.}
+\end{table}
+
+The LP witness was fractional at some node in 2 of the 208 feasible complete cases. It rounded without additions in both; all feasible solver witnesses rounded at baseline. To test a denser fractional input, on the 153 fixed-boundary contracts we take the exact midpoint of the LP witness and the fixed feasible schedule. Both original witnesses are feasible for the linear system, so the midpoint is feasible by convexity. Of these midpoint policies, 124 have fractional allocations. Causal rounding needs zero additions in 107 cases and stateless largest remainder needs zero in 115. For the diagnostic sum of across-link opening and installed additions, causal is smaller in 28, equal in 98 and larger in 27. The summed diagnostic is 79 versus 165 with causal versus stateless rounding. It combines two physically distinct resources and carries no cost interpretation. For causal rounding these additions are 1 usable opening unit and 78 installed units across the 153 modeled tests. The data-source split changes the direction: over all feasible policy inputs, the diagnostic changes from 149 to 31 on Chen-informed tests, and from 16 to 48 on Ireland-informed tests. All causal rounded policies pass exact replay at the universal bound and at the smallest fitted reserve pair. The proof gives a uniform sufficient bound, while its realized gain depends on the fractional policy and the workload.
+
+\subsection{Independent controls and local computation}
+Independent tests cover 23,360 score/demand states and 305,600 competing allocations, a unit-priority-queue reference, an independently written binary cutoff and a separate sorted implementation. The one-slot comparison covers 25,300 maximal subset checks and lower-bound families for every proper membership through eight routes. Scenario controls include 3,920 observation nodes with 17,909 interval checks, 300 LP/MILP/enumeration comparisons, and 120 constructed near-binding fractional policy replays. A separate cross-check compares the publication implementation against independent code in 2,500 score cases and 300 exact scenario models, including protected floors, branch sharing, and both reserve sizing modes. The workload replay and summary reproduced byte for byte.
+
+We separately measured the score-selection kernel on one AMD EPYC 9V74 host, CPython 3.12.16. It uses single-process CPU time and the median of three timed batches at each fixed parameter set. Both implementations return exactly the same split for every timed case. At 16 routes and constructed demand 200,000, the stored run measured about $92\,\mu$s for the sorted cutoff and $1.48$ s for the unit-score heap. At 64 routes and demand 20, sorting took $341\,\mu$s versus $276\,\mu$s for the heap. These large synthetic demand sizes expose numeric scaling, and the fast result compares to explicit score enumeration, not to an LP solver, the full network controller, or production equipment. Arithmetic count, benchmark timings and the modeled capacity tests are separate forms of evidence. For typical small demands, route count and Python rational overhead matter.
+
+\section{Operational scope}
+An operator applying this result would first validate service authorization, provide the scenario and notice contract, and supply an exactly feasible fractional witness. The additive theorem then gives a coarse resource allowance, and the interval verifier computes the smallest capacity and opening additions for the chosen integer policy. The exact replay is important if the fractional solver uses floating-point tolerances, when receipts are uncertain, or when no extra opening stock can be acquired. If a verified rational witness is unavailable, a numerical indication of feasibility alone is insufficient. Scenario construction determines the coverage of the guarantee, and a measured key rate cannot establish available synchronized keys. No physical deployment, field traffic, or live key stores were accessed.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
