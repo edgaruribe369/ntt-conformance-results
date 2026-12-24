@@ -1,0 +1,76 @@
+\section{Two quantum network experiments}
+We use the client request summaries in \cite{wait}, derived from the 30 September 2021 laboratory experiments of Pompili, Delle Donne et al.\ \cite{pompili,data}. They describe entanglement delivery. The records do not supply a QKD service alarm log. The comparison tests what the query rules imply for two measured duration distributions.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Fidelity sweep & Tomography\\
+\midrule
+Requests $n$ & 10,500 & 4,500\\
+Horizon (s) & 1,581.154380 & 1,695.556540\\
+Active (s) & 1,561.823660 & 1,681.995500\\
+Idle (s) & 19.330720 & 13.561040\\
+Durations above 0.1 s & 3,389 & 3,188\\
+Durations above 1 s & 106 & 228\\
+\bottomrule
+\end{tabular}\\[3pt]
+{\small Table 1. Measured summaries used by the evaluator only.}
+\end{center}
+
+The input is a reduced copy of the archived JSON. We retain counts and total excess durations at 0.1, 0.5, 1, 5, 10 and 30 seconds, plus the sample sizes, active totals and horizons. The earlier analysis used creation-to-OK intervals on a laboratory clock. For example, at 0.1 seconds in the sweep the total excess is 928.800140 seconds. The 7,111 shorter or equal durations therefore sum to
+\[
+ 1{,}561.823660-928.800140-0.1(3{,}389)=294.123520
+\]
+seconds. Adding the entire idle allowance yields an upper bound of 313.454240 seconds for those 7,111 shortest cycles.
+
+\paragraph{Blinding matters.}
+The simulated reviewer knows $n$, the initial start, ordering and $T$. It does not receive the summaries, which already contain the target active time. The historical horizon ends at the final OK. The reviewer receives no assurance of that coincidence. If assured, the last end would be free. We evaluate the policy by bounding its results from summaries, without reconstructing individual times or downloading the original archive again.
+
+\clearpage
+\section{Read counts and uncertainty}
+For each experiment we first ask how many reads guarantee \emph{any} reduction in the full-horizon width. Table 2 applies the product criterion to the observed counts. It uses no duration measurements.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Rounds & 1 & 2 & 3 & 4 & 8 & 16\\
+\midrule
+Sweep & 20,999 & 288 & 80 & 45 & 21 & 15\\
+Tomography & 8,999 & 188 & 60 & 35 & 18 & 14\\
+\bottomrule
+\end{tabular}\\[3pt]
+{\small Table 2. Minimum reads to guarantee width below $T$.}
+\end{center}
+
+Next, suppose all starts are read and exactly half of the ends are omitted. Theorem~\ref{thm:envelope} bounds the remaining width using the measured summaries. Table 3 reports its range over compatible records. A particular record has one width. Neither endpoint is a measurement of that record's width.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Experiment & Ends omitted & Lower (s) & Upper (s)\\
+\midrule
+Sweep & 5,250 & 108.023520 & 231.420000\\
+Tomography & 2,250 & 159.265018 & 318.232004\\
+\bottomrule
+\end{tabular}\\[3pt]
+{\small Table 3. Remaining continuous-model width in seconds.}
+\end{center}
+
+The upper bounds are 14.64\% and 18.77\% of the two horizons after rounding. The unconditional bound for this rule is 50\% in both experiments. Short cycles account for much less than half the elapsed time.
+
+For a width limit of $0.2T$, the adaptive stopping rule can omit at least 7,124 and 2,331 ends respectively on any record fitting the summaries. This gives at most 13,875 and 6,668 total reads. The sweep's upper width rises from 316.166677 to 316.375326 seconds at the next omission, crossing 316.230876. Tomography crosses 339.111308 between 338.888462 and 339.143480 seconds. These counts depend on the recorded distributions. They do not improve the guarantee over unrestricted histories.
+
+\clearpage
+\section{Checks and limits}
+\paragraph{Small exact games.}
+A separate backward induction enumerates choices of ranks and integer replies. The last batch is scored directly because each unresolved block can retain its full duration. For each $q,R$ from one to four we use $P(q,R)$ ticks and test every $N$ from two through $P(q,R)+1$. All 91 games agree with the threshold test, including all 16 exact-capacity widths. A second check compares the constructive policy with the range over matching transcripts on 6,076 schedules.
+
+\paragraph{Unequal windows.}
+Finite decision trees agree with the one-omission formula in 2,574 feasible linear cases. Their grids include the constructed worst assignment. Another 2,088 cases were infeasible. An independent discrete analogue with arbitrary score tables matched in 2,000 seeded cases. These tests check implementations. The real-time claims rely on the proofs.
+
+\paragraph{Aggregate reconstruction.}
+We enumerated 10,186 small integer duration and idle vectors, grouped them under three cutoff schemes, and compared both extremal constructions with brute-force sorted sums in all 984 resulting summary classes. A separate calculation checked all 15,002 prefix positions across the two experimental summaries. The checks reuse the public summary data and do not independently validate the underlying instruments.
+
+\paragraph{When to apply the result.}
+An operator should first establish what starts and ends mean, preserve the full transition order and confirm that individual records can be retrieved. With freely available exact logs there is no reason to discard timestamps. With expensive reads, choose a tolerable width in seconds before budgeting batches. A single hidden transition can conceal a large duration. A pair of adjacent missing transitions may instead share one short interval.
+
+A useful field replication would retain a complete service notification stream and separate application-delivery records. The reviewer would receive only the permitted timestamps, while an evaluator would compare the resulting interval with the full notification integral. Actual archive costs, clock disagreements, physical outages and the privacy effects of disclosing timestamps remain open questions.

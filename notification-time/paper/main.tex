@@ -1,0 +1,83 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={How Much Link Time Can an Audit Recover?},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Quantum network telemetry}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\git}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/#1}{#2}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\sffamily WORKING PAPER \quad / \quad 23 DECEMBER 2026}\\[15pt]
+{\LARGE\bfseries How Much Link Time\\[5pt]Can an Audit Recover?\par}\vspace{5pt}
+{\large Adaptive timestamp queries in quantum networks}\\[12pt]
+{\large Edgar Uribe}\\[6pt]
+{\small\git{tree/main/notification-time}{Data and offline tests} \quad
+\git{blob/main/papers/cite/Notification-Time.bib}{Bib\TeX}}
+\end{center}
+\begin{abstract}
+A reviewer knows the order of service notifications but must retrieve their exact times in batches. How tightly can the reviewer bound the duration of a binary condition? With 8,999 transitions, four batches and 35 reads, the best worst-case reduction in uncertainty is exactly one part in 900. One fewer read guarantees no reduction. We prove an exact formula at the capacity of a bounded-round search and a two-round minimax theorem for one omitted time under heterogeneous timing windows.
+
+At larger budgets, the distribution of request lengths matters. Using published summaries of two entanglement delivery experiments with 15,000 requests in total, we bound the result of a policy that reads starts first and then the ends of the longest cycles. Omitting half the ends leaves at most 14.64\% and 18.77\% of the respective timelines uncertain. These are retrospective bounds from aggregate measurements. We propose a separate application to quantum key distribution notifications. Physical link availability requires additional evidence.
+\end{abstract}
+
+\section{The decision}
+An archive lists every change of a service flag in order. The operator can retrieve exact timestamps individually, perhaps from separate records. If a review has a fixed number of reads, should it request all of them at once? For a count of transitions, order alone suffices. For time under a flag, the value of the next timestamp can depend on the last answer. We study the cost of that distinction.
+
+\clearpage
+\section{What the clock measures}
+ETSI GS QKD 018 describes a notification timestamp, service-link identifier and service-link status \cite{etsi}. ITU-T Y.3804 places event reporting in the control and management of quantum key distribution (QKD) networks \cite{itu}. Neither standard gives the completeness and exact retrieval assumptions used here.
+
+For a proposed retrospective audit, select one service-link identifier, declare a binary predicate on its reported status, and keep the first state and each change of the predicate. The duration under review is the integral of the last reported flag. A notification delay separates that record from a physical event. PRISM EuroQCI's July 2026 report distinguishes system runtime from VPN uptime and describes continued use of previously stored keys \cite{prism}. A reported flag cannot by itself establish a key shortage or an interruption of protected traffic.
+
+\paragraph{Information contract.}
+We assume a complete ordered record, one clock and a known horizon. A read returns one exact time by rank. Within a round all ranks must be selected before any answer arrives. Reads have equal cost. We allow ties in list order. Every completion satisfying the conditions is possible, with no stochastic prior. A history with missing changes, unresolved ordering or inconsistent clocks must be repaired or modeled separately. If all dates are readily available, compute the integral directly.
+
+After a transcript, the uncertainty width is the greatest compatible integral minus the least. The midpoint minimizes worst absolute error, which equals half the width. The results are deterministic. A small interval certifies only the specified integral.
+
+\paragraph{Relation to earlier work.}
+Parallel ordered search provides the counting argument \cite{snir}. A time query is cumulative evaluation of a distribution on spacings \cite{canonne}. Adaptive monotone approximation studies a related integration problem \cite{gaillard}. Our target is the sum of spacing masses of one parity, with no samples. We determine its residual uncertainty at the search limit. Sections 6--8 then allow individual timing windows and a general cost indexed by the current stage. A related study of trust bundles \cite{clocks} fixed its selected dates before observing their values. Here later selections may depend on earlier answers.
+
+\clearpage
+\input{batches}
+\clearpage
+\section{A budget for useful precision}
+Let $h=N-1-q\ge1$ be the number of transitions left unread if all reads are used. The following bounds address budgets well above the first useful query threshold. They require no timing windows other than the common horizon.
+
+\begin{theorem}\label{thm:blocks}
+For at least two rounds on a unit horizon,
+\[
+ \frac{h+1}{N}\ \le\ W\ \le\
+ \frac{1}{\lfloor N/(h+1)\rfloor}.
+\]
+In particular $W=(h+1)/N$ whenever $h+1$ divides $N$.
+\end{theorem}
+\begin{proof}
+Answer every read using the equally spaced history. After $q$ or fewer reads, the nonsingleton blocks contain at least $h$ unqueried boundaries and at least one additional spacing. Their combined duration is at least $(h+1)/N$. The actual history is equally spaced but the reviewer cannot assume this for the unexamined times.
+
+For the upper bound, partition the $N$ spacings into $b=\lfloor N/(h+1)\rfloor$ consecutive groups, each with at least $h+1$ spacings. Read the $b-1$ boundaries. Choose a group of least duration and leave exactly $h$ consecutive internal boundaries in it unread. Read all remaining boundaries in round two. Only this group can have unresolved duration, and its length is at most $1/b$. The rule uses exactly $q$ reads.
+\end{proof}
+
+For $N=9{,}000$ the four-round search limit is $9\cdot10^3$ spacings with $8+9+9+9=35$ reads. It guarantees resolution of only $10/9{,}000$ of the horizon. To leave at most one fifth uncertain for \emph{every} history takes exactly 7,200 reads. Indeed $h=1{,}799$ gives five equal groups and any larger $h$ fails the lower bound. The latter conclusion holds even with unlimited rounds. A guarantee of some improvement is a weak procurement target.
+
+\input{adaptive}
+\clearpage
+\input{cycles}
+\clearpage
+\input{envelope}
+\clearpage
+\input{study}
+\clearpage
+\input{references}
+\end{document}

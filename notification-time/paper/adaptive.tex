@@ -1,0 +1,66 @@
+\clearpage
+\section{Leaving one timestamp unread}\label{acc:adaptive}
+
+Consider $m\ge1$ uncertain updates in one list, against any known comparison timeline. A reviewer may query $m-1$ exact dates sequentially. The objective is to minimize the maximum possible width of the area still consistent with all answers. We consider deterministic rules over real, weakly ordered dates $x_1,\ldots,x_m$ in closed windows $[L_i,U_i]\subseteq[s,e]$. Tighten the lower bounds by prefix maxima and upper bounds by suffix minima. We assume feasibility. The tightened bounds are nondecreasing and preserve all histories.
+
+For each stage $i$ let $c_i(t)$ be its piecewise constant rate against the known timeline. With $s,e$ denoting the horizon boundaries, the integral has the form
+\[
+ D=\int_s^e c_m(t)\,dt+\sum_{i=1}^m f_i(x_i),\qquad
+ f_i(x)=\int_s^x[c_{i-1}(t)-c_i(t)]\,dt.
+\]
+Indeed the sum of active rate differences at each time telescopes to the current rate minus the final rate. Finite histories give continuous piecewise linear $f_i$, possibly with changes of slope sign.
+
+Write $x_0=s$ and $x_{m+1}=e$. If only date $i$ is omitted, its feasible interval is
+\[
+ J_i(x)=[\max(L_i,x_{i-1}),\min(U_i,x_{i+1})].
+\]
+The residual width $r_i(x)$ is the range of $f_i$ on $J_i(x)$, namely its maximum minus minimum. The value depends on the two neighbors and is independent of $x_i$.
+
+\begin{theorem}\label{acc:adaptive-minimax}
+The optimal worst remaining width is
+\[
+ C=\max_x\min_i r_i(x).
+\]
+Two rounds suffice. There is a nonempty set $I$ of pairwise nonconsecutive indices such that the reviewer can query all indices outside $I$ first, compute the widths for $I$, and omit an index in $I$ of minimum width. All other indices in $I$ are queried in the second round.
+\end{theorem}
+
+A matching lower bound follows immediately. Use any fixed assignment maximizing the displayed expression to answer every query. Whatever index the rule leaves out, the residual width is at least $C$. A maximizing assignment exists by compactness and continuity of the ranges.
+
+\clearpage
+\section{A certificate built from separated indices}
+
+Call a positive target $z$ attainable if all $r_i$ can be at least $z$ on one assignment. For $a\in[L_i,U_i]$ let $F_i(a)$ be the earliest $b\in[a,U_i]$ on which the range of $f_i$ over $[a,b]$ reaches $z$, or infinity if none exists. This first endpoint exists whenever feasible by continuity. The map is nondecreasing since enlarging an interval never reduces its range.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{acc:adaptive-minimax}]
+Process indices in order, stopping at the first infinite value in
+\[
+ b_i=F_i\bigl(\max(\{L_i\}\cup\{b_j:j\le i-2\})\bigr).
+\]
+Every finite input lies in its prescribed window by monotonicity of $U_i$. If all endpoints are finite, set $x_i=\max(\{L_i\}\cup\{b_j:j<i\})$. This is a feasible ordered assignment. The lower endpoint of $J_i(x)$ equals the input to $F_i$, and the upper endpoint is at least $b_i$. Thus all widths reach the target.
+
+Otherwise start at the failed index. Whenever its input exceeds $L_i$, follow the earlier index $j\le i-2$ supplying the maximum and repeat. This traces a nonempty set $I_z$ with no consecutive indices. No assignment can have $r_i\ge z$ for all $i\in I_z$. Indeed, in increasing order, each such interval would have to end at least at its computed $b_i$. The first begins no earlier than $L_i$, and each later interval begins no earlier than the previous interval ends by separation of the indices. Monotonicity of $F_i$ proves the assertion inductively, with the failed endpoint giving a contradiction.
+
+Apply this certificate to $z=C+1/k$ for positive integers $k$. The successful case is impossible. One set $I$ occurs infinitely often among the finite collection of certificates. On every assignment some $r_i$ in that set is at most $C$, or the finite minimum over $I$ would exceed $C+1/k$ for sufficiently large $k$. The neighbors of all indices in $I$ lie outside $I$ or are horizon boundaries. The first round therefore reveals the widths needed for the stated policy.
+\end{proof}
+
+A failed positive target already supplies a two-round rule guaranteeing width strictly below that target. For a piecewise linear input each $F_i$ is evaluated by scanning successive linear pieces while retaining the running minimum and maximum.
+
+\clearpage
+\section{An explicit answer for constant rates}
+
+For constant $c_i$, set $w_i=|c_{i-1}-c_i|$. A zero weight can always be left out, giving width zero. Otherwise the value is
+\[
+ C=\min_{I}\frac{U_{\max I}-L_{\min I}}{\sum_{i\in I}1/w_i},
+\]
+where $I$ ranges over nonempty sets of pairwise nonconsecutive indices.
+
+\begin{proof}
+Intervals $J_i(x)$ in such a set have disjoint interiors and fit between $L_{\min I}$ and $U_{\max I}$. If they all support width $z$, each requires length at least $z/w_i$. This proves necessity and also shows that a minimizing $I$ supplies the two-round rule.
+
+Conversely, take $z$ equal to the displayed minimum. For $z=0$ necessity suffices. For positive $z$, run the recurrence of the preceding proof as though each $F_i(a)=a+z/w_i$ had no upper bound. Unrolling it shows $b_j$ is the maximum of $L_{\min I}+z\sum_{i\in I}1/w_i$ over separated sets ending at $j$. The inequality defining $z$ makes each such value at most $U_j$, so no actual upper bound fails. The earlier construction attains the target.
+\end{proof}
+
+To evaluate the formula, consider each index interval $[p,q]$ and divide $U_q-L_p$ by the largest reciprocal weight sum of a separated set inside it. The minimum is unchanged. For any interval one can shrink it to its selected extremes without increasing the ratio, and conversely each separated set lies in its own span. For fixed $p$ the maximum through $q$ is the larger of the previous maximum and $1/w_q$ plus the maximum through $q-2$, starting with zero on empty intervals. Thus quadratic arithmetic and linear workspace suffice.
+
+\textbf{The cost of a fixed plan.}
+For $m$ single additions against an empty comparator, each date in $[0,1]$, the adaptive width is $1/\lceil m/2\rceil$. Any fixed omission leaves worst width one by placing all preceding updates at zero and following ones at one. For three additions, learning the middle date $t$ first leaves a best final width $\min(t,1-t)$. The worst answer is strictly interior. Checking only the original endpoints at every adaptive decision would incorrectly predict zero.

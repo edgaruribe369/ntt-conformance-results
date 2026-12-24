@@ -1,0 +1,42 @@
+\section{What duration summaries can certify}\label{sec:envelope}
+For this evaluation only, use integer ticks. Let $d_i\ge1$ be the duration of request $i$ and $g_i\ge0$ the idle time after it. The $n$ cycles have lengths $y_i=d_i+g_i$ summing to the horizon $T$. We allow idle time even after the last request. This relaxation preserves bounds on a record that happens to end at the last completion.
+
+Write $S_k(y)$ for the sum of the $k$ smallest cycle lengths, with $S_0=0$. When the starts are known and $k$ ends can be omitted, this is the least width under the continuous, weak-order timing model. If the reviewer also enforces a positive integer duration for every request, the width becomes $S_k(y)-k$. We use the summaries below only to evaluate a policy that does not see them.
+
+At cutoff $t$ let $C(t)$ count durations above $t$ and let $E(t)=\sum_i\max(0,d_i-t)$. Then $B(t)=E(t)+tC(t)$ is the sum of those durations. Include cutoffs zero and $T$, using the measured active total for $B(0)$. Each pair of successive cutoffs $t,u$ specifies a bucket
+\[
+ [a,b]=[t+1,u],\qquad h=C(t)-C(u),\qquad D=B(t)-B(u).
+\]
+Here $h$ is the count and $D$ its total. Set $G=T-B(0)$.
+
+\begin{theorem}\label{thm:envelope}
+Over all integer records consistent with the bucket summaries and horizon, two constructions attain the extrema of $S_k$ simultaneously for every $0\le k\le n$.
+\begin{enumerate}
+\item For the minimum, start all entries in each bucket at $a$. Spend $D-ha$ ticks by filling one entry to $b$ before starting another. Add all $G$ idle ticks to a longest duration.
+\item For the maximum, balance durations in each nonempty bucket between $\lfloor D/h\rfloor$ and $\lceil D/h\rceil$, preserving its sum. Add each successive idle tick to a currently shortest cycle.
+\end{enumerate}
+\end{theorem}
+
+\clearpage
+\section{Proof of the two extremal constructions}
+\begin{proof}[Proof of Theorem~\ref{thm:envelope}]
+Before adding idle time, durations are ordered by bucket. Within a bucket the $j$ smallest durations sum to at least
+\[
+ \max\{ja,\ D-(h-j)b\}.
+\]
+The first term follows from their lower limits and the second from the capacity of the remaining entries. The first construction gives equality for every $j$ because it puts as much of the excess as possible into the largest $h-j$ entries. Thus it minimizes every sorted prefix of durations. Adding idle time cannot decrease any such sum. Putting all idle time on a longest duration leaves every proper prefix unchanged. The full sum is always $T$.
+
+For the upper bound, define the clipped sum $H_y(t)=\sum_i\min(y_i,t)$ at integer $0\le t\le T$. Then
+\[
+ S_k(y)=\max_t\{H_y(t)-(n-k)t\}.
+\]
+Indeed the smallest $k$ entries contribute at most their own sum and the rest at most $(n-k)t$. Equality holds by taking $t$ equal to the $k$th smallest entry, or zero for $k=0$.
+
+Before adding idle time each bucket contributes at most $\min(ht,D)$ to the clipped sum. Balanced entries attain this at every integer $t$, since they are either all at least $t$ or all at most $t$. Thus
+\[
+ H_y(t)\le \min\left\{nt,\ G+\sum_{\rm buckets}\min(ht,D)\right\}.
+\]
+Starting from the balanced durations, each idle tick placed on a shortest cycle increases the clipped sum by one until all cycles reach $t$, after which it stays at $nt$. This one allocation therefore attains the displayed bound at every integer threshold. Taking the maximum in the prefix identity proves simultaneous optimality.
+\end{proof}
+
+The bounds use only the specified summaries. Additional facts about the order of requests, idle gaps or clock precision can shrink the feasible set.

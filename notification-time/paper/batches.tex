@@ -1,0 +1,44 @@
+\section{When can a batch of timestamps help?}\label{sec:batch}
+
+A known binary flag changes state at each of $m\ge1$ ordered times on a unit horizon. Write $N=m+1$, $0=x_0\le x_1\le\cdots\le x_N=1$ and $p_j=x_j-x_{j-1}$. Time in the flagged state is the sum of one parity of these $N$ spacings. Reading $x_i$ reveals a cumulative mass, as in ordered search and cumulative evaluation \cite{snir,canonne}.
+
+The queried ranks partition the spacings into consecutive blocks of known duration. A singleton contributes a known amount. A longer block can assign its entire duration to either parity, independently of the others. Thus the width of the feasible interval is exactly the total duration of nonsingleton blocks.
+
+Allow a deterministic policy at most $q$ reads in $R\ge1$ rounds. Each batch may depend on all previous answers. Let $W$ be the minimum worst remaining width. For $q=dR+r$, $0\le r<R$, set
+\[
+ P(q,R)=\max_{\substack{a_i\ge0\ {\rm integers}\\\sum_{i=1}^R a_i=q}}
+ \prod_{i=1}^R(a_i+1)=(d+1)^{R-r}(d+2)^r .
+\]
+Moving one read between batch sizes differing by at least two, from larger to smaller, increases the product. Set $P(q,0)=1$.
+
+\begin{theorem}
+$W<1$ exactly when $N\le P(q,R)$.
+\end{theorem}
+\begin{proof}
+Above capacity, keep the entire duration in one block larger than the remaining capacity. A batch of $k$ reads splits it into at most $k+1$ parts. Since $P(q,R)\ge(k+1)P(q-k,R-1)$, some part remains too large. Assign it the whole duration and repeat.
+
+Conversely, use the maximizing factors in increasing order. At factor $s$, split the current block into $s$ parts as equal in count as possible, or into singletons if smaller. Follow a part of greatest duration. Its count is at most the product of remaining factors, by rounding up the quotient. Its duration is at least the reciprocal of the product used so far. At termination a singleton of duration at least $1/P(q,R)$ is known.
+\end{proof}
+
+\clearpage
+\section{Exact uncertainty at the search threshold}\label{sec:tight}
+
+The search threshold alone gives little guidance about precision. At the threshold we can quantify how much duration a reviewer can resolve, even when the reviewer chooses batch sizes after seeing answers.
+
+\begin{theorem}
+For $N=P(q,R)\ge2$ and $S=1+\lceil q/R\rceil$,
+\[
+ W=1-\frac{S}{N}.
+\]
+\end{theorem}
+\begin{proof}
+Reserve the largest factor $S$ for last. Before this split, the greatest-duration rule retains at least the reciprocal of the product of earlier factors, or $S/N$. The last split resolves every spacing in that block.
+
+For the reverse bound, ignore empty batches. With $u$ reads and $v$ rounds left, put $C=P(u,v)$. Maintain the following invariant. Every positive block has at least $C$ spacings, and each with exactly $C$ has duration $C/N$. This holds initially.
+
+For a batch of $k>0$ reads let $D=P(u-k,v-1)$. Each positive block has at least $C\ge(k+1)D$ spacings. If any child has more than $D$, place all the parent's duration in that child. Otherwise the parent has exactly $C=(k+1)D$ spacings and uses all $k$ reads to produce $k+1$ children of size $D$. Divide its duration equally. At most one parent can do this. Both assignments respect every earlier answer and preserve the invariant.
+
+No positive singleton occurs until capacity falls to one. Stopping sooner resolves nothing. At that last split at most $(k+1)/N$ is resolved. Any parent that contributes must have descended through equality at every split, since excess size persists. The corresponding factors therefore multiply to $N$, attaining the original maximum. Hence $k+1\le S$. No further nonempty batch is available.
+\end{proof}
+
+For example, four reads in two rounds give $N=9$ at capacity and leave width $2/3$. Four single reads reach $N=16$ but leave width $7/8$ there. The comparison uses different event counts.

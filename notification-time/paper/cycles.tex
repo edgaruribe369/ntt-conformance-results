@@ -1,0 +1,10 @@
+\section{When the first round retrieves starts}
+Consider $n$ nonoverlapping requests. The first starts at zero. The $n-1$ later starts and $n$ completions are ordered but hidden, so $m=2n-1$ and $N=2n$. The horizon ends at $T$ and can include trailing idle time. The score is time with a request active. This is another binary condition, distinct from the QKD notification example.
+
+Let the starts be $s_1,\ldots,s_n$ with $s_{n+1}=T$. The first batch retrieves all unknown starts. Write $y_i=s_{i+1}-s_i$. The end of request $i$ can occur anywhere in this cycle. If a set $A$ of ends remains unread, its contribution ranges from zero to $\sum_{i\in A}y_i$ independently of the ends already read. Thus the best second batch with $k$ omissions leaves the $k$ shortest cycles unresolved. Read the remaining ends in one batch. This costs $2n-1-k$ reads overall.
+
+\paragraph{What is optimal here?}
+Write $S_k(y)$ for the sum of the $k$ smallest entries. The conditional width is exactly $S_k(y)$, at most $kT/n$ by averaging. Equal cycle lengths attain this bound. Any strategy required to read all starts faces that same lower bound when the cycles are equal, even if it interleaves its queries. For a width limit $B$, omit as many of the shortest cycles as possible subject to $S_k(y)\le B$. Sorting gives the entire decision table in $O(n\log n)$ comparisons. For $n=4$ and $k=3$, this gives $3T/4$. Theorem~\ref{thm:blocks} gives $T/2$ with the same four reads when the first batch is unrestricted.
+
+\paragraph{Worked example.}
+With starts at 0, 2, 5 and 13 seconds and a horizon of 20 seconds, the four cycles last 2, 3, 8 and 7 seconds. Reading the ends of the third and fourth requests leaves five seconds uncertain. If those ends are 11 and 17, the observed requests contribute ten seconds and the full active time lies in $[10,15]$. Reading the first two ends instead would leave fifteen seconds uncertain. No end values were needed to choose the second batch.
