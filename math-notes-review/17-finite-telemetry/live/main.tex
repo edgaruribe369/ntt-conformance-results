@@ -1,0 +1,825 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What Does a Recovery Total Tell Us?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, encrypted recovery, integer matrices, additive summaries, telemetry},pdfsubject={Additive quotas, integer matrices and a running restore service}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape What Does a Recovery Total Tell Us?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries What Does a Recovery Total Tell Us?\par}
+\vspace{6pt}
+{\large Additive quotas, integer matrices and a running restore service\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Companion to working paper 17 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/17-finite-telemetry/live}{Source, data and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Recovery-Totals.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+Two recovery drills can return 760 current records in 800 attempts and
+give opposite answers to a readiness test. We ask how much extra
+information resolves the decision if a collector already knows the
+exact total. We require one additive report over all totals, with
+signed corrections. For heterogeneous class quotas we find an exact
+minimum under a width condition and give sharp exceptions in small
+dimensions. When the total is charged, the minimum number of reachable
+joint states equals the original quota optimum exactly when all classes
+allow the same number of misses. An infinite family needs one more bit
+under ordinary binary counter addition than under unrestricted group
+addition. A direct carry rule implements the common-width quotient.
+
+We test these distinctions on a local service that restores 12,000
+synthetic encrypted records per run. In each run all open, yet 381
+belong to an older application generation by design. A pooled quota
+accepts six of nine deliberately failing cohorts. Five class-aware
+implementations agree on all 15 decisions per run after journal replay. Two cohorts in
+the second run each deliver 791 timely records and give opposite decisions.
+A separate CPU experiment shows when smaller messages cost more to
+process. The experiment tests a reporting contract on one host.
+It estimates neither production failure frequency nor encryption
+strength.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Additive summaries, finite abelian groups,
+integer matrices, distributed counting, side information, restore testing.
+
+\section{A decision hidden by a correct total}
+
+An operator must decide whether to sign off on a restore drill. Each of
+eight classes contributes 100 distinct records. At least 95 records
+in \emph{each} class must validate against a specified generation.
+Consider the two results
+\[
+  (95,95,95,95,95,95,95,95),\qquad
+  (94,96,95,95,95,95,95,95).
+\]
+Both give 95 percent overall. Only the first passes. In the second
+drill, the surplus in class two cannot substitute for the deficit in
+class one. Even 794 current records can conceal a failure. At 795
+current records the answer finally becomes certain because a failing
+class would require at least six misses.
+
+The distinction between restoring a resource and verifying that the
+application can use it is operationally familiar. AWS Backup, for
+example, describes a separate optional validation step in restore
+testing~\cite{aws}. We use this distinction to define an experiment.
+No cloud account participates. A process that can open a record still
+needs independent application logic to check what generation it has
+recovered.
+
+\subsection{Three costs that lead to different decisions}
+
+A collector may already have a total, may need to preserve one, or
+may need only the final predicate. The questions differ even in a
+deterministic, lossless analysis. Throughout, a state count $n$ costs
+$\lceil\log_2 n\rceil$ bits as a fixed-length label.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.30\linewidth}p{.45\linewidth}r@{}}
+\toprule
+Contract & What the collector retains & Bits\\
+\midrule
+Full histogram & Eight integers from 0 to 100, packed & 54\\
+Quota alone & Optimal reversible state of Paper 17 & 28\\
+Total already known & Supplement for all possible totals & 19\\
+Total and supplement & Independent fixed-width fields & 29\\
+Joint states & Dense labels for reachable pairs & 28\\
+Final decision alone & A trusted evaluator delivers its verdict & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only the third row treats a validated total as free. The last row
+requires a party that can already see enough to decide. Its bit cannot
+in general be updated when a previous contribution is withdrawn.
+A mathematical minimum needs a precise contract if it is to say anything
+about infrastructure spending.
+
+We first price a report when the total is free. Next we count the
+distinct pairs when it is retained, prove a restriction imposed by
+binary addition, and construct a practical coordinate system.
+Finally we test how these distinctions affect real processes, combining
+controlled errors in application content with measured service times.
+The program concerns sufficiency of operational evidence. Its results
+are independent of any particular encryption algorithm.
+
+\section{The supplement to a known total}
+
+Take integer vectors $L,r$ of length $d\ge1$ with $1\le r_i\le L_i$.
+A legal final vector $x$ lies in $X=\prod_i\{0,\ldots,L_i\}$. Define
+\[
+ T(x)=\sum_i x_i,\qquad Q(x)=\prod_i\mathbf 1\{x_i\ge r_i\},
+ \qquad s_i=L_i-r_i+1.
+\]
+We call $s_i$ the slack width, or slack for short. It is one more
+than the allowed number of misses. Each success belongs to exactly
+one class. A signed correction to a previous report may take the
+running vector outside $X$. Only completed legal inputs require a
+decision.
+
+Choose a finite abelian group $G$ and fixed elements $g_i$.
+A worker reports $f(x)=\sum_i x_i g_i$. Merging uses addition and
+retraction uses inverses. A decoder sees $(T(x),f(x))$ and must
+return $Q(x)$ for \emph{every} $x\in X$. Define $K(L,r)$ as the minimum
+order of such a group. We can restrict $G$ to the subgroup generated
+by the updates. Neither a different encoder for each $T$ nor a
+probability of error is allowed. The resource being minimized is
+the group order, including states needed for unrestricted signed
+updates. The separate total need only be exact at decision time.
+
+\begin{lemma}[Differences that must remain visible]\label{lem:unsafe}
+For $v\in\mathbb Z^d\setminus\{0\}$ with $\sum_i v_i=0$ and
+$|v_i|\le L_i$, call $v$ unsafe if there are two legal vectors
+of opposite verdict with difference $v$ or $-v$. This happens
+exactly when there is no pair $i,j$ with
+$v_i\ge s_i$ and $v_j\le-s_j$. A supplement is valid if and only
+if its kernel contains no unsafe difference.
+\end{lemma}
+\begin{proof}
+With both large signs, in a pair $x-y=v$ we have
+$y_i\le L_i-s_i=r_i-1$ and $x_j\le r_j-1$. Both vectors fail.
+Otherwise orient the difference as $u=\pm v$ with
+$u_i\ge 1-s_i$ everywhere. Its zero sum and nonzero norm imply a
+positive entry. Set
+\[
+ a_i=\max(r_i,u_i),\qquad b_i=a_i-u_i.
+\]
+The vector $a$ is legal and passes. The identity
+$b_i=\max(0,r_i-u_i)$ shows that $0\le b_i\le L_i$ and that
+$b_i<r_i$ wherever $u_i>0$. Thus $b$ fails. The two totals agree.
+If $v$ were in the kernel their reports would coincide. Conversely
+any mistaken identification of two legal vectors of opposite verdict
+and equal total supplies exactly such a kernel element.
+\end{proof}
+
+The constructed pair may be on a different total slice from the
+vectors that suggested $v$. The same generators must work on both
+slices. This is the principal reason an argument using only the number
+of verdicts on one slice can understate the required group order.
+
+\begin{theorem}[An exact supplement with room in one class]\label{th:width}
+Relabel the classes so $s_d=\min_i s_i$. Then
+\[
+ K(L,r)\le\prod_{i<d}s_i,\qquad
+ K(L,r)=\prod_{i<d}s_i
+ \quad\text{if}\quad L_d\ge S:=\sum_{i<d}(s_i-1).
+\]
+\end{theorem}
+\begin{proof}
+Send $x_i\bmod s_i$ for $i<d$. Lift each residue to the unique
+$a_i$ in $[r_i,L_i]$ with that residue. Since $a_i$ is the largest
+legal representative, $x_i\le a_i$. Put
+$a_d=T-\sum_{i<d}a_i$. A pass implies $a=x$. Conversely, if
+$a_d\in[r_d,L_d]$ and $x_i<a_i$ for even one $i<d$, then
+$x_d\ge a_d+s_i\ge r_d+s_d=L_d+1$, impossible. This proves
+the decoding rule and the upper bound.
+
+Under the width condition, choose $x_i$ arbitrarily from
+$0,\ldots,s_i-1$ for $i<d$ and let $x_d=S-\sum_{i<d}x_i$.
+All these vectors are legal and have the same total. Their
+pairwise differences can be large only at the last coordinate.
+Lemma~\ref{lem:unsafe} forces distinct reports throughout the set,
+giving the matching lower bound.
+\end{proof}
+
+\begin{corollary}[Disclosure on a pass]
+For every valid supplement, a passing joint report identifies
+the entire legal vector.
+\end{corollary}
+\begin{proof}
+Two possible vectors would both pass. Each coordinate difference
+would have magnitude at most $s_i-1$. The lemma rules out any
+nonzero difference of that kind.
+\end{proof}
+
+For the introductory example $S=35\le100$ and
+$K=6^7=279{,}936$. A 19-bit label suffices. A further ten bits
+cover all totals from 0 to 800. Combining the two fields into a
+single rectangular index requires 28 bits since
+$801\cdot6^7=224{,}228{,}736$. Fewer pairs are actually reachable.
+Section~\ref{sec:joint} gives exactly $766\cdot 6^7=214{,}430{,}976$ pairs.
+
+\input{special.tex}
+\input{joint.tex}
+\input{binary.tex}
+
+\paragraph{Where the binary obstruction enters.}
+At order $q$ the first $a$ multiples of $g_1$ and the first three
+multiples of $g_2$ would have $3a=q-1$ distinct sums by the width
+argument. Translating away the one missing element gives a classical
+near-factorization. The small-factor restriction of de Caen et
+al.~\cite{near} already forces a cyclic ambient group. The point of
+the last two differences in Theorem~\ref{th:binary-gap} is that even
+a cyclic near-factorization of this rectangle is insufficient.
+For example, ordinary mixed radix with generators $1,a$ in
+$\mathbb Z/q\mathbb Z$ is injective on that rectangle. It identifies
+a pair of opposite decisions elsewhere in the legal box.
+This is why rounding a state count to the next machine width can
+fail even when the rectangular counting bound is sharp.
+
+\section{From an integer matrix to a carry operation}\label{sec:carry}
+
+For common slack $s$ let $R=\sum_i r_i$, $M=R+s$ and
+$B=sI+r\mathbf 1^T$. Paper 17~\cite{quota} uses the integer
+quotient by the columns of $B$. Here $\det B=Ms^{d-1}$ by the
+rank-one determinant identity. We give coordinates for this quotient
+that require no general basis conversion at merge time. The quotas
+themselves may differ.
+
+\begin{theorem}[Carry coordinates]\label{th:carry}
+For any integer update $x$ write $T(x)=qM+t$ with $0\le t<M$.
+Store
+\[
+ C(x)=(t,a_1,\ldots,a_{d-1}),\qquad
+ a_i=(x_i-qr_i)\bmod s.
+\]
+For $C(x)=(t,a)$ and $C(y)=(u,b)$ the combined state is
+\[
+ \left(t+u-cM,\ \big((a_i+b_i-cr_i)\bmod s\big)_{i<d}\right),
+ \qquad c=\left\lfloor\frac{t+u}{M}\right\rfloor .
+\]
+These coordinates represent $\mathbb Z^d/B\mathbb Z^d$ bijectively.
+On legal inputs equality of coordinates is equivalent to equality
+of the total and all first $d-1$ residues modulo $s$.
+\end{theorem}
+\begin{proof}
+The new quotient in Euclidean division is the sum of the old
+quotients plus $c$. This gives the formula even for signed inputs.
+Two labels coincide exactly when their difference $v$ has
+$\sum_i v_i=hM$ and $v_i\equiv h r_i\pmod s$ for $i<d$.
+The last congruence follows on summing. Thus $z=(v-hr)/s$ is integral
+and $\sum_i z_i=h$, so $v=Bz$. Conversely a column combination
+has these properties. Every formal label is realized by choosing
+the first coordinates equal to the stored digits and the last one
+to make the sum $t$.
+
+For a difference of legal inputs, if $h\ge1$ then some $z_i\ge1$.
+Thus $v_i=sz_i+h r_i\ge s+r_i=L_i+1$, a contradiction.
+Negating gives the same conclusion for $h\le-1$. Therefore $h=0$,
+so totals and residues agree. The reverse implication follows directly.
+\end{proof}
+
+The common-width case of Theorem~\ref{th:joint} has a constructive
+interpretation. The optimal group already carries the total on $X$.
+The integer represented by concatenating its digits is only a label.
+Adding two such integers in a register will generally give a different
+result from the displayed carry rule.
+
+\subsection{A decoder even when the total wraps more than once}
+
+Complete the missing digit by $a_d=(t-\sum_{i<d}a_i)\bmod s$.
+For each candidate quotient $q$ a passing vector would have to be
+\[
+ y_i(q)=r_i+\big((a_i+(q-1)r_i)\bmod s\big),\qquad
+ F(q)=\sum_i y_i(q)-t-qM .
+\]
+The formula for $a_d$ holds because $\sum_i (x_i-qr_i)=t+qs$.
+Increasing $q$ by one increases $y_i$ by at most $r_i$.
+Thus $F(q+1)-F(q)\le R-M=-s$. Test for a zero by binary search
+over the nonnegative integers $q$ with $t+qM\le R+d(s-1)$.
+A zero gives a passing vector whose label is the input label.
+Theorem~\ref{th:carry} and the residue decoder then force the
+actual legal input to equal it. A pass necessarily supplies a zero.
+The test uses $O(d\log(2+\sum_i L_i/M))$ word operations assuming
+unit-cost arithmetic on the quantities displayed.
+
+If $d(s-1)<M$, the passing interval $[R,R+d(s-1)]$ has at most
+one candidate. Take $q=1$ when $t<R$ and $q=0$ otherwise, rejecting
+a total above the upper endpoint. The benchmark uses this short
+test with identical quotas and obtains the final count by subtraction.
+The general code in \texttt{carry.py} checks 600 boxes, including
+173 outside the short-interval regime. It compares 399,594 legal
+vectors against direct decisions, with a large signed prefix and
+compensating suffix for each vector. The number of distinct labels
+across these separate experiments sums to 241,194.
+
+\subsection{How much ambiguity a total leaves}
+
+With eight limits of 100, write $m=800-T$ for missed validations.
+For $760\le T\le800$ the full count of vectors is
+$\binom{m+7}{7}$, since no upper bound on an individual deficit
+can bind. The count passing is $[z^m](1+z+\cdots+z^5)^8$.
+The archived script also computes both by integer convolution.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Known $T$ & Legal vectors & Passing vectors & Bits to index all vectors\\
+\midrule
+760 & 62,891,499 & 1 & 26\\
+780 & 888,030 & 135,954 & 20\\
+794 & 1,716 & 1,708 & 11\\
+795 & 792 & 792 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 794 the eight failing vectors each put all six misses into one
+class. At 760 every passing count has to equal its quota. These are
+cardinalities. Interpreting the ratios as risk would assume a uniform
+distribution over count vectors. No such distribution is assumed.
+A collector that already has $T$ can reject below 760 and accept
+above 794 with no further queries. A protocol that requests class
+evidence only on ambiguous totals would have to retain that evidence
+until it receives the request.
+
+\section{A running restore service}\label{sec:lab}
+
+\subsection{What the system actually does}
+
+We report the primary run first and the repeat separately in
+Section~\ref{sec:repeat}. We built a local system with private Unix socket pairs and spawned
+processes. The test exercises a real SQLite database, authenticated
+record encryption, key rewrapping, cross-process application checks
+and a separate durable-journal API. It runs on one host with generated
+keys, content and identifiers. The workload deliberately separates a
+successful opening from a successful recovery.
+
+\begin{enumerate}
+\item A builder samples two independent 32-byte wrapping keys and a
+fresh 32-byte data key for each record. The data key protects a
+synthetic record with AES-GCM and a 12-byte random nonce. The
+four-byte trial, case and slot identity is authenticated as associated
+data. The builder wraps the key, unwraps it and rewraps it under the
+destination key using the library key-wrap interface~\cite{pyca}.
+It stores only the destination envelope alongside the record identifier,
+nonce and protected payload. The database schema and identifiers are
+visible. Encryption is at record level.
+\item The builder transfers the destination wrapping key locally to
+the supervisor and exits. A fresh restore worker receives this key and
+opens the archive read-only. For each request it looks up the record,
+unwraps the data key and opens the authenticated payload. This is a
+functional destination-path test. It supplies no evidence of physical
+key erasure or independent access control.
+\item A separate validator receives the plaintext and requested identity,
+with no wrapping key. It checks the identity, size, repeated body pattern
+and supported generation. Generation two passes. A structurally valid
+generation-one record returns a negative application result. A malformed
+record or failed authenticated opening aborts this particular harness.
+Such failures would require an explicit failure or abstention policy in
+a deployed audit.
+\item A supervisor sends one request at a time. It counts validated replies
+and produces reversible class reports. A separate collector commits
+the messages to SQLite, then answers a decision request by replaying
+the unique committed messages. All five methods run on the same
+events. The auxiliary total is tallied by a different code path from
+the encoders but from the same accepted replies. It models a trusted
+input and gives no independent assurance of the validator itself.
+\end{enumerate}
+
+\subsection{Designed contrasts and measured outcomes}
+
+Each of three trials contains the same five cases in fixed order.
+An independently seeded shuffle for each trial and case allocates
+five records per class to each of twenty batches. Two classes use
+each record size of 1, 4, 16 and 64 KiB. Sizes include the identity
+and version in the plaintext. In total, the service restores
+261,120,000 plaintext bytes across 12,000 distinct records.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrccc@{}}
+\toprule
+Case & Current & Stale & Minimum & Job only & Pooled & All classes\\
+\midrule
+Clear &800&0&100&Pass&Pass&Pass\\
+Edge &760&40&95&Pass&Pass&Pass\\
+Shift &760&40&94&Pass&Pass&Fail\\
+Short &759&41&94&Pass&Fail&Fail\\
+Masked &794&6&94&Pass&Pass&Fail\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each row gives one cohort of 800 and occurred three times. Clear
+has no stale records. Edge and Shift implement the opening pair.
+Short changes the last class of Edge to 94. Masked sets the first
+class to 94 and every other class to 100.
+The job-only baseline treats a successful protected opening as success.
+Pooled requires 760 current replies. All classes enforces the actual
+policy. All requests returned, giving 11,619 current and 381 deliberately
+stale replies. The two baselines thus produce nine and six false
+passes respectively. We chose these cases to distinguish policies.
+Repeating them establishes repeatability of the observed decisions,
+with no sampling basis for estimating a fleet-wide false-pass rate.
+
+\subsection{Correction, restart and replay}
+
+For each batch, the supervisor submits three vectors in order. It
+reports all successful openings, retracts that vector, then reports
+the current records. It constructs this scripted correction after
+validation to put every method through the same signed history.
+Each frame contains a four-byte length, an eight-byte header
+(schema, trial, case, batch, phase) and five encodings totaling
+34 bytes. The 900 original update frames therefore use 41,400 bytes.
+This count excludes responses, control queries and retries.
+
+The collector uses the header as a primary key. Equal messages under
+one key are duplicates. A different body under the same key is a
+conflict and leaves the original row intact. The collector uses
+write-ahead logging with \texttt{synchronous=FULL}~\cite{sqlite}.
+After ten batches a decision query has to return pending. The
+collector exits cleanly and a new process reopens the journal. It
+receives the last message again and a conflicting copy, then processes
+the second half and replays the complete 60-message manifest.
+The restarted worker receives no in-memory aggregate from its
+predecessor. The protocol checks the ordered manifest before deciding.
+
+We observed 15 pending responses, 15 duplicate acknowledgments and
+15 rejected conflicts. All five encodings matched direct counts on
+each completed cohort, giving 75 correct decisions. These comparisons
+share input and validation code. The stored CSV data permit a second
+check from raw slots and expected generations. Seven additional offline
+tests reject missing, reordered, duplicated, truncated and cross-trial
+messages or out-of-range totals. Process restart here is orderly.
+No process kill, storage fault, power loss or distributed race was
+injected. The conflict exercise checks duplicate handling, without
+authenticating the origin of messages.
+
+\paragraph{A total that belongs to the wrong revision.}
+In Short the first seven counts equal 95 and the last equals 94.
+The supplement lifts those seven counts to 95. The correct
+$T=759$ forces the last count to be 94. Pairing the same digits
+with 760 instead gives 95 and reverses the decision. The offline
+verifier reproduces this error in all three trials. A legal-looking
+total within its numeric range can be wrong for its cohort. A
+receiver must bind both sources to the same manifest, policy,
+validation revision and completion point or withhold the verdict.
+
+\section{Time as part of the decision}
+
+\subsection{Observed local latency}
+
+The service ran on Darwin 24.6.0, arm64, Python 3.12.14, SQLite
+3.53.1 and cryptography 50.0.2. Elapsed times use a monotone
+high-resolution clock. For $n$ samples the reported percentile
+is order statistic $\lceil pn/100\rceil$. All requests are included.
+The table reports microseconds rounded to three decimals.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Measured interval & $n$ & p50 & p95 & p99 & Maximum\\
+\midrule
+Archive work &12,000&18.750&49.167&62.000&891.250\\
+Application check &12,000&2.583&7.917&12.125&55.250\\
+Request round trip &12,000&54.791&158.167&205.583&1,058.542\\
+\quad 1 KiB &3,000&37.583&65.292&88.958&244.292\\
+\quad 4 KiB &3,000&40.542&69.250&89.666&222.084\\
+\quad 16 KiB &3,000&59.542&101.042&126.875&1,058.542\\
+\quad 64 KiB &3,000&125.250&197.209&239.750&477.834\\
+\midrule
+Build all five labels &900&21.458&38.958&82.541&115.458\\
+Append and acknowledge &900&118.959&253.916&701.459&1,883.583\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Archive work includes the database lookup, unwrap and authenticated
+opening. The application timer starts after message receipt.
+The supervisor's request timer includes local transport, both workers
+and the reply. It excludes setup, queueing behind other requests
+before submission, journal work and subsequent decisions. Accordingly
+the request percentiles describe serial record recovery, with no
+estimate of a whole-archive recovery time objective. Quantiles of
+components cannot in general be added.
+
+The log column \texttt{replay\_ns} records the interval
+from sending one new journal update to receiving its acknowledgement.
+It measures append round-trip time. It does not time full replay,
+restart or crash recovery. The \texttt{label\_ns} column measures
+building a single packet containing all five labels. We use a separate
+experiment for comparative encoding costs.
+
+\subsection{A deadline that cannot be read from a pooled percentile}
+
+Suppose a current record earns credit only if its round trip is at most
+$\tau$. Within class $i$, sort the current-record times and let
+$u_{i,r_i}$ be the $r_i$th smallest, with $+\infty$ for an insufficient
+class. The least passing deadline is exactly
+\[
+                    \tau_*=\max_i u_{i,r_i}.
+\]
+Indeed each individual constraint holds on the closed ray starting
+at its order statistic, and the intersection starts at their maximum.
+This gives a direct test of how far a passing decision is from
+reversal as the deadline tightens.
+
+Every request in the primary run returned inside the exploratory 5 ms
+window. Hence adding this window offline leaves the original
+validation decisions unchanged. To exhibit sensitivity we also
+evaluate $200\,\mu$s \emph{after seeing the trace}. The latter
+is a diagnostic choice. The live packets encode validation alone.
+The following table lists all six cohorts that passed without
+a time limit. In the other nine, $\tau_*$ is infinite.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Case & Trial & $\tau_*$ ($\mu$s) & Hits at 200 & Minimum & Timed verdict\\
+\midrule
+Clear &0&217.417&779&88&Fail\\
+Clear &1&207.167&786&93&Fail\\
+Clear &2&188.083&793&96&Pass\\
+Edge &0&252.792&752&90&Fail\\
+Edge &1&326.209&746&87&Fail\\
+Edge &2&477.834&750&90&Fail\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first Clear drill illustrates the danger of reporting a pooled
+percentile. Fully 779 of 800 replies arrived inside the window and
+were current. The slowest class by this measure had just 88 timely
+records. It needed seven more. In Edge there is zero headroom for
+a late validation in any class. Even with the same deterministic
+number of current records in each trial, the limiting time varied by
+225.042 microseconds. This difference describes these local traces. A different load would
+require another measurement.
+
+\subsection{Same total, different verdict in the measured times}\label{sec:repeat}
+
+After choosing the exploratory window we ran the complete service
+again on the same host with new keys and a freshly built archive.
+We retained the schedule and all scripted generation assignments.
+The second run adds 12,000 records, 900 new journal acknowledgements
+and 75 matching class decisions. The request median was
+$55.042\,\mu$s, the 99th percentile $217.792\,\mu$s and the maximum
+$3{,}436.875\,\mu$s. The primary timing table excludes this run.
+
+In Clear there are no stale records. At $200\,\mu$s the second and
+third trials of this repeat gave, respectively,
+\[
+\begin{aligned}
+ (100,100,100,95,100,100,100,96)&\qquad T=791,\quad Q=1,\\
+ (100,100,100,97,100,100,100,94)&\qquad T=791,\quad Q=0.
+\end{aligned}
+\]
+Here the success definition includes the time window. Both cohorts
+returned 98.875 percent of their records in time. The eight class
+quotas give opposite decisions. The workload prescribes no delays,
+and the equality of these two timely totals was not scripted.
+The two classes with misses both contain 64 KiB records.
+
+The contrast persists throughout a nonempty interval. In the
+first of these two cohorts the 791st and 792nd response times are
+197,708 and 200,584 ns. In the other they are 196,667 and 201,917 ns.
+Consequently both totals stay at 791 for
+$197{,}708\le\tau<200{,}584$ ns. The two class deadlines are
+196,625 and 203,917 ns, so the verdicts disagree throughout the
+intersection. The verifier recomputes both endpoints directly from
+record times and replays the five encodings with timed counts
+offline. This example was identified by inspecting the repeat.
+It is evidence that the ambiguity occurred on one running system,
+with no estimate of its frequency under a different workload.
+
+\section{Computational value of the smaller representation}
+
+\subsection{A controlled CPU comparison}
+
+The service bundles all encodings. We therefore ran an additional
+single-process experiment using Python 3.14.3 on the same platform.
+For each configuration, 96 deterministically generated histories
+contain eight batches, the inverse of one batch and its replacement.
+One class crosses the threshold in each history, half in each
+direction. Each method is checked before and after the correction.
+A separate enumeration checks 8,241 small legal vectors directly
+and following a signed prefix.
+
+Three warm-up blocks precede 21 measured blocks. Method order is
+shuffled within each block. A block for one method includes 960
+message encodings, parses and merges along with 96 final decisions. We report the median of block process CPU time divided
+by 96 in microseconds per ten-message replay. Payload is bytes
+per update. The archived 210 rows include wall times and order.
+Garbage collection is disabled during each timed interval.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{8 classes, 95/100}&
+\multicolumn{2}{c}{16 classes, 995/1000}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Bytes & CPU ($\mu$s)& Bytes & CPU ($\mu$s)\\
+\midrule
+16-bit words &16&13.260&32&21.854\\
+Packed full counts &7&25.708&20&46.729\\
+General ranked quotient &4&232.042&7&410.521\\
+Carry quotient &4&29.490&7&51.854\\
+Supplement only &3&23.260&5&39.677\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Words wrap modulo $2^{16}$ and packed counters modulo $L+1$.
+Both return all counts for legal final inputs. The general version
+decodes and reranks at each merge. The carry version keeps a tuple
+of digits between updates. The ratios of the median CPU costs
+of general ranking to carry are 7.87 and 7.92. Compared with
+packed full counts, carry saves three and thirteen bytes per update
+and costs 14.7 and 11.0 percent more CPU, respectively. Plain words
+run fastest. Different internal representations and Python library
+calls contribute to the measurements. The results give no universal
+time complexity ranking.
+
+The last row requires an aligned total once per replay, needing ten
+or fourteen additional bits. A byte-aligned total adds two bytes
+in either case. The cost of obtaining and verifying it lies outside
+the timing. We exclude group setup, network work, object retrieval,
+identity checks and resident memory. A four-byte payload can use
+many more bytes in a Python accumulator.
+
+\subsection{When does saving bytes pay for the arithmetic?}
+
+Consider a deliberately simple serial cost model. For a method
+with CPU cost $c$ in microseconds and $b$ bytes per message, ten
+messages cost
+\[
+                  H(c,b;v)=c+80b/v
+\]
+microseconds at $v$ megabits per second. This assumes CPU time
+lies on the critical path, all methods have the same overhead
+and transmission and computation cannot overlap. For the eight-class
+case, carry saves 30 bytes per replay relative to packed counts,
+at about 3.78 extra CPU microseconds. It wins that pairwise comparison
+only below about 63.5 Mbit/s. For sixteen classes the corresponding
+threshold is 202.9 Mbit/s. Comparing against words changes the
+thresholds to 59.2 and 66.7 Mbit/s. The change of baseline matters.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Eight-class model & 10 Mbit/s & 100 Mbit/s & 1 Gbit/s\\
+\midrule
+Words &141.260&26.060&14.540\\
+Packed counts &81.708&31.308&26.268\\
+Carry &61.490&32.690&29.810\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All entries are modeled microseconds per ten-message replay. A local
+CPU benchmark cannot establish a network speedup. Header size,
+packet padding, minimum transfer units, batching, offload and
+parallelism can dominate. In the service, sending only one encoding
+would still require the 12 bytes of framing and identity. Replacing
+seven payload bytes by four would then shrink a 19-byte update
+to 16, a 15.8 percent reduction. Across the 900 original updates,
+that amounts to 2,700 bytes, compared with over 261 million bytes
+of record content processed. On this workload the decision quality
+is a much stronger justification for the study than the byte saving.
+
+\section{Prior work and scope of the claims}
+
+The first literature pass compared the computational contracts.
+Mergeable summaries~\cite{merge} motivate combining partial results.
+The ability to undo contributions is an additional requirement.
+Streaming results on linear sketches and modular updates~\cite{linear}
+explain why additive structure deserves study. They do not make
+every practical counter reversible. Zero-error function computation
+with side information~\cite{side} addresses the effect of prior
+knowledge at the receiver. Here the encoder has fixed class
+increments across the entire box and the resource is a finite
+group order for one cohort.
+
+The second pass compared finite counts and algebraic constructions.
+Enumerative encoding~\cite{cover} can index a completed histogram
+on a fixed slice. Smith normal form gives the familiar structure
+of integer quotients~\cite{smith}. The hexagonal geometry~\cite{hex} in
+Section~\ref{sec:special} and the near-factorization restriction
+in Section~\ref{sec:binary} have explicit precedents. The supplementary
+width bound itself is a close consequence of the earlier translated
+witness method~\cite{quota}.
+
+The narrower claims worth reviewing are the equality criterion for
+the joint count, the exact special cases when the width argument
+fails and the power-of-two obstruction after the rectangle has been
+separated. A reviewer can challenge the first by comparing two
+orders of class failures, the second by searching finite-index
+kernels, and the third by checking the two remaining cyclic
+possibilities. A targeted comparison is insufficient to establish
+priority. The accompanying \texttt{PRIOR-WORK.md} lists the search
+directions, neighboring results and distinctions in the assumptions.
+
+\section{Implications for recovery assurance}
+
+\paragraph{Specify what qualifies.}
+A completed opening and a usable current record answer separate
+questions. Before measuring quota performance, define the manifest,
+allowed generation, class assignment, deadline endpoints and the
+terminal outcome of a missing or failed attempt. Keep an incomplete
+cohort pending. The experiments demonstrate exactly how a correct
+total of the wrong quantity can certify an unacceptable result.
+
+\paragraph{Account for retained information.}
+A passing joint report resolves every class count, including the
+count of a very small class. In one of the three-class families even
+the failed states reveal the full vector at optimum. Removing the
+class names from a public display does little if a recipient also
+gets the internal state and knows the class ordering. Limit access
+to the merge state according to the counts it can resolve. If the
+consumer needs a verdict only, release that verdict through a
+trusted evaluator.
+
+\paragraph{Choose the simplest sufficient implementation.}
+Start with full counts if they fit. They simplify diagnosis, allow a
+changed quota to be evaluated retrospectively and ran quickly here.
+Use a supplement where a trustworthy total is already produced at
+the right revision. Use the carry rule when the policy is stable,
+the slacks agree and transport pressure justifies a smaller state.
+Where no signed corrections are needed, consider capped counters or
+a final flag before paying for reversibility. None of these summaries
+establishes availability of an authorization service or justifies
+retiring a key on its own.
+
+\paragraph{Next discriminating experiment.}
+Predeclare an application deadline and the treatment of timeouts.
+Run separate collectors on a second implementation and host. Vary
+batch sizes and offered load in randomized order, charge actual bytes
+and peak memory, and compare completed decisions against an independent
+per-record ledger. Include an intentionally delayed validation source
+and withhold its total until revisions match. Report abstentions
+as well as false passes and elapsed time to a defensible decision.
+A measured absence of bandwidth benefit would leave the mathematical
+result intact while weakening the case for a custom wire format.
+
+\input{uncertain.tex}
+
+\section*{Reproduction and review status}
+The linked repository includes the manuscript, independent enumeration
+code, the service, all measured CSV rows and an offline replay.
+In the mathematics directory run \texttt{python3 -B verify-live.py}
+with assertions enabled. The offline checks use the standard library.
+A new service trial requires a POSIX host and the cryptography package.
+Run it with a fresh directory as described in the companion README.
+Measured times will differ. This AI-assisted working paper awaits
+author and external review. Its data come from generated workloads
+on one machine. It reports no production validation.
+
+\begin{thebibliography}{12}\small
+\bibitem{quota} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/7dc20a1435f1d891a94d2a5d446d213c617c6078/math-notes-review/17-finite-telemetry/main.pdf}{How Many States Does a Recovery Test Need?}
+Working paper 17, 2026.
+\bibitem{merge} P. K. Agarwal, G. Cormode, Z. Huang, J. M. Phillips,
+Z. Wei and K. Yi. \href{https://www.cs.ox.ac.uk/people/graham.cormode/pubs/html/AgarwalCormodeHuangPhillipsWeiYi13.html}{Mergeable Summaries}.
+ACM Transactions on Database Systems, 2013.
+\bibitem{linear} K. Hosseini, S. Lovett and G. Yaroslavtsev.
+\href{https://arxiv.org/abs/1809.09063}{Optimality of Linear Sketching under Modular Updates}.
+arXiv:1809.09063.
+\bibitem{side} N. Charpenay, M. Le Treust and A. Roumy.
+\href{https://arxiv.org/abs/2211.03649}{Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information}.
+arXiv:2211.03649.
+\bibitem{cover} T. M. Cover.
+\href{https://isl.stanford.edu/~cover/papers/transIT/0073cove.pdf}{Enumerative Source Encoding}.
+IEEE Transactions on Information Theory, 1973.
+\bibitem{smith} R. P. Stanley.
+\href{https://math.mit.edu/~rstan/papers/snf_survey.pdf}{Smith Normal Form in Combinatorics}.
+Survey.
+\bibitem{near} D. de Caen, D. A. Gregory, I. G. Hughes and D. L. Kreher.
+\href{https://combinatorialpress.com/article/ars/Volume\%20029/volume-29-paper-7\%20A.pdf}{Near-factors of finite groups}.
+Ars Combinatoria 29, 53--63, 1990.
+\bibitem{hex} S. R. Blackburn, T. Etzion, K. M. Martin and M. B. Paterson.
+\href{https://arxiv.org/abs/0811.3832}{Two-Dimensional Patterns with Distinct Differences}.
+arXiv:0811.3832.
+\bibitem{aws} Amazon Web Services.
+\href{https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html}{Restore testing in AWS Backup}. Developer Guide.
+\bibitem{sqlite} SQLite.
+\href{https://www.sqlite.org/wal.html}{Write-Ahead Logging} and
+\href{https://www.sqlite.org/pragma.html#pragma_synchronous}{synchronous pragma}. Implementation documentation.
+\bibitem{pyca} Python Cryptographic Authority.
+\href{https://cryptography.io/en/latest/hazmat/primitives/aead/}{Authenticated encryption} and
+\href{https://cryptography.io/en/latest/hazmat/primitives/keywrap/}{Key wrapping}. Library documentation.
+\end{thebibliography}
+\end{document}

@@ -50,6 +50,16 @@ The proof identifies a family of inputs that every valid report must distinguish
 
 For eight classes with 100 attempts each and a 95-success quota, the quotient label needs 28 bits. Dense packing of the full vector takes 54. A nonreversible failure counter capped at six per class needs only 23 under a complete terminal manifest. A trusted final evaluator can transmit a single flag. These distinctions are necessary to decide whether an additive solution is worth building.
 
+## First follow-up on a running service
+
+[What Does a Recovery Total Tell Us?](17-finite-telemetry/live/main.pdf) · [Raw traces and code](17-finite-telemetry/live/) · [Prior comparisons](17-finite-telemetry/live/PRIOR-WORK.md) · [Verification](verify-live.py)
+
+**Mathematics.** Theorem 7 proves that retaining an exact success total costs no extra reachable states precisely when the allowed miss counts agree. Theorem 9 separates abstract label width from the width of ordinary wrapping counters by one bit for an infinite family. Corollary 11 gives a decision rule for bounded total uncertainty, including when to abstain.
+
+**Measured decision.** A local service recovered 12,000 generated, encrypted records twice. On the repeat, the 200 µs cutoff produced two clear cohorts with 791 timely successes. Only one passed every class quota. Timing produced the distinction without scripted delays. The window was chosen after the primary run. These are local observations with synthetic data, with no external deployment.
+
+**Resource interpretation.** The carry representation used about one eighth of the general implementation's CPU time. Packed full counts still used less CPU, and plain words were fastest. The primary practical finding is the difference between two decisions hidden behind the same headline total.
+
 ## Three research tracks
 
 ### 1. Number theory and integer matrices
@@ -58,7 +68,7 @@ For eight classes with 100 attempts each and a 95-success quota, the quotient la
 
 The exact group order permits an arbitrary group law. A 28-bit label need not implement native 28-bit addition. Paper 17 also establishes a separate word-width rule for timing profiles using the largest Smith invariant of a binomial matrix. The underlying determinant and residue-balance results have substantial precedent.
 
-**Next experiment.** Compare the unrestricted optimum with the best products of binary cyclic counters. For each small box, report the state gap, representative conversion time, correction cost and which inputs cannot be distinguished. Use invariant factors to separate lack of a representation from a poor choice of encoding. Retain the complete search space and independently check the lower bounds.
+**Next experiment.** Extend the companion’s exact binary separation from one family with a known total to quotas without a separate total. For each small box, report the state gap, representative conversion time, correction cost and which inputs cannot be distinguished. Use invariant factors to separate lack of a representation from a poor choice of encoding. Retain the complete search space and independently check the lower bounds.
 
 ### 2. Evidence minimization and defensive testing
 
@@ -66,7 +76,7 @@ The exact group order permits an arbitrary group law. A 28-bit label need not im
 
 The 25-microsecond timing reports from six local traces determine every four-way bin count. This concerns anonymous distributions. It does not identify requests, keys or people. At some other widths, hundreds of distinct curves survive but yield the same percentile.
 
-**Next experiment.** Freeze test cohorts, grids, expiry dates and decision thresholds in advance. Use a second storage implementation and an independently operated host. Begin with the [seven synthetic validation tests](17-finite-telemetry/CONTRACT.md). Compare a direct validated-result counter, ordinary histograms, the reversible quota summary and the existing-report reconstruction. Record incorrect passes, incorrect failures, abstentions, duplicate detection, CPU, peak memory and wire bytes including metadata. Report both expected and observed totals. Never silently drop a failed attempt.
+**Next experiment.** Replicate the local [service study](17-finite-telemetry/live/) across hosts. Freeze test cohorts, grids, expiry dates and decision thresholds in advance. Use a second storage implementation and an independently operated host. Begin with the [seven synthetic validation tests](17-finite-telemetry/CONTRACT.md). Compare a direct validated-result counter, ordinary histograms, the reversible quota summary and the existing-report reconstruction. Record incorrect passes, incorrect failures, abstentions, duplicate detection, CPU, peak memory and wire bytes including metadata. Report both expected and observed totals. Never silently drop a failed attempt.
 
 ### 3. Guarantees for encrypted storage
 

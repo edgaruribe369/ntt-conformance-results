@@ -1,0 +1,99 @@
+\section{When retaining the total increases the number of states}
+\label{sec:joint}
+
+The supplementary order $K(L,r)$ prices the added group. An auditor
+who stores the total too may instead count all distinct pairs on legal
+inputs. Write
+\[
+ J(L,r)=\min_f \big|\{(T(x),f(x)):0\le x_i\le L_i\}\big|,\qquad
+ D=\prod_i s_i+\sum_i r_i\prod_{j\ne i}s_j .
+\]
+The minimum ranges over all valid additive supplements, with the same
+generators at every total. Here $D$ is the optimum of Paper 17 without
+the requirement to retain the total. Joint cardinality prices a dense
+label on valid final states. Such a label need not support ordinary
+integer addition or encode arbitrary intermediate corrections.
+
+\begin{theorem}[Joint state count]\label{th:joint}
+One has $J(L,r)\ge D$, with equality if and only if all $s_i$ agree.
+\end{theorem}
+\begin{proof}
+Choose an ordering $\pi$ of the classes. Let $S_\pi$ consist of the
+legal inputs with no earlier $i$ and later $j$ satisfying
+$x_i<r_i$ and $x_j\ge s_j$. The passing inputs supply $\prod_i s_i$
+points. A first failure at $i$ gives $r_i$ choices there, $s_j$
+choices in the passing interval for each earlier class and $s_j$
+choices from zero through $s_j-1$ for each later class. Thus
+$|S_\pi|=D$.
+
+Every joint report separates $S_\pi$. Totals distinguish different
+slices. Within a slice, a difference $x-y$ cannot have large opposing
+signs. Indeed, if $x_i-y_i\ge s_i$ and $x_j-y_j\le-s_j$, then
+$y_i<r_i$ and $y_j\ge s_j$, excluding $i$ before $j$. The analogous
+conditions on $x$ exclude $j$ before $i$. Apply
+Lemma~\ref{lem:unsafe} to finish the separation argument.
+
+For the equality case the distribution across totals matters. Write
+$[b]=1+z+\cdots+z^{b-1}$ and $A_\pi(z)=\sum_{x\in S_\pi}z^{T(x)}$.
+Take two orders starting with $i,j$ and $j,i$, followed by the same
+remaining classes. Only the contributions with a failure among the
+first two can change. In the first order their polynomial is
+\[
+ \big([r_i][s_j]+z^{r_i}[s_i][r_j]\big)
+          \prod_{k\ne i,j}[s_k].
+\]
+Subtract the expression with $i,j$ exchanged to obtain
+\[
+ A_\pi-A_{\pi'}=(1-z)[r_i][r_j]([s_j]-[s_i])
+                       \prod_{k\ne i,j}[s_k].
+\]
+If $s_i<s_j$ this difference is nonzero. Each polynomial has
+coefficient sum $D$, but the number of joint states at each total
+must dominate the larger of the two coefficients there. Their
+pointwise maximum therefore sums to more than $D$. In fact the
+extra states number at least the largest coefficient of
+$[r_i][r_j][s_j-s_i]\prod_{k\ne i,j}[s_k]$, since partial sums of
+the difference give that polynomial shifted by $s_i$.
+
+Conversely, suppose $s_i=s$ for all $i$. Keep residues $u_i=x_i\bmod s$
+for $i<d$. For a fixed residue tuple put
+$m_i=\lfloor(L_i-u_i)/s\rfloor$. Possible totals run from $\sum_{i<d}u_i$
+through $\sum_{i<d}u_i+s\sum_{i<d}m_i+L_d$ with no gaps. In fact
+the extra multiples of $s$ run consecutively, and the last coordinate
+fills the gaps because $L_d\ge s-1$. The identity
+$\sum_{u=0}^{s-1}\lfloor(L_i-u)/s\rfloor=L_i+1-s=r_i$ follows
+by counting each legal value by its residue. Summing the interval
+sizes over the tuples gives $s^{d-1}(s+\sum_i r_i)=D$.
+\end{proof}
+
+\begin{corollary}[Two classes including the total]\label{cor:two-joint}
+For $s_1\ge s_2$,
+\[
+ J(L,r)=(L_1+1)(L_2+1)-r_1\max(0,L_2+1-s_1)
+        =D+r_1\min(r_2,s_1-s_2).
+\]
+\end{corollary}
+\begin{proof}
+On each total slice the first count varies through an interval of
+$w$ consecutive integers. Any two less than $s_1$ apart must be
+distinguished by Lemma~\ref{lem:unsafe}. The first $\min(w,s_1)$
+therefore require that many labels. Taking the first count modulo
+$s_1$ attains this on every slice. An input is redundant in this
+count exactly when the same slice also contains the first count
+reduced by $s_1$, that is, when $x_1\ge s_1$ and $x_2\le L_2-s_1$.
+Subtracting those inputs gives the formula.
+\end{proof}
+
+For limits $(4,3)$ and quotas $(2,2)$ the slacks are $(3,2)$.
+Retaining the total increases the optimal joint state count from
+16 to 18 and the fixed-length label from four to five bits.
+The supplement alone needs only three states. In
+\texttt{joint.py}, 209 specifications up to permutation through
+dimension four and limits three yield 3,408 ordered families and
+891 polynomial comparisons for strictly increasing initial slacks.
+The two-class check covers 1,296 ordered specifications through
+limits eight. At a fixed total only the order of the difference
+of the generators matters. All orders greater than the shorter
+limit give complete separation. Testing through that first
+separating order gives 7,212 order cases in total.
+

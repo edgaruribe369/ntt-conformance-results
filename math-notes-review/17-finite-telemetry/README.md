@@ -6,6 +6,10 @@ Edgar Uribe · Working paper 17 · 23 December 2026 · AI-assisted, awaiting aut
 
 A distributed audit must verify a quota in each class. How many states are necessary if partial reports must be added and retracted? Theorem 1 gives the exact optimum. Corollary 3 shows that a passing state identifies every class count. The second half asks how much an existing set of timing summaries already determines.
 
+**[Companion · What Does a Recovery Total Tell Us?](live/main.pdf)** · [Code, raw traces and reproduction](live/) · [Related work](live/PRIOR-WORK.md)
+
+The companion proves when retaining an exact total costs no extra states and gives an infinite family requiring an extra bit with ordinary wrapping counters. Two runs on a local encrypted-record service exercise 24,000 synthetic restores. In the repeat, two cohorts each had 791 timely replies yet gave opposite class decisions.
+
 ## Run the tests
 
 From the parent directory run `python3 -B verify-program.py` with Python 3.11 or later and assertions enabled. All saved-data checks use the standard library. From this directory the individual commands are as follows.

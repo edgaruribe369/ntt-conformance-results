@@ -1,0 +1,37 @@
+\subsection{A safe response to an uncertain total}
+
+The error in Short suggests a practical alternative to guessing the
+last count. Suppose the class residues are final and a trusted
+source can guarantee only $T\in[\ell,h]$, with integer endpoints.
+For the decoder of Theorem~\ref{th:width}, write $u_i$ for each
+transmitted digit and $a_i$ for its largest legal lift. Set
+$U=\sum_{i<d}u_i$ and $A=\sum_{i<d}a_i$.
+
+\begin{corollary}[Interval decision]\label{cor:interval}
+If $L_d+1\ge\max_i s_i$, the possible totals for these residues
+fill $[U,A+L_d]$ in integers. Intersect this interval with
+$[\ell,h]$. An empty intersection signals inconsistent evidence.
+For a nonempty intersection $[b,e]$, report failure if
+$e<A+r_d$, pass if $b\ge A+r_d$, and pending otherwise.
+Each pending result admits both decisions under the observations.
+\end{corollary}
+\begin{proof}
+Start with the last count ranging from zero to $L_d$. Add the
+permitted values of one other count at a time. Each step takes a
+union of translates of an integer interval by a progression with
+spacing $s_i$. The current interval has at least $L_d+1$ points,
+so the translates overlap or touch with no missing integer. The
+new endpoints add $u_i$ and $a_i$, respectively. This proves
+coverage. The residue decoder accepts exactly on $[A+r_d,A+L_d]$,
+which gives all four conclusions.
+\end{proof}
+
+In Short the first seven digits are all five, so $U=35$ and
+$A=665$. A bound of $[759,760]$ requires waiting. The interval
+$[760,761]$ is sufficient to certify a pass, and $[756,759]$
+certifies failure. A claimed total of 766 or more is inconsistent
+with these digits. The test in \texttt{uncertain.py} compares
+185,664 interval queries in 516 small boxes against enumeration.
+The guarantee requires a genuine bound on the same cohort's final
+total. If the residues themselves may be stale, this rule does
+not resolve the discrepancy.
