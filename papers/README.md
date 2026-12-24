@@ -1,6 +1,6 @@
 # Research papers by Edgar Uribe
 
-**86 PDFs · 1,244 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
+**87 PDFs · 1,257 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
 
 Each title opens a specific version of the PDF. For revised quantum networking papers the main entry cites version 2. The v1 links preserve the original studies. The tables include working papers, field studies, a companion brief and a guided lesson. Several papers use the same experiments. The page count includes the companion material.
 
@@ -18,7 +18,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 Use the individual record beside the paper. Include the section, theorem or table when citing a particular result. For example, Edgar Uribe (2026), [*TLS Padding Beyond a Fixed Catalog*](https://github.com/edgaruribe369/ntt-conformance-results/blob/8aa5d67f034f5ecd2672f24bfadfd8a500466753/inference-lab/record-sizing/Record-Sizing.pdf), working paper, 23 December, Section 11. For experimental results, link to the matching code and data, such as the [TLS experiment](https://github.com/edgaruribe369/ntt-conformance-results/tree/8aa5d67f034f5ecd2672f24bfadfd8a500466753) and cite the original datasets.
 
-The papers are author-posted drafts. Posting here does not imply peer review or venue acceptance. The [BibTeX collection](../research.bib) also includes related software and project citations. To check the PDFs, run `sha256sum -c papers/SHA256SUMS` from the root of the repository containing this catalog. The checksums identify the PDFs at [this revision](https://github.com/edgaruribe369/ntt-conformance-results/tree/2e05e179d0abd8bfec6c03a41c7d4625eb9e63a3).
+The papers are author-posted drafts. Posting here does not imply peer review or venue acceptance. The [BibTeX collection](../research.bib) also includes related software and project citations. To check the PDFs, run `sha256sum -c papers/SHA256SUMS` from the root of the repository containing this catalog. The checksums identify the PDFs at [this revision](https://github.com/edgaruribe369/ntt-conformance-results/tree/450a8bd74aff0849c48b4baaf96f2d10bd4a1078).
 
 ## Mathematics working papers
 
@@ -101,6 +101,7 @@ The papers are author-posted drafts. Posting here does not imply peer review or 
 
 | Document | Main finding or question | Cite and reproduce |
 | --- | --- | --- |
+| [The Byte Cost of Rotating TUF Roots to ML-DSA](https://github.com/edgaruribe369/ntt-conformance-results/blob/450a8bd74aff0849c48b4baaf96f2d10bd4a1078/root-rotation/Root-Rotation.pdf)<br>Working paper · 13 pp. | A signed 3-of-5 ML-DSA-65 migration reduced peak file size by 642 bytes while adding 17,234 bytes to the chain. A backward algorithm minimizes the total under a per-file limit when key growth covers a classical signature entry. | [BibTeX](cite/Root-Rotation.bib) · [RIS](cite/Root-Rotation.ris) · [Project](../root-rotation/) |
 | [Choosing Hybrid TLS Key Shares Under QUIC Retry](https://github.com/edgaruribe369/ntt-conformance-results/blob/2e05e179d0abd8bfec6c03a41c7d4625eb9e63a3/flight-audit/Flight-Audit.pdf)<br>Working paper · 13 pp. | A sweep of 1,596 OpenSSL configurations found a boundary at 4,390 ClientHello bytes. This size took four datagrams before Retry and five on repeat. Under the measured cost table, tailoring hybrid offers to size saves at most 300 client bytes on average over the best common policy. | [BibTeX](cite/Flight-Audit.bib) · [RIS](cite/Flight-Audit.ris) · [Project](../flight-audit/) |
 | [Where Release Timestamps Matter for TLS Trust Bundles](https://github.com/edgaruribe369/ntt-conformance-results/blob/d356e0ae1904d32fb921f21ffa162c40033a2d1d/release-clocks/Release-Clocks.pdf)<br>Working paper · 17 pp. | Across 694 days, Certifi and pip differed by 2,165.64 certificate-days on the source timeline and 4,392–4,519 under a release-date model. A separate Node.js replay shows which missing timestamps to recover together. | [BibTeX](cite/Release-Clocks.bib) · [RIS](cite/Release-Clocks.ris) · [Project](../release-clocks/) |
 | [What Trust Store Snapshots Miss](https://github.com/edgaruribe369/ntt-conformance-results/blob/fa1b032a6f54b1c22bf5a4dd01214f2e9bdf6217/trust-history/Trust-History.pdf)<br>Working paper · 14 pp. | Quarterly snapshots retained 549 of 561 individual certificate membership changes and 684 of 1,122 changes in pairwise agreement. Processing every source event allowed 32 retained snapshots to witness all 403 completed disagreements lasting at least 30 days. | [BibTeX](cite/Trust-History.bib) · [RIS](cite/Trust-History.ris) · [Project](../trust-history/) |

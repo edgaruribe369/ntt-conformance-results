@@ -1,6 +1,10 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 86 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 87 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## ML-DSA root rotation
+
+[The Byte Cost of Rotating TUF Roots to ML-DSA](root-rotation/Root-Rotation.pdf) · A signed 3-of-5 ML-DSA-65 migration reduced peak file size by 642 bytes while adding 17,234 bytes to the chain. A backward algorithm minimizes the total under a per-file limit when key growth covers a classical signature entry. [Run the offline tests](root-rotation/) · [Cite the paper](papers/cite/Root-Rotation.bib)
 
 ## Hybrid TLS over QUIC
 
