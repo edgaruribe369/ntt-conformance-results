@@ -1,0 +1,1522 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Much Failure Telemetry Does a Quorum Need?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quorum availability, finite moment problem, monitoring},pdfsubject={Sharp finite-fleet bounds and the design of local moment counters}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Failure telemetry for finite quorums}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Reliability theory \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries How Much Failure Telemetry Does a Quorum Need?\par}
+\vspace{7pt}
+{\large Sharp finite-fleet bounds and the design of local moment counters\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/12-quorum-risk}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quorum-Risk.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A fleet monitor can count failed sites and simultaneous failed pairs
+exactly while leaving even the direction of a replication decision
+unresolved. For 24 sites with one percent marginal failure and pairwise
+independence, the probability of losing a uniformly placed seven-member
+majority ranges from zero to 214.04 parts per million. Independent
+failures give 0.342 parts per million. We derive a sharp first-order
+expansion as the fleet grows with panel size fixed. We study which counters would
+narrow this gap before the raw history is discarded. In each interval of
+the failure count we retain the mass, the sum and optionally the sum of
+pair counts. We characterize the largest possible disagreement between
+compatible histories at a specified fleet mean by a finite concave
+envelope. Its initial slope reduces the design problem, simultaneously
+for several read or write thresholds, to an exact partition recurrence.
+Eight counters in this class limit the width for majorities of three,
+five and seven to 595 parts per million at a mean of 0.24 failed sites.
+Twenty-one suffice for ten parts per million. The restriction on counters
+matters. Directly accumulating a fixed query can be far cheaper.
+We evaluate the bounds on 491 groups of public cloud impact records,
+treating regional mentions as stress scenarios. Missing location
+information can dominate the entire gain from better aggregation.
+\end{abstract}
+
+\noindent\textbf{Keywords}\quad finite exchangeability, quorum availability,
+moment bounds, telemetry, minimax approximation, counter design
+
+\section{A decision after the raw data are gone}
+
+An operator is evaluating a change from three to seven voting replicas.
+The monitoring service polls 24 candidate sites. It exports the sum of
+the numbers of unavailable sites and the sum of the numbers of unavailable
+pairs. The mean agrees with a one percent site failure probability.
+The pair statistic agrees exactly with independence. How much better
+would a seven-member majority have performed?
+
+A quick calculation under independent failures gives a reduction from
+298 parts per million to roughly one third of a part per million. In
+Section~\ref{sec:pair} we construct another deployment population with
+precisely the same two measurements in which the seven-member majority
+fails \emph{more} often. A small fraction of observations with fifteen
+unavailable sites suffices. When a majority of the entire fleet is down,
+drawing a larger panel can make it harder to obtain a live majority.
+An average of pair counts conceals the size of individual disruptions.
+
+There are two distinct questions for the operator. Given the existing
+summary, what is the tightest interval for the comparison? Given a budget
+for the next generation of monitors, what summary should the operator
+retain? The first question conditions on particular measurements. The
+second must be settled before those measurements exist. Conflating the
+two can produce a counter layout exquisitely adapted to yesterday's logs
+and ineffective on the next disruption.
+
+\subsection{Setting and scope}
+
+Our target is the probability that a uniformly drawn panel contains too
+few live sites at a sampled instant. A site can be a fault domain, a
+candidate host, or a facility able to meet a deadline. We count at most
+one replica in each site. The measurement of liveness must be meaningful
+for the operation in question. For example, the operational documentation
+for etcd describes the majority requirement for progress and the effect
+of inter-datacenter latency~\cite{etcd}. An instantaneous count is useful
+for screening candidate placements. It leaves election time, network
+partitions between live members, request rates and recovery trajectories
+unresolved.
+
+Throughout, sharpness means attainment over probability laws on a
+specified finite space. It has no sampling-confidence interpretation.
+The results hold with arbitrary spatial dependence. They require a
+precise relationship between placement and the failed set. We make that
+relationship explicit before discussing data.
+
+\subsection{What the optimization buys}
+
+The monitor in our primary model exports local moments. It uses
+predeclared ranges of the number of failures. In each range it keeps
+counts and sums, with the option to record pair counts. A singleton
+needs only a count. A service with that contract can publish one
+policy-independent table. Clients can change quorum thresholds, ask
+about fleet-wide bursts or compute bounds at different dates without
+introducing a new ingest rule.
+
+There is an important alternative. If a fixed policy is the only target,
+accumulate its conditional failure probability directly. One integer
+accumulator with a suitable scale gives an exact retrospective answer
+when the number of observations is known. Our results quantify the price
+of recovering flexible policy comparisons from a constrained summary
+format. They give no storage lower bound for arbitrary software.
+We return to this distinction with bit counts in
+Section~\ref{sec:implement}.
+
+We turn the finite failure model into an exact expectation over a
+single count. A local moment program answers retrospective questions.
+To design the counters, we describe all possible pairs of
+indistinguishable laws by small signed differences supported within
+individual ranges. The common mean changes the cost of these differences.
+At low means the change is a simple division by the mean of each
+witness. This makes an exact variable-degree partition algorithm
+possible. Finally we identify a parity effect for exact recovery and
+test what survives erasures and a change of placement.
+
+\section{From failed sets to a scalar payoff}
+
+Write $N\ge 1$ for the number of sites and $D$ for the random set of
+sites unable to serve the specified request. Set $X=|D|$, let
+$p_x=\PP(X=x)$ and denote the expected number of unavailable sites by
+$\mu=\E X$. A panel $S$ of $r$ distinct sites needs at least $k$ live
+members, $1\le k\le r\le N$. Put $h=r-k+1$ and use the convention
+$\binom{a}{b}=0$ for $b>a$ or $b<0$ when $a\ge0$. Define
+\begin{equation}
+ f_{r,k}(x)=\frac{1}{\binom Nr}\sum_{i=h}^r
+             \binom{x}{i}\binom{N-x}{r-i}.
+ \label{eq:pay}
+\end{equation}
+For an odd panel with strict majority we abbreviate this to $f_r$.
+For any real table $f$ write $p f=\sum_x p_x f(x)$. A policy comparison
+uses a signed table such as $f_7-f_3$.
+
+\begin{lemma}[Placement and realizability]\label{lem:place}
+If $S$ is an independent uniform $r$-subset, then $\PP(|S\cap D|\ge h)
+=p f_{r,k}$. The same identity holds for a fixed panel if the site
+failure indicators are exchangeable. Every probability vector on
+$\{0,\ldots,N\}$ is realized by some exchangeable failed set.
+\end{lemma}
+
+\begin{proof}
+For a given $D$ of size $x$, count panels by their intersection with
+$D$. The count in each class is the corresponding product in
+\eqref{eq:pay}. For exchangeable failures conditional on $X=x$, all
+$x$-sets have equal probability, and the same count applies with the
+roles of panel and failed set interchanged. Conversely first draw $X$
+with the specified probabilities and then choose a uniform $X$-set.
+This procedure produces the required exchangeable law.
+\end{proof}
+
+The last step is essential when interpreting linear programming bounds.
+The opening question of Anthropic's Note 201~\cite{note} motivates a
+general distinction between meeting aggregate constraints and realizing
+the underlying objects. In this reliability model the realization is
+explicit. The conclusions concern only the model above.
+
+A fixed panel without symmetry can give a completely different answer.
+Suppose three named sites are always offline among 24. A fixed panel
+of three containing two of them fails with certainty. A fixed panel
+avoiding those sites never fails. Both see the same fleet counts.
+Uniformly drawing a panel once before a history gives the expected
+fraction of failed observations over such draws. Correlations induced
+by keeping that panel for the entire history can strongly affect the
+probability of at least one failure.
+
+\subsection{Shape and moments}
+
+Changing one additional live site to unavailable changes a quorum outcome
+only when that site is in the panel and its other members contain exactly
+$h-1$ failed sites. Thus for $0\le x<N$,
+\begin{equation}
+ \Delta f_{r,k}(x)=f_{r,k}(x+1)-f_{r,k}(x)
+ =\frac{r}{N}\frac{\binom{x}{h-1}\binom{N-1-x}{r-h}}
+                       {\binom{N-1}{r-1}}.
+ \label{eq:diff}
+\end{equation}
+In particular, the table is nondecreasing. The effect of another failure
+can be tiny at both extremes of the fleet and large in the middle.
+For odd strict majorities $f_r(N-x)=1-f_r(x)$ by complementation.
+This symmetry eventually saves one counter for even fleets.
+
+The normalized binomial moments
+\[
+    b_j=\frac{\E\binom{X}{j}}{\binom{N}{j}},\qquad b_0=1
+\]
+give the probability that a random $j$-subset consists entirely of
+unavailable sites. Let $Y=|S\cap D|$. Counting $j$-subsets inside the
+panel shows that $\E\binom{Y}{j}=\binom{r}{j} b_j$. Consequently
+\begin{equation}
+ p f_{r,k}=\sum_{j=h}^r(-1)^{j-h}\binom{j-1}{h-1}\binom{r}{j} b_j .
+ \label{eq:binomial}
+\end{equation}
+Indeed the function $1_{\{y\ge h\}}$ on nonnegative integers has
+binomial-basis coefficient at $j$ equal to its $j$th forward difference
+at zero. This is zero below $h$ and is
+$\sum_{\ell=h}^j(-1)^{j-\ell}\binom j\ell
+=(-1)^{j-h}\binom{j-1}{h-1}$ otherwise, by Pascal's identity.
+Taking expectations proves \eqref{eq:binomial}. The payoff on the count
+grid is a polynomial of degree at most $r$.
+
+\section{When pairwise independence changes the decision}\label{sec:pair}
+
+Consider $N=24$, $b_1=1/100$ and $b_2=1/10000$. Equivalently,
+\[
+ \mu=6/25,\qquad v=\E\binom{X}{2}=276/10000.
+\]
+In the exchangeable realization this gives identical site marginals and
+independence of each distinct pair. The stronger assumption of fully
+independent failures gives
+$\sum_{i=h}^r\binom{r}{i}(0.01)^i(0.99)^{r-i}$.
+Table~\ref{tab:pair} compares this quantity with the exact range over
+all laws meeting the two moment equalities.
+
+\begin{table}[htbp]
+\centering
+\caption{Probability in parts per million of sampled instants. The last
+row uses the same failed-set law for both policies. Values are rounded.}
+\label{tab:pair}
+\begin{tabular}{lrrr}
+\toprule
+Payoff & Minimum & Independent sites & Maximum\\
+\midrule
+$f_3$ &100.000&298.000&300.000\\
+$f_5$ &0.000&9.851&209.091\\
+$f_7$ &0.000&0.342&214.035\\
+$f_7-f_3$ &$-300.000$&$-297.658$&26.466\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A short numerical certificate}
+
+Any law concentrated on $\{0,1,s\}$ with $s\ge2$ must have
+\begin{equation}
+ p_s=\frac{v}{\binom{s}{2}},\qquad
+ p_1=\mu-s p_s,\qquad p_0=1-p_1-p_s .
+ \label{eq:support}
+\end{equation}
+For the chosen parameters these are nonnegative at every candidate $s$.
+If $f(0)=f(1)=0$ then the pointwise bound
+$f(x)\le c\binom{x}{2}$ holds for
+$c=\max_{2\le x\le24} f(x)/\binom{x}{2}$. Therefore $p f\le c v$.
+The law in \eqref{eq:support} attains this value at a maximizing $s$.
+The analogous minimum also holds here. Both signs are valid for signed
+payoffs. The argument generalizes whenever the proposed endpoint law
+has nonnegative masses.
+
+For the four rows of Table~\ref{tab:pair}, the respective maximizing
+pairs $(s,c)$ are
+\[
+  (2,1/92),\quad(12,1/132),\quad
+  (13,61/7866),\quad(15,44/45885).
+\]
+These claims require just 23 comparisons per row using \eqref{eq:pay}.
+The accompanying tests check the majorants at every integer, along with
+the resulting maxima from an independent enumeration of feasible supports.
+The first row is minimized at $s=24$. The remaining rows are minimized
+at $s=2$. For the last row, the simple lower bound $p(f_7-f_3)\ge
+-p f_3\ge-0.0003$ is attained since $f_7(2)=0$.
+
+The distribution giving the positive difference in the last row has
+\[
+ p_{15}=23/87500,\qquad p_1=4131/17500,\qquad p_0=4773/6250 .
+\]
+A small amount of probability at fifteen down produces the entire
+comparison. Conversely, a process with only zero, one or two down always
+preserves a seven-member majority. Both processes fit every pairwise
+measurement in this exchangeable model. The upper limit for the signed
+difference is much smaller than the difference obtained by independently
+maximizing $p f_7$ and minimizing $p f_3$. The latter calculation
+would quietly allow different incident populations.
+
+\subsection{A model restriction with a measurable consequence}
+
+A latent-rate construction first chooses a random $\Theta\in[0,1]$
+and then, conditionally on $\Theta$, independently marks each site
+failed with that probability. Under this construction $b_1=\E\Theta$
+and $b_2=\E\Theta^2$. Our exact pair statistic forces
+$\operatorname{Var}(\Theta)=0$. Hence the independent column is the entire
+identified set in this smaller model. The finite construction in
+Lemma~\ref{lem:place} does not require an infinitely extendible failure
+process. The reversal disappears if the latent-rate restriction is
+justified by external evidence. Pair counts alone cannot supply that
+justification.
+
+Consider a hypothetical purchase requiring demonstrated improvement
+of at least 50 parts per million before paying for four more replicas.
+Under the latent-rate model the purchase clears this gate. Under finite
+exchangeability the evidence is inconclusive. Neither result estimates
+an actual vendor's performance. The value of the example is the size of
+the decision that a single unexamined modeling assumption can carry.
+
+
+
+\subsection{What changes when the same panel must fit a larger fleet?}
+
+The size of the population supporting the seven voters is itself
+information. Compare the preceding example with a pairwise independent
+seven-site system considered in isolation. Writing $Y$ for the
+number down in that system gives
+\[
+ \PP(Y\ge4)\le\frac{\E\binom{Y}{2}}6
+ =\frac{21(0.01)^2}{6}=0.00035.
+\]
+The count law with mass $0.00035$ at four, $0.0686$ at one and the
+balance at zero attains equality under uniform placement of the
+failures. This is a special case of the identical-marginal
+pairwise bounds of Ramachandra and Natarajan~\cite{rn}. It gives
+350 parts per million. The very same seven-site marginal and pair
+requirements inside an exchangeable population of 24 restrict the
+maximum to 214.035 parts per million. In particular the extremizing
+seven-site law cannot be extended to that larger population under
+exchangeability.
+
+Let $M_N$ be the largest probability of losing the seven-member
+majority under these constraints. Restricting an exchangeable law
+on $N+1$ sites to its first $N$ preserves the two moments of distinct
+indicators and the sampled seven-site law. Thus $M_N$ cannot
+increase with $N$. For $7\le N\le100$ the construction
+\eqref{eq:support} works at every candidate $s\ge2$. Indeed,
+$\mu=N/100\le1$ and $sp_s/\mu=(N-1)/(100(s-1))\le1$.
+The pair majorant therefore gives exact maxima throughout this
+range. Examples in parts per million are
+\[
+\begin{array}{c|rrrrrr}
+N&7&8&12&24&48&100\\ \hline
+10^6M_N&350.000&280.000&236.508&214.035&207.132&203.971
+\end{array}
+\]
+The change slows quickly. To understand why the gap persists
+even in much larger finite fleets we give a general calculation
+for a panel of fixed size.
+
+\subsection{Sharp first-order cost of finite extension}
+
+Let $r$ be fixed. Given $j$ failed panel members, let the payoff
+be a fixed real number $u_j$. This includes thresholds and, by
+conditioning smaller uniform panels inside a larger one, signed
+comparisons. Write
+\[
+ g(z)=\sum_{j=0}^r u_j\binom rj z^j(1-z)^{r-j},\quad
+ D_p(z)=\frac{g(z)-g(p)-g'(p)(z-p)}{(z-p)^2},\quad
+ D_p(p)=g''(p)/2.
+\]
+Fix $0<p<1$. Let $M_N(u)$ and $m_N(u)$ be the extreme expected
+payoffs under exchangeable indicators with marginal $p$ and
+pairwise independence. The independent baseline is $g(p)$.
+
+\begin{theorem}[Finite extension at fixed panel size]\label{thm:extension}
+For fixed $r,p,u$,
+\begin{align*}
+ \lim_{N\to\infty} N[M_N(u)-g(p)]
+ &=p(1-p)\left[\max_{z\in[0,1]} D_p(z)-D_p(p)\right],\\
+ \lim_{N\to\infty} N[m_N(u)-g(p)]
+ &=p(1-p)\left[\min_{z\in[0,1]} D_p(z)-D_p(p)\right].
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Let $Z=X/N$ and $g_N(z)$ be the polynomial obtained by evaluating
+the hypergeometric payoff at $X=Nz$. With $(x)_k$ the falling
+factorial,
+\[
+ g_N(z)=\sum_{j=0}^r u_j\binom rj
+     \frac{(Nz)_j(N-Nz)_{r-j}}{(N)_r}.
+\]
+Its coefficients converge to those of $g$. Its second remainder
+quotient $D_{p,N}$, defined as above with $g_N$ replacing $g$,
+converges uniformly to $D_p$ because division of the centered
+polynomial by $(z-p)^2$ is linear on this fixed-degree space.
+The assumptions fix $\E Z=p$ and
+$\operatorname{Var}(Z)=p(1-p)/N$. Weight each count probability
+by $(Z-p)^2/\operatorname{Var}(Z)$ to form a probability law $Q_N$.
+The remainder identity behind variance bounds on the Jensen
+gap~\cite{liao} reads
+\[
+ \E g_N(Z)=g_N(p)+\frac{p(1-p)}{N}\E_{Q_N}D_{p,N}(Z).
+\]
+For the independent count $X\sim\mathrm{Bin}(N,p)$, the left side
+is exactly $g(p)$ by sampling independent sites. Its reweighted
+law concentrates at $p$. Indeed the fourth centered moment of the
+sample mean is $O(N^{-2})$ by expanding a sum of independent
+centered indicators, so the reweighted second moment about $p$ is
+$O(N^{-1})$. Subtraction removes the finite-sampling correction
+$g_N(p)$. Uniform convergence now bounds the two scaled extremes
+by the claimed extrema in the appropriate directions.
+
+For sharpness, fix $z>p$ and an integer $j$ nearest to $Nz$.
+Set $m=Np$, $v=Np(1-p)$, $a=\lfloor m-v/(j-m)\rfloor$.
+For sufficiently large $N$, the three nodes $a,a+1,j$ are distinct
+and in range. Assign to each node $i$, with other nodes $l,w$,
+the weight
+\[
+ q_i=\frac{v+(m-l)(m-w)}{(i-l)(i-w)}.
+\]
+Evaluating the quadratic Lagrange basis at the prescribed moments
+proves that the weights sum to one, have mean $m$ and variance $v$.
+To see positivity, put $s=m-v/(j-m)\in[a,a+1)$. The numerators
+at $a$ and $a+1$ are $(j-m)(a+1-s)$ and $(j-m)(a-s)$,
+respectively, with matching denominator signs. The numerator at
+$j$ is at least $v-1/4$. The first two nodes lie within $O(1)$
+of $m$, so together they carry only $O(1/N)$ of the variance
+after normalization by $v$. The reweighted law therefore
+concentrates at $z$. For $z<p$ reflect the counts and use $1-p$.
+For $z=p$ use the independent law. Each count law is realized by
+choosing the failed subset uniformly at its assigned size. Taking
+the optimizing $z$ proves both limits.
+\end{proof}
+
+The subtraction of $D_p(p)$ matters. Sampling without replacement
+creates a correction of the same order as the variance term.
+Simply replacing the panel by independent draws at the random
+fleet fraction would miss it.
+
+For a seven-member majority,
+$g(z)=35z^4-84z^5+70z^6-20z^7$. Set $p=0.01$ and use $z=0.54$
+as an explicit witness, without optimizing the continuous quotient.
+The resulting coefficient is $0.0204838692894$. The following
+values come from exact three-node laws.
+\begin{table}[htbp]
+\centering\small
+\caption{Feasible losses at the same marginal and pair statistics.
+These are lower bounds on the maximum. The independent loss stays at
+0.3416698 parts per million.}
+\begin{tabular}{rrrr}\toprule
+$N$&Large node $j$&Loss in parts per million &$N$ times excess probability\\
+\midrule
+100&54&203.970870&0.02036292\\
+1,000&540&20.829858&0.02048819\\
+10,000&5,400&2.390115&0.02048445\\
+100,000&54,000&0.546509&0.02048393\\
+1,000,000&540,000&0.362154&0.02048388\\\bottomrule
+\end{tabular}
+\end{table}
+
+Even at 10,000 sites the example permits about seven times the
+independent loss. A large fleet alone gives little assurance of a
+small \emph{relative} error when the independent event is rare.
+The theorem keeps $p$ and panel size fixed. It gives no uniform
+relative accuracy guarantee as failures become rarer. These
+witnesses are possible probability laws, with no empirical claim
+that shutdowns of 54 percent of a fleet occur at their assigned
+frequencies.
+\section{Sharp answers after the counters arrive}\label{sec:bounds}
+
+Let $\mathcal I$ be a partition of $\{0,\ldots,N\}$ into consecutive
+nonempty integer intervals. Write $d_I=0$ for a singleton. Otherwise
+choose $1\le d_I\le\min(2,|I|-1)$. The summary matrix $A$ has one row
+per interval and stored order,
+\begin{equation}
+ A_{(I,j),x}=1_{\{x\in I\}}\binom{x}{j},\qquad
+ m_{I,j}=\sum_{x\in I}p_x\binom{x}{j},\qquad 0\le j\le d_I.
+ \label{eq:summary}
+\end{equation}
+We regard laws as columns in the matrix notation $Ap=m$. In particular,
+$m_{I,0}$ is a mass. The other quantities are unconditioned, so there
+is no division by the number of observations in an empty interval.
+Total mass and $\mu$ are linear combinations of the rows of $A$,
+including for singletons. We charge one counter per row even when a
+known normalization makes one row redundant.
+
+For feasible $m$, the exact lower and upper endpoints are
+\begin{equation}
+ L_f(m)=\min_{p\ge0,\ Ap=m}p f,\qquad
+ U_f(m)=\max_{p\ge0,\ Ap=m}p f.
+ \label{eq:lp}
+\end{equation}
+Compactness gives attainment. Every value between the endpoints occurs
+by mixing the two extremizers. Finite linear programming duality gives
+\begin{equation}
+ U_f(m)=\min_{\lambda}
+  \sum_I\sum_{j=0}^{d_I}\lambda_{I,j}m_{I,j}
+  \quad\text{subject to}\quad
+  \sum_{j=0}^{d_I}\lambda_{I,j}\binom{x}{j}\ge f(x)
+  \quad(x\in I).
+ \label{eq:major}
+\end{equation}
+The lower endpoint uses minorants and maximization. Thus a piecewise
+polynomial majorant is a one-sided certificate that can be checked on
+the count grid. No approximation between adjacent integers is needed.
+
+\subsection{Enumeration without a numerical optimizer}
+
+The feasible set separates over ranges. Within $I$, choose $d_I+1$
+distinct nodes and solve the moment equations on those nodes. Discard
+negative solutions. Take the least and greatest values over all retained
+choices and add these extrema across ranges. To see why this suffices,
+a feasible vector with more than $d_I+1$ positive entries has a nonzero
+null perturbation on its support. Moving a small amount in either
+direction gives two feasible vectors averaging to the first. A vertex
+therefore has support at most $d_I+1$. Any smaller support can be padded
+with zero masses since the corresponding Vandermonde submatrix on
+distinct nodes is invertible.
+
+For $d_I=1$ and nodes $a<b$ the mass at $a$ is
+$(b m_{I,0}-m_{I,1})/(b-a)$. For $d_I=2$ let
+$M_0=m_{I,0}$, $M_1=m_{I,1}$ and $M_2=2m_{I,2}+m_{I,1}$. On three
+nodes $a,b,c$ the mass at $a$ is
+\[
+  \frac{M_2-(b+c)M_1+bcM_0}{(a-b)(a-c)} .
+\]
+The other two expressions follow by permutation. These formulas are
+integrals of the Lagrange basis polynomials. The procedure takes at
+most $O(\sum_I |I|^{d_I+1})$ rational operations for fixed degree.
+The implementation returns both endpoint laws. Reapplying the summary
+and evaluating the payoff gives a direct check on each witness.
+
+With $T$ original equally weighted measurements the empirical laws
+lie on the lattice $T p_x\in\mathbb Z$. Program \eqref{eq:lp} relaxes
+this condition. Its bounds are safe for every length-$T$ history, but
+one may need a longer history to attain an endpoint. Rational data give
+rational vertex laws. Multiplying by a common denominator realizes each
+as a finite sequence. This distinction will matter when interpreting
+the small public archive in Section~\ref{sec:trace}.
+
+\section{The worst compatible pair at each fleet mean}
+
+The design question asks how large $U_f(m)-L_f(m)$ could be before $m$
+is observed. We retain knowledge of the expected fleet count. For
+$\mu\in[0,N]$ define
+\begin{equation}
+ H_{A,f}(\mu)=\max\{p f-q f : p,q\text{ laws},\ Ap=Aq,\ \E_p X=\mu\}.
+ \label{eq:H}
+\end{equation}
+Because the mean is recorded, $\E_q X=\mu$ follows automatically.
+The orientation is immaterial since the constraints are symmetric.
+We explain why ranging over two entire simplexes reduces to a planar
+convex hull of witnesses on three or four nodes.
+
+\subsection{Elementary differences}
+
+Fix $I$ and put $d=d_I$. For distinct ordered nodes
+$C=(x_0,\ldots,x_{d+1})$ in $I$, define
+\[
+ u_i=\left(\prod_{j\ne i}(x_i-x_j)\right)^{-1}.
+\]
+For every polynomial $g$ of degree at most $d$,
+$\sum_i u_i g(x_i)=0$. This identity follows by extracting the highest
+coefficient in interpolation at the $d+2$ nodes. The signs alternate.
+Write $u=u^+-u^-$ for positive and negative parts and
+$z=\sum_i u_i^+=\sum_i u_i^-$. Extend by zero off the nodes and define
+\begin{equation}
+ P_C=u^+/z,\qquad Q_C=u^-/z,\qquad
+ a_C=\E_{P_C} X=\E_{Q_C}X,\qquad
+ g_C=|P_C f-Q_C f|.
+ \label{eq:witness}
+\end{equation}
+The two laws give identical counters. We call the support $C$ a
+circuit because its columns are minimally dependent. An interval with
+at most $d+1$ entries contributes none. All circuits here have $d\ge1$.
+At least one of the laws in \eqref{eq:witness} omits zero, and at least
+one omits $N$. Equality of their means therefore implies
+\begin{equation}
+                     1\le a_C\le N-1 .
+ \label{eq:floor}
+\end{equation}
+This simple separation from the boundary will remove a global constraint
+from the partition problem.
+
+\begin{lemma}[Decomposition without sign cancellations]\label{lem:decomp}
+Let $Ap=Aq$ for two laws $p,q$. Their ordered pair is a convex mixture
+of common point masses $(\dd_x,\dd_x)$ and ordered circuit pairs
+$(P_C,Q_C)$ or $(Q_C,P_C)$. The total weight on circuit pairs can be
+taken equal to $\frac12\sum_x |p_x-q_x|$.
+\end{lemma}
+
+\begin{proof}
+First remove the common part with masses $\min(p_x,q_x)$. The residuals
+are the positive and negative parts of $v=p-q$. Work separately on
+each interval with nonzero residual and divide by its positive mass.
+The normalized difference lies in the nullspace of the local rows,
+has a specified weak sign at each of the original support coordinates,
+vanishes off those coordinates and sums to one over the original positive
+coordinates. This is a bounded polytope. The negative mass also equals
+one by the constant row.
+
+A vertex with more than $d+2$ nonzero coordinates admits a nontrivial
+perturbation satisfying the $d+1$ homogeneous moment equations and
+the extra homogeneous normalization. A sufficiently small multiple in
+either direction preserves its signs, contradicting extremality. There
+can be no nonzero null vector on fewer than $d+2$ nodes by polynomial
+interpolation. Thus every vertex is one normalized circuit difference
+with the prescribed signs. Express the given difference as a convex
+combination of vertices. Taking positive and negative parts is linear
+on this fixed sign region, so the representation recovers the two
+residual laws individually. Undo local normalization and restore the
+common point masses. The residual positive mass is the claimed weight.
+\end{proof}
+
+\begin{theorem}[Common-mean envelope]\label{thm:hull}
+The function $H_{A,f}$ is the upper boundary of the convex hull of
+\[
+             (0,0),\quad (N,0),\quad (a_C,g_C)
+             \quad\text{over all local circuits }C.
+\]
+For each $\mu$, a maximizing pair uses at most two of these witnesses,
+oriented to make the payoff difference nonnegative.
+\end{theorem}
+
+\begin{proof}
+The decomposition in Lemma~\ref{lem:decomp} expresses the common mean
+and signed gap as a convex combination of $(x,0)$ and $(a_C,\pm g_C)$.
+Replacing each negative gap by its positive orientation keeps the mean
+and increases or preserves the objective. Common points $(x,0)$ lie
+on the segment between the two endpoints. Conversely every convex
+combination of the listed witnesses gives two probability laws with
+the same summary and the indicated mean and gap. A point on the upper
+boundary of a planar polytope is a vertex or a combination of two
+vertices on an edge.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\input{hulls.tex}
+\caption{Sharp ambiguity for $f_7$ with 24 sites. Each curve holds its
+layout fixed at the low-mean design for the workload $\{f_3,f_5,f_7\}$.
+Vertices are computed exactly. A fourth counter improves the initial
+slope yet can leave more ambiguity than three near mean 17. The layouts
+need not refine one another.}
+\label{fig:hulls}
+\end{figure}
+
+Theorem~\ref{thm:hull} interpolates between two familiar choices. With
+the mean unrestricted the largest possible width is $\max_C g_C$.
+For a cap $\E X\le m$ take the maximum of the upper boundary on $[0,m]$.
+The width vanishes at both extreme means because the only feasible law
+is a point mass. The entire shape between them is piecewise linear and
+concave. Figure~\ref{fig:hulls} gives an example where rankings change
+as one moves away from the boundary.
+
+\begin{corollary}[Low means]\label{cor:slope}
+Use zero for a maximum over an empty circuit set. For $0\le\mu\le1$,
+\begin{equation}
+  H_{A,f}(\mu)=\mu\,R_{A,f},\qquad R_{A,f}=\max_C g_C/a_C .
+ \label{eq:slope}
+\end{equation}
+The same value is obtained with a mean cap of $\mu$. In fact this
+formula holds up to the largest $a_C$ attaining the maximum when a
+maximizer exists. For $N-1\le\mu\le N$ the answer is
+$(N-\mu)\max_C g_C/(N-a_C)$.
+\end{corollary}
+
+\begin{proof}
+The ray with slope $R_{A,f}$ from zero majorizes every listed point.
+Mixing a maximizing witness with the common point mass at zero attains
+the ray up to that witness's mean. Apply \eqref{eq:floor} and reflect
+the argument about $N$ for the second boundary.
+\end{proof}
+
+In particular, a low observed mean discounts ambiguous high-count events
+in a precise way. To create a disagreement at mean $\mu$ one can spend
+at most a fraction $\mu/a_C$ of the history on a particular circuit.
+An unrestricted design can assign too much weight to expensive
+high-count witnesses. Hard-coding a low-mean design for all workloads
+has the opposite risk, as Figure~\ref{fig:hulls} illustrates.
+
+\subsection{The approximation-theoretic dual}
+
+Let $\mathcal V_A$ be the space of tables which are polynomials of
+degree at most $d_I$ on $I$, with no continuity required across
+intervals. The unrestricted width equals
+$2\min_{v\in\mathcal V_A}\max_x|f(x)-v(x)|$. Its low-mean counterpart
+has a different norm and an interpolation condition.
+
+\begin{theorem}[Weighted approximation]\label{thm:weighted}
+For the same counter class,
+\begin{equation}
+ \frac{R_{A,f}}{2}=
+ \min_{\substack{v\in\mathcal V_A\\ v(0)=f(0)}}
+             \max_{1\le x\le N}\frac{|f(x)-v(x)|}{x}.
+ \label{eq:norm}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Minimize $t\ge0$ subject to $-tx\le f(x)-v(x)\le tx$ for
+$0\le x\le N$. These inequalities force equality at zero. Associate
+nonnegative multipliers to the two signs. Their difference $w$ must
+annihilate every element of $\mathcal V_A$ because the coefficients
+of $v$ are free. The constraint from $t$ is that the weighted sum of
+the multipliers is at most one. Taking disjoint positive and negative
+parts minimizes this sum for a fixed $w$. Finite linear programming
+duality therefore gives the maximum of $\sum_x w_x f(x)$ under
+$Aw=0$ and $\sum_x x |w_x|\le1$.
+
+The null vector has total mass zero. If it is nonzero, normalize its
+positive and negative parts and use Lemma~\ref{lem:decomp}. For any
+circuit difference the weighted absolute sum is $2a_C$, and the
+absolute objective is $g_C$. Sign compatibility makes the weighted
+absolute sums additive in the decomposition. The ratio cannot exceed
+$\max_C g_C/(2a_C)$, and the corresponding single scaled circuit
+attains it. With unit weights the same argument gives the unrestricted
+formula preceding the theorem.
+\end{proof}
+
+A useful estimator follows immediately. Choose a minimizing $v$ once,
+then compute $p v$ by a linear combination of the exported moments.
+Its error is at most $\mu R_{A,f}/2$. For means at most one, no rule
+using the same counters can decrease this worst absolute error. Two
+laws attaining \eqref{eq:slope} give the same input to any rule, so
+one error must reach half their gap. At a particular observed summary,
+the midpoint of \eqref{eq:lp} can have a smaller conditional guarantee.
+
+\section{Choosing a monitor before observing any data}
+
+Consider a finite workload $\mathcal F$ of real payoff tables. We
+minimize the maximum width for any one member of $\mathcal F$ under
+a counter budget $B$. The worst compatible histories may differ by
+query. If a decision uses a difference, include the difference itself
+in $\mathcal F$. Different tolerances can be handled by dividing each
+payoff by its own tolerance.
+
+For a candidate interval $[s,t]$ and admissible degree $d$ define
+\begin{equation}
+ \ell_d(s,t)=
+ \max_{f\in\mathcal F}\max_{\substack{C\subseteq [s,t]\\|C|=d+2}}
+ \frac{g_C(f)}{a_C}.
+ \label{eq:local}
+\end{equation}
+Here $g_C(f)$ emphasizes the query dependence. A singleton has cost
+zero in \eqref{eq:local} and uses one counter. For every $\mu\in(0,1]$
+the largest width divided by $\mu$ is exactly the largest local score.
+The division by $a_C$ is independent of all the other intervals in the
+partition. This is the reason a global mean promise admits a local
+design rule.
+
+\begin{theorem}[Optimal partition]\label{thm:dp}
+Let $D(t,b)$ be the minimum largest local score for the prefix
+$\{0,\ldots,t-1\}$ with at most $b$ counters. Take $D(0,b)=0$ for
+$b\ge0$ and use $+\infty$ for infeasible entries. Then
+\begin{equation}
+ D(t,b)=
+ \min_{\substack{0\le s<t,\ d\ \mathrm{admissible}\\d+1\le b}}
+ \max\{D(s,b-d-1),\ \ell_d(s,t-1)\}.
+ \label{eq:dp}
+\end{equation}
+The minimum worst width for the entire fleet at a fixed low mean or
+a common low mean cap of $\mu$ is $\mu D(N+1,B)$. For a completely
+unrestricted mean, replace $g_C/a_C$ by $g_C$ in \eqref{eq:local}.
+\end{theorem}
+
+\begin{proof}
+A final interval $[s,t-1]$ consumes $d+1$ counters. Every feasible
+layout with this final choice has prefix score at least $D(s,b-d-1)$.
+An optimal prefix followed by this interval attains the maximum of
+the two scores. Minimizing over choices and inducting on $t$ proves
+\eqref{eq:dp}. Corollary~\ref{cor:slope} and
+Theorem~\ref{thm:hull} transfer the scores to the corresponding
+widths.
+\end{proof}
+
+The count grid and payoffs use the original $N$ throughout. A prefix
+in \eqref{eq:dp} contains possible counts, not a smaller replacement
+fleet. The maximum over circuits is monotone under enlarging a range
+at fixed degree. For each degree first enumerate all node tuples and
+retain the largest score for each exact pair of extreme nodes. To
+obtain $\ell_d(s,t)$ take the maximum of this retained score,
+$\ell_d(s+1,t)$ and $\ell_d(s,t-1)$, with zeros for ranges too small
+to contain a tuple. Any eligible tuple either uses both extremes or
+omits at least one of them. This proves the table calculation.
+
+For $J$ queries, the enumeration uses
+$J[\binom{N+1}{3}+\binom{N+1}{4}]$ evaluations. At $N=24$ and $J=3$
+that is 44,850. The total operation count is $O(JN^4+BN^2)$ with
+$O(N^2+BN)$ storage using predecessor pointers, excluding input tables.
+This counts arithmetic operations and omits integer bit growth.
+The small reference code stores whole prefix layouts for convenience,
+adding copying and storage proportional to the path lengths. It uses
+exact rational comparisons to avoid layout changes due to rounded ties.
+
+\subsection{A sharp cutoff for exact recovery}
+
+\begin{theorem}[Parity]\label{thm:parity}
+Let $N\ge3$ and suppose the workload consists of odd strict majorities
+and includes $f_3$. With the admissible local moments above, the smallest
+counter budget giving zero width for every member is $N$ for even $N$
+and $N+1$ for odd $N$. The same cutoff holds at any strictly positive
+specified mean at most one.
+\end{theorem}
+
+\begin{proof}
+For $f_3$, \eqref{eq:diff} gives
+$\Delta f_3(x)=K x(N-1-x)$ where
+$K=3/[N\binom{N-1}{2}]$. Therefore
+$\Delta^2 f_3(x)=K(N-2-2x)$ and $\Delta^3 f_3(x)=-2K$.
+A quadratic bin cannot represent this function on four consecutive
+counts. A linear bin can represent it on three only when the first
+count is $(N-2)/2$. It cannot represent it on four. Exact recovery
+requires representation on every bin by the unrestricted approximation
+formula or Theorem~\ref{thm:weighted}.
+
+A singleton costs one, a linear bin on two counts costs two and a
+quadratic bin on three costs three. Thus the only possible saving from
+one counter per count is a single linear bin on the central triple
+when $N$ is even. For every odd strict majority the value at the center
+is $1/2$ and the two neighboring values sum to one. The same central
+triple works for the entire workload. Use singletons elsewhere.
+\end{proof}
+
+The result exposes the constraint imposed by the local summary format.
+A workload consisting solely of one cubic payoff already forces nearly
+a full count histogram for exact answers. At the same time, a small
+positive tolerance can eliminate many counters. The relevant question
+for engineering is where that tolerance should be set relative to
+other uncertainties.
+
+\section{Numerical designs and explicit witnesses}
+
+For the main experiment take $\mathcal F=\{f_3,f_5,f_7\}$ and
+$\mu=6/25$. All layouts are selected before seeing any empirical data.
+The only promise is the mean. In particular, the pair statistic from
+Section~\ref{sec:pair} is no longer fixed. Its prescribed value gave
+much tighter retrospective bounds than the worst-case widths below.
+
+\begin{table}[htbp]
+\centering
+\caption{Worst width in parts per million at $N=24$ and $\mu=0.24$.
+All columns are evaluated at this same mean. Free designs optimize
+with no mean promise. Linear designs optimize at low means with no
+pair counters. Decimal values rounded to two places.}
+\label{tab:design}
+\begin{tabular}{rrrr}
+\toprule
+Budget & Low-mean optimum & Free design & Linear design\\
+\midrule
+3 &7089.24&10389.22&10389.22\\
+4 &4502.81&9486.17&4502.81\\
+6 &1510.61&2072.53&3217.87\\
+8 &594.97&1601.39&1301.36\\
+10&280.56&1304.35&647.57\\
+12&140.53&1304.35&480.91\\
+14&82.21&197.63&297.07\\
+16&54.77&84.70&237.13\\
+18&26.07&84.70&127.42\\
+20&11.29&24.20&83.21\\
+21&9.96&11.29&70.41\\
+24&0.00&0.00&0.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{costs.tex}
+\caption{Width per unit mean for three layouts at each budget, 24 sites.
+The vertical axis is logarithmic. The free design is evaluated at low
+means, so its displayed score need not fall as its own objective improves.}
+\label{fig:costs}
+\end{figure}
+
+Table~\ref{tab:design} illustrates a practical distinction. The
+eight-counter low-mean design improves on its unrestricted counterpart
+by a factor of about 2.69. At twelve counters the factor for the
+reported unrestricted layout exceeds nine. Ties in the original objective
+can matter. We keep the first layout according to the implementation's
+deterministic local tie rule. The comparison refers to that selected
+optimizer. It gives no lower bound on the low-mean performance of all
+unrestricted optimizers.
+
+\subsection{Auditing the eight-counter result by hand}
+
+The selected ranges with their orders are
+\[
+    [0,0]_0,\quad[1,1]_0,\quad[2,9]_2,\quad[10,24]_2 .
+\]
+The first two count exact zero- and one-site observations. The other
+two each retain a count, a sum and a pair sum. A maximizing circuit
+for $f_7$ uses $(2,3,6,9)$. Its two laws are
+\[
+ P=\tfrac9{16}\dd_2+\tfrac7{16}\dd_6,\qquad
+ Q=\tfrac78\dd_3+\tfrac18\dd_9.
+\]
+Each has mean $15/4$ and expected pair count $57/8$. The two $f_7$
+values are $1281/76912$ and $499/19228$. Their absolute difference
+divided by $15/4$ is $13/5244$. Multiply each law by $8/125$ and
+add $117/125$ common mass at zero. The mean becomes $0.24$ and the
+new gap is
+\[
+                      \frac6{25}\frac{13}{5244}
+                      \simeq 0.000594966 .
+\]
+This witness proves the lower bound for the displayed design. The local
+score enumeration proves the matching upper bound. The partition
+recurrence supplies the remaining comparison against all competing
+eight-counter designs. These three checks establish distinct claims.
+
+\subsection{Sizing for a decision}
+
+For a width budget of ten parts per million the transition between
+twenty and twenty-one counters is strict. For a worst absolute error
+budget of ten parts per million a width of twenty suffices by taking
+midpoints. A threshold decision is different again. If the observed
+interval straddles a decision boundary, small width alone cannot select
+an action. An operator should predeclare which of these contracts the
+monitor is intended to support.
+
+Table~\ref{tab:size} changes $N$ while keeping $\mu$ fixed. This holds
+constant the expected \emph{number} of sites affected. The marginal
+probability for a uniformly chosen site therefore decreases as $N$
+grows. For twelve sites a small budget almost suffices for a full
+histogram. For 36 sites a given small number of failures is less
+consequential to a small random panel. These two effects can reverse
+the ordering of the rows as more counters are purchased.
+
+\begin{table}[htbp]
+\centering
+\caption{Low-mean optimum in parts per million at $\mu=0.24$.
+Columns give counter budgets. Each fleet is optimized separately.}
+\label{tab:size}
+\begin{tabular}{rrrrrr}
+\toprule
+Sites& 3 & 6 & 8 & 10 & 12\\
+\midrule
+12&16911.98&3030.30&1414.14&606.06&0.00\\
+24&7089.24&1510.61&594.97&280.56&140.53\\
+36&4501.72&915.15&469.82&163.36&96.93\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{An application with observed regional footprints}\label{sec:trace}
+
+A risk calculation needs an observation unit. Public status posts
+typically lack a denominator of healthy requests. A single public
+report may concern many services and many regions over different time
+intervals. Treating each service-region row as an independent outage
+would give the largest reports extra weight. Instead we ask a narrower
+and reproducible question. If every region mentioned within one group
+were flagged together, what fraction of hypothetical placements would
+lose a majority? This is a stress test on the breadth of regional
+mentions. There is no assertion that the named regions failed together,
+that all services in them failed, or that a blank location means a
+global failure.
+
+\subsection{A fixed panel and a transparent denominator}
+
+We used the public cloud impact table maintained by the @Large research
+group~\cite{archive}, pinned by revision and file digest in the artifact.
+The table has 15,120 rows across providers. We use only records whose
+provider field is \texttt{gcp}. We collapse all rows bearing the same
+\texttt{incident\_id} into a group and assign that group to the UTC
+year of the earliest start among its impact rows. We retain the groups
+assigned to 2023 or 2024, across all severity labels. We count groups
+of impact rows. For official event counts the archive recommends the
+separate incident table. This distinction matters when source-specific
+start times differ from event times.
+
+The chosen diagnostic panel contains eight regional codes per stratum.
+The exact codes are in Table~\ref{tab:panel}. Within each group we take
+the set of distinct exact matches to the panel. Broad descriptions,
+non-panel locations and missing strings do not add to the set. We
+separately record whether any row lacks a regional code. A group with
+no exact matches still contributes one observation. Several rows may
+mention the same region. Duplicates have no additional effect.
+The panel is a documented design choice for illustrating the mathematics.
+It is neither a random draw of locations nor a statement of product
+availability in the corresponding years.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The 24 matched region names. Concatenate the prefix and each
+suffix with a hyphen. Each column below lists four suffixes per row.}
+\label{tab:panel}
+\begin{tabular}{lll}
+\toprule
+Prefix & First four & Remaining four\\
+\midrule
+asia & east1, east2, northeast1, northeast2 & northeast3, south1, south2, southeast1\\
+europe & central2, north1, southwest1, west1 & west2, west3, west4, west6\\
+us & central1, east1, east4, east5 & south1, west1, west2, west3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $(a,e,u)$ be the resulting counts in the three strata. The scalar
+payoff uses $X=a+e+u$. As a separate placement comparison, draw
+one of eight sites uniformly and independently within each stratum.
+The exact majority-loss fraction for this policy is
+\begin{equation}
+ s(a,e,u)=\frac{ae+eu+ua}{64}-\frac{2aeu}{512}.
+ \label{eq:spread}
+\end{equation}
+This is the sum of three pair probabilities with the all-three event
+corrected from three copies to one. It requires more information than
+$X$. At $(8,0,0)$ the spread placement never loses a majority. At
+$(4,4,0)$ it does so with probability $1/4$ despite the identical total.
+No increase in the number of counters based solely on $X$ can resolve
+that distinction.
+
+\begin{table}[htbp]
+\centering
+\caption{Regional mention scenarios. All percentages refer to
+placements averaged equally over impact groups. The final column
+permits all 24 sites to be flagged whenever a group contains a blank
+region. It is an upper sensitivity endpoint for uniform triples.}
+\label{tab:data}
+\begin{tabular}{lrrrrrr}
+\toprule
+Year & Groups & Any blank & Mean $X$ & $f_3$ (\%) & Spread (\%) & Upper (\%)\\
+\midrule
+2023 &330&58&7.709&31.087&31.083&48.360\\
+2024 &161&40&5.994&22.914&22.547&47.759\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:data} shows close agreement of uniform and spread
+placement in the first aggregate. The preceding pair of examples
+explains why this agreement is contingent. The two summaries can conceal
+large and offsetting differences in individual scenarios. Variation
+between years can reflect changing publication and location practices.
+These data do not support a comparison of provider reliability or a
+trend in customer availability.
+
+\subsection{What the compressed summaries preserve}
+
+We compress the empirical law of $X$ under layouts from
+Theorem~\ref{thm:dp} and solve \eqref{eq:lp} afresh for each query.
+The low-mean designs are intentionally used outside their design
+region. The retrospective programs remain valid at any mean. We give
+the workload a further test by requesting the difference $f_7-f_3$
+after choosing layouts for the three individual queries.
+
+\begin{table}[htbp]
+\centering
+\caption{Retrospective probability-law bounds on the regional stress
+experiment under low-mean layouts. The $f_7$ column is a percentage.
+The last column gives percentage points. Full uses the uncompressed
+empirical counts. These are identification intervals with no sampling
+adjustment.}
+\label{tab:emp}
+\begin{tabular}{llrr}
+\toprule
+Year& Budget & $f_7$ & $f_7-f_3$\\
+\midrule
+2023 &3 &$[25.7398,38.5023]$ &$[-3.0543,3.0543]$\\
+&6 &$[30.3407,31.7218]$ &$[-0.9840,0.8009]$\\
+&8 &$[30.5085,31.5550]$ &$[-0.9558,0.6314]$\\
+&12&$[31.1414,31.2067]$ &$[-0.0112,0.1656]$\\
+&16&$[31.1468,31.1927]$ &$[0.0536,0.1050]$\\
+&Full&31.1767&0.0895\\
+\midrule
+2024 &3 &$[17.8773,31.8408]$ &$[-3.3967,3.3967]$\\
+&6 &$[21.0121,22.4827]$ &$[-2.1064,-0.4780]$\\
+&8 &$[21.1953,21.9193]$ &$[-1.9432,-0.8820]$\\
+&12&$[21.5271,21.5969]$ &$[-1.4155,-1.2946]$\\
+&Full&21.5671&$-1.3468$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the 2024 stress population, three global moments including the
+count leave the sign undecided. Six counters certify a negative sign
+in the probability-law calculation. In the 2023 population, even
+twelve counters leave zero in the interval, while sixteen certify
+a positive sign. The full-count difference in that year is less than
+a tenth of a percentage point. These signs describe performance under
+the specified regional flagging convention. An actual placement decision
+would first require evidence about simultaneous service unavailability
+and the information missing from the records.
+
+For the 2024 $f_7$ query, four counters optimized with no mean promise
+give $[18.1677,25.7434]$ percent, compared with
+$[19.4540,30.0282]$ percent from the low-mean design. At eight
+counters the low-mean design gives width about $0.724$ percentage
+points and the unrestricted design about $0.908$. No single design
+uniformly wins every retrospective comparison. Long histories with
+many ordinary observations and samples selected precisely because
+something went wrong are different target populations.
+
+\section{Missing measurements and a second reporting channel}
+\label{sec:damage}
+
+A fleet monitor is itself a distributed service. During a disruption
+some windows may never be recorded. Even if the stored summary is
+lossless, a subset selected for being easy to observe can systematically
+understate risk. We separate two cases depending on whether a total
+failure count survives in a second reporting channel.
+
+\subsection{Missing windows with unknown contents}
+
+Suppose a known fraction $\eta$ of the target population is missing,
+and the remaining fraction has exact bounds $[L,U]$ for a quorum
+loss. With no constraint on the missing counts, the sharp interval is
+\begin{equation}
+                  [(1-\eta)L,\ (1-\eta)U+\eta].
+ \label{eq:missing}
+\end{equation}
+The endpoints are achieved by combining the corresponding observed
+extremizer with missing counts all zero or all $N$. Independence of
+missingness and failure has no role here. For a signed comparison,
+replace the contributions $0,1$ from the missing portion by the minimum
+and maximum of its payoff table.
+
+A width target of ten parts per million requires the missing fraction
+itself to be at most ten parts per million, even when the observed
+distribution is known exactly. For a monitor whose conditional width
+is $w$, the full width is $w+\eta(1-w)$. At $w=9.964$ parts per
+million, only about $0.036$ parts per million remain for completely
+unconstrained erasures before the ten-part budget is exhausted.
+The correct engineering priority can be recording the denominator.
+
+The final column of Table~\ref{tab:data} uses a related, more specific
+calculation. When a group contains a blank regional code, retain the
+already confirmed set and allow any superset up to the full panel.
+The lower contribution is $f_3(x)$ and the upper contribution is one
+by monotonicity. All other groups contribute their recorded value.
+These are sharp under the stated completion rule. The width in 2024
+is about 24.84 percentage points, far larger than the small change
+between two hypothetical placement strategies in the table.
+This is a sensitivity calculation conditional on a permissive rule
+for blanks. Missing strings need not indicate missing disruption.
+
+\subsection{A total counter survives}
+
+Assume now that the overall mean $\mu$ is known exactly from a
+separate complete count. We also observe the fraction missing and the
+usual summary on the retained part. The retained mean is determined by
+that summary. Subtracting from the overall count gives a conditional
+mean for the lost part. Define $A_0$ to be the layout consisting of
+a single global mass and sum. Write $H=H_{A,f}$ and $G=H_{A_0,f}$.
+
+\begin{theorem}[Width with a surviving total]\label{thm:missing}
+For $0<\eta<1$, the largest width before seeing the retained
+summary, conditional on $(\mu,\eta)$, is
+\begin{equation}
+ \max_{z\in J}
+ \left[(1-\eta)H\left(\frac{\mu-z}{1-\eta}\right)
+                  +\eta G\left(\frac z\eta\right)\right],
+ \qquad
+ J=[\max(0,\mu-(1-\eta)N),\min(\mu,\eta N)] .
+ \label{eq:split}
+\end{equation}
+It suffices to test the values $z=\eta a$ for vertices $a$ of $G$
+and $z=\mu-(1-\eta)b$ for vertices $b$ of $H$, restricted to $J$.
+Here vertices are indexed by their mean coordinates.
+\end{theorem}
+
+\begin{proof}
+Let $z$ be the unconditional contribution of the missing part to the
+mean. The two possible underlying histories have the same observed
+counters and the same complete total, so $z$ agrees between them.
+The requirement that each conditional mean lie in $[0,N]$ gives $J$.
+Conditional on $z$ the two parts can be optimized separately. Mixing
+attaining pairs on the reported and missing parts with the prescribed
+weights realizes the sum and preserves all observations. This proves
+\eqref{eq:split}. Each summand is piecewise linear. The candidate
+list includes the interval endpoints and every breakpoint of the sum.
+An affine segment takes its maximum at an endpoint.
+\end{proof}
+
+For $\eta=0$ the answer is $H(\mu)$ and for $\eta=1$ it is $G(\mu)$.
+The same derivation works if the damaged channel preserves more than
+a sum and its own width function is available. If missingness is
+restricted by a mechanism linking the two portions, the separate
+witnesses may become infeasible and the formula gives an outer bound.
+
+\begin{table}[htbp]
+\centering
+\caption{The surviving-total calculation for $f_7$, $N=24$, $\mu=0.24$
+and the eight-counter low-mean layout. The complete mean comes from an
+extra channel. The last column is a maximizing conditional mean among
+missing observations, not a measured mean.}
+\label{tab:lost}
+\begin{tabular}{rrr}
+\toprule
+Missing fraction & Width (parts per million) & Missing mean\\
+\midrule
+0&594.966&---\\
+$10^{-6}$&595.251&7\\
+$10^{-4}$&623.485&7\\
+$10^{-3}$&880.157&7\\
+$10^{-2}$&3446.883&7\\
+$10^{-1}$&13025.449&2.4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An independent total is useful even when the damaged channel
+otherwise conveys nothing. At $\eta=10^{-3}$, missingness alone in
+\eqref{eq:missing} contributes 1,000 parts per million. With the
+complete total, the worst combined width in Table~\ref{tab:lost}
+is about 880.2 parts per million. A robust design should compare
+the cost and independence of the second channel against the cost of
+more local counters. The table does not charge its extra counter to
+the eight-counter layout.
+
+\section{Extending the workload beyond a fixed list}
+
+A future client may request a more stringent threshold than the three
+majorities in the experiment. One can rerun the design with the expanded
+workload. A different option is to cover an entire shape class.
+For $0\le\lambda\le1$ consider nondecreasing response tables with
+$f(0)=0$, $f(N)\le1$ and $\Delta f(x)\le\lambda$.
+By \eqref{eq:diff}, the choice $\lambda=r_{\max}/N$ includes
+all quorum policies with $r\le r_{\max}$. No particular probability
+formula is required of the other responses.
+
+For a circuit pair define
+\[
+ T_i=P_C(X\ge i)-Q_C(X\ge i),\qquad 1\le i\le N .
+\]
+If $s_i=f(i)-f(i-1)$ then
+\[
+   P_C f-Q_C f=\sum_{i=1}^{N}s_i T_i,\qquad
+          0\le s_i\le\lambda,\qquad \sum_i s_i\le 1 .
+\]
+The largest signed value follows by assigning weight in decreasing
+order of positive $T_i$, up to the cap $\lambda$ at each coordinate,
+until the unit budget or all positive entries are exhausted. Repeat
+with $-T_i$ and take the larger result. For a proof, move any weight
+on a smaller coefficient to a larger one with spare capacity. Such a
+move can only increase the objective. Negative coefficients need
+never receive weight. Iteration gives the stated rule, including the
+case of a partially filled last coordinate.
+
+This calculation replaces the inner workload maximum in
+\eqref{eq:local}. Maximizing over the response and the local circuits
+commutes, since both are maxima over a Cartesian product. It therefore
+yields the exact robust partition objective at low means, and likewise
+for an unrestricted mean. With $\lambda=1$ the replacement is
+$\max_i |T_i|$, the discrepancy in cumulative probabilities.
+For the circuit $(2,3,6,9)$ the positive part of $T_i$ is $5/16$ on
+$i=4,5,6$. Negative values are $-9/16$ at $i=3$ and $-1/8$ on
+$i=7,8,9$. Thus the unrestricted monotone class has gap $9/16$
+on that witness, whereas the selected $f_7$ gap is just
+$(15/4)(13/5244)$. A promise to answer every conceivable monotone
+question can be far more expensive than a promise about small panels.
+
+There is a subtlety for the intermediate-mean envelope of
+Theorem~\ref{thm:hull}. Replacing the ordinate of every circuit by
+its individually best query and then interpolating could use different
+queries at the two ends of a segment. If the same query must be
+evaluated throughout, this is only an upper bound. For a finite list,
+construct separate envelopes and take their pointwise maximum. The
+low-mean and unrestricted design objectives avoid this issue because
+a single nontrivial witness suffices.
+
+\section{What to implement, and what to measure next}
+\label{sec:implement}
+
+\subsection{Counter cost is a contract}
+
+For a service with $T\le10^9$ observations and $N=24$, an unsigned
+accumulator whose maximum per observation is $M$ requires
+$\lceil\log_2(TM+1)\rceil$ bits in the worst case. Table~\ref{tab:bits}
+illustrates the difference between row count and storage cost.
+A direct policy counter adds the numerator of \eqref{eq:pay} on each
+observation and divides by $T\binom Nr$ at query time. A table lookup
+makes each update inexpensive for this small fleet.
+
+\begin{table}[htbp]
+\centering
+\caption{Safe unsigned sizes for one billion windows at 24 sites.
+The direct counters are exact for the indicated known policies.}
+\label{tab:bits}
+\begin{tabular}{lrr}
+\toprule
+Increment & Maximum & Bits\\
+\midrule
+Window indicator &1 &30\\
+Failure count &24 &35\\
+Failure pair count &276 &39\\
+Three-site numerator &2024 &41\\
+Five-site numerator &42504 &46\\
+Seven-site numerator &346104 &49\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+If three majority queries are the entire product requirement, the
+three numerators and one count fit easily into four 64-bit integers.
+They recover the three probabilities and every linear combination
+exactly. If every quorum up through seven sites must be answered,
+the global binomial moments from zero through seven suffice by
+\eqref{eq:binomial}. For these numerical parameters the largest of
+their single-window increments is $\binom{24}{7}=346104$, so eight
+64-bit counters suffice for that broader task too.
+
+These alternatives materially change the recommendation. In a greenfield
+service at this scale we would first test the direct or higher-moment
+design. The local method is pertinent when collectors permit low-order
+range summaries only, when ranges serve other diagnostic users, or when
+a legacy export is already the only data available. The exact-width
+calculation provides a way to audit the loss imposed by that interface.
+The paper's twenty-one-counter figure is conditional on this interface.
+It should never be read as a universal minimum for predicting quorums.
+
+In a production collector, partition metadata, atomic updates,
+counter rollover, out-of-order windows and per-shard denominators
+also consume resources. Merge counters only for disjoint windows
+under the same site definition, range boundaries, quorum convention
+and polling schedule. Summing failed-site counts across separate
+subfleets does not in general reconstruct the required pair counts
+per window. The cross-products depend on simultaneous values.
+An incident that prevents the collection of the denominator should be
+logged independently of the monitored service if the organization
+wants the guarantee in Theorem~\ref{thm:missing}.
+
+\subsection{Time, sampling and operational exposure}
+
+Let $A_t$ indicate quorum loss in window $t$. For equally weighted
+windows, linearity alone gives
+$\E\sum_{t=1}^T A_t=\sum_{t=1}^T\PP(A_t=1)$.
+If all marginals equal $\rho$, then without further temporal structure
+the chance of at least one failed window lies between $\rho$ and
+$\min(1,T\rho)$. The lower bound follows by inclusion of any one event
+and the upper by a union bound. Both are attainable in the unrestricted
+event model. Use identical events for the lower bound and intervals
+of length $\rho$ laid end to end modulo one on a uniform circle for the
+upper. A one-window risk does not by itself price an annual incident.
+
+For a fixed historical sequence, our intervals describe which past
+payoffs are consistent with a summary. A forecast needs additional
+assumptions about the stability of the failure process, the sampling
+scheme and any change in placement. Where windows have unequal business
+value the same proofs apply to a law weighted by request volume or by
+time, provided the counters preserve those weights. Simple integer
+bit budgets then need adjustment. If a policy affects how many requests
+arrive, even the chosen weights may change under the counterfactual.
+
+A deployment evaluation should therefore store a validation sample
+of synchronized, label-preserving measurements. First compare the
+random-panel prediction to the actual placement rule on that sample.
+Then compare the aggregate interval to the complete count payoff.
+Finally examine runs of failure and discrepancies between polling and
+request time. A mismatch at the first stage diagnoses a placement or
+measurement problem. A mismatch at the second, with exact counters
+and the same weights, diagnoses a calculation or data defect. The third
+stage answers a different temporal question and requires its own model.
+
+\section{Prior work and contribution boundary}
+
+The first literature pass focused on event-count probabilities and
+finite exchangeability. Gao and Pr\'ekopa~\cite{gao} study sharp bounds
+for at least and exactly a specified number of events using binomial
+moments and linear programming. Zaigraev and Kaniovski~\cite{zk}
+bound threshold probabilities of exchangeable Bernoulli sequences
+using correlation information. These precedents cover the central idea
+that low-order aggregate constraints can leave threshold probabilities
+partially identified. Our finite-fleet calculation evaluates a random
+subpanel of a larger measured population. The elementary shortcut in
+Section~\ref{sec:pair} is a discrete polynomial certificate within this
+established tradition. Ramachandra and Natarajan~\cite{rn} give the
+panel-only benchmark. The bound in Theorem~\ref{thm:extension}
+uses the variance remainder of Liao and Berg~\cite{liao}. The additional
+step is the matching integer construction with the hypergeometric
+correction at fixed panel size.
+
+A second pass approached the question through moment matching,
+approximation, elementary vectors and histogram design. Wu and
+Yang~\cite{wu} develop the connection between best polynomial
+approximation and pairs of distributions with matching moments.
+M\"uller and Regensburger~\cite{mr} describe conformal decompositions
+into elementary vectors. Lemma~\ref{lem:decomp} is a direct specialization
+of this principle with local Vandermonde constraints. Histogram
+construction has a substantial dynamic programming literature, including
+Guha, Koudas and Shim~\cite{guha}. The last-interval recurrence is a
+standard design technique.
+
+The narrower contribution studied here is the combination of a fixed
+common mean, a finite list of realizable local witnesses, the resulting
+initial slope, and its use as a design loss for a family of quorum
+queries under a low-order range interface. The parity cutoff, explicit
+policy reversal, two-channel calculation and regional stress test are
+ways to evaluate that combination. The work does not claim priority
+for the underlying moment, decomposition or partition methods.
+The searches are scoped comparisons rather than an exhaustive novelty
+determination. The previous paper on checkpoint schedules in this
+series~\cite{paper10} asks when useful progress accumulates under
+interruptions. Here the observable is simultaneous site loss. Connecting
+these questions would require a time model that neither the static
+counts nor the public footprint data supply.
+
+\section{Reproducibility and checks}
+
+The artifact contains the exact arithmetic in \texttt{risk.py} and the
+study driver in \texttt{study.py}. From this paper's directory the
+following commands use only Python's standard library for the numerical
+replication and a local TeX installation for the final document.
+\begin{verbatim}
+python3 -B -m unittest -q test_risk
+python3 -B study.py --check
+python3 -B extension.py --check
+tectonic --only-cached main.tex
+\end{verbatim}
+The last invocation assumes the required TeX files are already cached.
+The checks include exhaustive small-panel counts, forward differences,
+binomial inversion, sparse support feasibility, circuit moment
+identities, direct enumeration of partitions, integer histories,
+parity cutoffs, erasures and the monotone workload calculation.
+The drivers check the exact rational rows, including 94 population
+maxima and five finite-extension witnesses, and both vector figures.
+Floating-point conversions occur when positioning the drawing and
+formatting displayed decimals. Tables in the text are rounded to the
+nearest indicated precision and are not directed-rounding certificates.
+Use the fractions in the artifact for operational threshold comparisons.
+
+The included \texttt{footprint.csv} has 103 distinct combinations of
+year, three stratum counts and a blank indicator, each with its group
+multiplicity. These rows suffice to replicate all empirical calculations.
+An optional independent extraction path in \texttt{source.py} uses
+PyArrow to check the pinned upstream Parquet file against its recorded
+digest and reconstruct the aggregate. It requires access to the
+upstream file. The ordinary replication uses the released aggregate and
+makes no network requests. The public data reflect reporting decisions,
+grouping conventions and coverage limitations of the archive.
+
+\section{Conclusion}
+
+A rare concentration of simultaneous failures can reverse a replication
+comparison even with exact pairwise independence. The first response
+should be to bound the signed difference under one common population.
+If the available summary leaves that difference undecided, the
+common-mean envelope supplies both an explicit pair of incompatible
+explanations and a way to compare better monitoring designs.
+
+The practical decision depends on what the collector can change.
+Fixed queries favor direct counters. Flexible low-order exports benefit
+from choosing ranges using the failure budget rather than treating all
+counts equally. A missing denominator or a placement policy that depends
+on geography can overwhelm either improvement. In those cases the
+highest-value measurement may be a surviving total or a set of stratum
+counts.
+
+\paragraph{Status and disclosure.}
+Working paper pending author and independent review. ChatGPT assisted
+with literature review, mathematical development, programming,
+data aggregation and manuscript preparation. The numerical examples
+are reproducible model calculations. No operational service guarantee,
+priority claim or endorsement by the organizations mentioned is implied.
+
+\begin{thebibliography}{99}
+\bibitem{note}
+Anthropic, Claude.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000201-delsarte-lp-limit/README.md}{Note 000201, opening motivation}.
+\emph{Crypto Notes}, revision \texttt{a9d52cd}. Used for the question
+of realizability only.
+
+\bibitem{etcd}
+etcd project.
+\href{https://etcd.io/docs/v3.3/faq/}{Frequently asked questions}.
+Version 3.3 documentation, sections on quorum and failure tolerance.
+
+\bibitem{gao}
+L. Gao and A. Pr\'ekopa.
+\href{https://files.ele-math.com/articles/mia-05-35.pdf}{Lower and upper
+bounds for the probability that at least $r$ and exactly $r$ out of $n$
+events occur}. \emph{Mathematical Inequalities \& Applications}
+5(2), 315--333, 2002.
+
+\bibitem{zk}
+A. Zaigraev and S. Kaniovski.
+\href{https://doi.org/10.1016/j.spl.2010.02.023}{Exact bounds on the
+probability of at least $k$ successes in $n$ exchangeable Bernoulli
+trials as a function of correlation coefficients}.
+\emph{Statistics \& Probability Letters} 80, 1079--1084, 2010.
+
+\bibitem{rn}
+A. Ramachandra and K. Natarajan.
+\href{https://doi.org/10.1137/21M1408294}{Tight Probability Bounds with
+Pairwise Independence}. See also \href{https://arxiv.org/abs/2006.00516}{the preprint},
+Section 4.1.
+
+\bibitem{liao}
+J. G. Liao and A. Berg.
+\href{https://doi.org/10.1080/00031305.2017.1419145}{Sharpening Jensen's
+Inequality}. The American Statistician, 2019.
+
+\bibitem{wu}
+Y. Wu and P. Yang.
+\href{https://doi.org/10.1214/17-AOS1665}{Chebyshev polynomials,
+moment matching, and optimal estimation of the unseen}.
+\emph{Annals of Statistics} 47(2), 2019.
+
+\bibitem{mr}
+S. M\"uller and G. Regensburger.
+\href{https://doi.org/10.3389/fgene.2016.00090}{Elementary vectors and
+conformal sums in polyhedral geometry and their relevance for metabolic
+pathway analysis}. \emph{Frontiers in Genetics} 7, article 90, 2016.
+
+\bibitem{guha}
+S. Guha, N. Koudas and K. Shim.
+\href{https://www.cs.emory.edu/~cheung/Courses/584/Syllabus/papers/Histogram/2005-Guha-Histogram.pdf}{Approximation and streaming algorithms for
+histogram construction problems}. Author manuscript.
+
+\bibitem{archive}
+@Large Research.
+\href{https://github.com/atlarge-research/cloud-uptime-archive/blob/ba6cfa042e36215b412a092d4f23227de11ce918/traces/cloud_README.md}{Cloud Uptime Archive, public cloud incident and impact documentation}.
+Revision \texttt{ba6cfa0}, file \texttt{traces/cloud\_impacts.parquet}.
+
+\bibitem{paper10}
+E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/10-replay-budgets}{Checkpointing Under Deadlines and Write Budgets}.
+Working paper 10, 2026.
+\end{thebibliography}
+\end{document}

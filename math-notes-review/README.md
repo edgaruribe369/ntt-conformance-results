@@ -2,9 +2,11 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop ten questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
+These papers develop twelve questions inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
 
-Start with the newest studies on [certified attention decisions](09-certified-attention/main.pdf) and [checkpoint budgets](10-replay-budgets/main.pdf). See the [two-pass literature comparison](PRIOR-WORK-5.md) and [222-note screening register](screening-5.csv). Earlier comparisons cover [papers 7 and 8](PRIOR-WORK-4.md) ([screening](screening-4.csv)), [papers 5 and 6](PRIOR-WORK-3.md) ([screening](screening-3.csv)) and [papers 3 and 4](PRIOR-WORK-2.md) ([screening](selection.csv)).
+Start with [the critical checkpoint budget](11-critical-checkpoints/main.pdf) and [quorum risk from limited telemetry](12-quorum-risk/main.pdf). The [two-pass literature comparison](PRIOR-WORK-6.md) explains the overlap with known results. The [222-note screening register](screening-6.csv) distinguishes title screening from closer reading.
+
+Earlier comparisons cover [papers 9 and 10](PRIOR-WORK-5.md) ([screening](screening-5.csv)), [papers 7 and 8](PRIOR-WORK-4.md) ([screening](screening-4.csv)), [papers 5 and 6](PRIOR-WORK-3.md) ([screening](screening-3.csv)) and [papers 3 and 4](PRIOR-WORK-2.md) ([screening](selection.csv)).
 
 ## 1. Optimal Bernoulli Schedules for the Boolean OR Function
 
@@ -123,6 +125,22 @@ In a scenario with 180 useful minutes, eight admitted writes and a 228-minute re
 - [Worst-case reserves](10-replay-budgets/reserve.csv) and [combined requirements](10-replay-budgets/guarded.csv) distinguish a hard guarantee from the probability of finishing.
 - [Timing sensitivity](10-replay-budgets/timing.csv) and [changed hazards](10-replay-budgets/shift.csv) examine whether a decision survives incorrect assumptions.
 
+## 11. The Critical Write Budget for Checkpoint Recovery
+
+[PDF, 21 pages](11-critical-checkpoints/main.pdf) · [LaTeX](11-critical-checkpoints/main.tex) · [Solver and tests](11-critical-checkpoints) · [Note 162](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000162-ram-time-in-less-space/README.md)
+
+Paper 10 left open how the extra time needed for recovery changes when the write quota grows with the square root of the work-to-save ratio. The new paper proves a finite error bound and a power law for the last writes before saturation. With two interruptions the exponent is $(5+\sqrt5)/2$.
+
+In a three-hour scenario informed by public storage timings, 28 write attempts miss a 21-minute reserve and 29 meet it by two seconds. Increasing save time from 12 to 15 seconds raises the minimum to 35. See [3,636 finite scheduling cases](11-critical-checkpoints/scenarios.csv), [464 rigorous intervals](11-critical-checkpoints/enclosures.csv) and [the admission tool](11-critical-checkpoints/plan.py). The storage measurements provide cost scales. The guarantee requires bounds on actual durations.
+
+## 12. How Much Failure Telemetry Does a Quorum Need?
+
+[PDF, 23 pages](12-quorum-risk/main.pdf) · [LaTeX](12-quorum-risk/main.tex) · [Code and tests](12-quorum-risk) · [Note 201](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000201-delsarte-lp-limit/README.md)
+
+A 24-site model with 1% marginal failure and pairwise independence allows a seven-member majority to fail between zero and 214.04 times per million on average. Full independence gives 0.342. With identical measured pair statistics, moving from three replicas to seven can either help or hurt. The paper derives the full range of disagreement at a fixed mean and optimizes which local counters to retain.
+
+The [population-size study](12-quorum-risk/extension.csv) shows how the worst case changes when a panel must fit a larger exchangeable fleet. See [attaining distributions](12-quorum-risk/independence.csv), [counter designs](12-quorum-risk/design.csv) and [missing-data sensitivity](12-quorum-risk/erasures.csv). The applied study uses 491 public cloud impact groups as hypothetical stress cases. Regional mentions alone cannot measure service downtime.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -139,6 +157,7 @@ python3 -B verify-next.py     # papers 3 and 4
 python3 -B verify-third.py    # papers 5 and 6
 python3 -B verify-fourth.py   # papers 7 and 8
 python3 -B verify-fifth.py    # papers 9 and 10
+python3 -B verify-sixth.py    # papers 11 and 12
 ```
 
 To rebuild the PDFs with Tectonic, keep each main source beside its figures. Rebuilding a PDF may change its byte hash.
@@ -160,8 +179,10 @@ tectonic 07-sequential-majority/main.tex
 tectonic 08-polarizer-stacks/main.tex
 tectonic 09-certified-attention/main.tex
 tectonic 10-replay-budgets/main.tex
+tectonic 11-critical-checkpoints/main.tex
+tectonic 12-quorum-risk/main.tex
 ```
 
-[Checksums](SHA256SUMS) · [Literature comparison for the first nine papers](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)
+[Checksums](SHA256SUMS) · [Initial literature comparison](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)
 
 ChatGPT assisted with research, proof development, writing and implementation. These are GitHub working papers. No arXiv endorsement, peer review, priority claim or cryptographic security conclusion is implied.
