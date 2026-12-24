@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+pdftitle={Which Tests Still Count?},pdfauthor={Edgar Uribe}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\F}{\mathbb F}
+\title{\vspace{-1em}\textbf{Which Tests Still Count?}\\[4pt]\large Rank Certificates for Post-Quantum Migration Gates}
+\author{Edgar Uribe}
+\date{December 24, 2026\\\small Research preprint, version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+A migration gate can have several conformance obligations that constrain the same arithmetic residual. Counting each obligation separately can overstate the measurements required. Replacing obligations by equal ranks can erase a required direction. We give an exact, polynomial-time criterion for compiling multi-exit obligations into singleton-exit subspaces on a prerequisite ideal lattice. The canonical compilation is the greatest singleton-representable subspace map dominated by the original map. On rejection, a feasible gate and a dual separating vector identify the lost requirement. A local diamond test separately characterizes submodularity of remaining rank. In a pinned extraction of OpenSSL 3.5.10 ML-KEM scalar multiplication, a joint plan uses two fresh vector calls where a best coordinated union of independently optimal task plans uses four under the same support promise. With a complete prior receipt that stronger baseline ties the joint plan at one call. A restricted catalog requires two calls despite a per-lane rank deficit of one. Three local compiler profiles yield 55,680 successful coordinate comparisons across 219 calls. The conformance observations and call counts are measured. Gate policies and catalog constraints are modeled.
+\end{abstract}
+
+\noindent\textbf{Keywords.} post-quantum migration, software evidence, distributive lattices, finite-field rank, conformance, ML-KEM.
+
+\section{Introduction}
+NIST IR~8547 describes the transition to post-quantum key establishment and signatures \cite{nist8547}. FIPS~203 specifies ML-KEM and its polynomial arithmetic \cite{fips203}. A staged migration workflow may use implementation checks, protocol interoperability tests and configuration reviews on different schedules. Their observations have separate scopes. Two workflows can test overlapping arithmetic requirements on the same build, while similar tests of different builds can constrain different residuals.
+
+Previous work expresses intermediate migration states as prerequisite ideals \cite{ready} and analyzes when objectives with additive test costs have exact graph-cut representations \cite{algebra}. Previous source-level work proves when a small set of shared evaluations verifies a finite-field computation under an established sparse-support promise \cite{probes}. Here we ask which exact \emph{spaces of pending equations} must be preserved at every gate after accounting for prior observations. A single measurement along $(1,0)$ constrains a different direction from a single measurement along $(0,1)$ even though both ranks are one.
+
+Our main result checks whether complex obligation exit sets can be replaced by singleton exit sets while preserving the required subspaces. It produces a gate-level witness when simplification fails. A separate local inequality distinguishes cases in which the rank objective remains submodular regardless of exact span preservation. The experiment connects both concepts to build-specific observations on a public arithmetic source extraction. We distinguish additional scalar equations, actual full-vector calls, and elapsed time. The study computes the first from the model and counts the second by replay.
+
+\section{Residuals and observation scope}
+Let $V$ be a finite-dimensional vector space over a field $K$. An unknown residual $v\in V$ describes disagreement with a specified reference under a valid structural model for one artifact. A trusted zero observation is an equation $s(v)=0$ for $s\in V^*$. Let $S_0$ be the span of accepted prior zero observations and $B$ a target row space. A missing observation contributes no row. An observed discrepancy remains an explicit policy failure and is not converted into a zero observation.
+
+\begin{proposition}[Implication and scalar deficit]\label{prop:deficit}
+Every residual consistent with $S_0$ satisfies $B$ precisely when $B\subseteq S_0$. The minimum number of additional freely selectable scalar observations needed to span $B$ together with $S_0$ is
+\[
+\delta(B\mid S_0)=\dim(S_0+B)-\dim S_0.
+\]
+\end{proposition}
+\begin{proof}
+Containment implies the claim by linearity. Otherwise, extend a basis of $S_0$ by a row $b\in B\setminus S_0$ and complete it to a basis of $V^*$. The dual vector evaluating to one on $b$ and zero on all remaining basis elements satisfies every prior equation but not the target. Each scalar observation adds at most one quotient dimension, and lifts of a quotient basis attain the bound.
+\end{proof}
+This is the linear target observability criterion applied to a static residual \cite{montanari}. When physical probes are grouped or restricted, the deficit is a statement about scalar equations. For example, over $\F_2$, the target $(1,0)$ has deficit one with no prior rows. If only $(0,1)$ and $(1,1)$ are available, both observations are needed. Conversely one vector call may supply many independent scalar rows.
+
+The identity of the residual includes the compiled artifact, reference, input representation, feature model and relevant configuration. If observations refer to different artifact identities $a$, the default model uses the direct sum $\bigoplus_a V_a$. A row for one identity has zero components in the other summands and cannot establish an equation there. Equivalence between different artifacts would require a separate justified mapping. In-toto test-result and SLSA build-provenance formats encode related identity and evidence concepts \cite{intoto,slsa}. The experiment uses trusted local outputs with artifact and scope digests.
+
+\section{Exact compilation on prerequisite ideals}
+A finite poset $P$ represents events and prerequisites. A gate $I$ is an order ideal, so $e\in I$ implies $u\in I$ for all $u\le e$. If a forced ideal $I_0$ is required, remove it from $P$ and discard obligations that already exit in $I_0$. Ideals of the residual poset then correspond to gates containing $I_0$. Other hard feasibility families need separate treatment because maximal avoidance ideals can be infeasible.
+
+Obligation $t$ requires a subspace $B_t$ and is pending when $I\cap F_t=\varnothing$, where $F_t$ is its exit set. The empty exit set represents a permanent obligation. An exit represents a policy-verified transition that retires a requirement. All spaces below lie in $V^*/S_0$, and $B_t$ denotes the image of the original subspace. Define
+\[
+ W(I)=\sum_{t:I\cap F_t=\varnothing}B_t,\qquad d(I)=\dim W(I).
+\]
+These maps are antitone. Define $J_F=P\setminus\uparrow F$, the greatest ideal avoiding $F$, including $J_\varnothing=P$. Write $J_e=J_{\{e\}}$. Set
+\[
+ C=W(P),\quad D_e=W(J_e),\quad G(I)=C+\sum_{e\notin I}D_e.
+\]
+A singleton representation has the form $S(I)=A+\sum_{e\notin I}X_e$ with fixed spaces $A,X_e$.
+
+\begin{theorem}[Exact singleton compilation]\label{thm:compile}
+$G$ is the pointwise greatest singleton representation with $G(I)\subseteq W(I)$ at every gate. The following are equivalent.
+\begin{enumerate}
+\item $W$ has an exact singleton representation.
+\item $W(I)=G(I)$ at every gate.
+\item $B_t\subseteq C+\sum_{f\in F_t}D_f$ for every obligation.
+\item $W(A\cap B)=W(A)+W(B)$ for every pair of gates.
+\end{enumerate}
+If obligation $t$ fails condition 3, $J_{F_t}$ is a feasible gate at which at least one of its target rows lies in $W$ outside $G$.
+\end{theorem}
+\begin{proof}
+If $e\notin I$, then $I\subseteq J_e$ and $D_e\subseteq W(I)$. Thus $G\subseteq W$. For any singleton representation $S\subseteq W$, evaluation at $P$ gives $A\subseteq C$ and evaluation at $J_e$ gives $X_e\subseteq D_e$. Therefore $S\subseteq G$, proving maximality and equivalence of 1 and 2.
+
+If $f\le e$ then $D_e\subseteq D_f$. Every element outside $J_F$ lies above an element of $F$. Hence $G(J_F)=C+\sum_{f\in F}D_f$. Obligation $t$ is pending at $J_{F_t}$, so 2 implies 3 and a failed inclusion witnesses failure at that gate. If 3 holds, every pending obligation at $I$ has its exits outside $I$, so it contributes only rows in $G(I)$. This proves 3 implies 2.
+
+Singleton maps convert meets to sums because an event absent from the intersection is absent from at least one input. This proves 1 implies 4. The equality $I=\bigcap_{e\notin I}J_e$ and the empty-meet convention imply that 4 gives 2.
+\end{proof}
+
+The meet decomposition is standard for a finite distributive lattice \cite{birkhoff}. The row-wise recognition consequence uses only the $n+1$ canonical spaces and containment checks on the original input. With explicit field rows, prerequisite closure and elimination take polynomially many operations. For a gate query only minimal elements of $P\setminus I$ matter, since larger elements add subspaces already contained in those of the minimal elements. The same reduction applies to each $F_t$. Thus at most the width of $P$ plus one summands are needed for a compiled gate evaluation.
+
+A rejection certificate consists of a row, its obligation identifier and a gate. In original coordinates a separating vector must annihilate the lifted basis $S_0+G(J_{F_t})$ and evaluate nonzero on the original target row. Our checker constructs this witness using the combined basis. In case of failure the original obligations remain necessary. The singleton minorant can omit required directions. There is in general no least singleton majorant. For two incomparable events $a,b$, a single line with exit $\{a,b\}$ is dominated by assigning the line either only to $a$ or only to $b$. Their pointwise intersection is the original, non-representable map. A least majorant would have to equal that intersection.
+
+\section{Local curvature of the rank objective}
+At a gate $I$, let $a,b$ be distinct events individually addable while retaining ideal closure. Split pending obligations by whether their exit sets meet $\{a,b\}$ in neither event, only $a$, only $b$, or both. Quotient by the first group's span. Let $U,V,X$ be the resulting spans of the other three groups.
+
+\begin{theorem}[Local criterion]\label{thm:diamond}
+The rank slack on this diamond is
+\[
+\begin{split}
+&d(I+a)+d(I+b)-d(I)-d(I+a+b)\\
+&\quad=\dim(U\cap V)-\bigl(\dim(U+V+X)-\dim(U+V)\bigr).
+\end{split}
+\]
+Rank is submodular on the ideal lattice exactly when this expression is nonnegative on every diamond.
+\end{theorem}
+\begin{proof}
+After taking the quotient, the four ranks are $\dim(U+V+X)$ at $I$, $\dim V$ at $I+a$, $\dim U$ at $I+b$, and zero at the top. The dimension identity for $U,V$ proves the formula. Necessity applies submodularity to $I+a,I+b$.
+
+For sufficiency let $I\subseteq J$ and let $a\notin J$ be addable at $I$. Grow $I$ to $J$ in prerequisite-first order. Event $a$ stays addable and each step forms a diamond with it, so its marginal at $I$ is at least its marginal at $J$. Add $A\setminus B$ in prerequisite-first order to both $A\cap B$ and $B$. Summing these marginal inequalities proves submodularity.
+\end{proof}
+A supplied chain partition of lengths $\ell_1,\ldots,\ell_w$ bounds the number of candidate gates by $\prod_i(\ell_i+1)$ via chain prefixes. Each gate has at most $w$ addable events, giving $\binom w2$ diamonds per valid gate. This bounds exhaustive verification at bounded width and does not replace the polynomial recognition algorithm for exact compilation.
+
+Exact singleton compilation implies rank submodularity. The converse fails. On two incomparable events, let both singleton groups require the same line $L$, and let the both-exit group require an independent line $M$. The ranks are $(2,1,1,0)$ from bottom to top, giving zero diamond slack. Nonetheless singleton compilation loses $M$ at the bottom. With the singleton groups removed, a lone both-exit line has slack $-1$. The two examples distinguish optimization by rank from preservation of evidence directions.
+
+\begin{corollary}
+If $d$ is submodular, an additive event price $c$ and penalty $\lambda\ge0$ give least and greatest minimizers of $c(I)+\lambda d(I)$ that are each nondecreasing in $\lambda$. Each chain takes at most $|P|+1$ different values.
+\end{corollary}
+\begin{proof}
+Submodularity makes the minimizers a sublattice. Take minimizers $A,B$ at $\lambda\le\mu$. Replace them by $A\cap B,A\cup B$. The price terms cancel. Write $x=d(A\cap B)-d(A)$ and $y=d(A\cup B)-d(B)$. Antitonicity gives $y\le0$, while submodularity gives $x+y\le0$, so $\lambda x+\mu y\le0$. The two replacements are separately optimal by original optimality. Applying this to least optimizers and then greatest optimizers proves nesting. Every strict step adds at least one event.
+\end{proof}
+
+The result specializes established lattice submodularity and monotone comparative statics \cite{fujishige,topkis,hochbaum}. A restricted vector-call objective is a separate planning problem.
+
+\section{Fixture and exact probe portfolios}
+The case study uses the public standalone extraction of OpenSSL 3.5.10 scalar ML-KEM multiplication at source commit
+\begin{center}
+\nolinkurl{938b2b47eb2a7c2d12fd0f23aa14b560249883ca}.
+\end{center}
+It retains the reviewed C excerpt, reference, and licensing \cite{openssl,probes}. The output consists of 128 blocks of two field coordinates over $\F_{3329}$. With local input pairs $(a,b),(c,d)$, the supported even features are $(ac,bd)$ and the odd features $(ad,bc)$. The public root factor is represented in the reference's even coefficient. Each output lane is modeled as independently parameterized within its two-feature residual space. The harness compares declared lanes to independent degree-two convolution and reduction.
+
+Define four tasks requesting the first and second coefficients independently for the even and odd lane families. Each can be discharged by one coefficient-isolating input, distinct from the other three. The cold mixed inputs each give two nonzero features on a lane, so one mixed observation cannot establish an individual coefficient target with no prior receipt. Two independent mixed rows span both coefficients in each lane, discharging all four targets together. The earlier four-versus-two comparison \cite{probes} used different support promises. Here the support is fixed across every baseline, with coordination and the available catalog determining the difference.
+
+We enumerate all subsets of each small approved probe catalog and construct the per-lane span including accepted prior observations. The smallest subset whose span contains all target rows is optimal within the catalog. Baselines include independently selected minimum lists, exact-input deduplication, smallest union over all combinations of independently optimal lists, and greedy selection by residual rank. This last method is a heuristic for the catalog objective. We replay each scheduled portfolio separately as actual calls to the C extraction. The initial calibration and catalog replay are included in the total measurement counts, and distinguished from per-portfolio fresh calls.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Scenario & Solo & Dedup & Best union & Greedy & Joint & Max deficit\\
+\midrule
+Cold, identical support &4&4&4&2&2&2\\
+Warm, full scope &4&2&1&1&1&1\\
+Warm, only isolates approved &4&2&2&2&2&1\\
+Warm, even scope only &4&3&3&2&2&2\\
+Restricted block catalog &2&2&2&3&2&1\\
+\bottomrule
+\end{tabular}
+\caption{Fresh full-vector calls under each modeled policy. Solo sums one minimum list per task, dedup removes exact input repeats, and best union minimizes the union over all combinations of taskwise minima. Max deficit counts freely selectable scalar equations for the most deficient lane, in different units from calls.}
+\label{tab:calls}
+\end{table}
+
+A complete warm receipt supplies a dense row on every lane. With mixed inputs approved one additional call suffices, and the strongest taskwise baseline ties the joint plan. With approved probes restricted to coefficient isolates, no individual probe supplies the additional direction to both parities, so two calls are needed. When the earlier receipt is even-only, the odd lanes retain no observation from that call. In the block-catalog control, the greedy first call covers 96 of 128 even positions but leaves two disjoint gaps, while two calls covering complementary halves solve the instance. The study records call counts and coordinate comparisons without elapsed-time benchmarking.
+
+\paragraph{Receipt identity.}
+The receipt gate checks the built object, conformance model, input and compared scope on a trusted local record. Replay also checks the compared-output digest. Accepted scope can contract. Expanding scope or changing artifact, model or input invalidates the corresponding reuse assumption. The study checks seven local binding controls per build and rejects all 66 ordered attempted transfers across the three distinct build digests. The hashes bind trusted locally produced records, without authenticating an external report. A valid digest is not an observation by itself.
+
+\paragraph{Gate replay.}
+A modeled four-event order has a build event followed by two incomparable reviews, then a release event. The six ideals are enumerated. In the preserving control, singleton obligations subsume a pending both-exit mixed row and every compiled span agrees. In the rejection control, the singleton obligations cover only even directions and the mixed row contributes an independent odd-lane direction at the maximal avoiding gate. The compiler rejects exact representation and reports 128 lanes with a missing direction. The feature rows come from the tested normalized probes. Exit roles, review schedule and release policy are modeled.
+
+\section{Validation and reproduction}
+Three local builds use GCC 14.2.0 on x86-64, at \texttt{-O0}, \texttt{-O2}, and \texttt{-O2} with undefined-behavior sanitizer. Each verifies 128 public root values and performs 11 candidate or retained-receipt vector calls yielding 2,688 scoped comparisons, plus 62 scheduled calls yielding 15,872 comparisons. Across three compiler profiles, this is 219 calls and 55,680 successful coordinate comparisons. Each run uses a separate build identity. The three profiles share the same architecture, compiler family and extraction.
+
+An independent checker represents binary subspaces as explicit vector sets without Gaussian elimination. Its 16,003 models comprise 15,872 exhaustive small presentations, 128 seeded presentations, and three hand-checkable cases. It performs 88,301 gate-span checks and the same number of independent annihilator counts, 3,073 separating-witness checks, 213,541 pair-rank checks, 28,527 local diamonds and 15,924 parametric optimizer checks. Different edge presentations can describe the same order. A separate 1,800-model suite exercises reduced-echelon code over three prime fields, including 436 models with nonempty forced cores, covering 8,833 explicit kernel checks, 40,003 gate pairs and 74 reconstructed dual witnesses. Synthetic checks assess the mathematics and code, separately from compiled fixture measurements.
+
+The artifact contains the full local implementation, independent validator, plan and measurement JSON, public source snapshot with its licensing and acknowledgments, and offline replay. A portable replay checks invariant plan counts, compared-output hashes and binding behavior while permitting build digest and toolchain metadata to vary. The original fixture's scalar kernel tests are available separately. Small catalogs are exhaustively optimized, without a claim of practical exact enumeration at arbitrary catalog size.
+
+\section{Prior work and scope}
+Functional observability provides the equivalent target span criterion \cite{montanari}. Finite distributive lattice representation and submodularity provide the established mathematical foundations \cite{birkhoff,fujishige,topkis,hochbaum}. Coverage-preserving suite reduction selects representative tests based on reach of a requirement \cite{harrold}. Change-impact test selection and cross-version regression verification use different identity and change premises \cite{rothermel,godlin}. Our specific contribution is the obligation-level recognition test, with a concrete separation between exact span compilation and rank optimization in a staged conformance workflow.
+
+The December 2026 ACVP ML-KEM draft describes algorithm functional validation for key generation and encapsulation or decapsulation \cite{acvp}. This extraction addresses one normalized scalar arithmetic operation. Full algorithm validation, compiler equivalence, side-channel assurance, other representations, and real deployment readiness remain outside the measured scope. The two-feature support proof is required independently of passing evaluations. Scope assignments, current receipt availability and probe portfolios are modeled, with no observed operator workload or deployment timing. Practical use across implementations would require artifact-specific support and reference equivalence, as well as production-quality trust and inventory.
+
+\section{Conclusion}
+Exact reuse of arithmetic observations depends on both a shared residual identity and entailment of the outstanding test directions. The singleton compiler recognizes when an exit model can be simplified without losing any direction at any feasible gate. The local curvature check explains a weaker condition under which rank can still guide planning. The ML-KEM extraction illustrates both conditional savings from joint planning and the gap between scalar rank and actual approved calls.
+
+\begingroup
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}
