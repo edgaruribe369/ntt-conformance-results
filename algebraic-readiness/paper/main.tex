@@ -1,0 +1,355 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={The Algebra of Readiness},pdfauthor={Edgar Uribe}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\down}{\mathord{\downarrow}}
+\newcommand{\up}{\mathord{\uparrow}}
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\U}{\mathcal{U}}
+\title{\textbf{The Algebra of Readiness}\\[5pt]\large Exact Forced Cores and Graph-Cut Boundaries for Cryptographic Migration Evidence}
+\author{Edgar Uribe}
+\date{December 24, 2026\\\small Research preprint, version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+A post-quantum migration needs both physical changes and evidence that the resulting configurations meet a declared protection policy. Unknown intermediate configurations can be made unreachable by advancing prerequisites or can be tested and found to pass. We formulate this trade-off on a finite event poset. A multilinear readiness polynomial encodes every gate consistent with known failures and its specific pending receipts. We give an explicit VNP representation and a bounded-width arithmetic-circuit construction in VP, characterize the forced core under arbitrary hard exit antichains, and prove exactly when the joint gate/evidence objective and domain can be represented by one graph cut. Conditioning on a vertex cover of the exit-conflict graph yields an exact solver for more general instances. Independent finite checks and an offline replay apply measured OpenSSL TLS outcomes to 14 dependencies from a pinned public application manifest. With complete assigned evidence the modeled joint gate has a 20-event forced core and no residual conflict edges. With evidence withholding the strict count can collapse from 1,048,576 to zero, while 1,419,264 optimistic alternatives remain. These are exact modeled results, not deployment timings, cryptographic security proofs or complexity-class separations. The replay's reuse of measured policy outcomes, evidence masks and prices is modeled.
+\end{abstract}
+\noindent\textbf{Keywords:} cryptographic migration; algebraic complexity; post-quantum cryptography; order ideals; graph cuts; knowledge compilation.
+
+\section{Introduction}
+The standardization and transition of post-quantum primitives create a pressing engineering question: when has a system actually achieved the stated protection policy? NIST IR 8547 (final October 2026) describes the transition to post-quantum key establishment and signatures \cite{moody2026transition}; updated crypto-agility guidance concerns changing cryptography while preserving operation and security \cite{barker2026agility}. RFC 10024 specifies hybrid ECDHE--ML-KEM for TLS 1.3 \cite{rfc10024}, while the ML-DSA authentication proposal referenced here is still an Internet-Draft \cite{tlsmldsa}. Adopting a key-establishment algorithm and meeting the authentication target are separate obligations. Mosca's lifetime and migration-time argument \cite{mosca2018ready} motivates bringing forward the time of a defensible protection declaration rather than merely completing a software update calendar.
+
+\paragraph{Intuition.} Two organizations may learn a new encryption profile and later require it, at different times. Suppose some intermediate connection profiles have known compatibility outcomes but others remain untested. A planned permanent readiness declaration must exclude every known incompatible profile. To resolve an untested profile, either progress far enough that it cannot arise or obtain a successful test. Some prerequisites are unavoidable in every valid plan, whereas others are genuine alternatives. A tool should distinguish the mandatory work from the optional alternatives, and should not label an untested state as secure.
+
+This paper develops a readiness polynomial that retains gate choices and pending receipts, an exact forced-core characterization, a graph-cut criterion and a conditioned optimizer. The general mathematical machinery---consistent cuts, polynomial encodings, weighted model counting, graph closure and conditioning---is established. Our contribution is the particular formal migration evidence contract, its derived structural criteria and their validation. We neither advance cryptographic hardness analysis nor claim to resolve a complexity-class problem.
+
+\section{The migration evidence model}
+Let $P=(E,\preceq)$ be a finite partially ordered set of atomic irreversible configuration transitions. Each dimension has consecutive locally ordered stages; an event enters the next stage. For $S\subseteq E$ write
+\[
+ \down S=\{p:\exists s\in S,\ p\preceq s\},\qquad
+ \up S=\{p:\exists s\in S,\ s\preceq p\}.
+\]
+An ideal is a set $H$ with $\down H=H$, and $\I(P)$ denotes all ideals. They are closed under union and intersection. The sets visited at prefixes of linear extensions of $P$ are exactly its ideals: a prefix includes all predecessors, and topologically sorting an ideal and its complement separately permits concatenation. This is standard consistent-cut reasoning \cite{stoller1997predicate}.
+
+A policy row $t$ specifies local stages on a declared scope. Let $L_t$ contain their real preceding entry events when present and $B_t$ their next exit events when present. Initial stages need no preceding entry; terminal stages have no future exit. An ideal $J$ realizes the tuple iff $L_t\subseteq J$ and $J\cap B_t=\varnothing$. Hence the tuple is reachable iff $\down L_t\cap B_t=\varnothing$, in which case its entry closure is a witness. Retain only reachable rows. A permanent readiness gate asserts the policy from the instant all events of an ideal $H$ complete, for all subsequent prefixes. The gate itself does not change transition feasibility. The companion study \cite{uribe2026ready} uses the following exit criterion.
+\begin{lemma}[Exit-set criterion]\label{lem:exit}
+A reachable row $t$ remains possible after gate $H$ iff $H\cap B_t=\varnothing$.
+\end{lemma}
+\begin{proof}
+A post-gate witness must contain $H$ and avoid $B_t$. Conversely, if $H$ avoids $B_t$, the ideal $H\cup\down L_t$ contains the gate and the entries and avoids the exits, furnishing a permitted prefix.
+\end{proof}
+Let $\F$ be the reachable known failing rows and $\U$ reachable unknown rows. Unknown means absent, stale, contradictory or incomplete evidence at the exact implementation, ordered configuration, credential, harness and policy identities. Known passing rows need no extra gate constraint. Replace each exit set by the antichain $F_t=\min_P B_t$: an ideal hits the original set iff it hits the minimal elements, since each other element is above some minimum. Define the admissible domain and pending roster
+\begin{align*}
+ \mathcal D&=\{H\in\I(P):H\cap F_t\ne\varnothing\quad\forall t\in\F\},\\
+ \mathcal M(H)&=\{t\in\U:H\cap F_t=\varnothing\}.
+\end{align*}
+Strict certification requires $H\in\mathcal D$ and an empty unresolved roster. A conditional plan can contain outstanding test receipts, but each actual result must pass before certification. If a test fails, its row becomes a hard constraint and the plan must be revised. An empty hard exit set makes the domain infeasible; an empty unknown exit set is unavoidable evidence.
+
+Local tables and the conjunction of their stated scopes are assumed. Missing dependencies, independently evolving replicas, rollback, uncertain policy identity, in-flight session state and shared evidence need separate models. In particular the gate cannot prove security of an implementation, the truth of a measurement or protection outside its declared contract.
+
+\section{A readiness polynomial and arithmetic complexity}\label{sec:poly}
+\subsection{One algebraic record of gate and evidence choices}
+Use an indeterminate $x_e$ per event and $z_t$ per unknown receipt. Define over $\mathbb Q$
+\begin{equation}\label{eq:R}
+ R_P(x,z)=\sum_{H\in\mathcal D}\left(\prod_{e\in H}x_e\right)
+                         \left(\prod_{t\in\mathcal M(H)}z_t\right).
+\end{equation}
+Every monomial identifies a unique gate by its event support, and its receipt support identifies exactly the required pending tests. Thus $R_P$ is multilinear and each monomial has coefficient one. Two gates with the same pending roster are still distinct. If no admissible gate exists, the polynomial is zero. Specializations supply exact queries:
+\begin{itemize}
+\item $R_P(\mathbf1,\mathbf1)$ counts optimistic admissible gates; $R_P(\mathbf1,\mathbf0)$ counts strictly certified gates with the present observations.
+\item $z_t=1$ upon a successful receipt removes its obligation; $z_t=0$ upon a failed receipt eliminates precisely the gates that would require that result. Setting still-unknown receipts to zero is conservative certification, not an inference that they fail.
+\item $\partial R_P/\partial z_t$ at all ones counts gates whose validity depends on $t$; mixed partials in distinct receipt variables count conjunctions. These are counts of considered plans, not probabilities that a test passes.
+\item For nonnegative integer costs $c_e,d_t$, set $x_e=u^{c_e}$ and $z_t=v^{d_t}$. The support of the resulting bivariate polynomial gives attainable cost pairs; nondominance filtering extracts their Pareto frontier. After specialization, coefficients may exceed one because distinct gates have the same costs. These are modeled costs, not measured labor.
+\end{itemize}
+For example, take incomparable events $a,b$, one hard failure with exits $\{a,b\}$, and two unknown rows with exits $\{a\}$ and $\{b\}$. Then
+\[
+ R=x_a z_b+x_b z_a+x_ax_b.
+\]
+There are three admissible gates, but only one currently certified. If each event costs 4 and a pending test costs 1, one event plus a conditional successful test costs 5. If the test costs 9, doing both events costs 8. This algebra records both options without implying that a test will pass.
+
+\subsection{VP and VNP: precise scope and recent developments}
+Valiant introduced algebraic counterparts of classical complexity classes \cite{valiant1979completeness}. For a fixed field, VP denotes polynomial families of polynomially bounded degree and variable number computed by polynomial-size arithmetic circuits. VNP consists of families
+\[
+ f_n(x)=\sum_{h\in\{0,1\}^{q(n)}}g_n(x,h),\qquad \{g_n\}\in\mathrm{VP},\quad q(n)=n^{O(1)}.
+\]
+This is an arithmetic analogue of Boolean complexity, not the Boolean P versus NP decision-language question. Historically whether VP is strictly contained in VNP was a central open conjecture of algebraic complexity. The publication landscape changed in November 2026: a November 23 repository reported a Lean-formalized separation over every field, while noting lack of human mathematician checking \cite{anthropic2026vp}; another November 23 repository reported a separation and links to superseding November 24 papers \cite{openai2026vp,paths2026}. We have not independently validated those proofs or their formalization assumptions. We distinguish their reported results from our much more restricted analysis and from any resolution of the Boolean P versus NP problem.
+
+In particular the November 24 state-sum work \cite{paths2026} is directly relevant. Its Theorem 7.1 relates polynomial circuit size for generic independent-table edge-label sums $Z_{G,q}$, uniformly in graph and alphabet parameters, to bounded treewidth and maximum degree. That framework is not Eq.~\ref{eq:R}: our eliminated bits are Boolean, our factors are specialized prerequisite and exit predicates, and we establish only an upper bound from explicit elimination. We infer no lower bound for our readiness polynomial from that result and claim no new separation or general complexity classification.
+
+\begin{theorem}[Explicit VNP family]\label{thm:vnp}
+Fix a sequence of instances indexed by $n$ with polynomially many events and row labels, and polynomial total explicitly listed prerequisite and exit incidence size in the family index $n$. Hard or unknown statuses are fixed per instance. The family $R_P$ belongs to VNP over $\mathbb Q$.
+\end{theorem}
+\begin{proof}
+Introduce Boolean variables $h_e$ for event membership. Define factors
+\begin{align*}
+ a_e(h,x)&=1-h_e+h_e x_e,\\
+ p_{u,e}(h)&=1-h_e(1-h_u) &&\text{for a prerequisite }u\preceq e,\\
+ k_t(h)&=1-\prod_{e\in F_t}(1-h_e) &&(t\in\F),\\
+ b_t(h,z)&=1+(z_t-1)\prod_{e\in F_t}(1-h_e) &&(t\in\U).
+\end{align*}
+The product of these factors is zero on assignments violating prerequisites or a hard row; otherwise it is the exact event and receipt monomial. Direct prerequisite edges suffice. The factor product has polynomial-size arithmetic computation and polynomial degree in the instance encoding. Sum it over all $2^{|E|}$ Boolean assignments to the polynomially many $h_e$ variables to recover Eq.~\ref{eq:R}; thus the assertion follows directly from Valiant's definition.
+\end{proof}
+The topology, row families and statuses are fixed per instance; no uniform encoding of arbitrary topology as extra field variables is asserted. The original degree is at most $|E|+|\U|$. The weighted cost substitution may create larger degree when costs use binary encoding, and the above claim does not extend to all such substitutions. Rational/integer evaluation preserves counts; small finite fields can erase a nonzero integer coefficient modulo the characteristic.
+
+\subsection{An explicit arithmetic-circuit upper bound}
+Represent the factors as tables in their Boolean scopes, with entries in $\{0,1,x_e,z_t\}$. To eliminate a variable, multiply involved tables and sum the product at the two values of that bit. The result is a smaller table over the remaining scope. Repeating this procedure computes $R_P$ by distributivity without expanding its monomials. This is established bucket elimination \cite{dechter1999bucket} and is closely related to compiled network polynomial inference and differentiation \cite{darwiche2003differential}.
+\begin{theorem}[Bounded-width VP construction]\label{thm:vp}
+Let $w$ be the largest residual scope size (the largest bucket union minus the eliminated variable) in a supplied elimination order, and $s$ the original factor count. The construction takes $O((s+|E|)2^{w+1})$ arithmetic operations. Under the instance assumptions of Theorem~\ref{thm:vnp}, families admitting $w=O(\log(s+|E|))$ lie in VP.
+\end{theorem}
+\begin{proof}
+For each residual assignment the new entry is the sum of two products. A bucket with $b$ input factors has arithmetic cost $O(b2^{w+1})$. Each original factor and each newly generated factor appears in at most one consumed bucket (plus final scalar multiplication), so total factor incidences consumed are $O(s+|E|)$. The original factor tables have size at most $2^{w+1}$ for nonempty scopes because each is included in one of those bucket unions. The resulting circuit has the claimed size, and Eq.~\ref{eq:R} has bounded degree.
+\end{proof}
+A simple min-scope heuristic is used in the validation; it is not a guarantee of optimal width or efficient discovery of the best order. The table construction describes a checkable circuit derivation using the given factor semantics, variable order, and local contraction operations. A handful of numerical evaluations is not a general symbolic equivalence proof. Certified knowledge compilation offers more general and formally verified approaches \cite{bryant2025model}; the artifact here checks integer evaluations independently, not a new general proof system or a verified compiler.
+
+\section{Forced cores and exact implication}\label{sec:core}
+The polynomial stores all alternatives, but operators also need to know what every admissible gate must contain. This is not just the closure of known singleton exits.
+\begin{lemma}[Largest avoidance ideal]\label{lem:avoid}
+For any $S\subseteq E$, $A(S)=E\setminus\up S$ is the largest ideal avoiding $S$.
+\end{lemma}
+\begin{proof}
+It is downward closed. An ideal containing a successor of any member of $S$ would contain that member, so every ideal avoiding $S$ lies in $A(S)$.
+\end{proof}
+\begin{theorem}[Hard implication and forced-core characterization]\label{thm:core}
+Suppose every hard exit set is nonempty, so $\mathcal D\ne\varnothing$. For arbitrary $S\subseteq E$,
+\begin{equation}\label{eq:entail}
+ (\forall H\in\mathcal D:\ H\cap S\ne\varnothing)
+       \quad\Longleftrightarrow\quad
+       \exists t\in\F:\ F_t\subseteq\up S.
+\end{equation}
+The intersection of all admissible gates is the forced core
+\begin{equation}\label{eq:core}
+ C=\bigcap_{H\in\mathcal D}H
+   =\bigcup_{t\in\F}\ \bigcap_{b\in F_t}\down\{b\}.
+\end{equation}
+Moreover $\mathcal D$ is intersection-closed iff $C$ hits every hard set. In that case $\mathcal D=\{H\in\I(P):C\subseteq H\}$.
+\end{theorem}
+\begin{proof}
+An admissible gate avoiding $S$ exists iff $A(S)$ is admissible, by Lemma~\ref{lem:avoid} and monotonicity of hitting. The largest avoiding ideal is inadmissible precisely when some hard set is contained in its complement $\up S$. This proves Eq.~\ref{eq:entail}. Set $S=\{e\}$: an event is forced iff every member of at least one hard set is above it, proving Eq.~\ref{eq:core}. The core is an ideal by intersection closure of $\I(P)$. If $\mathcal D$ is intersection-closed, its finite intersection is admissible. Conversely, if $C$ hits all hard rows then every ideal containing it is admissible, and by definition every admissible gate contains $C$. This principal interval in $\I(P)$ is intersection-closed.
+\end{proof}
+If no hard rows exist, take $C=\varnothing$; if an empty hard row exists, the domain is infeasible and no forced-core calculation is used. A hard set $\{a,b\}$ with incomparable $a,b$ and a common prerequisite $r$ forces $r$ even though there is no singleton hard row. However $C$ need not itself be admissible: either $a$ or $b$ must still be chosen. Mandatory work and a complete feasible gate are different notions.
+
+\begin{corollary}[The algebra of mandatory events and receipts]\label{cor:gcd}
+For nonzero $R_P(x,\mathbf1)$, the event monomial $\prod_{e\in C}x_e$ is the greatest common monomial divisor of its monomials. An event $e$ is forced iff the specialization $R_P(x,\mathbf1)|_{x_e=0}$ is identically zero. A newly failed unknown row with nonempty exit set $F_t$ updates the core exactly by
+\[
+ C' = C\cup\bigcap_{b\in F_t}\down\{b\}.
+\]
+A successful receipt leaves the hard domain and core unchanged.
+\end{corollary}
+\begin{proof}
+Equation~\ref{eq:R} assigns each admissible gate a distinct event support. The common support is their intersection, and setting an event variable to zero retains precisely gates omitting that event. Over the rationals their positive coefficients cannot cancel. The core-update formula follows by adjoining a hard row to Eq.~\ref{eq:core}; a successful receipt removes an outstanding evidence variable without changing the hard clauses. An empty failed exit set instead makes all gates infeasible.
+\end{proof}
+
+\paragraph{Implication-based preprocessing.} An unknown exit set $S$ that satisfies Eq.~\ref{eq:entail} is already hit by every admissible gate; its evidence variable never appears and its price can be dropped. This can happen even if $C\cap S=\varnothing$: an unknown with the same two incomparable exits as a hard row is a simple example. A hard row $G$ is redundant given another hard row $F$ with $F\subseteq\up G$. Remove redundant constraints while preserving an equivalent hard domain, and retain a representative among equivalent rows. Duplicate unknown antichains can have their costs aggregated in the optimization, but distinct evidence identities are retained in the polynomial. The core/implication tests need only explicit closure and set operations, not enumeration of all ideals. They cannot repair a missing dependency or an incorrectly declared test scope.
+
+\section{A sharp graph-cut criterion}\label{sec:cuts}
+Use additive event prices $c_e\ge0$ and positive distinct test prices $d_t$. A conditional planning objective is
+\begin{equation}\label{eq:objective}
+ f(H)=\sum_{e\in H}c_e+\sum_{t\in\U:H\cap F_t=\varnothing}d_t,
+ \quad H\in\mathcal D.
+\end{equation}
+We ask when the function, including its feasible domain, can be represented exactly by a single graph cut. For this purpose let $f(H)=+\infty$ for all infeasible event sets. Negative event weights do not affect the mathematical criterion, though the empirical price model uses nonnegative costs. A zero-price unknown does not alter the objective, but its successful observation is still necessary whenever it remains reachable.
+
+A function on a lattice is submodular when $f(A)+f(B)\ge f(A\cup B)+f(A\cap B)$, supermodular for the reverse inequality, and modular with equality. Cut capacities are submodular in the source-side set \cite{kolmogorov2004graph}. Minimizing over auxiliary bits preserves submodularity \cite{bach2013submodular}: take minimizing auxiliary assignments for $A,B$, and apply the cut inequality to their unions and intersections; these serve as candidate auxiliary assignments for the corresponding event sets. The extended-value convention for forbidden gates preserves the necessary property that the finite domain is union- and intersection-closed. We explicitly restrict this representability claim to event source-side indicators and additional minimized binary nodes, not all possible algorithmic reductions to graph problems.
+
+\begin{theorem}[Exact single-cut boundary]\label{thm:cut}
+For nonempty $\mathcal D$, and positive retained test penalties, Eq.~\ref{eq:objective} with its domain has an exact graph-cut representation (up to an additive constant, with event membership represented by source-side indicators and optional minimized auxiliary bits) iff:
+\begin{enumerate}
+\item the forced core $C$ hits every hard exit set;
+\item each unknown exit antichain not hit by $C$ has at most one element (including constant empty rows).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+A projected cut has an intersection-closed finite domain. Theorem~\ref{thm:core} then requires item 1. Alternatively, when $C$ is infeasible, intersect admissible ideals one at a time until an infeasible intersection first occurs: the previous intersection and the next ideal are both feasible, but their meet is not. This directly contradicts submodularity of any exact extended-value cut representation.
+
+Under item 1 the domain is the interval of ideals containing $C$. A row-miss indicator $m_t(H)=\mathbf1\{H\cap F_t=\varnothing\}$ is supermodular: if neither ideal hits $F_t$, union and intersection both miss; if exactly one hits, union hits and intersection misses; if both hit, union hits but intersection may miss. Event prices are modular. Thus every term has nonnegative supermodularity slack. Consider an unknown antichain with distinct incomparable $a,b$ and disjoint from $C$. The ideals $A=C\cup\down\{a\}$ and $B=C\cup\down\{b\}$ are feasible. They both hit this row, but $A\cap B$ cannot hit it: among its antichain, only $a$ lies below $a$, and only $b$ below $b$; the core contains neither. This yields strict supermodularity slack at least $d_t>0$, which other terms cannot cancel. The projected cut's requisite submodularity fails, proving item 2 necessary.
+
+Conversely, after items 1 and 2, rows hit by $C$ contribute zero, empty unknown rows contribute constants, and each surviving singleton unknown $\{e\}$ contributes $d_t(1-\mathbf1\{e\in H\})$. Hence the objective is a constant plus signed linear event weights on a principal interval of ideals. The explicit closure network below realizes it with a single graph cut. This proves sufficiency.
+\end{proof}
+This is a boundary for representing the \emph{whole domain and objective}, not a theorem that another algorithm cannot compute an optimum of an instance outside it. The infeasible hard-terminal case is handled separately. No hardness claim is made.
+
+\subsection{Closure network and optimal certificate}
+If the conditions hold, let
+\[
+ w_e=c_e-\sum_{t:F_t=\{e\},\,F_t\cap C=\varnothing}d_t,
+ \qquad K=\sum_{t:F_t\cap C=\varnothing}d_t.
+\]
+Then $f(H)=K+\sum_{e\in H}w_e$. Use one node per event, source $s$ and sink $t$. For each $w_e\ge0$ add an arc $e\to t$ of capacity $w_e$; for $w_e<0$ add $s\to e$ of capacity $-w_e$. Enforce each direct prerequisite $u\preceq e$ with a hard arc $e\to u$, and force each core event by a hard arc $s\to e$. Hard arcs have infinite capacity in the exact extended-domain representation; for numerical optimization choose $M>\sum_e|w_e|$. A source-side event set with no cut hard arc is exactly an ideal containing $C$. Its cut cost is
+\[
+ \sum_{w_e\ge0,\ e\in H}w_e+
+ \sum_{w_e<0,\ e\notin H}(-w_e).
+\]
+Add $K+\sum_{w_e<0}w_e$ to obtain precisely the planning objective. A finite feasible cut costs less than $M$; a cut of capacity at least $M$ in a constrained subproblem indicates inconsistency. This is the classical maximal closure construction \cite{picard1976closure}, here with signed weights generated from receipt obligations. An optimizer can present the source-side gate and its conditional pending roster, not merely a cost number.
+
+\section{Exact conditioned cuts for general antichains}
+For arbitrary exit antichains, build the undirected exit-conflict graph on events: place an edge between every two vertices in the same residual antichain, hard or unknown. Remove constraints already implied and rows already hit by the forced core when convenient. Let $S$ be any vertex cover (every edge has an endpoint in $S$). A greedy cover suffices for correctness.
+\begin{theorem}[Conflict-cover conditioned solver]\label{thm:cover}
+For general hard and unknown exit antichains, a global minimizer of Eq.~\ref{eq:objective} can be computed using at most $2^{|S|}$ minimum-cut subproblems, each of polynomial construction size in the explicit instance. The method detects infeasibility.
+\end{theorem}
+\begin{proof}
+Condition on each membership assignment to $S$. Close included events and any forced core downward to obtain $I_+$; close excluded events upward to obtain $I_-$. If they intersect, the assignment cannot extend to an ideal. Otherwise remove rows already hit by $I_+$ and remove unavailable exits in $I_-$. Any remaining candidate exits are unfixed events outside $S$. No row can contain two of them, since the pair would be an uncovered edge. Thus an unresolved hard row is empty (infeasible) or singleton (force selection); an unresolved unknown row is empty (constant price) or singleton (signed weight). These constraints and the fixed membership bits are representable by the closure network; force exclusion with an event-to-sink hard arc. Additional forcing may conflict with other requirements; a hard cut detects it. Every admissible ideal belongs to exactly one assignment to $S$, and each branch minimizes over these ideals. Comparing all feasible optima therefore gives the global optimum.
+\end{proof}
+Cover size can still be large. This is a structural parameter, not a claim of a uniformly polynomial algorithm. The elimination width and exit-conflict cover capture different structure: one bounds a polynomial evaluation/circuit, the other bounds conditioned-cut optimization for particular prices. They need not be simultaneously small.
+
+\section{Independent mathematical validation}
+The artifact contains implementations and independent finite checks. Table~\ref{tab:validation} separates checks of the original cut/conditioning formulation from the refined core and exact domain boundary. Neither suite tests cryptographic security.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{p{0.73\linewidth}r}
+\toprule
+Independent finite comparisons & Count\\
+\midrule
+Vertex-cover cut minima versus exhaustive ideal oracle &400\\
+Conditioned assignments / min-cut invocations &1,997 / 1,576\\
+Numeric elimination versus direct weighted summation &1,200\\
+Initial restricted-domain ideal-pair comparisons &106,620\\
+Refined core/domain test models &2,956\\
+Forced-event coefficient zero/nonzero tests &6,087\\
+Refined supermodularity comparisons &43,566\\
+Pointwise graph-cut/domain/cost checks &15,042\\
+Receipt specialization checks &4,488\\
+Signed polynomial factor evaluations &2,956\\
+\bottomrule
+\end{tabular}
+\caption{Abstract finite comparisons. Seeded tests are deterministic; these counts are not independent deployments or confidence intervals.}
+\label{tab:validation}
+\end{table}
+The first suite generates 400 DAGs of 3--8 events with synthetic hard and unknown exit sets and costs. It enumerates ideals directly, compares optima to a cut implementation, and compares factor elimination with exhaustive weighted enumeration. All comparisons agree. The initial supermodularity check restricts models to singleton known-failure minima: 19,734 pairs exhibit the predicted strict gap. The refined suite separately tests arbitrary hard antichains and signed event costs: 2,086 exhaustive hard-row/model families on natural-order DAG edge subsets of up to three events, 860 seeded instances up to seven events, and ten valid explicit controls. One negative-penalty rejection control is additional. Unknown rows and costs in the exhaustive hard-family runs are seeded, not exhaustively enumerated. Of 2,956 valid models, 1,223 are infeasible, 336 have a nonlattice domain, 132 have a principal domain but a strict-supermodularity obstruction, and 1,265 admit one-cut representation. The core formula, receipt substitution, factor expression, domain and pointwise cut energy were checked independently.
+
+A favorable illustrative synthetic 120-event star has one known failure and 119 unknown rows whose two-element exit sets share an event. It has $3\cdot2^{118}$ admissible ideals, a one-vertex conflict cover and elimination width 1. With costs 301 for that shared event, 3 for each other event and 5 per test, the optimum selects the shared event alone at cost 301. Two cuts suffice; count evaluation generates 239 contraction table entries. These are modeled states and operation counts, not industry speedup or a representative topology.
+
+\section{Replay based on measured TLS evidence and public dependencies}\label{sec:replay}
+\subsection{Measured inputs and modeled costs}
+We use the companion artifact's local OpenSSL 3.5.10 experiment \cite{uribe2026ready}, actual TLS 1.3 handshakes over paired memory BIOs, fresh synthetic ECDSA and ML-DSA-65 credentials, and explicit group, signing, trust and round-trip checks. It evaluates 81 baseline configurations across five trials (405 observations). Three stages independently on each of the key establishment and authentication axes are legacy, dual-support transition and required. For the named local profiles, availability holds iff neither axis has opposite extreme stages at its endpoints. The K predicate additionally requires actual hybrid X25519MLKEM768 negotiation; the A predicate additionally requires actual ML-DSA-65 peer signing and stipulated certificate/key types in the tested verification path. The joint target is $K\land A$. Measured results concern this fixture, not all TLS implementations, production credentials, existing sessions or lifecycle behavior.
+
+The public GoogleCloudPlatform Online Boutique manifest \cite{onlineboutique} is pinned at the following immutable commit:\begin{center}\small\nolinkurl{097f332bca595d1fa12c1550cf993467bbf5dab3}\end{center} The extracted graph has 14 selected directed RPC dependencies across ten services, not a complete application inventory. Attach the same measured fixture matrix to these declared edges as a \emph{modeled} evidence assignment. No actual application ran; the manifest does not establish TLS configuration. Assign two independent two-transition axes per service (40 physical events), with first-before-second locally and across selected dependency endpoints on each axis. This base graph is availability-safe under the assigned profiles. There are 686 availability-reachable edge-cell obligations (49 per edge); K, A and joint targets are evaluated separately.
+
+The independent oracle enumerates all 7,727 legal phase vectors per axis. Because the modeled physical constraints factor across axes, there are $7,727^2=59,706,529$ physical gate ideals. For each projected local stage tuple, separate enumeration finds its componentwise maximal continuation. This is used to evaluate if a row remains possible beyond a gate, without using the proposed cut solver or exit-set membership calculation. The replay checks these results against the exit-antichain representation. Independent phase-vector comparisons verify exact gate counts and optima.
+
+To model incomplete policy evidence, hash the directed edge and local four-stage tuple and reduce the first eight SHA-256 bytes modulo 100. A row below a threshold is withheld for K/A/joint classification; established availability evidence is retained. The thresholds 0, 5, 10, 20, 25, 50 correspond to actual masked counts 0, 33, 60, 112, 152, 333. These are simulated removals of already measured classifications, not actual organizational omissions. During each conditional planning run the deleted statuses remain hidden until explicitly revealed. Event prices are 4 for first transitions and 9 for second transitions; per-receipt prices vary. These abstract weights are not seconds, money, or measured effort.
+
+\subsection{Forced cores and conflict-cover structure}
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+ & &\multicolumn{3}{c}{Separate targets} &\multicolumn{3}{c}{Joint target}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Threshold & Masked & $|C_K|$ & $|C_A|$ & cover K/A & $|C_J|$ & hard & cover\\
+\midrule
+0&0&10&10&0/0&20&0&0\\
+5&33&10&10&15/10&20&0&9\\
+10&60&9&10&16/12&19&1&11\\
+20&112&8&8&17/17&16&8&13\\
+25&152&7&7&18/19&14&13&16\\
+50&333&5&6&20/20&11&19&16\\
+\bottomrule
+\end{tabular}
+\caption{Modeled evidence withholding on measured fixture classifications. Hard denotes surviving distinct joint hard antichains after propagation and simple subsumption. Covers are sufficient greedy covers after the implemented singleton propagation, not minimum cover sizes. The exact refined cores equal those singleton closures in all 18 cases. At higher thresholds additional logically implied unknown rows can be removed, so these covers need not reflect that further reduction.}
+\label{tab:core}
+\end{table}
+With complete assigned evidence the hard-domain core consists of all first transitions of the relevant axes. The raw joint conflict cover of 26 reduces to zero after propagation: the domain is principal, no unknown rows survive, and one closure cut suffices. At threshold 5 the joint core still contains twenty first transitions and all hard sets are hit, but eleven unknown rows remain after propagation, seven with multiple minima. Theorem~\ref{thm:cut} now gives a genuine single-cut representation obstruction even though no hard alternatives remain. At thresholds 10 and 20 the hard domain also has residual alternatives. The conditioned solver uses sufficient covers of sizes 9, 11 and 13 at thresholds 5,10,20. The last two thresholds provide structural analysis only.
+
+The more general core theorem was separately evaluated for each case. Although arbitrary antichains can force additional predecessors, in this replay the exact core equals the closure from singleton hard rows. Additional hard implication (Eq.~\ref{eq:entail}) removes no extra joint unknown rows at thresholds 0,5,10,20, but removes one and nine at thresholds 25 and 50. Thus the reported cover after singleton propagation suffices for the exact runs, while more complete reduction may help upper thresholds.
+
+\subsection{Exact counts and price sensitivity}
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+Threshold & Candidate pairs$^*$ & Optimistic gates & Strict gates & Width & Entries\\
+\midrule
+0&1,048,576&1,048,576&1,048,576&4&334\\
+5&1,048,576&1,048,576&25,200&8&1,199\\
+10&1,310,720&1,179,648&7,168&8&1,435\\
+20&2,662,400&1,419,264&0&8&1,815\\
+\bottomrule
+\end{tabular}
+\caption{Exact joint gate counts and constructed elimination widths. $^*$Candidate pairs after independently filtering each axis by conditions necessary even with the opposite axis terminal. Entries count generated contraction table rows. Strict and optimistic counts were checked by explicit phase enumeration and exact integer sum-product evaluation; these are model alternatives, not deployment probabilities.}
+\label{tab:counts}
+\end{table}
+For count evaluation duplicate exit predicates with a common all-zero or all-one receipt specialization can be compressed, since repeating a 0/1 factor does not change it. This does not compute the uncompressed symbolic polynomial or assert that independent receipt costs are duplicates. Table~\ref{tab:counts} demonstrates why a count of provisioned gates cannot substitute for evidence-aware readiness. Removing evidence can relax hard restrictions and enlarge the optimistic domain while diminishing the strict domain. At threshold 20 a terminal unknown makes strict certification impossible until a receipt arrives, even if all transitions are complete.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+Threshold&Receipt price&Prerequisite cost&Pending rows&Total&Cut calls\\
+\midrule
+0&1/5/20&80&0&80&1$^*$\\
+5&1&80&11&91&512\\
+5&5&89&7&124&512\\
+5&20&152&0&152&512\\
+10&1&80&18&98&2,048\\
+10&5&116&5&141&2,048\\
+10&20&161&0&161&2,048\\
+20&5&143&4&163&4,608\\
+\bottomrule
+\end{tabular}
+\caption{Exact conditional plans under stated weights. All ten individual objectives agree with the independent phase-vector oracle; $^*$one cut per each of three equal zero-mask optima. Cut calls and contraction entries are not measured runtime or speedups. A pending row is not a pass.}
+\label{tab:cost}
+\end{table}
+At thresholds 5 and 10 a higher receipt price makes additional prerequisites optimal, eventually avoiding all unknown rows at the chosen price 20. At threshold 20 four pending rows remain in the optimum examined. Looking back at the held fixture labels after the run, all outstanding rows in the selected ten ordinary plans happen to correspond to original successful observations; this is a posterior control, not a predictive claim that an unknown observation will pass. Conditioned assignment counts are 512, 2,048 and 8,192 for covers 9,11,13. At threshold 20 inconsistent branches reduce actual min-cut calls to 4,608. All optimal values are independently enumerated. The replay does not compare solver wall-clock performance, and plausible architectures with larger covers may be less tractable.
+
+\paragraph{Deliberate receipt-failure control.} To disprove any interpretation that an optimum licenses unknowns without testing, run a separate modeled stress at threshold 10 and receipt price 1. Raise the first K transition of the lexicographically first unforced event (\texttt{adservice/K1}) from cost 4 to 1,000, purely as a synthetic sensitivity control. The exact conditional optimum is now cost 101: prerequisite cost 85 and 16 pending receipts, avoiding the expensive transition. Revealing those sixteen actual held fixture classifications yields two nonpassing rows. The plan is not certified. Re-plan with those newly known outcomes: the new optimum is 1,080, consisting of prerequisite cost 1,076 and four remaining pending observations; the expensive transition is now required by the selected plan. Both optima agree with an independent enumeration. The four residual labels happen to pass in the original fixture but are still unknown to this re-planning scenario until their receipts arrive. This controlled example uses real local classifications with deliberately artificial costs; it is neither an observed production failure nor evidence of actual labor costs.
+
+\section{Price paths: a structural refinement}
+Let $C_0(H)=\sum_{e\in H}c_e$ and $D(H)=\sum_{t:H\cap F_t=\varnothing}d_t$ so that $f_\lambda(H)=C_0(H)+\lambda D(H)$. For $\lambda<\mu$, take minimizers $A$ for $\lambda$ and $B$ for $\mu$. Their two optimality inequalities imply $D(B)\le D(A)$ and $C_0(B)\ge C_0(A)$ when $0\le\lambda<\mu$: increasing the price of pending evidence cannot increase its total optimal cost burden, although the actual gate sets need not be nested.
+\begin{theorem}[Nested optima in the one-cut regime]\label{thm:nest}
+Under Theorem~\ref{thm:cut}, with fixed nonnegative receipt prices scaled by $\lambda\ge0$, the least optimal gate and the greatest optimal gate at each parameter are well defined, and each of these selections is nested in $\lambda$. Each has at most $|E\setminus C|+1$ distinct gates.
+\end{theorem}
+\begin{proof}
+The objective is modular on the ideal interval. Its minimizers at a fixed $\lambda$ are closed under union and intersection, since the two feasible values on union and intersection sum to twice the optimum. Thus the finite least and greatest minimizers exist. Every event coefficient is of form $c_e-\lambda D_e$ with $D_e\ge0$. For minimizers $A$ at $\lambda$ and $B$ at $\mu>\lambda$, compare
+\[
+ f_\lambda(A\cap B)+f_\mu(A\cup B)\le f_\lambda(A)+f_\mu(B).
+\]
+Only the contribution of events in $A\setminus B$ differs; their weights weakly decrease as the parameter grows, which gives the inequality. The two terms on the left are individually at least their respective optima, so equality holds and both are optimal. Taking least minimizers forces $A=A\cap B$; taking greatest minimizers forces $B=A\cup B$. In either selection, any change adds at least one previously absent event outside $C$, giving the cardinality bound.
+\end{proof}
+Outside this regime, comparability of gates can fail even as the aggregate cost monotonicity remains. For three incomparable events $a,b,c$ with prices $(3,4,4)$ and four unknown exit sets $\{a,b\},\{a,c\},\{b\},\{c\}$ of prices $(4,4,2,2)$, the unique optimum is $\{a\}$ at $\lambda=1/2$ and $\{b,c\}$ at $\lambda=2$; direct enumeration of eight sets confirms neither contains the other. Parametric min-cut and closure optimization are established tools. The theorem relates the exact representation boundary to whether this familiar nesting structure is justified for migration evidence costs. These are model properties, not a recommendation to alter the required level of evidence.
+
+The parameter changes can be found exactly without a fine numerical grid. For integer event costs and nonnegative integer receipt weights, taking a sufficiently large rational endpoint $L=1+\sum_e|c_e|$ stabilizes the minimum nonnegative-integer-penalty slope and then minimum intercept. For an interval with distinct least-optimal gates at the ends, compute the rational intersection of their two objective lines and solve the least cut there. If the two lines are optimal at the intersection, the left gate stays least-optimal to the intersection and the right gate is least-optimal just after it; otherwise the strict improvement reveals an intermediate gate, and each subinterval is processed. Equality at an endpoint is handled by preserving the least choice at that breakpoint. The nested-chain theorem makes same-gate endpoints constant and bounds the number of distinct discovered gates. For $k>1$ least gates this requires at most $2k-1$ cut oracle calls; the integer-cost and integral receipt-weight hypotheses here are for the finite endpoint bound, and arbitrary precision rational evaluation is used in the checker. This is a specialization of established parametric-flow methods \cite{gallo1989parametric}.
+
+The independent parametric suite checks 14,666 one-cut models (14,125 exhaustive small-model families, 540 seeded and one explicit zero-breakpoint case); 72,486 oracle comparisons and 57,820 adjacent nesting comparisons agree. It additionally checks 6,961 aggregate-cost monotonicity inequalities in 471 feasible general models. A synthetic 120-event independent fixture attains 121 least-optimal gates and 120 rational jump points, found in 217 oracle calls. As with the other synthetic models, these demonstrate the stated mathematical mechanism, not a measured migration improvement.
+
+\section{Monomial ideals: the frontier of admissible gates}\label{sec:monomial}
+Enumeration of minimal transversal ideals in a poset is an established form of distributive-lattice dualization \cite{defrain2021dualization,babin2017dualization}; we do not claim a new general enumeration problem. The polynomial has a complementary commutative-algebra representation that concerns \emph{minimal} feasible gates rather than counting all gates. Work in $\mathbb Q[x_e:e\in E]$ and assign each event the downset monomial $d_b=\prod_{e\preceq b}x_e$. Define the monomial ideal
+\[
+ \mathcal J=\bigcap_{t\in\F}(d_b:b\in F_t).
+\]
+Here an empty generator set defines the zero ideal and an empty intersection of hard constraints is the unit ideal. Let $x^H=\prod_{e\in H}x_e$.
+\begin{theorem}[Exact monomial gate frontier]\label{thm:monomial}
+For every $H\in\I(P)$, $x^H\in\mathcal J$ iff $H\in\mathcal D$. The divisibility-minimal monomial generators of $\mathcal J$ are precisely the monomials of inclusion-minimal admissible gates. If feasible, their greatest common monomial divisor is $x^C$, and $\mathcal J$ is principal iff $C$ itself is admissible.
+\end{theorem}
+\begin{proof}
+Membership in a monomial-generated ideal is divisibility by at least one generator. Since $H$ is an ideal, $d_b\mid x^H$ exactly when $b\in H$. Membership in the intersection is therefore exactly the hard hitting condition. The intersection of two monomial ideals is generated by pairwise least common multiples of their generators: a monomial divisible by some generator of each is divisible by their least common multiple, and conversely. Iterating this operation on the hard rows generates squarefree monomials whose supports are unions of principal downsets, hence ideals. Divisibility pruning leaves exactly the inclusion-minimal admissible ideals. Every admissible gate contains a finite minimal one, so the intersection of their supports is $C$, giving the gcd. If $C$ is admissible it is the unique minimal gate and generates $\mathcal J$. Conversely, a principal monomial ideal has exactly one minimal generator, and its support then equals the intersection of all admissible gates.
+\end{proof}
+This uses the classical LCM construction for intersections of monomial ideals \cite{miller2005commutative}, not a new ideal-theoretic theorem in general. It gives an incremental update for this model: a failed receipt with exit set $F$ intersects the current ideal with $(d_b:b\in F)$; append each alternative downset to each minimal gate by union, and prune gates containing a proper smaller one. A successful receipt leaves the hard ideal unchanged. An infeasible receipt with no exits makes it the zero ideal. Frontier size may be large; the construction is exact but not a polynomial-size guarantee.
+\begin{lemma}[Local witness for minimality]
+An admissible ideal $H$ is inclusion-minimal iff for every maximal element $e$ of $H$ some hard antichain satisfies $H\cap F_t=\{e\}$.
+\end{lemma}
+\begin{proof}
+If no row uniquely needs a maximal element, remove it; the remaining set is still an ideal and hits every hard row, contradicting minimality. Conversely, every proper smaller ideal drops some maximal element of $H$ (otherwise its downward closure contains all of $H$). The corresponding unique-hit row then fails. This proves the local witness.
+\end{proof}
+An additional independent small-model suite checks the frontier construction on 1,200 generated models: 30,819 ideal membership/minimality tests, 1,190 maximal-event witnesses and 4,894 incremental receipt updates. On the same replay, nominal mask thresholds 0, 5, 10, 20, 25, 50 give respectively 1, 1, 2, 10, 21, 26 minimal optimistic gate generators and 1, 48, 9, 0, 0, 0 minimal strict generators. At threshold 50, the 2,285,120 optimistic gates are represented by 26 minimal generators under upward closure within the ideal lattice; this is exact in the replay, not a generic compression guarantee or measured speedup. The minimal gate frontier is conceptually distinct from weighted Pareto optimality or a probability of readiness.
+
+\section{Relation to prior art and practical implications}
+ETSI TR 104 016 \cite{etsi2024repeatable} explicitly develops dependency-aware quantum-safe migration, backward-compatible stages and migration-order adaptation to interoperability. Loebenberger et al. \cite{loebenberger2026formal} analyze graph-based migration clusters, strongly connected components and depth. Sharma et al. \cite{sharma2026dependency} propose dependency-based risk scoring and a reversed topological planner with simulated compatibility metrics. Nzetchuen et al. \cite{nzetchuen2026implicit} use dependency-type-specific tests and a migration oracle to detect implicit dependencies, noting the importance of test completeness. We assume declared scopes and exact test labels rather than discovering missing dependencies. We do not claim novelty for migration dependency graphs or scheduling itself. The intersection-closure characterization of Horn model families is also classical \cite{dechter1992structure}. The specific contribution is the joint evidence polynomial, its forced-event semantics and exact representation boundary for the gate objective, and the conditioned optimizer validated with independent finite oracles and a measured-input replay.
+
+Valiant's classes \cite{valiant1979completeness}, bucket elimination \cite{dechter1999bucket}, arithmetic-circuit inference \cite{darwiche2003differential}, certified knowledge compilation \cite{bryant2025model}, maximal closure and graph cuts \cite{picard1976closure,kolmogorov2004graph}, classical monomial ideals \cite{miller2005commutative}, and parametric flows \cite{gallo1989parametric} are established. The recent reported algebraic hierarchy separations \cite{anthropic2026vp,openai2026vp,paths2026} highlight the significance of arithmetic circuit structure, but do not establish any of our readiness identities or security assurance by analogy. Our proofs are elementary within those traditions. The literature screen does not establish global priority.
+
+For an authorized migration research team this framework has three uses. The core identifies unavoidable prerequisites in a specified model, separately from less constrained alternatives. The cut boundary determines when one closure formulation is legitimate and when incomparable alternatives require explicit consideration. Counts and pending rosters distinguish conditional plans and strict certification, allowing revision when an actual test fails. A proof that a planned gate is admissible is not a proof that its tests ran or passed. Receipts must bind precise implementation and configuration identities, and must not be reused across unmodeled dependencies or unmeasured stages.
+
+The principal limitation is the finite monotone configuration contract. A production gate may need to cover existing sessions, revocation, stateful key management, independent replica versions, persistent encrypted data and lifecycle states. The replay does not measure actual application traffic or operational cost. Its width and conflict-cover results need not generalize. Shared test receipts require a more detailed model of cost and outcomes than distinct additive observations. Durations, resource limits and uncertainty in deployment resources are excluded. Exact optimization based on incorrect or incomplete input is not evidence of security. No production probing, cryptanalysis or vulnerability discovery was conducted.
+
+\section{Reproduction and conclusion}
+The package contains the original exact solver and seeded comparisons, the independently implemented refined domain/core checker, the parametric price-path and minimal-gate frontier studies, and the measured-input replay with pinned metadata, matrix, deterministic masks and outputs. Phase-vector enumeration, polynomial count evaluation and conditional optima agree on the reported cases. The receipt-failure control recomputes an optimum after revealing actual withheld local classifications. All the mathematical and replay tests run offline from bundled inputs. They validate exactness and structural opportunity, not a runtime acceleration, a certified library, a hardness result or a universal product for attesting real deployments.
+
+We have given an algebra for a specified notion of cryptographic readiness: candidate gates carry explicit prerequisite and receipt supports; known failures determine an exact forced core; one cut represents the full gate/evidence energy exactly under a structural criterion; and conflict-conditioning permits exact optimization outside that regime. The next empirical step is to build independently measured, version-pinned policy tables and obtain defensible cost/capacity observations on authorized heterogeneous environments. Such evidence is necessary before asserting operational acceleration or broad production assurance.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
