@@ -1,0 +1,331 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr,array}
+\geometry{margin=1.02in,headheight=15pt,headsep=17pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={Edgar Uribe},pdftitle={Before the First Receipt: Exact Viability Envelopes for Quantum Key Relay}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Quantum key relay and initial-stock viability}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb{Z}_{\geq0}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Before the First Receipt: Exact Viability Envelopes for Quantum Key Relay\\[6pt]\large Quadratic backward closure and constant-in-horizon initial-stock queries}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Increasing installed storage does not generate initially usable matched key material. This distinction matters to trusted-relay quantum key distribution (QKD) when admission must remain feasible with delayed receipt visibility. We prove that exact robust viability for two authorized routes closes backward in a restricted polyhedral family: single-link lower bounds and cross-route pair-sum lower bounds, including pairs of inventories from different indistinguishable physical histories. A saturating receipt update and a shared route decision both preserve this family. The resulting exact integer algorithm costs $O(\sum_h(m_hL+m_h^2L_A L_B))$ arithmetic operations after compiling an explicit scenario tree, where $m_h$ counts physical prefixes in observation node $h$. A virtual root compresses the finite-horizon problem into an initial-stock envelope on only $L$ physical links. At fixed installed capacity, repeated initial-stock decisions therefore require at most $L+L_A L_B$ envelope inequalities, independent of the horizon or number of scenarios. We support protected inventory floors and distinguish capacity purchase from initial stock acquisition. Two local timing runs beat the previous generic exact graph oracle on 18/24 and 21/24 prepared configurations; at 1,024 fully observed constructed leaves the core speedups are 7.22$\times$ and 4.56$\times$. In 1,782 conditional planning analyses using published link-rate observations, extra physical storage cannot rescue 77 of 198 immediately observed cases or 94 of 198 blind cases when initial stock per link equals the opening modeled demand. These are conditional model results, not field inventory or security measurements. Independent physical enumeration, continuous inventory LPs, the earlier graph baseline and a reusable table certificate check the mathematical consequences.
+\end{abstract}
+
+\section{Two scarce resources, not one}
+A key management system can hold unused key material generated on a QKD link. A relay through a trusted chain consumes matched key resources on each required link. Two facts constrain service: the number of usable units available now, and the number of units the physical store can retain when future replenishment arrives. The former cannot be inferred from the latter. For instance, two empty stores of arbitrary capacity cannot satisfy immediate positive demand without usable arrivals.
+
+This paper concerns \emph{counts} of usable, synchronized, authorized units, not QKD optical channels, security proofs or the relay protocol itself. ITU-T Y.3803 and Y.3804 describe key management, monitoring and control \cite{y3803,y3804}; ETSI QKD 018 addresses orchestration interfaces and QKD 020 specifies an interoperable KMS interface \cite{etsi018,etsi020}. These motivate a concrete, offline admission question. A controller may know delayed reports rather than every actual receipt before its split decision. For a declared finite set of possible future histories, which current stock vectors suffice, and which installed capacities can never suffice without first acquiring more stock?
+
+Earlier work \cite{sparse,causal} examined capacity for two already-authorized routes. The causal study gave an integral difference-constraint reduction and a tree-local graph elimination method. On its feasible constructed benchmarks generic queue relaxation was faster than the structured graph solver. It also assumed initially full usable inventory, coupling capacity and opening stock. Here we remove that coupling and derive a different exact algorithm directly in the physical-state domain. There is no shortest-path graph to build. At fixed capacity we compile an explicit feasibility region on the initial inventory, permitting cheap repeated queries with independently changing stock. Protected lower inventory floors are included at no asymptotic extra cost.
+
+\paragraph{Contributions.}
+(i) Exact backward closure of a bipartite lower-bound family under uncertain saturating receipts, intersection and causal split elimination. (ii) Compression to a physical-link initial envelope, cross-history pair necessity, protected floors, and a sharp two-route scope limitation. (iii) Exact reserve minima in acquisition and storage-only modes, with a finite infeasibility stopping bound for storage-only operation. (iv) A reproducible implementation, independent oracles, two local timing runs and a measurement-input planning experiment. The technique is a specialized exact transfer rule in established fields of robust dynamic programming and relational polyhedra, not a claim to originate those fields.
+
+\section{Model and information contract}
+Fix two eligible routes $A$ and $B$ carrying the same service. Eligibility, trust domains, endpoints and all protocol rules are checked externally. Partition their union of $L$ physical links into $A_0=A\setminus B$, $B_0=B\setminus A$, and $C_0=A\cap B$. Write $L_A=|A_0|$, $L_B=|B_0|$. Each link $e$ has installed capacity $c_e\in\N$ and known initial stock $s_e^0\in[0,c_e]\cap\N$. A fixed protected post-service floor $f_e\in\N$ may be prescribed. The floor is a reservation constraint, not a claim about entropy, authentication or security strength.
+
+There are $S$ explicit joint scenarios $\omega$ of $T$ service slots. At slot $t$ the demand $d_t^\omega\in\N$, route-split limits $0\leq\ell_t^\omega\leq u_t^\omega\leq d_t^\omega$, and observation message $z_t^\omega$ are visible before deciding. Confirmed receipts $r_{te}^\omega\in\N$ enter the store before service, but their exact values may not be visible. A message can report an exact receipt, a coarse bin, a delayed receipt, or no receipt. Message histories carry only information allowed by the modeled contract. Demands and limits are included in the observed history. No probabilities are assumed; every catalogued scenario must succeed.
+
+Let $h_t^\omega$ be the prefix of $(d_j,\ell_j,u_j,z_j)$ for $j\le t$. A causal policy assigns a single integer $x(h)$ to the amount served on route $A$; route $B$ serves the remaining $d_h-x(h)$. It must obey $\ell_h\le x(h)\le u_h$. A physical prefix $g$ in observation node $h$ retains the receipt history as well as the observation history. All physical prefixes grouped in $h$ share $x(h)$. Stocks need not agree across these prefixes. At an actual slot, writing $p$ for post-service stock and $s$ for opening stock, the physical recurrence is
+\begin{align}
+s_{te}^\omega &=\min(c_e,p_{t-1,e}^\omega+r_{te}^\omega),&
+p_{0e}^\omega &=s_e^0,\label{eq:fill}\\
+p_{te}^\omega&=s_{te}^\omega-b_e(x(h_t^\omega),d_t^\omega),\qquad
+p_{te}^\omega\ge f_e,\label{eq:debit}
+\end{align}
+where $b_e(x,d)=x$ for $e\in A_0$, $d-x$ for $e\in B_0$, and $d$ for $e\in C_0$. Receipts represent already usable matched units. The model does not assume that a key-generation rate can be converted directly into such receipts; that is an instrumentation and protocol question. All values are integer counts. Expiration, transaction failures, alternate route eligibility and other state changes outside this recurrence require additional modeling.
+
+The observation tree has $H$ actual nodes $h$, with child nodes $\operatorname{ch}(h)$. Physical prefixes $G_h$ have unique parents in $G_{p(h)}$ (the parent of $h$). An observation may split physical possibilities into separate child nodes. Within a child, a coordinate $i'=(g',e)$ maps back to $(g,e)$ at its parent and has receipt $r_{i'}$. Both parent and child inherit $c_e$ and $f_e$. Set
+\[
+I_h=G_h\times(A_0\cup B_0\cup C_0),\quad A_h=G_h\times A_0,\quad
+B_h=G_h\times B_0,\quad C_h=G_h\times C_0.
+\]
+The opening inventory vector in a node has $m_h L$ coordinates, where $m_h=|G_h|$. All these stocks are considered jointly: a single current decision must be feasible in all hidden physical prefixes.
+
+\section{The invariant family}
+For a node $h$, capacities for each coordinate are denoted $c_i=c_e$.
+An envelope uses one lower bound $a_i$ per coordinate and one pair bound $P_{ij}$ for each $(i,j)\in A_h\times B_h$:
+\begin{align}
+\mathcal{V}_h(a,P)=\big\{s\in\N^{I_h}:&
+\quad 0\le s_i\le c_i,\ s_i\ge a_i\quad(i\in I_h),\nonumber\\[-1pt]
+&\quad s_i+s_j\ge P_{ij}\quad(i\in A_h,j\in B_h)\big\}.
+\label{eq:envelope}
+\end{align}
+Both indices of a pair may belong to \emph{different} physical prefixes in the same observation node. The family is upward closed within its box. Hence it is empty exactly when some individual bound exceeds its capacity, or a pair bound exceeds the sum of its two capacities. Intersection stays in this family by taking entrywise maxima. Bounds need not be canonical or irredundant.
+
+The interpretation is precise: $s\in\mathcal{V}_h$ if and only if there exists a nonanticipative policy for the entire observation subtree starting at $h$ from the collection of opening stocks $s$. The description can be used on abstract stock vectors even if some such vectors could not arise from a shared physical initial stock. The virtual root will later enforce precisely the common physical initial vector.
+
+\subsection{Receipt preimage}
+\begin{lemma}[Saturation preimage]\label{lem:receipt}
+Let a child opening coordinate be $\min(c_i,v_i+r_i)$. Its single lower bound $a$ is equivalent to $a\le c_i$ and $v_i\ge a-r_i$. A child pair lower bound $P$ on two coordinates $i,j$ is equivalent to
+\begin{align*}
+c_i+c_j&\ge P,\\
+v_i&\ge P-r_i-c_j,\qquad v_j\ge P-r_j-c_i,\\
+v_i+v_j&\ge P-r_i-r_j.
+\end{align*}
+This relationship holds for both integer and real quantities.
+\end{lemma}
+\begin{proof}
+The individual result follows immediately from $\min(a,b)\ge k$ if and only if both terms are at least $k$. For a pair,
+\begin{multline*}
+\min(c_i,v_i+r_i)+\min(c_j,v_j+r_j)\\
+=\min\{c_i+c_j,\ v_i+r_i+c_j,\ c_i+v_j+r_j,\ v_i+r_i+v_j+r_j\}.
+\end{multline*}
+Requiring all four sums to be at least the bound gives exactly the displayed inequalities.
+\end{proof}
+
+To intersect all child requirements in the parent's post-service variables $v$, start with $\alpha_i=f_e$ and $Q_{ij}=0$. A child single $a_{i'}'$ whose parent coordinate is $i$ contributes $\alpha_i\gets\max(\alpha_i,a_{i'}'-r_{i'})$. If $a_{i'}'>c_i$, the child is impossible. For every child $A$--$B$ pair $(i',j')$ mapped to parent $(i,j)$, require $P'_{i'j'}\le c_i+c_j$ and update
+\begin{align}
+\alpha_i&\gets\max(\alpha_i,P'_{i'j'}-r_{i'}-c_j),\nonumber\\
+\alpha_j&\gets\max(\alpha_j,P'_{i'j'}-r_{j'}-c_i),\nonumber\\
+Q_{ij}&\gets\max(Q_{ij},P'_{i'j'}-r_{i'}-r_{j'}).
+\label{eq:pullback}
+\end{align}
+All updates are maxima of exact integers. Pairs map to distinct parent coordinates because their route-exclusive memberships differ. A child already found empty makes the full problem infeasible: every listed physical and observation branch is exogenous, and a policy must handle all branches.
+
+\subsection{One split eliminates all post-service constraints}
+\begin{lemma}[Causal split elimination]\label{lem:split}
+For node demand $d$, limits $[\ell,u]$ and post-service envelope $(\alpha,Q)$, the set of opening vectors $s$ from which some allowed integer split reaches the post-service envelope is itself the envelope
+\begin{align}
+a_i&=
+\begin{cases}
+\alpha_i+\ell,& i\in A_h,\\
+\alpha_i+d-u,&i\in B_h,\\
+\alpha_i+d,&i\in C_h,
+\end{cases}\label{eq:single}\\
+P_{ij}&=d+\max\{Q_{ij},\alpha_i+\alpha_j\},
+\qquad (i,j)\in A_h\times B_h.\label{eq:pair}
+\end{align}
+When $s$ is in this envelope, a valid split is
+\[
+x_* = \max\bigl(\{\ell\}\cup
+\{d+\alpha_j-s_j:j\in B_h\}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+A post-service single floor on $i\in A_h$ implies $x\le s_i-\alpha_i$; a floor on $j\in B_h$ implies $x\ge d+\alpha_j-s_j$. Shared-link floors are simply $s_i\ge\alpha_i+d$. Thus the allowed split interval is
+\[
+\max(\{\ell\}\cup\{d+\alpha_j-s_j\}_{j\in B_h})
+\ \le x\le\ 
+\min(\{u\}\cup\{s_i-\alpha_i\}_{i\in A_h}).
+\]
+Its nonemptiness is equivalent to all lower endpoints being at most all upper endpoints: $\ell\le u$ is given; the comparisons with $\ell,u$ give the relevant bounds in (\ref{eq:single}); and each cross comparison gives $s_i+s_j\ge d+\alpha_i+\alpha_j$. The post-service pair expression is independent of $x$:
+\[
+(s_i-x)+(s_j-(d-x))=s_i+s_j-d.
+\]
+So each pair additionally requires $s_i+s_j\ge d+Q_{ij}$. Together these give (\ref{eq:pair}). With integer opening stocks and bounds the lower endpoint is an integer, so $x_*$ satisfies all constraints. The argument permits either exclusive set to be empty, since each interval side still includes its authorization endpoint.
+\end{proof}
+
+\section{Exact backward algorithm}
+\begin{theorem}[Finite-horizon viability and a physical root]\label{thm:main}
+For the declared two-route model, every subtree opening-stock viability region is exactly (\ref{eq:envelope}). Starting at the leaves, use (\ref{eq:pullback}) followed by (\ref{eq:single})--(\ref{eq:pair}) to construct the region at each observation node. Add a virtual root with one physical prefix (the common initial stock), zero demand, zero split bounds and zero protected floors. Its children are all first-slot observations, and its receipt preimages are the first-slot physical receipt values. The resulting root envelope is exactly the feasible set of initial stocks in the installed capacity box. Decisions are integral when data are integral.
+\end{theorem}
+\begin{proof}
+A leaf has no child condition. The only post-service constraints are the nonnegative protected floors; initial $Q_{ij}=0$ is redundant there. Lemma~\ref{lem:split} is precisely the opening viability region. Assume the child regions are exact. After choosing a split, each child may use its own continuation because its message history distinguishes it from other children. Nevertheless every possible child must succeed. By Lemma~\ref{lem:receipt} and intersection, the set of post-service stocks satisfying all child opening regions and current floors is exactly $(\alpha,Q)$ constructed by (\ref{eq:pullback}). Lemma~\ref{lem:split} then eliminates the current shared split without relaxation. Induction proves the subtree claim.
+
+At the virtual root the only physical state is $s^0$, common to every scenario. It experiences no debit or receipt and has no protected floor before service. All possible first observations must be viable after their corresponding receipts. The same preimage and intersection yield exactly the set of initial states in the physical box. The zero split at this fictitious node makes no extra restriction. The integer split expression in Lemma~\ref{lem:split} gives an integral policy node by node.
+\end{proof}
+
+\paragraph{Policy recovery.} Retain the post-service single thresholds $\alpha$ at each node. Starting from an accepted $s^0$, carry each hypothetical physical prefix's post-service stock forward through its actual declared receipt (\ref{eq:fill}). At node $h$, choose the lower endpoint $x_*$ in Lemma~\ref{lem:split}. All compatible hypothetical stocks determine one decision, not one for each hidden history. The policy can be written offline as a table indexed by observed history; no later hidden receipt is required to select its entry. A separate replay of every listed path checks the policy and floors.
+
+\paragraph{Empty box.} An exact region with a bound exceeding the physical box is empty. Because the scenarios are exogenous and all require service, we may reject immediately upon detecting an empty child. An initial query rejection at a valid root identifies a single or pair whose required value exceeds supplied stock. A full-table certificate consists of all local $(a,P,\alpha)$ arrays; an independent checker verifies the max equations from the original scenario paths. It can then check a root rejection or replay an accepted policy.
+
+\begin{corollary}[Arithmetic complexity]\label{cor:complex}
+For an explicit compiled tree let $n_h=m_hL$ and $q_h=m_h^2L_A L_B$, including the virtual root ($m_0=1$). Preprocessing with retained policy tables costs $O(\sum_h(n_h+q_h))$ storage and arithmetic work. A fixed-capacity initial-stock query costs $O(L+L_A L_B)$ arithmetic work; recovering a full policy after acceptance costs $O(\sum_h n_h)$.
+\end{corollary}
+\begin{proof}
+Each child single appears in only one parent's receipt preimage. Each child pair appears once and produces at most three max updates. Each node's own singles and pairs are then produced and checked by one pass over their arrays. Computing root membership scans only $L$ singles and $L_A L_B$ pairs. Forward recovery scans stocks and interval endpoints once per node; pair arrays need not be scanned again because exact membership and the induction guarantee their preservation. The implementation compiles scenario paths in expected $O(STL)$ work for ordinary receipt messages using hash maps (arbitrary message objects can add hashing cost). The stated bound counts arithmetic operations, not bit-level cost for unbounded integers.
+\end{proof}
+The previous tree-local difference elimination \cite{causal} had a cubic block-size bound, whereas here the family closes using bounded work per explicit single or pair. With full receipt visibility $m_h=1$ and fixed $L$, both have linear tree-size arithmetic bounds; the new physical transfer rules reduce representation and constant overhead. With delayed or coarse visibility $m_h$ may be large and the worst-case explicit pair size is quadratic in hidden-prefix count. This is not a polynomial bound in a compact encoding implicitly representing exponentially many scenarios.
+
+\section{Why the pairs matter}
+\begin{proposition}[Hidden prefixes cannot be audited independently]
+With two exclusive single-link routes, exact feasibility in each hidden prefix separately need not imply feasibility under a single observation-shared split. Individual stock thresholds alone are also insufficient.
+\end{proposition}
+\begin{proof}
+Take one service slot of demand $d=2$, limits $[0,2]$, cap $(2,2)$ and two possible opening stocks $(2,0)$ and $(0,2)$ indistinguishable to the controller. The first permits only $x=2$; the second only $x=0$. Both same-history pair sums are two. But the cross-history pair consisting of the second history's $A$ stock and the first history's $B$ stock is zero, failing (\ref{eq:pair}). This example is physically realizable from empty initial stores by hidden receipts $(2,0)$ and $(0,2)$.
+
+Even for one fully observed prefix and one service slot, feasible two-route stocks on cap $(2,2)$ are exactly $s_A+s_B\ge2$. The vectors $(2,0)$ and $(0,2)$ are both feasible, so any valid individual lower bounds are at most zero; they cannot exclude $(0,0)$.
+\end{proof}
+At a one-slot node with $d>0$, capacities at least $d$, and arbitrary opening vectors in its box, each explicit $A$--$B$ pair inequality $s_i+s_j\ge d$ has a witness to its necessity among these particular single/pair inequalities: set the two selected coordinates to zero and every other coordinate to $d$. All other cross-pair conditions hold. This does not imply a lower bound against other nonlinear or factored representations (the minimum on each side suffices at leaves).
+
+\begin{proposition}[Two-route scope is substantive]
+For three disjoint single-link routes, exact one-slot viability cannot in general be represented by any conjunction of constraints involving at most two stock coordinates each, even with integral stocks and no receipt uncertainty.
+\end{proposition}
+\begin{proof}
+Each of three links has cap two, integer stock $s_i$, and demand is three, arbitrarily distributed across the routes. Viability is precisely $s_1+s_2+s_3\ge3$. The stock vector $(1,1,0)$ is infeasible. Yet each one- or two-coordinate projection of this vector admits a completing stock vector in the capacity box that is feasible: keep $(1,1)$ and set the third coordinate to one, or keep $(1,0)$ and set the remaining coordinate to two. Therefore every constraint on at most two coordinates valid for the true feasible region is satisfied by $(1,1,0)$ as well. No conjunction of such constraints is exact.
+\end{proof}
+This rules out a naive pair-only extension to arbitrary route multiplicity. Higher-dimensional subset thresholds or another family may be needed. The two-route algorithm must not be sold as a universal routing optimizer.
+
+\section{Separating capacity purchase from key acquisition}
+For base capacity $b_e$, fixed base stock $i_e\le b_e$ and a common integer increment $K\ge0$, consider two modes:
+\begin{align*}
+\text{Acquisition plus storage:}&\quad c_e=b_e+K,\quad s_e^0=i_e+K;\\
+\text{Storage only:}&\quad c_e=b_e+K,\quad s_e^0=i_e.
+\end{align*}
+The earlier full-stock model is the first mode with $i_e=b_e$. The second models a fixed amount of existing usable stock and asks whether larger storage can retain enough future receipts.
+
+\begin{theorem}[Finite stopping bound]\label{thm:min}
+Feasibility is monotone in $K$ in either mode. Write
+\[
+D=\max_\omega\sum_t d_t^\omega,\quad
+R_e=\max_\omega\sum_t r_{te}^\omega.
+\]
+Acquisition plus storage is feasible by $K=D+\max_e f_e$.
+For storage only, define
+\[
+U=\max\bigl(0,\max_e(i_e+R_e-b_e)\bigr).
+\]
+If storage-only is infeasible at $K=U$, it is infeasible at all capacities. Otherwise the least $K$ in either mode is found by exact integer bisection within its respective bound.
+\end{theorem}
+\begin{proof}
+Use the same causal policy when increasing capacity and possibly initial stock. By (\ref{eq:fill}), the opening stock for each physical scenario cannot decrease, inductively. Debits do not depend on capacity, so the post-service floor remains met. In acquisition mode, each initial inventory is at least $D+\max_e f_e$ at the stated $K$. Each link's total debit is at most $D$ under any authorized split schedule; even ignoring all receipts leaves enough stock above its floor. In storage-only mode, nonnegative receipts and nonnegative debits imply that before every service available stock in each link is at most $i_e+R_e$. At $K=U$ every installed capacity meets that bound, hence no receipt can ever be clipped for any feasible policy. Any feasible policy with a larger capacity therefore behaves identically at $U$. Monotonicity and the finite bounds give bisection.
+\end{proof}
+The bisection complexity is the fixed-capacity arithmetic bound times $O(1+\log(U+1))$ or the corresponding growing-stock bound; scenario compilation is reused. Unlike simply reporting an oversized capacity, a storage-only infeasibility conclusion identifies a missing stock/supply resource under the modeled contract: purchasing storage alone is provably insufficient. The planner can instead reassess initial usable inventory, future receipts, admission load, or the authorized route set. It cannot generate keys by changing a planning variable.
+
+\section{Independent controls and a portable certificate}
+Exact tests use separate direct recursion over physical scenario inventories, enumerating all allowed integer splits at each observed partition. This oracle does not use envelope equations. A separate linear program has one split variable per observation history and duplicates post-service stock variables per scenario. For each link its two inventory inequalities require post stock plus debit not to exceed either $c_e$ or the previous stock plus receipt, with the post-service floor explicit. The LP may discard extra stock. This is harmless for feasibility: actual saturation retaining all available stock dominates the LP's stocks under the same nonnegative debits. For common capacity increments, the continuous optimum can be rounded upward; at integer $K$ the integer theorem gives an integer policy from continuous feasibility because the fixed integer bounds in the envelope and split endpoints are integral. Floating LP values are numerical checks, not exact proof certificates.
+
+The deterministic suite prints the following control counts. Overlapping categories are not summed into a single independent sample size.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Control & Decisions / cases\\
+\midrule
+Exhaustive two-scenario stock/capacity combinations & 10,368\\
+Seeded exact capacity decisions (zero floors) & 7,795\\
+Seeded exact minimum modes (zero floors) & 1,300\\
+Previous graph and generic queue feasibility comparisons & 2,775\\
+Independent physical LP minimum controls (zero floors) & 200\\
+Protected-floor exact minimum cases & 300\\
+Additional protected-floor LP minima & 100\\
+\bottomrule
+\end{tabular}
+\end{center}
+All agree. Successful policies are directly replayed. Tests include identical and differing scenario histories, independent and shared links, absent exclusive-route sets, split limits, coarsened and delayed observations, arbitrary initial fills, zero and positive protected floors, and impossible fixed-stock cases.
+
+For a small portable certificate, set caps $(5,5)$, protected floors $(1,1)$ and three demands $(2,3,2)$. The two scenarios have receipt pairs $((0,0),(2,0),(0,1))$ and $((0,0),(0,2),(1,0))$. Observations are delayed one slot and all splits $[0,d_t]$ are allowed. The complete backward table gives the initial region
+\[
+s_A\ge2,\qquad s_B\ge2,\qquad s_A+s_B\ge7,
+\qquad 0\le s_A,s_B\le5.
+\]
+Thus $(3,3)$ fails the pair bound while $(4,3)$ is feasible. The positive policy is replayed against both physical paths. The artifact includes this table (five observation-tree nodes including virtual root), and a checker reconstructing history partitions from full prefixes and independently validating all local equations. Changing the root pair bound from seven to eight is rejected. A verifier is not a substitute for checking the input contract against physical instruments; it establishes the mathematical conclusion only for declared inputs.
+
+\section{Measured local solver performance}
+We compare the new Python implementation against the original tree-local exact graph algorithm \cite{causal} and the older generic exact queue-relaxation oracle with full Bellman--Ford fallback. The exact previous reference files are copied unchanged with source hashes in the artifact. The main comparison is with the stronger generic oracle, not the slower structured one. It returns feasibility only; the new approach is timed both as feasibility only and with policy construction. Graph build and envelope prefix compilation are separately measured. Both are given identical explicit, already constructed input paths and messages. No network service or external compute is used.
+
+A constructed binary tree branches at each of $h$ successive slots after an opening slot. Demand is seven throughout; the opening receipts are four zeroes; subsequent receipts select $(6,5,1,2)$ or $(2,1,5,6)$, with two links on each route. Full receipt visibility, one-slot delay and three-slot delay are tested. The full-stock homogeneous capacity is set to the exact minimum in each configuration, to compare feasible instances on which the previous generic queue path is strongest. The old graph also produces the correct feasible policy using its structured solver. Negative feasibility at capacity one less is checked by the new method but not measured against the potentially expensive generic negative-cycle fallback.
+
+Both timing runs use five repetitions per function, reporting median process CPU time (wall medians are also archived). The local host reports AMD EPYC 9V74, Python 3.12.16, Linux x86-64. These are single-process shared-host Python measurements, not bare-metal production latency. We retain both complete runs.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+Delay & Leaves & Run & Compile & Envelope & Policy & Graph & Generic\\
+\midrule
+0 & 1,024 & 1 & 43.155 & 14.676 & 24.385 & 140.779 & 105.892\\
+0 & 1,024 & 2 & 50.181 & 29.229 & 34.742 & 174.418 & 133.259\\
+0 & 2,048 & 1 & 206.578 & 63.777 & 123.127 & 303.982 & 290.566\\
+0 & 2,048 & 2 & 136.298 & 36.621 & 72.433 & 310.677 & 313.532\\
+1 & 1,024 & 1 & 47.632 & 15.642 & 20.041 & 139.057 & 110.511\\
+1 & 1,024 & 2 & 38.253 & 27.940 & 29.966 & 125.017 & 237.674\\
+3 & 128 & 1 & 2.507 & 24.131 & 16.378 & 7.359 & 2.804\\
+3 & 128 & 2 & 1.808 & 2.948 & 4.072 & 7.899 & 3.249\\
+3 & 512 & 1 & 11.097 & 15.166 & 20.450 & 27.782 & 36.935\\
+3 & 512 & 2 & 15.296 & 19.760 & 16.165 & 32.187 & 49.703\\
+\bottomrule
+\end{tabular}
+\caption{Selected median milliseconds, both timing runs. Compile is envelope prefix preparation excluding the backward pass; envelope and policy are separate passes including backward preparation, respectively without or with policy recovery. Graph means baseline graph construction; generic is its feasibility-only solve.}
+\label{tab:perf}
+\end{table}
+
+There are 24 configurations in each run and all timings are archived. The new feasibility-only backward pass is faster than the generic pass in 18 and 21 configurations, respectively. Including input compilation, it is faster in 21 and 23. At 1,024 leaves with full visibility the ratios generic/envelope are $7.22$ and $4.56$; combined ratios are $4.27$ and $3.87$. At 2,048 leaves they are $4.56$ and $8.56$ (core), $2.20$ and $3.61$ (combined). For perspective, the previous structured graph solver took 416.391 and 356.781 ms at the 1,024-leaf fully observed point. Policy extraction in the new method takes 24.385 and 34.742 ms including preprocessing.
+
+Small or coarsely observed cases can favor the generic oracle. The three-slot-delay 128-leaf point in the first run illustrates a large unfavorable timing; its second run is much faster. This is why both runs are supplied, why speedup is not universal, and why only the structural arithmetic bound is guaranteed. The experiments have no claim to optimized native implementations.
+
+With capacities and the entire scenario tree fixed, 1,000 initial-stock queries (alternating full stock with zero stock) are timed against one prepared root, checking every returned decision. The medians range from 2.071 to 7.282 ms across the first run and 2.094 to 7.178 ms across the second. These illustrate the inexpensive root audit, not a speedup relative to repeating the old fixed-full-stock solver: that solver does not support arbitrary initial vectors. Query preprocessing is excluded here by design, and rebuilding after changed capacity, routes, scenario catalogue or floors is required.
+
+\section{Measurement-input application: buying storage vs.\ acquiring stock}
+We use monthly average secure-key rates published by Chen et al. \cite{chen} for 11 link series over 31 months. The values are transcribed from Tables VII and VIII (printed pages 13--14) of the authors' preprint, arXiv:2109.04736; all 341 numeric values had been checked against the source in the earlier study. The same input hash is used here. Multiply the tabulated kbps values by ten to obtain integer \emph{normalized model counts}. The conversion does not produce actual receipt counts. Measured rates are factual inputs; all modeled arrivals, routes, opening inventories, capacities, workloads and report delays are counterfactual.
+
+The deterministic replay uses the earlier receipt construction \cite{causal}, but asks a new question about partial opening stock. For start index $a\in\{0,\ldots,10\}$ choose four series positions $(a,a+1,a+2,a+3)\bmod11$. Three pairings allocate these four series to two two-link routes. For each of three epochs $k=0,1,2$, a binary branch $b_k\in\{0,1\}$ selects four consecutive months with zero-based indices $(3a+4k+8b_k+j)\bmod31$, $j=0,1,2,3$. This preserves simultaneous rate values within each month and each four-month window but constructs hypothetical transitions between epochs. There are eight receipt histories, each with an additional opening slot whose receipts are zero.
+
+Let $N$ be the sum across all eight scenarios and all twelve non-opening slots of the two modeled path bottleneck rates. Define constant nominal per-slot demand $d=\lfloor pN/(8\cdot12\cdot100)\rfloor$ for load percentage $p\in\{75,100,125\}$. The steady schedule has demand $d$ in all 13 slots. The burst schedule has $2d$ at even-indexed slots starting at zero and zero at odd slots. There are $11\cdot3\cdot3\cdot2=198$ base cases. All route splits are allowed; floors are zero to isolate the stock/storage distinction.
+
+For each case compare full receipt visibility, a three-slot receipt delay, and no receipts observed before any decision (blind). First compute the least homogeneous initially full capacity. Next let opening demand be $d_0$; start each of four links with fixed stock $i=\lceil d_0/2\rceil,d_0,2d_0$ and initial installed cap $i$. Apply Theorem~\ref{thm:min} to find the least additional storage without initial stock acquisition or prove that no added storage can suffice. Every reported positive solution is replayed exactly; infeasible cases are confirmed at the no-clipping bound. This gives $198\cdot3\cdot3=1,782$ analyses.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+Information & Stock/link & Stock-limited & Storage-limited & Ready & Extra cap median\\
+\midrule
+Immediate & $\lceil d_0/2\rceil$ & 137 & 61 & 0 & 35\\
+Immediate & $d_0$ & 77 & 5 & 116 & 31\\
+Immediate & $2d_0$ & 12 & 0 & 186 & ---\\
+Lag 3 & $\lceil d_0/2\rceil$ & 145 & 53 & 0 & 51\\
+Lag 3 & $d_0$ & 80 & 8 & 110 & 16.5\\
+Lag 3 & $2d_0$ & 12 & 0 & 186 & ---\\
+Blind & $\lceil d_0/2\rceil$ & 151 & 47 & 0 & 51\\
+Blind & $d_0$ & 94 & 6 & 98 & 32\\
+Blind & $2d_0$ & 26 & 1 & 171 & 29\\
+\bottomrule
+\end{tabular}
+\caption{Each row has 198 cases. Stock-limited means impossible for any installed capacity at the specified initial usable stock and receipt catalogue. Storage-limited means feasible with strictly more installed storage without adding opening stock. Ready means starting capacity and stock already suffice. Extra capacity medians are conditional only on storage-limited cases, in normalized counts per link.}
+\label{tab:replay}
+\end{table}
+
+The results separate two types of capacity planning. At one opening demand of initial stock per link, immediate observation admits 121 of 198 cases with sufficient storage (116 ready plus five needing added storage); the remaining 77 (38.9\%) are impossible without a change to stock, supply, demand or other model assumptions. Blind operation admits 104 of 198; 94 (47.5\%) cannot be cured by extra installed capacity alone. In all 594 case/stock combinations, minimum installed capacity (allowing infinity) is nondecreasing as observations degrade. At the lowest modeled load (75\%), the half-demand stock level is stock-limited in 5, 13 and 19 of 66 cases for full, lag-three and blind observations. At the two higher loads the half-demand level is stock-limited in all 66 cases at each load under every information contract. These counts describe a deliberately constructed case grid with repeated measured inputs, not independent field observations or estimated network probabilities.
+
+A stratified independent check samples every sixteenth base case in deterministic enumeration (13 cases). The previous full-stock LP confirms all $13\cdot3=39$ full-capacity minima, and a separately coded physical-stock LP confirms all $13\cdot3\cdot3=117$ storage-only minima or infeasibility statuses. Some continuous storage-only optima are fractional (maximum distance to closest integer 0.5); ceiling the feasible optimum matches the exact integer answer. No conclusion depends on an LP solver declaring an exact integer theorem.
+
+\section{Relation to prior work and industrial use}
+Robust multistage optimization and dynamic programming are well-established \cite{bental,shapiro,aro}. In particular, Shapiro derives dynamic equations and a robust inventory policy \cite{shapiro}. The envelope is a restricted positive-sum, bipartite subclass of Min\'e's octagon abstract domain \cite{mine}; generic octagon transfer/normalization algorithms already manipulate two-variable signed inequalities. This paper does not propose a new general polyhedral method. It gives direct exact saturating-receipt and shared-split transfer rules for this specific subclass, irrespective of explicitly declared observation partitions, avoiding generic graph closure and obtaining the quadratic physical-prefix bound and physical initial root. No exhaustive priority claim is made.
+
+Recent QKD networking work is especially relevant. QuIKS \cite{quiks} presents an analytical buffering model and adaptive control, reporting reduced buffer requirements on its own testbed. Lauterbach et al.'s A20 method \cite{lauterbach} uses buffer-aware relay assistance and protected floors under varying supply, evaluated in simulation. Laschet et al.\ \cite{laschet} describe software-defined key relay for large networks, and Hao et al. study route selection with latency and resource objectives \cite{hao}. These focus on dynamic buffering, service repair or route selection; our scope is narrower: exact all-scenario two-route admission under an explicit observation contract and arbitrary initial stock. The closest own predecessor \cite{causal} solves a fixed-full-initial-stock version using difference constraints, and \cite{gap,weighted} examines related scalar and parallel-store reserve summaries. Our comparison with the previous solver is measured on identical constructed feasible inputs. No claim of better throughput, latency or capacity than QuIKS or A20 is warranted, because their service models and experiments differ.
+
+A prospective industry workflow would accept only inventory counts, authorized routes, capacity limits, protected floors and a scenario catalogue obtained from approved planning data. After a capacity or catalogue choice it computes the root envelope and retains the policy lookup table. An authorized controller can repeatedly compare matched current usable inventories with the root bounds without rebuilding scenarios. A failed pair gives an interpretable shortage combination; a positive query permits offline construction of a causal policy satisfying all included scenarios. The plan must be invalidated or regenerated if its horizon starts later, if inventory is reserved or expires, if capacity or route eligibility changes, or if receipts/messages depart from the catalogue. Serving additionally requires atomic reservation, synchronization, and actual enforcement of authorized routes, authenticated reports and floors by the key-management implementation. Inventory counts and certificates may themselves be sensitive operational metadata; the method does not require key bytes and should not expose internal state to unauthorized parties.
+
+\section{Limitations and next research}
+The finite-scenario guarantee is exact but conditional. Inputs may omit plausible joint shortages or stale messages; adding uncertainty can increase hidden-prefix width and invalidate old plans. We have not established statistically calibrated out-of-sample guarantees, actual key-lifecycle interoperability, runtime enforcement, hardware measurements on QKD devices, quantum-security improvements or key secrecy. Rates from the 46-node metropolitan QKD study are historic monthly averages, not synchronized ingress counts and demand traces. The measurement-input replay deliberately reuses earlier construction for a different reserve question; it cannot estimate field capacity, failure frequencies or causal latency.
+
+Two-route splitting is a structural restriction. With at least three route types the pair-only representation is insufficient even before considering temporal correlation. Possible future work is to seek a restricted route-incidence class with tractable subset constraints, or compress bipartite arrays when many child thresholds share structure. For systems with trusted aggregate stock telemetry, a future study could quantify safe contract coarsening and robust scenario construction from explicitly available telemetry. The present result can provide exact small-instance controls for such work. Field validation would require authorized sanitized records of actual matched receipts, request inventories and observations, together with a defined service contract and a controller or simulator implementing atomic reservations.
+
+\section{Reproducibility}
+The artifact contains Python source for envelope preparation, root queries, policy simulation and capacity minima; direct physical enumeration and LP oracles; the unchanged previous graph reference; fixed-stock replay data, logs and scripts; both local timing CSVs; and a separately checked full-table witness. Core arithmetic uses standard-library integer operations. LP comparisons require SciPy (tested 1.17.0). Reproducibility instructions and SHA-256 hashes distinguish original MIT-licensed code from attributed measured facts and paper material. No live network, secret key bytes, cloud test runners or third-party system access is used.
+
+\begin{thebibliography}{99}
+\bibitem{chen} T.-Y. Chen et al., Implementation of a 46-node quantum metropolitan area network, \emph{npj Quantum Information} 7, 134 (2021). \doi{10.1038/s41534-021-00474-3}. Preprint with numerical tables: \href{https://arxiv.org/abs/2109.04736}{arXiv:2109.04736}.
+\bibitem{y3803} ITU-T, \emph{Quantum key distribution networks---Key management}, Y.3803, Amendment 1 (2023). \url{https://www.itu.int/rec/T-REC-Y.3803-202311-I!Amd1/en}.
+\bibitem{y3804} ITU-T, \emph{Quantum key distribution networks---Control and management}, Y.3804 (April 2025). \href{https://www.itu.int/epublications/publication/itu-t-y-3804-2025-04-quantum-key-distribution-networks-control-and-management}{Recommendation}.
+\bibitem{etsi018} ETSI GS QKD 018 V1.1.1, \emph{Quantum Key Distribution (QKD); Orchestration Interface for Software Defined Networks} (April 2022). \href{https://www.etsi.org/deliver/etsi_gs/QKD/001_099/018/01.01.01_60/gs_QKD018v010101p.pdf}{Specification}.
+\bibitem{etsi020} ETSI GS QKD 020 V1.1.1, \emph{Quantum Key Distribution (QKD); Protocol and data format of REST-based Interoperable Key Management System API} (June 2026). \href{https://portal.etsi.org/webapp/WorkProgram/Report_WorkItem.asp?WKI_ID=63115}{Work item}.
+\bibitem{sparse} E. Uribe, Sparse Certificates for Two-Route Quantum Key Relay Under Receipt Uncertainty (2026). \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/42a667f93ef4890651d88b7dedbd4a5c7d353d53/qkd-next/paper/Sparse-Relay.pdf}{Version-pinned preprint}.
+\bibitem{causal} E. Uribe, Causal Key-Relay Reserves with Tree-Local Difference Certificates (2026). \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/4cbc96a66bce3f8b650118187a9907e937b9461c/causal-relay/Causal-Relay.pdf}{Version-pinned preprint}.
+\bibitem{gap} E. Uribe, The Cost of Unknown Refills in Parallel Quantum Key Stores (2026). \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/42a667f93ef4890651d88b7dedbd4a5c7d353d53/gap-reserve/Gap-Reserve.pdf}{Version-pinned preprint}.
+\bibitem{weighted} E. Uribe, What Subset Minima Miss in Quantum Key Storage (2026). \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/42a667f93ef4890651d88b7dedbd4a5c7d353d53/weighted-refills/Weighted-Refills.pdf}{Version-pinned preprint}.
+\bibitem{bental} A. Ben-Tal, A. Goryashko, E. Guslitzer and A. Nemirovski, Adjustable robust solutions of uncertain linear programs, \emph{Mathematical Programming} 99, 351--376 (2004). \doi{10.1007/s10107-003-0454-y}.
+\bibitem{shapiro} A. Shapiro, A dynamic programming approach to adjustable robust optimization, \emph{Operations Research Letters} 39(2), 83--87 (2011). \doi{10.1016/j.orl.2011.01.001}.
+\bibitem{aro} S. Thom\"a, G. Walther and M. Schiffer, Designing tractable piecewise affine policies for multi-stage adjustable robust optimization, \emph{Mathematical Programming} (2024). \doi{10.1007/s10107-023-02053-0}.
+\bibitem{mine} A. Min\'e, The Octagon Abstract Domain, \emph{Higher-Order and Symbolic Computation} 19, 31--100 (2006). \doi{10.1007/s10990-006-8609-1}.
+\bibitem{quiks} Y. Chen, Z. Xia, J. Li, K. Xue, Z. Li, L. Chen and R. Li, QuIKS: Near-Zero Latency Key Supply with Adaptive Buffering for Resource-Efficient Quantum Key Distribution Networks (2026). \href{https://arxiv.org/abs/2604.09144}{arXiv:2604.09144}.
+\bibitem{lauterbach} F. Lauterbach, M. Mehic and M. Voznak, Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply, \emph{Optical Switching and Networking} 62, 100878 (2026). \doi{10.1016/j.osn.2026.100878}.
+\bibitem{laschet} S. Laschet, G. Lendvay, T. Lor\"unser, P. James, L. Torresetti and A. Colombo, Software Defined Networks Key Relay for Large-Scale Quantum Key Distribution Networks, QCNC (2026). \doi{10.1109/QCNC69040.2026.00115}.
+\bibitem{hao} Y. Hao, Y. Xie, W. Gao and J. Tang, Routing Methods for Latency and Resource Optimized in Trusted Relay QKD Networks, \emph{IEICE Transactions on Communications} E108.B(4), 440--449 (2025). \doi{10.23919/transcom.2024EBP3080}.
+\end{thebibliography}
+\end{document}

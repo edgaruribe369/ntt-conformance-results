@@ -1,0 +1,235 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr,hyperref}
+\geometry{margin=1.04in,headheight=15pt,headsep=15pt}
+\definecolor{ink}{HTML}{204C66}
+\hypersetup{unicode,colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={Edgar Uribe},pdftitle={Causal Landmark Refresh Under Bounded Outages}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Expiry-aware MTC refresh}\fancyhead[R]{\small Edgar Uribe}\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}\setlength{\emergencystretch}{2em}
+\title{\bfseries Causal Landmark Refresh Under Bounded Outages\\[5pt]\large Exact expiry-aware prefetch for Merkle Tree Certificate state}
+\author{Edgar Uribe}\date{24 December 2026\quad $\cdot$\quad Research preprint}
+\begin{document}\maketitle
+\begin{abstract}
+Merkle Tree Certificates (MTCs) reduce repeated post-quantum signature transmission by distributing authenticated landmark subtrees ahead of use. An intermittently connected relying party must retain sufficient state without assuming perfect future connectivity. We model atomic validated receipts with release, first-required and last-retention epochs. For arbitrary windows a reverse greedy schedule minimizes cumulative receipts simultaneously at every epoch for known capacity. When release and deadline orders agree, a scalar causal viability theorem holds for finite-state service uncertainty. For deterministic calendars, feasibility on every clairvoyant capacity path is equivalent to feasibility by a single causal policy. A two-record counterexample establishes the importance of agreeable windows. Under bounded blackout epochs an $O(T(f+1))$ recurrence computes exact constant-cache requirements and an interval lower-bound certificate without enumerating paths.
+
+Across 576 modeled scenarios using historical issuance shape, published late-2026 issuer marginals and scale anchors, 416 meet their bandwidth and deadline contract. Peak receipt slots strictly decrease in 396 of these, with median reduction 3.63\%. A selected 29,904-receipt case needs 3,208 instead of 4,124 slots (22.21\% fewer) under a seven-blackout contract and 48-hour refresh lag. This is a same-calendar comparison with eager downloading, not a measured TLS speedup. An independent 970,920-interval check certifies the example. A local synthetic control verifies 162 ML-DSA-44 signatures and 162 Merkle subtree checks. Service envelopes, managed log counts and refresh calendars are modeled, not observed MTC traffic; no validation rule is relaxed.
+\end{abstract}
+\section{Operational problem and related work}
+MTCs change what certificate validation needs at communication time: landmark-relative certificates refer to trusted subtree information distributed earlier, avoiding repeated transmission of potentially large post-quantum signatures \cite{mtc,fips}. Section 7.4 of the MTC Internet-Draft requires sufficient cosigner consistency assurance before trusting a subtree. It permits periodic trust-state updates, potentially from a trusted application-specific update service. Section 6.4.1 assigns each nonzero landmark two covering subtrees, tree size and conservative expiry. Section 8.2 encourages the landmark-relative form when usable, with meaningful support signals; the TLS trust-anchor-ID draft supplies generic negotiation mechanisms \cite{tai}.
+
+The November 27, 2026 Landmark Distribution Point (LDP) Internet-Draft \cite{ldp} is particularly timely. Section 7 allows caching authenticated landmarks and proactive retrieval of more recent state and proofs; it also permits cached skip-link proofs, whose optimization is outside this work. Retrieval failure is not authorization. Cloudflare describes a Chrome experiment involving billions of MTC handshakes and a median performance benefit in its classical-signature test \cite{cloudflare}. Chrome's December 7, 2026 CQR testing instructions discuss standalone and landmark-relative test MTCs and dynamic trust metadata distribution; its production policy specifies conditions for the landmark service to publish trusted subtrees \cite{chrome,chrome-policy}. Those programs motivate, but do not provide direct measurements for, our planning experiments.
+
+The engineering question is this: given a finite calendar of complete verified receipts, a latest allowed acquisition time, a retention endpoint, and a declared update capacity envelope, what least cache guarantees the calendar without knowledge of future outages? Eager receipt collection keeps state unnecessarily early, whereas naive just-in-time receipt collection may fail under interruption. Our exact causal policy defers updates only when all permitted continuations remain schedulable. It does not infer trust merely because an update was scheduled.
+
+The mathematics has extensive precedent. Hutchinson, Sanders and Vitter exploit the duality of prefetching and queued writing for optimal offline prefetch and caching on parallel disks \cite{hsv}. Quan et al. develop exact flow-based and approximate caching/prefetch methods \cite{quan}. Network calculus bounds backlog and delay using cumulative service envelopes \cite{nc}. Bertsimas and Thiele examine budgeted uncertainty in robust inventory control \cite{bt}. Reverse scheduling, cumulative bounds, robust optimization and dynamic programming are established techniques. Our specific contribution is their expiry-aware adaptation and exact causal characterization for a finite receipt calendar, not a priority claim about these general fields.
+
+Previous MTC-related preprints address different decisions: Merkle Landmarks \cite{landmarks} schedules \emph{allocation} subject to issuance, proof-depth and active-count limits; Landmark Signals \cite{signals} optimizes safe timestamp identifiers from existing holdings under a byte budget; Anchor Privacy \cite{privacy} treats policy compatibility and selection privacy. Here the calendar and trust policy are inputs; the decision is \emph{when to acquire and hold} validated state under bounded service disruption.
+
+\section{Model and assumptions}
+Receipt $i$ represents a complete validated state increment for one landmark, including its two covering subtree hashes and metadata. It may be supplied by a trusted update service or locally authenticated against sufficient cosigner checkpoints. Each consumes one fixed-size logical slot; variable proof transfers and validation work must be accounted for in a conservative external capacity estimate. We do not identify wire bytes with interchangeable validated receipts. For $n$ distinct mandatory receipts and epochs $0,\ldots,T-1$, let $r_i,d_i,e_i$ be release, first-required and last-retention epochs with
+\[0\le r_i\le d_i<T,\qquad d_i\le e_i.\]
+At tick $t$, retire records with $e_i<t$, observe available service, acquire fully validated records, and then serve receipt requirements. Each receipt is acquired exactly once at $s_i\in[r_i,d_i]$ and retained through $e_i$ inclusive. Equality/clock uncertainty around certificate expiry must be covered conservatively. A finite horizon may end before some retention endpoints. Release means evidence eligible for acquisition, not that it has been delivered.
+
+The calendar may describe scheduled timestamped group advertisements. A receipt is due by the first epoch in which a currently eligible landmark is required by a planned signal, and retained through its last required epoch. With fixed group semantics, monotone timestamps and continued eligibility, a covered landmark remains necessary until expiry. Retention through gaps is a conservative no-refetch contract, not an optimum over all possible eviction and re-fetch policies.
+
+A trusted metadata completeness horizon must cover the relevant landmark inventory. No optimizer can make an incomplete list complete. Trust, cosigner and consistency validation, revocation, active-landmark limits per CA, clock safety, group versions and all application certificate checks remain mandatory. A missing receipt cannot be signaled as supported under this model, and fallback must independently satisfy established policy. Arbitrary trust changes, separate CA-specific service channels, variable-size packing, re-fetch and unannounced future jobs are outside the model.
+
+Define deterministic counts
+\[R_t=|\{i:r_i\le t\}|,\quad D_t=|\{i:d_i\le t\}|,\quad E_t=|\{i:e_i<t\}|.\]
+If $x_t$ denotes total acquired by epoch $t$, with $x_{-1}=0$, every retired receipt must already have been acquired (its deadline is no later than retirement). Exact resident count before service is $x_t-E_t$. For service $c_t$ and memory limit $M_t$, any feasible plan satisfies
+\begin{equation}\label{eq:scalar}
+0\le x_t-x_{t-1}\le c_t,\qquad D_t\le x_t\le U_t:=\min(R_t,M_t+E_t).
+\end{equation}
+These necessary scalar constraints are not generally sufficient to assign named receipts. This distinction is central to the paper.
+\section{Known capacity: arbitrary receipt windows}
+For fixed service capacities $c_t$, ignore memory initially. Sweep epochs from $T-1$ to 0; at $t$, insert all still-unscheduled receipts whose deadlines equal $t$ into a max-heap ordered by release, which already contains any remaining later-deadline jobs. Use up to $c_t$ slots on jobs with largest release. Fail if a selected receipt has release later than $t$, or a leftover has release at least $t$ (it cannot be scheduled earlier). All receipts must be assigned at the end.
+
+\begin{theorem}[Pointwise-latest offline plan]\label{th:late}
+The reverse greedy procedure returns a bandwidth-feasible plan exactly when one exists. Its cumulative counts $x^{\rm late}_t$ are simultaneously no greater than those of any bandwidth-feasible plan. Consequently it is memory-feasible exactly when some plan is both bandwidth- and memory-feasible.
+\end{theorem}
+\begin{proof}
+Take any feasible assignment and align it with greedy choices from latest to earliest, one selected receipt at a time. At the current $t$ all later slots and previous aligned slots at the same epoch agree. A greedy candidate $j$ is assigned at some $u\le t$ in the competing plan. Its deadline is at least $t$. If an unaligned free slot exists at $t$, move $j$ from $u$ to that slot, never increasing any cumulative count.
+
+Otherwise an unaligned competing receipt $k$ occupies a slot at $t$. It was eligible for the greedy heap, which chooses largest release: $r_k\le r_j\le u$. Receipt $k$ was scheduled at $t$, so $d_k\ge t\ge u$. Swapping $j$ and $k$ between $u$ and $t$ respects both windows and leaves cumulative counts unchanged. If the heap is exhausted, no other unaligned receipt of the competing plan can occupy an additional slot there. Inductively the competing plan becomes the complete greedy plan without any increase in cumulative counts.
+
+Greedy cannot fail given a feasible assignment: after the alignment an unplaced receipt with release later than the remaining epochs could not have been assigned. Returning a complete plan conversely witnesses feasibility. Since memory equals $x_t-E_t$, pointwise minimum cumulative counts imply pointwise minimum residence, hence also minimum peak and total resident-slot-time. If this plan exceeds a memory cap no feasible bandwidth plan can satisfy it.
+\end{proof}
+The heap requires $O(T+n\log(n+1))$ operations and $O(n+T)$ storage including output. This is a known-path reference, not an online algorithm.
+
+\section{Exact causal reduction for agreeable windows}
+\begin{lemma}[Prefix equivalence]\label{lem:prefix}
+Suppose release and deadline orders agree: one common ordering of the records makes both $r_i$ and $d_i$ nondecreasing. Then the integer constraints \eqref{eq:scalar} suffice: acquire the first $x_t$ receipts cumulatively in that order. This construction is causal whenever the count decisions are causal.
+\end{lemma}
+\begin{proof}
+The first $R_t$ positions are released, so $x_t\le R_t$ never requests an unreleased record. The first $D_t$ are due, so $x_t\ge D_t$ meets deadlines. Every record acquired by its deadline and retained through $e_i$ meets its service contract. All expired records must already have been acquired. The resident count is $x_t-E_t\le M_t$ and the integer increment is within available capacity. These operations use only present and earlier counts.
+\end{proof}
+A fixed lag $d_i=r_i+w$ is agreeable. A monotone common refresh calendar may also be agreeable. Ties in release can be sorted by deadline. Different retention endpoints do not affect this condition. Orders can cross when independently delayed CA updates have differing deadlines, and then the assumption must not be used.
+
+\subsection{Finite-state service uncertainty}
+At epoch $t$, observable state $q$ has a nonempty set $\mathcal A_t(q)$ of possible events $(c,q')$, specifying available capacity $c$ and observed next state $q'$. The event is observed before acquisition; future events are unknown. Acquisitions do not affect future allowed events. A path in the finite automaton determines a capacity trajectory. The calendar is known and deterministic, with $D_{T-1}=n$. Define the integer viability set $V_t(q)$ of pre-acquisition counts $x_{t-1}$ from which a causal policy can serve every allowed continuation. At the terminal boundary $V_T(q)=[n,n]\cap\mathbb Z$.
+
+For each event let $W_{t,q'}=[D_t,U_t]\cap V_{t+1}(q')$. An empty set means that event cannot be handled from any count. Otherwise write $W_{t,q'}=[a,b]\cap\mathbb Z$.
+\begin{theorem}[Causal viability intervals]\label{th:viability}
+Each $V_t(q)$ is an integer interval or empty, obtained by backward recurrence
+\begin{equation}\label{eq:viability}
+ V_t(q)=[0,n]\cap\bigcap_{(c,q')\in\mathcal A_t(q)}[\max(0,a-c),b]\cap\mathbb Z,
+\end{equation}
+with empty $W$ giving an empty event precondition. Feasibility is exactly $0\in V_0(q_0)$. After observing an event, choose
+\begin{equation}\label{eq:policy} x_t=\max(x_{t-1},a).\end{equation}
+This policy is pointwise least among all feasible robust causal policies on every realized path.
+\end{theorem}
+\begin{proof}
+The terminal set is an interval. Given next-layer intervals, the current event can be handled from pre-count $x$ precisely if some integer $y$ lies in both $[x,x+c]$ and $W=[a,b]$. This is equivalent to $x+c\ge a$ and $x\le b$; if $W$ is empty no $x$ works. Taking the intersection over possible events preserves the interval form. Every event must be handled, but the decision can depend on which was observed. Induction proves the characterization and the choice in \eqref{eq:policy}. Lemma~\ref{lem:prefix} realizes the count decisions with named receipts.
+
+For pointwise dominance, compare another feasible robust causal policy along the same event path. Its post-count must be at least both its own pre-count and $a$. If its earlier count was no less than ours, it stays no less than $\max(x,a)$. Both begin at zero. Induction proves dominance at every tick; subtracting common $E_t$ gives resident-count dominance.
+\end{proof}
+The computation requires two endpoint values per state, with time proportional to the number of layered event transitions after calendar construction. A capacity automaton with compact state can replace an enormous scenario tree.
+\subsection{No clairvoyance gap for capacity-only uncertainty}
+A clairvoyant policy knows the full capacity path in advance. This ordinarily gives only a necessary condition for causal feasibility, but the ordered calendar has an exact equivalence.
+\begin{theorem}[Pathwise feasibility implies causal feasibility]\label{th:nogap}
+For agreeable receipt windows and deterministic $D_t,U_t$, a single causal policy exists if and only if every allowed capacity path admits a feasible clairvoyant plan.
+\end{theorem}
+\begin{proof}
+Necessity is immediate. For sufficiency, consider any single suffix path. Its feasible pre-count intervals obey the same backward rule with one event per epoch. Whenever nonempty, their upper endpoint is $H_t=\min(n,U_t,\ldots,U_{T-1})$, independent of capacities, by backward induction from $H_T=n$. Every path suffix of a reachable history has nonempty feasible intervals if all full paths are feasible from zero: a full path's plan supplies an admissible pre-count at each boundary.
+
+At a node the intersection of all suffix-path intervals thus has lower endpoint the maximum of their lower endpoints and common upper endpoint $H_t$. It is nonempty. Prove by backward induction that this intersection is the causal set. For each current event, the successor intersection has the maximum pathwise lower endpoint by induction. The operation $\max(D_t,\cdot)$ commutes with a finite maximum, as does $\max(0,a-c)$. The upper endpoint at the predecessor is $\min(U_t,H_{t+1})=H_t$. Hence the event precondition is exactly the intersection of the pathwise preconditions for suffixes beginning in that event. Intersecting over events is recurrence \eqref{eq:viability}. In particular the resulting causal interval contains zero initially.
+\end{proof}
+The policy need not match the best clairvoyant memory on each individual path; it protects every continuation still possible. The equivalence is about feasibility under the same caps.
+
+\begin{lemma}[Boundary counterexample]
+Without agreeable release/deadline windows, all paths being individually feasible does not imply causal feasibility, even for two receipts and two correlated service paths.
+\end{lemma}
+\begin{proof}
+There are four epochs, $0,1,2,3$. Receipt $A$ has release 0, deadline 3; receipt $B$ release 1, deadline 2. Both are retained through epoch 3. Let memory limits be $(1,1,2,2)$. At tick 0 both paths have service 1; possible complete paths are $(1,0,1,0)$ and $(1,1,0,1)$, indistinguishable when the first decision is made. The first path is feasible if $A$ is acquired at 0 and $B$ at 2. The second is feasible if $B$ is acquired at 1 and $A$ at 3. A causal decision to omit $A$ at 0 cannot serve the first path, which then has only one slot left. A decision to acquire $A$ at 0 cannot serve the second path because the memory limit at 1 prevents acquiring $B$, which is due at 2 when capacity is zero. No decision works for both.
+\end{proof}
+This is a general correlated-path example, not a claim that every non-agreeable calendar has a gap. In operational planning the common-order condition may be conservatively imposed by sorting by nondecreasing deadlines and replacing releases by their prefix maximum; this delays some eligibility windows and can lose feasible schedules. It is not a general exact reduction. The implementation rejects non-agreeable input in the causal planner rather than silently applying it.
+
+\section{Exact minimum cache under bounded blackouts}
+\subsection{Interval certificate}
+For a fixed capacity sequence, write $U_{-1}=0$ and $x_{-1}=0$. For $-1\le a\le b<T$ with $b\ge0$, let $C(a,b)=\sum_{t=a+1}^b c_t$. Every feasible plan satisfies
+\begin{equation}\label{eq:interval} D_b\le U_a+C(a,b).\end{equation}
+Necessity follows by summing service increments and $x_a\le U_a$. Sufficiency for an agreeable calendar can be seen constructively. For each $t\ge0$, set
+\begin{equation}\label{eq:latestscalar} x_t=\max_{t\le b<T}(D_b-C(t,b)).\end{equation}
+Because the maximum includes $b=t$, $x_t\ge D_t$. Inequality \eqref{eq:interval} gives $x_t\le U_t$. For $t>0$, $x_{t-1}=\max(D_{t-1},x_t-c_t)\le x_t$ because $D_{t-1}\le D_t$ and $c_t\ge0$. The same identity and the $a=-1$ inequalities give $x_0\le c_0$ with $x_{-1}=0$. Increments are therefore nonnegative and bounded by $c_t$. All counts are integral and Lemma~\ref{lem:prefix} gives the plan. This derivation also shows why a single violating interval witnesses impossibility.
+
+Now nominal service $B_t$ is deterministic; at most $f$ epochs may lose all capacity. The minimum service on any interval $(a,b]$ is
+\[
+ C_f(a,b)=\sum_{t=a+1}^{b}B_t-\sum_{j=1}^{\min(f,b-a)}B^{\downarrow}_j(a,b),
+\]
+where the superscript denotes interval capacities sorted in decreasing order. The minimum is attained by blacking out the largest capacities in that interval, using no other outages. In particular for constant $B$, $C_f(a,b)=B\max(0,b-a-f)$.
+\begin{theorem}[Exact robust interval and memory certificate]\label{th:memory}
+For the agreeable fixed calendar, a causal plan exists under at most $f$ full blackout epochs exactly when
+\begin{align*}
+ D_b&\le C_f(-1,b) && (0\le b<T),\\
+ D_b&\le R_a+C_f(a,b) &&(0\le a\le b<T),\\
+ D_b&\le M_a+E_a+C_f(a,b) &&(0\le a\le b<T).
+\end{align*}
+If the first two families hold, minimum constant memory is
+\begin{equation}\label{eq:memory}
+ M^*=\max\left(0,\max_{0\le a\le b<T}\{D_b-E_a-C_f(a,b)\}\right).
+\end{equation}
+A maximizing interval with the corresponding allowed lost ticks certifies that any smaller nonnegative memory fails. Violations of the first two families certify bandwidth or release infeasibility regardless of memory.
+\end{theorem}
+\begin{proof}
+For any fixed path, \eqref{eq:interval} is necessary and sufficient. Taking worst service over all paths for each interval gives the identical robust constraint with $C_f$, and each worst service is attained by permitted lost ticks. Substituting $U_a=\min(R_a,M_a+E_a)$ splits it into the second and third families. Theorem~\ref{th:nogap} ensures pathwise feasibility is also causal feasibility. Solving the memory inequalities for a single common $M$ gives \eqref{eq:memory}. The interval maximizing the necessary bound and its realized lost ticks directly witness the lower bound.
+\end{proof}
+\subsection{Linear-in-horizon reserve recurrence}
+Instead of scanning all intervals, define the future deadline deficit at pre-epoch $t$ with $q$ blackouts possible,
+\[
+ P_t(q)=\max\left(0,\max_{t\le b<T}\{D_b-C_q(t-1,b)\}\right),\qquad P_T(q)=0.
+\]
+This ignores upper bounds for the moment. Partition possibilities by whether the current tick succeeds or fails. Then
+\begin{align*}
+ P_t(0)&=\max\big(0,\max(D_t,P_{t+1}(0))-B_t\big),\\
+ P_t(q)&=\max\big(0,\max(D_t,P_{t+1}(q))-B_t,\\
+ &\hspace{40mm}\max(D_t,P_{t+1}(q-1))\big),\qquad q>0.
+\end{align*}
+After the first event the maximizing deadline is either the current one ($D_t$) or is later in the suffix with the corresponding remaining budget. Success subtracts $B_t$ from that total deficit, whereas blackout leaves it unchanged. Maximization over these possibilities and zero gives the recurrence. The clamp is harmless because $D_t\ge0$. By the definition as a maximum over nested outage families, $P_t(q)$ is nondecreasing in $q$.
+
+For each post-tick boundary $a\ge0$ let $Z_a=\max(D_a,P_{a+1}(f))$. A path with no blackouts yet is permitted at every boundary, so $f$ remaining is always possible there. Directly from the definition, $Z_a=\max_{b\ge a}(D_b-C_f(a,b))$. Thus Theorem~\ref{th:memory} reduces to initial test $P_0(f)=0$, release tests $Z_a\le R_a$, and
+\begin{equation}\label{eq:linear} M^*=\max(0,\max_a (Z_a-E_a)).\end{equation}
+This is exact, not a simulation or upper bound. Retain a maximizing endpoint $b$ at each recurrence value to reconstruct a violating interval and select its $f$ largest lost-capacity ticks. The table requires $O(T(f+1))$ integer operations and storage; objective-only values can use $O(f+1)$ rolling layers. A certificate can be checked with a sum over the reported surviving slots.
+
+For execution, set $U_t=\min(R_t,E_t+M^*)$ and use Theorem~\ref{th:viability} with state $q$ and events $(B_t,q)$ or $(0,q-1)$ when $q>0$. It has at most $(T+1)(f+1)$ states. Service or validation failure outside the envelope, trust policy change or receipt omission requires recomputation or safe fallback, not acceptance of absent receipts.
+
+\subsection{Eager comparator}
+An agreeable-prefix policy that downloads as many released receipts as observed capacity permits has $x_t^{\rm eager}=\min(R_t,x_{t-1}^{\rm eager}+c_t)$. Its count dominates any feasible count path by induction. If the robust bandwidth contract is feasible, eager downloading meets all deadlines absent a restrictive cache cap. Its maximum memory over blackout paths occurs on the all-good path: service and cumulative counts can only decrease if capacity is lost, while retirements are fixed. Thus we compare the same release, deadline, retention and outage requirements and only vary needed cache size. We do not compare immediate certificate usability against intentionally delayed usability.
+\section{Reproducible evaluation}
+\subsection{Public-data-shaped workloads}
+We retain two 56-day blocks from the last 112 consecutive unique days of public historical Let's Encrypt issuance counts, pinned at source commit \texttt{4f3700e8} \cite{le}. The starts are 30 July and 24 September 2018. They contain respectively 54,006,196 and 54,416,070 daily certificate counts. Daily extrema are 678,501 and 1,565,644 in the first, 729,816 and 1,391,806 in the second. This is historical classical issuance data, not an observed MTC dataset.
+
+Daily counts divided by the block mean give a load shape, uniformly subdivided into 24 hourly ticks. MTC draft-09 Section 6.5 reports a September 2026 Cloudflare Radar all-CA estimate of 591,000 certificates/h and an illustrative future rate around 5.4 million/h for Let's Encrypt under a shorter-lifetime scenario \cite{mtc}. The latter is a projection. Both are used as separate hypothetical pooled scale sensitivities, without claiming the estimates cover the same population. Published November 2026 marginal issuer counts from secondary CT analysis \cite{ct} supply weights for 14 listed cohorts, normalized by their sum of 628.6 million. We do not independently observe raw CT records.
+
+At each hour, for scaled total $A$ and normalized issuer weight $w_j$, assume $\lceil Aw_j/Q\rceil$ managed logs, with $Q$ equal to 50,000 or 200,000 issued entries/log/hour. Each hypothetical log emits one complete validated receipt that hour. This models nonempty managed-log batches, not actual CA topology. Release, log counts, transfer service and deadlines are modeled. Lags $w=2,8,24,48$ h define $d_i=r_i+w$. Retention is inclusive through release plus 168 or 1,128 h, motivated by Chrome's published 7- and 47-day certificate-validity ceilings in its test program \cite{chrome}. This is a conservative assumed retention policy, not measured expiration. The horizon is 56 days plus lag. Blackout budgets 0, 2, or 7 are for that entire horizon; they are illustrations rather than Chrome service guarantees or observed outages.
+
+Three nominal service profiles are constant peak hourly release; constant $b=\lceil1.1\bar n\rceil$, where $\bar n$ is mean hourly release; and planned diurnal capacity $\max(1,\lfloor b/2\rfloor)$ for the first four h/day, $\lceil1.2b\rceil$ otherwise. Capacity counts completed validated receipts, not wire bytes. The factorial replay includes $2\cdot2\cdot2\cdot2\cdot4\cdot3\cdot3=576$ configurations.
+
+\subsection{Results and sensitivity}
+The bandwidth/receipt contract is feasible in 416 of 576 cases; 160 have a violating interval certificate irrespective of memory. Peak memory is strictly reduced in 396 feasible rows. Median reduction in feasible rows is 3.63\%; the maximum is 27.87\%. The large-lifetime cases have much smaller gains, as expected: most memory stores records that are already due, rather than prefetching them. The outage constraint reduces the permissible deferral window.
+\begin{table}[ht]\centering\small
+\begin{tabular}{rrrr}
+\toprule Retention (h)& Blackouts & Feasible & Median reduction\\\midrule
+168&0&77&12.05\%\\168&2&74&11.25\%\\168&7&57&9.36\%\\1128&0&77&2.04\%\\1128&2&74&1.90\%\\1128&7&57&1.54\%\\\bottomrule
+\end{tabular}
+\caption{Case-level median peak-slot savings against same-contract eager downloading. Each cell includes differing modeled scales, lags, log sizes and service profiles; infeasible cases excluded.}
+\end{table}
+\begin{table}[ht]\centering\small
+\begin{tabular}{r|rr|rr|rr}
+\toprule&\multicolumn{2}{c}{0 blackouts}&\multicolumn{2}{c}{2 blackouts}&\multicolumn{2}{c}{7 blackouts}\\
+Lag (h)& Cases & Saved & Cases & Saved & Cases & Saved\\\midrule
+2&12&1.11\%&10&0.00\%&0&--\\
+8&17&4.22\%&16&3.15\%&10&0.57\%\\
+24&24&12.42\%&24&11.34\%&23&8.63\%\\
+48&24&25.69\%&24&24.63\%&24&21.91\%\\\bottomrule
+\end{tabular}
+\caption{Sensitivity to guaranteed refresh lag, for the 168-hour retention setting. The longer lag trades freshness for resources; it is not an unqualified optimization. Each saving is the median among feasible cases.}
+\end{table}
+\subsection{A concrete certificate}
+For the first historical block at 591,000 issued entries/h, quantum $Q=50,000$, 168-hour retention and 48-hour lag, the assumed managed logs generate 29,904 mandatory receipts across a 1,392-hour horizon (including final lag). Peak release is 28 slots/h. Nominal constant lean service is 25 receipts/h and budget $f=7$. Exact robust peak is 3,208 rather than 4,124 with eager downloading, a 916-slot (22.21\%) reduction under their identical requirements. The explicit lower-bound witness is
+\[
+ a=1368,\qquad b=1375,\qquad D_b=29536,\quad E_a=26328.
+\]
+All seven slots in $(a,b]$ may be lost, making $C_f(a,b)=0$. The memory inequality requires $M\ge D_b-E_a=3208$. A causal planner with exactly this size passes the viability computation. We reconstruct actual receipt identities and audit every acquisition, deadline and retention on the all-good path and on the witness outage path. The all-good path attains the peak of 3,208. An independent script scanning all 970,920 pairs $(a,b)$, using the constant-service closed form and no optimization code, checks the full certificate and both saved cumulative traces.
+
+The number of possible full paths under this budget is\[\sum_{k=0}^7\binom{1392}{k}=1{,}989{,}204{,}317{,}450{,}789{,}701.\] At most 11,144 scalar states are sufficient for the causal viability computation. This is a representation-size comparison, not a measured runtime ratio between production systems.
+
+\subsection{Independent numerical controls}
+The reference test suite enumerates named records independently of the prefix reduction. It compares the arbitrary-window greedy algorithm against exhaustive assignment enumeration in 3,000 small cases (1,672 bandwidth-feasible, 707 feasible under additional sampled memory limits). 50 independent assignment MILP instances yield 104 separate solver objectives (joint feasibility and individual prefix-minimization controls), including six feasible cases. MILPs use SciPy/HiGHS with integral assignments; reported minima are checked against the greedy assignment and memory audit.
+
+For causal feasibility, a separate recursion tracks actual receipt masks and tests all possible decisions after each event, without scalar counts. It covers 1,700 blackout instances with 13,035 explicitly enumerated offline capacity trajectories and 600 general correlated finite-state instances with 12,552 trajectories. The recurrence, pathwise equivalence and mask-based causal feasibility agree. A separate direct quadratic interval scan checks every bounded-blackout minimum-memory objective: 502 cases are bandwidth-feasible, 245 have a positive-memory lower witness, and 1,198 have a release/bandwidth infeasibility witness. Every emitted witness is checked; each maximal outage trace in the small bandwidth-feasible cases is replayed at its computed minimum constant memory. The non-agreeable boundary counterexample is independently verified. Exhaustive small checks complement, not replace, the general proofs.
+
+\subsection{Local authenticated receipt control}
+The optional fixture generates two disposable ML-DSA-44 keys with Python cryptography 50.0.0, four synthetic append-only SHA-256 logs and 81 landmark receipts, using two covering subtrees of each synthetic interval. It signs a deliberately nonstandard checkpoint transcript with the two test keys. At acquisition it verifies both signatures and the two subtree-to-checkpoint paths (including empty-result cases where only one nonempty covering subtree is needed); the subtree proofs are generated for nodes of the reference prefix. It then stores the receipt only after successful authentication. This is a synthetic cryptographic control, not a standards-compliant LDP transport, actual MTC certificate or complete cosigner-policy implementation; the fixture controls all input metadata and does not purport to establish authenticated expiry metadata with its checkpoint signatures alone.
+
+The locally verified 162 signatures are 2,420 bytes each. There are 162 subtree checks, including empty subtrees. A fixed research record packs two hash values and integer coordinates/metadata in 144 bytes, while raw incoming test packets (without transport framing) vary between 5,048 and 5,336 bytes. This empirically illustrates why fixed cache slots should not be equated with wire bytes. The two chosen blackout ticks are 13 and 14; the optimal capacity is 28 slots in the fixture and the observed peak packed payload is 4,032 bytes. Python object and allocator overhead are excluded. Keys and messages are disposable in-memory synthetic values, and no live endpoint is contacted.
+
+\section{Implications for post-quantum PKI and limitations}
+The policy supports admission planning for a relying-party update channel, a gateway or enterprise PKI with a committed, ordered refresh calendar. A resource-limited client can quantify the state and service it needs for a specified freshness guarantee instead of assuming all receipts must be downloaded immediately or that no opportunity will fail. A concrete violating interval reveals an inadequate declared service guarantee or impossible release timing, before any protocol exchange. A feasible result certifies the stated finite contract, not the correctness of certificate issuance or the quality of an external trust provider.
+
+Shorter certificate lifetimes make avoidable prefetch residence a larger fraction of required memory, but a strict freshness deadline also limits possible deferral. The modeled data find zero strict gains in some tight calendars; moving from a two-hour lag to 48 hours can improve memory only by changing desired availability timing, and is not free. The eager comparator is itself a robust policy at adequate memory. Practical engineering must account for additional standalone certificates, cache bookkeeping, actual update compression, multiple independent update providers, intermittent validation progress, dynamic policy changes and the actual variable bytes of LDP and other update formats. We do not predict deployment performance from modeled slot reductions. The complete transcript may have privacy consequences; no privacy guarantee is made by scheduling alone.
+
+The exact causal theorem is restricted to known deterministic agreeable windows and capacity-only uncertainty with observations before acquisition. If actual CA publication or verification timing changes record releases, deadlines or completeness, the model must be updated. If a planned acquisition is missed or state becomes invalid, reliance must not be asserted on that receipt and any selected certificate still requires full applicable validation. The arbitrary-window offline reference does not guarantee causal feasibility for crossing windows. Distinct independently constrained channels, optional receipts, eviction/reacquisition and bytes of variable size are meaningful future research topics. We do not claim a new cryptographic primitive, capacity-observation mechanism or change to MTC or LDP validation.
+
+\section{Conclusion}
+A deterministic, agreeable receipt calendar admits an exact causal solution to a practically consequential MTC update-service memory and outage question. Under bounded blackouts the minimum is computed from expiry-aware interval deficits in time linear in the horizon and budget, with an explicit certificate of infeasibility for lower provisioned memory. The experiments verify the mathematical mechanism and quantify its modeled resource/freshness tradeoff; actual field measurements require a real trusted receipt distribution trace.
+
+\begin{thebibliography}{99}\small
+\bibitem{mtc} D. Benjamin, D. O'Brien, B. Westerbaan, L. Valenta and F. Valsorda. Merkle Tree Certificates. \href{https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-09}{draft-ietf-plants-merkle-tree-certs-09}, IETF, 2 Dec. 2026. Work in progress.
+\bibitem{ldp} J. Gray, J. Klaussner, L. Tindell and T. Reddy Konda. Landmark Distribution Point Fetching for Merkle Tree Certificates. \href{https://datatracker.ietf.org/doc/html/draft-ietf-plants-mtc-ldp-00}{draft-ietf-plants-mtc-ldp-00}, IETF, 27 Nov. 2026. Work in progress.
+\bibitem{tai} B. Beck, D. Benjamin, D. O'Brien and K. Nekritz. TLS Trust Anchor Identifiers. \href{https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08}{draft-ietf-tls-trust-anchor-ids-08}, IETF, 2026. Work in progress.
+\bibitem{chrome} Google Chrome. \href{https://googlechrome.github.io/chromerootprogram/cqrp/testing/}{Chrome Quantum-resistant Root Program: Testing Instructions}. Updated 7 Dec. 2026.
+\bibitem{chrome-policy} Google Chrome. \href{https://googlechrome.github.io/chromerootprogram/cqrp/policy/}{Chrome Quantum-resistant Root Program Policy}, version 1.0.0, 2026.
+\bibitem{cloudflare} Cloudflare. \href{https://blog.cloudflare.com/pq-ca-with-mtcs/}{Building a post-quantum certificate authority with Merkle Tree Certificates}. 2026.
+\bibitem{le} Internet Security Research Group. \href{https://github.com/letsencrypt/website/blob/4f3700e8b4048fedaa8b82fd502b943240022f3b/static/js/cert-daily-stats.tsv}{Let's Encrypt historical daily certificate statistics}, website commit \texttt{4f3700e8}, 2018.
+\bibitem{ct} ctlogs.dev. \href{https://ctlogs.dev/blog/post-quantum-tls-certificates}{Post-Quantum TLS Certificates}, Dec. 2026, reported November issuer counts.
+\bibitem{hsv} D. A. Hutchinson, P. Sanders and J. S. Vitter. Duality between prefetching and queued writing with parallel disks. \emph{SIAM J. Comput.}, 34(6):1443--1463, 2005. \href{https://doi.org/10.1137/S0097539703431573}{doi:10.1137/S0097539703431573}.
+\bibitem{quan} G. Quan, A. Eryilmaz, J. Tan and N. Shroff. Prefetching and caching for minimizing service costs: Optimal and approximation strategies. \emph{Performance Evaluation}, 102149, 2021. \href{https://doi.org/10.1016/j.peva.2020.102149}{doi:10.1016/j.peva.2020.102149}.
+\bibitem{nc} J.-Y. Le Boudec and P. Thiran. \href{https://leboudec.github.io/netcal/}{Network Calculus: A Theory of Deterministic Queuing Systems for the Internet}. Springer, 2001.
+\bibitem{bt} D. Bertsimas and A. Thiele. A robust optimization approach to inventory theory. \emph{Operations Research}, 54(1), 2006. \href{https://doi.org/10.1287/opre.1050.0238}{doi:10.1287/opre.1050.0238}.
+\bibitem{landmarks} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/pqc-next}{How Many Merkle Landmarks Must a Client Keep?} Research preprint, Dec. 2026.
+\bibitem{signals} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/landmark-signals}{Safe Landmark Signals Under a Byte Budget}. Research preprint, Dec. 2026.
+\bibitem{privacy} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/anchor-privacy}{The Privacy Cost of Selecting Post-Quantum Certificate Paths}. Research preprint, Dec. 2026.
+\bibitem{fips} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\end{thebibliography}
+\end{document}

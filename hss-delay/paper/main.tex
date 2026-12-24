@@ -1,0 +1,698 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={The Price of Late Notice in Stateful Post-Quantum Signing},pdfsubject={Exact irreversible holdback and compound-outage reserve bounds},pdfkeywords={HSS, LMS, post-quantum cryptography, robust optimization, signing capacity}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\surv}{\mathcal S}
+\newcommand{\N}{\mathbb Z_{\geq0}}
+\title{The Price of Late Notice in Stateful Post-Quantum Signing\\
+\large Exact irreversible holdback and compound-outage reserve bounds}
+\author{Edgar Uribe}
+\date{24 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A stateful hash-based signing service can irrevocably consume one-time signature
+positions before it learns which devices will remain available. The upper-level
+LMS signing budget must therefore account not just for aggregate demand and
+hardware outages but also for their disclosure time. We introduce a two-period
+HSS reserve problem in which early signatures must be issued before a compound
+outage, while late signatures obey hierarchical authorization scopes. For
+identical fresh subordinate trees and a single pooled scope we derive the exact
+least residual inventory at a fixed number of certified trees, including
+integer tree-rounding effects. For laminar scopes under loss of up to $f$ sites
+and $g$ additional modules, every inclusionwise-minimal late holdback uses at
+most $(f+1)(g+1)$ times the late message demand. This yields a sharp asymptotic
+worst-case upper factor $2-1/[(f+1)(g+1)]$ in required upper-tree certifications
+relative to outage disclosure before all work, with a finite-budget correction.
+We construct attaining families and an exact mixed-integer formulation that also
+handles existing residuals, signing windows, scope restrictions, and rate
+limits. We cross-check the formulas against 630 exhaustive flat comparisons,
+400 direct outage comparisons, 25 sharp-family cases, and 100 independent
+small temporal optimization comparisons. A trace of 685 public release-asset
+dates yields a modeled three-case provisioning premium for late disclosure and
+a fourth case in which late disclosure requires fewer roots. A local reference
+HSS implementation verifies 63 disposable signatures in the rounding fixture.
+The results characterize operational capacity, not cryptographic hardness,
+production outage frequencies, or signing security beyond the model assumptions.
+\end{abstract}
+\noindent\textbf{Keywords:} post-quantum cryptography, hierarchical signature
+system, stateful hash-based signatures, nonanticipativity, robust optimization,
+firmware authenticity, resilient authorization.
+
+\section{Introduction}
+NIST SP 800-208 \cite{nist} describes distributed multi-tree stateful hash-based
+signatures. An upper tree can certify subordinate trees on independent modules,
+so loss of one subordinate need not erase the entire signing capability.
+Each newly certified subordinate tree nevertheless consumes a finite upper-tree
+position, and each message signed consumes a finite lower-tree position.
+RFC 10033, published in September 2026, describes operational considerations
+and state management requirements \cite{rfc10033}. A signature may not be
+released before corresponding durable state advancement. Consumption is not
+reversible allocation.
+
+Consider a firmware-signing system with eight hardware modules. All modules
+are available during an ordinary release cycle. At a later boundary, an outage
+disables a site. Critical maintenance jobs arrive afterward. A plan which
+satisfies all requests if the outage is identified before ordinary signing
+need not satisfy them if it is identified afterward. Available hardware
+before the boundary can help, but earlier signatures cannot be reassigned
+retrospectively. If authorized roots have limited lifetime, provisioning
+one more subordinate can be consequential.
+
+We derive an exact discrete formula for a pooled late holdback, a geometric
+decomposition lemma for compound outages and laminar authorization, a sharp
+bound on the cost of irreversible pre-outage consumption, and a temporal
+formulation with independently checked tests and public metadata replay.
+We do not propose new signature primitives, modify RFC encodings, use backup
+key export, or change parameter sets inside an HSS public key.
+
+\subsection{A concrete rounding problem}
+Suppose a subordinate contains $H=32$ lower-tree positions, four modules
+are available, 61 early signatures must be produced, and two later signatures
+must remain possible after loss of any one module. Two freshly certified
+trees offer 64 positions. A naive pooled calculation that reserves three
+positions suggests safe service. But with just two trees, neither can be
+on the same module, and each must retain at least two positions: loss of
+either leaves the other. Hence no more than 60 early signatures are possible.
+Three certifications remove the constraint. The issue is upper-level
+capacity, not cryptographic strength.
+
+\section{Deployment model}
+Let $I=\{1,\ldots,n\}$ denote subordinate modules, with $s:I\to S$ assigning
+each to one disjoint site. Fix $H=2^h$ as the number of message-signing
+positions per newly certified subordinate LMS tree. The intended model uses
+distributed two-level HSS with fixed per-level parameter sets \cite{rfc8554,nist}.
+Each module has a trusted audited initial remaining inventory $b_i\in\N$
+and can provision $x_i\in\N$ new independent subordinate trees, subject to
+limit $u_i$. Let
+\[
+ c_i=b_i+Hx_i,\qquad r_i=c_i-y_i,
+\]
+where $y_i$ totals early positions consumed. Count all irrevocably unavailable
+positions including skipped positions in the audited inventory. Our modeled
+jobs each consume one position with no incidental burns; a real deployment
+must account for such burns. All new trees are certified before early work.
+There is no post-boundary replenishment, rollback, transfer, or key export.
+The objective $t=\sum_i x_i$ preserves the finite upper-tree position budget,
+not necessarily energy or latency.
+
+\subsection{Outage timing and information}
+An outage removes up to $f$ entire sites and up to $g$ additionally unavailable
+modules in remaining sites. Denote the surviving set by $A\in\surv_{f,g}$.
+Losses are permanent over the modeled late horizon. This is a deterministic
+outage contract, not a probability distribution. There are no additional
+outages within either phase.
+
+Both timing contracts choose $x$ before knowing the outage. Under
+\emph{delayed disclosure}, all modules are available before the boundary
+and early assignments are fixed without outage knowledge. The outage occurs
+and is disclosed just before late work, whose assignments can adapt.
+Under \emph{immediate disclosure}, the outage occurs and is disclosed before
+both early and late work, so early jobs can use only survivors but their
+assignments can adapt. The latter is not uniformly weaker: delayed
+disclosure can require fewer trees because modules subsequently lost can
+perform early work. The comparison changes the availability timeline as
+well as information timing.
+
+\subsection{Authorization and the Hall condition}
+Let $\mathcal V$ be a tree of legitimate signing scopes with root $I$.
+Each node's authorized module subset $I_v$ is nested inside its parent and
+siblings are disjoint. Node $v$ carries $d_v\in\N$ late requests eligible
+for any module in $I_v$. Define cumulative demand $D_v$ as the sum of
+$d_w$ over its descendants including itself, and $D=D_{\rm root}$.
+Distinct scopes have distinct sets (equal sets can be merged). HSS's
+common public key does not enforce these scopes; real policy enforcement
+is external and authenticated.
+
+\begin{lemma}[Laminar assignment]
+For nonnegative integral residual inventories $r$ and a fixed survivor set
+$A$, all late jobs can be assigned if and only if
+\begin{equation}
+ \sum_{i\in I_v\cap A}r_i\geq D_v\quad\forall v.\label{hall}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Requests of a subtree must consume capacity within its authorized module
+set; hence necessity. Bottom-up, disjoint children first consume their
+cumulative demands, totaling $\sum_{w\text{ child of }v}D_w$. The
+inequality at $v$ leaves at least $d_v$ integer positions in its surviving
+modules, all eligible for local demand. Allocate these arbitrarily and
+iterate to the root. This is a laminar specialization of capacitated
+matching \cite{hall}.
+\end{proof}
+Define
+\begin{equation}
+ \Phi_v(r)=\min_{A\in\surv_{f,g}}\sum_{i\in I_v\cap A}r_i,
+ \qquad \Phi_v(r)\geq D_v\quad\forall v.\label{robust}
+\end{equation}
+Different scopes can have different worst outages; each must survive all
+allowed outages. Sections 3--4 use unrestricted early demand $E$; Section
+5 allows specified early eligibility and slots.
+
+\section{Exact single-scope holdback}
+First suppose one loss type exists. A component is a module when only
+modules can be lost, or a site when only sites can be lost and inventory
+is freely pooled within each site. There are $n$ components, at most $f$
+lost, and $m=n-f>0$. Starting inventories are zero; components accept
+arbitrarily many fresh $H$-position trees; all jobs use a single scope
+without throughput constraints. Define
+\begin{equation}
+ T_0(d)=\cl{d/H}+f\cl{\cl{d/H}/m},\quad d\geq0.
+ \label{immediate}
+\end{equation}
+\begin{lemma}
+$T_0(d)$ is the minimum number of fresh certifications to serve $d$
+positions if the outage occurs before work.
+\end{lemma}
+\begin{proof}
+Sort integral tree counts and let $B$ be the sum of the $m$ smallest
+counts. Then $B\geq\lceil d/H\rceil$, and the maximum of those counts
+is at least $\lceil B/m\rceil$. The other $f$ counts are no smaller.
+Thus the objective is at least $B+f\lceil B/m\rceil$, minimized at
+$B=\lceil d/H\rceil$. Assign the $m$ smallest counts as equally as
+possible, summing to $B$, and the other $f$ each equal to
+$\lceil B/m\rceil$. This attains the bound.
+\end{proof}
+
+\begin{theorem}[Exact holdback]\label{holdback}
+For $D>0$ and fixed total $t\geq T_0(D)$ new trees, put
+\begin{align}
+ k&=\cl{D/(mH)}, & A_0&=m(k-1),\\
+ p&=\min\{m,t-fk-A_0\},&\delta&=D-A_0H,\\
+ q_t&=(k-1)H+\cl{\delta/p}.
+\end{align}
+The minimum total late inventory is
+\begin{equation}
+ R^*(t)=D+fq_t.\label{holdbackeq}
+\end{equation}
+For $D=0$, $R^*(t)=0$; $t<T_0(D)$ is infeasible. Thus maximum unrestricted
+early consumption is $Ht-R^*(t)$ and the exact delayed count is
+\begin{equation}
+ T_{\rm late}(E,D)=\min\{t\geq T_0(D):Ht-R^*(t)\geq E\}.
+ \label{delayedflat}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Sort a feasible residual vector, designate its $m$ smallest entries
+survivors under the worst loss, and write $q$ for their maximum.
+Their sum is at least $D$, so $q\geq\lceil D/m\rceil$. Each other
+entry is at least $q$; total residual is at least $D+fq$.
+
+Let $k'=\lceil q/H\rceil\geq k$. The designated lost entries require
+at least $fk'$ roots; the survivors require at least $\lceil D/H\rceil$.
+The lowest block $k$ is feasible at endpoint $q=kH$ whenever any block
+is feasible: there are at least $\lceil D/H\rceil$ roots remaining after
+the $fk$ designated lost roots, and $\lceil D/H\rceil\leq mk$. For
+$f>0$ minimization of $D+fq$ selects the smallest feasible $q$ in the
+lowest block, provided survivor total $D$ is attainable. For $f=0$ the
+objective lower bound is $D$, independent of the threshold.
+
+In block $k$ a survivor with at most $q$ positions can contribute up to
+$k-1$ full-tree marginal increments of $H$ and one marginal increment
+$q-(k-1)H$. A total of $B=t-fk$ survivor roots must satisfy $B>A_0$
+because $D>A_0H$. Exchange any partial-tree root into a missing
+full-tree position without decreasing capacity. Extra roots beyond
+$A_0$ each contribute at most $q-(k-1)H$, at most one such per
+survivor. Therefore maximum survivor capacity at threshold $q$ is
+\[
+ A_0H+p[q-(k-1)H].
+\]
+It reaches $D$ exactly when $q\geq q_t$. The full endpoint is feasible,
+so $q_t\leq kH$ and $p>0$. To attain the lower bound, assign $k$ roots
+to each designated lost component with residual $q_t$. Give each
+survivor $k-1$ roots and $(k-1)H$ residual; assign $p$ more roots
+to distinct survivors distributing $\delta$ residual positions across
+these with individual increments at most $\lceil\delta/p\rceil$.
+Place extra certifications anywhere. The $m$ smallest entries sum to
+$D$, every entry fits its assigned trees, and total is $D+fq_t$.
+Hence \eqref{holdbackeq} holds. All capacity outside this holdback
+is eligible for early demand. Any $E\leq Ht-R^*(t)$ can be spent
+while preserving the holdback; no feasible plan can retain less.
+\end{proof}
+The predicate in \eqref{delayedflat} is monotone in $t$ because a further
+tree may be left unused. Binary search uses endpoints $T_0(D)$ and
+$T_0(D)+\lceil E/H\rceil$; the latter is a safe same-contract baseline
+with a dedicated late inventory and separate early capacity. Each search
+step uses constant-time integer arithmetic and construction is $O(n)$.
+In the opening example, $T_0(2)=2$, $k=1$, $p=1$ at $t=2$, and
+$q_2=2$; at $t=3$, $p=2$, $q_3=1$. A continuous residual-only relaxation
+misses this discrete allocation cost.
+
+\section{Compound losses and the price of late notice}
+Return to disjoint sites, both loss budgets and laminar scopes. From
+any feasible late inventory $c$, an inclusionwise-minimal holdback
+$r\leq c$ satisfies \eqref{robust}, but reducing any positive coordinate
+by one violates \eqref{robust}. Such a vector exists by finiteness.
+Traverse coordinates and binary-search each for its smallest feasible
+integer value, fixing the others. Monotonicity ensures a minimized
+coordinate cannot become reducible when later coordinates decrease.
+The vector is not necessarily a minimum-sum holdback.
+
+\begin{theorem}[Any minimal holdback]\label{minbound}
+Under the laminar, disjoint-site compound-loss model, every
+inclusionwise-minimal inventory $r$ satisfies
+\[
+ \sum_i r_i\leq\beta D,\qquad\beta=(f+1)(g+1).
+\]
+The factor is attained with one scope and $g+1$ modules in each of
+$f+1$ sites, each having exactly $D$ positions.
+\end{theorem}
+\begin{proof}
+Each positive $r_i$ has a witness scope $W_i$ and allowed outage
+$A_i$ under which decrementing $r_i$ would violate the constraint.
+Hence $i\in A_i$ and, by integrality, that constraint is tight:
+\[
+ \sum_{j\in I_{W_i}\cap A_i}r_j=D_{W_i}.
+\]
+In particular $r_i\leq D_{W_i}$. Call any scope tight if some outage
+realizes its cumulative demand exactly.
+
+Select inclusion-maximal tight scopes $W$. By laminarity they are
+disjoint and cover all positive coordinates, each of which has a
+tight witness. For any positive coordinate in $W$, its chosen witness
+$W_i$ lies inside $W$: a strictly containing witness contradicts the
+maximality of $W$. Thus $r_i\leq D_W$.
+
+Within $W$, fix a site $j$ having positive residual inventory.
+Select the maximal scopes among the witnesses
+$\{W_i:i\in I_W,s(i)=j,r_i>0\}$. They are disjoint and cover all
+positive coordinates of site $j$ in $W$. For a selected scope $V$
+there exists a tight outage in which its corresponding site-$j$ module
+survives. Therefore site $j$ was not removed wholesale. At most
+$g$ modules in $V\cap s^{-1}(j)$ were removed and surviving inventory
+there is at most $D_V$. Every positive module in $V\cap s^{-1}(j)$
+has its chosen witness contained in $V$; otherwise that witness
+strictly contains the selected maximal site-$j$ witness. Thus each
+removed coordinate has value at most $D_V$. Consequently
+\[
+ \sum_{i\in I_V:s(i)=j}r_i\leq(g+1)D_V.
+\]
+Sum over disjoint selected scopes, whose cumulative demands sum to no
+more than $D_W$. The entire site-$j$ residual inside $W$ is at most
+$(g+1)D_W$.
+
+Choose a tight outage for $W$. Its survivors contain exactly $D_W$
+positions; it removed at most $f$ sites each contributing at most
+$(g+1)D_W$, and at most $g$ further modules each contributing at most
+$D_W$. Thus
+\[
+ \sum_{i\in I_W}r_i\leq[1+f(g+1)+g]D_W=\beta D_W.
+\]
+Sum over disjoint maximal tight scopes to prove the bound. For equality
+in the stated example, an outage can leave any chosen module as the
+sole survivor. Each must retain $D$ individually, and giving all
+$\beta$ modules exactly $D$ positions is minimal and feasible.
+\end{proof}
+
+\begin{theorem}[Finite-budget price and asymptotic sharpness]\label{price}
+Assume only fresh equal-size trees, no caps or signing rate constraints,
+unrestricted early demand $E$, laminar late demand $D$, and no
+post-boundary replenishment. If an immediate-disclosure plan with
+$t$ certified trees meets every allowable outage, a delayed-disclosure
+plan exists with at most
+\begin{equation}
+ t+\max\{0,\cl{(\beta-1)t/\beta}-f-g\}
+ \ \leq\ (2-1/\beta)t.\label{priceeq}
+\end{equation}
+The inequality includes the case in which $t$ is an optimal immediate
+count. For fixed $f,g$, the asymptotic factor $2-1/\beta$ is sharp.
+\end{theorem}
+\begin{proof}
+For $E+D=0$ the delayed count is zero; for $f=g=0$ the contracts
+coincide. Otherwise set $C=Ht$. Because positive demand must survive
+all outages, there are enough nonempty sites to remove $f$ such sites
+and enough remaining nonempty modules to remove $g$ more. Each such
+removed nonempty entity contains at least one tree. Some outage thus
+removes at least $(f+g)H$ capacity, giving
+\begin{equation}
+ E+D\leq C-(f+g)H.\label{capacitybound}
+\end{equation}
+The immediate plan's inventory meets late-only requirements. Trim it
+to an inclusionwise-minimal $r$. By Theorem~\ref{minbound}, total
+$R=\sum_i r_i\leq\min(C,\beta D)$. We can spend up to $C-R$
+positions early without consuming holdback. The shortfall satisfies
+\begin{align*}
+ M&=\max(0,E-C+R)\\
+ &\leq\max(0,R-D-(f+g)H)\\
+ &\leq\max(0,(1-1/\beta)C-(f+g)H),
+\end{align*}
+using $R-D\leq\min(C-D,(\beta-1)D)\leq (1-1/\beta)C$.
+Provision $\lceil M/H\rceil$ further trees anywhere; all early jobs
+are unrestricted and no caps apply, so this suffices without spending
+holdback. Taking the ceiling proves the first bound. Since $f+g\geq1$
+offsets upward rounding (and the zero-loss case is equality), the
+second follows.
+
+For sharpness construct $K$ disjoint sibling scopes, each having
+$f+1$ dedicated sites with $g+1$ modules per site; sites do not cross
+siblings. Each scope has $H$ late demand; root total $D=KH$.
+Let $E=(K-1)(\beta-1)H$ be unrestricted early demand. Every module
+can be the sole survivor in its scope, so any immediate plan needs
+at least one tree per module. Exactly $K\beta$ trees suffice:
+each scope retains at least one and any outage globally removes at
+most $f(g+1)+g=\beta-1$ modules. Thus total surviving capacity is
+at least $[K\beta-(\beta-1)]H=E+D$. Laminar assignment allows
+late demands to be reserved then early unrestricted demand assigned
+on the surviving capacity; assigned early positions can be consumed
+first. Immediate optimum is $K\beta$.
+
+With delayed disclosure each module must still retain at least $H$
+positions after early consumption, by the same sole-survivor argument.
+Hence $Ht_{\rm delayed}\geq K\beta H+E$. This is attained by adding
+$(K-1)(\beta-1)$ fresh trees anywhere and dedicating them to early work.
+Therefore
+\[
+ \frac{t_{\rm delayed}}{t_{\rm immediate}}
+ =1+\frac{(K-1)(\beta-1)}{K\beta}
+ \longrightarrow 2-1/\beta\quad(K\to\infty).
+\]
+\end{proof}
+
+For $f=g=1$ the asymptotic factor is 1.75; for a single whole-site loss
+and no additional module loss it is 1.5. At $K=8,f=g=1,H=32$, the
+constructed immediate optimum is 32 upper-tree signatures, whereas
+delayed optimum is 53. A fully available height-five upper tree would
+fit the former model but not the latter. This is a synthetic exact
+example, not a measured enterprise lifetime or a parameter-set
+recommendation. The bound does not predict typical overhead.
+
+\section{Temporal integer formulation}
+We now permit known existing inventories $b_i$, module caps $u_i$,
+early job groups $j$ with demand $e_j$, authorized module set $J_j$,
+inclusive release/deadline slots $a_j,b_j'$, and slot-position limits
+$p_{i\tau}$. Jobs consume one position each and are known when planning.
+All capacity is provisioned before early work; late demand has no
+rate constraints. Define $x_i\in\{0,\ldots,u_i\}$,
+$r_i\in\N$, and $y_{ji\tau}\in\N$ only for eligible $i,\tau$.
+The delayed model is
+\begin{align}
+ \min\ &\sum_i x_i,\nonumber\\
+ \sum_{i\in J_j,\,\tau\in[a_j,b_j']}y_{ji\tau}&=e_j&&\forall j,\\
+ \sum_j y_{ji\tau}&\leq p_{i\tau}&&\forall i,\tau,\\
+ r_i&=b_i+Hx_i-\sum_{j,\tau}y_{ji\tau}&&\forall i,\\
+ \Phi_v(r)&\geq D_v&&\forall v.
+\end{align}
+A single early schedule is fixed independent of late losses.
+Nonnegative final residual suffices for inventory at earlier slots
+because capacity is initially present and consumption monotone.
+
+For clarity, we state the loss epigraph adapted from the preceding
+static HSS reserve formulation \cite{domains}. For scope $v$ and site
+$j$ let $G_j=I_v\cap s^{-1}(j)$. Sum of the $k$ largest nonnegative
+residual entries in $G_j$ equals
+\[
+ P_j(k)=\min_{\theta\geq0}\left[k\theta+\sum_{i\in G_j}(r_i-\theta)_+\right],
+ \quad P_j(0)=0.
+\]
+The bracket bounds any $k$-entry sum above; equality is attained with
+threshold between the $k$th and $(k+1)$th sorted entries (zero at
+the final entry). Introduce continuous $\theta_{jk},u_{ijk},\ell_{jk}
+\geq0$:
+\[
+ u_{ijk}\geq r_i-\theta_{jk},\quad
+ \ell_{jk}\geq k\theta_{jk}+\sum_{i\in G_j}u_{ijk}.
+\]
+For at most $a$ whole-site losses and $b$ additional module losses,
+maximum loss across the first $j$ sites satisfies
+\begin{align*}
+ L_0(a,b)&=0,\\
+ L_j(a,b)&=\max\left\{
+ \max_{0\leq k\leq\min(b,|G_j|)}
+ [L_{j-1}(a,b-k)+P_j(k)],\right.\\
+ &\qquad\quad\left. L_{j-1}(a-1,b)+\sum_{i\in G_j}r_i
+ \ \text{if }a>0\right\}.
+\end{align*}
+Every feasible outage either removes the current site or loses only
+some of its modules, so induction proves the recurrence. Clamping
+$f,g$ to local site and module counts changes no possible local loss.
+Use continuous nonnegative $z_j(a,b)$ and lower-bound inequalities
+for every branch, replacing $L$ by $z$, $P$ by $\ell$. Impose
+\[
+ \sum_{i\in I_v}r_i-z_{|S_v|}(f,g)\geq D_v.
+\]
+Any feasible inventory can set auxiliaries to true $P,L$; conversely
+any feasible epigraph upper-bounds $L$ by induction and gives the
+required robustness. Projection is exact. The recurrence contributes
+$O((f+1)(g+1)^2|S_v|)$ inequalities plus
+$O((g+1)|I_v|)$ threshold inequalities with local budget clamping.
+This is a compact representation, not a polynomial-time claim for
+the integer program.
+
+For the immediate comparator, enumerate maximal permitted outages.
+For each surviving set $A$, use distinct early schedule variables
+$y^A$ only on survivors; all share the same $x$. Impose the job,
+slot and conservation constraints in each scenario and
+\eqref{hall} for late resources. Maximal outages suffice by monotonicity:
+a plan for a subset of survivors can be reused if there are more.
+The comparator intentionally reflects different availability timing.
+The price theorem does not constrain the extended model's ratio when
+other assumptions change.
+
+\section{Validation and replay}
+All calculations use local offline scripts. The planner uses integer
+arithmetic. The temporal model uses sparse SciPy/HiGHS MILP, requires
+an optimum status, and checks reconstructed integer schedules and
+robustness. Independent finite oracles do not use the epigraph.
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+Validation & Count\\
+\midrule
+Flat holdback versus residual allocation enumeration & 630\\
+Seeded direct-outage minimality and bound comparisons & 400\\
+Sharp-family parameter checks & 25\\
+Temporal exhaustive assignments vs MILP & 100\\
+\quad of which feasible & 38\\
+Local reference HSS signatures verified & 63\\
+\bottomrule
+\end{tabular}
+\caption{All checks passed; counts are not independent hardware systems.}
+\end{table}
+Flat tests enumerate tree-count compositions of totals zero through five
+on two through four components, capacities one through three, and all
+loss counts below the component count, then all integer residual vectors.
+They check feasible late demands and early feasibility at capacity
+boundaries. Small artificial $H$ values test arithmetic, not actual
+LMS parameters. Compound tests enumerate all outages, check minimality
+at positive coordinates, and verify additional provisioning. The temporal
+oracle enumerates capped tree counts, placements of individual early jobs,
+and all allowed outages; it minimizes counts independently for 50 seeded
+cases per timeline.
+
+\subsection{Public release-calendar input}
+A retained public GitHub REST API snapshot of four free-software projects
+was collected on 24 December 2026 \cite{data,githubapi}. Between 1 July
+and 23 December inclusive (176 days) are 685 stable release asset dates:
+OpenSSL 52, curl 25, Protocol Buffers 75, Git for Windows 533.
+Retrieval was bounded to 30 recent releases per repository, a convenience
+sample, not a census. Asset creation dates are real metadata; all signing
+events, trust hierarchies, rates, losses, windows and multipliers are
+modeled, not observed at these projects. No live systems were tested.
+
+Flat experiments treat each date as one signing request or scale demand
+by 4 or 16. Use pooled and four individual project traces, each with
+cutoffs 35, 70, 105 and 140 days. Early and late are events before the
+cutoff and at or after it respectively. Test $H=32,1024$ and
+component/loss pairs $(3,1),(4,1),(4,2),(8,2)$, giving 480 cases.
+Compare exact delayed provisioning with dedicated late minimum plus
+separate early trees, feasible under the same contract. The immediate
+comparison uses different outage timing. Scaled cases are sensitivity
+tests, not extra measured data.
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$H$ & Cases & Separate trees & Saved trees & Cases improved\\
+\midrule
+32 & 240 & 18,428 & 141 & 120\\
+1024 & 240 & 1,177 & 209 & 190\\
+\midrule
+All & 480 & 19,605 & 350 & 310\\
+\bottomrule
+\end{tabular}
+\caption{Flat replay: exact delayed provisioning versus matched separate
+early-capacity baseline. Aggregates mix distinct modeled cases.}
+\end{table}
+Aggregate savings total 350/19,605 or 1.79\%. Unweighted median and
+maximum per-case savings among nonzero baselines are 8.33\% and 50\%;
+the aggregate is dominated by larger $H=32$ requirements. Neither
+median nor maximum represents expected savings. Under the different
+immediate-outage contract, 227 cases tie and 253 require fewer trees
+with delayed disclosure; none requires more. The sharp positive gap
+occurs in scoped late demand, not established as typical in pooled work.
+
+\subsection{Scoped temporal replay}
+Model four repositories as four distinct late-authority scopes, all
+available for any early job. Aggregate early dates by weekly calendar
+slot, eligible in release week or next week, truncated at boundary.
+Each module has a modeled 80-position weekly cap; late work has no
+rate limit. Single-whole-site outage has eight modules, two per scope,
+with assigned sites $(0,1),(1,2),(2,3),(3,0)$. Compound loss uses
+three modules per scope across sites 0, 1, 2, permitting one site
+and one additional module loss. Report only delayed provisioning
+for the compound case.
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+Cut & $E$ & $D$ & \multicolumn{2}{c}{$H=32$, $(f,g)=(1,0)$}
+ & \multicolumn{2}{c}{$H=1024$, $(1,0)$} & $(1,1)$\\
+days & & & Delayed & Immediate & Delayed & Immediate & Delayed$^\dagger$\\
+\midrule
+35 & 126 & 559 & 39 & 38 & 8 & 8 & 57\\
+70 & 311 & 374 & 34 & 33 & 8 & 8 & 45\\
+105 & 370 & 315 & 32 & 31 & 8 & 8 & 42\\
+140 & 621 & 64 & 24 & 30 & 8 & 8 & 26\\
+\bottomrule
+\end{tabular}
+\caption{Exact temporal MILP modeled tree counts. $^\dagger$Compound case
+uses 12 modules and $H=32$; other columns use eight modules. These
+are different geometries and outage contracts.}
+\end{table}
+The first three $H=32$ single-site cases show a one-tree premium
+(2.63\%, 3.03\%, 3.23\% relative to immediate); the last uses
+six fewer trees (20\% decrease). $H=1024$ cases tie. This mixed
+sign reflects differing availability timelines and supports sensitivity
+analysis, not a universal claim of late-notice cost. Delayed single-site
+models contained 72--232 variables and 75--205 constraints; explicit
+immediate comparators had 104--584 variables and 124--524 constraints.
+These are dimensions, not a runtime speedup claim because contracts
+differ. Compound delayed models had 186--426 variables and 214--404
+constraints.
+
+\subsection{Local cryptographic control}
+Exercise the opening fixture using Cisco's HSS/LMS reference
+\cite{cisco} at the specified revision. Generate three disposable
+$5/5$ HSS hierarchies using SHA-256 N32, Winternitz parameter four
+($5/4$ per level). Count first subordinate trees as provisioned
+$(1,1,1,0)$; spend $(31,30,0,0)$ early and retain $(1,2,32,0)$.
+Withhold the third fixture, containing the largest residual, then
+sign one message each on the first two with their next positions.
+All 61 early and two late synthetic signatures verified. Each raw
+signature has expected sequential upper/lower indices and 4756-byte
+length. Signing and verification use separate invocations. This
+validates software signature accounting, not a common distributed
+upper root: each disposable hierarchy has its own upper key and
+only its first subordinate is counted. No HSM, hardware-backed
+state-failure, provisioning-time, key recovery, state replay or
+fault injection is tested.
+
+\section{Related work and novelty boundary}
+SP 800-208 explains finite positions and distributed multi-tree
+deployment including upper-level continuity \cite{nist}; RFC 10033
+addresses backup choices, resource planning, warning thresholds
+and resilient state management \cite{rfc10033}; RFC 8554 describes
+LMS/HSS \cite{rfc8554}. Distributed HSS and these considerations
+are not new. Adjustable robust optimization separates decisions
+fixed before uncertainty resolves from decisions adjusted afterward
+\cite{bental}. Cardinality-budget robustness and the top-$k$
+epigraph are established \cite{bertsimas}. Our preceding static
+HSS reserve model uses compound loss recurrence with laminar scopes
+\cite{domains}. The new contributions are the exact rounding theorem
+for irreversible early consumption, witness-scope bound for any
+minimal holdback and finite-budget sharp asymptotic price theorem
+under changed information and availability timing. The temporal
+formulation extends the earlier static model rather than claiming
+its recurrence as a new discovery. A targeted search of HSS
+guidance, stateful signing capacity/scheduling and adjustable
+robust optimization did not find an identical holdback formula
+or compound certification ratio. This is a bounded review, not
+a first-priority claim.
+
+\section{Operational meaning and limits}
+In firmware or artifact signing environments actually using HSS/LMS,
+audit upper and lower remaining positions including permanently
+consumed state; do not infer that state solely from successful
+signature logs. Document authorization and site boundaries and
+derive conservative cumulative late demand. Nonlaminar
+authorization requires a general capacitated matching model.
+Specify outage timing relative to irreversible early work and
+check certified trees fit audited root inventory. Exact pooled
+arithmetic or a temporal optimization reference can identify
+infeasible operating horizons, but do not justify relaxing
+state-management requirements.
+
+We presuppose a trustworthy root, accurate inventories, correctly
+generated independent subordinate trees, irreversible monotone state.
+We do not establish these premises or certify implementations.
+No guarantee covers losses beyond the modeled contract. The replay
+does not observe actual HSS adoption, signing rates or losses.
+No physical HSM capacity, labor or signing latency is measured.
+The bound omits heterogeneous residuals, caps, early scope/rate
+limits and replenishment. The temporal model includes several but
+no multi-stage outages or late rates. Demand scenarios, root
+availability windows and conservative burns could be coupled in
+a future multi-period model; a sharp bound there is open here.
+
+\section{Conclusion}
+Irreversible signing positions introduce an information-time
+dimension into robust capacity planning. The exact pooled formula
+captures both positions and indivisible tree certification. The
+compound-loss witness proof yields a sharp worst-case price
+of late notice with unrestricted early requests. Scope separation
+is decisive: the attaining family can need substantially more
+root positions, but pooled workloads and some date-replay cases
+benefit from pre-outage early capacity. These results test a
+finite signing budget against a specified continuity horizon
+without changing the cryptographic state requirements.
+
+\section*{Reproducibility}
+Included are the planner, temporal model, independent enumerators,
+metadata snapshot, CSV outputs, reference test and logs, source,
+bibliography and checksums. Run \texttt{python test.py},
+\texttt{python replay.py} with NumPy and SciPy, and
+\texttt{python check\_state.py /path/to/demo} after building the
+Cisco reference revision. MIT applies only to original code.
+\begin{thebibliography}{10}
+\bibitem{nist}
+D. A. Cooper, D. C. Apon, Q. H. Dang, M. S. Davidson, M. J. Dworkin,
+and C. A. Miller, \emph{Recommendation for Stateful Hash-Based Signature
+Schemes}, NIST SP 800-208, 2020.
+\href{https://doi.org/10.6028/NIST.SP.800-208}{doi:10.6028/NIST.SP.800-208}.
+\bibitem{rfc8554}
+D. McGrew, M. Curcio, and S. Fluhrer, \emph{Leighton-Micali Hash-Based
+Signatures}, RFC 8554, 2019.
+\href{https://www.rfc-editor.org/rfc/rfc8554.html}{rfc-editor.org/rfc/rfc8554}.
+\bibitem{rfc10033}
+T. Wiggers, K. Bashiri, S. Kölbl, J. Goodman, and S. Kousidis,
+\emph{Hash-Based Signatures: State and Backup Management}, RFC 10033, 2026.
+\href{https://www.rfc-editor.org/rfc/rfc10033.html}{rfc-editor.org/rfc/rfc10033}.
+\bibitem{hall}
+P. Hall, On representatives of subsets, \emph{Journal of the London
+Mathematical Society}, 10(1), 26--30, 1935.
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{doi:10.1112/jlms/s1-10.37.26}.
+\bibitem{bental}
+A. Ben-Tal, A. Goryashko, E. Guslitzer, and A. Nemirovski, Adjustable
+robust solutions of uncertain linear programs, \emph{Mathematical
+Programming}, 99, 351--376, 2004.
+\href{https://doi.org/10.1007/s10107-003-0454-y}{doi:10.1007/s10107-003-0454-y}.
+\bibitem{bertsimas}
+D. Bertsimas and M. Sim, The price of robustness, \emph{Operations
+Research}, 52(1), 35--53, 2004.
+\href{https://doi.org/10.1287/opre.1030.0065}{doi:10.1287/opre.1030.0065}.
+\bibitem{domains}
+E. Uribe, \emph{HSS-Domains}, preprint and artifact, December 2026.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/4cbc96a66bce3f8b650118187a9907e937b9461c/hss-domains/HSS-Domains.pdf}{Public manuscript at fixed revision}.
+\bibitem{cisco}
+Cisco Systems, \emph{HSS/LMS reference implementation}, revision
+\texttt{77688282cbfc0070f5355efeae8d2ea2f57b9168}.
+\href{https://github.com/cisco/hash-sigs}{github.com/cisco/hash-sigs}.
+\bibitem{githubapi}
+GitHub, \emph{REST API endpoints for releases}, list releases.
+\href{https://docs.github.com/en/rest/releases/releases}{docs.github.com/en/rest/releases/releases}.
+\bibitem{data}
+GitHub release histories for
+\href{https://github.com/openssl/openssl/releases}{OpenSSL},
+\href{https://github.com/curl/curl/releases}{curl},
+\href{https://github.com/protocolbuffers/protobuf/releases}{Protocol Buffers},
+and \href{https://github.com/git-for-windows/git/releases}{Git for Windows}.
+Factual metadata snapshot retrieved 24 December 2026.
+\end{thebibliography}
+\end{document}

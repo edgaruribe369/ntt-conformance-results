@@ -1,0 +1,716 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.0in,headheight=15pt,headsep=16pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={Edgar Uribe},pdftitle={One Privacy Budget for Many Certificate Decisions}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Private post-quantum certificate planning}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cost}{\mathsf c}
+\newcommand{\rank}{\mathcal S}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries One Privacy Budget for Many Certificate Decisions\\[6pt]\large Exact joint planning and an exponential independence penalty}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a known batch of certificate-selection decisions for the
+same relying-party policy, with public portfolios, externally
+validated eligibility and a hard additive price bound. The observer
+sees the complete tuple of selected labels, but not the validation
+outcomes. We show that optimizing the probability that every
+selection is eligible can avoid the Cartesian product of portfolios:
+the minimum price of serving a profile subset is a sum of
+per-portfolio minimum superset prices. A min-zeta transform and
+a sparse dominance recurrence compile the exact joint compatibility
+hypergraph, whose fractional covering number certifies the complete
+privacy--success curve and minimum sufficient budget.
+
+A separate weighted H\"older inequality upper-bounds \emph{every}
+conditionally independent selection mechanism satisfying the same
+global pure local differential privacy constraint, without assuming
+equal privacy-budget allocation. If every candidate excludes at
+least one profile, the independent upper bound can decay
+exponentially with batch length, while a feasible correlated plan
+maintains a positive constant. We give an exact tight family.
+For 16 distinct historical Node.js source-bundle membership states
+and a hypothetical nonuniversal candidate portfolio repeated eight
+times, a joint plan achieves $8/9$, while the independent upper
+bound is approximately $0.095684$; 19 distinct Python source-bundle
+states give the same result. The experiments include 1,152
+heterogeneous modeled price-budget cases and 36 local certificate
+validations with ML-DSA and ECDSA roots. These are offline
+design results, not a TLS implementation or a full-transcript
+privacy claim.
+\end{abstract}
+
+\section{One policy, many decisions}
+Post-quantum certificate migration introduces standardized
+public-key algorithms and changes the portfolios of paths
+accepted by relying parties \cite{nist}. The TLS
+Trust Anchor Identifiers draft (revision 08, 2 December 2026)
+describes selecting between certification paths, including
+post-quantum paths when suitable, and recovery after an unsuitable
+first attempt \cite{tai}. It also explains that
+state shared across connections can enable correlation and advises
+against maintaining such state across connections intended to
+remain uncorrelated (Section 10.1).
+
+Our question is deliberately different from a protocol design:
+a single known and already-linked batch of decisions is planned
+under a single privacy and byte budget. The same private policy
+governs each decision. Can a planner select all labels at once,
+without exposing more policy information than an independently
+randomized batch? Within a controlled application workflow,
+a local policy engine can evaluate candidate certificates
+for several known services. Selecting a compatible set is desirable;
+every chosen certificate must still undergo full validation.
+We do not propose creating persistent cross-origin identifiers,
+retaining state across unrelated sessions, weakening TLS
+validation, or assuming production failures are invisible.
+
+Earlier work \cite{anchor} establishes the exact single-output
+uniform-success frontier for finite compatibility tables and
+distinguishes label-only privacy from privacy of both label and
+validation result. Here the output is a potentially enormous
+tuple, and optimization involves a hard additive cost bound.
+We develop a profile-subset compilation algorithm and a rigorous
+independence penalty. The independent bound compares mechanisms
+under the actual \emph{joint} privacy condition, not merely a
+chosen upper bound supplied by sequential composition.
+
+\paragraph{Plain-language interpretation.}
+Imagine an employee's organization has a confidential certificate
+policy, and a workflow must select among several paths for each
+of a collection of services. The choice may reveal something
+about the policy. Repeated independent noisy guesses can be
+individually accurate but fail collectively. A joint plan
+coordinates the choices while satisfying the same mathematical
+limit on what the collection reveals about the fixed policy.
+Coordination has an important scope restriction: the parties
+and batch must already be linked for the intended policy
+comparison, and the observation is just the modeled selection
+labels. A privacy guarantee about labels does not make the full
+network session private.
+
+\section{Model and observer}
+Write $I=[n]$ for possible fixed policy profiles and $t=1,\ldots,h$
+for a public sequence of service decisions. For each $t$, let
+$J_t$ be a nonempty finite catalogue with candidate $a$ having
+eligibility support $M_{ta}\subseteq I$ and integer price
+$c_{ta}\ge0$. These data are public and fixed before
+the batch; the realized profile $i$ is known locally but hidden
+from the label observer. A plan $w=(a_1,\ldots,a_h)$ has
+\[
+ M(w)=\bigcap_{t=1}^{h}M_{t a_t},\qquad
+ c(w)=\sum_{t=1}^{h}c_{t a_t}.
+\]
+Let $\mathcal W_B$ be all plans satisfying $c(w)\le B$.
+An always-abort symbol $\bot$ (empty support, price zero) is
+permitted as an additional possible output. It does not
+count as success. Success means every selected candidate is
+eligible under the declared table, not that a cryptographic
+handshake necessarily succeeds. The bound holds for every plan,
+not merely on average.
+
+A mechanism has row-stochastic probabilities $Q_i(w)$ on
+$\mathcal W_B\cup\{\bot\}$ and satisfies pure local differential
+privacy with multiplier $E=\exp(\varepsilon)\ge1$ if
+\begin{equation}
+ Q_i(w)\le E Q_j(w)\qquad(i,j\in I,\ w\in\mathcal W_B\cup\{\bot\}).
+ \label{eq:ldp}
+\end{equation}
+On a finite alphabet this is equivalent to the same bound for
+all events. The utility is
+\[
+ s(Q)=\min_{i\in I}\sum_{w:i\in M(w)}Q_i(w).
+\]
+The observer sees the whole output label tuple, or any
+profile-independent post-processing of it. If prices or
+lengths are deterministic public functions of the tuple,
+such functions do not alter the abstract privacy bound.
+Timing, validation outcomes, retries, adaptive catalogues,
+profile changes, real cross-session linkability, certificate
+details not encoded in labels, and private auxiliary metadata
+influenced by the profile are outside the theorem. The local
+trust policy is never weakened. This is an offline model, not a
+claim that any deployed protocol achieves that observer boundary.
+
+\section{Exact budgeted support compilation}
+\begin{lemma}[Price of a supported subset]\label{lem:cost}
+For every $S\subseteq I$ define
+\[
+ d_t(S)=\min_{\{a\in J_t:S\subseteq M_{ta}\}}c_{ta},
+ \qquad \cost(S)=\sum_{t=1}^{h}d_t(S),
+\]
+using $\min\varnothing=\infty$. There exists a plan of price
+at most $B$ eligible for every $i\in S$ if and only if
+$\cost(S)\le B$.
+\end{lemma}
+\begin{proof}
+If $S\subseteq M(w)$, the chosen label at every service
+contains $S$, so its per-service cost is at least $d_t(S)$.
+Conversely, when $\cost(S)$ is finite select an independently
+minimum-price witness at each service. Their intersection contains
+$S$ and their sum is exactly $\cost(S)$. No coupling constraint
+other than the additive bound is present.
+\end{proof}
+
+The set of subsets satisfying $\cost(S)\le B$ is
+downward-closed. A maximal nonempty such subset is the exact
+support of some admissible plan, since a minimum-price
+witness with strictly larger support makes that larger subset
+feasible. Conversely all successful plans have a support contained
+in some maximal subset. Write $\rank_B$ for the antichain of
+maximal nonempty feasible supports. Substitute a single public
+representative plan for each maximal support. Every omitted
+plan maps deterministically, using only its public support and
+cost, either to a maximal witness of at least that support
+or (if empty) to abort. This post-processing preserves
+\eqref{eq:ldp}, respects the cap, and never lowers row success.
+The reverse direction is immediate: every compiled representative
+is a real plan. The reduced and full problems have equal optima,
+including when some profile has no feasible successful plan.
+
+\subsection{Dense algorithm and complete budget frontier}
+For service $t$, set $f_t(U)$ to the cheapest price of a
+candidate with exact support $U$, or $\infty$. Then
+$d_t(S)=\min_{U\supseteq S}f_t(U)$. Initialize an array indexed
+by $n$-bit masks with $f_t$. For each bit $b$, replace every
+entry missing $b$ by the minimum of itself and the entry
+with bit $b$ set. After processing a set of bits each entry
+is the minimum over changing only those bits from zero to one;
+all supersets are included after processing every bit.
+Summing the arrays gives $\cost$.
+
+The arithmetic and comparison count is
+$O(\sum_t |J_t|+hn2^n)$, using $O(2^n)$ numerical storage
+in addition to input. Testing maximality needs only the $n$
+immediate supersets, by downward closure. Witness plans
+are reconstructed by scanning each catalogue for a
+cheapest superset label. The cover LP below is solved after
+compilation; its time is excluded from this bound. The
+exponent depends on number of distinct profiles, not
+batch length. In the worst case the antichain itself is exponential,
+so this is not a universal large-$n$ solution.
+
+The same array supports a complete cost--privacy frontier:
+only finite breakpoints $\cost(S)$ change the family.
+For a required success $\alpha>0$, binary search over
+sorted breakpoints finds the minimum cap attaining $\alpha$
+(if it exists), since increasing budget preserves all
+previously feasible plans. The proof does not require
+approximate prices.
+
+\subsection{Sparse cost-support dominance}
+Maintain states $(U,c,w)$ consisting of a reachable intersection,
+prefix cost and witness. Begin with $(I,0,())$. Extend every
+state by each candidate at service $t$:
+\[
+ (U,c,w)\longmapsto
+ (U\cap M_{ta},\,c+c_{ta},\,w\mathbin\Vert a).
+\]
+Keep the cheapest witness for every mask, omitting states
+costing more than $B$. A state $(U,c)$ is dominated by $(V,d)$
+when $U\subseteq V$ and $d\le c$. A fixed suffix preserves
+both support inclusion and price ordering, so domination
+removal loses no feasible maximal terminal support. Induction
+over service positions proves the reduction. At termination
+omit supports strictly contained in another feasible support
+regardless of cost. Both algorithms return precisely $\rank_B$.
+
+With $p_{t-1}$ retained prefix states, extension costs
+$p_{t-1}|J_t|$ intersections before deduplication. Our simple
+sorted dominance test is quadratic in the number of distinct
+intermediate masks in the worst case; storing witness tuples
+adds an $O(h)$ factor to witness memory. The sparse recurrence
+can be preferable for overlapping supports, but no universal
+speed guarantee follows.
+
+\section{Joint privacy--reliability frontier}
+\begin{theorem}[Exact optimum and rational certificate]\label{thm:joint}
+If all profiles occur in some $S\in\rank_B$, define
+\begin{align*}
+ \tau_B&=\min_{x\ge0}\{\sum_{S\in\rank_B}x_S:
+             \sum_{S\ni i}x_S\ge1\quad(i\in I)\}\\
+       &=\max_{y\ge0}\{\sum_{i\in I}y_i:
+             \sum_{i\in S}y_i\le1\quad(S\in\rank_B)\}.
+\end{align*}
+The exact optimum of \eqref{eq:ldp} is
+\[
+ \boxed{\ s_B^\star(E)=\frac{E}{E+\tau_B-1}\ } .
+\]
+If any profile has no feasible successful plan, the optimum is zero.
+\end{theorem}
+\begin{proof}
+The finite primal and dual have equal finite optimal values
+when every row is covered. This is the single-output covering
+principle in \cite{anchor}, applied to the exact compiled
+catalogue; we include its argument.
+Let $b_w=\min_i Q_i(w)$ and $z=\sum_w b_w$ (including abort).
+Privacy implies $b_w\le Q_i(w)\le E b_w$.
+If $s$ is guaranteed success, $p_i=\sum_{w:i\in M(w)}b_w$
+satisfies both $p_i\ge s/E$ and $p_i\ge s+z-1$.
+The latter follows from obligatory baseline mass on ineligible
+outputs. For positive $s$, scaling the baselines by
+$\max(s/E,s+z-1)$ makes a fractional cover. Ignoring
+abort mass yields
+\[
+ s\le Ez/\tau_B,\qquad s\le1-z+z/\tau_B.
+\]
+The first expression increases in $z$, the second is
+nonincreasing since $\tau_B\ge1$. The upper bound on their
+minimum occurs at $z=\tau_B/(E+\tau_B-1)$, also covering
+$\tau_B=1$. For $s=0$ the inequality is immediate.
+
+For an optimal cover $x$, assign baseline
+$b_S=x_S/(E+\tau_B-1)$ to one representative of each $S$.
+In each row fill remaining mass to total one, first in
+eligible columns, never exceeding $E b_S$.
+Total lower mass is $z$, total capacity $Ez\ge1$, and
+eligible baseline mass is at least $1/(E+\tau_B-1)$.
+Final success is therefore at least
+$\min(E/(E+\tau_B-1),1-z+1/(E+\tau_B-1))$, equal to the
+claimed value. Every row is stochastic and column ratios
+satisfy privacy, proving achievability.
+\end{proof}
+
+Rational primal and dual vectors with equal objectives
+provide a portable exact certificate of $\tau_B$.
+For rational $E$ the fill rule likewise constructs rational
+probabilities. The solver uses floating arithmetic to
+\emph{find} candidate vectors, but rejects vectors failing
+exact checks. Target $\alpha>0$ is feasible precisely when
+$\tau_B\le1+E(1-\alpha)/\alpha$ (with all profiles covered).
+
+\section{A bound for every independent mechanism}
+\label{sec:holder}
+Suppose that given profile $i$, each decision is randomized
+independently, not necessarily identically:
+$Q_i(w)=\prod_t Q_{it}(a_t)$. Assume the complete tuple
+satisfies \eqref{eq:ldp}, on its original product alphabet.
+We may give such mechanisms more freedom by omitting the
+cost bound; any upper bound remains conservative.
+Factorized per-service abort choices can be included
+as labels with empty support.
+
+Define a nonnegative \emph{common dual vector} $y$ satisfying
+\begin{equation}
+ \sum_{i\in M_{ta}}y_i\le1\qquad(t=1,\ldots,h,\ a\in J_t).
+ \label{eq:comm}
+\end{equation}
+This is the dual feasibility condition for the union of
+the individual support catalogues, not for their intersections.
+Write $\tau=\sum_i y_i$ and $y_{\max}=\max_i y_i$.
+
+\begin{theorem}[Weighted H\"older independence bound]\label{thm:holder}
+For every such independent mechanism with worst-profile
+all-decisions-success probability $s$,
+\[
+ \boxed{\quad
+ s\le \min\left\{1,\,
+ \left[y_{\max}+(\tau-y_{\max})E^{-1/h}\right]^{-h}\right\}.
+ \quad}
+\]
+If the bracket vanishes, use the trivial bound one.
+This holds even when the mechanism assigns different
+decisions arbitrarily different privacy multipliers, as
+long as its actual joint channel satisfies \eqref{eq:ldp}.
+\end{theorem}
+\begin{proof}
+Fix a row $j$ and define
+$p_{ti}^{(j)}=\sum_{\{a:i\in M_{ta}\}}Q_{jt}(a)$.
+Under input $j$, a plan compatible with profile $i$ has
+probability $\prod_t p_{ti}^{(j)}$ by conditional
+independence. Under input $i$, this same event has
+probability at least $s$. As the event is a subset of
+the public label alphabet, privacy gives
+$\prod_t p_{ti}^{(j)}\ge s/E$ for $i\ne j$; for $i=j$
+the stronger bound $s$ holds.
+For every $t$,
+\[
+ \sum_i y_i p_{ti}^{(j)}
+ =\sum_a Q_{jt}(a)\sum_{i\in M_{ta}}y_i\le1
+\]
+by \eqref{eq:comm}. Generalized H\"older (all exponents $h$,
+with the $h=1$ case an identity) yields
+\begin{align*}
+ s^{1/h}\left[y_j+(\tau-y_j)E^{-1/h}\right]
+ &\le \sum_i y_i\left(\prod_t p_{ti}^{(j)}\right)^{1/h}\\
+ &\le \prod_{t=1}^h
+          \left(\sum_i y_i p_{ti}^{(j)}\right)^{1/h}\le1.
+\end{align*}
+Choose a largest component $y_j$ and rearrange. This uses
+privacy of the whole tuple, not a presumed allocation.
+\end{proof}
+
+A maximum-sum union fractional packing gives one usable
+common dual. Other duals may improve the bound for fixed
+$h,E$; solving $n$ weighted LPs, one for each candidate
+row $j$, maximizes
+$E^{-1/h}\sum_i y_i+(1-E^{-1/h})y_j$ among all duals.
+Our experiments use one maximum-sum dual and do not
+claim it always gives the tightest bound.
+
+\begin{corollary}[Exponential separation]\label{cor:exp}
+Assume $n\ge2$, every candidate in every service excludes at
+least one of the $n$ profiles, and for each profile a budget-feasible
+joint plan exists. For fixed finite $E$ and $n$, the optimum joint
+mechanism guarantees at least $E/(E+n-1)$, while the independent
+upper bound decays exponentially as $h\to\infty$.
+\end{corollary}
+\begin{proof}
+Select one feasible plan per profile, a cover of total
+weight at most $n$. Theorem~\ref{thm:joint} gives the
+constant lower bound. Set $y_i=1/(n-1)$ for all $i$.
+All candidate supports have cardinality at most $n-1$,
+so this is a feasible common dual. Theorem~\ref{thm:holder} gives
+\[
+ s\le\min\{1,[(1+(n-1)E^{-1/h})/(n-1)]^{-h}\}.
+\]
+The bracket tends to $n/(n-1)>1$; for sufficiently large
+$h$ it exceeds a fixed constant greater than one. The
+one-feasible-plan-per-profile assumption must hold for
+each batch length.
+\end{proof}
+
+\begin{proposition}[Tight family]\label{prop:tight}
+For identical length-$n$ singleton-support catalogues
+with nonbinding costs,
+\[
+ s^\star_{\mathrm{joint}}=\frac E{E+n-1},\qquad
+ s^\star_{\mathrm{ind}}=
+ \left(\frac {E^{1/h}}{E^{1/h}+n-1}\right)^h .
+\]
+\end{proposition}
+\begin{proof}
+The maximal supports are singleton sets, so $\tau_B=n$.
+Use $y_i=1$ in Theorem~\ref{thm:holder} to get the
+independent upper bound. Independent symmetric randomized
+response at each service, with multiplier $E^{1/h}$, attains
+it and satisfies joint privacy by multiplication. The joint
+optimum is also attained by one symmetric randomized response
+to select a singleton and repeating its label in the known
+batch. Repetition creates correlation, explicitly allowed here.
+\end{proof}
+
+\section{Different observers and feasibility limits}
+A planner is not a certificate authenticator. For example,
+if the observation is $(w,\ind\{i\in M(w)\})$,
+a successful tuple specific to a proper subset of profiles
+has zero probability of that same successful symbol under a
+profile outside its support. Under finite pure privacy,
+its probability of successful emission must be zero.
+A positive pure-privacy all-success guarantee in this richer
+observation model requires a universally eligible feasible plan.
+If one exists, choose it deterministically. This recovers
+the earlier single-decision boundary \cite{anchor} at the
+tuple level. Approximate privacy and protocols protecting
+execution outcomes require additional analysis.
+
+This paper is not about private population estimation,
+continual reporting about changing profile values, adaptive
+service portfolios, or making unrelated TLS connections
+linkable. Correlated randomization, a well-known principle
+from longitudinal local privacy, may itself be inappropriate
+where observers cannot already associate decisions
+\cite{rappor,tai}. The privacy guarantee here protects the
+fixed policy under the label observer. It does not convert
+$E$ into a failure probability for TLS, supply a post-quantum
+security reduction, or excuse validating an ineligible path.
+
+\section{Experimental design and verified results}
+We use public release-linked source certificate membership
+from the pinned December 23 Release-Clocks study \cite{clocks}.
+The 127 records come from 92 Node.js releases, 19 Certifi
+releases and 16 pip releases. The union has 166 distinct
+DER SHA-256 fingerprints. Table~\ref{tab:source} summarizes
+the groups. Membership is a proxy for eligibility only
+in the hypothetical model; none of the records establish
+effective trust, installed client frequencies, actual
+post-quantum certificates, or actual server availability.
+Universal roots are omitted from the candidate inventory
+in the stress model (not deleted from trust stores).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Source group & Release rows & Profiles & Universal & Nonuniversal present\\
+\midrule
+Node.js &92&16&98&68\\
+Certifi + pip &35&19&100&64\\
+Certifi &19&18&100&61\\
+pip &16&9&106&58\\
+\bottomrule
+\end{tabular}
+\caption{Factual source-bundle membership, with separate profile
+spaces; fingerprint presence is not path acceptance.}
+\label{tab:source}
+\end{table}
+
+\subsection{Independent controls}
+We compared both compilation algorithms with direct full
+tuple enumeration in 2,452 budget instances from 280
+small cases, including empty supports, zero prices,
+and missing coverage. Direct LDP LPs in all row/output
+probabilities agreed in 840 objective comparisons.
+Budget inversion was independently compared with direct
+increasing-budget searches in 240 cases. The singleton
+tight formula was evaluated on 192 combinations.
+A further 300 arbitrary positive product channels were
+checked under their actual joint likelihood-ratio bound
+(the product of maximum per-stage ratios for each ordered
+pair of profiles, maximized over pairs). Four dense versus
+sparse comparisons used larger recorded-data-derived
+cases. The numerical controls test the implementation;
+the proofs are analytical. The standalone witness checker
+verifies all 24 fixed-roster cases with rational arithmetic
+without SciPy, including a rational lower bound
+$q\le E^{-1/h}$ verified by $E q^h\le1$.
+Substituting $q$ in the bracket of
+Theorem~\ref{thm:holder} gives a certified conservative
+upper bound. Heterogeneous strict comparisons use the
+same rational procedure.
+
+\subsection{Repeated complete nonuniversal roster}
+For each group repeat the complete compressed nonuniversal
+candidate roster $h$ times with unit cost and budget $h$.
+Every intersection lies inside a member, and every member
+can be repeated, so maximal intersections are maximal
+original supports. The source data give a common dual with
+three entries $1/2$ and all others zero, and joint cover
+value $3/2$ for both Node.js and Python-combined rosters.
+Thus the exact joint score is $8/9$ at $E=4$ for every $h$.
+Table~\ref{tab:fixed} reports conservative upper estimates
+for independent mechanisms, and the feasible equal-log-budget
+independent control.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrr}
+\toprule
+Decisions & Joint optimum & Any product bound & Equal split & Extensions$^\dagger$\\
+\midrule
+4 &0.888889&0.470996&0.297919&273\\
+8 &0.888889&0.095684&0.060339&609\\
+16&0.888889&0.003785&0.002385&1,281\\
+\bottomrule
+\end{tabular}
+\caption{Fixed hypothetical Node.js roster at $E=4$.
+Python-combined scores agree. Values are modeled probabilities.
+$^\dagger$Sparse candidate extensions, not clock time; the Node.js
+roster has 21 distinct supports and $21^{16}\approx1.43\,10^{21}$
+raw length-16 tuples.}
+\label{tab:fixed}
+\end{table}
+
+This is stronger than comparing a particular equal split:
+every conditional product satisfying full label privacy is
+bounded. The dramatic ratios arise partly because success
+means \emph{all} decisions are eligible, rather than the
+expected fraction of successes. A metric based on the
+latter would ask a different mathematical question.
+
+\subsection{Heterogeneous prices and service portfolios}
+For two profile spaces (Node.js and Python-combined),
+four batch lengths (2,4,8,16) and three per-service
+portfolio widths (8,16,32), draw sixteen reproducible
+portfolio trials each. Each service samples fingerprint
+positions without replacement from the nonuniversal pool.
+Hypothetical additive prices are independently assigned
+from 2332, 4685, 5574 and 6892 bytes, inspired by locally
+measured synthetic leaf DER lengths, not actual price or
+algorithm assignments to historical roots. Aggregate caps
+are $4000h$, $5000h$, and the sum of per-service maxima.
+Thus 384 rosters give 1,152 budget cases. All trials are
+retained, including zero success if a profile cannot be served.
+Table~\ref{tab:hetero} reports the widest rosters at the
+predetermined smaller cap, not representative live services.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Group & $h$ & Positive /16 & Joint median & Product bound median & Strict\\
+\midrule
+Node.js&8&16&0.800000&0.095684&16\\
+Node.js&16&16&0.800000&0.003785&16\\
+Python&8&16&0.800000&0.095684&16\\
+Python&16&16&0.800000&0.003785&16\\
+\bottomrule
+\end{tabular}
+\caption{32-label modeled portfolios, cap $4000h$ bytes,
+$E=4$. The product bound may ignore price, so comparison
+is conservative. Strict counts trials in which the exact
+joint optimum exceeds a certified upper bound for any
+independent mechanism.}
+\label{tab:hetero}
+\end{table}
+
+Across all 1,152 cases, 709 showed a strict gap by that
+certificate. Others could have a gap not proved by this
+H\"older bound, or zero joint utility. In the Node.js
+length-16, width-32, $4000h$ group, the largest observed
+sparse prefix state family had 40 states; the largest number
+of candidate extensions was 11,904. The raw tuple count is
+$32^{16}=2^{80}$. This is an operation count against literal
+enumeration, not a measured runtime improvement over all algorithms.
+
+\subsection{Local certificate fixture: measured prices}
+For four local roots ML-DSA-44, ML-DSA-65, ML-DSA-87 and EC
+P-256, we create three leaf CSRs with distinct DNS names
+and ML-DSA-65 keys. Each has three offered issuers from a
+fixed public roster, giving nine issued leaf certificates.
+Four local trust-store profiles each omit a different root.
+OpenSSL 3.5.10 validates each offered leaf with service
+hostname, server purpose and the explicit local trust-store
+profile (system CA sources disabled). All 36 decisions
+match the intended matrix: 27 successful and 9 expected
+rejections. Observed leaf DER bytes and exact joint frontier
+are in Table~\ref{tab:fixture}. ECDSA signature length may
+vary by a few bytes per run; no live services were contacted
+and no test keys are retained.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Service & Issuer 1 & Issuer 2 & EC issuer\\
+\midrule
+0 (44,65,EC)&4685&5574&2331\\
+1 (65,87,EC)&5574&6892&2332\\
+2 (44,87,EC)&4685&6892&2331\\
+\bottomrule
+\end{tabular}\qquad
+\begin{tabular}{lr}
+\toprule
+Aggregate cap & Joint success\\
+\midrule
+6,994&0\\
+14,943&below $4/5$\\
+14,944&$4/5$\\
+19,358&$6/7$\\
+\bottomrule
+\end{tabular}
+\caption{Measured local leaf prices and computed optimal
+label-only compatibility at $E=4$. Minimum price for $4/5$
+is certified by budget inversion. At full budget the
+independent equal split is about $0.439787$, while the
+H\"older bound is vacuous in this three-service example.}
+\label{tab:fixture}
+\end{table}
+
+The scores are analytical properties of a measured matrix,
+not observed connection completion rates. Full TLS requires
+accounting for intermediates, algorithm negotiation, framing,
+actual validated paths and all external observations.
+
+\section{Prior work, interpretation and future directions}
+Pure local privacy, post-processing and composition are
+established \cite{dwork}. Kairouz, Oh and Viswanath
+study staircase LP optimization \cite{kov}; Chen and Rakhlin
+analyze general interactive learning and decision problems
+including local privacy \cite{chen}. Longitudinal mechanisms
+such as RAPPOR use memoization to limit repeated privacy
+loss \cite{rappor}. PCKV improves joint key-value estimation via correlated perturbations \cite{pckv}; Seeam, Zheng and Hu explicitly discuss reusing one perturbed attribute for a perfectly correlated attribute and propose correlation-aware frequency estimation \cite{corr}. Thus neither correlated privacy nor the repeated-label construction is a new principle.
+The present result targets the exact worst-profile joint
+feasibility of an additive-price-constrained finite certificate
+decision batch. Its distinctive claims are the support
+compilation and a weighted H\"older certificate against
+\emph{every} independent channel with the actual common privacy
+constraint. Subset transforms and convolution algorithms are
+well established \cite{bj}; we do not claim invention of
+fractional covers, transforms, H\"older's inequality, or
+priority for every combination considered here.
+
+One practical use is an offline design benchmark: determine
+whether a proposed portfolio can achieve a desired label-privacy
+and batch compatibility target, find the least modeled byte
+cap, and quantify the utility loss required by an independent
+architecture. The planner must obtain eligibility from
+trustworthy validation and policy logic. Joint output may
+require a trusted local coordinator, already-linked decisions
+and a restriction on execution information disclosed. This
+is not a prescribed TLS mechanism.
+
+Extensions include tolerating a bounded number of ineligible
+selections, multiple cost dimensions, changing policies,
+and full observable-trace approximate privacy. The exact
+min-superset reduction relies on all-success and additive
+separability; extensions require separate proofs. Empirical
+evaluation needs authorized, representative workflows and
+measurement of the entire specified observer.
+
+\section{Reproducibility and conclusion}
+The companion directory includes original Python code,
+direct Cartesian and channel-LP reference, tests, exact
+standard-library certificate checker, local fixture,
+pinned factual mask data and extraction script and every
+modeled result. Python 3.12, NumPy 2.3.5 and SciPy 1.17.0
+were used. Floating LP results are accepted only if rational
+primal and dual certificates check exactly. No implementation
+constant-time or timing-privacy claim is made. Manuscript
+and source data are separate from the original code's MIT license.
+
+A huge joint plan alphabet reduces exactly to maximal feasible
+profile subsets; optimal compatibility has a short cover
+certificate. An independently checkable H\"older bound
+establishes an exponential cost of conditional independence
+under fixed joint privacy. These claims apply to the explicit
+finite model and label observer, not arbitrary traffic or
+a new cryptographic primitive.
+
+\begin{thebibliography}{99}
+\bibitem{nist} NIST. \emph{Transition to Post-Quantum Cryptography Standards}.
+Initial Public Draft, NIST IR 8547, November 2024.
+\url{https://csrc.nist.gov/pubs/ir/8547/ipd}
+\bibitem{tai} D. Beck et al. \emph{TLS Trust Anchor Identifiers}.
+IETF Internet-Draft, draft-ietf-tls-trust-anchor-ids-08,
+2 December 2026, Sections 5.4, 5.6, 9 and 10.
+\url{https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08}
+\bibitem{anchor} E. Uribe. \emph{The Privacy Cost of Selecting
+Post-Quantum Certificate Paths}. Research preprint, 24 December 2026.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/4cbc96a66bce3f8b650118187a9907e937b9461c/anchor-privacy/Anchor-Privacy.pdf}{Commit-pinned paper}.
+\bibitem{clocks} E. Uribe. \emph{Where Release Timestamps Matter for TLS
+Trust Bundles}. Research preprint and data, 23 December 2026.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/4cbc96a66bce3f8b650118187a9907e937b9461c/release-clocks}{Commit-pinned artifacts}.
+\bibitem{dwork} C. Dwork and A. Roth. \emph{The Algorithmic Foundations
+of Differential Privacy}. Foundations and Trends in Theoretical
+Computer Science, 9(3--4), 211--407, 2014.
+\href{https://doi.org/10.1561/0400000042}{doi:10.1561/0400000042}.
+\bibitem{kov} P. Kairouz, S. Oh and P. Viswanath.
+Extremal mechanisms for local differential privacy.
+\emph{Journal of Machine Learning Research}, 17(17):1--51, 2016.
+\url{https://www.jmlr.org/papers/v17/15-135.html}
+\bibitem{chen} F. Chen and A. Rakhlin.
+Decision making in changing environments: robustness, query-based
+learning, and differential privacy.
+COLT 2025, PMLR 291:983--985.
+\url{https://proceedings.mlr.press/v291/chen25b.html}
+\bibitem{rappor} \'{U}. Erlingsson, V. Pihur and A. Korolova.
+RAPPOR: randomized aggregatable privacy-preserving ordinal response.
+ACM CCS 2014, 1054--1067.
+\href{https://doi.org/10.1145/2660267.2660348}{doi:10.1145/2660267.2660348}.
+ \bibitem{pckv} X. Gu, M. Li, Y. Cheng, L. Xiong and Y. Cao.
+PCKV: Locally differentially private correlated key-value data
+collection with optimized utility. USENIX Security 2020.
+\url{https://www.usenix.org/conference/usenixsecurity20/presentation/gu}
+\bibitem{corr} S. R. Seeam, Y. Zheng and Y. Hu.
+Frequency estimation of correlated multi-attribute data under
+local differential privacy. PoPETs 2026; arXiv:2507.17516v2, 15 December 2025.
+\url{https://petsymposium.org/popets/2026/popets-2026-0034.pdf}
+\bibitem{bj} A. Bj\"orklund, T. Husfeldt, P. Kaski and M. Koivisto.
+Fourier meets M\"obius: fast subset convolution. STOC 2007,
+67--74. \url{https://arxiv.org/abs/cs/0611101}
+\end{thebibliography}
+\end{document}
