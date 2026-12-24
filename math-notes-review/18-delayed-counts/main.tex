@@ -1,0 +1,854 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Is a Delayed Count Enough?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, integer matrices, binary counters, network flows, delayed validation},pdfsubject={Binary counter limits and exact decisions from incomplete reports}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape When Is a Delayed Count Enough?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries When Is a Delayed Count Enough?\par}
+\vspace{6pt}
+{\large Binary counter limits and exact decisions from incomplete reports\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 18 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/18-delayed-counts}{Source, observations and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Delayed-Counts.bib}{BibTeX}}
+\end{center}
+\begin{abstract}
+An audit collector receives a mixture of counts, ranges and delayed
+class reports. How much state does exact certification require, and
+when may the collector stop waiting? We answer the first question for
+several families of additive quota tests. Without an external total,
+we classify the minimum binary counter width for two classes when
+the second requires two successes in four attempts. Two policies each
+need 63 unrestricted states, yet one requires six binary counter bits
+and the other seven. With an exact total we extend a one-bit gap to
+every factorization $2^k-1=ab$, $a\ge b\ge3$. With a bounded total
+we give a sharp product formula under a capacity condition.
+
+For delayed reports we derive the minimum unavoidable quota shortfall
+using capacitated flows. We show how to incorporate partial modular
+reports when possible rows have a greatest member. Three concurrent
+workers process 15,120 synthetic encrypted records on one host. In
+a final run of 240 cohorts, the revised collector decides 210 and
+leaves 30 genuinely ambiguous. It decides 94 cases at an earlier
+message than the initial combined rule. Enumeration checks every
+observed message prefix. The same small reports sometimes determine
+all local counts. These results concern exact decisions under a
+stated reporting contract and controlled delays.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Finite abelian groups, integer matrices,
+reversible summaries, bounded flows, missing data, recovery assurance.
+
+\section{An operational question with two mathematical costs}
+
+A recovery operator sees 13 successful validations against three
+quotas of 2, 4 and 7. The total covers the sum of the quotas. A
+worker reports eight successes, all in the last class. The other
+workers together have five. The first two classes require six, so
+no pending detail can change the answer. The collector can certify
+failure immediately. If that same eight were spread across classes,
+the evidence could be insufficient.
+
+This example exposes two costs. The first is arithmetic. The processor
+must combine counters across machines, possibly reversing an old
+batch. An integer label for the mathematical state need not support
+the required update by ordinary word addition. The second is time.
+A collector that waits for every detailed reply may suspend a
+decision that is already forced. A collector that substitutes zero
+for a delayed reply can reject a valid recovery.
+
+\subsection{Results and their boundaries}
+
+Paper 17~\cite{base} studied exact simultaneous quota tests in finite
+abelian groups. Its companion~\cite{companion} asked how much a trusted
+success total changes the problem. We keep their distinction between
+a finite label, an additive group and the narrower class of wrapping
+binary counters. We permit a total to be known within a range and
+allow different workers to be at different stages of reporting.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}p{.67\linewidth}@{}}
+\toprule
+Question & Result and domain\\
+\midrule
+What does uncertainty cost? &
+Theorem~\ref{th:band} multiplies the required supplemental order by the number of possible consecutive totals when one class has enough room.\\
+Which counters fit? &
+Theorems~\ref{th:binary-known} and \ref{th:binary-none} give exact binary costs with and without an independent total for two specified families.\\
+How far from a pass? &
+Theorem~\ref{th:shortage} gives a class set proving a shortfall and an integer completion attaining it.\\
+Can partial digits help? &
+Theorem~\ref{th:lift} uses a maximum feasible row for one decision and coordinate minima for the other. The service study checks both against enumeration.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first two rows price operations on one aggregate. The last
+two rows reason about evidence from individual workers. The distinction
+matters. A receiver with all the component messages may know strictly
+more than a receiver of the final aggregate. The service experiment
+quantifies this difference. It also gives an instance where charging
+wire bytes changes the interpretation of a bit bound.
+
+\section{One reporting rule across uncertain totals}\label{sec:band}
+
+For integer vectors $L,r$ with $1\le r_i\le L_i$, let
+$X=\prod_{i=1}^d\{0,\ldots,L_i\}$. Write
+\[
+ s_i=L_i-r_i+1,\qquad T(x)=\sum_i x_i,\qquad
+ Q(x)=\mathbf 1\{x_i\ge r_i\ \text{for every }i\}.
+\]
+The slack width $s_i$ is the size of the passing interval in one
+class. One success in class $i$ adds a fixed element $g_i$ to
+a finite abelian group $G$. The resulting state is
+$f(x)=\sum_i x_i g_i$. A negative update reverses a positive
+one. Only a legal final vector is subject to the decision rule.
+The interim group is closed under arbitrary signed updates.
+
+The collector receives $f(x)$ and an integer interval containing
+$T(x)$, with at most $n$ consecutive possible values. The decoder
+must work for every such interval and every legal $x$. We assume
+that the supplied interval really contains the total. Our minimum
+order $K(n)$ charges the group alone. Let $K_2(n)$ impose the
+additional requirement that the group order be a power of two.
+We may restrict the group to the image of the homomorphism.
+At $n=1$ we obtain the exact-total model. For $n> \sum_i L_i$
+one allowed interval contains all totals, giving the model with
+no side information.
+
+\begin{lemma}[Differences a report must distinguish]\label{lem:unsafe}
+Let $v\ne0$ be integral with $|v_i|\le L_i$ and
+$|\sum_i v_i|<n$. Call $v$ unsafe if two legal inputs with
+difference $\pm v$ have opposite decisions. This holds exactly
+when there are no opposing large entries
+$v_i\ge s_i$ and $v_j\le-s_j$. A report is valid if and only
+if its kernel contains no unsafe difference within these bounds.
+\end{lemma}
+\begin{proof}
+For $x-y=v$, opposing large entries imply $y_i\le r_i-1$ and
+$x_j\le r_j-1$. Both fail. Otherwise take $u=\pm v$ such that
+$u_i\ge1-s_i$ for all $i$ and some $u_i$ is positive. Such an
+orientation exists by choosing the direction of any large entry,
+or a positive entry if none is large. Set
+\[
+      x_i=\max(r_i,u_i),\qquad y_i=\max(0,r_i-u_i).
+\]
+Both are legal, $x-y=u$, $x$ passes and $y$ fails wherever
+$u_i>0$. Their totals fit a common interval of at most $n$ values.
+If the difference is in the kernel, the receiver cannot distinguish
+the two cases. Conversely any mistaken identification gives such a
+difference by subtracting the two inputs.
+\end{proof}
+
+\begin{theorem}[Price of a bounded total]\label{th:band}
+Order the classes so $s_d=\min_i s_i$ and put
+$S=\sum_{i<d}(s_i-1)$. Then
+\[
+ K(n)\le n\prod_{i<d}s_i,\qquad
+ K(n)=n\prod_{i<d}s_i\quad\text{if } L_d\ge S+n-1.
+\]
+For $p(b)$ the least power of two at least $b$, one also has
+\[
+ p(K(n))\le K_2(n)\le p(n)\prod_{i<d}p(s_i).
+\]
+\end{theorem}
+\begin{proof}
+Report $T\bmod n$ and $x_i\bmod s_i$ for $i<d$.
+The interval fixes the total uniquely. Lift each transmitted class
+digit to the largest legal value with its residue, say $z_i$.
+Set $z_d=T-\sum_{i<d}z_i$. An actual pass must give $x=z$ since
+each passing interval has exactly $s_i$ consecutive values.
+If $z$ passes but some $x_i<z_i$ for $i<d$, then
+$x_d\ge z_d+s_i\ge r_d+s_d=L_d+1$, impossible.
+The argument continues to hold with any larger moduli, checking
+all coordinates of $z$ against their quotas and limits. This proves
+both upper bounds.
+
+For the lower bound choose each $x_i$ for $i<d$ from
+$0,\ldots,s_i-1$ and let $x_d=S+j-\sum_{i<d}x_i$ for
+$j=0,\ldots,n-1$. The capacity condition puts every such point
+in $X$. Totals lie in one interval. Only the last coordinate of a
+difference can be large. By Lemma~\ref{lem:unsafe} the labels
+are pairwise distinct. Rounding the image order up to the next
+power of two gives the stated lower bound for binary counters.
+\end{proof}
+
+For a further binary upper bound use an already valid exact-total
+binary supplement and a counter for $T$ modulo $p(n)$. Once the
+total is lifted inside the interval the exact-total decoder applies.
+Thus $K_2(n)\le p(n)K_2(1)$. This uses the \emph{same} final limits
+and quotas for both problems.
+
+An interval with $n$ possible integers has numerical width $n-1$.
+The requirement that the same generators work for all intervals
+is essential. The two inputs constructed in Lemma~\ref{lem:unsafe}
+may have different totals from the original points that suggested
+their difference. A specialized report for one predetermined slice
+would need a separate analysis.
+
+\subsection{A finite transition at the fourth possible total}
+
+For $L=(6,6,9)$ and $r=(2,4,7)$ the slacks are $(5,3,3)$.
+A total known up to three consecutive possibilities requires 45
+states. Four possibilities require 60. Both fit a six-bit label.
+With wrapping binary addition the required order jumps from 64
+to 128. We can exhaust the relevant finite groups without assuming
+a specific number of counters.
+
+Any image order $N$ gives an index-$N$ subgroup of $\mathbb Z^3$,
+and conversely each such subgroup defines a quotient. Its unique
+upper triangular column Hermite basis takes the form
+\[
+     H=\begin{pmatrix}a&b&d\\0&c&e\\0&0&f\end{pmatrix},
+ \quad acf=N,\quad 0\le b,d<a,\quad 0\le e<c,
+\]
+with positive diagonal entries. Thus there are
+$\sum_{acf=N}a^2c$ kernels to test. For every actual passing and
+failing pair with $|T(x)-T(y)|<n$, test whether $H^{-1}(x-y)$
+is integral by back substitution. One such pair rules out the
+kernel. This uses actual decisions independently of the lemma.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $K(n)$ & $N=p(K(n))$ & Kernels at $N$ & Valid & $K_2(n)$\\
+\midrule
+1 & 15 & 16 & 651 & 0 & 32\\
+2 & 30 & 32 & 2,667 & 0 & 64\\
+3 & 45 & 64 & 10,795 & 75 & 64\\
+4 & 60 & 64 & 10,795 & 0 & 128\\
+5 & 75 & 128 & 43,435 & 598 & 128\\
+6 & 90 & 128 & 43,435 & 121 & 128\\
+7 & 105 & 128 & 43,435 & 7 & 128\\
+8 & 120 & 128 & 43,435 & 0 & 256\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table uses $L=(6,6,5+n)$ and $r=(2,4,3+n)$ to preserve the
+capacity condition. The first four rows were separately checked
+at the fixed service policy $(6,6,9)$ with identical results.
+In every row with zero valid kernels, Theorem~\ref{th:band} provides
+the matching construction of order $2N$. For $n=3$, one working
+matrix has $(a,b,c,d,e,f)=(4,3,4,2,1,4)$.
+The program \texttt{band.py} also checks both service encodings on
+all 9,716 legal combinations of vector, interval and code for
+$n\le4$. The table proves finite cases only.
+
+\input{binary.tex}
+\input{flow.tex}
+
+\section{Using modular evidence before all reports arrive}\label{sec:lift}
+
+A modular report can leave holes in its set of possible rows.
+Replacing a set by a bounding box can change the answer. We now
+give an exact reduction for one useful case. This section uses
+independent worker choices. In particular we remove grand-total
+or class bounds coupling a coded worker to the others. The quotas
+remain the decision to be tested.
+
+Let $J$ be the workers with a code or full detail. The observations
+on worker $w\in J$ define a finite set $V_w$ of possible rows,
+after intersecting all its local constraints. For the remaining
+workers let $\mathcal U$ be the feasible class sums from an
+uncoded flow problem. The allowed data are the full Cartesian
+product $\mathcal U\times\prod_{w\in J}V_w$. Prior confirmed
+counts can be included in $\mathcal U$. Reject an empty factor
+as inconsistent. Define
+\[
+  l_{wi}=\min_{v\in V_w}v_i,\qquad
+  g_{wi}=\max_{v\in V_w}v_i,\qquad
+  G=\sum_{w\in J}g_w,\qquad
+  d_i^*=\sum_{w\in J}(g_{wi}-l_{wi}).
+\]
+A greatest row means a single feasible row attaining all coordinate
+maxima at once.
+
+\begin{theorem}[Partial rows with a greatest member]\label{th:lift}
+Suppose $g_w\in V_w$ for each coded worker. Solve the uncoded
+problem with $G$ added to its confirmed counts. Let $\Delta^+$
+be its least shortfall and $m_i^+$ its minimum final count in
+class $i$. Then the original least shortfall is exactly
+$\Delta^+$ and the minimum final class counts are
+$m_i^+-d_i^*$. In particular the collector can decide the
+four-way status using one invocation of the procedure from
+Section~\ref{sec:delayed}.
+\end{theorem}
+\begin{proof}
+Given any feasible completion, replacing each coded row by its
+greatest member preserves feasibility and cannot increase any
+shortfall. The set after replacement is also a subset of the
+original feasible set. These two inclusions of attainable objective
+bounds imply equality of the minima. For each individual coordinate
+$i$, minimize the contributions independently over $\mathcal U$
+and the sets $V_w$. The latter contribute $\sum_w l_{wi}$ in
+place of $G_i$, proving the stated adjustment. An attaining row for
+one minimum need not attain the others. Apply
+Corollary~\ref{cor:decision} to the corrected quantities.
+\end{proof}
+
+Here one invocation includes the class-minimum calculations.
+A greatest row is a real restriction. For $V=\{(1,0),(0,1)\}$,
+the putative row $(1,1)$ would certify a possible pass at quotas
+$(1,1)$ even though both legal rows fail. Likewise, if a global
+constraint couples coded and uncoded workers, increasing one row
+can require decreasing another. The simple substitution must then
+be justified anew. The implementation checks for membership of
+the greatest row and refuses the reduction when that check fails.
+
+\subsection{Why the condition holds in our experiment}
+
+The three workers have the following capacities, with columns
+denoting classes and row indices starting at zero.
+\[
+ M=\begin{pmatrix}3&3&0\\3&3&1\\0&0&8\end{pmatrix},
+ \qquad L=(6,6,9),\qquad r=(2,4,7).
+\]
+For a worker row $(x,y,z)$ put $t=x+y+z$. The coarse report
+$B=\lfloor t/2\rfloor$ allows two consecutive totals, truncated
+at the worker capacity. The code message $C$ carries both of the
+following encodings in separate fields for comparison:
+\[
+ C_a=(t\bmod4,\ x\bmod5,\ y\bmod3),\qquad
+ C_b=(t\bmod4,\ x\bmod8,\ y\bmod4).
+\]
+Each worker can also report $E=t$ or the full row $F$.
+Adding the three $B$ intervals leaves at most four consecutive
+aggregate totals. Hence $C_a$ has 60 aggregate states and $C_b$
+has 128, attaining the two optima for the universal interval
+contract in Section~\ref{sec:band}. This contract allows every
+interval of at most four values. Specific worker bands restrict
+the endpoints and convey more information. We make no claim that
+these messages minimize communication for this deployment.
+
+The first count of the first two workers is at most three and is
+fixed by either code. Under $C_a$ an ambiguity of three in the
+second count can remain. To preserve $t\bmod4$ the third count
+must then move by one in the same direction, since it lies in
+$\{0,1\}$. The possible rows are ordered coordinatewise. Under
+$C_b$ the second count is fixed, which fixes the third as well.
+At worker two only the last coordinate varies. Intersecting these
+chains with further observations preserves the greatest member
+whenever a feasible row remains.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Worker & Legal rows & $C_a$ & $C_b$ & $(B,C_a)$ & $(B,C_b)$\\
+\midrule
+0 & 16 & 16 & 16 & 16 & 16\\
+1 & 32 & 28 & 32 & 32 & 32\\
+2 & 9 & 4 & 4 & 9 & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The entries count distinct observations. The total modulo four
+and $B$ fix each local total. Within each chain that fixes the
+row. Thus a collector retaining the individual messages can
+recover every count from either band-code pair. Using both codes
+gives no additional information here over $C_b$ alone.
+An aggregate label can be small and still disclose operational
+counts. A recipient who only needs a verdict should receive a
+verdict when policy permits.
+
+\paragraph{Exhaustive check of the reduction.}
+We generate all 16 subsets of the four report types on every
+legal worker row, then group observations with the same set of
+possible rows and the same solver branch. For $C_a$ the three
+workers have 27, 49 and 27 such states. For $C_b$ or both codes
+the numbers are 27, 45 and 27. Across these three comparisons
+\texttt{evidence.py} checks 101,331 combinations against direct
+enumeration of compatible matrices, testing both status and
+minimum shortfall. These are finite conformance checks, with no
+random sampling assumption.
+
+\section{Experiment on a running three-worker service}\label{sec:experiment}
+
+\subsection{Processes, records and protocol}
+
+We used three independent Python worker processes and a collector,
+all on a single Darwin 24.6.0 arm64 host. The service uses Python
+3.12.14, SQLite 3.53.1 and PyCA cryptography 50.0.2. Each worker
+creates a separate temporary SQLite archive with a fresh local
+256-bit AES-GCM key. The authenticated record identity is formed
+from a cohort number, worker, class and slot. Each identity is
+unique under the key and supplies a distinct 12-byte padded nonce.
+The payload, including the identity and a generation indicator,
+is 4,096 bytes. The worker closes its writer, reopens the database
+read-only, and waits for a start command over a private Unix datagram
+socket pair. There is no public listener. Only generated data and
+test keys are used.
+
+For each cohort the collector signals all three workers. Each
+reads and opens its own records, verifies the identity and body,
+and counts current records by class. A supported but older
+generation opens correctly and earns no quota credit. The worker
+checks its result against the fixture before reporting. A database,
+authentication or structural failure aborts this test. The experiment
+concerns delays \emph{after} record validation. It does not measure
+availability of a remote key service. The synthetic outcome is fixed
+independently of the collector's decision.
+
+Each seven-byte information packet contains a two-byte cohort, one
+worker byte, one type byte and three payload bytes. The band and
+exact total occupy one payload byte each with padding. Both codes
+travel together in one packet, each occupying one byte, plus padding.
+A full row uses three bytes. We count information frames, including
+deliberate duplicates, separately from readiness, start, completion
+and shutdown signals. The collector indexes by cohort, worker and
+type. A repeated identical contribution is idempotent. A conflicting
+copy raises an error. We use a trusted local producer model. The
+parser is a test harness and does not provide general message
+authentication or arbitrary malformed-input recovery.
+
+\subsection{A fixed workload with controlled delivery}
+
+There are eight patterns of validated counts. Every cohort has
+21 record slots. The worker totals below can be known long before
+the detailed rows.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccrc@{}}
+\toprule
+Case & Class successes & Worker totals & Total & Decision\\
+\midrule
+All   & $(6,6,9)$ & $(6,7,8)$ &21&Pass\\
+Edge  & $(2,4,7)$ & $(3,4,6)$ &13&Pass\\
+Shift & $(1,5,7)$ & $(3,4,6)$ &13&Fail\\
+Cut   & $(2,3,8)$ & $(2,3,8)$ &13&Fail\\
+Spare & $(4,5,8)$ & $(5,5,7)$ &17&Pass\\
+Old   & $(6,6,6)$ & $(6,6,6)$ &18&Fail\\
+Thin  & $(0,2,8)$ & $(1,2,7)$ &10&Fail\\
+Slack & $(2,6,8)$ & $(4,4,8)$ &16&Pass\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Edge and Shift have identical worker totals, so a collector with
+those totals alone must wait. In Cut, worker two has eight successes
+all in class three. For the first two classes the remaining workers
+can supply at most five of the necessary six. The minimum shortfall
+is exactly one. The true completion exhibits it. Old has more
+successes than the passing Slack case but still fails.
+
+The generator crosses these eight cases with five delivery
+conditions and repeats every cell six times per run. The order
+is shuffled by a published seed. In the baseline order workers
+schedule $B,E,C,F$ at offsets of 0, 2, 5 and 10 milliseconds from
+their own completion of validation. A seeded integer jitter of
+0 through 1,199 microseconds is added to each offset. The schedule
+requests a send time. Actual processing times include process
+scheduling and transport. Worker zero repeats its first report
+after another 500 microseconds.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{.65\linewidth}r@{}}
+\toprule
+Condition & Delivery rule & Frames\\
+\midrule
+Ordered & Baseline order at each worker. &13\\
+Reordered & Schedule $C,E,F,B$ at the same four offsets. &13\\
+No exact & Omit every $E$ and worker one's full row. &9\\
+Split & Omit worker zero's code and worker one's full row. &11\\
+Silent & Withhold all information packets from worker two. &9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Worker two still processes its records and signals completion in
+Silent. A completion marker is a harness control and contributes
+no success counts to any decision. Arrival times and the identity
+of an experimental case are also excluded as evidence. Deliberate
+omissions test missing information. No host outage, external network
+partition or distributed clock synchronization was exercised.
+
+\subsection{Policy comparison and timing conventions}
+
+The first two runs use seeds 23711 and 98731. After inspecting those
+runs we implemented the reduction in Theorem~\ref{th:lift} and tested
+it with a new shuffle and timing seed, 31109. All three runs use
+the same hardware, capacities, synthetic case patterns and delivery
+rules. The third is a follow-up implementation check on familiar
+conditions. The code records inputs and outputs after every packet.
+
+\begin{description}
+\item[Full] Wait for $F$ from all three workers.
+\item[Flow] Intersect $B$ and $E$ if available, substitute $F$ if
+present, and solve Section~\ref{sec:delayed} on the remaining rows.
+This policy ignores $C$.
+\item[Residue] Require $B$ and $C$ from every worker. Use the sum of
+their bands and the two separate aggregate codes. Check that the
+two answers agree.
+\item[Either] Take the first forced decision of Flow or Residue.
+Stop on a disagreement.
+\item[Mixed] Also allow a full record to supply its own total and
+code, and an exact total to replace a missing band. If Flow is
+still pending, this rule waits until every worker contributes an
+effective band and code.
+\item[Exact] Intersect observations separately for each worker.
+Use every coded row that admits the greatest-member reduction.
+The online implementation is present in the third run. For the
+first two runs we compute the earliest decisive prefix offline.
+\end{description}
+
+For each prefix a second implementation enumerates the compatible
+worker rows and their Cartesian product. It checks the full-information
+status and least shortfall, then repeats the check using only the
+evidence Flow sees. Every decisive answer from every policy must
+match the actual complete result and the full-information answer.
+A pending answer is required to have both possible verdicts only for
+a policy claiming completeness on its chosen evidence.
+
+Elapsed time starts before the first start signal for the cohort.
+Each prefix receives one timestamp when all policies under test
+have finished processing that packet. This includes worker reads,
+validation, the scheduled waits and collector computation, including
+costs carried forward from earlier packets. It excludes archive
+creation and process startup. Policy comparisons share a clock and
+a packet stream. They measure when information became usable in this
+implementation. They cannot isolate how fast each policy would run
+on its own. The collector continues logging after a verdict so that
+all methods see identical streams.
+
+\section{Which decisions became available sooner?}
+
+Across 720 cohorts the workers opened 15,120 records, of which
+10,890 were current by design. The collector processed 7,920
+information frames totaling 55,440 bytes. The study retained all
+cohorts and all message prefixes. Duplicate packets account for
+720 of the frames. There were no observed incorrect decisive
+verdicts. This is a conformance observation for the selected
+inputs and evidence model. It cannot estimate the probability of
+an error in production.
+
+\subsection{Development runs}
+
+The first 480 cohorts produce 5,280 prefixes. Full resolves 192
+cohorts. Flow resolves 312 and Residue resolves 288. Either resolves
+372. Mixed reaches 420, including every Split case. It reaches the
+same final coverage as the exhaustive full-information calculation.
+The last 60 cohorts permit both verdicts, all in Silent.
+
+There are 417 prefixes where the full evidence already determines
+the decision and Mixed is still pending. They occur in 195 cohorts.
+The remaining 225 resolved cohorts give the same first decisive
+packet for both rules. This distinguishes a deficiency of the
+inference method from a deficiency of the evidence. It motivated
+the greatest-row reduction. In these two runs, 322 Mixed decisions
+were available within 8 ms. An offline analysis places the first
+decisive prefix inside 8 ms for 379 cohorts. That latter count
+excludes the cost of running the new method and motivated testing
+it in the collector itself.
+
+\subsection{Follow-up run with exact decoding online}
+
+The third run uses 240 cohorts and 2,640 observed report prefixes.
+The table counts decisions from the common start time. Quantiles
+are nearest ranks over resolved cohorts only. The two reporting
+windows, 4 and 8 ms, are descriptive cuts through the scheduled
+delivery sequence. They have no status as service objectives.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Rule & Pass & Fail & Pending & By 4 ms & By 8 ms & p50 ms & p95 ms\\
+\midrule
+Full &48&48&144&0&46&8.303&13.409\\
+Flow &66&90&84&69&108&4.978&13.085\\
+Residue &72&72&96&0&65&8.154&12.908\\
+Either &84&102&54&69&153&6.705&12.409\\
+Mixed &96&114&30&77&153&4.818&13.196\\
+Exact &96&114&30&95&183&4.666&12.017\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The most direct comparison is between the last two rows. They
+resolve exactly the same 210 cohorts. Exact decides 94 on an earlier
+packet and 116 on the same packet. The median lead within the 94
+improved cases is 1.360 ms. Among all 210 resolved cohorts, the
+median paired lead is zero. The difference of marginal medians
+in the table is a different statistic. With 8 ms available, the
+fraction of all cohorts with a decision rises from $153/240$ to
+$183/240$, a gain of 12.5 percentage points. The total wait saved
+on the shared timeline over the 210 cohorts is 217.600 ms.
+
+\begin{figure}[htbp]
+\centering
+\input{times.tex}
+\caption{Cumulative decisions in the third run. Values are sampled
+at integer milliseconds and held until the next sample. The curves
+overlap where their counts coincide. Exact and Mixed both reach 210.
+The final 30 cases admit both verdicts under the model.}
+\label{fig:times}
+\end{figure}
+
+The additional call to the exact decoder took a median of
+$87.125\,\mu$s per information packet and a 95th percentile of
+$271.084\,\mu$s. All collector policy work together took a median
+of $254.458\,\mu$s and a 95th percentile of $581.166\,\mu$s.
+These are elapsed intervals around the code, including any process
+descheduling. The shared timeline already includes that work.
+The incremental latency of deploying Exact by itself would require
+a different randomized comparison.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Condition & Cohorts & Decided & Earlier & Mixed by 8 ms & Exact by 8 ms\\
+\midrule
+Ordered & 48 & 48 &18 &43 &45\\
+Reordered &48&48&35&48&48\\
+No exact &48&48&17&32&37\\
+Split &48&48&18&18&36\\
+Silent &48&18&6&12&17\\
+\midrule
+All &240&210&94&153&183\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A change can matter without changing the count at one particular
+deadline. In Reordered, Exact advances 35 decisions but both rules
+resolve all 48 by 8 ms. In Split, the 18 advances all cross this
+window. Flow and Residue alone resolve 24 and zero Split cases
+respectively. Mixed resolves all 48 eventually, even though neither
+all full rows nor all code fields are available.
+
+\subsection{One decision reconstructed from the trace}
+
+Consider cohort 10 of seed 31109, a Split case with the Old pattern.
+After packet seven the three exact totals are $(6,6,6)$. Workers
+zero and two are then known to have rows $(3,3,0)$ and $(0,0,6)$.
+Worker one could have $(3,2,1)$, giving a pass, or $(3,3,0)$,
+giving a failure. Both match all earlier observations.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrlllr@{}}
+\toprule
+Packet & ms & New evidence & Mixed & Exact & Least shortfall\\
+\midrule
+7 &3.708& Last exact total & Pending & Pending &0\\
+8 &6.017& Worker one code & Pending & Fail &1\\
+9 &7.020& Worker two code & Pending & Fail &1\\
+10&12.309& Worker two detail & Pending & Fail &1\\
+11&12.440& Worker zero detail & Fail & Fail &1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At packet eight worker one sends code bytes 39 and 79. Both encode
+a total congruent to two modulo four. The second byte fixes the
+first two counts at three each. With exact total six the third
+count must be zero. The final class can reach only six against its
+quota of seven. The remaining evidence confirms what was already
+forced. Neither the omitted worker-zero code nor the omitted
+worker-one detail is needed to reach this decision.
+
+\subsection{Why the 30 pending cases really require more evidence}
+
+When the last worker is silent, only the first two workers can
+contribute to classes one and two. Shift, Cut and Thin fail there
+regardless of the silent row. For the other five patterns those
+classes pass and the known third count is zero or one. Assigning
+zero to the silent row's last coordinate gives a failure. Assigning
+eight gives a pass. Thus each of the $5\cdot6=30$ remaining
+cohorts has an explicit pair of completions with opposite outcomes.
+Waiting longer without requiring any new report cannot change this
+mathematical fact.
+
+A minimal follow-up query exists in this branch. If the known
+third count is $z$, ask the last worker whether its current count
+is at least $7-z$. A yes or no suffices once the other quotas
+are resolved. At least two distinguishable responses are necessary
+because the observed transcript permits both answers. This one-bit
+claim concerns an adaptive final response. It excludes query
+routing, provenance, availability of the worker and the cost of
+identifying the correct cohort. A permanently unavailable worker
+leaves the legitimate outcome pending.
+
+\section{Prior work, value and limitations}
+
+\subsection{Two searches with different comparison criteria}
+
+The first pass started from the decision made by a monitoring
+service. Dataflow systems distinguish when an event occurs from when
+a processor learns about it~\cite{dataflow}. Monitoring out-of-order
+streams already has a rigorous treatment of incomplete knowledge
+and a third truth value~\cite{runtime}. Certain answers over
+possible completions~\cite{certain} give the natural semantics for
+the present audit. We check inconsistency before asking whether
+one verdict is forced. Otherwise an empty set of completions would
+vacuously certify either verdict. Distributed threshold monitoring
+also studies how local conditions can avoid unnecessary messages
+\cite{geometric}. Here messages are scheduled by the experiment.
+We do not optimize an interactive communication protocol.
+
+The second pass searched for equivalent mathematics. Classical
+bounded matrix feasibility~\cite{fulkerson} and degree deficiency
+\cite{anstee} directly limit claims about the use of network flows.
+The cut expression specializes these methods to a particular loss
+and to trusted bounds on an audit. Its usefulness is the combination
+of a number, a class set proving the number and a feasible completion
+attaining it. The computational method uses ordinary integral
+circulations. No general improvement to maximum flow is claimed.
+
+On the arithmetic side, modular streaming~\cite{modular} and
+zero-error computation with side information~\cite{side} give related
+models. Lattice tilings of chairs~\cite{chairs} explain why
+the witness set for the two-class problem is familiar. The number
+of points in a chair and constructions tiling the integer grid at
+that index have substantial precedent. Generation and uniqueness
+in near-factorizations~\cite{near,mate} likewise constrain the
+rectangle in the three-class proof. The narrow questions for
+further review are the obstruction at one spare group element for
+the full quota predicate, the two-class criterion including the
+exception for a presence test, and the price of changing the
+allowed total interval. The two targeted passes do not establish
+publication priority. The accompanying \texttt{PRIOR-WORK.md}
+lists additional sources and the kinds of earlier result that
+would subsume the claims.
+
+\subsection{What the evidence changes for an operator}
+
+\paragraph{Spend the next bit where it changes a decision.}
+The two-class examples with $D=63$ show why a memory planner
+cannot always choose a counter by rounding $\log_2 D$ upward.
+At the fixed service policy, narrowing four possible consecutive
+totals to three changes the minimum binary group from 128 to
+64 states. Obtaining that narrower interval consumes its own
+resources. A bit counts toward a saving only if the implementation
+can actually exploit it. Both 60 and 128 states fit a byte, and
+every experimental information frame has the same size. Even a
+worker's full row could be indexed in at most five bits with these
+particular capacities. The experiment provides no evidence of
+reduced traffic from compression.
+
+\paragraph{Price access to individual reports.}
+Removing the binary field from the recorded code packet and
+retaining only $C_a$ leaves seven fewer decidable prefixes in the
+development runs and four fewer in the third run. Removing $C_a$
+and retaining $C_b$ loses none. These are prefixes, including
+repeat packets, rather than distinct cohorts. The extra digit
+can matter because it distinguishes additional local rows. It can
+also disclose details a producer did not intend to release.
+Minimize stored fields against what the recipient can infer when
+it combines them with the manifest.
+
+\paragraph{Separate the cause of waiting from the cause of failure.}
+A positive shortfall proves that waiting on the same unresolved
+slots cannot produce a pass. The operator can investigate the
+bottleneck classes immediately. Pending instead calls for missing
+evidence or an explicit policy for an unresolved audit. A reporting
+decision never authorizes destructive changes to keys or records.
+The study concerns availability and correctness of evidence and
+makes no claim about the strength of an encryption primitive.
+
+\paragraph{Limits and a replication target.}
+All outcomes and message omissions were generated locally.
+The five schedules and eight case patterns are a controlled design.
+Repeats share a host and case definitions. Packet counts and
+time windows cannot be interpreted as independent production
+samples. The next test should separate workers across independently
+operated hosts, freeze service deadlines before data collection,
+and compare the same evidence under matched network load. Record
+actual transport bytes and peak memory, include validated missing
+and inconsistent sources, and measure the effect of running each
+policy alone. A larger worker row space could make local enumeration
+too expensive. The greatest-row property must be verified again
+if capacities or report fields change.
+
+\section*{Reproduction and review status}
+
+The repository contains all information packets, collector timings,
+workload seeds and test code. From the mathematics directory run
+\texttt{python3 -B verify-delayed.py} with assertions enabled.
+The saved-data checks require only the standard library. A new
+service run needs a POSIX host with PyCA cryptography. The README
+gives separate commands for the development and follow-up protocols.
+The archived service files contain counts and timings. The synthetic
+archives and their keys are temporary. This AI-assisted GitHub
+working paper awaits author and independent external review.
+
+\clearpage
+\begin{thebibliography}{15}\small\raggedright
+\bibitem{base} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/d18cff7efd9151817d2f376dbf2910ade3756795/math-notes-review/17-finite-telemetry/main.pdf}{How Many States Does a Recovery Test Need?}
+Working paper 17, 2026.
+\bibitem{companion} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/d18cff7efd9151817d2f376dbf2910ade3756795/math-notes-review/17-finite-telemetry/live/main.pdf}{What Does a Recovery Total Tell Us?}
+Companion to working paper 17, 2026.
+\bibitem{dataflow} T. Akidau et al.
+\href{https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf}{The Dataflow Model}.
+Proceedings of the VLDB Endowment 8, 2015.
+\bibitem{runtime} D. Basin, F. Klaedtke and E. Z\u{a}linescu.
+\href{https://arxiv.org/abs/1909.11593}{Runtime Verification over Out-of-order Streams}.
+arXiv:1909.11593.
+\bibitem{certain} L. Libkin.
+\href{https://ijcai.org/proceedings/2015/609}{How to Define Certain Answers}.
+IJCAI, 2015.
+\bibitem{geometric} I. Sharfman, A. Schuster and D. Keren.
+\href{https://doi.org/10.1145/1292609.1292613}{A Geometric Approach to Monitoring Threshold Functions over Distributed Data Streams}.
+ACM Transactions on Database Systems, 2007.
+\bibitem{fulkerson} D. R. Fulkerson.
+\href{https://doi.org/10.4153/CJM-1959-045-1}{A Network-Flow Feasibility Theorem and Combinatorial Applications}.
+Canadian Journal of Mathematics 11, 440--451, 1959.
+\bibitem{anstee} R. P. Anstee.
+\href{https://www.sciencedirect.com/science/article/pii/0166218X9390235G}{Minimum vertex weighted deficiency of $(g,f)$-factors}.
+Discrete Applied Mathematics, 1993.
+\bibitem{modular} K. Hosseini, S. Lovett and G. Yaroslavtsev.
+\href{https://arxiv.org/abs/1809.09063}{Optimality of Linear Sketching under Modular Updates}.
+arXiv:1809.09063.
+\bibitem{side} N. Charpenay, M. le Treust and A. Roumy.
+\href{https://arxiv.org/abs/2211.03649}{Optimal Zero-Error Coding for Computing under Pairwise Shared Side Information}.
+arXiv:2211.03649.
+\bibitem{chairs} S. Buzaglo and T. Etzion.
+\href{https://arxiv.org/abs/1204.4204}{Tilings with $n$-Dimensional Chairs and their Applications to Asymmetric Codes}.
+arXiv:1204.4204.
+\bibitem{near} D. de Caen, D. A. Gregory, I. G. Hughes and D. L. Kreher.
+\href{https://combinatorialpress.com/ars-articles/volume-029-ars-articles/near-factors-of-finite-groups/}{Near-factors of finite groups}.
+Ars Combinatoria 29, 53--63, 1990.
+\bibitem{mate} D. L. Kreher, W. J. Martin and D. R. Stinson.
+\href{https://doi.org/10.1007/s10801-026-01542-7}{Uniqueness and explicit computation of mates in near-factorizations}.
+Journal of Algebraic Combinatorics, 2026.
+\end{thebibliography}
+\end{document}

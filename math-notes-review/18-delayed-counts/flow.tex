@@ -1,0 +1,191 @@
+\section{How far can delayed reports be from a pass?}
+\label{sec:delayed}
+
+A delayed report can fit several completed histories. A certificate
+can sometimes say how far \emph{every} one falls short. We charge
+one unit per missing success below a class quota. Surplus successes
+elsewhere earn no credit against it.
+
+Let $W$ index workers and $I$ classes. In class $i$, $f_i$ successes
+are confirmed and $r_i$ are required. Of the $m_{wi}$ unreported
+binary outcomes at worker $w$ in class $i$, let $x_{wi}$ be the
+unknown integer number of successes. Put $y_i=\sum_w x_{wi}$.
+The observations impose
+\[
+\begin{aligned}
+ 0\le x_{wi}\le m_{wi},\quad
+ &a_w\le\sum_i x_{wi}\le b_w,\\
+ c_i\le y_i\le d_i,\quad
+ &A\le\sum_i y_i\le B .
+\end{aligned}
+\]
+All bounds concern the \emph{unreported} slots. Subtract known
+successes from a bound on a full population before applying the
+test. Intersect each integer interval with the range from zero
+to its slot count. An empty interval signals inconsistent evidence.
+We allow every assignment obeying these bounds. No probability
+model is assumed. The guarantees
+require one aligned manifest with one worker and one class per
+slot. Arbitrary overlapping populations need a different argument.
+
+\subsection{Exactly which class requirements are feasible?}
+
+Write $z(S)=\sum_{i\in S}z_i$ for a class vector $z$ and
+$S\subseteq I$, use $\bar S=I\setminus S$, and put
+$m_w(S)=\sum_{i\in S}m_{wi}$. With $[v]_+=\max(v,0)$, define
+\[
+ L(S)=\sum_w [a_w-m_w(\bar S)]_+,\qquad
+ U(S)=\sum_w\min\{b_w,m_w(S)\}.
+\]
+These are the least and greatest amounts that worker bounds alone
+permit in $S$. Incorporating the total gives two functions
+\[
+ P(S)=\max\{L(S),A-U(\bar S)\},\qquad
+ R(S)=\min\{U(S),B-L(\bar S)\}.
+\]
+This setting uses classical bounded transportation. See
+\href{https://doi.org/10.4153/CJM-1959-045-1}{Fulkerson (1959),
+Section 4, Theorem 3} for the capacitated matrix precedent and
+\href{https://doi.org/10.1016/0166-218X(93)90235-G}{Anstee (1993)}
+for weighted degree deficiency. We give the reduction to identify
+precisely where the total and the quotas enter.
+
+\begin{lemma}[Two families of cuts]\label{lem:delayedcuts}
+For nonempty physical intervals, a completion exists exactly when
+\[
+             P(S)\le d(S),\qquad c(S)\le R(S)
+             \qquad (S\subseteq I).
+\]
+\end{lemma}
+\begin{proof}
+Use a circulation with source $s$, worker nodes, class nodes and
+sink $t$. Arcs in cyclic order have intervals
+$[a_w,b_w]$, $[0,m_{wi}]$, $[c_i,d_i]$ and $[A,B]$ on the
+return arc $t\to s$. By the lower-bound circulation criterion,
+for each set of vertices the lower capacity entering cannot
+exceed the upper capacity leaving. Sufficiency follows by sending
+the lower bounds first and balancing the remaining surpluses and
+deficits by ordinary maximum flow. Integer bounds give an integer
+solution.
+
+Let the vertices inside a cut include workers $H$ and classes $V$.
+For $s,t$ both outside, the condition is
+$a(H)\le m_H(\bar V)+d(V)$, where $m_H(S)=\sum_{w\in H}m_w(S)$.
+Maximizing $a(H)-m_H(\bar V)$ over $H$ gives $L(V)$.
+For $s,t$ both inside the condition is
+$c(\bar V)\le b(W\setminus H)+m_H(\bar V)$, whose right side
+minimizes to $U(\bar V)$. With only $s$ inside we obtain
+$A\le U(\bar V)+d(V)$ after minimizing. With only $t$ inside
+we obtain $L(V)+c(\bar V)\le B$ after maximizing. Taking all $V$
+gives the two families stated.
+\end{proof}
+
+\subsection{The smallest shortfall compatible with the evidence}
+
+Suppose henceforth that some completion exists. Define
+\[
+ q_i=[r_i-f_i]_+,\qquad h_i=\min\{d_i,\max\{c_i,q_i\}\},\qquad
+ E=\sum_i[q_i-d_i]_+.
+\]
+The term $E$ is visible from individual class ceilings. Even if it
+vanishes, requirements can compete for the same successes.
+
+\begin{theorem}[Shortage certificate]\label{th:shortage}
+Over all compatible completions, the least total quota shortfall is
+\[
+ \boxed{\displaystyle
+ \Delta=\min_x\sum_i[q_i-y_i]_+
+       = E+\max_{S\subseteq I}\big\{h(S)-R(S)\big\}.}
+\]
+A maximizing class set and an attaining completion can both be
+computed by a constant number of flow problems.
+\end{theorem}
+\begin{proof}
+For any completion the shortfall is
+$E+h(I)-\sum_i\min(h_i,y_i)$.
+Equivalently, maximize $v(I)$ over integer lower targets
+$c\le v\le h$ that can be met by some completion. Indeed, a
+completion supplies $v_i=\min(h_i,y_i)$, and a completion meeting
+a proposed $v$ earns at least $v(I)$ credits. By
+Lemma~\ref{lem:delayedcuts}, replacing $c$ by $v$ changes only
+the inequalities $v(S)\le R(S)$. The original feasibility check
+has already accounted for $A$ and $d$.
+
+Build a second network. Give each worker an arc from the source
+of capacity $a_w$. Supply an extra node from the source with
+capacity $B-\sum_w a_w\ge0$ and connect it to each worker with
+capacity $b_w-a_w$. Keep the worker-to-class capacities $m_{wi}$.
+Connect each class to the sink with capacity $h_i$.
+For any cut with classes $S$ on the sink side, the other class
+arcs charge $h(\bar S)$. If the extra node is on the source side,
+minimizing the remaining cost over worker positions gives $U(S)$.
+Otherwise it gives
+\[
+ B-\sum_w a_w+\sum_w\min\{a_w,m_w(S)\}
+       = B-L(\bar S).
+\]
+The least cost for these class positions is therefore
+$h(\bar S)+R(S)$. In particular, replacing $h$ by any proposed
+target $v$ permits saturation of all its sink arcs exactly when
+$v(S)\le R(S)$ for every $S$.
+
+First set sink capacities to $c$ and saturate them, possible by
+feasibility. Raise them to $h$ and continue augmenting along simple
+source-to-sink paths. No such path reverses a sink arc, so the
+final sink flows $v$ still dominate $c$. They attain
+$\min_S\{h(\bar S)+R(S)\}$ by max-flow min-cut. Subtracting this
+value from $E+h(I)$ gives the formula. A minimum cut gives the
+certificate $S$. A final circulation with lower bounds $v$ gives
+the attaining completion. The intermediate network counts credits
+and need not itself meet the original worker minima.
+\end{proof}
+
+\begin{corollary}[Decision with witnesses]\label{cor:decision}
+For feasible observations the least attainable number of successes
+among unreported slots in each class is
+\[
+ \mu_i=\max\left\{c_i,\ \max_{S\ni i}
+            \big(P(S)-d(S\setminus\{i\})\big)\right\}.
+\]
+A positive $\Delta$ certifies failure. If $\Delta=0$ the verdict
+is pass when $f_i+\mu_i\ge r_i$ for all $i$, and pending otherwise.
+A pending verdict admits both a passing and a failing completion.
+\end{corollary}
+\begin{proof}
+Tighten the single ceiling $d_i$. The displayed value is exactly
+the smallest one that keeps the intervals nonempty and preserves
+all inequalities of Lemma~\ref{lem:delayedcuts}. Thus each minimum
+is attained, possibly on a different completion. A zero shortfall
+supplies a pass. A minimum below the corresponding requirement
+supplies a failure.
+\end{proof}
+
+The code obtains each minimum from a feasible circulation. For the
+arc from class $i$ to $t$, remove both of its residual directions.
+Route as much as possible from $i$ to $t$ through the remaining
+residual arcs, capped at the flow above its lower bound. Reduce the
+removed arc's flow by this amount. Any further feasible reduction
+would give a larger residual routing by differencing the two
+circulations. This realizes all minima using one residual flow
+per class, without enumerating subsets.
+
+\paragraph{Joint failure hidden by individual checks.}
+Let $f=(0,0,1)$, $r=(1,1,1)$, and let the two rows of $m$ be
+$(1,1,0)$ and $(0,0,1)$. Each worker reports exactly one success
+among its unreported slots. The final total is exactly three.
+Each class can meet its quota in isolation. For $S=\{1,2\}$,
+$h(S)=2$ and $R(S)=1$, so one success is necessarily missing
+where it is needed. The completion with rows $(1,0,0)$ and
+$(0,0,1)$ attains this bound. Knowing only the global total and
+the individual slot capacities would leave both verdicts possible.
+
+\paragraph{Finite verification.}
+The standalone test in \texttt{flow.py} examines every combination
+of inclusive row, column and total intervals on a two-by-two
+unit-capacity matrix at quotas $(1,1)$ with no confirmed successes.
+It adds 1,200 seeded cases with different margins, capacities and
+known counts. Across 20,640 specifications it visits 363,354
+candidate matrices directly. It checks the witnesses, each class
+minimum and the maximum over all subsets against enumeration.
+The resulting counts are 4,053 pass, 1,968 pending, 3,526 fail
+and 11,093 inconsistent. They describe the test design.

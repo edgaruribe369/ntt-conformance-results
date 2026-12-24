@@ -10,7 +10,13 @@ A backup system might report 95% successful restores. The decision may require 9
 
 The program asks which information prevents that error and what it costs to retain. It covers number theory, matrix theory, operations research and defensive security testing. The immediate application is authorized recovery of encrypted records. None of the studies estimates the difficulty of breaking encryption.
 
-## Five starting points and one new result
+## Current study
+
+[18 · When Is a Delayed Count Enough?](18-delayed-counts/main.pdf) · [Three runs and proofs](18-delayed-counts/) · [Prior work](18-delayed-counts/PRIOR-WORK.md) · [Verification](verify-delayed.py)
+
+Paper 18 classifies binary-counter costs for two quota families and measures how long a collector waits for evidence it already has. In the 240-cohort follow-up, exact use of partial rows moved 94 decisions to an earlier message. All 30 unresolved cohorts admitted both a pass and a failure. These results concern a controlled experiment on one host.
+
+## Five starting points and subsequent studies
 
 | Starting study | Decision | What changes when evidence is limited |
 |---|---|---|
@@ -20,6 +26,7 @@ The program asks which information prevents that error and what it costs to reta
 | [15 · Recovery timers](15-joint-telemetry/main.pdf) | Can separate records certify a deadline? | The answer depends on alignment, the permitted phase grouping and whether a historical result or a future probability is requested. |
 | [10–11 · Checkpoint flagship](10-11-checkpoint-recovery/main.pdf) | How much useful work fits under a time and write cap? | Continuous estimates can miss the first integer quota that actually achieves the best reserve. |
 | [17 · Additive quotas and timing reports](17-finite-telemetry/main.pdf) | How small can an exact, reversible summary be? | An optimal report for one final bit can still distinguish every passing count vector. Existing summaries can determine a particular percentile without determining the entire curve. |
+| [18 · Delayed counts](18-delayed-counts/main.pdf) | Can the collector decide before full detail arrives? | The answer depends on the local rows still possible, the report arithmetic and the constraints linking workers. |
 
 ### A common mathematical test
 
@@ -68,7 +75,7 @@ For eight classes with 100 attempts each and a 95-success quota, the quotient la
 
 The exact group order permits an arbitrary group law. A 28-bit label need not implement native 28-bit addition. Paper 17 also establishes a separate word-width rule for timing profiles using the largest Smith invariant of a binomial matrix. The underlying determinant and residue-balance results have substantial precedent.
 
-**Next experiment.** Extend the companion’s exact binary separation from one family with a known total to quotas without a separate total. For each small box, report the state gap, representative conversion time, correction cost and which inputs cannot be distinguished. Use invariant factors to separate lack of a representation from a poor choice of encoding. Retain the complete search space and independently check the lower bounds.
+**Next experiment.** Paper 18 resolves the no-total case for any first class when the second requires two of four. Seek a criterion for arbitrary second quotas and for intervals beyond the width condition. For each small box, report the state gap, representative conversion time, correction cost and which inputs cannot be distinguished. Use invariant factors to separate lack of a representation from a poor choice of encoding. Retain the complete search space and independently check the lower bounds.
 
 ### 2. Evidence minimization and defensive testing
 
@@ -76,7 +83,7 @@ The exact group order permits an arbitrary group law. A 28-bit label need not im
 
 The 25-microsecond timing reports from six local traces determine every four-way bin count. This concerns anonymous distributions. It does not identify requests, keys or people. At some other widths, hundreds of distinct curves survive but yield the same percentile.
 
-**Next experiment.** Replicate the local [service study](17-finite-telemetry/live/) across hosts. Freeze test cohorts, grids, expiry dates and decision thresholds in advance. Use a second storage implementation and an independently operated host. Begin with the [seven synthetic validation tests](17-finite-telemetry/CONTRACT.md). Compare a direct validated-result counter, ordinary histograms, the reversible quota summary and the existing-report reconstruction. Record incorrect passes, incorrect failures, abstentions, duplicate detection, CPU, peak memory and wire bytes including metadata. Report both expected and observed totals. Never silently drop a failed attempt.
+**Next experiment.** Replicate the [three-worker service](18-delayed-counts/) on independently operated hosts. Measure each policy separately under matched traffic. Freeze test cohorts, grids, expiry dates and decision thresholds in advance. Use a second storage implementation and an independently operated host. Begin with the [seven synthetic validation tests](17-finite-telemetry/CONTRACT.md). Compare a direct validated-result counter, ordinary histograms, the reversible quota summary and the existing-report reconstruction. Record incorrect passes, incorrect failures, abstentions, duplicate detection, CPU, peak memory and wire bytes including metadata. Report both expected and observed totals. Never silently drop a failed attempt.
 
 ### 3. Guarantees for encrypted storage
 

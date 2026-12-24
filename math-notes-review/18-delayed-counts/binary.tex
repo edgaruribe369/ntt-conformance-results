@@ -1,0 +1,200 @@
+\section{When the available bits cannot implement addition}\label{sec:binary}
+
+Let $K,K_2$ denote the minimum supplementary group orders with
+an exact total, allowing arbitrary finite abelian groups and
+restricting to groups of power-of-two order, respectively. Use
+$D,D_2$ for the corresponding minima without any total. A finite
+abelian group of order $2^k$ is a product of cyclic groups of
+power-of-two order. Thus $k$ counts bits in wrapping counters with
+fixed update vectors, allowing any partition into words. A dense
+binary encoding with a custom addition rule is a different resource.
+Write $p(n)=2^{\lceil\log_2 n\rceil}$.
+
+\subsection{All nontrivial factorizations of one less than a power of two}
+
+The companion to Paper 17 treated $b=3$. The same one-bit penalty
+occurs across all the following factorizations.
+
+\begin{theorem}[An exact total]\label{th:binary-known}
+Suppose $q=2^k=ab+1$ with $a\ge b\ge3$. Take three identical
+limits $a+b-2$ and quotas $(b-1,a-1,a-1)$. Then
+\[
+                         K=q-1,\qquad K_2=2q.
+\]
+\end{theorem}
+\begin{proof}
+Both factors are odd. Equality $a=b$ would give $q\equiv2\pmod 4$,
+so $a\ge b+2$. The slack widths are $(a,b,b)$. Since the total is
+known, subtracting its multiple of the third generator leaves a
+report $x_1g_1+x_2g_2$. All combinations $0\le x_1<a$ and
+$0\le x_2<b$ can have total $a+b-2$ by adjusting $x_3$.
+Their differences can be large only at the third coordinate,
+so Lemma~\ref{lem:unsafe} forces $ab$ distinct labels.
+
+Taking $x_1,x_2$ modulo $a,b$ attains the bound. Indeed any
+nonzero hidden difference of sum zero has large opposing entries.
+Each nonzero difference in the first two coordinates reaches its
+respective width, and if they have only one sign the last coordinate
+must reach $b$ with the opposite sign. This argument also works
+for moduli $p(a),p(b)$. Their product is a power of two, strictly
+larger than $ab$ and strictly below $4ab$. It cannot equal $q$
+since $p(a)p(b)-ab\ge b>1$. Hence it is $2q$.
+
+Suppose a group of order $q$ works. The rectangle just exhibited
+covers the group except for one point. Each coset of
+$\langle g_1\rangle$ contains a multiple of $a$ covered points,
+as the rectangle decomposes into disjoint rows of length $a$.
+If there is more than one coset, some coset is full, which would
+make the odd integer $a>1$ a divisor of a power of two. Therefore
+$g_1$ generates the group. Identify it with $1$ modulo $q$ and write
+$g_2=c$.
+
+In cyclic order the disjoint rows are intervals of length $a$
+with starting points $0,c,\ldots,(b-1)c$. All but one gap between
+consecutive starts have length $a$, and the remaining gap has
+length $a+1$. After translating and multiplying by $a^{-1}$ modulo
+$q$, the set of starts is $\{0,\ldots,b-1\}$. Translation by
+$c a^{-1}$ must take at least $b-1$ points of this interval into
+itself. Since $q>2b$ and the translation is nonzero, its centered
+representative has absolute value one. Thus $c=\pm a$.
+For $c=-a$ the hidden difference $(-1,b,1-b)$ is unsafe. For
+$c=a$ use $(1-a,b+1,a-b-2)$. Each lies inside the difference
+bounds, has zero sum and lacks opposing large entries. This
+contradicts Lemma~\ref{lem:unsafe} in both cases.
+\end{proof}
+
+The rectangular restriction is a near-factorization. The generation
+and uniqueness arguments have precedents in
+\href{https://combinatorialpress.com/ars-articles/volume-029-ars-articles/near-factors-of-finite-groups/}{de Caen et al.} and
+\href{https://doi.org/10.1007/s10801-026-01542-7}{Kreher, Martin and Stinson}.
+The extra quota constraints outside the rectangle eliminate even the
+cyclic arrangements. For $q=64$ the factorization $9\cdot7=63$
+gives limits $(14,14,14)$ and quotas $(6,8,8)$. Six bits encode
+the unrestricted state, while wrapping counters require seven.
+
+\subsection{A complete classification without a total}
+
+The next family allows any positive first limit and any nonzero
+first quota. The second class requires two successes in four attempts.
+Even the distance to the next power of two alone is insufficient
+to determine the extra cost.
+
+\begin{theorem}[No total]\label{th:binary-none}
+For integers $a\ge2$ and $1\le s<a$ take
+$L=(a-1,4)$ and $r=(a-s,2)$. Put $D=3a+2s$ and $q=p(D)$.
+The unrestricted minimum is $D$, and the binary minimum is
+\[
+ D_2=
+ \begin{cases}
+   2q & \text{if }q=D+1\text{ and }a-s\ge2,\\
+   q & \text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Write the counts as $(x,y)$. A set of $D$ points requiring distinct
+labels consists of the three full rows $y=0,1,2$ and the final
+$s$ points of each of rows $3,4$. For a difference with second
+entry at least three, the larger row has first coordinate at least
+$a-s$, so the first difference is at least $1-s$. All remaining
+differences also lack large opposing entries. Apply
+Lemma~\ref{lem:unsafe} without a total constraint.
+
+For a cyclic report $x+cy\bmod N$ with $N\ge D$, write
+$[z]_N$ for the least nonnegative residue. Exactness is equivalent
+to the four tests
+\begin{equation}\label{eq:four-rows}
+ [tc]_N\in
+ \begin{cases}
+  [a,N-a] & t=1,2,\\
+  [s,N-a] & t=3,4.
+ \end{cases}
+\end{equation}
+Indeed a hidden difference $(j,t)$ must satisfy
+$j\equiv-tc\bmod N$, $1-a\le j\le a-1$. For $t=1,2$ no such
+$j$ is allowed. For $t=3,4$ only $j\le-s$ can be harmless.
+Differences with $t=0$ are already distinguished.
+
+At $N=D$, the step $c=a+s$ gives residues
+$a+s,2a+2s,s,a+2s$, proving the unrestricted optimum.
+A full encoding $x+ay$ fits whenever $N\ge5a$, in particular
+at $N=2q$. To construct at $N=q<5a$, put $h=q-3a\ge2s$.
+Unless $h=2s+1$, take $\ell=\lfloor h/2\rfloor$ and $c=a+\ell$.
+The four residues are
+\[
+ a+\ell,\quad 2a+2\ell,\quad 3\ell-h,\quad a+4\ell-h .
+\]
+The first two are between $a$ and $q-a$. The third is $h/2$
+for even $h$ and $(h-3)/2$ for odd $h$, hence at least $s$.
+The fourth is $a+h$ or $a+h-2$, respectively. Both last
+residues satisfy~\eqref{eq:four-rows}. If $h=2s+1$ and
+$a-s=1$, then $q=5a-1$ and $c=-a$ gives residues
+$4a-1,3a-1,2a-1,a-1$, which also work.
+
+It remains to exclude an arbitrary group of order $q=3a+2s+1$
+when $a-s\ge2$. Let $m$ be the order of $g_1$. The first row
+forces $m\ge a$. Since $q<5a$ and both orders are powers of two,
+$m$ is $q/4$, $q/2$ or $q$.
+
+\emph{Index four.} If $m=q/4$ then $4g_2=u g_1$ for some
+$|u|\le q/8$. Here $q\ge4a$ implies $2s+1\ge a$.
+Equality would make the odd number $a>1$ a divisor of $q$, so
+$a\le 2s-1$ by parity. Hence $q/8<s$, and $(-u,4)$ is unsafe.
+
+\emph{Index two.} If $m=q/2$ then $2g_2=u g_1$ with $0\le u<m$.
+The two-row difference requires $a\le u\le m-a$.
+Thus $|2u-m|\le m-2a=(2s+1-a)/2<s$. The hidden
+difference $(m-2u,4)$ is unsafe.
+
+\emph{Index one.} In the cyclic coordinates above, the first two
+tests in~\eqref{eq:four-rows} force
+$c=\pm(a+\ell)$ with $0\le\ell\le s$. Indeed the absolute value
+of the centered representative is at least $a$ and at most
+$(q-a)/2$. For the positive sign, $3c\equiv3\ell-h\le s-1$
+in the indicated representative. To avoid the forbidden interval
+$[1-a,s-1]$ this requires $3\ell\le h-a$. Then
+\[
+                       4c\equiv a-h+4\ell\in[1-a,s-1],
+\]
+since $h-a\le s-1$ and $a-h+4\ell\le\ell\le(s-1)/3$.
+For the negative sign, $3c\equiv h-3\ell\ge1-s$, which
+must be at least $s$. Therefore $\ell\le(s+1)/3$, so
+$4\ell<h$ and $4c\equiv h-a-4\ell\in[1-a,s-1]$.
+Both choices violate the fourth test. This excludes order $q$.
+\end{proof}
+
+\paragraph{Equal label counts, different counter widths.}
+With $(L,r)=((8,4),(7,2))$, $D=31$ but binary counters require 64
+states. Such examples occur at every $q=2^k$, $k\ge5$. Take
+$h=5$ for odd $k$ and $h=7$ for even $k$, and put
+$a=(q-h)/3$, $s=(h-1)/2$. For a comparison holding $D$ fixed,
+both rows below leave one unused label in a dense six-bit encoding.
+\begin{center}
+\begin{tabular}{@{}ccrrl@{}}
+\toprule
+Limits & Quotas & $D$ & $D_2$ & Binary report\\
+\midrule
+$(12,4)$ & $(1,2)$ & 63 & 64 & $x-13y\bmod64$\\
+$(18,4)$ & $(16,2)$ & 63 & 128 & $x+19y\bmod128$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The distinguishing set in the proof is a rectangular grid with
+a corner removed, also called a chair. Exact lattice tilings of
+chairs have been studied by
+\href{https://arxiv.org/abs/1204.4204}{Buzaglo and Etzion}.
+The issue at $D+1$ is whether the same count policy allows an
+additive report with one extra group element.
+
+\paragraph{Finite checks.}
+The accompanying \texttt{binary.py} verifies both constructive
+orders without a total for all 8,128 choices through $a=128$.
+It checks all candidate order-$q$ kernels through $a=24$ and also
+whenever $q=D+1$ through $a=128$. Of 76,375 kernels checked,
+52,860 are tested directly by grouping legal inputs by label.
+For the known-total theorem it constructs explicit pairs of opposite
+verdict for 103,178 kernels across 22 factorizations through
+$q=4096$. It also checks all 285 kernels directly through $q=64$.
+Each two-generator kernel of index $N$ has a unique basis in the
+form $(m,0),(u,n)$ with $mn=N$ and $0\le u<m$. The loops
+range over all such triples, covering noncyclic possibilities as well.
