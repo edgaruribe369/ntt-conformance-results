@@ -1,6 +1,6 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 61 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 62 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
 
@@ -67,6 +67,8 @@ The series combines a review of [222 research notes](crypto-notes-review/note-in
 - [How Late Can a Certificate Warning Arrive?](certificate-capacity/Replacement-Deadlines.pdf) · A formula gives the last feasible time to identify a team with a shortened installation window. At 2,400 certificates per minute, the modeled plan succeeds at hour 64 and fails at 65. A public incident motivates the workload scale. [Reproduce](certificate-capacity/) · [Cite](papers/cite/Replacement-Deadlines.bib)
 
 ## [Certificate trust and incident response](trust-history/)
+
+[Where Release Timestamps Matter for TLS Trust Bundles](release-clocks/Release-Clocks.pdf) · Across 694 days, Certifi and pip differed by 2,165.64 certificate-days on the source timeline and 4,392–4,519 under a release-date model. A separate Node.js replay shows which missing timestamps to recover together. [Run the offline tests](release-clocks/) · [Cite the paper](papers/cite/Release-Clocks.bib)
 
 [What Trust Store Snapshots Miss](trust-history/Trust-History.pdf) · Quarterly reports missed 84 of 403 completed disagreements lasting at least 30 days in historical source files from Certifi, Node.js and pip. An event-driven selector witnessed all 403 with 32 stored snapshots. This measures source history. It cannot establish runtime exposure. [Run the offline tool](trust-history/) · [Cite the paper](papers/cite/Trust-History.bib)
 

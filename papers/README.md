@@ -1,6 +1,6 @@
 # Research papers by Edgar Uribe
 
-**61 PDFs · 780 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
+**62 PDFs · 797 pages · 23 December 2026** · [Author](https://github.com/edgaruribe369) · [BibTeX](../research.bib) · [RIS](papers.ris) · [Catalog](index.json) · [JSON-LD](citations.jsonld) · [Checksums](SHA256SUMS)
 
 Each title opens a specific version of the PDF. For revised quantum networking papers the main entry cites version 2. The v1 links preserve the original studies. The tables include working papers, field studies, a companion brief and a guided lesson. Several papers use the same experiments. The page count includes the companion material.
 
@@ -18,7 +18,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 Use the individual record beside the paper. Include the section, theorem or table when citing a particular result. For example, Edgar Uribe (2026), [*TLS Padding Beyond a Fixed Catalog*](https://github.com/edgaruribe369/ntt-conformance-results/blob/8aa5d67f034f5ecd2672f24bfadfd8a500466753/inference-lab/record-sizing/Record-Sizing.pdf), working paper, 23 December, Section 11. For experimental results, link to the matching code and data, such as the [TLS experiment](https://github.com/edgaruribe369/ntt-conformance-results/tree/8aa5d67f034f5ecd2672f24bfadfd8a500466753) and cite the original datasets.
 
-The papers are author-posted drafts. Posting here does not imply peer review or venue acceptance. The [BibTeX collection](../research.bib) also includes related software and project citations. To check the PDFs, run `sha256sum -c papers/SHA256SUMS` from the root of the repository containing this catalog. The checksums identify the PDFs at [this revision](https://github.com/edgaruribe369/ntt-conformance-results/tree/a41ce494a07c8f0d1b29f149629ea2a5036855d4).
+The papers are author-posted drafts. Posting here does not imply peer review or venue acceptance. The [BibTeX collection](../research.bib) also includes related software and project citations. To check the PDFs, run `sha256sum -c papers/SHA256SUMS` from the root of the repository containing this catalog. The checksums identify the PDFs at [this revision](https://github.com/edgaruribe369/ntt-conformance-results/tree/d356e0ae1904d32fb921f21ffa162c40033a2d1d).
 
 ## Mathematics working papers
 
@@ -78,6 +78,7 @@ The papers are author-posted drafts. Posting here does not imply peer review or 
 
 | Document | Main finding or question | Cite and reproduce |
 | --- | --- | --- |
+| [Where Release Timestamps Matter for TLS Trust Bundles](https://github.com/edgaruribe369/ntt-conformance-results/blob/d356e0ae1904d32fb921f21ffa162c40033a2d1d/release-clocks/Release-Clocks.pdf)<br>Working paper · 17 pp. | Across 694 days, Certifi and pip differed by 2,165.64 certificate-days on the source timeline and 4,392–4,519 under a release-date model. A separate Node.js replay shows which missing timestamps to recover together. | [BibTeX](cite/Release-Clocks.bib) · [RIS](cite/Release-Clocks.ris) · [Project](../release-clocks/) |
 | [What Trust Store Snapshots Miss](https://github.com/edgaruribe369/ntt-conformance-results/blob/fa1b032a6f54b1c22bf5a4dd01214f2e9bdf6217/trust-history/Trust-History.pdf)<br>Working paper · 14 pp. | Quarterly snapshots retained 549 of 561 individual certificate membership changes and 684 of 1,122 changes in pairwise agreement. Processing every source event allowed 32 retained snapshots to witness all 403 completed disagreements lasting at least 30 days. | [BibTeX](cite/Trust-History.bib) · [RIS](cite/Trust-History.ris) · [Project](../trust-history/) |
 | [TLS Padding Beyond a Fixed Catalog](https://github.com/edgaruribe369/ntt-conformance-results/blob/8aa5d67f034f5ecd2672f24bfadfd8a500466753/inference-lab/record-sizing/Record-Sizing.pdf)<br>Working paper · 13 pp. | A rule fitted to 113 certificates can exceed its 40% overhead limit at 52 other frame sizes. The new rule covers all 15,939 sizes from 446 through 16,384 bytes. It costs about 29 more bytes per certificate and 52 per commit payload on average. | [BibTeX](cite/Record-Sizing.bib) · [RIS](cite/Record-Sizing.ris) · [Project](../inference-lab/record-sizing/) |
 | [Hiding Object Order in TLS Record Streams](https://github.com/edgaruribe369/ntt-conformance-results/blob/8aa5d67f034f5ecd2672f24bfadfd8a500466753/inference-lab/record-order/Record-Order.pdf)<br>Working paper · 15 pp. | An exact framing rule to hide retrieval order for a known multiset. On 113 public certificates a session choice reduced worst expected overhead from 35.97% to 25.09% with a 40% ceiling on each outcome. | [BibTeX](cite/Record-Order.bib) · [RIS](cite/Record-Order.ris) · [Project](../inference-lab/record-order/) |
