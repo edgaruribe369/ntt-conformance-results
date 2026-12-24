@@ -1,0 +1,355 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={When Revocation Changes the Best OCSP Grouping},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Post-quantum certificate status}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\git}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/#1}{#2}}
+\linespread{1.09}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\sffamily WORKING PAPER \quad / \quad 24 DECEMBER 2026}\\[15pt]
+{\LARGE\bfseries When Revocation Changes\\[3pt]the Best OCSP Grouping\par}\vspace{6pt}
+{\large Edgar Uribe}\\[5pt]
+\small\git{tree/main/status-groups}{Measurements and tests}\quad
+\git{blob/main/papers/cite/Status-Groups.bib}{Bib\TeX}
+\end{center}
+\begin{abstract}
+A responder can precompute the status of several certificates under one signature. Each delivery then carries the entire group. For a fixed signing budget, which certificates should share a response, and how much space must remain for a status change?
+
+We generated 626 signed Online Certificate Status Protocol responses under four issuer algorithms. A 24-entry ML-DSA-87 response grew from 8,184 to 8,201 bytes after one revocation, crossing an illustrative 8 KiB limit. With common group limits the measured signature overhead cancels from the allocation problem. A byte limit can restore dependence on the algorithm.
+
+We prove a sharp ordering threshold for a fixed-count model. With 144-byte entries and 17 bytes added per revocation, up to eight changes preserve demand ordering across unequal group sizes. Nine can reverse it. Including a reason in the tested encoding lowers the threshold to six. We give an exact planner for unchanged statuses and computable upper and lower bounds for changed statuses. The bounds coincide in 210 of 224 small enumerated instances. Delivery counts are modeled. These results do not establish client compatibility or network savings in production.
+\end{abstract}
+
+\section{A planning decision}
+Suppose 512 certificate statuses must be refreshed together. Under the 8 KiB example, 22 signed ML-DSA-87 objects suffice if all statuses remain good. A fixed partition that must accommodate a single revocation anywhere needs at least 23. The distinction matters when a signing quota is set before status is known. The example assumes that grouping is justified and that all recipients are allowed to see every entry in a group.
+
+\newpage
+\section{Protocol and scope}
+An OCSP response can include several \texttt{SingleResponse} entries inside one signed \texttt{BasicOCSPResponse}. The July 2026 high-volume profile favors a single entry and permits additional entries under conditions including pre-generation or cache efficiency~\cite{lite,ocsp}. One example in the profile concerns backward compatibility for certificate identifier hashes. Grouping different serial numbers calls for a separate justification and explicit client tests.
+
+We study a managed population under one issuer. Every certificate has one fixed group for a refresh. A request for one certificate receives its entire group's current object. There is no reuse of an individual status across groups. A refresh signs one object per group. The model does not count distribution to caches, HTTP headers, compression, retransmission or a rolling overlap between refreshes. It places no constraint on emergency signing beyond the size of the next full set.
+
+\paragraph{Delivery and disclosure.}
+Each recipient learns the other serial numbers, status values and update information in that object. A group limit of $B$ reveals up to $B-1$ additional entries per response. A count limit alone cannot enforce tenant separation. Solve independently within an approved disclosure domain, and use singletons when entries must remain separate. Identical objects may also make deliveries linkable. A recipient must check the matching identifier, signature, signer authorization and freshness. A good status for a neighbor gives no assurance about the intended certificate.
+
+\paragraph{Two different constraints.}
+The first is the size of a single object. TLS 1.3 limits the extension vector of a certificate entry to 65,535 bytes~\cite{tls}. A lone status extension uses four bytes for its header, one for the status type and three for the OCSP length~\cite{ext}. This leaves at most 65,527 DER bytes, before other extensions or implementation limits. The second is the total number of bytes delivered across requests. An infrequent oversized group cannot be excused by a low average cost. We apply the first constraint before optimizing the second.
+
+No TLS connection was made. A response that fits the syntax can still be unsuitable for an implementation.
+
+\newpage
+\section{Local experiment}
+We ran OpenSSL 3.5.10 (1 December 2026) locally. The script creates 512 Ed25519 certificate requests and signs each under four fresh issuers, producing 2,048 leaf certificates. The issuer algorithms are Ed25519, ML-DSA-44, ML-DSA-65 and ML-DSA-87. ML-DSA is specified by FIPS 204~\cite{fips}. RFC 9881 describes its use in X.509 certificates and CRLs~\cite{x509}. Leaf public keys remain classical throughout.
+
+Each issuer directly signs its responses. The issuer certificate is supplied separately for verification. The responder identifier uses \texttt{byKey}, the certificate identifier uses SHA-256, and serials are consecutive positive integers starting at $2^{124}$ with 16 DER content octets. The responder key identifier retains the SHA-1 convention of RFC 6960. There is no nonce, embedded signer certificate or response extension. The next update is set 60 minutes after this update. These are test settings, without a recommendation to keep an issuing key online.
+
+\paragraph{Generation and verification.}
+The local CLI receives the selected certificate list to build each fixture. This construction step does not represent a high-volume client request. We verify every leaf chain and response, inspect every entry and separately ask for the last certificate alone. On all 317 mixed responses we also query the first, revoked certificate separately. The revoked state comes from a temporary copy of the issuer index. All keys and credentials stay in temporary directories.
+
+A second read uses Python \texttt{cryptography} 50.0.0 with OpenSSL 4.0.1. It parses the list, verifies the signature over the encoded response data using the issuer public key, and checks the serial, hash name, update order, status and reason of each entry. This exercises another API and library version. Both paths use the OpenSSL family.
+
+\paragraph{Coverage.}
+The experiment covers 626 responses containing 36,982 entries, including 537 revoked entries counted with repetitions. It includes every group size from 1 through 64 with zero and one revocation, larger boundary cases and selected multi-revocation cases. All size predictions and verification checks passed. The 512-entry responses are standalone DER tests beyond the TLS bound.
+
+\newpage
+\section{An exact size law for the tested profile}
+Let $E(x)$ be the encoded size of a one-octet tag and $x$ content bytes under Distinguished Encoding Rules. For $x<128$, $E(x)=x+2$. Otherwise $E(x)=x+2+\lceil\operatorname{bitlength}(x)/8\rceil$. Let $k$ be the number of entries and $j$ the number revoked. A good entry occupies 144 bytes. Replacing its two-byte status with a tagged revocation time adds 17 bytes. An explicit reason with a one-byte enumerated value, tested with \texttt{keyCompromise}, adds another five.
+
+Write $d=17$ or $22$. For signature length $s$ and signature algorithm identifier length $a$, both in bytes, the model is
+\begin{align*}
+ R&=E(24+17+E(144k+dj)),\\
+ U&=E(R+a+E(1+s)),\\
+ f(k,j)&=E(3+E(E(11+E(U)))) .
+\end{align*}
+The first line includes the responder identifier and production time. The signature bit string includes one unused-bit count octet. The last line wraps the basic response in an octet string, response type and containers, with a three-byte successful status.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Issuer & $a$ & $s$ & $H$ & $f(1,0)$ & $f(2,0)$\\
+\midrule
+Ed25519 & 7 & 64 & 157 & 299 & 445\\
+ML-DSA-44 & 13 & 2420 & 2521 & 2663 & 2809\\
+ML-DSA-65 & 13 & 3309 & 3410 & 3552 & 3698\\
+ML-DSA-87 & 13 & 4627 & 4728 & 4870 & 5016\\
+\bottomrule
+\end{tabular}
+\end{center}
+For this profile whenever the response fits 65,527 bytes,
+\[
+ f(k,j)=H+144k-2\,\mathbf 1_{\{k=1\}}+dj.
+\]
+The verifier checks both versions for every $1\le k\le512$, $0\le j\le k$ and both reason policies whenever either formula fits. All 674,445 comparisons agree. Larger $k$ cannot fit by entry length alone. This finite check is distinct from the signed sample.
+
+\newpage
+\section{A capacity decision before grouping}
+Suppose at most $r$ records change from good to revoked in a refresh and each object must fit $M$ bytes for every such choice. A group of size $k$ can contain up to $\min(k,r)$ changes. Therefore the exact cardinality cap is the largest $k$ satisfying $f(k,\min(k,r))\le M$, or zero if none fits. Necessity follows by placing those changes in that group. Sufficiency follows from monotonicity. For $n$ certificates and positive cap $B$, the least object count is $\lceil n/B\rceil$, attained by filling consecutive groups to capacity and allowing a final short group.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+DER ceiling and issuer & Good & One & Eight & All\\
+\midrule
+4,096 \quad ML-DSA-44 &10&10&9&9\\
+4,096 \quad ML-DSA-65 &4&4&4&4\\
+4,096 \quad ML-DSA-87 &0&0&0&0\\
+\midrule
+8,192 \quad Ed25519 &55&55&54&49\\
+8,192 \quad ML-DSA-44 &39&39&38&35\\
+8,192 \quad ML-DSA-65 &33&33&32&29\\
+8,192 \quad ML-DSA-87 &24&23&23&21\\
+\midrule
+65,527 \quad Ed25519 &453&453&453&406\\
+65,527 \quad ML-DSA-44 &437&437&436&391\\
+65,527 \quad ML-DSA-65 &431&431&430&385\\
+65,527 \quad ML-DSA-87 &422&422&421&377\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The entries are calculated maximum group sizes with no reason encoded. The two smaller limits are illustrative. In a signed ML-DSA-44 test, ten statuses including eight revoked occupied 4,097 bytes. With ML-DSA-87, the measured 24-entry all-good size of 8,184 rose to 8,201 after a single change. Under an 8,192-byte cap, this explains the 22 versus 23 objects in Section 1. If all 24 could change, a design allowing only one change would still be inadequate.
+
+\newpage
+\section{How to spend a signature budget}
+Let $w_i$ be a nonnegative integer count of object deliveries associated with certificate $i$. A group $G$ of size $k$ has load $W_G=\sum_{i\in G}w_i$. For all-good size $F(k)=f(k,0)$ and partition $\mathcal P$, minimize
+\[
+ C_0(\mathcal P)=\sum_{G\in\mathcal P} W_G F(|G|).
+\]
+The signing budget is $L$ objects with $1\le L\le n\le LB$. Splitting a group cannot increase cost when $F$ is nondecreasing. Thus one can use exactly $L$. This conclusion assumes that every signature consumes one quota slot. It does not assume equal time per signature across algorithms.
+
+\begin{theorem}
+For any nondecreasing size table an optimal partition exists with contiguous groups after sorting weights in descending order. For the measured profiles under common admissible limits, the set of minimizers is independent of the issuer algorithm.
+\end{theorem}
+\begin{proof}
+Fix a multiset of sizes and assign the heaviest weights to the cheapest slots. Swapping a larger weight $u$ out of a more expensive slot with a smaller $v$ saves $(u-v)$ times the price difference. Repeated exchanges order the slots, with ties broken by size and group index. This proves the first assertion. In the measured range replacing the issuer changes $C_0$ by $(H'-H)\sum_i w_i$ for every partition, proving the second assertion.
+\end{proof}
+
+Let $P_j=\sum_{i=1}^j w_i$ in sorted order. Starting with $D_0(0)=0$ and other unavailable states at infinity, use
+\[
+ D_t(j)=\min_{1\le j-i\le B}
+ \{D_{t-1}(i)+F(j-i)(P_j-P_i)\}.
+\]
+Removing the final group proves this recurrence by induction. Every sequence it admits is feasible at the final state, and it includes a globally optimal sequence. Store minimizing predecessors to recover the groups. Only states with $t\le j\le tB$ and $L-t\le n-j\le(L-t)B$ are needed.
+
+\newpage
+\section{An exact search with length transitions}
+Scanning all $B$ predecessors can be unnecessary. The implementation partitions $1,\ldots,B$ into $R$ disjoint intervals on each of which $F(k)=h+ak$, $a\ge0$. This also permits tables with discrete changes in DER header length. A singleton interval may use slope zero.
+
+\begin{theorem}
+If $N_t$ states survive the range test at stage $t$, an optimal all-good plan can be recovered in
+$O(n\log n+B+R\sum_{t=0}^{L}N_t)$ arithmetic and comparison operations, with $O(B+n+\sum_t N_t)$ storage.
+\end{theorem}
+\begin{proof}
+For one band $[l,u]$, retain rows $j$ and columns $i$ having a partner in the band among the respective reachable intervals. Each retained index set is an interval. For all pairs, including those outside the band, use
+\[
+ A(j,i)=D_{t-1}(i)+(h+a(j-i))(P_j-P_i)
+           +M\max(0,l-j+i,j-i-u).
+\]
+Take $M=2(F(B)+|h|+an)P_n+1$. The absolute unpenalized value is at most $(M-1)/2$ since a reachable prefix costs at most $F(B)P_n$. Hence no outside entry minimizes a retained row.
+
+For the unpenalized matrix, expansion gives
+\[
+ A(j+1,i)+A(j,i+1)-A(j,i)-A(j+1,i+1)
+ =a(w_{i+1}+w_{j+1})\ge0
+\]
+when the penalty is omitted. A convex function of $j-i$ contributes a nonnegative second difference, preserving this Monge inequality. Summing adjacent inequalities gives the corresponding inequality on any rectangle. Thus moving to a later row cannot reverse a strict preference for a later column, even in a submatrix. The SMAWK algorithm~\cite{smawk} finds leftmost row minima in linear time in the two dimensions. Taking the least value across bands recovers the exact recurrence. Each band costs $O(N_{t-1}+N_t)$ per layer. Sorting, reading the table and storing predecessors give the remaining terms.
+\end{proof}
+
+\newpage
+\section{Planning for changed statuses}
+Choose the partition before learning which records change. Keep delivery counts fixed even for a revoked identity. This stress model represents status lookups that can continue after revocation. It would be inappropriate to assume the same counts for successful sessions after a service is withdrawn. Suppose each change adds exactly $d$ bytes throughout the allowed range. Let $\operatorname{Top}_r$ sum the $r$ largest entries of a multiset, with value zero at $r=0$. Assume $0\le r\le n$.
+
+\begin{theorem}\label{rank}
+The largest delivery cost over at most $r$ changes is
+\[
+ C_r=C_0+d\,\operatorname{Top}_r
+ \bigl(\{W_G\text{ repeated } |G|\text{ times}:G\in\mathcal P\}\bigr).
+\]
+If the adjacent size increments of $F$ are at least $a>dr$, every optimum places no strictly heavier weight in a larger group than a lighter weight in a smaller group. With common limits and $d$ this objective also has issuer-independent minimizers for the measured profiles.
+\end{theorem}
+\begin{proof}
+Each changed identity increases the delivered volume by $dW_G$ in its group. All increments are nonnegative and additive. Choosing the largest $r$ gives the first formula.
+
+Suppose an inversion has weight difference $\Delta>0$. Swapping the two identities saves at least $a\Delta$ in the all-good objective. For the second term, label slots by group instead of identity. The smaller group's load increases by $\Delta$, the larger group's decreases by $\Delta$. Every selection of $r$ slots increases its sum by at most $r\Delta$. Maximizing over the same slot sets preserves that bound. The net improvement is at least $(a-dr)\Delta>0$, contradicting optimality. Finally the change term is independent of the signature size, so the same constant shift as in Theorem 1 applies.
+\end{proof}
+
+For a fixed set of changes, splitting a group cannot increase either the entry count or the revoked count in any resulting delivery. Taking the maximum preserves this inequality, so a budget of $L$ still allows an optimum with exactly $L$ groups.
+
+The argument does not determine assignments within equal sizes. At $r=1$ and equal sizes, minimizing the extra term means minimizing the largest group load subject to a cardinality constraint~\cite{part}. Sorting into consecutive equal-sized blocks can be a poor way to do this.
+
+\newpage
+\section{Sharp thresholds of eight and six}
+For the profile in Section 4, $a=144$. Without a reason field, $8\cdot17=136<144$. With the tested reason, $6\cdot22=132<144$. We show the very next integer can overturn the ordering. A separate cardinality limit, rather than a tight byte budget, fixes group sizes in this example.
+
+Take $2m+1$ certificates, two groups and cap $m+1$. The group sizes must be $m,m+1$. Give $m$ identities weight two and the remaining $m+1$ weight one. If $i$ heavy identities enter the smaller group, the loads are $m+i$ and $2m+1-i$. For $r\le m$ all changes can be placed in either group. Up to a constant independent of $i$ the cost is
+\[
+ -144i+dr\max(m+i,2m+1-i).
+\]
+When $dr<144$ it decreases up to $i=m$. When $dr>144$ and $m$ is odd, the unique minimizing count is $i=(m+1)/2$, since the slope changes from $-144-dr$ to $-144+dr$ there.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Encoding & $m$ & $r$ & Sorted bytes & Best bytes & Best $i$\\
+\midrule
+No reason & 9&8&110,764&110,764&9\\
+No reason & 9&9&111,070&111,034&5\\
+Reason present &7&6&80,638&80,638&7\\
+Reason present &7&7&80,946&80,916&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table uses ML-DSA-44 and modeled counts. The decisive DER sizes were also measured. With no reason, moving from eight to nine revocations changed the nine-entry object from 3,953 to 3,970 bytes and the ten-entry object from 4,097 to 4,114. Both objects are admitted in the example. All four issuers give the same absolute cost differences. The small differences establish a sharp change in the rule. They provide no reason to change revocation policy, suppress a reason or delay a status update.
+
+\newpage
+\section{Bounds when sizes repeat}
+Within the strict ordering regime, enumerate the nondecreasing sequences of $L$ sizes adding to $n$, each at most $B$. Call one such sequence a shape. Theorem~\ref{rank} fixes which sorted weights belong to each run of equal sizes, up to ties. All assignments within that run have identical all-good cost.
+
+Consider $b$ groups of size $k$, with descending weights $v_1,\ldots,v_{bk}$ and total $V$. Write $Z_j$ for the sum of the $j$ heaviest group loads. Set $z_0=0$ and for $1\le j\le b$ put
+\[
+ z_j=\max\left(
+ \left\lceil\frac{jV}{b}\right\rceil,\
+ \sum_{i=1}^{j}v_i+
+ \sum_{i=bk-j(k-1)+1}^{bk}v_i
+ \right).
+\]
+\begin{theorem}
+For $s=qk+t\le bk$, $0\le t<k$, the sum of the $s$ largest repeated loads in this run is at least
+\[
+ (k-t)z_q+t z_{q+1},
+\]
+where a term with coefficient zero is omitted.
+\end{theorem}
+\begin{proof}
+The top $j$ groups have average at least the overall average. Integrality gives the ceiling. Also the $j$ heaviest identities occupy at most $j$ groups. Extend to $j$ groups if necessary. The other $j(k-1)$ entries weigh at least the sum of that many smallest weights. These groups cannot exceed the top $j$ loads in total, proving $Z_j\ge z_j$. Repeating each load $k$ times gives the exact sum $(k-t)Z_q+tZ_{q+1}$, yielding the bound.
+\end{proof}
+
+To combine runs, let $Q(s)$ be the best lower bound for $s$ changes in the runs processed so far. Start at $Q(0)=0$ with other values unavailable. For a new run with bound $R(t)$ set $Q'(s)=\max_t(Q(s-t)+R(t))$ over feasible counts. The maximum is valid because each split of the changes is possible. Induction gives a lower bound on the global top sum for that shape.
+
+\newpage
+\section{Computing and checking a feasible assignment}
+For each run we fill $k$ rows of $b$ weights in descending order. Assign each row's largest weights to the lightest current groups, following the balancing rule of Vil\`a and Pereira~\cite{balance}. For $k\ge r$ and multiple groups with $k>1$, also try isolating the heaviest weight with the $k-1$ lightest and balancing the rest. Keep the option with the smaller largest load. Since one largest group has at least $r$ slots, its load determines every top sum up to $r$ within that run.
+
+Compute the exact cost of the constructed assignment by Theorem~\ref{rank}. Minimize the resulting upper bounds across all shapes. Separately minimize the lower bounds $C_0+dQ(r)$ across shapes. The true optimum lies between the two results, even if different shapes realize them. Equality certifies optimality. Otherwise the interval quantifies what remains unresolved. Shape enumeration can be expensive. The implementation is intended for modest shape counts or nearly forced sizes.
+
+\paragraph{Independent enumeration.}
+The verifier generates 224 deterministic test instances with two through eight identities. For each, it enumerates labeled-item partitions without a demand-order restriction. It directly scores every choice of exactly $r$ changed identities using the full encoding formula, which suffices by monotonicity. Across 15,236 partitions these scores matched the repeated-load formula. The true minima lay in the computed intervals in all 224 cases. Bounds met in 210 cases. The feasible assignment matched the enumerated optimum even in the 14 uncertified cases. It is not always optimal. For counts $(8,7,6,5,4,2)$ and two triples, row balancing gives loads 17 and 15. Isolating the heaviest gives 14 and 18. The triples $(8,6,2)$ and $(7,5,4)$ attain the average 16, saving 17 bytes for one change without a reason.
+
+\paragraph{Baseline checks.}
+A separate test compared the matrix algorithm against a dense recurrence on 3,000 inputs, including flat portions, irregular jumps, zero demand and large integers. For the first 1,000 it also compared against exhaustive partitions of labeled items, without presorting. All comparisons passed. The size verifier checks all 626 CSV rows against the encoding formula. These tests address arithmetic and combinatorial correctness. They do not establish that a particular client accepts a multi-entry object.
+
+\newpage
+\section{What changes under skewed demand?}
+We use a reproducible synthetic workload $w_i=\lfloor10000/i\rfloor$ for ranks $i=1,\ldots,n$. The comparison policy uses equal-sized groups, with the same number of signatures. For the all-good objective all such assignments have the same cost. The group ceilings here are independent of the 8 KiB planning example.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Issuer & Equal groups & Planned groups & Difference\\
+\midrule
+\multicolumn{4}{l}{$n=512$, $L=32$, $B=64$}\\
+Ed25519&167,158,503&96,627,463&70,531,040\\
+ML-DSA-44&327,728,475&257,197,435&70,531,040\\
+ML-DSA-65&388,112,022&317,580,982&70,531,040\\
+ML-DSA-87&477,634,536&407,103,496&70,531,040\\
+\midrule
+\multicolumn{4}{l}{$n=4096$, $L=64$, $B=128$}\\
+Ed25519&814,138,780&347,942,236&466,196,544\\
+ML-DSA-44&1,019,475,820&553,279,276&466,196,544\\
+ML-DSA-65&1,096,694,360&630,497,816&466,196,544\\
+ML-DSA-87&1,211,175,840&744,979,296&466,196,544\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The smaller ML-DSA-44 example saves 21.52\% of modeled DER bytes, and the larger saves 45.73\%. The largest planned groups contain 31 and 128 entries respectively. The table compares grouping rules under identical counts. It does not measure link performance.
+
+\paragraph{A negative control.}
+Freeze the computed groups. Reassign the same counts in reverse rank order. The exchange proof of Theorem 1 with inequalities reversed shows this maximizes cost over permutations. Equal sizes remain unchanged. With ML-DSA-44, reversed costs are 449,747,125 and 1,738,095,868 bytes. For a mixture of the original and reversed demand vectors, cost is linear. If the planned, equal and reversed totals are $P,E,R$, the break-even reversed fraction is $(E-P)/(R-P)$. It is 36.63\% and 39.35\% respectively. Larger shifts favor equal grouping in these tests.
+
+\newpage
+\section{Changes under a fixed partition policy}
+For a second experiment take ML-DSA-44, no reason field, and $r=1$ or $8$. Use three count vectors, namely all ones, the rank rule in Section 12, and a tiered rule with the first quarter at 100, the second quarter at 10 and the rest at one. The three choices of $(n,L,B)$ are $(64,8,12)$, $(100,10,12)$ and $(512,32,16)$. They have 1,550, 463 and one feasible shape respectively.
+
+All 18 intervals closed. Below, the reference assigns sorted weights consecutively to the all-good optimal sizes in ascending order. Both columns score the worst allowed changes. Rows show selected cases with the rank rule.
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & $r$ & Reference & Certified & Difference\\
+\midrule
+64&8&159,789,690&159,789,690&0\\
+100&1&183,976,167&183,976,167&0\\
+100&8&185,445,664&185,436,621&9,043\\
+512&1&328,303,143&327,903,371&399,772\\
+512&8&332,325,819&329,127,643&3,198,176\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For 100 identities and eight changes, sizes $(3,6,8,11,12,12,12,12,12,12)$ become $(3,5,9,11,12,12,12,12,12,12)$. The gain is under 0.005\%. For 512 identities, all groups have size 16. Balancing the loads reduces the worst total by about 0.96\% for eight changes. Here the additional cost above the all-good baseline falls from 4,597,344 to 1,399,168 bytes. The smaller denominator gives a much larger percentage, and should not be confused with total savings.
+
+The results show that good nominal allocation and accounting for refresh risk address different decisions. A deployment with stable demand may benefit from the former even if it has little reason to optimize the latter. Crossing an actual object limit may matter more than either volume difference.
+
+\newpage
+\section{Prior work and limits}
+\paragraph{Where this study fits.}
+Engberg, Libin and Micali~\cite{eng} describe signing status for multiple certificates together. Pachilakis et al.~\cite{ccsp} study compressed signed collections. D'Onghia, Berbecaru and Lioy~\cite{pki} discuss revocation in post-quantum PKI migration. Our analysis uses ordinary OCSP entries. It connects the encoded cost of a change to a sharp ordering threshold, derives bounds for repeated sizes, and tests where actual signed objects cross a budget. The matrix search and row-balancing methods are established algorithms. The measured limits depend on the encoding profile.
+
+\paragraph{Interoperability comes first.}
+Even two APIs in the same package may differ. The Go OCSP package documents \texttt{ParseResponse} for a single status and \texttt{ParseResponseForCert} for selecting from multiple statuses~\cite{go}. This is a documentation example. We did not test that package or infer its support for any issuer algorithm. The OpenSSL tests establish local status generation, matching and verification under controlled keys. They say nothing about a particular browser, proxy, delegated signer or TLS terminator accepting the same bytes.
+
+\paragraph{When to recompute.}
+Variable serial lengths, extensions, embedded certificates, mixed reason encodings and different identifier hashes can change the increments. Recompute group sizes and check that the extra term is additive before applying the ordering threshold. A client limit below the syntax limit overrides the sizing examples. Replacing certificate groups at every refresh, changing lookups after revocation or assigning a separate cost to cache invalidation changes the objective. None of these decisions should weaken a freshness requirement.
+
+\paragraph{Conclusion.}
+For an operator already able to justify shared responses, the first calculation is the maximum object under the required changes. Next determine the number of signatures needed for that limit. Only then does demand ordering become relevant. The local experiment found a real one-change size crossing, while the workload study found both benefits and reversals. An operational evaluation needs approved counts by certificate, a client compatibility matrix and an actual refresh policy. No individual certificate identifiers are needed in a published evaluation.
+
+\newpage
+\begin{thebibliography}{99}
+\small
+\bibitem{lite} IETF. \href{https://www.rfc-editor.org/rfc/rfc9919.html}{RFC 9919, The Lightweight Online Certificate Status Protocol (OCSP) Profile for High-Volume Environments}. July 2026, especially Section 3.2.1.
+
+\bibitem{ocsp} IETF. \href{https://www.rfc-editor.org/rfc/rfc6960.html}{RFC 6960, X.509 Internet Public Key Infrastructure -- Online Certificate Status Protocol -- OCSP}. June 2013, Sections 2.5 and 4.2.
+
+\bibitem{tls} E. Rescorla. \href{https://www.rfc-editor.org/rfc/rfc9846.html}{RFC 9846, The Transport Layer Security (TLS) Protocol Version 1.3}. July 2026, Sections 4.5.1 and 4.5.1.1.
+
+\bibitem{ext} D. Eastlake. \href{https://www.rfc-editor.org/rfc/rfc6066.html}{RFC 6066, Transport Layer Security (TLS) Extensions: Extension Definitions}. January 2011, Section 8.
+
+\bibitem{fips} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{FIPS 204, Module-Lattice-Based Digital Signature Standard}. August 2024.
+
+\bibitem{x509} IETF. \href{https://www.rfc-editor.org/rfc/rfc9881.html}{RFC 9881, Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Module-Lattice-Based Digital Signature Algorithm (ML-DSA)}. October 2025.
+
+\bibitem{smawk} A. Aggarwal, M. M. Klawe, S. Moran, P. Shor and R. Wilber. \href{https://doi.org/10.1007/BF01840359}{Geometric applications of a matrix-searching algorithm}. \emph{Algorithmica} 2, 195--208 (1987).
+
+\bibitem{part} M. Dell'Amico, M. Iori, S. Martello and M. Monaci. \href{https://doi.org/10.1016/j.ejor.2004.09.002}{Lower bounds and heuristic algorithms for the $k_i$-partitioning problem}. \emph{European Journal of Operational Research} 171, 725--742 (2006).
+
+\bibitem{balance} M. Vil\`a and J. Pereira. A note on \emph{Exact and approximate methods for a one-dimensional minimax bin-packing problem}. \href{https://arxiv.org/abs/1402.1616}{arXiv:1402.1616}, Algorithm 1 (2014).
+
+\bibitem{eng} D. Engberg, P. Libin and S. Micali. \href{https://patents.google.com/patent/US20050154878A1/en}{Signature-efficient real time credentials for OCSP and distributed OCSP}. US patent application publication US20050154878A1, July 2005.
+
+\bibitem{ccsp} M. Pachilakis et al. \href{https://doi.org/10.1145/3392096}{Design and Implementation of a Compressed Certificate Status Protocol}. ACM Transactions on Internet Technology 20(4), article 34 (2020), Section 4.1.
+
+\bibitem{pki} G. D'Onghia, D. G. Berbecaru and A. Lioy. \href{https://doi.org/10.1109/ISCC61673.2024.10733624}{Shaping a Quantum-Resistant Future: Strategies for Post-Quantum PKI}. IEEE ISCC, 1--6 (2024).
+
+\bibitem{go} Go project. \href{https://pkg.go.dev/golang.org/x/crypto@v0.61.0/ocsp}{Package golang.org/x/crypto/ocsp, v0.61.0}. Documentation for ParseResponse and ParseResponseForCert.
+\end{thebibliography}
+\end{document}
