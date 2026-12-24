@@ -1,0 +1,230 @@
+\section{How many rectangular checks survive missing readings?}
+\label{sec:systematic}
+
+A collector can retain all interior counts and a few extra sums to
+cover delivery failures. Here the row and column totals are trusted
+and always available. Only the other readings can go missing, and
+we know which ones are missing. The model allows losses of the
+additional sums themselves. Every surviving reading is exact.
+
+Drop the last row and column of a $w$ by $r$ table and put
+$m=w-1$, $n=r-1$, $d=mn$. The report contains the $d$ interior
+cells followed by $p$ checks. A check sums the cells in $U\times V$
+for arbitrary subsets of the interior rows and columns. The subsets
+need not be contiguous. We call this a systematic design because
+the interior entries appear unchanged. Let $p_e(m,n)$ be the least
+number of rectangular checks for recovery from any $e$ or fewer
+lost readings, uniformly over tables. We assume $m,n\ge2$.
+
+\subsection{A criterion on binary column signatures}
+
+Flatten the interior to a column $x$. The report matrix is
+$[I_d\,\, P^\top]^\top$, where the column $v_{ij}$ of $P$ records
+which checks include cell $(i,j)$. Thus
+\[
+   v_{ij}(t)=a_i(t)b_j(t),\qquad 1\le t\le p,
+\]
+for binary row and column membership words $a_i,b_j$. The
+measurements themselves are ordinary integer sums. For a set of
+missing cells $S$, subtract the known terms from surviving checks
+and solve the resulting system on the columns in $S$.
+Once the interior is known, subtraction from the margins recovers
+the rest of the table.
+
+For two losses the exact criterion is that all signatures have
+weight at least two and are distinct. Indeed one missing cell must
+survive loss of one check. Two missing cells require two nonzero,
+nonproportional columns, equivalent here to two distinct nonzero
+binary words.
+
+For three losses the corresponding rank conditions are
+\begin{enumerate}
+\item every signature has weight at least three,
+\item every two signatures have Hamming distance at least two,
+\item every three signatures are linearly independent.
+\end{enumerate}
+These conditions treat respectively one, two and three missing
+cells. In the middle case, deleting any one check leaves two
+distinct nonzero columns. For the last condition a useful sufficient
+rule is that all words be distinct and have odd weight. A sum of
+three odd-weight words over the field of two elements has odd
+weight and cannot vanish. Binary independence yields an odd minor,
+which is nonzero over the reals. For orders at most three this
+minor has determinant $\pm1$, since a binary three-by-three
+determinant has absolute value at most two.
+
+These rank conditions are necessary for real tables with an
+interior feasible point and for uniform recovery of nonnegative
+integer tables. A rank defect of an integer matrix has a nonzero
+integer witness after clearing denominators. Complete an interior
+difference to zero margins by subtracting each row and column sum
+in the dropped column and row, then placing the grand sum in the
+corner. The positive and negative parts give two feasible tables
+with identical margins and identical surviving readings. In all
+lower bounds below a single missing cell, or a difference of two
+missing cells, suffices. Their zero-margin completions have entries
+in $\{-1,0,1\}$, so even a one-trial binary table can witness the
+obstruction for some margins. Particular margins can be easier.
+
+\subsection{Two losses within one check of the unrestricted optimum}
+
+Let $L_a(k)$ be the least length of a binary word supporting $k$
+distinct choices of weight at least $a$. In particular
+$L_0(k)=\lceil\log_2 k\rceil$ and $L_2(k)$ is the least $p$ with
+$2^p-p-1\ge k$.
+
+\begin{theorem}\label{th:stripe-two}
+For $m,n\ge2$,
+\[
+ L_2(mn)\le p_2(m,n)
+ \le \min_{0\le a\le2,\ a\in\mathbb Z}
+       \{L_a(m)+L_{2-a}(n)\}
+ \le L_2(mn)+1 .
+\]
+If both dimensions are powers of two and at least one is at least
+four, $p_2(m,n)=\log_2(mn)+1$. In contrast $p_2(2,2)=4$.
+\end{theorem}
+\begin{proof}
+Counting available signatures gives the first bound, attained when
+arbitrary binary supports are allowed. For the second, concatenate
+a row word of weight at least $a$ and a column word of weight at
+least $2-a$. A row bit sums its selected rows across all columns.
+A column bit works in the opposite direction. Each bit therefore
+gives a rectangle.
+
+Put $A=\lceil\log_2 m\rceil$, $B=\lceil\log_2 n\rceil$.
+If neither dimension is a power of two, both sides have enough
+nonzero words in lengths $A,B$. The construction uses $A+B$
+checks, while $mn>2^{A+B-2}$ implies $L_2(mn)\ge A+B-1$.
+If exactly one dimension is a power of two, using nonzero words
+on each side costs $A+B+1$, and $mn>2^{A+B-1}$.
+If both dimensions are powers of two, the lower bound is at least
+$A+B+1$. For a side of size $2^B$ with $B\ge2$ there are
+$2^{B+1}-B-2\ge2^B$ words of length $B+1$ and weight at least
+two. Pair these with unrestricted words on the other side.
+
+Finally, in a two-by-two interior, three checks would require
+exactly the four words $011,101,110,111$. Each check would count
+three cells, an impossible rectangle size. Two nonzero bits on
+each side give the matching four checks.
+\end{proof}
+
+For a four-by-four interior take row words $00,01,10,11$ and
+column words $011,101,110,111$. These five checks protect all 16
+interior counts. The example exploits both entire rows and entire
+columns of the interior. None requires the dropped row or column.
+
+\paragraph{Rigidity of the five-check solution.}
+For this four-by-four interior the preceding construction is
+unique up to row, column and check permutations and transposition.
+Here is the finite classification used to prove the claim.
+Each row or column membership word must have at least three
+active bits to contain four distinct subwords of weight at least
+two. Hence there are 16 possible membership words. Enumerate
+their $\binom{16}{4}=1820$ unordered four-row families. For
+each, retain a column word if its four intersections with the
+rows are distinct and have weight at least two. Among four-element
+subsets of these retained words, keep precisely those producing
+16 distinct intersections. The function
+\texttt{classify\_five} finds 20 family pairs. It checks set
+equality with the $2\binom52$ choices obtained by assigning
+two coordinates to the short words, then choosing the orientation.
+
+Thus every minimum rectangular design has check sizes
+$8,8,12,12,12$. Summing the sizes gives 52 incidences, and one
+cell contributes to all five checks. For arbitrary binary supports
+one may instead assign all ten weight-two words and six different
+weight-three words. This gives the minimum 38 incidences since
+only ten weight-two words exist. These counts measure logical
+updates for a table with one event per interior cell. Physical
+write costs depend on batching and implementation.
+
+\subsection{The extra price of a rectangle at three losses}
+
+For unrestricted binary supports let $D(k)$ be the least $p\ge1$
+with $2^{p-1}-p\ge k$. This is the exact three-loss cost for $k$
+cells. Pair all $p$-bit words by flipping their first bit.
+Distance at least two allows at most one selection per pair.
+The $p$ pairs whose final $p-1$ bits have weight at most one
+are forbidden entirely. Conversely all odd words of weight at
+least three give $2^{p-1}-p$ admissible signatures.
+
+For rectangles we can concatenate odd row words and nonzero
+even column words. The concatenations are odd, with weight at
+least three. With $A,B$ as above this uses $A+1$ row bits and
+$B+1$ column bits if $n<2^B$, or $B+2$ column bits if $n=2^B$.
+Exchange the sides if useful. Consequently
+\[
+ D(mn)\le p_3(m,n)\le D(mn)+2 .
+\]
+Indeed if either dimension is not a power of two the construction
+costs $A+B+2$ and $mn>2^{A+B-2}$ gives $D(mn)\ge A+B$.
+For two powers of two it costs $A+B+3$ and $D(mn)\ge A+B+2$.
+
+\begin{theorem}\label{th:stripe-three}
+On a four-by-four interior, three losses cost seven rectangular
+checks. Arbitrary binary supports cost six.
+\end{theorem}
+\begin{proof}
+The unrestricted formula gives $D(16)=6$. For seven rectangular
+checks use the preceding construction with row words
+$001,010,100,111$ and column words $0011,0101,0110,1001$.
+
+Suppose six rectangles work. Let $A_i$ be the set of check indices
+that omit row $i$ and $B_j$ those that omit column $j$. The
+complement of a signature is $A_i\cup B_j$. All 16 unions have
+size at most three, and any two are at distance at least two,
+where distance is the size of the symmetric difference. Within
+each family the four omission sets also have pairwise distance
+at least two, since adjoining a common set cannot increase distance.
+
+Each omission set has size at most two. A set of size three would
+already fix all four unions on its side. If $P$ is a two-element
+set on one side, the four opposite sets must each contribute a
+distinct single element outside $P$. An empty contribution would
+leave the corresponding union at distance at most one from the
+others. The four contributions exhaust the complement of $P$.
+
+If neither family has a two-element set, each consists of four
+singletons. Two families of four singletons on six symbols share
+a singleton. A shared singleton $\{x\}$ cannot coexist with a
+second singleton on either side, because the unions $\{x\}$ and
+$\{x,y\}$ would be at distance one.
+
+We may therefore take a pair $P$ in the first family. Every
+opposite set is nonempty. If the opposite family consists of
+four singletons their complement uniquely determines $P$, so
+the first family has only one pair. Its remaining three sets
+must be singletons outside $P$ by the distance condition. They
+are then shared, which was excluded above.
+
+Thus both families contain pairs and neither has an empty set.
+A singleton on either side avoids all pairs on its own side by
+distance, and avoids all opposite pairs by the contribution rule.
+Since the opposite family covers the complement of each pair on
+the first side, this singleton must be shared. Hence each family
+has at most one singleton and at least three pairs.
+
+At least seven symbols are now counted with multiplicity among
+the four sets of the second family. A repeated symbol $z$ must
+belong to every first-family pair, since each symbol outside
+such a pair is contributed exactly once. It is therefore repeated
+on the first side too, so belongs to every second-family pair.
+No pair can coincide across families by the contribution rule.
+This requires at least six distinct pairs containing $z$ on six
+symbols, where only five exist. This proves impossibility even
+before applying the three-column rank test.
+\end{proof}
+
+\paragraph{Independent finite checks.}
+The program \texttt{systematic.py} enumerates all four-row
+membership families on six checks with word weights at least
+four and pair distances at least two. These necessary tests leave
+2,840 families. Screening opposite words for weight and distance
+within each resulting column leaves 450 candidate family pairs.
+None satisfies all distances. For the five- and seven-check
+constructions the program instead examines each loss set,
+finds a unit minor on its missing cells and reconstructs a test
+array. It covers $1+21+210=232$ and
+$1+23+253+1771=2048$ delivery patterns respectively. The minor
+test is independent of the contents of that array.

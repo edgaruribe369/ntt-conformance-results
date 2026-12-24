@@ -12,6 +12,12 @@ The program asks which information prevents that error and what it costs to reta
 
 ## Current study
 
+**[20 · Can a Missing Interoperability Report Be Recovered?](20-interop-matrices/main.pdf)** · [SQLite collector and code](20-interop-matrices/) · [Prior work](20-interop-matrices/PRIOR-WORK.md) · [Verify](verify-interop.py)
+
+The 28 counters recover every route after any three losses. With four losses a release decision can outlive the full table. The lab separates 1,600 successful authenticated reads from 306 deliberate policy exclusions across five interfaces.
+
+## Related work on repeated inspections
+
 [19 · When Should a Restore Drill Revisit the Same Records?](19-repeat-audits/main.pdf) · [Diagnostic and experiments](19-repeat-audits/) · [Prior work](19-repeat-audits/PRIOR-WORK.md) · [Verify](verify-repeat.py)
 
 The question now includes the cost of deciding what to sample twice. With no persistence premise, independent optimal draws are minimax. For a frozen 80-record inventory the best coordinated schedule reduces worst misses by a factor of about 696 at fixed daily budgets. That factor disappears under complete turnover. These are calculated probabilities for five failures per date.
@@ -36,6 +42,7 @@ Paper 18 classifies binary-counter costs for two quota families and measures how
 | [17 · Additive quotas and timing reports](17-finite-telemetry/main.pdf) | How small can an exact, reversible summary be? | An optimal report for one final bit can still distinguish every passing count vector. Existing summaries can determine a particular percentile without determining the entire curve. |
 | [18 · Delayed counts](18-delayed-counts/main.pdf) | Can the collector decide before full detail arrives? | The answer depends on the local rows still possible, the report arithmetic and the constraints linking workers. |
 | [19 · Repeated inspections](19-repeat-audits/main.pdf) | Does avoiding repeat checks make a clean report more informative? | The answer can reverse when failed identities change even if every archive count stays the same. |
+| [20 · Interoperability matrices](20-interop-matrices/main.pdf) | How many route totals can disappear? | Any three counters can disappear. With four losses, integer bounds and the assignment of counters to files can settle the result. |
 
 ### A common mathematical test
 
