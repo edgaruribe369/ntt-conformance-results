@@ -1,10 +1,14 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 64 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 66 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
 
-**[10 working papers](math-notes-review/)** · [Exact Decisions from Partially Read Attention Blocks](math-notes-review/09-certified-attention/main.pdf) · [Checkpointing Under Deadlines and Write Budgets](math-notes-review/10-replay-budgets/main.pdf)
+**[12 working papers](math-notes-review/)** · [The Critical Write Budget for Checkpoint Recovery](math-notes-review/11-critical-checkpoints/main.pdf) · [How Much Failure Telemetry Does a Quorum Need?](math-notes-review/12-quorum-risk/main.pdf)
+
+Paper 11 resolves a question from Paper 10 about when a larger write quota stops reducing recovery time. Paper 12 asks which failure counts help operators decide how many replicas to use. See the [literature comparison](math-notes-review/PRIOR-WORK-6.md) and [screening of 222 notes](math-notes-review/screening-6.csv).
+
+[Exact Decisions from Partially Read Attention Blocks](math-notes-review/09-certified-attention/main.pdf) · [Checkpointing Under Deadlines and Write Budgets](math-notes-review/10-replay-budgets/main.pdf)
 
 The papers inspired by Notes 140 and 162 ask when a classifier can decide without reading every attention score and how often a job should save its state when failed writes also count against a budget. See the [literature comparison](math-notes-review/PRIOR-WORK-5.md) and [screening of 222 notes](math-notes-review/screening-5.csv).
 
