@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[left=1in,right=1in,top=.92in,bottom=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{How Much Decline Can Missing Key Inventory Readings Hide?}
+\author{Edgar Uribe}
+\date{December 24, 2026}
+\hypersetup{pdftitle={How Much Decline Can Missing Key Inventory Readings Hide?},pdfauthor={Edgar Uribe}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given retained samples of a bounded key inventory and directional change limits, we compute the exact range of peak-to-later-trough decline in linear time and construct compatible histories attaining both endpoints. Before values are known, two separate gaps may hide a peak and trough. For constant integer change limits, the sum of the two largest gap effects, clipped at capacity, is the sharp maximum undercount. An exact formula chooses the fewest sample times meeting a specified maximum undercount. With the original readings available, a second algorithm chooses the fewest timestamps that certify a chosen decline limit. We test it on 430 blocks from two public railway quantum-key-distribution rate series. The rates and native timestamps are observed. The inventory levels, demand, change limits and reporting choices are modeled. The result concerns what these reports can certify under the model and makes no claim about gross withdrawals or unserved demand.
+\end{abstract}
+
+\section{A reporting question for key management}
+A service can retain a sequence of key-store inventory samples without collecting key values or a request log. A large decline from an earlier inventory peak may indicate an operational need to examine replenishment and timing. Periodic samples can miss one or both ends of the decline. Two complementary decisions follow. An auditor with sparse records can ask which declines are still compatible with them. A reporting system can ask how frequently it must sample to limit the largest hidden decline, or which observations it should preserve once it has measured them.
+
+ITU-T Y.3827 addresses quantitative measurement of quantum key distribution network quality of service. ETSI GS QKD 015 specifies control interfaces and information models \cite{itu,etsi}. The time grid and directional change limits here are external assumptions. An operator should derive them from enforced accounting and record the order of events that occur between polls. Telemetry consisting of post-event stock values can see neither intra-tick ordering nor separately identify incoming and outgoing material. This work limits its guarantees to the modeled grid.
+
+\section{The exact interval from retained readings}
+Let $x_i\in\{0,\ldots,C\}$ be the inventory at ticks $0,\ldots,n$. Between consecutive ticks,
+\[
+ -d_i\le x_{i+1}-x_i\le u_i,
+\]
+where $u_i,d_i$ are nonnegative integers and may vary. Let $R_i$ and $D_i$ be the cumulative rise and fall capacities through tick $i$, beginning at zero. A report fixes $x_i$ at selected ticks, called observed ticks. Let $\Delta(x)=\max_{i\le j}(x_i-x_j)$, including $i=j$. This is an inventory drawdown over the finite trace. A count decline is distinct from the subsequent refill and from the number of requests.
+
+The observations are feasible if and only if they are in range and, for every consecutive pair of observations at $a<b$,
+\[
+ -(D_b-D_a)\le x_b-x_a\le R_b-R_a.
+\]
+Necessity follows by summing caps. For sufficiency choose a monotone bridge between each pair by spending the needed rise or fall as early as permitted, then holding. Use constants outside the first and last observations. The same construction proves the minimum possible drawdown is the observed drawdown. A pair of grid ticks in different bridges is bounded by a pair of observations in the same order. Within a monotone bridge the largest fall is its endpoint decline. A constant path covers the empty-report case.
+
+Let $L_i,U_i$ be the feasible least and greatest values at each tick. Each observed value at tick $a$ provides an interval at tick $i$. For $i\ge a$, its bounds are $x_a-(D_i-D_a)$ and $x_a+(R_i-R_a)$. For $i\le a$, they are $x_a-(R_a-R_i)$ and $x_a+(D_a-D_i)$. Intersect all such intervals with $[0,C]$. Every value in the resulting interval is compatible by inserting one additional observation at $i$ and applying the monotone-bridge argument. This also detects infeasible reports. Forward and backward passes suffice. In the forward pass propagate lows by subtracting $d_i$ and highs by adding $u_i$. In reverse propagate lows by subtracting $u_i$ and highs by adding $d_i$. At each step intersect with the bounds already present. The vector $L$ and vector $U$ are themselves feasible because pointwise minima and maxima preserve the directional change inequalities, box and observed values.
+
+\begin{theorem}
+For $i\le j$, the sharp upper bound on $x_i-x_j$ is
+\[
+ \min(U_i-L_j,D_j-D_i).
+\]
+The overall upper endpoint and an attaining pair are computable in $O(n)$ operations. A compatible history attaining the endpoint can also be found in $O(n)$ operations.
+\end{theorem}
+\begin{proof}
+Both terms are necessary bounds. Pin $x_i=U_i$ and $x_j=\max(L_j,U_i-(D_j-D_i))$. The proposed $x_j$ lies in its feasible interval because $U$ is a feasible path. Its rise above $U_i$ is permitted because $L_j\le L_i+R_j-R_i\le U_i+R_j-R_i$. The fall bound holds by construction. Each added observation separately obeys every original observation, and the two added observations obey each other. The monotone-bridge criterion therefore gives a joint witness. The construction also covers $i=j$.
+
+For the scan, $U_i+D_i$ and $L_i+D_i$ are nondecreasing, since both envelope paths satisfy the fall caps. At trough $j$, split previous indices at $U_i+D_i\le L_j+D_j$. On this first part the expression is $U_i-L_j$, so retain the largest $U_i$ so far in that part. On the remaining part the expression is $D_j-D_i$, largest at its earliest index. The split advances monotonically with $j$. Maintain the indices as well as both maxima. Pin the resulting pair and construct the attaining path by the same bridge rule.
+\end{proof}
+Every integer drawdown between the endpoints is attainable. Interpolate continuously between paths attaining the endpoints and choose a point where the real-valued drawdown equals the desired integer. Rounding each stock down preserves the integer bounds, all integer observations and the box. Every rounded pair difference is at most the ceiling of its real difference. A pair realizing the exact integer drawdown keeps that difference after rounding, so the rounded drawdown is unchanged.
+
+Computationally the bound depends on the number of grid ticks or known transition caps. It does not grow with the numerical capacity. Reporting fewer values does not hide the assumptions about the grid or the capacity at each tick.
+
+\section{The longest hidden falling distance before any samples are read}
+Suppose a schedule includes both endpoints. We now bound the largest undercount, the true drawdown minus drawdown of the samples, over every admissible path. Fix a gap $[a,b]$ between consecutive observations. Three effects are useful:
+\begin{align*}
+ p_{ab}&=\max_{a\le i\le b}\min(R_i-R_a,D_b-D_i),\\
+ t_{ab}&=\max_{a\le j\le b}\min(D_j-D_a,R_b-R_j),\\
+ f_{ab}&=\max_{a\le i\le j\le b}\min(D_j-D_i,R_i-R_a+R_b-R_j).
+\end{align*}
+The first bounds a hidden peak above both endpoints. The second bounds a hidden trough below both endpoints. The last bounds a hidden decline whose two extrema lie in one gap, after subtracting the observed decline. For the last expression, $D_j-D_i$ bounds the fall itself. Also
+\[
+ (x_i-x_j)-(x_a-x_b)=(x_i-x_a)+(x_b-x_j)
+ \le R_i-R_a+R_b-R_j.
+\]
+Subtracting the observed drawdown only tightens each of these bounds.
+
+\begin{theorem}
+The sharp worst undercount of a fixed reporting schedule is the lesser of $C$ and the largest of the within-gap effects $f$ and all sums $p_{ab}+t_{cd}$ for an earlier gap $[a,b]$ and later gap $[c,d]$. For constant positive $u,d$ on the whole grid, all three effects on a gap of length $g$ equal
+\[
+ z(g)=\max\{q\ge0:\lceil q/u\rceil+\lceil q/d\rceil\le g\}.
+\]
+Thus the exact worst undercount in the constant case is the sum of the two largest $z(g)$ values, clipped at $C$, with a missing second effect counted as zero.
+\end{theorem}
+\begin{proof}
+For a pair crossing two gaps, both endpoints of the first gap precede both endpoints of the second, allowing the shared endpoint. The observed drawdown is at least the first endpoint maximum minus the second endpoint minimum. The extra contribution is bounded by $p+t$. The within-gap case was proved above. Capacity is an independent upper bound.
+
+To attain a cross-gap sum, hold every observed value at one common baseline. In the earlier gap insert a bump using its available rise then fall, and in the later gap insert a dip using its fall then rise. Reduce their heights if necessary to make their sum at most $C$ and place the baseline at the depth of the dip. The two constructions then fit in the box. For a within-gap witness of height $q\le\min(C,f)$, use a maximizing pair $(i,j)$. Allocate $q$ units of rise between intervals $[a,i]$ and $[j,b]$ in their available amounts, and fall by $q$ in $[i,j]$. Hold all observed values at the amount of rise placed after $j$. The peak is $q$ and the trough is zero. Integer caps permit any integer sum up to the available budget. Both constructions leave observed drawdown zero.
+
+With constant rates, a bump or dip of height $q$ uses at least $\lceil q/u\rceil$ rising ticks and $\lceil q/d\rceil$ falling ticks, which suffice. The within-gap expression reduces to maximizing $\min(d\ell,u(g-\ell))$ over the fall length $\ell$. This gives the same threshold. Any two gaps can be ordered as bump then dip.
+\end{proof}
+
+For varying caps, the largest earlier $p$ and the current $t$ give the maximum ordered cross-gap sum in one pass over gaps. A within-gap scan also takes linear time. For a fixed $j$, find the first $i$ where $R_i+D_i\ge R_j+D_j-(R_b-R_a)$. On the left the limiting rise term increases with $i$. On the right the limiting fall term decreases with $i$. Evaluate the nearest eligible indices on both sides and advance the split monotonically with $j$.
+
+\section{The fewest samples before knowing inventory values}
+Let $N$ be the number of ticks elapsed, positive, under constant positive integer $u,d$. For an additive tolerance $e<C$ define
+\[
+ A(q)=\left\lceil\frac{q+1}{u}\right\rceil+
+      \left\lceil\frac{q+1}{d}\right\rceil-1.
+\]
+This is the largest gap length that hides at most $q$. The minimum number of gaps is
+\[
+ \min_{0\le y\le\lfloor e/2\rfloor}
+ \left[1+\max\left(0,\left\lceil\frac{N-A(e-y)}{A(y)}\right\rceil\right)\right].
+\]
+There is one more sample than gaps. If $e\ge C$ or a rate is zero, the endpoints suffice.
+
+For necessity, take $y$ as the second largest gap effect of any feasible calendar, or zero for one gap. The largest gap effect is at most $e-y$. Its gap length is at most $A(e-y)$ and every other gap length is at most $A(y)$. For sufficiency, a minimizing $y$ gives those gap length budgets, which can be shortened to positive integer lengths summing to $N$. Their combined capacity is at least $N$, and the number of gaps is at most $N$ because all caps are at least one. Every pair of gap effects then sums to at most $e$. The algorithm runs in $O(e)$ plus the time to emit the selected ticks.
+
+For $N=8$ and $u=d=1$, a tolerance of three with capacity above three is feasible using three samples at $(0,7,8)$. Even spacing at $(0,4,8)$ permits undercount four. A single eight-tick gap also permits four. On a grid of 86,400 seconds with illustrative caps of 1,000 units rising and one falling per second and capacity 1,000, a two-unit tolerance requires 43,201 samples. A ten-unit tolerance requires 14,401. These are minimax design examples using a day-long clock, not counts of observed declines.
+
+\section{The fewest samples after the trace is available}
+A different problem arises at the reporting source after measuring the values. Given a limit $B$, choose the fewest retained observations so that every compatible path has drawdown at most $B$. Require both endpoints. Let the candidate observations be a chosen subset of the grid, and keep all original transition constraints.
+
+For a possible gap between candidate ticks $i,j$, condition on their observed values. Summarize its largest possible stock $H_{ij}$, smallest possible stock $L_{ij}$ and exact largest local drawdown $W_{ij}$ using the envelope algorithm. Given consecutive retained observations, the interiors of their gaps are conditionally independent. This independence means any feasible assignments in separate gap interiors can be joined at the observed boundaries. For a valid prior path of retained ticks ending at $i$, let $P$ be the greatest possible past stock. Appending $j$ adds an independent gap. The new path is safe exactly when
+\[
+ W_{ij}\le B\quad\text{and}\quad P-L_{ij}\le B.
+\]
+In that case its greatest possible past stock becomes $\max(P,H_{ij})$. The first condition controls a decline within the gap. The second controls a decline from an earlier peak to a trough in the gap. This comparison includes the shared boundary, whose value is fixed. Every safe subsequence is realized by a succession of these updates.
+
+At a fixed ending index, a prefix using fewer or equal observations and having smaller or equal possible peak dominates the other prefix. Indeed any permitted next gap for the other prefix also permits this one, and the dominance persists after taking a maximum. Thus it is sufficient to keep a frontier of sample counts and possible peaks for each candidate ending index. Each frontier has at most as many entries as there are possible prefix counts. Traceback returns a valid subsequence of minimum count or an infeasibility report. The reference implementation calculates each gap summary by scanning its original grid positions. Its worst-case cost is cubic when all grid positions are candidates. The block study below optimizes each block separately, so its answers do not certify a bound across the entire concatenated record.
+
+\section{Replay on the native railway measurement clocks}
+The two normalized QKD rate files from Weiss's public railway testbed deposit contain 16,555 COW and 11,050 T12 observations \cite{weissdata,weiss}. The recorded timestamps are irregular. We preserve them and apply no interpolation to inventory outside the native grid. We convert each rate to thousandths, hold the earlier value over the elapsed time $h_i$, and model demand at 0.95 normalized units per second. The modeled capacity is 1,200 normalized rate-seconds. Starting full, sum net change over each interval under a supply ceiling of 1.9, floor stock at zero and clip at capacity. Both directional bounds are 0.95 times the elapsed seconds. The stated ceiling did not cut any measured rate values. The archive has no inventory or attempted-service trace. Zero modeled stock carries no lower bound on unserved demand.
+
+For each route we take consecutive blocks of 64 transitions and omit the final incomplete block. We split by the block start's chronological half. Given the full modeled trace within a block, the target is its drawdown plus 120 normalized rate-seconds, capped at capacity. With either selector and both baselines, a report passes only if its exact sharp upper bound is at most that same target. One baseline tries evenly spaced indices at every report count, retaining both endpoints. The other tries nearest feasible native timestamps to equally spaced clock times at every count, with earlier tie-breaking. Both return the first passing count. We sum per-block counts, counting a shared endpoint in both adjoining blocks.
+
+\begin{table}[ht]
+\centering
+\caption{Reports sufficient to certify the same drawdown limits across the modeled railway inventories. Clock times and normalized rates are measured.}
+\label{tab:field}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Route and half & Blocks & Minimum & Equal index & Equal time \\
+\midrule
+COW first & 130 & 2,974 & 3,149 & 3,125 \\
+COW second & 128 & 2,934 & 3,072 & 3,052 \\
+T12 first & 87 & 4,232 & 5,407 & 5,371 \\
+T12 second & 85 & 4,299 & 5,192 & 5,089 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On T12 the exact method uses 21.21\% and 15.52\% fewer reports than equal clock time in the two halves. The COW gains under the same model are 4.83\% and 3.87\%. The equal-time baseline uses fewer total reports than the equal-index baseline in each half. These improvements measure a retrospective compression decision with access to the complete modeled block. They do not estimate an online policy's gains, and the halves are chronological repeats on the same apparatus rather than independent deployments.
+
+\section{Relationship to earlier work and reproducibility}
+The closest earlier inventory note treated only isolated missing ticks in a Cambridge archive \cite{prospects,cambridge}. The present envelope and pairwise result allows arbitrary missing runs and changing transition caps. Apollo served the archive metadata but did not deliver the raw Cambridge file during this replay. We therefore give no new Cambridge result. The railway data test a separate measured timing and generation-rate input, with inventory inferred solely within the explicit replay model.
+
+The envelopes follow classical Lipschitz extension ideas \cite{mcshane}. Stochastic analyses of drawdown address different questions such as the distribution of declines under a specified process \cite{magdon}. Curve simplification also selects subsequences under constraints \cite{imai}. The retained-reading problem here imposes a directional, worst-case bound on pairs of values across every compatible history. Such a constraint couples distinct gaps. The monotone split, two-gap undercount bound, exact minimax calendar, and retained-reading frontier give operational meanings to that constraint. No probability or assumed correction for missing values is needed.
+
+We independently checked 18,316 observational classes against exhaustive feasible histories and checked the formula for each pair. Additional tests checked 3,219 variable-cap sampling cases, 7,425 minimax designs and 1,865 selection budgets. The two independently implemented selectors agree on all 430 modeled railway blocks. The archive provenance includes exact source hashes and the full transformations. A field test could collect consented occupancy readings during a planned replay, freeze the caps and the clock rule before thinning, and check their validity against the retained and full records. If the full trace violates the agreed caps, the reported bound no longer applies. The test kit needs neither key material nor access to a live system.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
