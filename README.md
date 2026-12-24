@@ -1,10 +1,14 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 66 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 68 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
 
-**[12 working papers](math-notes-review/)** · [The Critical Write Budget for Checkpoint Recovery](math-notes-review/11-critical-checkpoints/main.pdf) · [How Much Failure Telemetry Does a Quorum Need?](math-notes-review/12-quorum-risk/main.pdf)
+**[14 working papers](math-notes-review/)** · [The Cost of Retiring Encryption Keys on Time](math-notes-review/13-key-retirement/main.pdf) · [What Does a Clean Restore Drill Certify?](math-notes-review/14-restore-audits/main.pdf)
+
+Paper 13 calculates how much maintenance an encrypted archive needs to retire keys on schedule despite service outages. Paper 14 asks how often a restore drill can report success when at least a specified number of backups would fail. See the [literature comparison](math-notes-review/PRIOR-WORK-7.md) and [screening of 222 notes](math-notes-review/screening-7.csv).
+
+[The Critical Write Budget for Checkpoint Recovery](math-notes-review/11-critical-checkpoints/main.pdf) · [How Much Failure Telemetry Does a Quorum Need?](math-notes-review/12-quorum-risk/main.pdf)
 
 Paper 11 resolves a question from Paper 10 about when a larger write quota stops reducing recovery time. Paper 12 asks which failure counts help operators decide how many replicas to use. See the [literature comparison](math-notes-review/PRIOR-WORK-6.md) and [screening of 222 notes](math-notes-review/screening-6.csv).
 
