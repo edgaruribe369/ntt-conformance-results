@@ -1,0 +1,381 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={What Subset Minima Miss in Quantum Key Storage},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Refill summaries and storage}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\git}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/#1}{#2}}
+\linespread{1.09}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\sffamily WORKING PAPER \quad / \quad 24 DECEMBER 2026}\\[15pt]
+{\LARGE\bfseries What Subset Minima Miss in\\[4pt]Quantum Key Storage\par}\vspace{8pt}
+{\large Edgar Uribe}\\[6pt]
+\small\git{tree/main/weighted-refills}{Code and certificates}\quad
+\git{blob/main/papers/cite/Weighted-Refills.bib}{Bib\TeX}
+\end{center}
+
+\begin{abstract}
+Suppose a planner knows the minimum and maximum refill available to every subset of parallel stores. This determines worst-case overflow for every fixed withdrawal. Does it determine the installed capacity needed to guarantee three batches of service with two unknown refills?
+
+We construct five-store menus for which all these summaries agree, yet the least capacities are 539 and 540 indivisible units at a batch size of 420. For divisible service we solve the entire class sharing one specified table of subset minima. One additional weighted minimum determines the cost exactly. We give a matching causal policy and derive the sharp excess capacity for a finite list of second-stage free-space targets on a particular convex menu. No finite list attains its unrestricted optimum.
+
+The separation is synthetic. Three controls weighted by published optical rates show the opposite behavior. Additional feasible refills leave the cost unchanged in all three. The practical question is which information an inventory planner can discard under a stated model of service.
+\end{abstract}
+
+\section{The planning problem}
+An operator can report the least volume arriving at each store. Reporting the least total for every pair, triple and larger group goes much further. Such a report still omits how a small arrival in one group coincides with a small arrival in an overlapping group. This paper shows exactly how that omission can affect the final service commitment. The numerical difference in our example is modest. Its purpose is to test the sufficiency of an information set.
+
+\newpage
+\section{Model and relation to earlier work}
+Five separate stores start full with a fixed capacity vector $c\ge0$ and total $C=\sum c_i$. At each of three services the controller withdraws $D$ in total, distributed freely across the available stocks. After each of the first two services a vector $p\ge0$ of total $D$ arrives. Each store retains as much as fits. The controller sees past receipts only. Nature may choose any pair from the same nonempty compact menu $M$. There is no expiry, transfer, rate limit or switching cost. We minimize $C$ subject to completing every sequence. Unless stated otherwise, quantities are divisible.
+
+For quantum key distribution (QKD), this models a batch of separate requests that can each use any of several authorized, synchronized inventories at the same endpoints. It assumes that consuming from a given inventory is permissible at both ends. It says nothing about cross-peer substitution, key combination, protocol security, or whether enough volume arrives by a clock deadline.
+
+\paragraph{Earlier bound.}
+The preceding study~\cite{gap} obtained a scalar lower bound and proved it tight when minimizing free-space vectors can be chosen in nondecreasing coordinate order. Write $|z|=\sum_i z_i$ for nonnegative vectors and let $z$ be space available after a withdrawal. A refill leaves free space $(z-p)_+$, with the positive part taken coordinatewise. Put
+\[
+ v(S)=\min_{p\in M}p(S),\quad
+ L(z)=\max_{p\in M}|(z-p)_+|,\quad
+ h(u)=\min_{z\ge0,\ |z|=u}L(z),
+\]
+where $z(S)$ sums the indicated coordinates. Since the sum of positive parts is a maximum over subsets,
+\[
+ L(z)=\max_S\{z(S)-v(S)\}.
+\]
+Also $\max p(S)=D-v(S^c)$. Hence the subset table determines the entire function $L$, including the loss at every potential target. The smaller function $h$ is nondecreasing by coordinatewise removal of space. A worst refill after each service therefore forces at least $D+h(D+h(D))$ capacity. This paper tests the step from that bound to exact feasibility.
+
+\newpage
+\section{What must survive the first refill?}
+Fix $G=C-D$. A first withdrawal $x$ leaves free space $x$, since all stores start full. For a first receipt $p$ put $r=(x-p)_+$. Use $y$ as a coordinatewise upper bound on the free space allowed after the second withdrawal. The precise test is
+\begin{equation}
+ r\le y\le c,\quad |y|\ge D+|r|,\quad
+ y(S)\le G+v(S)\quad\text{for all }S. \label{test}
+\end{equation}
+
+\begin{theorem}
+A fixed installation guarantees completion if and only if some $0\le x\le c$ of total $D$ admits a target satisfying \eqref{test} for every first receipt. The target may depend on that receipt.
+\end{theorem}
+\begin{proof}
+For necessity take actual free space after service two. Its total is exactly $D+|r|$. To leave at least $D$ inventory after every second receipt requires $L(y)\le G$, giving the subset inequalities.
+
+Conversely, store $i$ can supply up to $y_i-r_i$ without exceeding its target, since $y_i\le c_i$. The allowances total at least $D$. Visit stores in any fixed order, taking the smaller of the allowance and outstanding demand. The resulting free space is at most $y$. Monotonicity of positive parts ensures at most $G$ space remains free after the next receipt, so the last batch fits.
+\end{proof}
+
+\paragraph{Why an overlap creates a weighted measurement.}
+Add the last inequalities in \eqref{test} for two subsets $A,B$ covering all stores. The result is
+\[
+ D+|r|+r(A\cap B)\le 2G+v(A)+v(B).
+\]
+Any space still empty in their intersection counts twice. For example, if the intersection is store four, the left side is at least $D+x_3+2x_4-p_3-2p_4$. The next sections show when this particular inequality binds and give a controller that meets it.
+
+\newpage
+\section{One table and a continuum of costs}
+Set $D=140$. Use the five rows below as a reference menu $P$. The data are constructed for the proof. From here on, $134$ denotes the set $\{1,3,4\}$ and similarly for other strings of indices.
+\[
+ P=\begin{pmatrix}
+ 40&28&44&0&28\\
+ 0&40&40&32&28\\
+ 28&43&27&2&40\\
+ 36&0&36&36&32\\
+ 33&40&3&36&28
+ \end{pmatrix}.
+\]
+Let $\mathcal M$ contain every nonempty compact menu of nonnegative rows of total 140 with exactly the same $v(S)$ as $P$ for all 32 subsets. There is no requirement that these menus contain the five rows themselves. Define
+\[
+ T=22/15,\qquad \tau=\min_{p\in M}(p_3+2p_4)-29,\qquad t=\min(T,\tau).
+\]
+Because $v(34)=29$, we have $\tau\ge0$.
+
+\begin{theorem}\label{main}
+For every $M\in\mathcal M$ the exact minimum installed capacity is
+\[
+ \boxed{ C(M)=140+\frac{1232-3t}{31} . }
+\]
+Every value between $898/5$ and $5572/31$ occurs. Selecting the second target requires only the residual free space in store four. Executing the draw still uses local inventories.
+\end{theorem}
+
+To see the range, append the row
+\[
+ q(d)=(30-d,43,29-d,d,38+d),\qquad 0\le d\le2 .
+\]
+At $d=2$ this is row three. At zero the row dominates all subset minima, as can be checked by taking the 32 sums against the matrix above. Interpolation preserves the inequalities. The original rows still realize the minima. The resulting menu has $\tau=d$ since the least weighted sum in $P$ is 31. Taking its convex hull preserves these facts. We next prove the cost formula.
+
+\newpage
+\section{Lower bound for every compatible menu}
+Suppose \eqref{test} holds. The minima on sets $245,135,134,123$ are $56,64,57,72$. Count the first twice and the others once. Each index is covered three times. For every first receipt,
+\[
+ 5G\ge3|y|-305\ge115+3|r|.
+\]
+Thus, writing $m=\max_p |(x-p)_+|$, we obtain
+\[
+ m\le A=(5G-115)/3.
+\]
+The pair $245,134$ covers all stores and overlaps on four. As a result,
+\begin{equation}
+ |r|+y_4\le 2G-27=:W,\qquad y_4\ge r_4. \label{over}
+\end{equation}
+
+From $x(S)\le m+v(S)$ on $15,2,3$ we have
+\[
+ x_1+x_5\le m+28,\qquad x_2\le m,\qquad x_3\le m+3.
+\]
+Subtracting from 140 yields $x_3+x_4\ge112-2m$ and $x_4\ge109-3m$. Since $m\ge x_3+x_4-29$, necessarily $m\ge83/3$, giving $G\ge198/5$.
+
+Now take a receipt attaining the weighted minimum. Using \eqref{over} gives
+\begin{align*}
+ 2G-27&\ge |r|+r_4\\
+ &\ge x_3+2x_4-(29+\tau)\\
+ &\ge192-5m-\tau\ge192-5A-\tau .
+\end{align*}
+Substituting for $A$ yields $31G\ge1232-3\tau$. The two lower bounds cross at $\tau=T$. Together they give the asserted cost floor.
+
+This calculation uses minima attained possibly by different receipts. Only the weighted inequality needs the two contributions evaluated on the same row. Adding $v(34)$ and $v(4)$ separately would give 29 even when the true weighted minimum is 31.
+
+\newpage
+\section{A matching controller}
+For now let $u=t$. We also use the formulas at other $u$ below. Define
+\[
+ g=\frac{1232-3u}{31},\quad W=2g-27,\quad
+ a=\frac{865-5u}{31},\quad b=109-3a,\quad \ell=W-a .
+\]
+Install total $140+g$. The first draw is $x=(a,a,a+3,b,28)$. For the second draw choose between two bounding vectors by linear interpolation. In each row of the table divide both vectors by the denominator shown.
+\begin{center}
+\small
+\begin{tabular}{rrll}
+\toprule
+$u$&Den.& Low vector $Y^-$ & High vector $Y^+$\\
+\midrule
+$-11/8$&8&$(290,317,288,197,253)$&$(290,317,288,197,253)$\\
+0&31&$(1121,1227,1116,762,979)$&$(1132,1216,1083,784,968)$\\
+$T$&15&$(541,593,540,368,473)$&$(552,582,507,390,462)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Between rows interpolate each vector linearly in $u$. The negative row will be needed only for a single fixed target. Give each store at least the largest of its entries in $x,Y^-,Y^+$. Place any excess capacity in store one.
+
+\paragraph{Selection.}
+Observe $r_4$ and set $w=\max(\ell,r_4)$. For $\ell<b$ use
+\[
+ Y(w)=Y^-+\frac{w-\ell}{b-\ell}(Y^+-Y^-).
+\]
+For $\ell=b$ take $Y^-$. Execute the greedy withdrawal in Theorem 1.
+
+\paragraph{What the endpoints certify.}
+For each of the three rows, $0<\ell\le b$, $|x|=140$, and the proposed coordinatewise maxima sum to at most $140+g$. The fourth entries of $Y^-,Y^+$ are $\ell,b$. Both vectors dominate $x$ off coordinate four. Each satisfies
+\[
+ |Y|+Y_4=140+W,\qquad L(Y)\le g .
+\]
+These are direct rational checks using the displayed matrix. The next page gives a complete verification procedure and the remaining argument.
+
+\newpage
+\section{Verification across the continuum}
+For reproducibility the following finite calculation specifies every comparison needed beyond the vector identities. Evaluate it at each row of the preceding table. For each of the 32 subsets $S$, compute $v(S)$ by summing on each of the five reference rows and taking the least. Check
+\[
+ x(S)-v(S)\le a,\qquad
+ Y^-(S)-v(S)\le g,\qquad Y^+(S)-v(S)\le g.
+\]
+For $4\in S$ other than $S=34$, also check
+\[
+ x(S)+b-B(S)\le W-(T-u),\qquad
+ B(S)=\begin{cases}
+ 30+29 & S=134,\\
+ v(S)&\text{otherwise}.
+ \end{cases}
+\]
+Here $p(134)+p_4=p(14)+p(34)\ge59$. For $S=34$ the identity is $x(34)+b-29-u=W$. The function \texttt{corners()} in \texttt{verify.py} checks the inequalities exactly. All comparisons extend between rows by affinity, with the capacity maximum bounded by convexity.
+
+Take $0\le u\le t$. The checks give $|r|\le a$. When $r_4>0$, take $S$ to consist of the positive residuals. Then
+\[
+ |r|+r_4=x(S)+b-p(S)-p_4\le W-(t-u).
+\]
+Indeed the strengthened comparison above suffices unless $S=34$, in which case $p_3+2p_4\ge29+t$ gives the same result.
+
+With $u=t$, $w$ lies between $\ell$ and $b$. The interpolated vector dominates $r$ and satisfies the loss bound. If $w=\ell$, then $|Y(w)|=140+a\ge140+|r|$. Otherwise $w=r_4$ and $|Y(w)|=140+W-r_4\ge140+|r|$. Theorem 1 completes the upper bound and proves Theorem~\ref{main}.
+
+For comparison, $h(140)=83/3$ and $h(140+83/3)=198/5$. The lower bounds follow from the first-stage subset argument and the five-set count. The first draw and low vector at $T$ attain them. The scalar calculation is therefore exact precisely when $\tau\ge T$ in this class.
+
+\newpage
+\section{How many targets must a controller store?}
+The preceding formula selects a vector continuously. Consider a controller limited to a fixed list of $K$ safe second-stage targets. Each listed target must fit the installation and satisfy every last-refill inequality in \eqref{test}. The controller may observe the entire first receipt before selecting one. The actual draw below the target can still depend on local stock. Only the number of certified bounds is restricted.
+
+Set
+\[
+ p(s)=(30-s,43,29+T-2s,s,38-T+2s),\quad 0\le s\le T.
+\]
+Let $M_*$ be the convex hull of $P$ and the two endpoints of this line. The endpoint subset checks place it in $\mathcal M$. All line points have $p_3+2p_4=29+T$. Thus $t=T$.
+
+\begin{theorem}\label{finite}
+For this menu the exact minimum with a list of at most $K\ge1$ targets is
+\[
+ \boxed{C_K=140+\frac{198}{5}+\frac{22}{5(31K-15)} .}
+\]
+\end{theorem}
+\begin{proof}
+For $K=1$ some receipt has $p_4=0$, so the single target needs $y_4\ge x_4$. The receipt with the largest residual forces $y_4\le W-m$. Hence $109-3m\le2G-27-m$, which gives $2G\ge136-2A$ and $G\ge319/8$. The negative row in the table achieves this because $Y^-\ge x$, $|Y^-|=140+a$ and $L(x)\le a$.
+
+For $K\ge2$ let
+\[
+ \epsilon_K=\frac{31T}{31K-15},\qquad u=T-\epsilon_K>0 .
+\]
+The preceding construction at $u$ has $b-\ell=(22+16u)/31=(K-1)\epsilon_K$. Choose the $K$ equally spaced ordinates from $\ell$ to $b$. Round $\max(\ell,r_4)$ upward to the next grid value, keeping grid values fixed. For $r_4>\ell$ the slack $\epsilon_K$ proved above covers the rounding. All other cases use the low target. This gives the claimed upper bound.
+
+\newpage
+\noindent\textbf{Lower bound for a finite list.}
+Suppose $K\ge2$ and a smaller cost is possible. Put
+\[
+ \epsilon=31(G-198/5)/3,\qquad u=T-\epsilon .
+\]
+By Theorem~\ref{main}, $0\le\epsilon<\epsilon_K$ and $0<u\le T$. The letters $x,m$ again refer to the proposed policy, which may be arbitrary. We have $G=g(u)$, $A=a(u)$ and $x_4\ge109-3m\ge b(u)>T$.
+
+For every $p(s)$ on the line, $r_4=x_4-s$. By \eqref{over} the selected ordinate $w=y_4$ obeys
+\[
+ x_4-s\le w\le x_4-s+\epsilon .
+\]
+Indeed $|r|+r_4\ge192-5A-T$ by the weighted lower bound, and $W-(192-5A-T)=\epsilon$. Thus the intervals $[w-\epsilon,w]$ must cover $[x_4-T,x_4]$.
+
+Let $w_{\min}$ be the smallest listed ordinate. Some target must serve the receipt attaining $m$, giving $w_{\min}\le W-m$. Consequently
+\[
+ x_4-w_{\min}\ge109-2m-W\ge109-2A-W
+ =b(u)-\ell(u)=\frac{22+16u}{31}.
+\]
+The smallest interval cannot cover any part strictly above $w_{\min}$. The remaining $K-1$ intervals must cover length at least
+$\min(T,x_4-w_{\min})\ge(22+16u)/31$, because $u\le T$.
+Hence
+\[
+ (K-1)\epsilon\ge\frac{22+16(T-\epsilon)}{31},
+ \qquad \epsilon\ge\frac{31T}{31K-15},
+\]
+a contradiction. This proves Theorem~\ref{finite}.
+\end{proof}
+
+For example, one target costs 179.875 units, two cost about 179.694, and an unrestricted rule costs 179.6. No finite list attains the unrestricted value here. Computing a target by interpolation uses only two endpoint vectors. The result concerns selection from a fixed list, so it gives no lower bound on program memory or on the number of arithmetic operations.
+
+\newpage
+\section{Whole requests and a decision at 539}
+Scale the entries of $P$ and $q(0)$ by three. Restrict each refill to a listed row, allow only integer quantities, and serve 420 requests at each step. Call the menus without and with the extra row $P'$ and $Q'$. Scaling preserves every subset equality. Divisible service is a relaxation of integer service, so the necessary capacities are at least
+\[
+ \lceil 3(898/5)\rceil=539,\qquad
+ \lceil 3(5572/31)\rceil=540 .
+\]
+The table supplies matching integer witnesses. Rows $Y_j$ correspond to the first receipt in row order, with the extra receipt last.
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+& $P'$ & $Q'$\\
+\midrule
+$c$ & $(139,119,108,78,95)$ & $(138,120,108,79,95)$\\
+$x$ & $(83,83,92,78,84)$ & $(85,85,87,79,84)$\\
+$Y_1$ & $(108,113,104,78,95)$ & $(111,117,101,79,92)$\\
+$Y_2$ & $(108,119,108,73,95)$ & $(109,119,108,74,95)$\\
+$Y_3$ & $(108,119,108,73,95)$ & $(104,120,108,73,95)$\\
+$Y_4$ & $(108,119,108,73,95)$ & $(109,119,108,74,95)$\\
+$Y_5$ & $(108,118,108,74,95)$ & $(111,116,99,79,93)$\\
+$Y_6$ & --- & $(109,114,102,79,95)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each row subtract the receipt from $x$ and clip negatives to zero. The result fits the indicated target with at least 420 units of total allowance. After the second draw, testing each possible second receipt leaves at least 420 units in stock. The accompanying replay performs the integer withdrawals on all $25+36$ ordered pairs. This gives sufficiency for both installations.
+
+Thus a budget of 539 passes for one menu and fails for the other, even allowing a redesign of the split. The added mode has a weighted minimum of 87 after scaling, compared with 93 before its addition. A run of favorable observations does not establish a lower bound on that measurement. A planning guarantee requires a justified model of admissible receipts.
+
+\newpage
+\section{Controls using published optical rates}
+The separation need not occur for every summary. We examine three controls from the earlier planning study~\cite{gap}. Table 3 of Zhou et al.~\cite{zhou} gives estimated parallel secure key rates of 76.9, 76.8, 88.3, 75.6 and 77.5 kb/s on C34, C32, C30, C28 and C26 respectively. Their experiment used two transmitters and two receivers with reconfiguration. These are estimates from separate configurations.
+
+Set $D=1$. For each $s=2,3,4$ take every $s$-subset of channels and normalize the rates on that subset to a unit receipt, with zero elsewhere. These activation patterns are modeled. Augment the menu by moving $1/1000$ of the unit from store three to store one on the indicated support.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$s$ & Changed support & Ordered pairs after addition & Cost in both\\
+\midrule
+2 & 13 & 121 & $49/25$\\
+3 & 135 & 121 & $39/25$\\
+4 & 1235 & 36 & $13163/10610$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each new receipt lies outside the original convex hull. A mixture with that support can only use the original row on exactly that support, by nonnegativity and equal support size. Direct substitution in all 32 inequalities confirms the subset minima stay fixed.
+
+\paragraph{Why the costs agree.}
+Write $\rho=1-s/5$. The subsets of size $5-s$ have minimum zero. Averaging their constraints gives $L(z)\ge\rho|z|$. The equal first draw attains $\rho$. For $s=2,3$ the equal second target of total $1+\rho$ attains $\rho(1+\rho)$. For $s=4$ sum the constraints on $1,3,5,24$ to obtain $L(z)\ge(|z|-252/1061)/4$. At total $6/5$ let $h_*=(6/5-252/1061)/4$. The target $(h_*,h_*,h_*,252/1061,h_*)$ attains this bound. In each case the target dominates the first draw, so \eqref{test} holds after adding the remaining capacity to store one. These proofs use only the subset profile and therefore cover every matching menu.
+
+\newpage
+\section{Independent validation}
+A second calculation used physical inventory variables on a tree of receipt histories. A node represents one withdrawal and all policies sharing that history use the same decision. At node $n$ let $u_n$ be available stock and $f_n$ the inventory retained after service. Minimize $\sum c_i$ with
+\[
+ 0\le f_n\le u_n\le c,\qquad \sum_i(u_{ni}-f_{ni})=D,
+ \qquad u_{n p}\le f_n+p .
+\]
+Here $np$ denotes the child reached after receipt $p$. Using upper bounds for available stock permits discarding material. Starting full and keeping all that fits dominates the planned inventory by induction when the planned draws are used. Thus the relaxation preserves feasibility. The programs contain no subset constraints or weighted minima.
+
+\paragraph{Exact checks after a numerical solve.}
+For the five-row menu and 31 menus extended by $q(j/15)$, $0\le j\le30$, the program reconstructs rational primal and dual candidates from numerical solutions. It verifies nonnegativity, inequalities, service equalities, dual signs, dual inequalities and exact objective equality. It replays the draws with physical retention. All 32 checks passed across $31+31\cdot43=1364$ nodes. The largest numerical residual before reconstruction was about $2.73\times10^{-12}$. The rational checks determine acceptance.
+
+\paragraph{Checking the controller.}
+A separate verifier evaluates all subsets at the table corners. It replays 2,196 ordered pairs on a 61-point grid, the 61 integer pairs and the 278 control pairs. For $M_*$ it tests unrestricted selection and lists of sizes 1, 2, 3, 4, 8, 16, 32, 64 and 128. Each setting uses seven generator rows, 501 line points and 500 seeded mixtures, with repetitions allowed. All 10,080 tests passed. A finite sample alone cannot establish the interval covering lower bound.
+
+The scripts use no network or key material. The reference environment was Python 3.12.16 with NumPy 2.3.5 and SciPy 1.17.0 for the independent optimization. The other two verifiers require only the standard library.
+
+\newpage
+\section{Interpretation and limits}
+\paragraph{Mathematical context.}
+The earlier inventory analysis~\cite{gap} draws on the packet-buffering literature. Megiddo~\cite{meg} showed that as an aggregate grows, a selected allocation can decrease for an individual participant. Our loss can also be written as $|z|-D+\max_S\{\max_p p(S)-z(S)\}$ by taking complements. This relates the one-step calculation to maximum coalition excess. We require only its first minimization and nonnegative coordinates. The dynamic question is whether an earlier decision can actually reach the next target.
+
+Preselecting a list of decisions is known as $K$-adaptability~\cite{sub}. Kurtz~\cite{kurtz} gives general bounds for integer decisions. Our target vectors are continuous, and the list restricts the certificates used to authorize a draw. The exact list cost here is specific to $M_*$. Interpolating among decisions is also well established in robust optimization~\cite{multi}. The results here are the matching lower bounds, the particular weighted statistic sufficient for the entire specified class, and the exact cost of a finite list for a particular hull.
+
+\paragraph{Operational reading.}
+ETSI GS QKD 014~\cite{etsi} specifies fields for stored and maximum key counts, key size and endpoint identities. ITU-T Y.3804~\cite{itu} addresses control and management. Recent work on trusted-relay assistance~\cite{relay} studies service continuity with fluctuating supply. None of these references establishes the eligibility, volumes or refill menu assumed here.
+
+A planner should first establish that the unit of demand, eligible stores and accounting intervals are comparable. To compute the weighted statistic, combine counts from the \emph{same} receipt interval before taking a minimum. Stored counts alone need not reveal offered volume when material spills or is consumed. A measured minimum can exceed the true minimum over future conditions. Treating it as a guarantee can understate capacity.
+
+The strongest limitation is the fixed supply model. The proofs assume two independently selectable receipts of known total. Temporal restrictions, expiration, noninterchangeable keys and fixed per-store limits change the feasible set. Extending the overlap argument to longer histories without retaining a full scenario tree remains open.
+
+\newpage
+\section{Conclusion}
+Even a complete table of subset extrema can lose information needed for causal inventory planning. In the class studied, a single weighted minimum restores the exact three-batch answer. The control cases show why this distinction should be checked before asking operators to collect more measurements. The results are mathematical guarantees under explicit assumptions, with no estimated field savings or outage frequencies.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{gap} E. Uribe. \emph{The Cost of Unknown Refills in Parallel Quantum Key Stores}. Working paper, 24 December 2026.
+\git{blob/f2465828ceffcf1d228dc517fe53c1740f8f2c3d/gap-reserve/Gap-Reserve.pdf}{Archived version}, Sections 3--6.
+
+\bibitem{zhou} Y. Zhou et al. Integrated transceiver chip for metropolitan WDM quantum key distributions. \emph{Photonics Research} 14, 4072--4079 (2026), Table 3.
+\href{https://doi.org/10.1364/PRJ.590895}{doi:10.1364/PRJ.590895}.
+
+\bibitem{meg} N. Megiddo. On the nonmonotonicity of the bargaining set, the kernel and the nucleolus of a game. \emph{SIAM Journal on Applied Mathematics} 27 (1974), Example 4.
+\href{https://doi.org/10.1137/0127026}{doi:10.1137/0127026}.
+
+\bibitem{sub} A. Subramanyam, C. E. Gounaris and W. Wiesemann. $K$-adaptability in two-stage mixed-integer robust optimization. \emph{Mathematical Programming Computation} 12, 193--224 (2020).
+\href{https://doi.org/10.1007/s12532-019-00174-2}{doi:10.1007/s12532-019-00174-2}.
+
+\bibitem{kurtz} J. Kurtz. Bounding the optimal number of policies for robust K-Adaptability. \emph{Mathematical Programming} (2026).
+\href{https://doi.org/10.1007/s10107-026-02329-1}{doi:10.1007/s10107-026-02329-1}.
+
+\bibitem{multi} W. Ben-Ameur, A. Ouorou, G. Wang and M. \.Zotkiewicz. Multipolar robust optimization. \emph{EURO Journal on Computational Optimization} 6, 395--434 (2018).
+\href{https://doi.org/10.1007/s13675-017-0092-4}{doi:10.1007/s13675-017-0092-4}.
+
+\bibitem{etsi} ETSI. \href{https://www.etsi.org/deliver/etsi_gs/QKD/001_099/014/01.01.01_60/gs_qkd014v010101p.pdf}{GS QKD 014 V1.1.1}. Protocol and data format of REST-based key delivery API (February 2019), Table 9.
+
+\bibitem{itu} ITU-T. \href{https://www.itu.int/itu-t/recommendations/rec.aspx?lang=en&rec=16313}{Recommendation Y.3804}. Quantum key distribution networks -- Control and management (April 2025).
+
+\bibitem{relay} F. Lauterbach, M. Mehic and M. Voznak. Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply. \emph{Optical Switching and Networking} 62, 100878 (2026).
+\href{https://doi.org/10.1016/j.osn.2026.100878}{doi:10.1016/j.osn.2026.100878}.
+\end{thebibliography}
+\end{document}
