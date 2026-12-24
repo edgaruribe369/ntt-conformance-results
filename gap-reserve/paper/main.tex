@@ -1,0 +1,360 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={The Cost of Unknown Refills in Parallel Quantum Key Stores},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Quantum key inventory}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\git}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/#1}{#2}}
+\linespread{1.09}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\sffamily WORKING PAPER \quad / \quad 24 DECEMBER 2026}\\[15pt]
+{\LARGE\bfseries The Cost of Unknown Refills in\\[4pt]Parallel Quantum Key Stores\par}\vspace{8pt}
+{\large Edgar Uribe}\\[6pt]
+\small\git{tree/main/gap-reserve}{Offline tests and certificates} \quad
+\git{blob/main/papers/cite/Gap-Reserve.bib}{Bib\TeX}
+\end{center}
+
+\begin{abstract}
+A batch of key requests can draw on several authorized stores. The volume arriving before the next batch is known, but its allocation across stores may be revealed only after service. How much extra storage guarantees completion? We compare two controllers that must install a fixed capacity vector before learning any allocation. One sees each refill before choosing its preceding withdrawal. The other sees only past receipts.
+
+For arbitrary refill menus we derive the exact first cost and a lower bound on the second, attained under a checkable condition on optimal free space. For equal refills to any $s$ of $m$ stores, we obtain a sharp supremum of 29.8426\% extra capacity across all sizes and horizons. We characterize precisely when unequal shares first invalidate the equal-rate answer.
+
+Using five published wavelength rates as weights, we certify three modeled menus at every horizon, including separate certificates for indivisible units. With four of five channels active and three refills, the minimum causal reserve rises from 1.248 to 1.25932 batches. The difference changes a decision at 1.25. The result concerns inventory under specified service rules. No field failure probability is inferred.
+\end{abstract}
+
+\section{A choice before the refill}
+Imagine two full stores, each holding one batch. A controller must serve a batch now and another after one refill. Only one store will receive fresh material. If the controller empties the wrong store, the new supply spills entirely. Splitting the withdrawal evenly guarantees room for half a batch at either store. The question is how far the installed capacities can be reduced while keeping a guarantee for every possible refill.
+
+\newpage
+\section{Service contract and information}
+Let $m$ stores have capacities $b_i\ge0$ with total $C=\sum_i b_i$. They start full. At times $j=0,\ldots,k$ serve exactly one unit from any combination of available inventories. Immediately after each service except the last, a refill $p$ arrives. Each $p$ belongs to a finite nonempty menu $P$ of nonnegative vectors with sum one, or to its convex hull. Each store keeps up to its limit and discards overflow. Every sequence is admissible, including repetition. There are no transfers, expiry, withdrawal rate limits or switching costs.
+
+The assignment is across separate requests with identical eligibility. For quantum key distribution (QKD), this requires matching inventories at both ends, common authorization for each eligible pair and agreement on which stored item each request uses. An inactive source can still serve saved material. A request tied to a particular peer or a policy requiring contributions from several paths violates this contract. We do not combine key fragments or prescribe a key management protocol.
+
+\paragraph{Two design problems.}
+The designer fixes $b$ before seeing any sequence. Minimize $C$ subject to completing every batch for every sequence. A causal dispatcher sees only the receipts so far. A dispatcher with foresight may see the entire future. Denote the optima by $C_{\rm on}$ and $C_{\rm off}$. Both optimizations may choose their own fixed installation. The ratio compares two redesigns. It cannot price a forecast upgrade at fixed capacities.
+
+We require a deterministic worst-case guarantee. For such a policy one can construct a difficult sequence one step at a time and then replay it as a fixed sequence. We make no probabilistic independence assumption. A shared unconstrained pool would need just one unit. A system with separate stores may need more even with perfect foresight.
+
+\paragraph{Two stores revisited.}
+For $P=\{(1,0),(0,1)\}$ and $k=1$, foresight needs $4/3$ units, split equally. Empty the receiving store first and take the remaining third elsewhere. A causal dispatcher needs $3/2$ units. Split the first withdrawal evenly, leaving room for at least half of the refill. The next sections prove the two minima.
+
+\newpage
+\section{A scalar measure of unused space}
+Write $z_i$ for the space left free in store $i$ just after a withdrawal. For a nonnegative vector use $|z|=\sum_i z_i$. After receipt the free space becomes $(z-p)_+$ coordinatewise. Define
+\[
+ L(z,p)=\sum_i(z_i-p_i)_+,\qquad
+ h(x)=\min_{z\ge0,\ |z|=x}\ \max_{p\in P} L(z,p).
+\]
+$L$ counts space still free, while the captured volume is $|z|-L(z,p)$. The next withdrawal adds one unit of free space. The minimization ignores any installed split, which makes it useful for lower bounds. The simplex is compact and the objective continuous. Convexity in $p$ gives the same maximum over the convex hull.
+
+\paragraph{Shape of the function.}
+Interpolating two minimizers proves convexity of $h$, since the maximum of the convex losses is convex in $z$. Removing any amount of space from an optimizer cannot increase any loss. Adding $\delta$ space to an optimizer increases each loss by at most $\delta$. Thus $h$ is nondecreasing and 1-Lipschitz. Also $x-1\le h(x)\le x$.
+
+Let $q_i=\max_{p\in P}p_i$ and $H=\sum_i q_i$. Then
+\[
+ h(x)=x-1\quad\Longleftrightarrow\quad x\ge H.
+\]
+Indeed, attaining that lower bound requires capturing every receipt fully. This holds exactly when some feasible $z$ dominates $q$ coordinatewise. At $H$ the only such choice is $q$. The installation $q$ suffices forever. Before service at least one unit is available initially, and after any withdrawal and refill the inventory dominates $p$ because $q\ge p$.
+
+If $H=1$ every receipt is identical and both costs are one. In what follows formulas over $[1,H]$ include this case by the direct argument above.
+
+\newpage
+\section{What one step of advance notice buys}
+\begin{theorem}
+A fixed installation admits service with foresight if and only if
+\[
+ C\ge 1+k\,d(b),\qquad
+ d(b)=\max_{p\in P}\sum_i(p_i-b_i)_+ .
+\]
+Knowing just the next refill before each withdrawal suffices. The least possible cost is the unique solution in $[1,H]$ of
+\[
+ x=1+k(1-x+h(x)).
+\]
+\end{theorem}
+\begin{proof}
+Repeat a maximizing mode. At most $1-d(b)$ is captured in each gap even if the stores are empty, so $C+k(1-d(b))\ge k+1$ is necessary.
+
+Conversely suppose at least one unit remains before service. Given the next $p$, set $t_i=\min(b_i,p_i)$. With current free space $f_i$, first withdraw $(t_i-f_i)_+$ at each store. This is available because $t_i\le b_i$. The sum is at most $\sum t_i\le1$. Complete the withdrawal arbitrarily. Now at least $t_i$ space exists in each store. Capturing $\sum_i t_i$ costs at most $d(b)$ in net inventory over this step, also for mixtures by convexity. After $j$ such steps at least $C-jd(b)\ge1$ remains. This proves feasibility through the final withdrawal.
+
+For $|b|=x$, subtracting the two positive parts gives
+$\sum_i(p_i-b_i)_+=1-x+L(b,p)$. Minimizing the maximum therefore gives $1-x+h(x)$. This function is continuous and nonincreasing, and vanishes at $H$. The strictly increasing left side crosses the right side exactly once, starting weakly below it at one.
+\end{proof}
+
+If $h(x)=\max_\ell(a_\ell x-b_\ell)$ on this interval with $a_\ell\le1$, the feasibility inequality holds exactly when every line passes its test. Consequently
+\[
+ C_{\rm off}=\max_\ell\frac{k+1-k b_\ell}{k+1-k a_\ell}.
+\]
+Here $b_\ell$ denotes a line coefficient, independent of the installed vector.
+
+\newpage
+\section{Dispatch without a forecast}
+\begin{theorem}
+Set $x_0=1$ and $x_{j+1}=1+h(x_j)$. Then $C_{\rm on}\ge x_k$.
+Equality holds if one can select minimizers $z^j$ at $x_j$, for $0\le j\le k$, with $z^j\le z^{j+1}$ coordinatewise at every step.
+\end{theorem}
+\begin{proof}
+Since $h(x)\ge x-1$ and $1+h(H)=H$, the sequence increases weakly and stays below or at $H$. The first withdrawal leaves one unit of space. After withdrawal $j$ with actual free space $w$, select a mode maximizing $L(w,p)$. If $|w|\ge x_j$, then any successful next withdrawal leaves at least
+\[
+ 1+\max_p L(w,p)\ \ge\ 1+h(|w|)\ \ge\ x_{j+1}.
+\]
+Induction forces at least $x_k$ capacity. The choice uses only the observed withdrawal, so it defines a valid sequence for any fixed causal rule.
+
+For the converse install $b=z^k$. Just before withdrawal $j$, maintain $f\le z^j$ and $|f|\le x_j-1$. This holds initially with zero free space. Each coordinate permits a draw up to $z_i^j-f_i$, bounded by actual stock because $z^j\le b$. These allowances sum to at least one. Visit stores in order, drawing up to the allowance or the unmet amount, whichever is smaller. The new free space $w$ satisfies $w\le z^j$. For every subsequent receipt,
+\[
+ (w-p)_+\le z^j\le z^{j+1},\qquad
+ L(w,p)\le L(z^j,p)\le h(x_j)=x_{j+1}-1 .
+\]
+This restores both invariants. No future receipt enters the decision.
+\end{proof}
+
+The nesting condition matters. Solving the scalar problem anew at each step does not establish that existing free space fits inside the next target. We certify this compatibility explicitly for the cases below. For other menus the lower bound survives even if a search for nested targets fails.
+
+\newpage
+\section{How to check an entire curve}
+For a subset $S$ of stores write $z(S)=\sum_{i\in S} z_i$ and $v(S)=\min_{p\in P}p(S)$. The positive coordinates of $z-p$ attain its maximum subset sum. Exchanging two finite maxima gives
+\[
+ \max_p L(z,p)=\max_{S\subseteq [m]}\{z(S)-v(S)\}.
+\]
+Thus each evaluation of $h$ is a linear program with $2^m$ subset inequalities. The following short witnesses avoid trusting a floating-point solver.
+
+\paragraph{Lower witness.}
+Take any probability weights $\lambda_S$ on subsets. Put
+\[
+ a=\min_i\sum_{S\ni i}\lambda_S,\qquad
+ b_\lambda=\sum_S\lambda_S v(S).
+\]
+The maximum is at least this weighted average. Expanding the sum and using $z_i\ge0$ yields $h(x)\ge ax-b_\lambda$ globally.
+
+\paragraph{Upper witness.}
+Supply endpoints $l<u$, feasible vectors of totals $l,u$, and one lower witness tight at both vectors. Convexity gives the matching upper bound at every interpolated vector. Hence the line is exact throughout the interval. A chain of intervals from 1 to $H$ with shared endpoints and coordinatewise nondecreasing vectors simultaneously proves the full curve and the dispatch condition for every finite horizon. The maximum of the lower lines equals $h$ there because at least one is tight everywhere.
+
+\paragraph{Construction and scale.}
+The search queries a linear program near the ends and at intersections of candidate lines. It uses estimated dual weights to propose rational lines, then solves for compatible vectors at all knots jointly. The verifier recomputes the subset minima, weights, exact objective at the knots and coordinate order with fractions. A missed segment or an inaccurate line cannot pass that equality test across the gap. Search need not succeed for an arbitrary input. Enumerating subsets is practical here at $m=5$. For a large menu the same loss can instead be bounded using auxiliary variables $u_{pi}\ge z_i-p_i$, $u_{pi}\ge0$ and $\sum_i u_{pi}\le t$ for each mode, minimizing $t$ at a given $x$.
+
+\newpage
+\section{Exactly when unequal rates matter}
+Suppose each mode has $s$ positive entries, and every $s$-subset occurs as a support. Let $p_*$ be the least positive entry across modes. In the equal case every active entry is $1/s$. Write $r=1-s/m$ and
+\[
+ A_k=\sum_{j=0}^{k}r^j,\qquad B_k=\frac{m(k+1)}{m+ks}.
+\]
+
+\begin{theorem}
+The equal case has $C_{\rm on}=A_k$ and $C_{\rm off}=B_k$. For any shares on these supports, the two expressions are lower bounds. When $1\le s<m$ and $k\ge1$, the exact tests for equality are
+\[
+ C_{\rm on}=A_k\iff p_*\ge A_{k-1}/m,\qquad
+ C_{\rm off}=B_k\iff p_*\ge B_k/m .
+\]
+\end{theorem}
+\begin{proof}
+At total free space $x$, a refill on the $s$ least free stores captures at most $sx/m$. Hence $h(x)\ge rx$. For $s<m$ the inequality in this capture bound is strict at every unequal vector. Equal free spaces attain the bound whenever $x/m\le p_*$, since each active store fills its available space. This proves the causal lower bound by iteration and sufficiency by using equal targets through step $k-1$ and equal capacities $A_k/m$ for the final step. The final target only has to dominate the previous targets and have total $A_k$. It need not minimize $h(A_k)$, since no refill follows.
+
+For necessity, if $A_{k-1}/m>p_*$, even the equal vector cannot reach the capture bound against a mode containing that entry. Compactness then gives $h(A_{k-1})>rA_{k-1}$, so $x_k>A_k$.
+
+Similarly a repeated refill on the $s$ smallest capacities gives $C+ksC/m\ge k+1$. At $B_k$ this forces all capacities equal when $s<m$ and $k>0$. Any active share smaller than $B_k/m$ then spoils equality, while the stated floor suffices by Theorem 1. Equal shares pass both tests. For $s=m$ with equal shares the menu is constant. For $k=0$ both costs are one.
+\end{proof}
+
+\newpage
+\section{A sharp ceiling for the equal case}
+The extra cost can peak at an intermediate horizon. At fixed $m,s$ both $A_k$ and $B_k$ approach $m/s$ as $k$ grows. For a single batch their ratio is one. Across system sizes the following limiting calculation gives a benchmark.
+
+\begin{theorem}
+Over integers $m\ge s\ge1$ and $k\ge0$, the supremum of $A_k/B_k$ is
+\[
+ (1-e^{-y_*})(1+1/y_*)\simeq 1.2984256075,
+ \qquad e^{y_*}=1+y_*+y_*^2,\quad y_*>0 .
+\]
+\end{theorem}
+\begin{proof}
+When $s=m$ the ratio is one. Otherwise take $N=k+1$ and $y=-N\log r>0$. Sum the geometric series and divide by $B_k$:
+\begin{align*}
+ A_k/B_k
+  &=(1-r^N)\left(1+\frac{r}{N(1-r)}\right)\\
+  &=(1-e^{-y})\left(1+\frac1{N(e^{y/N}-1)}\right)\\
+  &<(1-e^{-y})(1+1/y)=F(y).
+\end{align*}
+The strict inequality follows from $e^t>1+t$ for $t>0$. The sign of $F'(y)$ is the sign of $1+y+y^2-e^y$. The power series for $(e^y-1-y)/y^2$ increases strictly from $1/2$ to infinity, giving a unique positive crossing of one at $y_*\simeq1.79328213$. Thus $F$ increases and then decreases. Choose $s=1$ and let $m$ grow with $N/m\to y_*$. Then $-N\log(1-1/m)\to y_*$ and $N(e^{y/N}-1)\to y_*$. These instances approach the stated supremum.
+\end{proof}
+
+The ceiling applies to the specified equal-share family and divisible service. It gives no upper bound here for a different family with arbitrary split refills. The next example tests exactly where this distinction starts to matter.
+
+\newpage
+\section{From published rates to a planning example}
+Zhou et al.~\cite{zhou} report estimated secure key rates for five channels in Table 3. We use the parallel configuration, retaining the published precision.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Channel & C34 & C32 & C30 & C28 & C26\\
+\midrule
+Rate (kb/s) & 76.9 & 76.8 & 88.3 & 75.6 & 77.5\\
+Integer weight $w_i$ & 769 & 768 & 883 & 756 & 775\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The authors used two transmitters and two receivers with wavelength retuning and port reconfiguration. The five estimates do not form a simultaneous five-route demand and supply trace. The article describes underlying data as available on request. We use only the table entries above.
+
+\paragraph{Modeled conversion.}
+For each $s\in\{2,3,4\}$ consider every active set $S$ of size $s$. For $i\in S$ give store $i$ a share $w_i/\sum_{j\in S}w_j$ and zero elsewhere. The next service occurs after one aggregate batch of input. Waiting times can therefore differ by mode. This choice holds total volume constant to isolate allocation. Active sets may change arbitrarily. The service permissions, timing and menu are assumptions introduced for this study.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$s$ & Modes & $p_*$ & First $C_{\rm on}>A_k$ & First $C_{\rm off}>B_k$\\
+\midrule
+2 & 10 & $756/1639$ & $k=6$ & $k=17$\\
+3 & 10 & $378/1207$ & $k=4$ & $k=10$\\
+4 & 5 & $252/1061$ & $k=2$ & $k=4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, the smallest four-way share is obtained by including C28 and omitting C32. With two active sources, the pre-refill target per store at $k=5$ is $0.46112$, just below $756/1639$. A sixth refill raises it to $0.476672$. These switch points use the full-precision ratios of rounded table values. Measurement uncertainty could move them.
+
+\newpage
+\section{A decision at 1.25 batches}
+With four channels active the first lower witness gives all five singleton sets weight $1/5$. Any channel may be absent, so $h(x)\ge x/5$. Equal targets attain the line through $x=1260/1061$. The next witness gives weight $1/4$ to each element of the partition
+\[
+ \{\mathrm{C34}\},\ \{\mathrm{C30}\},\ \{\mathrm{C26}\},\
+ \{\mathrm{C32},\mathrm{C28}\}.
+\]
+The last set receives at least $252/1061$ in any mode. Thus $h(x)\ge(x-252/1061)/4$. The two endpoint vectors in the certificate prove equality on this second segment up to $x=2031132/1688051$. In particular $x_1=1.2$ lies on it, yielding $x_2=1.240622055$ after rounding. Subsequent steps use the remaining witnesses.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$s$ & Refills & Foresight & Causal & Extra capacity\\
+\midrule
+2 & 4 & 1.923077 & 2.305600 & 19.8912\%\\
+3 & 4 & 1.470588 & 1.656649 & 12.6521\%\\
+4 & 4 & 1.190622 & 1.268673 & 6.5554\%\\
+\midrule
+4 & 1 & 1.111111 & 1.200000 & 8.0000\%\\
+4 & 2 & 1.153846 & 1.240622 & 7.5206\%\\
+4 & 3 & 1.176471 & 1.259322 & 7.0424\%\\
+4 & 8 & 1.222418 & 1.277438 & 4.5009\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For three refills at $s=4$, equal shares give $A_3=1.248$. A design budget of 1.25 would suffice. With the weighted menu even the best split at 1.25 cannot guarantee four withdrawals without foresight. Three withdrawals remain feasible. This is a conditional change in the guaranteed horizon. It says nothing about the frequency of a shortfall.
+
+The files certify 4, 5 and 4 linear segments respectively. As $k$ increases both costs approach $H$ by continuity and the unique vanishing of $1-x+h(x)$ at $H$ on $[1,H]$.
+
+\newpage
+\section{Whole keys and a one-unit obstruction}
+Treat one service as $D=1000$ indistinguishable requests, each requiring a separate indivisible unit. For each mode round $Dp_i$ down and allocate the missing units in descending order of remainder, breaking ties in table order. Use only those finite rounded modes. Let $\hat h$ be the continuous function for their normalized vectors, verified independently of the original curve.
+
+Starting at $X_0=D$, suppose the actual integer free volume is at least $X_j$. Reduce it coordinatewise to exactly $X_j$ for the lower-bound argument. This can only decrease each loss. Some rounded mode leaves at least $\lceil D\hat h(X_j/D)\rceil$ empty units before the next service. Hence a valid next lower bound is
+\[
+ Y=D+\lceil D\hat h(X_j/D)\rceil .
+\]
+Sometimes integer structure forces a larger bound.
+
+\paragraph{A parity correction.}
+For $s=2$ let $u=X_j+D-Y$. Attaining worst-case capture at least $u$ at total $X_j$ requires $z_i+z_l\ge u$ for every pair. The C30/C28 refill gives C28 only 461, so C30 must have space at least $u-461$. Among the other four, order the entries $a\le b\le c\le d$. Then $a+b\ge u$ implies $b\ge\lceil u/2\rceil$. Consequently
+\[
+ X_j\ge (u-461)+u+2\lceil u/2\rceil .
+\]
+If this fails, every allocation leaves strictly more than $Y-D$ free against some mode. Increase $Y$ by one and repeat until the test passes. This is a necessary condition only. At $X_8=2494$ the relaxed bound proposes $Y=2509$, or $u=985$. That demands at least $524+1971=2495$ spaces. Thus $X_9\ge2510$.
+
+\paragraph{Matching upper bounds.}
+Use the corrected $Y$ as $X_{j+1}$, omitting the pair test when $s>2$. For every step the supplied integer targets have total $X_j$, increase coordinatewise and yield maximum loss $X_{j+1}-D$. Theorem 2's greedy draw uses integer operations on these targets. This proves attainment, including the extra unit above.
+
+\newpage
+\section{Finite tables for arbitrarily long runs}
+The last target in each integer table has loss equal to its own total minus $D$. Repeating that target preserves the service invariant indefinitely. A longer horizon must also serve every prefix, so it cannot use less capacity. These certificates establish exact minima in the rounded model at every horizon.
+
+\begin{center}
+\begin{tabular}{rrrrrl}
+\toprule
+$s$ & $X_4$ & $X_8$ & Limit & First $k$ & One limiting split\\
+\midrule
+2 & 2306 & 2494 & 2549 & 20 & 504, 504, 539, 496, 506\\
+3 & 1657 & 1698 & 1704 & 12 & 335, 335, 367, 330, 337\\
+4 & 1269 & 1278 & 1278 & 8 & 251, 250, 278, 246, 253\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $s=4$, the totals for zero through four refills are 1000, 1200, 1241, 1260 and 1269. A budget of 1250 units can guarantee three batches. To guarantee four batches the designer needs at least ten more units, with a suitable allocation. For five batches a feasible split in table order is $(251,247,273,245,253)$. The distributor uses the earlier targets as draw limits, even with this larger installed split.
+
+\paragraph{How to reproduce a decision.}
+Select the menu and count the gaps before the last commitment. For divisible service, the function \texttt{online(k)} returns a rational total and capacity vector. The generator \texttt{dispatch} yields one withdrawal before reading each corresponding receipt. For whole units select row $\min(k,K)$ of the integer table, where $K$ is the first limiting index. Use the earlier rows as successive bounds on free space. The inventory replay checks feasibility against the actual stored counts.
+
+The installation comparison assumes that a designer can choose where to place each unit. For already installed capacities a componentwise fit is sufficient for a specific target vector. Failing that fit does not prove impossibility. Other optimal allocations can exist. A total below the minimum, by contrast, rules out every split.
+
+\newpage
+\section{Independent checks and reproducibility}
+The proof uses exact inequalities. We also tested two formulations that operate on stock directly, without calling the scalar recurrence to construct their feasible policies.
+
+\paragraph{Small equal-share systems.}
+The file \texttt{uniform.py} examines 5,257 integer capacity splits with an exhaustive service game. A separate exact linear program checks 12 parameter triples, each with two information patterns and two refill grids. These 48 programs cover 388 paths counted across instances. Half-grid cases include mixtures. Equality of feasible primal and dual objectives verifies the small optima. None of these finite grids proves the result for an entire continuum.
+
+\paragraph{Five weighted stores.}
+For $s=4$, \texttt{scenario.py} enumerates all words of lengths one through four. One installation is shared by every word in each program. Causal decisions coincide for identical observed prefixes. Foresight decisions can depend on the full word. Each child inventory is bounded above by capacity and by retained stock plus the refill. Allowing deliberate disposal in these inequalities preserves feasibility because retaining additional stock cannot prevent a subsequent draw. We replayed every word using maximal retention.
+
+At four refills the causal program has 781 decision nodes and the foresight program 3,125. Both cover the same 625 words. Optimal totals were 1.268672516185244 and 1.190622054665410 respectively. Across the eight programs the maximum checked primal violation, dual violation or objective gap was below $5\times10^{-15}$ locally. These are floating-point diagnostics.
+
+\paragraph{Exact replay.}
+\texttt{checks.py} checks both divisible policies on 2,378 pure words through length three and 270 generated mixture words of lengths 5, 11 and 21. Whole-unit tests cover 23,903 words including 900 longer seeded samples. These are generated cases. The input weights alone come from the optical study.
+
+The accompanying project includes the full witness tables and constructor scripts. Checks ran in Python 3.12.16. The certificate verification uses the standard library. Search and the five-store scenario program used SciPy 1.17.0 and NumPy 2.3.5. The project README gives the exact commands.
+
+\newpage
+\section{Prior work and interpretation}
+\paragraph{The single-source recurrence has a history.}
+Albers and Schmidt~\cite{as} introduced the uniform construction in packet buffering. Bie\'nkowski~\cite{bien} gives a uniform strategy in which a fractional server drains initially full buffers and a unit arrives at a fullest remaining buffer. For equal unit capacities and $s=1$ this is exactly the least-free choice in our lower bound. In particular the geometric decay in the proof of Lemma 2.3 of \cite{bien} anticipates the corresponding recurrence here. We take that calculation as prior work.
+
+Our objective is the least installed capacity that guarantees a specified terminal batch. The designer may resize each store but must choose a single vector before the sequence. We compare that design under two information patterns, allow simultaneous split receipts, identify the exact share floor for equality and give all-horizon witnesses for unequal and rounded examples. The distinction from throughput matters because one missed batch violates the service requirement even if later refills would restore inventory.
+
+\paragraph{Parallel resources.}
+Mukhi, Loho and Abate~\cite{mukhi} use generalized polymatroids to represent aggregate resource flexibility. A sum of individual feasible sets can encode many ways to realize an aggregate schedule. Here a decision made before the next observation must be shared across all continuations. The nested targets give a direct way to show compatibility of those decisions for the menus studied.
+
+\paragraph{Operations.}
+The SwissQuantum field report~\cite{swiss} describes key buffering, and Lauterbach et al.~\cite{relay} study reserve-aware relay assistance under time-varying key supply. Our model holds aggregate receipts fixed to isolate uncertainty about their destination. It does not predict the performance of either network design.
+
+Before using these thresholds an operator would need to verify common eligibility, simultaneous stock accounting at both ends, the minimum input volume between commitments and whether inactive stores remain readable. If a path can stop delivering altogether with no compensating input, $k+1$ units initially may be necessary. A useful empirical test would collect synchronized counts of arrivals, discarded volume and eligible withdrawals by store. No key values are required. A timestamped replay could then test the assumptions that matter most for a particular site.
+
+\newpage
+\section{Conclusion}
+One reliable observation about the next refill is enough to attain the full-foresight capacity in this model. When that observation is unavailable, the designer can use the least positive share to test whether an equal-rate calculation is still exact. Beyond that threshold, a table of free-space targets can provide both a capacity certificate and a dispatch rule. The integer example shows why a fractional solution rounded at the end may miss a binding constraint.
+
+The main open mathematical issue is to characterize the menus that admit nested minimizers. The main empirical issue is whether a proposed deployment really offers the freedom to assign requests across stores. Neither can be settled by adding more synthetic paths to the same scenario tree.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{zhou} Y. Zhou et al. Integrated transceiver chip for metropolitan WDM quantum key distributions. \emph{Photonics Research} 14(9), 4072--4079 (2026), Table 3.
+\href{https://doi.org/10.1364/PRJ.590895}{doi:10.1364/PRJ.590895}.
+
+\bibitem{as} S. Albers and M. Schmidt. On the performance of greedy algorithms in packet buffering. \emph{SIAM Journal on Computing} 35(2), 278--304 (2005).
+\href{https://doi.org/10.1137/S0097539704446268}{doi:10.1137/S0097539704446268}.
+
+\bibitem{bien} M. Bie\'nkowski. An optimal lower bound for buffer management in multi-queue switches. \emph{SODA}, 1295--1305 (2011).
+\href{https://doi.org/10.1137/1.9781611973082.99}{doi:10.1137/1.9781611973082.99}.
+See also \href{https://arxiv.org/abs/1007.1535}{arXiv:1007.1535}, Sec.~2.4, Lemma 2.3.
+
+\bibitem{mukhi} K. Mukhi, G. Loho and A. Abate. Exact characterization of aggregate flexibility via generalized polymatroids. \emph{IEEE Transactions on Smart Grid} 17(3), 2131--2142 (2026).
+\href{https://doi.org/10.1109/TSG.2026.3659513}{doi:10.1109/TSG.2026.3659513}.
+
+\bibitem{swiss} D. Stucki et al. Long-term performance of the SwissQuantum quantum key distribution network in a field environment. \emph{New Journal of Physics} 13, 123001 (2011).
+\href{https://doi.org/10.1088/1367-2630/13/12/123001}{doi:10.1088/1367-2630/13/12/123001}.
+
+\bibitem{relay} F. Lauterbach, M. Mehic and M. Voznak. Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply. \emph{Optical Switching and Networking} 62, 100878 (2026).
+\href{https://doi.org/10.1016/j.osn.2026.100878}{doi:10.1016/j.osn.2026.100878}.
+\end{thebibliography}
+\end{document}
