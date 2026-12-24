@@ -1,0 +1,940 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Should a Restore Drill Revisit the Same Records?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, restore drills, minimax inspection, discrete moments, turnover},pdfsubject={Repeated inspection with archive costs and changing failures}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Repeated inspection under changing failures}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries When Should a Restore Drill\\[2pt]Revisit the Same Records?\par}
+\vspace{6pt}
+{\large Repeated inspection with archive costs and changing failures\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 19 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/19-repeat-audits}{Code, proofs and data} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Repeat-Audits.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+Two clean restore drills can provide very different evidence depending
+on which records are checked twice. We study finite inventories with
+a prescribed number of failed records at each date. The failure sets
+are fixed independently of the inspection draws. For equally costly
+records we give a discrete moment criterion for when independent
+sampling is minimax, and convert a separating polynomial into an
+improved sampling rule. With setup charges and per-archive limits,
+we reduce a frozen inventory to a packing problem and a changing
+inventory to an exact game on pairs of count profiles.
+
+In an 80-record example with five failures on each date, the
+optimal frozen-inventory design reduces worst-case misses from
+2,206 to 3.17 per million two-date campaigns relative to independent
+draws. The same schedule loses its advantage when all failures
+can move. One persistent failed identity suffices for a strict
+improvement in this instance. A single bit recording whether any failure persists, together with the archive totals, resolves the retrospective ranking of the two strategies. In a smaller clustered model we
+give a sharp probability threshold for a five-percent guarantee
+when any change is possible but rare. We also derive the optimal joint risk of authorizing a drill after a run of stable inventories and then missing every failure. We test the schedule and
+validation code in 20,032 campaigns over generated encrypted
+snapshots. The rare-event guarantees come from counting and
+dual certificates. The measurements check implementation behavior.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Minimax sampling, finite populations, moment
+problems, integer packing, coordinated surveys, recovery validation.
+
+\section{What did the second inspection add?}
+
+A recovery team has two opportunities to test an archive. It can reuse
+the same fixtures to check continuity, draw again to obtain fresh
+evidence, or coordinate the two lists to reach as many distinct
+objects as possible. If an old image remains stale, repeating its
+successful neighbors wastes coverage. If yesterday's healthy
+objects can become stale today, a rule that never returns to them
+can be expensive.
+
+Paper 14~\cite{paper14} asks how much evidence a single clean drill
+supplies against a fixed defective inventory. Its repeat calculation
+uses independent draws. We optimize their dependence, retain the
+hard budget on each date, and allow the failed set to change.
+The question arose from two earlier motivations. Anthropic's
+Note 204~\cite{note204} studies what a small number of reads can
+establish in locally testable codes. Note 14~\cite{note14} makes
+standards executable for specification-level tests. Our study works
+with finite records and application validation. It uses neither an
+error-correcting code assumption nor a claim about the strength of
+a cryptographic primitive.
+
+A clean report means that every scheduled record was checked and
+all passed. A \emph{miss} is a pair of clean reports when a specified
+failure condition holds. The probability is over the choice of
+the inspection lists. It is not the posterior probability of a
+bad inventory after two clean reports. It also says nothing about
+a failure that occurs between the snapshots and disappears before
+the next one. Section~\ref{sec:static} explicitly examines a different,
+permissive reporting rule for lost results.
+
+\subsection{One mean can hide a factor of three}
+
+Take four objects, two failed at each date and two inspected at each
+date. Let $j$ count inspected objects common to the dates and $h$
+the overlap of the failed sets. Given $j$, draw uniformly from all
+ordered sample pairs with that intersection. To miss every failure
+each sample must be exactly the two good objects on its date.
+The two good sets have overlap $h$. For $j=0,1,2$ there are
+respectively 6, 24 and 6 ordered pairs. The worst miss probability
+under unrestricted change is therefore
+$\max\{q_0/6,q_1/24,q_2/6\}$, where $q_j$ is the sampling
+probability assigned to overlap $j$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Policy & $(q_0,q_1,q_2)$ & Mean overlap & Worst miss\\
+\midrule
+Repeat one object & $(0,1,0)$ & 1 & $1/24$\\
+Repeat both or neither & $(1/2,0,1/2)$ & 1 & $1/12$\\
+Independent draws & $(1/6,2/3,1/6)$ & 1 & $1/36$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each object also has the same marginal inclusion probability on
+each date under every row. An implementation test limited to these
+margins and the mean repeat count would accept all three. Their
+worst risks differ by a factor of three. The full distribution of
+overlap is part of the specification.
+
+\subsection{Three different assumptions about change}
+
+A lower bound on the number of persistent failures restricts
+\emph{every} history. An upper bound on the probability of any
+change permits a rare complete replacement. An unrestricted
+history allows the two failure sets to be unrelated. We treat
+these as different contracts. In each case failure identities are
+exogenous to the inspector's random choices. Every outcome is a
+fixed binary property of a record on a particular date. A schedule
+that itself changes an outcome, for example through resource
+contention, requires a different model. We permit a clean verdict
+only after all required successes, so a procedure that never
+declares clean is outside the optimization.
+
+\input{overlap.tex}
+\input{static.tex}
+
+\section{When yesterday's failure can move}
+
+A failure that moves between dates can fall outside each date's
+sample even when their union is the entire inventory. We keep the
+archive costs of Section~\ref{sec:static} and give the two dates
+equal budgets. Write $F,G$ for the sets of exactly $k$ failures
+on the two dates. The replacement count is
+$D=k-|F\cap G|$. Moving three failures from one archive to three
+others costs three replacements. Moving them to different records
+in the same archive also costs three. We first require $D\le d$
+on every history.
+
+\subsection{A count that retains the missing information}
+
+Write $s_i=(a,b,c)$ for a pair of samples from archive $i$.
+There are $a$ checks on the first date, $b$ on the second, and
+$c$ identities in both. Similarly write $x_i=(u,v,h)$ for the
+two failure sets. A triple is feasible precisely when the first
+two entries are in $[0,n]$ and
+$\max(0,a+b-n)\le c\le\min(a,b)$, with the same test for $x_i$.
+All entries are integers. The entire schedule must obey both
+budgets and caps. A history obeys $\sum u_i=\sum v_i=k$ and
+$\sum h_i\ge k-d$.
+
+Let $g=n-u-v+h$ be the count good on both dates. For a fixed
+local history, a uniform pair with the prescribed sample triple
+has probability
+\[
+ L_n((a,b,c),(u,v,h))=
+ \frac{\displaystyle\binom gc
+  \sum_{z=0}^{a-c}\binom{g-c}z\binom{v-h}{a-c-z}
+                   \binom{n-v-c-z}{b-c}}
+ {\displaystyle\binom nc\binom{n-c}{a-c}\binom{n-a}{b-c}}
+\]
+of two clean outcomes. Set the expression to zero if $g<c$.
+An impossible binomial choice contributes zero. The denominator
+chooses the shared, first-only and second-only checks in order.
+The shared checks must all be good twice. Among the first-only
+checks let $z$ be good twice. The rest must be good only on the
+first date. Of the $n-v$ good on the second date, exactly $c+z$
+are then unavailable for second-only checks.
+
+For lists $S=(s_i)$, $X=(x_i)$, let $\bar X$ reverse both dates
+in every archive simultaneously. Define
+\[
+ A(S,X)=\frac{\operatorname{per}[L_n(s_i,x_j)]_{i,j=1}^{m}}{m!},
+ \qquad
+ R(S,X)=\tfrac12\{A(S,X)+A(S,\bar X)\}.
+\]
+The permanent sums products over all bijections without signs.
+It averages over archive names after independent relabeling within
+each archive. Averaging both orientations permits us to store just
+one of $X,\bar X$, and likewise one orientation of $S$. Reversing
+dates in selected archives separately would generally violate a
+budget or change a daily failure total.
+
+\begin{theorem}[Two-date reduction]
+Let $\mathcal S$ and $\mathcal X_d$ contain one representative of
+each feasible schedule and history under archive permutations and
+global date reversal, expressed by triples. We may keep only
+schedules that permit no additional check on either date. Then
+\[
+ W_d=\min_{p\in\Delta(\mathcal S)}
+          \max_{X\in\mathcal X_d}\sum_S p_S R(S,X)
+\]
+is the least possible worst miss probability under $D\le d$.
+\end{theorem}
+\begin{proof}
+With the random seed fixed, follow the schedule for which every
+observation succeeds. A miss occurs exactly when the two sets
+on that branch avoid $F,G$ on their respective dates. Adding a
+feasible check cannot create a miss. Repeated checks of the same
+identity within a date are redundant. Between dates they are
+permitted. Within an archive the four cells of a pair of sets
+have sizes fixed by its triple, so one permutation maps any pair
+with that triple to any other. Average a schedule over these
+permutations, the archive bijections and the two orientations.
+Every transformed history is feasible, hence the largest risk
+cannot increase. This gives exactly $R$. Conversely the same
+randomizations implement each row and any mixture of rows.
+\end{proof}
+
+The result also covers at least $k$ failures per date with
+at least $k-d$ in common. Retain $k-d$ common failures and extend
+each retained set to size $k$. Removing failures can only raise
+the miss probability. For a policy forbidden to revisit an
+identity, adding a check can conflict with a future date.
+We verify that restricted game separately without pruning.
+
+\subsection{A benchmark that no coordination can beat}
+
+\begin{theorem}[Unrestricted changes]\label{th:free}
+Let $v$ be the minimax miss probability for one date. With
+independent feasibility budgets across $T$ dates and unrestricted
+sequences of failure sets, the minimax all-clean probability is
+$v^T$. Each date may use the same one-date optimal law with
+fresh independent random choices.
+\end{theorem}
+\begin{proof}
+For every fixed history the independent strategy misses with
+probability at most $v^T$. For the reverse inequality take a
+one-date dual distribution on failures guaranteeing miss
+probability at least $v$ for every deterministic feasible list.
+It exists by finite minimax duality. Draw an entire failure
+history in advance from the product of these distributions.
+For every fixed seed the clean branch specifies a deterministic
+list for each date. Its miss probability under that history
+distribution is a product of factors at least $v$. Averaging over
+seeds gives a lower bound of $v^T$, and at least one history
+attains or exceeds that average.
+\end{proof}
+
+The product law is a proof device. The result needs no assertion
+that failures in real archives are independent across dates.
+The independent inspection rule has worst risk $v^2$ even when
+$d=0$, since a one-date maximizing failure set can be repeated.
+
+
+\section{Two inventories where the policy changes}
+
+\subsection{The 80-record calendar under turnover}
+
+We keep the six union weights of Section~\ref{sec:static}. A
+union can have several daily packings with different behavior
+under turnover. To fix the experiment we specify the exact ones
+below. For compactness \texttt{430} means four checks on the
+first date, three on the second, none repeated. The ten triples
+are shuffled as a block list, identities are permuted within
+each archive, and a fair coin decides whether to reverse the
+two dates globally. Divide the weights by 118,263.
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Calendar before randomization & Weight\\
+\midrule
+\texttt{050 430 430 440 440 440 440 440 520 520} &80,640\\
+\texttt{050 440 440 440 440 440 440 440 440 500} &8,820\\
+\texttt{330 330 330 330 330 440 440 440 440 440} &10,968\\
+\texttt{150 250 430 430 430 430 430 430 430 440} &7,320\\
+\texttt{020 440 440 440 440 440 440 440 520 530} &35\\
+\texttt{150 330 330 430 430 430 430 440 440 440} &10,480\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each replacement limit we average $R$ over the six calendars
+and take the maximum of that average over admitted histories. The final two columns are misses per
+million two-date campaigns. The counts are cumulative. Exactly
+five identities fail on each date.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Limit $d$ & Minimum persistent & Histories & Calendar & Independent\\
+\midrule
+0 &5&7   &3.17     &2,206.33\\
+1 &4&36  &27.36    &2,206.33\\
+2 &3&121 &248.96   &2,206.33\\
+3 &2&296 &897.46   &2,206.33\\
+4 &1&528 &1,972.48 &2,206.33\\
+5 &0&718 &3,764.61 &2,206.33\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{corollary}
+For these costs and failure counts a strict improvement over
+independent one-date optima exists exactly when at least one
+persistent identity is required in every history.
+\end{corollary}
+\begin{proof}
+For $d=4$ the calendar's maximum is
+$17779213/9013616640 < (108951/2319508)^2$. Every smaller family
+inherits the strict inequality. Theorem~\ref{th:free} applies
+at $d=5$.
+\end{proof}
+
+The corollary locates the switch without solving the intermediate
+games. The displayed calendar is optimal at $d=0$. Its values
+for $1\le d\le4$ are achievable upper bounds on $W_d$.
+For $d=5$ an extremal history has eight empty triples and
+\texttt{110 440}. The failing archives keep the same counts while
+all five failed identities move. An archive-level count monitor
+would report no change. This distinction matters even with
+perfectly accurate counts.
+
+\paragraph{Two computations of the table.}
+The primary evaluator removes one archive at a time, weighting
+possible matches by their remaining multiplicity. A separate
+program regenerates the history classes, counts good sample
+pairs with binary masks, and evaluates the permanent by
+inclusion--exclusion over subsets of columns. It uses frozen
+fractions for both strategies and reads neither the optimizer
+nor its packing routine. It checks all 1,436 probabilities in
+\texttt{large.csv}. This is an independent algorithmic check
+within the project. External replication remains open.
+
+\subsection{A controlled example with exact optima at every step}
+
+For $(m,n,s,L,B,k)=(4,4,2,3,11,3)$ the one-date optimum is
+$5/16$, attained by relabeling the depths $(2,2,1,0)$. The
+two-date reduction gives 129 schedule classes and 43 history
+classes. We solve four games. The single-shape column permits
+uniform relabeling and reversal but forbids mixing different
+lists of triples. The last column is the risk of using the
+\texttt{fixed} lottery designed for unchanged records.
+\begin{center}
+\small
+\begin{tabular}{@{}rrlll@{}}
+\toprule
+$d$& Histories & Optimal $W_d$ & Best single shape & Fixed lottery\\
+\midrule
+0&3& $1/72$ & $1/64$ & $1/72$\\
+1&12& $7/276$ & $7/256$ & $127/4608$\\
+2&27& $35/432$ & $21/256$ & $25/288$\\
+3&43& $25/256$ & $7/64$ & $5/16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $d=0,1,2$ the following two-atom lotteries attain the optima.
+For $d=3$ draw the optimal one-date schedule twice independently.
+\begin{center}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$d$ & First shape & First mass & Second shape\\
+\midrule
+0&\texttt{030 030 300 300}&$8/9$&\texttt{010 100 130 310}\\
+1&\texttt{030 030 300 300}&$62/69$&\texttt{000 030 310 310}\\
+2&\texttt{020 120 200 210}&$32/33$&\texttt{000 120 210 220}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lower bounds can be checked without running a linear program.
+For $d=0$ assign failure histories \texttt{000 000 000 333}
+and \texttt{000 111 111 111} masses $1/9$ and $8/9$.
+For $d=1$ use \texttt{000 000 000 332} and \texttt{010 100 111 111}
+with masses $5/69$ and $64/69$. For $d=2$ use only
+\texttt{000 000 020 311}. Evaluating every schedule against
+these distributions gives minima $1/72$, $7/276$ and $35/432$.
+The upper inequalities follow by evaluation against all admitted
+columns. The independent program sums over all 24 bijections
+in each orientation to check the 5,547 entries.
+
+The optimum when no record may be repeated and changes are
+unrestricted is $1179/11168$, strictly above $25/256$.
+The verification includes all 283 feasible disjoint classes,
+including ones that leave budget unused. Thus a policy of
+maximum separation can be costly even after optimizing everything
+else. The fallback to two independent draws requires permission
+to inspect an object twice.
+
+
+\input{reports.tex}
+
+\section{Rare changes without a persistence promise}\label{sec:rare}
+
+A different service contract supplies a bound $\beta$ on the
+probability that the two failure sets differ at all. A complete
+relocation may occur within that probability budget. We retain
+exactly three failures per date in the smaller example. All
+probabilities in this section concern the specified population
+of campaigns with these failure counts.
+
+For a lottery $p$ let $s_p$ be its largest miss probability on a
+static history and $t_p$ the largest over all histories. For any
+source law with $\Pr(D>0)\le\beta$ the worst possible average is
+\[
+ \ell_p(\beta)=(1-\beta)s_p+\beta t_p,\qquad
+ V(\beta)=\min_p\ell_p(\beta).
+\]
+Indeed the law can be written as $1-\beta$ mass on static
+histories plus $\beta$ mass on unrestricted histories. Any unused
+change allowance can be filled with static mass. For a fixed $p$
+each part can concentrate on its own worst history. Thus an
+equivalent finite game has one column per pair of a static and an
+unrestricted history, with the corresponding convex combination
+of their payoffs.
+
+\subsection{An exact decision boundary}
+
+\begin{theorem}[Five-percent criterion]\label{th:five}
+For the $4$ by $4$ inventory with date budget 11, setup 2, cap 3
+and three failures per date, a worst mean miss probability of
+at most $1/20$ is attainable if and only if $\beta\le8/45$.
+\end{theorem}
+\begin{proof}
+Use the lottery named \texttt{robust} in the implementation.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Sample triples & Probability\\
+\midrule
+\texttt{020 120 200 210} & $4/7$\\
+\texttt{000 110 220 220} & $1/7$\\
+\texttt{020 110 200 220} & $2/7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Evaluating the three static columns and then all 43 columns
+gives $s_p=1/28$ and $t_p=13/112$. Its bound is
+$(4+9\beta)/112$, equal to $1/20$ at $\beta=8/45$.
+
+For the reverse inequality give total mass $37/45$ to the static
+histories below, in the indicated conditional proportions.
+Assign the remaining $8/45$ to \texttt{000 000 030 300}.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Static failure triples & Conditional mass\\
+\midrule
+\texttt{000 000 000 333}&$17/185$\\
+\texttt{000 000 111 222}&$96/185$\\
+\texttt{000 111 111 111}&$72/185$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Relabel uniformly. The smallest payoff against this law over
+the 129 rows is $1/20$. These are finite rational inequalities,
+checked by \texttt{analysis.py} with the local formula and
+independently from masks. For any larger allowance mix this law
+with positive mass $\lambda=(\beta-8/45)/(1-8/45)$ on the product
+dual law of Theorem~\ref{th:free}. Its admissible change probability
+is at most $\beta$ and every plan costs at least
+$(1-\lambda)/20+\lambda\,25/256>1/20$.
+\end{proof}
+
+\subsection{How to check the entire curve}
+
+The value is nondecreasing and concave as a lower envelope of
+nondecreasing affine functions. It is piecewise linear because
+the feasible region in $(p,s,t)$ given by the simplex,
+$s\ge p^\top R_{\cdot X}$ for static $X$ and
+$t\ge p^\top R_{\cdot X}$ for all $X$, with $0\le s,t\le1$,
+is a fixed compact polytope. Each objective has a minimizing
+vertex. This also provides an exact way to price better
+information about stability.
+
+\begin{figure}[htbp]
+\centering
+\input{frontier.tex}
+\caption{Optimal probability of two clean reports in the smaller
+inventory as the bound on change increases. The top horizontal
+benchmark uses independent one-date optima. The marked point
+is the last feasible five-percent guarantee.}
+\label{fig:frontier}
+\end{figure}
+
+We solved at the endpoints and then at intersections of candidate
+lines. To verify the answer one need not trust this search.
+The file \texttt{frontier.json} contains 18 checked parameter
+values and 17 closed intervals. Each interval carries one feasible
+lottery. At each endpoint a dual law guarantees the matching
+value against every row. A convex mixture of the two endpoint
+laws respects the interpolated change allowance and supplies the
+chord as a lower bound. The single lottery gives that same chord
+as an upper bound throughout. Combining adjacent identical lines
+leaves nine pieces.
+
+The robust lottery attains the optimum throughout
+$[12/71,16/27]$. It need not be the best plan outside that
+interval. For example, at $\beta=0$ the fixed plan costs $1/72$
+and the robust plan costs $1/28$. For $\beta\ge15/16$ the
+independent optimum is already minimax. The final flat segment
+means that modest improvements in a weak stability bound may
+have no decision value at this budget.
+
+
+\section{What can a run of stable inventories justify?}
+
+Suppose a team has $r$ prior paired censuses, each revealing
+every failed identity on both dates. Each pair and the next pair
+are independent draws from the same unknown law on histories
+with the specified daily counts. Write $b=\Pr(D>0)$ for its
+actual change probability. Fix $r$ in advance. A policy must
+issue a two-date inspection plan exactly when all $r$ censuses
+showed no change within their pair. Otherwise the team defers
+to a separate review. Call this event of issuance $I$ and a
+miss on the new campaign $M$. The census cost is outside the
+daily budget. These data could come from a controlled validation
+program. They cannot be replaced by $r$ partial clean drills.
+
+\subsection{A reduction from historical selection to a single curve}
+
+\begin{theorem}[Mandatory issuance]\label{th:gate}
+For the finite two-date game, the minimum over policies of the
+worst joint probability $\Pr(I\cap M)$ over such laws is
+\[
+ J_r=\max_{0\le x\le 1}(1-x)^r V(x).
+\]
+The plan on issuance can be chosen independently of the census
+identities. The lower bound permits arbitrary use of those
+identities. Take the multiplier to be one for $r=0$.
+\end{theorem}
+\begin{proof}
+At any $x$, use a dual distribution attaining $V(x)$ with
+change probability at most $x$. Apply uniform relabeling to
+lift it to actual histories. Draw all past and future pairs
+independently from that law. Then $\Pr(I)\ge(1-x)^r$. Given
+any past that triggers issuance, the next draw still costs at
+least $V(x)$ against any selected schedule lottery. Maximizing
+gives the lower bound.
+
+For the upper bound, $r=0$ uses the optimum at $x=1$. If
+$V(1)=0$ the claim is immediate. Otherwise for $r>0$ choose a
+maximizer $x<1$. At $x=0$ take the first supporting policy
+of the piecewise linear curve. Its slope $d$ satisfies
+$d\le rV(0)$ by the right derivative. At an interior maximizer,
+the one-sided derivatives satisfy
+\[
+ V'_+(x)\ \le\ rV(x)/(1-x)\ \le\ V'_-(x).
+\]
+Mix the plans active immediately to the left and right so that
+their affine upper bounds have average slope $d=rV(x)/(1-x)$.
+A fixed convex combination of these bounds still bounds the
+corresponding randomized plan, since a maximum of an average
+does not exceed the average of the maxima.
+
+Write the resulting upper line as $s+db$, where $s,d\ge0$.
+Against a law with actual change probability $b$, the joint
+loss is bounded by $(1-b)^r(s+db)$. Its derivative on $(0,1)$
+has the sign of
+$d-rs-(r+1)db$. This gives a maximum at $x$, including the
+boundary case above, and the line equals $V(x)$ there.
+\end{proof}
+
+The construction only needs the adjacent optimal schedules.
+On a segment $s+dx$ with $d>0$ and $r>0$, clip
+$(d-rs)/((r+1)d)$ to the segment and compare candidate values.
+For a horizontal segment use its left endpoint. The program
+\texttt{gate.py} also checks the resulting mixed plan against
+all 43 history classes, and independently checks the lower
+law against every feasible maximal schedule class.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+Prior pairs $r$ & Maximizing $x$ & $100J_r$ & Exact value where short\\
+\midrule
+0&1&9.7656&$25/256$\\
+1&$5/18$&4.1915&$169/4032$\\
+2&$12/71$&3.4041&$24367/715822$\\
+3&$8/59$&2.8736&$2785671/96938888$\\
+16&$49/7361$&1.3980&see exact output\\
+$19$ or more&0&1.3889&$1/72$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $r=2$ a corner matters. In order, the shapes
+\texttt{000 120 210 220}, \texttt{020 020 300 310},
+\texttt{020 110 200 220} and \texttt{020 120 200 210}
+have weights $(490,1518,711,1470)/4189$. At the other extreme
+the first segment has intercept $1/72$ and final extrapolated
+height $457/1728$ at one. The slope divided by the intercept
+is $433/24$, strictly between 18 and 19. From 19 onward its
+joint upper bound peaks at zero, where a static population
+gives the matching lower bound.
+
+\subsection{Three risks a dashboard should keep separate}
+
+\paragraph{Issuing under an unsupported assumption.}
+For the fixed robust plan, if $b>8/45$ the probability of
+passing the stability screen is $(1-b)^r<(37/45)^r$ for $r>0$.
+The supremum falls from $5.307\%$ at 15 pairs to $4.363\%$ at
+16. This is a fixed-sample test of the stability premise.
+Repeatedly restarting the window until it passes defeats that
+calculation. In the small fixture, 16 paired censuses cost
+512 record validations before any new drill. Buying more
+current coverage may be preferable.
+
+\paragraph{Missing conditional on issuance.}
+At a fixed population law, conditioning on the prior screen
+does not change the next independent draw. The worst conditional
+risk for the robust plan at actual $b<1$ remains $(4+9b)/112$.
+For example, at $b=1/2$ it is $7.59\%$ even after 16 stable pairs.
+The joint probability can be tiny because issuance itself has
+probability $2^{-16}$. A small joint risk can therefore coexist
+with a conditional risk above the team's target.
+
+\paragraph{Missing if the team always runs some drill.}
+If the robust plan runs on issuance and independent draws
+otherwise, the sharp worst miss probability at actual $b$ is
+\[
+ \frac{25}{256}+(1-b)^r
+       \left(\frac{4+9b}{112}-\frac{25}{256}\right).
+\]
+The upper bound follows by conditioning. For equality, mix
+\texttt{000 000 000 333} and \texttt{000 000 030 300} with masses
+$1-b,b$. The histories are simultaneous maximizers for the
+relevant robust and independent bounds. This also proves the
+preceding conditional claim. For $37/48<b<1$ the switch is
+strictly worse than always using independent draws, for every
+finite $r$. Its maximum occurs at $(1+37r/48)/(1+r)$.
+At $r=16$ the excess over $25/256$ there is about
+$2.38\times10^{-14}$. The sign rules out a uniform improvement,
+although this particular penalty is operationally negligible.
+
+
+\section{A test on encrypted snapshots}
+
+\subsection{A stale record that still opens}
+
+A backup may contain a perfectly readable version from before
+a required update. The object can pass an authenticated read and
+fail a generation check. That makes a useful test of whether
+an inspector records the right outcome. The distinction between
+a restore job and follow-up validation is visible in operational
+documentation~\cite{aws}. The experiment uses a local store and
+an explicit expected generation. For an actual application this
+expectation would have to come from an authoritative manifest
+outside the potentially stale copy.
+
+The program creates a temporary SQLite file containing
+$43\cdot2\cdot16+6\cdot2\cdot80=2,336$ records. For each history
+it stores two logical snapshots. A four-byte identifier encodes
+history, date and slot. One generation byte and 4,091 body bytes
+bring the payload to 4,096 bytes. Each payload is encrypted under
+a fresh random 256-bit key with AES-GCM, a random 12-byte nonce
+and the identifier as associated data. A separate wrapping key
+protects the data key using AES Key Wrap. The fixture unwraps
+and rewraps each data key for the replacement wrapping key and
+stores the new envelope. All of this uses the library's standard
+interfaces.
+
+The writer closes before the read-only connection opens.
+The test uses the replacement key, verifies each selected
+payload, and checks identifier, body and application generation.
+Generation one represents an authentic stale version. Generation
+two is current. An unexpected read or format error aborts the run.
+Every scheduled item is read, even after finding a stale one, so
+the experiment retains counts for both dates. The code uses
+one process. Closing a connection does not establish deletion
+of old key material. This experiment supports a test of evidence
+collection, with no claim about key erasure or cipher strength.
+
+\subsection{Experimental design}
+
+For the small inventory we take one labeled representative of
+each of the 43 failure classes, seven plans and 64 trials per
+combination. For the larger inventory we choose a worst calendar
+history at each of the six change limits and run two methods
+64 times on each. The method names \texttt{persist2} and
+\texttt{persist1} indicate the number of identities assumed to
+persist in designing the plan. We deliberately run each method
+outside its assumptions as well.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Plan & Reads & Stale & Misses & Expected & Median & p95\\
+\midrule
+Reuse & 27,520&5,174&324&332.74&114.4&133.7\\
+Fresh & 27,520&5,162&256&242.10&112.5&131.2\\
+Fixed & 32,388&6,088&129&136.97&132.0&158.8\\
+Persist 2 & 32,747&6,217&127&131.94&133.6&156.4\\
+Persist 1 & 27,520&5,163&201&204.55&112.7&133.3\\
+Robust & 27,520&5,218&203&213.75&112.3&134.4\\
+Disjoint & 27,520&4,996&260&219.19&112.5&133.0\\
+\midrule
+Fresh 80 & 27,660&1,738&0&0.74&842.7&959.4\\
+Calendar 80 & 27,776&1,749&1&0.44&844.3&977.8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each small row covers 2,752 campaigns and each large row
+384. Expected misses sum the probabilities for the specific
+histories tested. Giving each class equal weight differs from
+uniformly sampling all labeled histories and from taking the
+worst case. Median and 95th percentile are nearest-rank
+microseconds per campaign. The timed interval includes counting
+logical archive openings, database lookup, unwrap, authenticated
+read, validation and evidence reconciliation. It excludes fixture
+creation, plan draws and logging. Opening charges are modeled
+tokens. There were no remote mounts. Timing on a single machine
+with repeated queries in a fixed order cannot establish a
+service latency advantage.
+
+Across 20,032 campaigns we read 258,171 records, representing
+1,057,468,416 plaintext bytes with repetitions. The validator
+reported 41,505 stale reads. Both dates were clean in 1,501
+campaigns despite the planted failures. On the complete relocation
+\texttt{000 000 030 300} alone, fixed missed 19 times in 64,
+fresh 10 and robust 9. Their respective expected counts were
+20, 6.25 and about 7.43. A good average over classes can obscure
+what happens on an important relocation.
+
+\subsection{An unexpected result kept in the record}
+
+The disjoint arm missed 260 times. Under independent draws from
+the ideal lottery the expected count was 219.19 with standard
+deviation 14.16. For probabilities $p_i$ on the 43 histories,
+the reference distribution has generating function
+\[
+  \prod_{i=1}^{43}(1-p_i+p_i z)^{64}.
+\]
+Summing coefficients below 260 and subtracting from one gives
+a one-sided tail of approximately 0.00270 in floating point.
+We chose this diagnostic after seeing multiple comparisons.
+It is neither a prespecified significance test nor proof of a
+defect in the implementation.
+
+We retained the initial observations and took three additional
+steps. First we recomputed probabilities by direct local masks.
+Then we replayed all scheduled identities and classifications
+from the recorded seed rule. Finally we used a separate
+pseudorandom stream for 2,000 draws per class of the disjoint
+arm. In these 86,000 sampler-only trials, 6,819 missed against
+an expectation of 6,849.65 and standard deviation 79.16.
+The repeat found no comparable discrepancy. Its agreement
+does not explain the first run. Both runs use the same schedule
+code, and the repeat bypasses storage. A useful replication
+would freeze the comparison in advance, use a separately written
+sampler and randomize execution order on another host.
+
+The large experiment produced just one miss. Even zero misses
+in 384 independent identical trials would leave a one-sided
+95 percent binomial upper limit of $1-0.05^{1/384}$, about
+$0.78\%$. Here histories also vary. The experiment has no power
+to certify a few misses per million. The finite calculations and
+their certificates carry that burden.
+
+
+\section{Using the result in a recovery test}
+
+\paragraph{Choose the unit before the calendar.}
+An identity should mean the same recovery obligation at both
+dates. If a replacement changes the expected data, record that
+fact separately. A stable volume name does not imply stable
+failed records. If restoring a record changes subsequent outcomes
+or the second snapshot is chosen in reaction to the first sample,
+the clean-branch argument no longer establishes these risks.
+A controlled exercise can freeze both snapshots before drawing.
+
+\paragraph{Choose a policy before seeing outcomes.}
+With no independent persistence evidence use fresh independent
+one-date optima. Given the frozen 80-record fixture and budget
+65, the six calendars give the smaller risk. If two more tokens
+per day are available in that frozen fixture, test the deterministic
+coverage alternative in Section~\ref{sec:static} first. For
+changing records a zero-risk union may cease to be safe.
+Measure setup time and per-item costs on the target system
+before transferring any token calculation.
+
+\paragraph{Record what was actually checked.}
+The command below produces two lists of zero-based slots.
+\begin{center}\texttt{python3 -B design.py robust --seed 19}\end{center}
+\[
+  A=\{0,4,5,9,11\},\qquad B=\{2,6,7,12,14\}.
+\]
+Each date uses five checks in three archives, costing $5+3\cdot
+2=11$. The seed serves replay. A public fixed seed cannot supply
+the independence premise when a data source can anticipate or
+react to the schedule. Record the planned manifest with the
+snapshot identities and the validation predicate. The examples
+assume that a trusted caller has already matched the campaign.
+
+For each date and slot, the reconciler accepts an exact duplicate
+as one observation. It rejects a contradictory status or unexpected
+slot as inconsistent. A stale observation suffices for detection
+even before all reports arrive. Without a stale observation, a
+missing report leaves the campaign pending. The example suite
+tries all $2^{10}$ subsets of the ten current reports. Only
+the entire manifest yields a clean verdict. These tests extend
+the incomplete-information discipline of Paper 18~\cite{paper18}.
+They do not authenticate messages, assign deadlines or prove
+the underlying reports truthful.
+
+\paragraph{Treat census evidence as a separate resource.}
+Full censuses may already exist for a validation subset. Check
+how that subset was selected. Stability on a fleet of mostly
+healthy pairs says little about stability conditional on three
+failures per date. Estimating that conditional law may cost more
+than checking every record in a small inventory. Report the
+fraction of campaigns referred for further review alongside
+the fraction missed. If no stable population can be justified,
+retain the unconditional benchmark of Theorem~\ref{th:free}.
+
+\section{Prior work and boundaries of the claim}
+
+The first literature pass asked who else prices repeated visits,
+cluster opening and zero detections. Kolenikov and Angeles
+\cite{cluster} compare repeated cluster surveys with several forms
+of reuse. Their precision and cost criteria illuminate the choice
+of which sites to reopen. Cameron and Baldock~\cite{detect} treat
+two-stage detection sampling. A related family of inspection rules
+switches effort after a successful run~\cite{skip,chain}. We
+measure a pair of clean reports under changing failure identities.
+The four-object example shows why controlling expected overlap
+alone leaves this objective unresolved.
+
+The second pass sought equivalent mathematics under other names.
+Sharp probability bounds by binomial moments and linear programming
+are established~\cite{prekopa}. The finite-grid characterization
+in Infusino et al.~\cite{moments} is particularly close to the
+polynomial test in Section~\ref{sec:overlap}. The point of that
+section is the identification of which moments the all-clean
+payoff tests and the construction of an inspection lottery from
+a separating polynomial. The subset symmetry, finite moment cone,
+permanent and linear programming techniques all have precedents.
+Strategic inspection games~\cite{inspect} allow information
+patterns that our exogenous histories exclude.
+
+For the census rule we checked both history-dependent acceptance
+sampling and the mathematics of selection. The distinction between
+coverage and conditional error is standard in selective prediction
+\cite{select}. For a fixed plan the joint objective is a power
+times a nonnegative affine function, hence quasiconcave in the
+change bound. At a fixed bound it is convex in the plan.
+Classical minimax theory~\cite{sion} thus suggests the exchange
+for plans ignoring census identities. The proof of
+Theorem~\ref{th:gate} supplies a concrete plan at corners and
+an independent-history lower law even when the planner may use
+all past identities.
+
+The accompanying search notes give sources and limitations.
+These searches do not establish priority. The defensible claims
+are the stated reductions, their proofs, and the exact decisions
+for the specified costs and information. Changing the meaning
+of a failure or the order in which data become available can
+change the answer.
+
+\paragraph{Next experiments.}
+A useful replication would measure actual archive startup costs
+and identify how often a check changes a later object's status.
+Another open problem is to optimize the 80-record calendars at
+intermediate replacement counts. A third is to price partial
+historical observations jointly with the next inspection. The
+census theorem does not cover uncertainty about the gate itself.
+
+\paragraph{Reproducibility and status.}
+Run \texttt{python3 -B verify-repeat.py} from the mathematics
+collection. The standard-library suite checks the manifest,
+games, certificates, stored observations and examples. A fresh
+encrypted run needs the separate dependency described in the
+README. Working paper, pending author and external review.
+ChatGPT assisted with mathematics, literature review, implementation
+and drafting.
+
+\clearpage
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{note204} Claude, Anthropic.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000204-testable-codes-log-redundancy/README.md}{Crypto Notes, 000204. Locally testable codes}.
+Revision \texttt{a9d52cd}.
+\bibitem{note14} Claude, Anthropic.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/README.md}{Crypto Notes, 000014. Cryptographic standards in Lean, clause by clause}.
+Revision \texttt{a9d52cd}.
+\bibitem{paper14} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/99261b494380354ec2ab2fb7831c40257ef02360/math-notes-review/14-restore-audits/main.pdf}{What Does a Clean Restore Drill Certify?}
+Working paper 14, 2026.
+\bibitem{paper18} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/99261b494380354ec2ab2fb7831c40257ef02360/math-notes-review/18-delayed-counts/main.pdf}{When Is a Delayed Count Enough?}
+Working paper 18, 2026.
+\bibitem{aws} Amazon Web Services.
+\href{https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html}{Restore testing}.
+AWS Backup Developer Guide.
+\bibitem{cluster} S. Kolenikov and G. Angeles.
+\href{https://www150.statcan.gc.ca/n1/pub/12-001-x/2011001/article/11449-eng.pdf}{Cost efficiency of repeated cluster surveys}.
+Survey Methodology 37, 75--94, 2011.
+\bibitem{detect} A. R. Cameron and C. F. Baldock.
+\href{https://pubmed.ncbi.nlm.nih.gov/9541948/}{Two-stage sampling in surveys to substantiate freedom from disease}.
+Preventive Veterinary Medicine 34, 19--30, 1998.
+\bibitem{skip} NIST/SEMATECH.
+\href{https://itl.nist.gov/div898/handbook/pmc/section2/pmc27.htm}{What is skip lot sampling?}
+e-Handbook of Statistical Methods, 6.2.7.
+\bibitem{chain} K. K. Suresh and K. Pradeepa Veerakumari.
+\href{https://mpra.ub.uni-muenchen.de/10105/}{Construction and Evaluation of Performance Measures for Bayesian Chain Sampling Plan (BChSP-1)}. MPRA 10105, 2007.
+\bibitem{prekopa} A. Pr\'ekopa.
+\href{https://doi.org/10.1287/opre.38.2.227}{Sharp Bounds on Probabilities Using Linear Programming}.
+Operations Research 38, 227--239, 1990.
+\bibitem{moments} M. Infusino, T. Kuna, J. L. Lebowitz and E. R. Speer.
+\href{https://arxiv.org/abs/1504.02989}{The truncated moment problem on $\mathbb N_0$}.
+arXiv:1504.02989, Section 2.
+\bibitem{inspect} B. von Stengel.
+\href{https://arxiv.org/abs/1412.0129}{Recursive Inspection Games}.
+arXiv:1412.0129.
+\bibitem{select} R. El-Yaniv and Y. Wiener.
+\href{https://www.jmlr.org/beta/papers/v11/el-yaniv10a.html}{On the Foundations of Noise-free Selective Classification}.
+Journal of Machine Learning Research 11, 1605--1641, 2010.
+\bibitem{sion} M. Sion.
+\href{https://msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf}{On general minimax theorems}.
+Pacific Journal of Mathematics 8, 1958.
+\end{thebibliography}
+\end{document}

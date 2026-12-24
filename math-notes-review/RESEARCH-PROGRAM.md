@@ -12,6 +12,14 @@ The program asks which information prevents that error and what it costs to reta
 
 ## Current study
 
+[19 · When Should a Restore Drill Revisit the Same Records?](19-repeat-audits/main.pdf) · [Diagnostic and experiments](19-repeat-audits/) · [Prior work](19-repeat-audits/PRIOR-WORK.md) · [Verify](verify-repeat.py)
+
+The question now includes the cost of deciding what to sample twice. With no persistence premise, independent optimal draws are minimax. For a frozen 80-record inventory the best coordinated schedule reduces worst misses by a factor of about 696 at fixed daily budgets. That factor disappears under complete turnover. These are calculated probabilities for five failures per date.
+
+In the same example, complete archive totals plus one bit indicating whether any failed identity persists always determine which of two schedules had the lower risk. The bit does not recover the risk difference. A separate theorem distinguishes the chance of approving a drill and missing a fault from the chance of a miss among approved drills. The experiment includes 20,032 campaigns on one local encrypted fixture. A second sampler run is reported alongside a discrepancy in the first.
+
+## Related work on delayed reports
+
 [18 · When Is a Delayed Count Enough?](18-delayed-counts/main.pdf) · [Three runs and proofs](18-delayed-counts/) · [Prior work](18-delayed-counts/PRIOR-WORK.md) · [Verification](verify-delayed.py)
 
 Paper 18 classifies binary-counter costs for two quota families and measures how long a collector waits for evidence it already has. In the 240-cohort follow-up, exact use of partial rows moved 94 decisions to an earlier message. All 30 unresolved cohorts admitted both a pass and a failure. These results concern a controlled experiment on one host.
@@ -27,6 +35,7 @@ Paper 18 classifies binary-counter costs for two quota families and measures how
 | [10–11 · Checkpoint flagship](10-11-checkpoint-recovery/main.pdf) | How much useful work fits under a time and write cap? | Continuous estimates can miss the first integer quota that actually achieves the best reserve. |
 | [17 · Additive quotas and timing reports](17-finite-telemetry/main.pdf) | How small can an exact, reversible summary be? | An optimal report for one final bit can still distinguish every passing count vector. Existing summaries can determine a particular percentile without determining the entire curve. |
 | [18 · Delayed counts](18-delayed-counts/main.pdf) | Can the collector decide before full detail arrives? | The answer depends on the local rows still possible, the report arithmetic and the constraints linking workers. |
+| [19 · Repeated inspections](19-repeat-audits/main.pdf) | Does avoiding repeat checks make a clean report more informative? | The answer can reverse when failed identities change even if every archive count stays the same. |
 
 ### A common mathematical test
 

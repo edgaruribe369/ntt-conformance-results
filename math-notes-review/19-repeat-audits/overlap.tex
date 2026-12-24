@@ -1,0 +1,182 @@
+\section{When is independent resampling optimal?}\label{sec:overlap}
+
+First isolate turnover from archive costs. In this section $N$ is
+the number of units and $n$ is the number checked on each date.
+Each date has exactly $K$ failed units. Assume $n,K\ge1$ and
+$n+K\le N$. With too few good units a clean drill is impossible.
+The two failure sets $F,G$ are fixed before the sampling coins
+are drawn. A promise that $h=|F\cap G|\ge h_0$ specifies a minimum
+persistent count. It puts no distribution on the identities of
+the failures. We price the event that both samples are clean.
+
+For $b\in\{n,K\}$ write
+\[
+ I_b=\{\max(0,2b-N),\ldots,b\},\qquad
+ w_b(i)=\frac{\binom bi\binom{N-b}{b-i}}{\binom Nb},\quad i\in I_b.
+\]
+The weight $w_b$ describes the intersection of two independently
+sampled uniform $b$-sets. Assume $h_0\in I_K$. For sample sets
+$A,B$, let $j=|A\cap B|\in I_n$. A simultaneous uniform
+permutation of unit names leaves $h$ unchanged and averages the
+risk over relabelings. It cannot increase the largest risk. Any
+two pairs of samples of the same $j$ differ by such a permutation.
+Thus it suffices to choose a lottery over $j$, draw $A$ uniformly,
+then choose $j$ units uniformly from $A$ and $n-j$ from its complement.
+If later draws respond only to earlier binary outcomes, the
+branch with all outcomes clean defines the same lottery after
+relabeling. This reduction would require revision if observations
+such as response time informed the next draw.
+
+\subsection{A moment formula for the two-date experiment}
+
+Let $M_j(h)$ be the probability of two clean reports at these
+fixed overlaps, uniform over the sample pairs. Put
+$p=\binom{N-K}{n}/\binom Nn$.
+Independent samples give risk $p^2$ for every allowed $h$.
+To compute all the rows of the game, temporarily take such
+independent samples and condition on both being clean. The samples
+are now independent uniform $n$-subsets of two good sets of size
+$N-K$ with $Y=N-2K+h$ common units. If $J=|A\cap B|$,
+\begin{equation}\label{eq:overlap-mom}
+ \sum_{j\in I_n}\binom jt w_n(j)\frac{M_j(h)}{p^2}
+ ={\mathbb E}\left[\binom Jt\ \middle|\ \text{both clean},h\right]
+ = c_t\binom Yt,\qquad
+ c_t=\left(\frac{\binom nt}{\binom{N-K}t}\right)^2 .
+\end{equation}
+Indeed, each common $t$-subset is selected on both dates with
+probability $c_t$ for $0\le t\le n$. The conditional mass at $j$
+is $w_n(j)M_j(h)/p^2$ by Bayes' rule. Binomial inversion therefore
+computes the risks directly. The identity also gives the exact
+boundary at which coordination first helps.
+
+\begin{theorem}[Persistence threshold]\label{th:overlap-moment}
+Let $H$ have law $w_K$ and $d=\min(n,K)$. Compute
+\[
+ \rho=\min_Q \frac{{\mathbb E}[H Q(H)]}{{\mathbb E}[Q(H)]},
+ \qquad
+ \deg Q\le d-1,\quad Q\ge0\text{ on } I_K,\quad
+ {\mathbb E}[Q(H)]>0 .
+\]
+Independent sampling is minimax for two clean reports if and
+only if $h_0\le\rho$. To evaluate the minimum it suffices to test
+polynomials $\pm\prod_{a\in D}(x-a)$ that are nonnegative on
+$I_K$, where $D$ ranges over the $(d-1)$-subsets of $I_K$.
+When $h_0>\rho$ a strict improvement can be constructed from
+a minimizing polynomial without solving the full game.
+\end{theorem}
+
+\begin{proof}
+Under independently uniform failure sets, each fixed pair of
+samples misses both with probability $p^2$. Hence
+$\mathbb E[M_j(H)]=p^2$ for every $j$. The row strategy $w_n$
+has full support. By finite minimax duality its value $p^2$
+is optimal exactly when a law on
+$S=\{h_0,\ldots,K\}$ gives expectation $p^2$ to every row.
+Indeed a lower-bound law must give at least $p^2$ to each row
+and their strictly positive weighted average is $p^2$.
+Equation~\eqref{eq:overlap-mom} and the invertible binomial
+transform show that this is equivalent to matching the moments
+of $H$ through degree $n$. Degree $d$ suffices, since the full
+grid has at most $K+1$ points.
+
+Any matching law forces
+$\mathbb E[(H-h_0)Q(H)]\ge0$ for every admissible $Q$.
+For sufficiency, if no matching law exists, separation from the
+convex hull of $(1,h,\ldots,h^d)$ for $h\in S$ gives a polynomial
+$P$ of degree at most $d$, nonnegative on $S$ with negative
+expectation under $H$. If $|S|\le d$, take
+$Q(x)=\prod_{a=h_0+1}^{K}(a-x)$. It is nonnegative on the full
+grid and $\mathbb E[(H-h_0)Q(H)]<0$, since
+$|I_K|\ge d+1$.
+
+Otherwise normalize $P$ to sum to one on $S$. The nonnegative
+polynomials with this normalization form a compact polytope,
+since evaluations at $d+1$ grid points determine all coefficients.
+Take an extreme minimizer of the expectation. It has $d$ distinct
+zeros in $S$, since fewer active zeros leave room for a two-sided
+perturbation preserving the normalization. All its roots are
+therefore simple and in $S$. To be negative anywhere below $h_0$
+it must vanish at $h_0$. Consequently $Q(x)=P(x)/(x-h_0)$
+is nonnegative on the entire grid. At $h_0$ this follows from
+the sign below the simple root. This proves the threshold.
+The same extreme-point argument after normalizing
+$\mathbb E[Q(H)]=1$ proves the finite enumeration rule.
+This step is the classical discrete moment cone argument, as in
+\href{https://arxiv.org/abs/1504.02989}{Infusino, Kuna, Lebowitz
+and Speer, Section 2, Theorem 2.2}.
+
+For the construction let $P(x)=(x-h_0)Q(x)$ with
+$m=\mathbb E[P(H)]<0$. Expand the centered polynomial as
+\[
+ P(h)-m=\sum_{t=0}^d a_t\binom{N-2K+h}{t},
+ \qquad b_j=\sum_{t=0}^d \frac{a_t}{c_t}\binom jt.
+\]
+By~\eqref{eq:overlap-mom}, the weighted sum of $M_j(h)/p^2$
+with weights $w_n(j)b_j$ is $P(h)-m$. Averaging over $H$ shows
+that $\sum_j w_n(j)b_j=0$. Some $b_j$ is positive, since the
+centered polynomial is strictly positive on $S$. With
+$\epsilon=1/\max_j b_j$ use the overlap probabilities
+$w_n(j)(1-\epsilon b_j)$. They are nonnegative, sum to one,
+and give risk $p^2(1-\epsilon(P(h)-m))<p^2$ for every $h\in S$.
+The construction guarantees improvement and may fall short of
+optimality.
+\end{proof}
+
+\paragraph{Three quick tests.}
+For $n=1$, the threshold is $\mathbb E H=K^2/N$.
+For $n=2$ and $K\ge2$, the minimizing linear function is $K-H$
+since the other extreme ray is increasing. Thus
+$\rho=K(K-1)/(N-1)$ by the first two hypergeometric moments.
+When $n\ge K$, matching through degree $K$ fixes the full
+distribution by interpolation. Excluding even its lowest possible
+intersection then yields a strict improvement.
+
+\subsection{An optimum that sometimes repeats the entire sample}
+
+Let $N=12,K=5,n=2$. The threshold is $20/11$, so merely
+knowing that one failure persists leaves independent resampling
+optimal. With two persistent failures the minimax policy chooses
+$j=0$ with probability $225/256$ and $j=2$ with probability
+$31/256$. It never repeats exactly one unit. The following
+table gives the worst probability of two clean reports in percent.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Minimum persistent $h_0$ & Independent & Disjoint & Minimax\\
+\midrule
+0 &10.1240&12.4579&10.1240\\
+1 &10.1240&11.3131&10.1240\\
+2 &10.1240&10.2020&10.0675\\
+3 &10.1240& 9.1246& 9.1246\\
+4 &10.1240& 8.0808& 8.0808\\
+5 &10.1240& 7.0707& 7.0707\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $h_0=2$ the policy guarantees at most $567/5632$.
+A law placing masses $245/256$ and $11/256$ on $h=2$ and $h=5$
+respectively guarantees at least this risk against each of the
+three possible sample overlaps. Both inequalities are checked as
+rational numbers. The gain over independent sampling is modest.
+The result shows that even when disjoint samples are feasible,
+a simple rule forbidding revisits can miss the optimum.
+
+At the larger scale $N=80,K=5,n=35$, with no archive restrictions,
+the independent benchmark is $0.2582864\%$. Disjoint samples give
+$0.3169742\%$ with unrestricted turnover. If even one failed identity
+is guaranteed to persist, disjoint sampling is minimax at
+$0.1169371\%$ on that restricted family. This comparison changes
+the allowed failures. Persistence must be justified separately,
+and the flat sampling policy ignores archive opening costs.
+No persistence promise can be inferred from two clean samples.
+
+\paragraph{Checks.}
+The file \texttt{overlap.py} enumerates 1,014,740 ordered sample
+pairs through $N=9$, checking 1,174 matrix cells independently
+of the transform. Through $N=14$ it checks the threshold against
+1,827 exact games, with explicit improvements in 1,256 cases.
+It uses the rational game solver from Paper 14 and verifies the
+resulting upper and lower bounds against every column and row.
+These counts describe a finite test space. The threshold proof
+does not require simulation or a prior on failure identities.

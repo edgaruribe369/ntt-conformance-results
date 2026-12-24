@@ -2,7 +2,7 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-This collection contains eighteen numbered working papers, a combined checkpoint study and a companion to Paper 17. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+This collection contains nineteen numbered working papers, a combined checkpoint study and a companion to Paper 17. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
 
 ## Information sufficiency under resource constraints
 
@@ -13,6 +13,10 @@ The program connects the five priority studies below. Paper 17 gives the exact s
 **[Companion to 17 · What Does a Recovery Total Tell Us?](17-finite-telemetry/live/main.pdf)** · 16 pages · [Live service, data and proof checks](17-finite-telemetry/live/) · [Verify both runs](verify-live.py)
 
 The total can be retained at the minimum state count exactly when all classes allow the same number of misses. Ordinary binary addition sometimes needs one extra bit. Two local runs cover 24,000 generated encrypted records. In the repeat two cohorts each had 791 timely successes in 800 attempts and gave opposite quota decisions.
+
+**[19 · When Should a Restore Drill Revisit the Same Records?](19-repeat-audits/main.pdf)** · [Run the diagnostic](19-repeat-audits/) · [Prior work](19-repeat-audits/PRIOR-WORK.md)
+
+In an 80-record model, 157 of 192 aligned archive-count summaries support opposing schedule rankings. Recording whether any failed identity persisted settles every comparison in that example. The study includes 20,032 two-date drills over generated encrypted records.
 
 **[18 · When Is a Delayed Count Enough?](18-delayed-counts/main.pdf)** · [Code, observations and proofs](18-delayed-counts/) · [Prior research](18-delayed-counts/PRIOR-WORK.md)
 
@@ -223,6 +227,12 @@ For eight classes requiring 95 successes in 100 attempts each, an optimal additi
 
 The paper extends the binary counter theorem with and without an exact total. It derives a sharp shortfall certificate for partial worker reports and checks a decoder on 15,120 synthetic encrypted records. In the final run, 210 cohorts were decidable and 30 admitted both outcomes.
 
+## 19. When Should a Restore Drill Revisit the Same Records?
+
+[PDF, 21 pages](19-repeat-audits/main.pdf) · [Schedules and evidence](19-repeat-audits/) · [Partial report diagnostic](19-repeat-audits/diagnose.py) · [Two prior-work checks](19-repeat-audits/PRIOR-WORK.md) · [Verifier](verify-repeat.py)
+
+A discrete moment test gives the persistence threshold for pooled sampling. The clustered study prices a hard budget on each date. In the 80-record example, the frozen optimum misses 3.17 per million campaigns. Allowing all five failed identities to move raises that calendar's worst risk to 3,764.61 per million. Independent optimal draws give 2,206.33 at either extreme. These are model probabilities. The local database run checks the implementation and retains an unexpected sampling deviation.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -234,6 +244,7 @@ The entropy paper rounds the trace-distance thresholds to three significant digi
 Run the following from this directory with Python 3.11 or later, without optimization. Testing needs only the standard library.
 
 ```sh
+python3 -B verify-repeat.py    # paper 19, calendar proofs, records and partial reports
 python3 -B verify-delayed.py   # paper 18, all three runs and proof checks
 python3 -B verify-program.py   # paper 17 and security validation
 python3 -B verify-live.py      # companion, both service runs and CPU study
@@ -277,6 +288,7 @@ tectonic 16-recovery-capacity/main.tex
 tectonic 17-finite-telemetry/main.tex
 tectonic 17-finite-telemetry/live/main.tex
 tectonic 18-delayed-counts/main.tex
+tectonic 19-repeat-audits/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Initial literature comparison](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)

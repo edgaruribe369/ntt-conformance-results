@@ -1,0 +1,93 @@
+\section{One extra bit can settle the comparison}\label{sec:reports}
+
+Suppose a completed incident review retained exact failure totals
+for each archive on each date. The two lists are aligned by archive
+but individual identities have been removed. Could the team still
+tell which of two precommitted strategies would have had lower
+miss probability on those snapshots? This is a retrospective
+question. Revealing both outcomes to a planner in advance would
+change the decision problem.
+
+For a history $X$ let $\Delta(X)$ be the risk of the coordinated
+calendar minus that of independent optimal draws. We compare the
+six-calendar strategy on 80 records, and \texttt{fixed} on 16.
+The interval of possible differences for a report $C$ has endpoints
+\[
+   \min_{X:\,C(X)=C}\Delta(X),\qquad
+   \max_{X:\,C(X)=C}\Delta(X).
+\]
+The extremes are attainable. If their signs differ the report
+cannot settle the ranking. Each archive with counts $(u_i,v_i)$
+allows exactly
+\[
+     \max(0,u_i+v_i-n)\le h_i\le\min(u_i,v_i).
+\]
+These are the ordinary two-set bounds. Every integer inside them
+is realized by filling the four cells of the local membership
+table. Choices in different archives combine freely. Thus
+\texttt{diagnose.py} can enumerate the exact feasible differences
+without reconstructing names. It returns witnesses at both ends.
+
+\begin{theorem}[Decision sufficiency in two fixtures]
+For both calendar comparisons, the aligned counts and the single
+additional bit $Z=\mathbf 1\{\sum_i h_i>0\}$ determine the strict
+ranking for every admissible history. Zero additional bits cannot
+do this in general in either fixture. Even providing the exact
+sum $\sum_i h_i$ instead of $Z$ can leave the risk difference
+undetermined.
+\end{theorem}
+\begin{proof}
+For $Z=0$ every $h_i=0$, fixing the triples. For $Z=1$ an exact
+enumeration gives $\Delta<0$ on all 528 such classes in the large
+fixture and all 27 in the small one. The largest differences are
+respectively about $-0.00023385$ and exactly $-7/1728$.
+This pointwise comparison requires evaluating both designs
+on each history. Comparing worst cases alone does not imply it.
+
+For the other claims group histories by the available report.
+The counts below quotient out archive permutations and a common
+date reversal. The final column counts report classes admitting
+more than one numerical difference. No history has a tie.
+\begin{center}
+\small
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+Records & Additional report & Classes & Opposite rankings & Unequal gaps\\
+\midrule
+16 & None &18&2&11\\
+   & Any persistence &30&0&5\\
+   & Number persistent &40&0&3\\
+80 & None &192&157&164\\
+   & Any persistence &354&0&114\\
+   & Number persistent &560&0&135\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program groups the exact fractions by the sorted pairs of
+totals and additional field. It also reconstructs the compatible
+triples from each totals-only and one-bit report and checks set
+equality with the corresponding group. The positive counts of
+conflicts with totals alone and unequal gaps with the exact
+sum prove the remaining assertions.
+\end{proof}
+
+For a concrete example, eight archives have no failures, one has
+one, and one has four, unchanged at the level of counts. Of the
+ten compatible classes, \texttt{111 443} on the two affected
+archives gives the calendar about 0.088 misses per million.
+The class \texttt{110 440} gives 3,764.61. Independent draws
+give 1,590.06 on either history. The same counts support a
+strong conclusion in either direction once $Z$ is known.
+
+This is a result about retaining a decision, in the spirit of
+Paper 18. Computing the bit still requires a trusted way to match
+identities across dates. No communication or privacy guarantee
+follows from the length of its stored output. The bit alone,
+without the counts, is insufficient when $Z=0$. Of the 190
+large histories with no persistence, five favor the calendar and
+185 favor independent draws. This does not contradict the minimax
+recommendation when a future history is unknown. Nor does the
+fraction $157/192$ estimate how often operators will be uncertain.
+It counts distinct types of reports without weighting their
+real-world frequencies.
+

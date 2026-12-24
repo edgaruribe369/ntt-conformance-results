@@ -1,0 +1,224 @@
+\section{Several dates on a frozen inventory}\label{sec:static}
+
+Return to the finite inventory of Paper 14. There are $m$ archives
+of $n$ objects each. Opening one archive on one date costs $s$
+tokens. Each inspected object costs one more token. An archive
+permits at most $L$ checks per date, and each date has a separate
+hard budget $B$. On each of $T$ dates a selected object reports
+its fixed binary validation outcome without error. A single reported
+failure triggers investigation. Otherwise, after the final date,
+the procedure reports clean. In this section the same objects fail
+throughout. Neither passing earlier checks nor passage of time
+changes their status.
+
+\subsection{The price of a feasible union}
+
+Call a sorted vector $u$ of distinct inspection counts packable if
+$0\le u_i\le n$ and there exists a nonnegative integer matrix $A$
+satisfying
+\[
+ \sum_{t=1}^T A_{it}=u_i,\qquad A_{it}\le L,\qquad
+ \sum_{i=1}^m (A_{it}+s\,\mathbf 1\{A_{it}>0\})\le B
+ \quad (1\le t\le T).
+\]
+A necessary condition is
+$\sum_i(u_i+s\lceil u_i/L\rceil)\le TB$.
+It is insufficient. For $u=(2,1)$, $T=2$, $s=L=1$ and $B=3$,
+the sum equals six. Each date can afford only one check.
+
+Let $\mathcal U$ be the coordinatewise maximal packable vectors
+and $\mathcal F_k$ the nonincreasing length-$m$ vectors with entries
+in $[0,n]$ summing to $k$. Define
+\[
+ M(u,b)=\frac{1}{m!}\sum_{\pi}
+           \prod_{i=1}^m
+           \frac{\binom{n-b_i}{u_{\pi(i)}}}
+                {\binom n{u_{\pi(i)}}},
+\]
+where the sum is over archive permutations and an impossible draw
+contributes zero.
+
+\begin{theorem}[Frozen inventory]\label{th:static}
+For $1\le k\le mn$, the smallest worst-case probability of a clean
+report on any inventory with at least $k$ failures is
+\[
+ V_T=\min_{p\in\Delta(\mathcal U)}
+          \max_{b\in\mathcal F_k}
+          \sum_{u\in\mathcal U}p_u M(u,b).
+\]
+Here $\Delta$ denotes the probability simplex. The result allows
+adaptive choices using previous binary observations. Inspection
+times or other informative side channels are excluded.
+\end{theorem}
+\begin{proof}
+Fix the random seed and follow the decisions on the branch where
+every answer is clean. The actual drill reports clean exactly if
+the fixed failure set avoids this branch's entire union. Retain
+only the first check of each object. Removing duplicate checks
+from this planned schedule cannot increase any date's charge.
+The remaining counts witness packability. Conversely, given a
+packing, assign disjoint blocks of sizes $A_{it}$ from a random
+ordering within each archive. This realizes its union.
+
+Uniformly permute archive names and, independently, object names
+within each archive, using the same permutations throughout the
+schedule. This averaging cannot increase worst-case risk, since
+each relabeling preserves the class of permitted inventories.
+Conditional on $u$, the probability of avoiding a failure pattern
+is then $M(u,b)$. Adding failures cannot increase that probability,
+so exactly $k$ suffice. Using a common ordering, the random union
+of a dominating feasible vector contains the original union under
+a coupling. We may therefore discard every nonmaximal vector.
+\end{proof}
+
+The proof uses the all-clean branch only to derive a fixed
+schedule. It does not require that the real procedure continue
+after detecting a failure. In particular, an early stop cannot
+improve the optimal probability of an undetected failure, though
+it may reduce average work.
+
+\subsection{A two-date certificate for the original inventory}
+
+Take $(m,n,s,L,B,k)=(10,8,3,5,65,5)$. Of the
+$\binom{18}{8}=43{,}758$ candidate sorted vectors only 16 maximal
+packable profiles remain. There are seven failure patterns. The
+following two probability distributions certify the common value
+$V_2=1/315{,}368$. Divide each weight by 118,263. The left column
+lists \emph{uninspected} counts $n-u_i$ in decreasing order.
+The right column lists failures. Zeros are suppressed and
+$z^{[j]}$ denotes $j$ copies of $z$. The two distributions are
+separate.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Uninspected counts & Weight & Failure pattern & Weight\\
+\midrule
+$(3,1^{[4]})$  & 80,640 & $(3,1,1)$     &75,840\\
+$(3,3)$        &  8,820 & $(3,2)$       & 8,820\\
+$(2^{[5]})$    & 10,968 & $(2,2,1)$     & 3,360\\
+$(2,1^{[8]})$  &  7,320 & $(1^{[5]})$   &12,288\\
+$(6,1)$        &     35 & $(5)$         &    35\\
+$(2^{[3]},1^{[4]})$&10,480 & $(2,1,1,1)$ &17,920\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The inspector's weights give a miss probability at most $V_2$
+against each column. The failure weights give at least $V_2$
+against each of the 16 rows. The program \texttt{static.py} checks
+these inequalities as fractions and prints the daily packing
+for every supported row. For example, the most heavily weighted
+profile uses the following ten rows of $A$.
+\[
+      (4,4)^{[5]},\quad(4,3)^{[2]},\quad
+      (5,2)^{[2]},\quad(0,5).
+\]
+The first date uses 38 checks and nine openings, the second
+35 checks and ten openings. Both cost exactly 65 tokens. The
+union contains 73 distinct objects.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Two-date procedure & Worst clean reports per million drills\\
+\midrule
+Reuse the same optimal one-date draw twice & 46,971.60\\
+Draw independently from the one-date optimum twice & 2,206.33\\
+Best single union profile with uniform relabeling & 4.65\\
+Optimal randomized union profile & 3.17\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first probability equals the one-date value
+$v=108951/2319508$. The second equals $v^2$ since the two draws
+are independent conditional on the same fixed failure set.
+The best fixed shape has risk $1/215040$.
+The ratio $v^2/V_2$ is about 695.8. The comparison uses equal
+date budgets. Both the number of checks and the single-date risk
+can vary between procedures. The table expresses exact model
+probabilities as frequencies for scale. No real inventory sample
+enters this calculation.
+
+\subsection{When extra budget changes the best shape}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Dates & Budget per date & Maximal profiles & Max.\ distinct & $V_T$\\
+\midrule
+2&63&29&72&$37/2095321$\\
+2&64&21&74&$21/2628146$\\
+2&65&16&74&$1/315368$\\
+2&66&9&75&$1/1885136$\\
+2&67&5&77&$0$\\
+3&43&18&74&$123/23086960$\\
+3&44&9&75&$1/1885136$\\
+3&45&4&77&$0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At 64 and 65 tokens the same maximum of 74 objects can be
+inspected. Nevertheless the optimal risk at 65 is less than half
+that at 64. The extra tokens change which arrangements of the
+uninspected objects the inspector can mix. Planning by total volume
+alone would miss that benefit.
+
+\subsection{Selective omissions and a sharp zero-risk threshold}
+
+Suppose a fixed schedule issues one result per inspection, and up
+to $q$ individual results may be omitted after inspection. Consider
+the permissive rule that reports clean whenever no \emph{received}
+result fails. Sort the numbers of checks of individual objects as
+$z_1\le\cdots\le z_N$, where $N=mn$. Guaranteed detection against
+$k$ static failures is equivalent to
+\[
+                         \sum_{j=1}^k z_j\ge q+1 .
+\]
+Indeed the least inspected $k$ objects minimize the number of
+failure reports. If that minimum is at most $q$, omitting all of
+them defeats detection. The same zero-risk condition must hold
+almost surely under randomized schedules, because the number of
+candidate failure sets is finite. The union reduction alone does
+not evaluate positive risk under this omission model.
+
+For the ten archives above, the following minimum daily budgets
+are exact for preplanned schedules.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Omitted results $q$ &0&1&2&3&4\\
+\midrule
+Two dates &67&67&69&70&70\\
+Three dates &45&45&46&47&47\\
+\bottomrule
+\end{tabular}
+\end{center}
+To prove necessity, if $z_5\ge2$ then there are at least
+$156+q$ checks even before opening charges. Otherwise $z_5=1$
+and at least $D=76+q$ distinct objects must be checked. The
+first opening in each archive covers at most five distinct objects
+and the remaining capacity there is three. At least
+$10+\lceil(D-50)/3\rceil$ openings are therefore required.
+The ceiling of the resulting total cost divided by the number
+of dates yields the displayed bounds. The program constructs
+daily packings reaching each bound with unions
+$(8^{[9]},D-72)$. For $q\ge5$, $z_5\ge2$ is necessary and the
+required number of checks exceeds even the three-date cap of 150.
+Requiring every inspection result to be reconciled before issuing
+a clean report gives a different decision rule.
+
+\paragraph{Verification and scope.}
+The packing search assigns an archive row at a time, sorts the
+remaining daily budgets to reuse equivalent subproblems and restores
+the date labels on return. The program uses the exact payoff and
+game solver from Paper 14. An independent tiny-instance check
+enumerates 12,002 labeled schedules including repeat visits and
+compares 566 union and failure cases by direct counting. All
+comparisons in this section assume an unchanged inventory and
+fixed validation status. With changing status, the dates on which
+an object was inspected can be as important as its inclusion in
+the union.
