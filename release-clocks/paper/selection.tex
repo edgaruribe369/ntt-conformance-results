@@ -1,0 +1,80 @@
+\section{Many dates in a coarse archive}
+Now take any number of streams. The archive partitions time into bins of known length, subdivided at every change of the active population. The entry state of each new line is fixed. Within a bin we know each stream's ordered changes and their bin assignment, but relative order across streams is unknown. Every timestamp in the closed bin is permitted subject to its stream order. Ties can be resolved in list order. An event assigned to the preceding bin takes effect before any from the following bin at their common boundary.
+
+In one bin of duration $T>0$, write $P$ for all subsets of events that are prefixes within each stream. These sets index possible states. Let $f(x)$ be the total instantaneous rate for state $x$. For a fixed selection $Q$ of dates to recover, define $W(Q)$ to be the largest absolute difference in area between two schedules agreeing on all times in $Q$. We choose $Q$ before seeing its values.
+
+\begin{theorem}\label{partition}
+The exact worst remaining width in this bin is
+\[
+ W(Q)=T\max_{x,y\in P:\ x\cap Q=y\cap Q}|f(x)-f(y)|.
+\]
+For several bins and fixed selections the widths add.
+\end{theorem}
+\begin{proof}
+At each instant the schedules agree on which queried events have occurred. The two prefix sets therefore meet the constraint. Integrating their rate difference in absolute value gives the upper bound. For the reverse, choose a maximizing pair. In the first schedule move every event of $x$ to the opening boundary and all others to the closing boundary. Do the same for $y$ in the second. Prefix feasibility preserves order. The queried dates agree and the two selected rates persist over the full interior. Since each bin ends in a fixed state, the constructions concatenate. Put the larger rate first in each bin to attain the sum.
+\end{proof}
+
+If right endpoints are excluded and times continuous, the same upper bound is a supremum by taking arbitrarily short final intervals. The argument requires free movement within the assigned bins. An extra cross-stream precedence rule would change which pairs are attainable.
+
+\clearpage
+\section{All budgets from one table per bin}
+Index the $m$ events by bits, and each prefix set by its mask. Let $N=|P|=\prod_i(1+m_i)$ where $m_i$ counts events on stream $i$. For each pair write its absolute rate difference to the entry indexed by the exclusive-or of the masks, taking the largest value written. Empty entries start at zero. Call this array $A$.
+
+\begin{theorem}
+For each bit $j$ in turn, update every entry containing it by
+\[
+ A[M]\gets\max\{A[M],A[M\setminus\{j\}]\}.
+\]
+After all passes $W(Q)=T A[\overline{Q}]$, with complement in the bin. Given rates, this costs $O(N^2+m2^m)$ word operations and $O(N+2^m)$ words when masks and scores fit machine words.
+\end{theorem}
+\begin{proof}
+After processing bits $J$, entry $M$ is the initial maximum over masks obtained by deleting any subset of $M\cap J$. This holds initially and the update adds precisely the choices deleting the new bit. At completion it includes all submasks. A pair agrees on every query exactly when its exclusive-or is contained in $\overline Q$. Apply Theorem~\ref{partition}. Pair enumeration and the bit passes give the stated costs.
+\end{proof}
+
+Take the smallest width $w_b(j)$ among masks with $j$ queries in bin $b$. For the first $b$ bins and exactly $k$ queries use
+\[
+ F_b(k)=\min_{0\le j\le\min(k,m_b)}
+          \{F_{b-1}(k-j)+w_b(j)\}.
+\]
+Set $F_0(0)=0$ and impossible entries to infinity. Every selection has some last-bin allocation $j$ and independent feasible restrictions. Conversely, joining the two minimizing restrictions attains their sum. Induction proves optimality. Store the choices to reconstruct one selection at each budget. There is no requirement that successive selections be nested.
+
+The exponential dependence is local to a bin. In our coarsest calendars $m$ reaches five for Node.js and six for Python. The computation is unsuitable for an unrestricted, densely populated bin.
+
+\clearpage
+\section{Which dates are indispensable?}
+Call a date essential if two prefix vectors differing only in that event have different rates. Every zero-width selection must query it, since otherwise the two vectors agree on all selected events. Conversely, fixing the selected indicators leaves a product of contiguous ranges of prefix lengths. Any two points inside it can be connected by unit coordinate steps. If every essential date is selected, all remaining steps preserve the rate. The rate is constant in the cell and Theorem~\ref{partition} gives zero. This proves that the set of essential dates is the unique inclusion-minimal exact selection.
+
+For the pairwise score there is a direct test. Let one event replace $A$ by $B$ on line $i$. For each other active line $j$ and admissible prefix state $C$ set
+\[
+ h_j(C)=|B\triangle C|-|A\triangle C|.
+\]
+The change of total rate is $\sum_{j\ne i} h_j(C_j)$. Its minimum and maximum are sums of separate minima and maxima because the other prefixes are independent. The event is inessential exactly when both sums vanish. A large release can therefore matter little to a specific aggregate.
+
+\paragraph{Repeated states.}
+We collapse consecutive identical inventories within each line. To see why this preserves the best worst-case guarantee for a budget of at most $k$, consider any queries that include repetitions. Replace each queried repetition by the preceding effective event in that bin, or discard it if there is none. Expand a pair of reduced schedules agreeing on the replacement queries by assigning repetitions the preceding effective time or the bin opening. This gives full schedules agreeing on the original queries with unchanged scores. Thus replacement cannot increase the worst width. Every reduced selection also works in the full model by projection. Once actual values are observed, a repeated state can still supply timing information.
+
+\paragraph{After a date is read.}
+For the realized width split the bin at the selected values. In each resulting open gap, retain only prefix vectors matching the queried indicators. Carry forward minimum and maximum area over coordinatewise nondecreasing transitions, adding gap length times rate. Any such path is realized by updating at the gap boundaries. Conversely, common rounding as in Theorem~\ref{acc:knots} fixes the queried times and attains extrema on those boundaries. This proves the conditional calculation.
+
+\clearpage
+\section{Why ranking dates individually can fail}
+Two streams initially agree. In one unit bin they both add the same $M$ certificates, once per stream. The rate is zero if neither or both updates have occurred, and $M$ otherwise. Recovering either date alone leaves the worst width at $M$. Recovering both makes the width zero. Thus the guaranteed reduction is not submodular. A query can become more useful after another query has been chosen.
+
+For an arbitrarily poor greedy example append two unit bins in which only the first stream adds one new, distinct certificate per bin. Each of the two extra dates guarantees reduction one. With budget two, repeatedly maximizing immediate reduction chooses both extra dates. The optimum for $M>2$ takes the original pair. The ratio of achieved to optimal reduction is $2/M$, which tends to zero. This is a statement about worst-case reduction, not a forecast of typical performance.
+
+\paragraph{A measured instance of complementarity.}
+In March 2026 the active Node.js release lines are 20, 22 and 24. Two effective updates occur. The four rates reconstructed from the tagged headers are
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+& Before v22.22.1 & After v22.22.1\\
+\midrule
+Before v20.20.1 & 12 & 12\\
+After v20.20.1 & 12 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each individual cut leaves one cell with range 12. Both cuts resolve $12\cdot31=372$ certificate-days in the monthly model. In contrast, the April 2025 change v22.15.0 leaves the rate at six on both sides of the event. Its date is unnecessary for exact recovery of that month's aggregate under this model.
+
+\paragraph{Prior optimization work.}
+With two streams and prescribed axis budgets, the grid objective is consecutive co-clustering under the maximum norm \cite{cluster}. Equivalently, for a target range, each violating pair requires a cut between its coordinates on some axis. In two dimensions this gives a rectangle stabbing formulation with candidate lines between indices \cite{stab}. The contribution here is the equality for continuous release times, its use across bins and the archive measurements. We claim neither a new general partition problem nor a hardness result for certificate inventories.

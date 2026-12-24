@@ -1,0 +1,59 @@
+\section{One clock for all identities}\label{acc:clock}
+
+Let $A_0,\ldots,A_n$ and $B_0,\ldots,B_m$ be inventories in their respective update orders. Each update time lies in a specified closed subinterval of $[s,e]$. Times within each stream are nondecreasing. Equal times apply in list order, with zero duration between them. Apart from the windows and orders there are no constraints. We assume feasibility, which one can check by placing each update as early as the preceding time and its own lower bound permit.
+
+Write $i(t),j(t)$ for the numbers of updates through $t$. For any fixed table of rates $c_{ij}$, consider
+\[
+ D=\int_s^e c_{i(t),j(t)}\,dt .
+\]
+The rate $|A_i\mathbin{\triangle} B_j|$ gives inventory disagreement in identity-time units. The directional rate $|A_i\setminus B_j|$ counts only identities on the first side. All identities share a single pair of clocks. Optimizing each identity independently may give incompatible extrema.
+
+\begin{theorem}\label{acc:knots}
+The minimum and maximum of $D$ are attained with all updates at knots, meaning the horizon and window endpoints pooled across both streams. With real timestamps every intermediate value is possible.
+\end{theorem}
+\begin{proof}
+Draw a single uniform $U$ on $(0,1)$. Keep knots fixed. Round each time $a+v(b-a)$ between successive knots $a,b$ up to $b$ if $U<v$ and down to $a$ otherwise. This common map is nondecreasing and respects every window. Each rounded time has mean equal to its original value.
+
+Sort all updates together, respecting both list orders. The integral is a sum of lengths between consecutive times, including the horizon boundaries, multiplied by the rates of those successive states. The same order still works after rounding, with any new ties contributing zero intervening length. Thus the rounded integral has expectation $D$, proving both extremal claims. The feasible set of dates is convex and $D$ is continuous, since moving dates can change the rate only on the intervals traversed by those dates. Interpolation between optimizers proves the range claim.
+\end{proof}
+
+\clearpage
+\section{The value of learning a date}\label{acc:value}
+
+Suppose the reviewer can establish one exact update time from a more detailed archive. The choice of which update to check must be made before learning the answer. For update $r$, let $L_r(x),H_r(x)$ be the minimum and maximum of $D$ subject to its time being $x$. Define its worst remaining width and its guaranteed reduction by
+\[
+ W_r=\sup_{x\ {\rm feasible}}[H_r(x)-L_r(x)],\qquad
+ G_r=\max D-\min D-W_r .
+\]
+The width measures unresolved uncertainty. When absolute error in a point estimate matters, the conditional midpoint has worst error half the width, optimal since both endpoints are possible.
+
+\begin{theorem}\label{acc:width}
+For every specified update the worst remaining width is attained at a feasible pooled knot. Inside a gap, the width lies below or on the chord joining its two endpoint widths.
+\end{theorem}
+\begin{proof}
+For $x=a+v(b-a)$ between two consecutive knots, take histories attaining $H_r(x)$ and $L_r(x)$. Use the \emph{same} rounding variable from Theorem~\ref{acc:knots} for both. They continue to agree on the reported date. After rounding, the two scores differ in the chosen order by at most the conditional width at $a$ or $b$, selected with probabilities $1-v$ and $v$. Both are feasible. Taking expectations proves the inequality and the result.
+\end{proof}
+
+Checking only the queried window's own two ends can be misleading. On $[0,5]$, let the first stream add, drop and re-add an initially absent item in $[0,2],[0,4],[0,5]$. The other stream adds it once at time two. If the removal occurs at zero or four, disagreement ranges from zero to three. At time two the schedules $(2,2,2)$ and $(0,2,5)$ instead give zero and five. The three worst remaining widths are $5,5,4$. Only the last update guarantees any reduction.
+
+The proof also covers a fixed list of simultaneous date queries by rounding both histories together. A reviewer choosing the next query based on the preceding answer faces a different optimization.
+
+\clearpage
+\section{All single-date checks in two passes}\label{acc:passes}
+
+For each knot $t$ form nodes $(t,i,j)$, where $i,j$ count the completed prefixes. An instantaneous edge increments one coordinate by one when its next update window contains $t$. A waiting edge to the next knot $t'$ preserves both indices and contributes $(t'-t)c_{ij}$. Instantaneous edges have cost zero. Use origin $(s,0,0)$ and destination $(e,n,m)$.
+
+Every path assigns feasible dates. Conversely, every feasible knot schedule gives a path by interleaving simultaneous updates in any order consistent with the two lists. Such interleavings preserve cost. The graph is acyclic in lexicographic order of $(t,i,j)$.
+
+\begin{theorem}\label{acc:two}
+After ordering the $K$ knots, two passes using $O(K(n+1)(m+1))$ arithmetic operations suffice to obtain both overall extrema and all $W_r$, for constant-time rate lookups.
+\end{theorem}
+\begin{proof}
+Compute the minimum and maximum costs $F^-,F^+$ from the origin to every reachable node, adding each edge cost to the preceding extrema and taking the better value for each objective. In reverse order compute the analogous $B^-,B^+$ to the destination. For an instantaneous edge $u\to v$ taking update $r$ at $t$, the extrema through this edge are
+\[
+ F^-(u)+B^-(v),\qquad F^+(u)+B^+(v).
+\]
+Concatenation attains both bounds. Take the least first expression and greatest second expression over eligible edges for the same $(r,t)$ with both paths present. This conditions on precisely the specified date. Theorem~\ref{acc:knots} still applies after fixing that knot. Theorem~\ref{acc:width} then gives $W_r$ by maximizing the difference over dates. Each node has at most three successors, proving the bound.
+\end{proof}
+
+The implementation stores forward values and one reverse layer plus its successor. It skips impossible prefixes. At $t$, all completed events must have lower bounds at most $t$, and all future events must have upper bounds at least $t$. These tests give a contiguous range of prefix lengths per stream. With feasible windows they suffice, since the prefix can run as early as possible and the suffix as late as possible.

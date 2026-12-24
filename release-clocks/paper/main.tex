@@ -1,0 +1,129 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={Where Release Timestamps Matter for TLS Trust Bundles},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}TLS trust bundles}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\days}{\text{certificate-days}}
+\newcommand{\git}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/#1}{#2}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\sffamily WORKING PAPER \quad / \quad 23 DECEMBER 2026}\\[15pt]
+{\LARGE\bfseries Where Release Timestamps Matter\\[4pt]for TLS Trust Bundles}\\[12pt]
+{\large Edgar Uribe}\\[5pt]
+{\small\git{tree/main/release-clocks}{Data and offline tests} \quad
+\git{blob/main/papers/cite/Release-Clocks.bib}{Bib\TeX}}
+\end{center}
+\begin{abstract}
+A change in a source repository and publication of a release can place the same certificate on different timelines. Across 694 days, the Certifi and pip source histories differ by 2,165.64 certificate-days. Reconstructing the files at publishing commits instead gives 4,392 to 4,519 under a displayed-day model. The lower bound exceeds twice the source value. Widening each date by just 11 hours, 28 minutes and 27 seconds on either side suffices to lose that guarantee. Erasing the entire increase takes over 21 days per side. These modeled thresholds allow independent shifts even before commits. We establish both thresholds at one-second resolution.
+
+We also ask which dates to recover from a coarse archive. We reduce the worst remaining interval width to the range of a discrete function on a partition of the update histories. A test on 92 Node.js releases shows why evaluating each timestamp separately can mislead. Two March 2026 timestamps each guarantee zero reduction individually but together resolve 372 certificate-days of uncertainty. The measurements concern release-linked source inventories. They cannot establish what certificates a client accepted.
+\end{abstract}
+
+\section{Two questions for a certificate review}
+An engineer investigating a change to a bundled trust store may have a complete source history but only a list of release dates. Should the engineer reconstruct the release history at all? If so, how much precision matters? A date can be cheap to store yet expensive to establish retrospectively across mirrors or old publishing systems. We study reconstruction with a fixed budget of verified timestamps. If reliable timestamps are already available, use them all.
+
+\clearpage
+\section{What a certificate-day counts}
+For each active stream $i$, take the set $S_i(t)$ of distinct DER-encoded certificates in the last file at or before $t$. Use SHA-256 digests as identifiers. A stream can be one branch, package or release line. The score is
+\[
+ D=\int_s^e \sum_{i<j\,:\, i,j\ {\rm active\ at}\ t}
+       |S_i(t)\mathbin{\triangle} S_j(t)|\,dt .
+\]
+Time is in seconds internally. Divide by 86,400 to report certificate-days. One certificate present on one side only for ten days contributes as much as ten such certificates for one day. With three lines, one exceptional copy contributes two pairwise differences. Adding a line changes the number of pairwise terms. We compare values only under a specified population and horizon.
+
+Two certificates with the same public key can differ in DER. Reissuance may count twice, once for each encoding. The metric ignores constraints outside the file, the direction of a change, version popularity, traffic, expiry and chain construction. It is symmetric because a discrepancy requires explanation in either direction. RFC 5280 treats trust-anchor information as an input to path validation \cite{rfc}. File membership alone cannot determine the outcome.
+
+\paragraph{An example.}
+Suppose both sources add one certificate on day 1. One first publishes that state on day 2 and the other on day 12. Source disagreement is zero. Release disagreement is ten certificate-days. If a later revision removes the certificate before either publication, that entire source episode may disappear on the release timeline. There is no universal inequality between the two scores.
+
+\paragraph{Relation to prior studies.}
+Ma et al.\ mapped trust-anchor sources and integrated version lag for NSS derivatives including Node.js \cite{ma}. We integrate differences in DER membership across concurrent release lines and bound the effect of uncertain dates. Larisch et al.\ show why derivative stores can lose policy distinctions even when roots can be compared \cite{larisch}. These findings motivate measuring a narrower, reproducible object. An earlier study \cite{history} selected a subset of source \emph{states} to preserve transitions. Here every state and its order within a stream are known. We select \emph{times} and bound the uncertainty in an integral. A complete transition log can still leave that integral unresolved.
+
+\clearpage
+\section{Connecting Python releases to source}
+The comparison starts at 00:00 UTC on 27 January 2025, just after the baseline pip 25.0 release date, and ends at 00:00 UTC on 22 December 2026, excluded. We model days as 86,400 seconds. We use two histories per project.
+
+\paragraph{S, source.}
+The earlier public manifest \cite{history} supplies the preceding file and source revisions in the interval, 33 records across the two projects. We use its recorded commit timestamps unchanged. We read \texttt{certifi/cacert.pem} and \texttt{src/pip/\_vendor/certifi/cacert.pem}. No inference about availability follows from a commit date.
+
+\paragraph{R, release-linked source.}
+We recorded the visible stable final releases in the PyPI histories \cite{py}, including one prior baseline per project, Certifi 2024.12.14 and pip 25.0. For each of 19 Certifi and 16 pip releases we matched the universal wheel name and published SHA-256 with the displayed provenance subject. We read the file at the indicated publishing commit and checked that the corresponding version tag resolved to it. All 35 raw file digests occurred in the earlier source manifest. The same bytes can recur in different versions. We preserve release order, including releases without a file change.
+
+The wheel metadata are identifiers, not independent verification of a build or signature. We did not extract wheel contents. The 33 in-window publications fall on 31 displayed days. We interpret each displayed day as a UTC interval from midnight through the following midnight. Display localization can matter \cite{warehouse}. All 35 corresponding committer dates matched the displayed dates at UTC day resolution, a consistency check only. We did not measure exact upload instants. For instance, the displayed upload date for Certifi 2026.10.19 is October 20. Parsing a version string as a date would move that record.
+
+\paragraph{What is bounded.}
+We hold the two baselines fixed. Every other release time varies independently in its day subject to order within its project. We impose no commit-time floor. These are outer bounds for a model of the displayed dates. Missing or incorrect dates, deleted releases and file differences in distributions remain separate sources of error.
+
+\clearpage
+\section{Which history changes the result?}
+We replace one timeline at a time. Each entry below is the exact range over the stated model before rounding to two decimal places. We compute it by the argument in Sections~\ref{acc:clock}--\ref{acc:passes}.
+\begin{center}
+\begin{tabular}{llrr}
+\toprule
+Certifi & pip & Minimum & Maximum\\
+\midrule
+Source & Source & 2,165.64 & 2,165.64\\
+Release & Source & 2,121.97 & 2,187.68\\
+Source & Release & 4,434.69 & 4,493.69\\
+Release & Release & 4,392.00 & 4,519.00\\
+\bottomrule
+\end{tabular}\\[4pt]
+{\small Table 1. Certifi versus pip in certificate-days.}
+\end{center}
+
+Switching pip alone puts the entire resulting interval above twice the source value. Switching Certifi alone leaves the source value inside the interval. In this sample the choice of pip history accounts for the large shift. The replacement changes both the states visited and when the states appear. It cannot isolate a causal effect of delay.
+
+Five distinct dated pip source records have DER sets absent from every sampled pip release, on June 22 and September 24 of 2025 and June 8, August 3 and October 18 of 2026. In the other direction, the pip 25.1 file corresponds to a source state dated March 6, 2025. Its displayed publication day is April 26. A calculation that simply shifts every source event by a common lag misses both phenomena.
+
+\paragraph{Why two convenient replays can agree.}
+Putting every release at its opening midnight produces 4,456 certificate-days. Putting every release at its closing midnight produces 4,455. Their difference of one day conceals an attainable span of 127. Moving all dates together tends to preserve relative timing. For these daily data a separate check enumerates which of the day's updates have happened, holds each possible state for a day, and sums the daily minima and maxima. No project has two updates on one day here.
+
+\clearpage
+\section{How much error reverses the conclusion?}
+For each release after the baseline, expand its modeled day $[d,d+86400]$ to
+\[
+ [\max(s,d-\delta),\ \min(e,d+86400+\delta)] .
+\]
+Order still holds within each project. Write $L(\delta)$ for the smallest joint release score and $H(\delta)$ for the largest. We keep the source score $D_S=187{,}111{,}408$ certificate-seconds fixed. Larger windows contain smaller ones. Thus $L$ is nonincreasing and $H$ is nondecreasing. For a specified multiplier $q$, binary search over nonnegative integer seconds finds the first feasible $\delta$ for $L(\delta)\le qD_S$ once a passing upper bound is known.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Extra days per side & $L$ in days & $H$ in days & $L/D_S$\\
+\midrule
+0 & 4,392 & 4,519 & 2.028\\
+1 & 4,269 & 4,646 & 1.971\\
+3 & 4,031 & 4,890 & 1.861\\
+7 & 3,565 & 5,365 & 1.646\\
+14 & 2,836 & 6,191 & 1.310\\
+\bottomrule
+\end{tabular}\\[4pt]
+{\small Table 2. Area columns use certificate-days.}
+\end{center}
+
+\noindent At 41,306 seconds, $L=374{,}222{,}938$ certificate-seconds. At 41,307 it falls to $374{,}222{,}811$, five below $2D_S$. For equality with the source score, the adjacent values are $187{,}111{,}425$ at 1,862,425 seconds and $187{,}111{,}338$ one second later. The maximum stays above the target, so continuity gives equality at each passing radius. These adjacent comparisons and monotonicity certify the two integer thresholds.
+
+A one-day uncertainty in the date convention removes the guaranteed factor of two. Even two weeks of additional freedom on each side still leave a substantial difference. The test permits independent shifts, including dates before the corresponding commits. These are sensitivity calculations, not estimates of clock error or possible publication processes under all build constraints.
+
+\clearpage
+\input{theory}
+\clearpage
+\input{selection}
+\clearpage
+\input{results}
+\clearpage
+\input{references}
+\end{document}

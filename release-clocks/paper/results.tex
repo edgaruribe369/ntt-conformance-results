@@ -1,0 +1,86 @@
+\section{Five Node.js release lines}
+Node.js documents a Mozilla bundle fixed at release time \cite{node}. We use the tagged header \texttt{src/node\_root\_certs.h}. From 1 November 2023 through the start of 22 December 2026, we follow lines 18, 20, 22, 24 and 26. We interpret the schedule dates for long-term support (LTS) and end of life \cite{schedule} as UTC midnights. We use a stable three-component version tag and GitHub Release publication time. Entry occurs at the first qualifying publication on or after LTS, with already active lines initialized at the left boundary. Exit is at midnight beginning the listed end date or the horizon, whichever comes first.
+
+The 92 records include two prior baselines. The line counts in ascending order are 12, 28, 26, 21 and 5. Among the remaining 87 records after the five line initializations, 25 change DER membership. Integrating over intersections of constant periods gives the following results. Pairs without concurrent time are omitted.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Lines & Unequal time & Certificate-days & Peak count\\
+\midrule
+18 and 20 & 20.81\% & 635.03 & 8\\
+18 and 22 & 77.01\% & 675.63 & 8\\
+20 and 22 & 40.52\% & 1,236.32 & 10\\
+20 and 24 & 35.20\% & 429.70 & 10\\
+22 and 24 & 55.23\% & 3,126.69 & 32\\
+22 and 26 & 100.00\% & 325.76 & 6\\
+24 and 26 & 0.00\% & 0.00 & 0\\
+\bottomrule
+\end{tabular}\\[4pt]
+{\small Table 3. Each percentage uses that pair's own concurrent time.}
+\end{center}
+In total, 71,384,047 of 171,663,102 concurrent pair-seconds differ. The integral is 555,477,496 certificate-seconds. The short observation window for line 26 limits interpretation of both extreme percentages. Comparing each active line separately with the default-branch source instead gives 906,728,262 certificate-seconds across line--branch pairs. This last sum has a different comparison population.
+
+\clearpage
+\section{What would an incomplete archive preserve?}
+We hide the exact Node.js dates except for line entries and exits. Each effective update retains its line, bin, order within that line and inventory. We use calendar days, Monday weeks, months and calendar quarters in UTC. Bins are clipped at population changes. Events exactly at a boundary belong to the following bin on assignment. The two percentage columns below give the fewest verified dates needed to remove that fraction of the initial width in the worst case.
+
+\begin{center}
+\begin{tabular}{llrrrr}
+\toprule
+History & Bin & Initial width & 50\% & 90\% & Exact\\
+\midrule
+Node.js & Day & 164.00 & 4 & 14 & 22\\
+ & Week & 1,148.00 & 4 & 14 & 22\\
+ & Month & 4,913.12 & 4 & 15 & 23\\
+ & Quarter & 11,060.00 & 4 & 15 & 24\\
+\midrule
+Python & Day & 127.00 & 5 & 17 & 26\\
+ & Week & 875.00 & 5 & 16 & 26\\
+ & Month & 3,222.00 & 5 & 16 & 26\\
+ & Quarter & 9,387.00 & 5 & 15 & 26\\
+\bottomrule
+\end{tabular}\\[4pt]
+{\small Table 4. Width in certificate-days. Costs are unit timestamp queries.}
+\end{center}
+
+Python uses the displayed dates for bin assignment and 26 effective changes. Coarsening deliberately discards information. The percentages use a new denominator in each row. A smaller count for the Python quarterly 90\% target still permits much greater absolute error than the daily target.
+
+\paragraph{A useful negative control.}
+For Node.js, substituting changelog dates at opening midnight for publication timestamps, including line entries, gives 557,971,200 certificate-seconds, a difference of only $+0.45\%$. The changelog dates of v20.11.0, v22.17.0 and v24.15.0 each precede the corresponding GitHub publication day by one day. The other 89 calendar dates agree. Changing clocks need not have a large effect. Neither clock measures delivery to a client.
+
+\clearpage
+\section{How much does joint selection buy?}
+The monthly Node.js model has 43 bins, 18 of which contain effective events. Before any query the possible interval is $[327{,}228{,}034,\ 751{,}721{,}617]$ certificate-seconds. Four queries halve its width. One optimal set is v20.19.6, v24.13.1, v24.18.0 and v22.23.3. The widths for three and four are respectively 240,461,583 and 211,431,183 seconds weighted by certificate count.
+
+We compare two simple rules. The first chooses the largest immediate guaranteed reduction at each step. The second orders updates by the number of changed certificates in the line. Ties for the first favor larger changes. Remaining ties for both rules use lexicographic release labels.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Queries & Optimal & Immediate gain & Largest change\\
+\midrule
+0 & 4,913.12 & 4,913.12 & 4,913.12\\
+4 & 2,447.12 & 2,447.12 & 2,483.12\\
+10 & 1,045.12 & 1,081.12 & 1,417.12\\
+15 & 417.12 & 716.12 & 771.12\\
+23 & 0.00 & 83.12 & 89.00\\
+\bottomrule
+\end{tabular}\\[4pt]
+{\small Table 5. Monthly Node.js worst remaining width in certificate-days.}
+\end{center}
+
+Immediate gain is optimal at four. For a 90\% reduction the three rules need 15, 17 and 18 queries respectively. On the Python daily archive both heuristics reach the 90\% target in the optimal 17 queries. These small retrospective comparisons give no general speed or cost guarantee.
+
+At 15 optimal monthly queries, revealing the actual selected times yields an interval from 545,277,770 to 581,316,953 certificate-seconds. The measured integral is inside. The conditional width equals the worst width here. This equality need not hold for every budget. With a single optimal quarterly query, the bound is 764,812,503 certificate-seconds. Revealing its stored value narrows that to 763,562,297.
+
+\clearpage
+\section{Validation and use in a review}
+\paragraph{Checks on the archive.}
+Across both studies and the source baselines, 37 distinct raw files give 166 distinct DER identifiers. The companion records Git blob identities, SHA-256 digests, release identifiers and the membership masks. We checked the raw files against the recorded digests. An independent Node.js calculation parsed adjacent C literals, compared the DER bytes directly and intersected constant intervals. It reproduced all seven pair totals. An independent enumeration of prefix pairs reproduced the monthly bounds and the three query targets. A separate Python calculation reproduced the four mixed ranges and adjacent threshold comparisons. These checks share the input records. They do not constitute an independent collection of all historical metadata.
+
+\paragraph{Checks on the solvers.}
+For the two-stream solver we enumerated all 10,000 choices of four closed windows with endpoints in $\{0,1,2,3\}$, with two changes on each side. Of these, 7,225 were feasible. We added 400 seeded examples with three-bit states. Finer half-tick enumeration considered 286,051 paired schedules in total. For the bin calculation we separately enumerated schedules on three ticks, comparing worst and conditional answers for 2,569 query subsets across 300 seeded two- and three-stream bins. The tests check implementations. The continuous guarantees follow from the proofs.
+
+\paragraph{What to collect next.}
+Record the publication channel, exact UTC time, artifact digest, bundle digest, and runtime policy separately. A missing time and a missing state require different remedies. For a retrospective review, first choose the decision threshold in certificate-days. If the bound crosses it, recover timestamps jointly or obtain more precise evidence of the relevant artifact. If states are missing, stop and reconstruct the release list first.
+
+Python installations can combine system certificates with Certifi \cite{pip}. Node.js applications can select other trust sources \cite{node}. A stronger replication would verify wheel bytes and UTC upload times, then compare effective trust inventories in independently archived environments. No inference about compromised keys, policy correctness or successful TLS connections follows from this study.
