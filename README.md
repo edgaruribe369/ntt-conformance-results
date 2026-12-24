@@ -1,8 +1,24 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 81 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 85 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
+
+**[28 · How Many Counters Choose an Encrypted Storage Layout?](math-notes-review/28-layout-rank/main.pdf)** · [Code and evidence](math-notes-review/28-layout-rank/) · [Prior work](math-notes-review/28-layout-rank/PRIOR-WORK.md)
+
+For a 128-page model, 1,799 linear measurements select a cheapest layout for any prescribed count from 10 through 113. The optimized 16-chunk layout saved 43.97% of encrypted input on two training groups and 0.73% on held-out queries.
+
+**[27 · Can One Cache Meet Every Proof Budget?](math-notes-review/27-proof-contracts/main.pdf)** · [Code and evidence](math-notes-review/27-proof-contracts/) · [Prior work](math-notes-review/27-proof-contracts/PRIOR-WORK.md)
+
+On a 441-entry manifest, six proof limits each attainable with 64 cached digests require 139 when combined. Meeting every individually optimized batch limit requires 145. A local signature fixture checks 2,205 batches.
+
+**[26 · When Should Encrypted Storage Use Equal Chunks?](math-notes-review/26-range-contracts/main.pdf)** · [Code and evidence](math-notes-review/26-range-contracts/) · [Prior work](math-notes-review/26-range-contracts/PRIOR-WORK.md)
+
+Three sharp thresholds describe when equal chunks become optimal under uncertain demand. In 10,368 encrypted SQLite executions, retaining just the last chunk matched full query caching and reversed one layout ranking.
+
+**[25 · When Does Restart Feedback Save Nonces?](math-notes-review/25-restart-contracts/main.pdf)** · [Code and evidence](math-notes-review/25-restart-contracts/) · [Prior work](math-notes-review/25-restart-contracts/PRIOR-WORK.md)
+
+With at least one lane able to complete both waves, timely labeled reports cut a 16-lane reservation from 16,384 to 4,096 positions. Reporting only the number of successes loses this gain. A local SQLite trial exercises 820 workers.
 
 **[24 · Where Should a Verifier Cache Archive Hashes?](math-notes-review/24-archive-proofs/main.pdf)** · [Code and evidence](math-notes-review/24-archive-proofs/) · [Prior work](math-notes-review/24-archive-proofs/PRIOR-WORK.md)
 
@@ -48,7 +64,7 @@ Start with Paper 13 for encrypted storage infrastructure, Paper 12 for the linea
 
 The combined paper and two revisions examine storage recovery, approval availability and maintenance capacity. [Reproduce the studies](math-notes-review/verify-revisions.py) or see the [mathematics collection](math-notes-review/) for the prior-work comparisons, data and original checkpoint drafts.
 
-**[24 numbered papers, a synthesis and a companion](math-notes-review/)** · [The Cost of Retiring Encryption Keys on Time](math-notes-review/13-key-retirement/main.pdf) · [What Does a Clean Restore Drill Certify?](math-notes-review/14-restore-audits/main.pdf)
+**[28 numbered papers, a synthesis and a companion](math-notes-review/)** · [The Cost of Retiring Encryption Keys on Time](math-notes-review/13-key-retirement/main.pdf) · [What Does a Clean Restore Drill Certify?](math-notes-review/14-restore-audits/main.pdf)
 
 Paper 13 calculates how much maintenance an encrypted archive needs to retire keys on schedule despite service outages. Paper 14 asks how often a restore drill can report success when at least a specified number of backups would fail. See the [literature comparison](math-notes-review/PRIOR-WORK-7.md) and [screening of 222 notes](math-notes-review/screening-7.csv).
 
