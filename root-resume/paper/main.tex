@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.92in,bottom=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{How Many Bytes of a Root Update Should Survive an Interruption?}
+\author{Edgar Uribe}
+\date{December 24, 2026}
+\hypersetup{pdftitle={How Many Bytes of a Root Update Should Survive an Interruption?},pdfauthor={Edgar Uribe}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A sequential software trust update may lose incomplete files when a connection drops. We compute the least persistent partial-download storage that lets a client reach a named root across interruption scenarios, while verifying every complete root under unchanged rules. The calculation includes per-file limits, limits on file attempts, a disruption budget, and modes that clear partial storage. For one previously studied calendar of six modeled contacts and the 85,500-byte classical Sigstore archive, the exact storage threshold is 172 payload bytes if the partial prefix survives a missed contact and 787 bytes if that contact clears it. In a signed Ed25519 to ML-DSA-65 fixture, 602 saved bytes make direct rotation feasible under one modeled outage. The selected root chain shrinks from 59,476 to 36,702 serialized bytes. We independently replay two public root histories through in-memory HTTP messages using their exact archived bytes. The study measures file sizes and local response reconstruction. It models capacities, interruptions and trust-root catch-up.
+\end{abstract}
+
+\section{Partial downloads and authorized root updates}
+A TUF client must obtain and verify consecutive root versions, satisfying both the previous and proposed authorization thresholds \cite{tuf}. During catch-up, it may already have received the beginning of the next file at the end of a contact window. Retaining those bytes can save work in the next window. A retained prefix is ordinary untrusted download state. Only the full reconstructed root can be verified and installed. The client still needs the usual expiry checks and the remainder of its refresh.
+
+In a previous model every incomplete file was discarded \cite{windows}. This made smaller staged rotations preferable in some transport calendars, even though their signed files cost more in total. We make the persistent byte allowance an explicit design variable. The main question is how much of a next file must survive to make a given root history feasible by a specified deadline. A secondary question is how that allowance changes the choice of a future signed staging plan before publication.
+
+HTTP byte ranges and conditional resumption provide an established way to request a missing suffix \cite{http,cache}. This study sizes a bounded prefix given a specific authorized sequence and contact model. The stock RequestsFetcher of a pinned Python TUF implementation streams an ordinary GET and its updater verifies after a complete bounded download \cite{pytuf}. We use an offline HTTP response harness separate from the TUF client.
+
+\section{Model and evidence boundary}
+Let files $1$ through $n$ have positive integer sizes $s_j$ and boundary positions $P_i=\sum_{j=1}^i s_j$ with $P_0=0$. Position $P_i$ means roots through file $i$ are verified and durably installed. Byte position $P_i+z$ with $0<z<s_{i+1}$ records an additional untrusted prefix of length $z$ of the next file. An admissible persistent state has $z\le K$. At most the next file is partially retained. The store uses up to $K$ bytes of partial payload plus separately sized identity and recovery metadata. In-window verification memory, complete root storage and ordinary download buffering have separate budgets.
+
+A surviving contact mode grants $B$ usable payload bytes, permits $C$ consecutive file attempts and enforces a complete-root limit of $L$ bytes. The next touched file counts as an attempt whether completed or partial. The model caps the number of file positions touched. Partial bytes for a representation whose file is too large do not advance the client. A mode can also clear the prefix at its start while leaving verified roots intact. A missed contact can have zero bytes and zero attempts, with or without such a reset. No future files are prefetched out of order.
+
+The inputs assume stable archived representations and an effective budget uniformly available across allowed states after overhead. Required files are available, each full file qualifies as the next authorized root, and verified installations persist. We debit payload bytes only. Headers, round trips, failed transfers and other work require separate budgets. A fallback clearing the old prefix before transfer can be represented as a reset with an appropriate remaining budget. If transfer costs depend on the current state, apply these proofs only after supplying uniform conservative payload bounds or extending the model. Root completion does not measure target-update success or live production behavior.
+
+\section{The one-contact inverse}
+Let $\mathcal D_K$ be the set of admissible persistent states. Write $D_K(x)$ for the greatest element of $\mathcal D_K$ at most $x$, and $U_K(x)$ for the smallest element at least $x$. If $P_v\le x<P_{v+1}$, then $D_K(x)=\min(x,P_v+K)$. The corresponding $U_K$ returns $x$ if it is admissible and $P_{v+1}$ otherwise. Both fix $P_n$. In particular $D_0$ drops the partial part and $U_0$ rounds up to a file boundary.
+
+For a contact with no reset, let $v$ count completed files in state $x$ and set
+\[
+ u(v)=\min\{v+C,n,\text{index just before the first oversized remaining file}\}.
+\]
+Use $n$ for the third term when every remaining file fits. The largest possible retained state after this window is
+\[
+ F_w(x)=\max\{x,\ D_K(\min(x+B,P_{u(v)}))\}.
+\]
+When the next file exceeds the cap the contact cannot add bytes, but can keep the existing prefix. If the mode clears the prefix first, the transition is $F_w(D_0(x))$. Each term is nondecreasing in $x$, including $u(v)$, so the transition is monotone. For a fixed realized calendar, choosing the largest feasible retained state in each contact maximizes the terminal state over all possible in-window stopping and retention choices. Induct on the windows and apply monotonicity. The same rule works for every scenario without knowing future modes.
+
+\begin{lemma}
+For an admissible target state $y$, let $j$ be the first index with $P_j\ge y$, and let $a(j)$ be the last index $i\le j$ where $s_i>L$, or 0 if none. Before a contact without resetting, the least admissible starting state that reaches $y$ is
+\[
+ H_w(y)=U_K\!\left(\min\{y,\ \max(y-B,P_{\max(0,j-C,a(j))})\}\right).
+\]
+For a contact that resets the prefix, replace $U_K$ in this expression by $U_0$.
+\end{lemma}
+\begin{proof}
+Without reset, $x\ge y$ is sufficient by retention alone. For $x<y$, the furthest downloadable position must reach $y$. Rounding down will still reach $y$ because $D_K(y)=y$. Thus $x+B\ge y$ and $u(v)\ge j$ are necessary and sufficient. The latter requires $v\ge\max(0,j-C,a(j))$. This gives the closed interval of qualifying byte positions before restricting to admissible positions. Taking the smaller of its lower bound and $y$ includes the already sufficient states. Round forward to the first admissible state. If the window resets first, its input after resetting is a boundary, so the first qualifying input is the first such boundary at or above the same unrounded bound.
+\end{proof}
+
+\section{The least storage that meets a deadline}
+Contact $t$ has a set $\mathcal W_t$ of modes. Each mode consumes nonnegative integer disruption cost $d_w$. Every slot has a zero-cost option. Let $b$ be the remaining disruption budget. We seek a guarantee over all sequences with cumulative disruption cost at most the initial budget.
+
+\begin{theorem}
+For fixed $K$ and an admissible target $z$, the least admissible start state guaranteeing at least $z$ after contact $m$ is $R_1(b)$, with
+\[
+ R_{m+1}(b)=z,\qquad
+ R_t(b)=\max_{w\in\mathcal W_t,\ d_w\le b} H_w(R_{t+1}(b-d_w)).
+\]
+A starting position below this bound has a failing scenario obtained by choosing a violated mode at each time.
+\end{theorem}
+\begin{proof}
+At the deadline, the valid positions meeting the target form the last interval starting at $z$. Inductively each mode maps the acceptance interval for the next step back to a last interval whose minimum is its inverse threshold. The intersection is therefore determined by the maximum of these thresholds. On failure, a mode attaining a threshold above the current position gives an endpoint below the next interval. Following such choices constructs the witness, while greedy advance bounds all other policies along this witness.
+\end{proof}
+
+The end state from a fixed initial boundary is monotone in $K$. Retaining more bytes never decreases $D_K$ at any position, and the one-contact including any reset is monotone in the initial state. Thus binary search finds the minimum successful $K$, or proves impossibility even at $K=\max_i s_i-1$. At that upper bound every partial file fits. For maximum budget $D$, at most $J$ modes per slot and maximum file size $L_{\max}$, the search uses $O\bigl(m(D+1)J\log(n+1)\log(L_{\max}+1)\bigr)$ comparisons after cumulative lengths and the lists of oversized files are constructed. The inverse uses indexed searches, independent of the number of possible byte positions. The table of thresholds needs $(m+1)(D+1)$ entries for witness reconstruction, or two rows for a single feasibility query. The dependence on the numerical budget $D$ is pseudo-polynomial.
+
+For a single file of size $s$, there is a simpler formula for a known scenario. Let $S_j$ be the cumulative usable payload through window $j$ since the last prefix reset, including the reset window itself. Set a mode's usable payload to zero if it cannot attempt the file. Before completion, retained bytes at the start of a nonreset window are the minimum of $K$ and the payload accumulated since that reset. It follows that window $j$ can finish if $S_j\ge s$ and $K\ge(s-B_j)_+$. The minimum cache threshold is $\min_{j:S_j\ge s}(s-B_j)_+$, with no finite solution when the set is empty. To certify a class of scenarios, take the largest of their individual thresholds. The single-file expression also supports an independent check of the general recurrence.
+
+Sometimes window capacities are known by type but their order is unknown. Replace time by a vector $\mathbf c$ of remaining type counts, and take an additional maximum over each type $i$ with $c_i>0$, using $\mathbf c-\mathbf e_i$ in its successor. The induction is unchanged by partitioning the scenarios according to their first type and mode. This evaluates all orders using $(D+1)\prod_i(c_i+1)$ table states. It is useful for a small alphabet of types. Exact completion fractions still require counting outcomes or enumerating orders, as we do for the small experiments below.
+
+\section{What a small persistent prefix changes}
+\subsection{Two classical root archives}
+We use the archived production and staging records already pinned and checked in the root-window study \cite{windows,prod,stage}. The files are published, signed classical root histories. Starting at root 1, their consecutive suffixes to root 16 are 85,500 and 57,233 bytes. The local byte-reconstruction experiment uses the original files. It compares each assembled file to its corresponding archived bytes. The prior study's separate signature scripts verify the signed version links from the pinned starting roots. This does not assert fresh bootstrap trust.
+
+The six-window production calendar is $(16,18,21,12,24,27)$ in decimal kilobytes with at most one missed contact. If the cache survives a missed contact, 172 bytes suffice. At 171 bytes, skipping the third contact leaves a partial version 16 and verified version 15. If the missed contact clears the prefix, the exact minimum rises to 787 bytes. Skipping that same contact yields a witness at 786. Swapping the last two windows means that every one-miss scenario finishes with no retained prefix.
+
+We also recheck all distinct orders of four 7,000-byte and four 17,000-byte contacts for production, and five 5,300-byte and five 8,500-byte contacts for staging. There are no skipped contacts in these two sweeps. Table~\ref{tab:orders} reports the thresholds and counts. The per-contact attempt and file caps of 32 and 512,000 bytes do not bind in either sweep.
+
+\begin{table}[ht]
+\centering
+\caption{Completion through root 16 across all modeled contact orders. Only metadata sizes and content come from the archives.}
+\label{tab:orders}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Archive & Orders & Completed at $K=0$ & Minimum $K$ & Completed at $K-1$ \\
+\midrule
+Classical production & 70 & 29 & 1,021 & 61 \\
+Classical staging & 252 & 48 & 922 & 231 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A different ML-DSA-65 staging choice}
+The earlier signed fixture migrates five key positions from Ed25519 to ML-DSA-65, with threshold three and a fixed sequence of replacements \cite{windows,rotation}. A state $j$ means $j$ migrated positions. Every increasing pair contributes its minimum-size signed transition under the fixture's encoding and authorization rules. We reuse the observed file lengths. All 16 monotone paths use consecutive actual root versions and deliver the same final lab policy.
+
+The two copies of the $(6000,17700,36100)$-byte window sequence admit at most one miss. Table~\ref{tab:frontier} shows the least sum of signed root sizes for increasing $K$. The listed breakpoints are unchanged if a missed contact clears the prefix. Some unselected plans require more storage or become infeasible under that stronger outage model. We report the sum of bytes in the published chain, excluding discarded bytes, headers and retries.
+
+\begin{table}[ht]
+\centering
+\caption{Minimum serialized chain size across the 16 monotone signed fixture plans. Key-position stages are distinct from root version numbers.}
+\label{tab:frontier}
+\begin{tabular}{@{}rllr@{}}
+\toprule
+Least $K$ & Stages & Signed file sizes (bytes) & Total (bytes) \\
+\midrule
+0 & $0\to1\to3\to5$ & (5,754, 17,662, 36,060) & 59,476\\
+174 & $0\to2\to5$ & (8,463, 36,274) & 44,737\\
+388 & $0\to1\to5$ & (5,754, 36,488) & 42,242\\
+602 & $0\to5$ & 36,702 & 36,702\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the direct root, one copy of the three-window block remains intact after any single miss. The first contact of that block can supply at least 602 bytes and its long contact can complete the 36,702-byte file. Conversely, no window can fetch more than 36,100 bytes. Less than 602 saved bytes cannot complete the file in any window. The direct plan removes 22,774 serialized bytes from the guaranteed chain compared with zero retention, a 38.29\% reduction. The figure applies only to this lab encoding, sequence of windows and authorized family of rotation options.
+
+\subsection{The safety margin for effective payload}
+If every contact must reserve some of its assumed capacity, a threshold calculated from nominal payloads can be inadequate. Table~\ref{tab:reserve} subtracts a fixed reserve per window. This is sensitivity analysis and does not measure HTTP overhead. For the direct ML-DSA fixture the required prefix increases by the same reserve in the displayed range. In the production replay, a 1,024-byte reserve makes completion impossible under the clearing-outage model, even if the prefix normally fits in full.
+
+\begin{table}[ht]
+\centering
+\caption{Least prefix bytes with a per-window payload reserve. A dash means no cache budget suffices.}
+\label{tab:reserve}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Reserve & Production, survives & Production, cleared & Direct, either \\
+\midrule
+0 & 172 & 787 & 602\\
+256 & 428 & 1,043 & 858\\
+512 & 1,299 & 1,299 & 1,114\\
+1,024 & 4,917 & --- & 1,626\\
+2,048 & --- & --- & 2,650\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What the local HTTP replay checks}
+The fixture uses Python's standard HTTP message parser over in-memory byte streams. The origin is a local test routine that serves the selected representation with an identity encoding and a synthetic strong ETag. It returns bounded single ranges. The receiving routine checks the complete object size even when it receives only one small response. It joins a 206 response only to a contiguous prefix with the expected offset, range length and strong validator. A 200 response starts a new candidate at byte zero, and the fixture discards its old prefix on a 416. The tests also reject a weak ETag, a wrong range start, an unknown complete length, an oversized root and an unexpected content coding. It reports local reconstruction, with no live data collection or network timing.
+
+HTTP permits an origin to ignore a Range request or return a full representation if its validator changes \cite{http,cache}. The harness includes these two distinct 200 cases. End-to-end integration must bind partial state to its repository, root version and representation. It must preserve safe bootstrap and version semantics, keep a file-size limit for the fully assembled object, and pass the complete object to the ordinary TUF updater. If a contact falls back partway into its budget, use that smaller effective budget when analyzing it. A representation validator permits assembly of partial responses. It does not authorize a trust-root change.
+
+\section{Relation to prior work and reproduction}
+HTTP conditional range requests, cache rules for incomplete responses and proactive and reactive fragmentation in delay-tolerant networking provide established transport techniques \cite{http,cache,dtn}. The earlier root-window model computes an oldest guaranteed starting version with discarded partial transfers \cite{windows}. Here the state includes bounded untrusted byte progress. A closed inverse lets the robust calculation avoid enumerating those byte states and yields a minimum cache rather than merely a feasibility check with unbounded resumption. Coupling this to the signed rotation choices changes which plan is cheapest under the calendar. The bounds concern fixed ordered authenticated objects and a specified resource model.
+
+The main script reconstructs the calendar results from checked file lengths. The independent byte-level oracle checks 73,358 calendar, target and start certificates under caps, interruptions and prefix resets. The comparison script checks another 83,272 cases against the research implementation, enumerating admissible modes and early stops. The independent single-file formula matches the implementation on 40,824 three-window scenarios. A further 2,104 checks compare the type-count recurrence to explicit enumeration. The archived-byte replay covers both archives, every displayed order, and the boundary on either side of the minimum cache. Runtime and storage tests on a particular TUF client, server and filesystem remain valuable before deployment.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

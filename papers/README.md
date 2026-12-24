@@ -4,8 +4,9 @@
 
 Each title opens a specific version of the PDF. For revised quantum networking papers the main entry cites version 2. The v1 links preserve the original studies. The tables include working papers, field studies, a companion brief and a guided lesson. Several papers use the same experiments. The page count includes the companion material.
 
-### New preprint
+### Recent preprints
 
+- [How Many Bytes of a Root Update Should Survive an Interruption?](../root-resume/paper/Root-Resume.pdf) · 24 December 2026 · [Source and tests](../root-resume/) · [BibTeX](cite/Root-Resume.bib) · [RIS](cite/Root-Resume.ris)
 - [Which Clients Can Finish a Root Rotation?](../root-windows/paper/Root-Windows.pdf) · 24 December 2026 · [Source and tests](../root-windows/) · [BibTeX](cite/Root-Windows.bib) · [RIS](cite/Root-Windows.ris)
 
 ### Where to begin
