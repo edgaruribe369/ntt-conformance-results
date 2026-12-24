@@ -1,0 +1,587 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={Edgar Uribe},pdftitle={The Privacy Cost of Selecting Post-Quantum Certificate Paths}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Post-quantum certificate interoperability}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries The Privacy Cost of Selecting Post-Quantum Certificate Paths\\[6pt]\large Exact fractional-cover bounds and observable validation outcomes}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+During post-quantum public-key infrastructure migration a relying party
+may accept only some of the certification paths an authenticating party
+can use. Negotiation can improve compatibility while revealing
+information about relying-party policy. For a finite fixed catalogue and
+binary eligibility matrix we derive the exact worst-case success of a
+one-output locally differentially private selection rule.
+A single fractional covering number $\tau$ determines the entire
+curve $e^\epsilon/(e^\epsilon+\tau-1)$. Primal and dual rational
+vectors certify the result independently of the privacy budget.
+Heterogeneous reliability targets reduce to a column baseline
+feasibility problem.
+
+When both the selected label and its deterministic eligibility
+outcome are observed, pure privacy permits positive guaranteed
+success only when a universally eligible action exists.
+Under approximate privacy, a fractional distinguishing-cover
+bound and a constructive shared-pool rule can be tight. On 92 historical
+Node.js release-linked source bundles, a modeled catalogue containing
+only nonuniversal root fingerprints has $\tau=3/2$, so selection-only
+success is $8/9$ at $e^\epsilon=4$, compared with $36/61$ for an
+equal-weight control. A three-action and three-profile
+certificate gives the joint-transcript optimum $\min(1,2\delta)$.
+The bundle experiment concerns membership rather than actual
+certification paths or installed clients. A separate local OpenSSL
+fixture verifies 16 synthetic certification-path decisions, including
+ML-DSA certificates. The model supplies an offline interoperability
+and privacy budget with no relaxation of path validation.
+\end{abstract}
+
+\section{Motivation and boundaries}
+Migration to standardized post-quantum algorithms requires client
+and server software, certificates, trust anchors and policies to
+coordinate \cite{nist}. A single service can possess multiple
+credentials for different clients. The TLS Trust Anchor Identifiers
+Internet-Draft, revision 08, is dated 2 December 2026.
+Sections 5.2, 5.4 and 10 describe negotiation, allow imperfect
+requests, and discuss first-attempt failure, recovery and
+privacy \cite{tai}. Kampanakis and Dukhovni examine operational
+certificate selection during cross-signing \cite{cross}.
+An organization choosing an approved inventory of candidate
+certification paths could quantify feasible one-round compatibility
+under a declared information budget before designing a protocol.
+
+The variables here are abstract candidate labels. In a conceptual
+one-round selection, a relying party samples a label conditional on
+its policy, naming one candidate from a publicly known portfolio.
+The party must perform ordinary full verification of the offered
+credential under actual policy, including expiry, name, signature
+algorithm and applicable revocation requirements. A disallowed
+candidate is rejected, never accepted to satisfy a privacy budget.
+The abstract catalogue is held constant across profiles.
+This is an offline model, not an implementation of the
+Internet-Draft's encoding, DNS discovery or recovery.
+
+The first observer learns only the selected label. The second
+also observes the deterministic eligibility bit. Packet lengths,
+timing, installation errors, public TLS features, subsequent
+recovery, repeated sessions, adaptive catalogue changes and other
+transcript features are outside both models. Actual observer
+knowledge may differ from either model.
+
+\section{Finite compatibility and the exact privacy curve}
+Let $I=[n]$ be client policy profiles and $J=[m]$ a fixed nonempty
+set of candidates. Let $A_{ij}\in\{0,1\}$ denote eligibility
+and $S_i=\{j:A_{ij}=1\}$. Eligibility includes all conditions
+represented in the model. A row-stochastic matrix $Q=(q_{ij})$
+defines a randomized label. For $E=e^\epsilon\ge1$, pure
+local differential privacy for all ordered pairs of profiles is
+equivalent, on this finite alphabet, to
+\[
+q_{ij}\le E q_{hj}\qquad(i,h\in I,\ j\in J).
+\]
+The worst-profile success probability is $\min_i s_i$, where
+$s_i=\sum_{j\in S_i} q_{ij}$. No client population prior is
+required. A missing eligible action at one profile makes its
+objective zero.
+
+For nonempty rows, the standard fractional set-cover program and
+its dual \cite{vaz} are
+\begin{align}
+\tau&=\min\{\ind^T x: Ax\ge\ind,\ x\ge0\},\label{eq:cover}\\
+&=\max\{\ind^T y: A^T y\le\ind,\ y\ge0\}.\label{eq:dual}
+\end{align}
+Each column covers the profiles that permit its candidate.
+Both optima are attained and $1\le\tau\le n$.
+
+\begin{theorem}[Exact worst-profile success]
+For any finite binary incidence matrix with nonempty rows
+and finite $E\ge1$,
+\[
+\boxed{s^*(E)=\frac{E}{E+\tau-1}.}
+\]
+For matrices with an empty row $s^*(E)=0$.
+\end{theorem}
+\begin{proof}
+For feasible $Q$, let $b_j=\min_i q_{ij}$ and $B=\sum_j b_j$.
+Then $b_j\le q_{ij}\le Eb_j$ for all $i,j$, and
+$1/E\le B\le1$. Define $b(S)=\sum_{j\in S} b_j$.
+A dual optimizer $y$ satisfies
+\[
+\sum_i y_i b(S_i)=\sum_j b_j\sum_i y_i A_{ij}\le B.
+\]
+Since $\sum_i y_i=\tau$, some profile of positive dual weight
+satisfies $b(S_i)\le B/\tau$. Its success is bounded both by
+its upper probability envelope and by the baseline mass outside
+$S_i$. Thus
+\[
+\min_h s_h\le\min\{EB/\tau,\ 1-B+B/\tau\}.
+\]
+The first function increases with $B$, the second is
+nonincreasing. Their intersection at
+$B=\tau/(E+\tau-1)$ lies in $[1/E,1]$.
+For $\tau=1$ the second equals one. The bound follows.
+
+Conversely take a fractional-cover optimizer $x$ and set
+$b_j=x_j/(E+\tau-1)$. Start each row with $b$. The remaining
+mass to allocate is $1-B=(E-1)/(E+\tau-1)$.
+Since $\sum_{j\in S_i} x_j\ge1$, the available headroom
+$(E-1)b(S_i)$ in eligible positions is at least $1-B$.
+Allocate it only to eligible positions, respecting the cap
+$Eb_j$ in each column. For $E=1$ the extra mass is zero.
+Every row sums to one and every entry lies in $[b_j,Eb_j]$,
+which proves the privacy inequalities including zero columns.
+Success is at least $b(S_i)+1-B\ge E/(E+\tau-1)$.
+The empty-row case is immediate.
+\end{proof}
+
+For a required probability $p\in(0,1)$ the minimum multiplier is
+$E_{\min}=\max\{1,p(\tau-1)/(1-p)\}$.
+At $p=1$, a finite multiplier suffices precisely when $\tau=1$,
+equivalent to the existence of a universal column: if a cover has
+total one, each row must contain its entire positive support.
+Conversely a universal column gives a unit cover.
+
+For $n$ pairwise disjoint singleton choices, $\tau=n$ and we
+recover the usual $n$-ary randomized response curve. If each of
+$n$ profiles excludes a different one of $n$ options while
+accepting every other option, the uniform fractional cover
+$x_j=1/(n-1)$ and the same dual weights yield
+$\tau=n/(n-1)$. Overlap changes the optimum.
+
+\section{Heterogeneous service targets and certificates}
+Let $t_i\in[0,1]$ be a declared minimum success for profile $i$.
+
+\begin{theorem}[Column baseline reduction]
+A selection-only $E$-private channel satisfying every target
+exists exactly when there are $m$ nonnegative numbers $b_j$
+such that
+\begin{align}
+1/E&\le B=\sum_j b_j\le1,\label{eq:cb}\\
+E b(S_i)&\ge t_i,\qquad b(J\setminus S_i)\le 1-t_i\quad(i\in I).
+\label{eq:target}
+\end{align}
+\end{theorem}
+\begin{proof}
+Necessity follows by taking column minima. For sufficiency,
+assign baseline $b$ in each row and fill mass $1-B$, first in
+eligible positions up to $Eb_j$, then in other positions if
+necessary. Equation~\eqref{eq:cb} ensures total headroom.
+Eligibility mass is
+\[
+b(S_i)+\min\{(E-1)b(S_i),1-B\}
+=\min\{Eb(S_i),1-b(J\setminus S_i)\},
+\]
+at least $t_i$ by \eqref{eq:target}. The per-column privacy
+inequalities follow from the bounds.
+\end{proof}
+
+The direct channel LP has $nm$ probability variables and
+$O(n^2m)$ ordered-pair constraints (or extra column-minimum
+variables). The reduced feasibility LP has $m$ variables and
+$2n+2$ inequality rows besides nonnegativity. In the uniform
+case the cover optimizers can be reused at every privacy budget.
+For rational input, construct a rational channel by distributing
+residual mass in a fixed order. The scripts discover fractional
+covers with HiGHS, then certify primal/dual inequalities and
+equal values using rational arithmetic. Failed rational recovery
+cannot establish exactness by numerical closeness. The separate
+heterogeneous-target LP comparisons use numerical tolerances.
+
+\paragraph{Inventory decisions.}
+Adding an authorized candidate can only reduce $\tau$.
+The improvement need not be submodular. Two profiles with
+disjoint singleton choices have zero optimum for either label
+alone and positive optimum for both. The second label can be
+more valuable after the first. With catalogue budget $k$,
+deciding whether some $k$ labels yield positive minimum success
+includes ordinary set cover: it is possible exactly when all
+rows have an eligible chosen label. The formula establishes the
+best value conditional on a catalogue. Collapsing equal rows is
+lossless for uniform targets; equal columns may be aggregated
+and represented by one label if their modeled semantics coincide
+and no separate costs apply.
+
+\section{When the outcome is part of the observation}
+Now the transcript is the selected label and deterministic
+eligibility bit $(j,A_{ij})$. Introduce an optional public abort
+$\bot$, always ineligible, counted as failure. It gives a
+feasible zero-success point even if no candidate has the same
+eligibility outcome in every profile. Approximate local privacy
+requires
+\[
+\Pr[T_i\in U]\le E\Pr[T_h\in U]+\delta
+\quad\text{for all }i,h,U,
+\]
+with $0\le\delta\le1$ and $U$ any event in the finite alphabet.
+For a given ordered pair the supremum of the difference of
+measures over events equals the sum of positive pointwise
+differences. The bit is deterministic, so at most one positive
+contribution per action comes from the first distribution. If
+bits differ, it is $q_{ij}$; if equal it is
+$\max(0,q_{ij}-Eq_{hj})$. The direct LP uses one slack per
+ordered pair and candidate with the sum bounded by $\delta$.
+
+\begin{proposition}[Pure transcript boundary]
+With finite $E$ and $\delta=0$, optimal worst-profile success
+is one when a universal eligible candidate exists and zero
+otherwise, with abort available.
+\end{proposition}
+\begin{proof}
+Whenever $j\in S_i\setminus S_h$, singleton output $(j,1)$
+has zero probability under $h$. Pure privacy forces
+$q_{ij}=0$. Thus any successful label in any row lies in
+$C=\bigcap_i S_i$. A common label gives deterministic success.
+Otherwise abort gives the zero-success private channel.
+\end{proof}
+
+The private label mechanism of Theorem 1 does not imply privacy
+of actual validation outcomes. The calculation identifies
+an observation-model distinction that a planner must respect.
+It is not based on measurement of live endpoint behavior.
+
+Let $D_{ih}=S_i\setminus S_h$. Approximate privacy applied to
+event $\{(j,1):j\in D_{ih}\}$ implies $q_i(D_{ih})\le\delta$.
+For fixed $i$, the sets $D_{ih}$ cover $S_i\setminus C$.
+Define $\kappa_i$ to be the minimum sum of nonnegative
+weights $u_h$ such that
+$\sum_{h:j\in D_{ih}}u_h\ge1$ for each $j\in S_i\setminus C$;
+take $\kappa_i=0$ for the empty set.
+
+\begin{theorem}[Fractional distinguishing bound]
+For every finite $E$ and $\delta$-approximate joint-transcript
+channel,
+\[
+q_i(S_i\setminus C)\le\min(1,\delta\kappa_i).
+\]
+If $C$ is empty the optimum worst-profile success is bounded
+by $\min_i\min(1,\delta\kappa_i)$.
+\end{theorem}
+\begin{proof}
+Choose a feasible cover $u$. Sum $q_i(D_{ih})\le\delta$ with
+multipliers $u_h$ to bound
+\[
+\sum_{j\in S_i\setminus C}q_{ij}\sum_{h:j\in D_{ih}}u_h
+\le\delta\sum_hu_h.
+\]
+Every coefficient on the left is at least one.
+Minimize over $u$; the probability bound one is automatic.
+\end{proof}
+\begin{corollary}[Small witness family]
+Suppose $r\ge2$ profiles $W$ have the property that each candidate
+is eligible in at most $d<r$ of them. For $i\in W$, every
+label in $S_i$ is absent in at least $r-d$ of the other
+$r-1$ rows of $W$. Hence
+\[
+s^*_{\rm obs}(E,\delta)\le
+\min\{1,(r-1)\delta/(r-d)\}.
+\]
+\end{corollary}
+Use weight $1/(r-d)$ on each other witness row.
+
+\begin{proposition}[Constructive common-pool bound]
+Suppose $m_0$ candidates contain at least $k$ eligible labels
+for every profile, $1\le k<m_0$. Then
+\[
+s^*_{\rm obs}(E,\delta)\ge
+\min\left\{1,\frac{k\delta}{\min(k,m_0-k)}\right\}
+\quad(E\ge1).
+\]
+\end{proposition}
+\begin{proof}
+For each profile select any $k$ of its eligible candidates in
+the common pool. Give each probability
+$\alpha=\min(1/k,\delta/\min(k,m_0-k))$, placing remaining
+probability on abort. Every non-abort label has bit one.
+Two size-$k$ subsets of a common $m_0$-element set differ in
+at most $\min(k,m_0-k)$ elements in one direction. Their
+transcript distributions have total variation at most
+$\alpha\min(k,m_0-k)\le\delta$ and identical abort mass.
+This establishes $(0,\delta)$-privacy, implying
+$(\epsilon,\delta)$-privacy, with success $k\alpha$.
+\end{proof}
+
+For the symmetric $r\times r$ eligibility matrix $J_r-I_r$,
+these two bounds coincide with $\min(1,(r-1)\delta)$ for all
+finite $E$. More generally the witnesses need not be the same
+profile and candidate families. Three profiles with no
+candidate accepted by all three, together with three labels
+such that every profile accepts at least two, certify
+$\min(1,2\delta)$ on an arbitrarily large matrix. This is
+an algebraic certificate independent of a population prior.
+
+\section{Public-data replay}
+We use factual hashes and membership masks from the public
+release study \cite{release}. The original sample contains
+92 release-linked Node.js source bundles on five LTS lines
+(18, 20, 22, 24 and 26), including an opening baseline where
+needed. We reconstructed the 23 December 2026 extraction from
+its two exact input files. Public tags, dates, source identities
+and cardinalities are retained. A mask represents the set of
+DER SHA-256 fingerprints in that source bundle. The join uses
+the bundle hash and all 92 cardinalities match. There are 16
+distinct membership rows and 166 distinct fingerprints, 98 of
+which appear in all sampled rows.
+
+For the replay only, each fingerprint labels a hypothetical
+available candidate. We treat its membership as eligibility,
+with no population weights. We do not possess corresponding CA
+keys, issued leaf credentials or deployed client policies.
+Membership alone is insufficient for full PKIX validation.
+The sample does not measure post-quantum adoption or traffic.
+
+We consider hypothetical inventories restricted by the number
+of release rows containing the fingerprint. The unrestricted
+case retains the universal options and has optimum one.
+A migration stress case excludes the 98 common options from
+the modeled server catalogue, retaining 68. This does not remove
+trust anchors from client trust stores.
+
+For comparison define two feasible selection-only controls.
+For catalogue size $m$ and $k_{\min}=\min_i|S_i|>0$ an
+equal-weight baseline with each row allocating available excess
+to eligible labels yields
+\[
+s_{\rm eq}=\frac{E k_{\min}}{m+(E-1)k_{\min}}.
+\]
+Start with $b_j=1/(m+(E-1)k_{\min})$ and use
+Theorem 2's filling rule. A one-favorite randomized response
+chooses one eligible label per row, assigning it probability
+$E/(E+m-1)$ and every other label $1/(E+m-1)$, giving
+$s_{\rm fav}=(E+k_{\min}-1)/(E+m-1)$.
+An empty row gives zero in all comparisons.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+Support cap & Labels & Rows & $\tau$ & Optimum & Equal & Favorite\\
+\midrule
+92 & 166 & 16 & 1 & 1 & .9027 & .7041\\
+88 & 68 & 16 & 3/2 & .8889 & .5902 & .2958\\
+85 & 65 & 15 & 2 & .8000 & .5455 & .2647\\
+72 & 57 & 13 & 2 & .8000 & .4889 & .2333\\
+63 & 34 & 13 & 2 & .8000 & .6567 & .3784\\
+46 & 18 & 13 & 3 & .6667 & .1905 & .1905\\
+37 & 13 & 8 & $\infty$ & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Hypothetical inventory restrictions, $E=4$. Rows
+count distinct restricted membership patterns. Support counts
+are among the 92 retained releases. Larger support caps admit
+additional candidates. All probabilities are modeled.}
+\end{table}
+
+The 68-label catalogue certifies $\tau=3/2$. Its optimum
+$8/9$ is about 29.9 percentage points above the equal-weight
+baseline $36/61$. For this catalogue a target of $0.95$
+requires $E\ge9.5$ before observing validation results.
+
+As sensitivity analysis we sample hypothetical inventories
+uniformly without replacement from the 68 changing
+fingerprints, 100 independently sampled inventories per size
+using seeded randomness. Every inventory is counted, including
+infeasible ones. Conditional probability medians refer only
+to covering inventories.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+Size & Complete & Incomplete & Exact & Equal & Favorite\\
+\midrule
+2 &29&71&.8000&.8000&.8000\\
+4 &67&33&.8000&.5714&.5714\\
+8 &90&10&.8000&.5714&.4545\\
+16&100&0&.8000&.5714&.3684\\
+32&100&0&.8889&.5908&.3286\\
+\bottomrule
+\end{tabular}
+\caption{500 modeled inventories, 100 per size; conditional
+medians among covering inventories at $E=4$.}
+\end{table}
+
+\section{An exact observation boundary on the same replay}
+Collapsing repeated rows and columns in the 68-candidate
+catalogue gives a $16\times21$ matrix. The optimizer gives a
+primal cover with weight $1/2$ on each of three columns and
+zero elsewhere, and a dual with weight $1/2$ on each of three
+rows and zero elsewhere. Both feasible values equal $3/2$.
+In the published zero-based lexicographic matrix, the columns
+are 12, 13, 14 and the rows are 2, 4, 8. Restricted to these
+columns, the three rows are
+\[
+\begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}.
+\]
+Every original profile has at least two of these three columns;
+no column in the entire restricted catalogue covers all three
+witness rows. Both assertions are checked using the incidence
+matrix independently reconstructed from public metadata.
+The standard-library \texttt{verify\_witness.py} verifies
+the cover and the outcome witnesses exactly.
+Section 4 therefore certifies
+\[
+s^*_{\rm obs}(E,\delta)=\min(1,2\delta)
+\]
+for every finite $E$, independently of the numerical experiments.
+At $E=4$ and $\delta=.01$ the selection-only optimum is
+$8/9$, and the modeled joint-transcript optimum is $0.02$.
+Numerical controls for five multipliers and seven $\delta$
+values agree. This is a contrast between specified distributions
+under two observation contracts, not a prediction of TLS
+handshake error rates.
+
+\section{Local cryptographic validation control}
+To check that a finite compatibility matrix can represent real
+certificate validation decisions in a controlled setting, we
+created four disposable roots using OpenSSL 3.5.10.
+The root signing keys use ML-DSA-44, ML-DSA-65, ML-DSA-87
+and P-256 ECDSA. ML-DSA is standardized in FIPS 204
+\cite{mldsa}. Four leaf certificate objects bind the same
+disposable ML-DSA-65 public key and the synthetic DNS name
+\texttt{fixture.invalid} under the four issuers. Each simulated
+client uses three of the four generated trust anchors and no
+system trust store. The command-line verification checks the
+server certificate purpose and hostname, using the synthetic
+root set only. It makes no network connection.
+
+All 12 intended valid chains verify and the four chains
+missing their sole issuing root are rejected with the expected
+missing-local-issuer diagnostic. The resulting matrix is
+$J_4-I_4$. The raw encoded leaf certificate sizes in one run
+are 4685, 5574, 6892 and 2332 bytes respectively (the ECDSA
+DER size may vary). This fixture measures local certificate
+verification outcomes and bytes, rather than browser or TLS
+negotiation behavior. The classical issuer does not confer
+post-quantum chain authentication. Including it models mixed
+availability; it is not a proposed migration policy. Keys and
+certificates are created in a temporary directory and deleted
+on normal exit.
+
+Applying the model to this measured incidence matrix gives
+the selection-only value $12/13$ at $E=4$ and the
+joint-transcript optimum $\min(1,3\delta)$ by the symmetric
+certificate above. The latter is $0.03$ at $\delta=.01$.
+These probabilities are derived from the verified decisions,
+rather than measured connection success rates. A real migration
+catalogue must independently enforce every required algorithm,
+validation and organizational policy.
+
+\section{Reproducibility and limitations}
+The uniform theorem was compared with a separately implemented
+direct channel LP on 1,772 instances (four multipliers for
+443 finite matrices, including all 343 ordered nonempty-row
+$3\times3$ matrices and 100 seeded larger matrices). The
+programs check exact rational equality of cover primal and
+dual values and verify the constructed probabilities exactly.
+We ran 203 heterogeneous-target feasibility comparisons and
+288 joint-transcript LP tests, including symmetric equality
+cases and random matrices. Numerical oracle comparisons use
+$10^{-8}$ absolute tolerance for objective values and
+$10^{-7}$ to check numerical constraints of the reduced target
+solver. The mathematical proofs are independent of these
+numerical tolerances.
+
+The implementation uses Python 3.12, NumPy 2.3.5 and SciPy
+1.17.0. The standard-library-only witness checker verifies
+both public-data certificates. Data provenance, deterministic
+test seeds, commands and raw reports are included.
+
+All profiles and candidate paths must be declared relative to
+an observation model. Incomplete catalogues, stale validation
+configuration, policy changes, side information, repeated
+connections, adaptive communication, actual trust-store
+implementations and recovery can change the problem. There
+is no on-wire protocol implementation. The system is a
+planning calculation. Full path validation remains authoritative.
+
+\section{Relation to existing work}
+Local differential privacy and randomized response are well
+established \cite{dwork,kov}. Kairouz, Oh and Viswanath give
+extremal mechanisms and broad LP characterizations of private
+utility optimization \cite{kov}. Chen and Rakhlin use fractional
+covering numbers to characterize local-private learnability and
+bound sample complexity in interactive decision problems \cite{chen}.
+Our finite, one-output setting assumes the true profile is available
+to the local randomizer and studies success rather than learning
+its identity from observations. Fractional covering and
+packing duality are classical \cite{vaz}. Our first result
+specializes maximum-minimum binary eligibility to a single
+budget-independent cover number. The heterogeneous-target
+baseline theorem and outcome-observer bounds use this specific
+decision geometry. The formula agrees with randomized response
+for singleton outputs. The literature considered here does not
+establish a priority claim for the formula in all mathematical
+contexts.
+
+The TLS Trust Anchor Identifiers draft discusses privacy,
+conditional advertisement and recovery in an actual protocol.
+The cross-signing workshop considers certificate selection
+engineering. NIST's transition report addresses PKI
+interoperability. Our calculations complement those discussions
+with certified eligibility/privacy frontiers for a fixed abstract
+catalogue and explicitly different observer contracts. They do
+not replace the standards or imply that every TLS observer learns
+the modeled label and bit. The earlier release study provides
+historical bundle input instead of authentication-success data.
+
+\paragraph{Conclusion.}
+Multiple approved certification paths change the precise
+selection-only privacy budget through a fractional cover. A
+small exact witness can establish a sharply different frontier
+if the eligibility outcome is observed with the selected label.
+Maintaining explicit observer and policy contracts allows a
+migration planner to distinguish inventory coverage from
+privacy limitations without modifying cryptographic validation.
+
+\begin{thebibliography}{99}
+\bibitem{tai} B. Beck, D. Benjamin, D. O'Brien and K. Nekritz.
+TLS Trust Anchor Identifiers. IETF Internet-Draft,
+\texttt{draft-ietf-tls-trust-anchor-ids-08}, 2 December 2026.
+Sections 5.2, 5.4, 5.6 and 10.
+\href{https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-08.html}{Versioned draft}.
+\bibitem{cross} P. Kampanakis and V. Dukhovni.
+Practical Challenges with Cross-signed Certs as a Signature
+Algorithm Transition Mechanism. IETF PQ workshop presentation,
+25 August 2026.
+\href{https://www.ietf.org/slides/slides-pqws-s23-00.pdf}{Presentation}.
+\bibitem{nist} D. Moody, R. Perlner, A. Regenscheid,
+A. Robinson and D. Cooper.
+Transition to Post-Quantum Cryptography Standards.
+NIST IR 8547, October 2026. \doi{10.6028/NIST.IR.8547}.
+\bibitem{mldsa} NIST. Module-Lattice-Based Digital Signature
+Standard. FIPS 204, August 2024. \doi{10.6028/NIST.FIPS.204}.
+\bibitem{dwork} C. Dwork and A. Roth.
+The Algorithmic Foundations of Differential Privacy.
+Foundations and Trends in Theoretical Computer Science
+9(3--4), 211--407, 2014. \doi{10.1561/0400000042}.
+\bibitem{kov} P. Kairouz, S. Oh and P. Viswanath.
+Extremal Mechanisms for Local Differential Privacy.
+Journal of Machine Learning Research 17(17), 1--51, 2016.
+\href{https://www.jmlr.org/papers/v17/15-135.html}{Article}.
+\bibitem{chen} F. Chen and A. Rakhlin. Decision Making in
+Changing Environments: Robustness, Query-Based Learning, and
+Differential Privacy. COLT 2025, PMLR 291, 983--985; full
+version \href{https://arxiv.org/abs/2501.14928}{arXiv:2501.14928},
+Section 6.2 and Theorems 34--36.
+\bibitem{vaz} V. V. Vazirani. Approximation Algorithms.
+Springer, 2001, Chapter 13. \doi{10.1007/978-3-662-04565-7}.
+\bibitem{release} E. Uribe. Where Release Timestamps Matter
+for TLS Trust Bundles. Research preprint and source records,
+23 December 2026.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/42a667f93ef4890651d88b7dedbd4a5c7d353d53/release-clocks}{Versioned research project}.
+\end{thebibliography}
+\end{document}

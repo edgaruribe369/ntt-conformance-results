@@ -1,0 +1,918 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr,hyperref}
+\geometry{margin=1.03in,headheight=15pt,headsep=15pt}
+\definecolor{ink}{HTML}{214C64}
+\hypersetup{unicode,colorlinks,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={Edgar Uribe},pdftitle={How Many Signing Trees Must Survive a Site Loss?}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Post-quantum signing capacity}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rfc}[1]{\href{https://www.rfc-editor.org/rfc/rfc#1.html}{RFC #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries How Many Signing Trees Must Survive a Site Loss?\\[5pt]\large Exact HSS reserves under compound fault-domain outages and partially consumed signing state}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Signing with a distributed Hierarchical Signature System (HSS)
+consumes a finite resource: each subordinate public tree certified
+by the upper tree consumes one upper-level signing position.
+Correlated hardware outages and residual unused positions in
+previously certified trees create distinct reserve-planning problems.
+
+We derive an exact closed form for uniform sites facing up to $f$
+whole-site losses and $g$ further module losses. For arbitrary
+partially consumed capacity, per-module caps, nested authorization
+scopes crossing sites, and unequal site sizes, we give an exact
+mixed-integer model of polynomial size in the site and failure
+budgets, with an independent integral feasibility verifier.
+For site-only outages we also prove least-majorized residual
+allocation with capped equal-sized additions and a constructive
+closed recursion for geographically replicated nested scopes.
+
+The public metadata replay uses 480 attached release assets from
+seven software repositories as hypothetical signing jobs. For a
+48-module geometry, the structured outage contract requires
+20 new subordinate roots instead of 24 under a stronger arbitrary
+nine-module-loss assumption. For replicated nested scopes, a
+separate per-class reserve uses 29 upper positions versus 20 with
+the exact pooled contract. A modeled large geometry admits 1,093
+compact linear inequalities versus over 104 million direct outage
+scenarios. The formulation is not a performance claim: small
+explicit models can be smaller. We also verify 64 synthetic HSS
+signatures across five separate signing invocations. All hardware
+layouts, prior consumption and outage contracts are modeled.
+\end{abstract}
+
+\section{The engineering problem}
+HSS uses upper-level LMS signatures to authenticate subordinate LMS
+public trees. Each fresh subordinate tree occupies one finite
+upper-tree position, while it supplies $H=2^h$ message positions
+at subordinate height $h$ \cite{hss}. State must be managed
+monotonically. SP 800-208 describes distributed multi-tree signing
+using isolated hardware cryptographic modules \cite{nist}.
+\rfc{10033}, Section 5.2, examines the implications of losing the
+root module and the investment required to authorize spare
+subordinate trees beforehand \cite{state}. HSS and LMS are
+profiled for relevant PKI contexts in \rfc{9802} \cite{x509}.
+A reserve plan is a choice of independent subordinate public
+trees before a service period begins.
+
+A facility can lose its shared power or network availability as
+a unit. A surviving facility can also experience unavailable
+individual hardware. These are correlated capacity losses:
+the family of feasible outages depends on how resources are
+grouped. Treating the same maximum number of unavailable
+modules as wholly arbitrary is safe for this specific contract
+but can reserve more upper-level positions than necessary.
+Conversely, planning only for isolated hardware failures may
+give an insufficient guarantee for site losses.
+
+Consider already certified trees. Some have unused positions,
+others have consumed or permanently retired positions. Their
+capacity is not an integer number of fresh trees. The planner
+must account for conservatively audited unused positions at
+their current device, with no relocation or reuse. The loss of
+an inaccessible site removes all its remaining capacity.
+A device cap may limit the number of new subordinate trees
+it can hold. The planner chooses at most the root's available
+upper positions.
+
+The paper extends the equal-unit, independent-device and
+laminar-scope reserve theorem developed in \cite{prior}.
+The additional mathematical objects here are fault domains
+crossing policy scopes, compound outages, heterogeneous
+frozen residual capacities, and capped provisioning.
+
+\subsection{Related methods and scope of novelty}
+Cardinality-budget protection and compact robust counterparts
+are established in Bertsimas and Sim \cite{bs}. The threshold
+identity used below is a special case of that machinery.
+Majorization and discrete load balancing are established
+mathematical tools. Banerjee, Deo-Campo Vuong and Kleinberg
+analyze universal minimax optimality of water filling in an
+online divisible-allocation setting \cite{wf}.
+Newell et al.'s RAS work explicitly allocates general datacenter
+resources with correlated and isolated failure guarantees,
+using mixed-integer optimization \cite{ras}. These papers
+establish directly relevant prior art.
+
+Here the objective is the irreversible count of new
+HSS subordinate authorizations, with a conservative residual
+capacity vector and authorized policy scopes. The specific
+contributions are the nested-budget exact recurrence and its
+polynomial-size robust formulation, the discrete closed form
+for uniform compound sites, and two exact special-case
+constructive procedures. No priority is asserted for
+fault-aware resource placement, cardinality budgets,
+majorization or the general use of mathematical optimization
+in stateful signature capacity planning.
+
+\section{Capacity and authority model}
+There are distinct modules $i\in I$, partitioned among sites
+$P_1,\ldots,P_S$. A failure removes all modules in at most $f$
+sites, then at most $g$ individual modules outside those sites.
+Losses precede service; the surviving set remains fixed.
+Both budgets are nonnegative integers. The model uses at most
+budgets and does not attach failure probabilities.
+Sites may have unequal cardinalities. Site memberships
+are assumed given and disjoint.
+
+Module $i$ has a conservative integer residual $b_i\ge0$ of
+distinct unused message positions. A fresh tree contributes $H$
+more positions and consumes one new upper authorization.
+At most $u_i$ fresh trees may be assigned to module $i$.
+The decision variables and post-provisioning capacities are
+\[
+ x_i\in\{0,1,\ldots,u_i\},\qquad c_i=b_i+Hx_i.
+\]
+All new trees are separate keys and are pre-authorized.
+The root budget $B$ of remaining unused upper positions can be
+enforced by $\sum_i x_i\le B$, or checked against the minimum
+of $\sum_i x_i$. Infeasible instances are valid outputs.
+
+A scope $V$ is a subset of modules and permits messages
+assigned within it. Scopes form a laminar family including
+the root $I$. Give scope $V$ a nonnegative integer local
+demand $d_V$ and cumulative demand
+\[
+ D_V=d_V+\sum_{W\;\mathrm{child\;of}\;V}D_W.
+\]
+Zero-demand implicit leaves can represent individually unused
+scope distinctions. Messages are allowed on any surviving
+module in their scope, subject to remaining capacity.
+All demands and allowed modules are fixed. Assignment may
+depend on the observed outage. Existing capacity $b_i$ is
+usable by the same permitted scope policy as new capacity at
+that module. Distinct scope permissions within one module
+would require a different model. A cryptographic signature
+alone does not make a module authorized for an arbitrary
+message. Site membership and scope membership must be
+supplied from legitimate administrative policy.
+
+Write $L_V(c)$ for the maximum lost capacity in $V$ over the
+declared compound failure family. It is enough to restrict
+the site partition to $V$ and take the same at-most budgets,
+because any restricted outage extends to an allowed global
+outage (or itself acts as one). Variables $x_i$ are chosen
+before the outage and remain fixed.
+
+\begin{theorem}[Exact robust scope certificate]\label{th:hall}
+An allocation $x$ can serve all stipulated requests for
+every allowed outage exactly when
+\[
+ \sum_{i\in V}c_i-L_V(c)\ge D_V
+ \qquad\text{for every scope }V.
+\]
+\end{theorem}
+\begin{proof}
+For a fixed outage, every message in the subtree of $V$ has
+eligible surviving capacity only in $V$, giving necessity.
+For sufficiency, assign first within descendant scopes,
+then assign the local messages of their parent from unused
+positions there. Disjoint sibling scopes do not compete
+for the same positions. The aggregate capacity constraint
+for each parent ensures enough positions after all its
+descendants are served. Thus induction constructs an integral
+assignment. This is the capacitated Hall condition specialized
+to nested eligibility. Taking the minimum over the outage
+family for each scope gives the stated equivalence. Different
+scopes may attain their minima under different failures;
+the requirement is universal over every outage.
+\end{proof}
+
+This criterion accounts for aggregate message positions.
+It does not incorporate signing throughput, arrival times,
+maintenance deadlines or online consumption before a subsequent
+failure.
+
+\section{A compact exact certificate for compound loss}
+Within scope $V$, let its nonempty site restrictions be
+$Q_1,\ldots,Q_s$. For site $j$, write
+$C_j=\sum_{i\in Q_j}c_i$ and $P_j(k)$ for the sum of
+the $k$ largest capacities in that site, including $P_j(0)=0$.
+Define $Z_j(a,b)$ as the maximum lost capacity from the
+first $j$ sites under at most $a$ site deletions and $b$
+additional module deletions.
+
+\begin{theorem}[Two-budget loss recurrence]\label{th:dp}
+Initialize $Z_0(a,b)=0$ for $0\le a\le f$, $0\le b\le g$.
+For $j\ge1$,
+\begin{align}
+ Z_j(a,b)=\max\bigg\{&
+ \max_{0\le k\le \min(b,|Q_j|)}\{Z_{j-1}(a,b-k)+P_j(k)\},\nonumber\\
+ &Z_{j-1}(a-1,b)+C_j\quad\text{if }a>0\bigg\}.
+ \label{eq:dp}
+\end{align}
+Then $L_V(c)=Z_s(f,g)$.
+\end{theorem}
+\begin{proof}
+An outage either removes the entire last site, consuming
+one whole-site budget and no additional module budget there,
+or leaves the last site available and removes some $k$ of
+its modules. Given $k$, the largest loss in that site is
+$P_j(k)$. The remaining outage is a valid prefix outage
+with the corresponding remaining budgets. Conversely the
+union of a maximizing prefix outage and the chosen site or
+$k$ modules of site $j$ is an allowed outage; they occupy
+disjoint sites. Every candidate is attainable, and every
+allowed outage is bounded by a candidate. Induction establishes
+the recurrence, with $Z_0=0$ because the budgets are maxima.
+\end{proof}
+
+For fixed integral $c$, evaluating this recurrence needs
+sorting of each site's capacities, then
+$O(s(f+1)(g+1)^2)$ arithmetic operations, with two tables
+of size $(f+1)(g+1)$ sufficient. The code truncates $f$ to
+the number of nonempty sites in the scope and $g$ to its
+number of modules. This recurrence is an independent
+integer feasibility checker.
+
+\subsection{From verification to optimization}
+For $0\le k\le |Q_j|$, the top-$k$ function satisfies
+\begin{equation}
+ P_j(k)=\min_{\theta\ge0}
+ \left(k\theta+\sum_{i\in Q_j}\max(c_i-\theta,0)\right).
+ \label{eq:topk}
+\end{equation}
+For any $k$ entries, their sum is at most the expression
+because $c_i\le\theta+\max(c_i-\theta,0)$. Equality is
+attained by choosing a threshold between the $k$th and
+$(k+1)$st largest capacities. For $k=0$ a largest-entry
+threshold suffices; for $k=|Q_j|$ use zero.
+This identity is standard cardinality-budget duality
+\cite{bs}.
+
+For $1\le k\le\min(g,|Q_j|)$ introduce nonnegative continuous
+$\theta_{jk}$, $e_{jki}$, and $p_{jk}$ with
+\begin{align}
+ e_{jki}+\theta_{jk}&\ge c_i\quad (i\in Q_j),\\
+ p_{jk}&\ge k\theta_{jk}+\sum_i e_{jki}.
+\end{align}
+For $k=0$ set $p_{j0}=0$.
+Thus every feasible auxiliary assignment has
+$p_{jk}\ge P_j(k)$, and equality is simultaneously possible.
+Replace each maximum in \eqref{eq:dp} by nonnegative
+continuous variables $z_j(a,b)$ and one lower-bound inequality
+for every candidate, substituting $p_{jk}$ for $P_j(k)$.
+Use $z_0=0$, and in each scope include
+\begin{equation}
+ \sum_{i\in V}c_i-z_s(f,g)\ge D_V.
+ \label{eq:survive}
+\end{equation}
+Copies of the auxiliary variables are separate for each scope;
+the original $x_i$ are shared.
+
+\begin{theorem}[Exact mixed-integer counterpart]\label{th:compact}
+Minimizing $\sum_i x_i$ subject to the capped integer root
+counts and the compact linear inequalities above gives exactly
+the minimum new reserve satisfying Theorem~\ref{th:hall}.
+The auxiliary system for a scope with $s$ nonempty sites and
+$n_V$ modules has
+\[
+ O\bigl(s(f+1)(g+1)^2+n_V\min(g,n_V)\bigr)
+\]
+inequalities and at most that many variables. It requires no
+enumeration of outage sets.
+\end{theorem}
+\begin{proof}
+For a feasible mixed-integer point, \eqref{eq:topk} implies
+$p_{jk}\ge P_j(k)$. Induction through the lower-bound
+inequalities implies $z_j(a,b)\ge Z_j(a,b)$.
+Equation~\eqref{eq:survive} implies the exact robust
+capacity conditions.
+
+Conversely take a valid integer reserve and set $\theta$
+to thresholds attaining \eqref{eq:topk}, $e_{jki}$ to the
+positive parts, $p_{jk}=P_j(k)$ and $z_j(a,b)=Z_j(a,b)$.
+Every lower bound and final inequality is satisfied. Thus
+projection onto the $x$ coordinates is exactly the robust
+feasible region. There are $s(f+1)(g+1)$ prefix states with
+at most $g+2$ candidate inequalities each. At most $g$
+thresholds per site each have one excess variable per module
+and one bound on $p$. Summation gives the complexity stated
+(with the budgets truncated). No integer variables besides
+the new tree counts are needed.
+\end{proof}
+
+The compact counterpart is a polynomial-size representation,
+not a polynomial-time algorithm for arbitrary integer instances.
+The reported SciPy/HiGHS solutions request zero relative gap,
+and returned integer allocations are checked by the exact
+recurrence. A numerical optimizer's lower bound is not a
+standalone formal proof of optimality. The special-case
+theorems below provide explicit optimality without that solver.
+
+\section{Closed form for a uniform compound outage}
+Suppose a single flat scope spans $S$ sites with $M$ modules
+per site. All residual capacities are zero, new trees have
+common message capacity $H$, and module caps are nonbinding.
+Measure capacity in fresh-tree units; a demand $D$ needs
+$R=\lceil D/H\rceil$ such units to survive.
+Let $N=SM$ and $F=fM+g$ with $0\le f<S$ and
+$0\le g<(S-f)M$. Write $C=N-F>0$.
+Balance an integer total across a set of components by putting
+$\lfloor t/n\rfloor$ or $\lceil t/n\rceil$ in each of $n$
+components with sum $t$.
+
+\begin{lemma}[Compound-domain balancing]\label{lem:balance}
+For a fixed number $t$ of fresh subtree units, an allocation
+balancing totals across sites and then balancing module
+counts within each site minimizes the largest possible
+compound loss, simultaneously for all allowed pairs $(f,g)$.
+\end{lemma}
+\begin{proof}
+For any site with fixed total, balancing its entries minimizes
+every top-$k$ prefix sum: a transfer of one unit from a larger
+entry to an entry at least two smaller cannot increase any
+top-$k$ sum. Repetition yields the balanced vector.
+Consequently the within-site balancing decreases or preserves
+every possible worst loss specified by the recurrence of
+Theorem~\ref{th:dp}.
+
+Assume each site is balanced. If two site totals satisfy
+$u\ge v+2$, transfer one unit from the larger site $A$ to
+the smaller site $B$, preserving balance within both sites.
+The effect on worst loss can be assessed for any selection
+of whole-site losses, taking the worst at-most-$g$ remaining
+module losses after that selection.
+
+\emph{Both sites deleted.} Their aggregate lost total is
+unchanged.
+
+\emph{Both sites survive.} A transfer from a largest module
+in $A$ to a smallest module in $B$ implements the stated
+within-site balancing. The donor count is
+$\lceil u/M\rceil$, the recipient count is $\lfloor v/M\rfloor$,
+and the former is at least one greater. Transferring one unit
+does not increase any top-$k$ sum in the concatenated surviving
+modules. For example, when the gap is one it simply swaps the
+two counts. Other sites are unchanged.
+
+\emph{Only $A$ deleted.} The site loss drops by one; the
+maximum additional loss in surviving modules increases by at
+most one, since the capacity increase is one.
+
+\emph{Only $B$ deleted.} Compare this new failure with the
+old one deleting $A$ instead and leaving $B$ available.
+The old site loss exceeds the new site loss by $u-v-1$.
+The new surviving balanced site $A$ has total $u-1$,
+whereas old surviving site $B$ has total $v$.
+Label balanced module vectors in descending order. The new
+vector is componentwise no smaller, with total increase
+$u-v-1$. The top-$g$ sum across these modules and all other
+surviving modules can therefore increase by at most
+$u-v-1$. The old swapped outage is allowed and loses at least
+as much as the new outage.
+
+In every case the new largest loss is bounded by the old
+largest loss. This argument does not depend on $f$ or $g$.
+The sum of squared site totals strictly decreases with each
+unit transfer between two totals differing by at least two.
+The process terminates with balanced site totals and balanced
+modules within each site. All resulting balanced configurations
+differ only by permutations of sites or modules within sites,
+which leave the compound outage family invariant.
+\end{proof}
+
+Let $t=qN+r$, $0\le r<N$. In the balanced allocation every
+module has $q$ or $q+1$ trees. The $r$ extra units are distributed
+across sites in balanced counts. The most extras in $f$ whole
+sites is
+\[
+ E_f(r)=f\lfloor r/S\rfloor+\min\{f,r\bmod S\}.
+\]
+The whole-site loss has base $qfM$, and the additional module
+loss has base $qg$. Once the $f$ sites have been selected,
+the $g$ surviving modules can capture at most $g$ remaining
+extra units. The total worst loss for selected sites with $e$
+extras is $qF+e+\min(g,r-e)$, nondecreasing in $e$.
+Taking the largest $e$ proves the next formula.
+
+\begin{theorem}[Exact compound reserve]\label{th:closed}
+The maximum number of fresh subtree units guaranteed to
+survive with total $t=qN+r$ is
+\[
+ G(t)=qC+\max\{0,r-E_f(r)-g\}.
+\]
+For positive demand $R$, write $R=q_0 C+\delta$,
+$0\le\delta<C$. The minimum number of fresh roots is
+\[
+ T^*(R)=
+ \begin{cases}
+ q_0N,&\delta=0,\\[3pt]
+ q_0N+g+\delta+f\left\lceil\dfrac{g+\delta}{S-f}\right\rceil,
+ &\delta>0.
+ \end{cases}
+\]
+For $R=0$, $T^*=0$. If every module may be lost, a positive
+demand is infeasible.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:balance} and the preceding calculation give
+the exact maximum surviving capacity at any total $t$.
+Since $r=N-1$ gives $E_f=fM$ for $f<S$,
+$G(qN+N-1)=(q+1)C-1$.
+Therefore no total below $q_0N$ attains $q_0C$, and for
+$\delta=0$ exactly $q_0N$ is sufficient.
+
+If $\delta>0$, the residual $r$ must satisfy
+$r-E_f(r)\ge u:=g+\delta$.
+Writing $r=S\ell+v$ with $0\le v<S$ gives
+$r-E_f(r)=(S-f)\ell+\max(0,v-f)$.
+For $u>0$, the least integer $r$ satisfying this inequality
+is $u+f\lceil u/(S-f)\rceil$ (divide $u$ by $S-f$, and
+use remainder $0$ or a positive remainder). Since
+$u\le (S-f)M-1$, this value is strictly below $N$.
+Substitution proves the formula.
+\end{proof}
+
+\subsection{Granularity and the stronger cardinality contract}
+The continuous lower bound is $RN/C$. One can see this by
+choosing $f$ sites uniformly and then $g$ modules uniformly
+among the survivors. Each module has probability $C/N$ of
+survival, so the worst surviving total is at most its expected
+value $tC/N$. The integer optimum has a bounded rounding
+penalty. For the stronger contract allowing arbitrary loss
+of $F$ modules,
+\[
+ T_{\mathrm{card}}(R)=R+F\lceil R/C\rceil .
+\]
+Compound failures form a subset of that cardinality family,
+so $T^*(R)\le T_{\mathrm{card}}(R)$.
+At fixed $S,M,f,g$ the gap is bounded by $F$ because
+$T_{\mathrm{card}}<RN/C+F$ unless rounding is exact, while
+$T^*\ge RN/C$. The relative gap is bounded by $F/(RN/C)$, an envelope
+that decays with demand. It need not decrease monotonically. For example, six sites of eight modules
+with one site and one additional module loss and $R=1$
+require three, rather than ten, subordinate roots. The example
+is due to tree granularity and a weaker, specified correlated
+outage contract, not cryptographic speed or changed security.
+
+\section{Heterogeneous residual capacities}
+Suppose only whole-site outages are allowed in a flat
+scope ($g=0$). Each site $j$ has residual message capacity
+$b_j$ spanning valid subordinate trees and an aggregate cap
+$u_j$ on how many equally sized new trees can be provisioned.
+There are no intra-site losses in this variant, so pooling
+capacities at the site level is exact under its assumptions.
+For general compound outages, the same lemma applies within
+a site when its new-tree count is fixed, with components as
+modules instead of whole sites.
+
+\begin{lemma}[Capped residual water filling]\label{lem:residual}
+Fix an integer total $T$ of newly authorized trees,
+$0\le T\le\sum_j u_j$. For each site form an arithmetic
+progression of terminal capacities
+\[
+ b_j+H,\ b_j+2H,\ \ldots,\ b_j+Hu_j .
+\]
+Select the $T$ smallest elements of the union of progressions,
+breaking ties consistently by site. Let $x_j^*$ count the
+selected elements from site $j$. Then $c^*=b+Hx^*$
+has every top-$k$ sum no greater than that of any feasible
+$c=b+Hx$ with total new roots $T$. Thus $c^*$ is least
+under majorization for fixed $T$.
+\end{lemma}
+\begin{proof}
+All elements within a progression strictly increase, so the
+selection forms a prefix of each progression and is feasible.
+Take a competing $x$. If $x\ne x^*$, equal new-root totals
+give a donor $i$ with $x_i>x_i^*$ and recipient $j$ with
+$x_j<x_j^*$. The donor's last terminal element is unselected
+in the greedy solution and the recipient's next terminal
+element is selected there. Thus
+\[
+ b_i+Hx_i\ge b_j+H(x_j+1).
+\]
+The transfer of one new tree from $i$ to $j$ replaces a pair
+of entries $(a,b)$ satisfying $a\ge b+H$ by
+$(a-H,b+H)$. Both new entries lie in $[b,a]$ and their sum
+is unchanged. This pair is majorized by the original pair,
+so no top-$k$ sum of the full vector can increase: a
+maximizing $k$-subset uses zero, one, or both entries of the
+pair, and for each such count its contribution cannot grow.
+Both caps are respected. The distance
+$\sum_i|x_i-x_i^*|$ decreases by two. Repeating gives $x^*$
+and proves the assertion.
+\end{proof}
+
+\begin{corollary}[Exact capped site-only reserve]\label{cor:partial}
+Among allocations with $T$ new roots, residual water filling
+maximizes the sum remaining after $f$ site losses. As $T$
+increases the selected progression prefixes are nested,
+so the maximum remaining sum is nondecreasing.
+First check the full cap vector for feasibility, then use
+binary search over $T$ for the smallest value for which
+greedy residual capacity satisfies the demand.
+\end{corollary}
+\begin{proof}
+All capacity vectors at fixed $T$ have equal total.
+Subtracting the largest $\min(f,S)$ entries turns
+Lemma~\ref{lem:residual}'s majorization order into a surviving
+capacity inequality. Fixed tie ordering yields nested selections.
+All component increments are nonnegative, making surviving
+capacity nondecreasing by inspection of the minimum
+over possible losses. This justifies binary search and the
+infeasibility check.
+\end{proof}
+
+The $T$th element of the union can be found without constructing
+it by binary search on a terminal-capacity threshold $z$.
+The number of elements at most $z$ is
+\[
+ \sum_j \min\left(u_j,\max\left(0,
+ \left\lfloor\frac{z-b_j}{H}\right\rfloor\right)\right).
+\]
+Count the elements strictly below the selected threshold,
+then include enough tied endpoints to reach $T$.
+If $U=\sum_j u_j$ and $K=1+\max_j(b_j+Hu_j)$,
+this takes $O(S\log K)$ integer operations per evaluation.
+The robust surviving sum can be found by sorting in
+$O(S\log S)$. Binary search across $T$ therefore needs
+$O(S(\log K+\log S)\log(U+1))$ arithmetic operations,
+apart from constant-size edge checks. Neither residual
+quantization nor per-root iteration is needed.
+
+For fixed numbers of new trees assigned to each site,
+apply the lemma to module capacities $b_i$ and caps $u_i$
+within that site. Every top-$k$ site loss in
+Theorem~\ref{th:dp} then cannot increase, and the entire
+site total is unchanged. This is an exact preprocessing
+result for flat compound outages with fixed site totals.
+Arbitrary site totals, overlapping domains, and non-laminar
+authorization cannot in general be solved by the same
+single greedy operation. The compact model handles the
+disjoint-domain, compound, laminar case directly.
+
+\section{Replicated scopes with whole-site faults}
+An important tractable policy architecture replicates every
+terminal authority scope in every one of $S$ sites, with
+a module in each terminal/site pair. Every higher scope is
+the union of its terminal descendants. Use only whole-site
+failures $f<S$, uniform fresh capacity $H$, zero residuals
+and no binding module caps. Physical site groups cross
+authority scopes, rather than nesting within them. Define
+\[
+ \tau(R)=R+f\left\lceil\frac{R}{S-f}\right\rceil .
+\]
+This is the site-only case of Theorem~\ref{th:closed} with
+one pooled capacity per site. It is the minimum aggregate
+tree count for surviving $R$ fresh-tree units.
+
+\begin{theorem}[Site-replicated laminar exact reserve]\label{th:replica}
+Let $R_V=\lceil D_V/H\rceil$ in each scope. Compute
+\[
+ T_V=\max\left\{\tau(R_V),\,
+             \sum_{W\;\mathrm{child\;of}\;V}T_W\right\}
+\]
+bottom-up. The optimal total reserve in the root is its
+computed $T_I$. It is attained by an allocation whose
+root site totals are balanced. Construction does not
+enumerate site failures.
+\end{theorem}
+\begin{proof}
+Each subtree needs at least $\tau(R_V)$ according to its
+scope's site-only constraint; it also contains all the reserves
+required by its disjoint children. Hence the displayed recurrence
+is a necessary lower bound on the total at every node.
+
+Proceed by induction. At a leaf distribute $\tau(R_V)$ fresh
+trees evenly among its $S$ modules, attaining its minimum.
+For internal scope $V$, take each child's inductive allocation,
+which has balanced site totals. The child uses a (possibly
+different) constant integer baseline at every site and one
+extra unit at some sites. Permute the child's site columns
+so that its extra units go to the currently least populated
+sites of the cumulative allocation from previous children.
+This permutation is legitimate because every terminal has
+a module at every site, and the site's entire column of
+positions within that child moves as a proposed allocation
+before authorizations occur. It does not move certified keys
+or existing signing state. The outage guarantee in each
+child is invariant to the permutation of site labels.
+Adding the common baseline and the extra units to smallest
+entries preserves balance of aggregate site totals.
+Starting with zeros, induction over children gives balanced
+site totals for the union.
+
+If the cumulative total is below $\tau(R_V)$, add the
+difference in balanced increments to site totals, choosing
+an arbitrary eligible terminal within each site. No descendant
+capacity decreases. The resulting total is $T_V$ and is
+balanced across sites. Consequently $V$ meets its
+own guarantee, every descendant retains its guarantee,
+and all relevant constraints hold. This proves attainability
+of the recursive lower bound.
+\end{proof}
+
+The construction uses site permutations and additions only
+before provisioning. Sites with missing terminal authority
+modules, heterogeneous residuals, binding caps, or additional
+independent module losses do not admit this proof.
+Such cases motivate the general compact formulation. The
+replicated construction should not be applied to a deployment
+that lacks its site symmetry.
+
+\section{Reproducible evaluation}
+\subsection{Input data and models}
+We reuse the public release-metadata snapshot accompanying
+\cite{prior}. It records up to 30 recent releases per repository,
+with stable status, asset counts and release URLs, retrieved
+24 December 2026 through the GitHub REST releases API
+\cite{gh}. The 131 retained stable releases with nonzero
+attached asset counts supply 480 units. The per-repository
+totals are listed in Table~\ref{tab:counts}. They are factual
+counts of downloadable assets, neither signing requests nor
+telemetry from these repositories' production infrastructure.
+The sample is not a complete or time-normalized history.
+All jobs, authorization, hardware, capacity, multipliers
+and failures in the replay are hypothetical.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Repository & Stable asset count\\
+\midrule
+zephyrproject-rtos/zephyr & 11\\
+tianocore/edk2 &70\\
+FreeRTOS/FreeRTOS &12\\
+raspberrypi/firmware &20\\
+espressif/esp-idf &24\\
+openssl/openssl &100\\
+curl/curl &243\\
+\midrule
+Total &480\\
+\bottomrule
+\end{tabular}
+\caption{Factual release-asset metadata counts used as
+hypothetical units of message-signing demand.}
+\label{tab:counts}
+\end{table}
+
+The symmetric replay covers eight workloads (seven repositories
+and an illustrative pooled case), four uniform geometries
+$(S,M)\in\{(3,2),(4,4),(6,8),(8,8)\}$,
+four budget pairs $(f,g)\in\{(1,0),(1,1),(2,1),(2,2)\}$,
+two subordinate heights $5,10$, and multipliers $1,8,64$.
+Cases permitting all modules to be unavailable are omitted.
+Every realized optimum is validated using the exact
+capacity recurrence. Its comparison is against the
+\emph{stronger} arbitrary-$fM+g$ module contract,
+not a competing algorithm with the same outage family.
+
+A separate site-replicated replay models seven demand classes.
+An embedded subtree comprises Zephyr, FreeRTOS and ESP-IDF,
+with an OpenSSL-local demand in their parent.
+A platform subtree contains EDK2 and Raspberry Pi,
+and the top scope has curl-local demand.
+Each terminal scope is replicated in all sites.
+The per-class baseline reserves separately for every local
+demand, including those at internal nodes. The disjointly
+reserved capacities can be summed at common modules and
+serve the same outage and authority contract, but require a
+distinct capacity budget per class. We also compute the
+scope-free lower bound.
+
+For the residual replay each repository's stable releases
+are ordered by date and divided into older and newer halves
+by record count. Asset counts in the older half are used as
+hypothetical prior jobs. Every site starts with one tree;
+jobs consume positions round-robin by site, replenishing an
+exhausted tree for historical service as needed. No prior
+outages are simulated. The resulting residuals are retained
+at fixed sites. The newer-half asset counts, scaled by
+$1,2,4,16,64$, define new demand. Geometry varies over
+three, four or six sites and one or two site losses, with
+$H=32$ or $1024$. For demand $D$, cap $u_j$ is
+$\max(2,\lceil D/[H(S-f)]\rceil+1)+(j\bmod3)-1$
+for zero-based site index $j$. Two baselines use the same
+caps, but credit no residual capacity or credit only
+whole-tree equivalents $H\lfloor b_j/H\rfloor$.
+These are conservative policies for operators with
+less precise state inventories. They have the same
+future outage contract, while the exact planner assumes
+the stated residuals are already conservatively audited.
+
+\subsection{Main numerical findings}
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Height, modeled replay & Cases & Strictly fewer & Median saved\\
+\midrule
+Uniform compound (5) &360&281&9.5\%\\
+Uniform compound (10)&360&323&60.0\%\\
+Replicated scopes (5)&32&29&8.3\%\\
+Replicated scopes (10)&32&32&28.6\%\\
+Residual vs whole-tree (5)&210&177&28.6\%\\
+Residual vs whole-tree (10)&210&209&100.0\%\\
+\bottomrule
+\end{tabular}
+\caption{Modeled reserve reductions. Uniform comparison uses
+the stronger arbitrary-cardinality contract. Replicated and residual
+comparisons share their baseline's contract.}
+\label{tab:summary}
+\end{table}
+
+The uniform compound replay contains 720 rows, with strict
+savings in 604 and median savings of 33.3\%. At height five,
+median reductions are 49.0\%, 10.2\% and 1.0\% for workload
+multipliers 1, 8 and 64. This decline is predicted by the
+bounded discrete rounding gain. In the 480-job case,
+$S=6$, $M=8$, $f=g=1$ and $H=32$ give $R=15$, $C=39$;
+the closed form uses 20 roots and the arbitrary-nine-loss
+baseline uses 24. Both fit inside a fresh height-five
+upper tree of 32 positions. Savings of four upper signatures
+are meaningful only under the declared compound contract.
+
+There are 64 replicated-scope rows, with strict savings in
+61 and median savings 25.9\%. For four sites, one site
+loss, 480 jobs and $H=32$, exact allocation uses 20 new
+roots versus 29 under per-class dedication (31.0\% fewer).
+Here the exact result equals the scope-free lower bound.
+At height five the median decreases from 32.2\% at the
+original workload to roughly 0.15\% at multiplier 64,
+consistent with rounding costs diminishing as demand grows.
+
+There are 420 residual replay rows. All baseline comparisons
+are feasible and require positive new-root counts.
+386 rows use strictly fewer new roots than each conservative
+baseline. Median reductions at height five are 28.6\%,
+with 79 of 210 cases requiring no new roots. At height
+ten, 189 of 210 cases require no new roots because the
+modeled initial state has a large capacity relative to the
+small workloads. Thus the median 100\% reduction there
+is a capacity-credit observation, not a performance effect.
+At height five with the 64-fold demand multiplier, median
+reduction is only about 2.0\%. These sensitivity results
+make clear why aggregate percentages cannot be interpreted
+as infrastructure cost reductions independently of
+residual inventory and granularity.
+
+\subsection{Heterogeneous compact and explicit optimization}
+We also construct a four-site heterogeneous system of ten
+modules with site sizes $2,3,2,3$ and two disjoint authority
+scopes spanning all sites. The local demands aggregate
+the seven repositories as 147 embedded jobs, 90 platform
+jobs and 243 top-scope jobs, for the same 480 total.
+Caps cycle through 4, 5 and 6 new trees per module.
+Existing residuals are zero in the fresh case or use the
+round-robin history described above, with an explicitly
+synthetic history of 200 or 350 jobs.
+The compact model and a separately written explicit-outage
+mixed-integer model agree on all four objective values
+(Table~\ref{tab:hetero}). The explicit model lists every
+maximal outage restricted to each scope.
+With nonnegative capacities, checking maximal outages
+suffices for its at-most budgets.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$H$ & Past modeled jobs & $f$ & $g$ & New roots & Compact rows & Explicit rows\\
+\midrule
+32&0&1&1&24&131&60\\
+32&200&1&1&22&131&60\\
+32&350&1&2&25&223&140\\
+1024&200&1&1&0&131&60\\
+\bottomrule
+\end{tabular}
+\caption{Both numerical formulations agreed; every returned
+integer reserve was independently capacity-checked. Compact
+inequalities may outnumber direct outage inequalities on small instances.}
+\label{tab:hetero}
+\end{table}
+
+For a larger uniform geometry of 12 sites and eight modules
+per site, $f=2$ and $g=4$, a direct maximal-outage representation
+for one flat scope has
+\[
+ \binom{12}{2}\binom{80}{4}=104{,}384{,}280
+\]
+scenarios. We construct the corresponding compact model with
+756 variables (including 96 integer reserve variables) and
+1,093 inequalities. The closed form for 480 messages
+at height five gives 23 new roots, and its allocation
+passes the integer recurrence. We do not instantiate the
+large explicit model or assert a solver speedup. The
+comparison establishes representation size, not runtime.
+
+\subsection{Independent numerical controls}
+The reference tests directly enumerate failure sets and
+candidate allocations on small problems. They cover 10,197
+fresh placements and 166,716 outage-objective evaluations
+for symmetric compound geometries, 2,500 heterogeneous
+capacity vectors checked against direct outage enumeration,
+and 500 capped residual cases comprising 27,563 candidate
+allocations with 2,959 distinct fixed-total budgets.
+Every top-$k$ inequality of the residual theorem is checked
+in these cases. The replicated-scope control checks 60
+instances with 129,400 explicit candidate allocations.
+Finally 45 arbitrary small heterogeneous laminar instances
+(11 feasible and 34 infeasible) compare the compact
+mixed-integer optimum against direct enumeration over
+2,141 capped allocations. Enumeration of small instances
+does not replace the proofs for general sizes.
+
+\subsection{Local stateful signature control}
+The optional local fixture uses the public Cisco
+\texttt{hash-sigs} reference implementation \cite{cisco},
+built locally at revision
+\texttt{77688282}\allowbreak\texttt{cbfc0070}\allowbreak\texttt{f5355efe}\allowbreak\texttt{ae8d2ea2}\allowbreak\texttt{f57b9168}.
+With disposable synthetic keys and messages it signs and
+verifies a two-level HSS height-$5/5$, LMOTS $w=4$ sequence
+in five separate invocations of the signing program.
+The checkpoints after 5, 14, 32, 37 and 64 signatures
+show current subordinate-tree residuals of 27, 18, 0,
+27 and 0 positions respectively. The observed raw
+signature size is 4,756 bytes. The control checks a
+sequential local fixture's state persistence and subtree
+boundary, not a distributed common-root HSM system.
+Its inferred residual is valid only because the fixture
+controls all consecutive operations. Production residuals
+must come from a trusted and conservative state inventory;
+observing public signature indices alone does not establish
+that no positions were consumed, reserved or retired elsewhere.
+No private keys, signature fixture files or third-party
+implementation source are included. The reference demo
+entropy facility is unsuitable for deployed keys.
+
+\section{Practical implications and boundaries}
+The reserve certificate can be used before authorizing
+new subordinate public trees, while an upper tree remains
+healthy. Given authorized scope memberships, audited
+residuals, module caps and a declared failure envelope,
+the optimizer reports the minimum required new upper positions
+and the verifier independently checks capacity under that
+envelope. A declared remaining root budget may be too small.
+This is a planning outcome; it is not permission to
+reset state, restore old signing positions, transfer
+private keys, or retry a previously consumed root index.
+
+The compact formulation assumes disjoint site groups.
+Shared utility dependencies spanning portions of multiple
+sites, correlated outages outside the specified family,
+additional within-site bottlenecks, signing deadlines,
+root failure during provisioning and changing demand lie
+outside the guarantees. An all-domain outage can make a
+positive demand impossible. Actual deployments must account
+for the root's already consumed and irreversibly retired
+positions, and for any provisioning operation that consumes
+capacity without completing. No reliability probability,
+capital cost, observed production latency or lifetime saving
+is measured in this paper. HSS-specific authorization,
+secure state transitions and approved hardware operation are
+still required.
+
+The most direct extension is certifying a conservative
+time-dependent state ledger with a policy-dependent
+service envelope. A model that admits new failures during
+service needs a separate dynamic authorization and capacity
+analysis. The present results provide an offline optimum
+for a bounded pre-service loss family and enough
+mathematical structure to check that optimum for supported
+special cases.
+
+\begin{thebibliography}{99}
+\bibitem{hss} D. McGrew, M. Curcio and S. Fluhrer.
+Leighton-Micali Hash-Based Signatures. \rfc{8554}, 2019.
+\bibitem{nist} D. Cooper, D. Apon, Q. Dang, M. Davidson,
+M. Dworkin and C. Miller. Recommendation for Stateful
+Hash-Based Signature Schemes. NIST SP 800-208, 2020.
+\doi{10.6028/NIST.SP.800-208}.
+\bibitem{state} T. Wiggers, K. Bashiri, S. K\"olbl, J. Goodman and S. Kousidis. Hash-Based Signatures: State and Backup
+Management. \rfc{10033}, September 2026, Section 5.2.
+\bibitem{x509} D. Van Geest, K. Bashiri, S. Fluhrer, S. Gazdag and S. Kousidis. Use of the HSS and XMSS Hash-Based Signature
+Algorithms in Internet X.509 Public Key Infrastructure.
+\rfc{9802}, 2025.
+\bibitem{prior} E. Uribe. How Many HSS Subtrees Must Survive?
+Least-majorized signing reserves for nested authority pools.
+Research preprint, 24 December 2026.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/42a667f93ef4890651d88b7dedbd4a5c7d353d53/hss-reserve/HSS-Reserve.pdf}{Version-pinned manuscript and input context}.
+\bibitem{bs} D. Bertsimas and M. Sim.
+The Price of Robustness. Operations Research 52(1),
+35--53, 2004. \doi{10.1287/opre.1030.0065}.
+\bibitem{wf} S. Banerjee, R. N. Deo-Campo Vuong and
+R. Kleinberg. Water-Filling is Universally Minimax Optimal.
+2026. \href{https://arxiv.org/abs/2603.26893}{arXiv:2603.26893}.
+\bibitem{ras} A. Newell et al.
+RAS: Continuously Optimized Region-Wide Datacenter Resource
+Allocation. ACM Symposium on Operating Systems Principles,
+2021. \doi{10.1145/3477132.3483578}.
+\bibitem{gh} GitHub REST API. List releases.
+\href{https://docs.github.com/en/rest/releases/releases\#list-releases}{Endpoint documentation}.
+Snapshot provenance and filters are provided in the data README.
+\bibitem{cisco} Cisco Systems. \texttt{hash-sigs} reference
+implementation.
+\href{https://github.com/cisco/hash-sigs/tree/77688282cbfc0070f5355efeae8d2ea2f57b9168}{Tested revision}.
+\end{thebibliography}
+\end{document}

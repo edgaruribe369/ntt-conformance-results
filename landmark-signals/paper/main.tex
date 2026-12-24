@@ -1,0 +1,866 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr,array}
+\geometry{margin=1.04in,headheight=15pt,headsep=15pt}
+\definecolor{ink}{HTML}{204C66}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={Safe Landmark Signals Under a Byte Budget},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Timestamped Merkle Tree Certificate groups}
+\fancyhead[R]{\small\color{ink}Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Safe Landmark Signals Under a Byte Budget\\[5pt]
+\large Exact optimization of timestamped Merkle Tree Certificate trust-anchor groups}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Merkle Tree Certificates (MTCs) can replace repeated post-quantum
+signature transmission with trusted subtree state. Timestamped
+trust-anchor groups let a relying party advertise that state compactly
+across many certificate authorities (CAs). An incomplete CA update
+can force use of an old common timestamp, even when other CAs are
+current. We derive an exact conservative timestamp cutoff from verified
+metadata completeness and presently unexpired missing landmarks.
+Given a fixed hierarchy of preconfigured groups, a safe advertisement
+becomes a weighted coverage problem with a byte budget and a requirement
+to retain standalone certificate support. A canonicalization by
+base-128 object identifier encoding length reduces the candidate set.
+A tree dynamic program finds the entire optimal byte--coverage frontier
+and returns a concrete identifier list. We prove a $k$-fold separation
+from optimally combining one common group with individual CA groups
+on a family with $2k$ CAs.
+
+With four public issuer-weight distributions and 480 modeled update-state
+configurations, a 20-byte identifier payload covers 52.403\% of modeled
+current cohort weight in the branch-correlated case, compared with
+37.903\% using the best common group and singletons. When one CA is stale,
+the corresponding means are 70.994\% and 39.603\%. A greedy algorithm
+nearly matches the exact planner in these examples. An independent
+integer-programming oracle agrees on 480 objectives, and local OpenSSL
+ASN.1 encodings independently confirm 256 wire identifier lengths.
+This is an offline signaling model with policy and completeness inputs;
+it neither modifies MTC validation nor demonstrates deployed TLS savings.
+\end{abstract}
+
+\section{The operational question}
+Post-quantum digital signatures change how certificate chains contribute
+to connection size. For example, ML-DSA signatures are specified in
+FIPS 204 \cite{fips}. MTCs take a different approach to certificate
+authentication: a CA records authorized certification statements in
+an append-only Merkle log, cosigners certify appropriate views, and
+relying parties verify the inclusion of a certificate statement in an
+authenticated subtree \cite{mtc}. When trusted subtree information
+has already been distributed, a landmark-relative representation can
+omit the repeated cosignatures from the certificate. Standalone
+representations remain available under the applicable CA and cosigner
+policy.
+
+This preprocessing creates a negotiation problem. A relying party may
+have validated several CAs' current landmarks while another CA's update
+is incomplete. The draft's timestamped groups advertise a snapshot of
+multiple CAs with a short, shared identifier, rather than describing
+every CA landmark separately. Section 8.2.2 of MTC draft-09 explicitly
+allows a relying party to describe its partially updated state using
+an older group timestamp together with smaller groups at newer
+timestamps. The same section discusses recovery from signaling
+mismatches. In this work advertisements must be supportable before
+the handshake; no failed connection or recovery mechanism is required
+by the proposed planner.
+
+The problem is not generating new cryptographic group identifiers
+unilaterally. A relying and authenticating party must agree on the
+group semantics. We take an already configured hierarchy of candidate
+groups, one membership version, validated subtree holdings and a
+trusted completeness horizon for each CA. We ask which set of
+encoded IDs best describes the usable subset of the state under a
+strict wire-byte allowance.
+
+Earlier work \cite{previous} optimized when one CA allocates its
+landmarks, with simultaneous proof-depth, expiry and readiness
+bounds. Here allocations are given. A client or update service
+instead has to express heterogeneous state across CAs. Thus the
+objective, constraints and decision variables differ from the
+allocation problem.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A conservative cutoff characterization that distinguishes
+metadata completeness from possession of trusted subtree hashes.
+Expired landmarks do not force an old cutoff when their
+certificates can no longer be eligible.
+\item A finite candidate reduction that uses the actual TLS
+relative-OID lengths, followed by an exact dynamic program that
+accounts for inherited timestamps, shared byte budget and
+standalone availability.
+\item A provable separation from the common-group-plus-singletons
+strategy, and an explicit relationship to budgeted maximum coverage
+when overlapping groups are allowed.
+\item An offline experiment using published issuer marginals,
+several update-state patterns, strong exact restricted baselines,
+an independently implemented integer formulation and a local
+wire-encoding cross-check.
+\end{itemize}
+
+The study refers to MTC revision 09 and TLS Trust Anchor Identifiers
+revision 08, both dated 2 December 2026 \cite{mtc,ta}. These documents
+are Internet-Drafts and may change. There is no assumption about an
+adoption date or about any particular production CA using MTC.
+
+\section{Model and semantics}
+\subsection{Time, inventory, and trust}
+Fix a common discrete timestamp grid, with tick zero corresponding to a
+configured start time and constant tick duration. Let $n\in\Z_{\ge0}$
+be the current evaluation tick. The CA membership and trust-policy
+version remain fixed throughout an evaluation. A landmark $\ell$ of CA
+$i$ has a first active grid tick $a_{i\ell}$ and first inactive tick
+$e_{i\ell}$, hence an active interval
+\[
+            [a_{i\ell},e_{i\ell})\cap\Z.
+\]
+This representation rounds the actual draft's time information to its
+configured timestamp grid. We evaluate at a grid tick with synchronized
+time and a current metadata snapshot. If clock uncertainty prevents
+the determination that a landmark can no longer be used, it must be
+treated conservatively as potentially current. In particular, the first inactive tick must be strictly
+after any possible certificate notAfter equality at the chosen grid
+precision; MTC draft-09 permits landmark expiry equal to a maximum
+certificate notAfter. The experiment uses
+integer expiries and exact clock agreement.
+
+The current active set is
+\[
+             A_i(n)=\{\ell:a_{i\ell}\le n<e_{i\ell}\}.
+\]
+Let $d_i\in\{-1,0,\dots,n\}$ be a trusted completeness horizon: all
+landmark allocations through tick $d_i$ and relevant expiry metadata
+are known. The value $-1$ asserts no such knowledge. Possessing a
+recent signed root alone does not establish this horizon. We require
+a trusted state distribution mechanism or suitably authenticated
+metadata to establish it. The protocol design of that mechanism and
+the integrity of its assertions are outside this optimization.
+
+Let $H_i$ be the set of landmarks whose required nonempty subtree
+roots have been authenticated and are still held under the relying
+party's current policy. Both required roots of a landmark must be
+available if both may authenticate eligible certificates. Policy changes,
+revocation, expiry, trust-anchor distrust and all ordinary path
+validation continue to apply. The planner is never an authority for
+creating a trusted root.
+
+The two input concepts are logically different. A complete metadata
+prefix can contain a known but unavailable root. Conversely, the
+client may possess an authenticated recent root without knowing whether
+all earlier allocations are accounted for. Our robust contract requires
+a complete metadata horizon for a timestamp signal. It permits any
+otherwise compatible unseen allocations after that horizon, unless
+additional authenticated information extends the horizon.
+
+Each current landmark has nonnegative utility $w_{i\ell}$, representing
+a modeled weight of eligible requests in that landmark. All objectives
+are conditional on the other requirements for using a relative certificate,
+including authentication and availability of a usable corresponding
+representation at the authenticating party. An active landmark may
+have no remaining eligible certificate. Requiring all its roots is
+conservative even in this case. The model makes no estimate of
+further per-connection TLS parameters or of endpoint success rates.
+
+\subsection{Groups, timestamps, and encoding}
+For a group $G$ of CAs, the draft's timestamped identifier is of
+the form $b_G.V.T$. Here $b_G$ is its assigned base OID, $V$ a
+fixed membership version, and $T$ a timestamp tick. At evaluation
+time $n$, among the currently active landmarks, the group describes
+all those which were active at tick $T$.
+We only use $0\le T\le n$. Because $e_{i\ell}>n$ for a current
+landmark, its membership reduces to
+\[
+ \ell\in A_i(n),\qquad a_{i\ell}\le T.
+ \tag{1}\label{eq:prefix}
+\]
+This is a statement about currently unexpired landmarks and conforming
+certificate selection, not all possible expired or revoked certificates.
+An implementation must continue to enforce certificate and subtree
+validation, and discard or recompute signals when applicable state or
+trust policy changes. A correctly implemented server may select a
+standalone certificate even when relative authentication is possible.
+
+Each signal also describes standalone certificates of the CAs in
+its configured group. We require standalone support for every CA in
+the target policy. If the timestamp identifiers' memberships cover
+every CA, that requirement is met. Otherwise we include a configured
+standalone-only ID $b_R.V$ for the complete CA set $R$. This preserves
+a standalone signaling option even when no timestamped group is
+usable. The optimization does not force a server to select a
+standalone representation on any fraction of connections. A policy
+which periodically exercises standalone representations can choose the
+standalone-only message instead of invoking the optimizer.
+
+TLS Trust Anchor IDs draft-08 Section 4 encodes the contents octets
+of an ASN.1 relative object identifier, omitting its DER tag and
+length, with one length octet per ID in the TLS list \cite{ta,oid}.
+For a nonnegative OID arc $x$, its contents length is
+\[
+        \lambda(x)=\max\bigl(1,\lceil
+             \mathrm{bitlen}(x)/7\rceil\bigr)
+        \qquad (\mathrm{bitlen}(0)=0).
+\]
+Let $p_G$ be the prescribed contents length of $b_G.V$. Then
+\[
+        c_G(T)=1+p_G+\lambda(T).
+        \tag{2}\label{eq:cost}
+\]
+Only IDs whose contents length is at most 32 are eligible. The
+standalone-only cost is $c_0=1+p_R$. The integer budget $B$ counts
+the complete sequence of length-prefixed IDs; it excludes the fixed
+two-byte vector length and the fixed four-byte outer TLS extension
+header. We assume that other extensions and implementation constraints
+permit this budget. The implementation disallows a list payload
+greater than 65,533 bytes (two additional vector-length octets must
+still fit in the extension data).
+
+\subsection{Robust cutoff}
+Define the cutoff for CA $i$ by
+\[
+ s_i=\min\left(\{d_i\}\cup
+      \{a_{i\ell}-1:\ell\in A_i(n),\ a_{i\ell}\le d_i,\
+                         \ell\notin H_i\}\right),
+ \qquad s_G=\min_{i\in G}s_i.
+ \tag{3}\label{eq:cutoff}
+\]
+A signal is \emph{inventory-supported} if all currently active
+landmarks it describes can be accounted for under the completeness
+contract, and their required roots are validated and present. This
+label is deliberately scoped to inventory and does not imply
+successful validation of every certificate from those CAs.
+
+\begin{theorem}[Safe cutoff]
+A timestamped group $G$ is robustly inventory-supported under the
+stated completeness contract precisely for integer timestamps
+$0\le T\le s_G$, prior to applying the encoding-length limit.
+\end{theorem}
+\begin{proof}
+For $T\le s_G$, all allocations through $T$ in every CA $i\in G$
+are known because $T\le d_i$. By~\eqref{eq:prefix}, any currently
+active landmark covered by the ID has activation $a_{i\ell}\le T$.
+If the landmark's roots were absent,~\eqref{eq:cutoff} would imply
+$s_i\le a_{i\ell}-1<T$, contradicting $T\le s_G$. Thus every described
+currently active landmark is held.
+
+Conversely, let $T>s_G$. Choose $i\in G$ with $s_i=s_G$. If
+$T\le d_i$, the smaller cutoff has a known, currently active missing
+landmark attaining the minimum, with activation
+$a_{i\ell}=s_i+1\le T$. The signal includes it and is unsupported.
+If $T>d_i$, the completeness contract does not rule out an
+unobserved, unheld landmark allocated at tick $d_i+1$ and still
+unexpired at $n$. The signal cannot be justified uniformly over
+the permitted metadata histories. If a known missing landmark
+already prevents it, this is also independently sufficient. These are
+the only ways~\eqref{eq:cutoff} cuts off a timestamp, proving
+the assertion.
+\end{proof}
+
+This theorem is an exact statement for the specified uncertainty set.
+Actual deployment constraints might prove that no additional allocation
+could occur after $d_i$. Such knowledge can extend the completeness
+horizon or refine the uncertainty set; absent that knowledge, a
+larger signal would not have a robust justification. Likewise a
+missing old landmark expired at or before $n$ does not block a
+current certificate choice under~\eqref{eq:prefix}. Treating it
+as live under clock uncertainty yields a stricter safe cutoff.
+
+\section{Canonical timestamp candidates}
+Let $(G,T)$ denote an allowed timestamped group selection.
+A set of such selections gives each CA an effective timestamp
+\[
+          q_i=\max\bigl(\{-1\}\cup\{T:(G,T)
+                                    \text{ selected},\,i\in G\}\bigr).
+\]
+Its total weight is
+\[
+       W(q)=\sum_i f_i(q_i),\quad
+       f_i(q)=\sum_{\ell\in A_i(n):\,a_{i\ell}\le q}w_{i\ell},
+       \quad f_i(-1)=0.
+       \tag{4}\label{eq:objective}
+\]
+Only robustly supported choices appear in the maximization, so
+every counted record is known and held. Models may contain additional
+unheld or unobserved current landmarks for normalization, but the
+planner cannot count them. The same landmark is counted once even
+when several IDs cover it.
+
+\begin{lemma}[Canonicalization]
+An optimum uses at most one timestamp per group. For a group $G$,
+it is sufficient to consider
+\[
+ C_G=\{\min(s_G,128^j-1):
+    j\ge1,\ s_G\ge L_j,\ p_G+j\le32\},
+ \qquad
+ L_1=0,\quad L_j=128^{j-1}\ (j>1).
+ \tag{5}
+\]
+If $s_G=-1$, $C_G$ is empty. An ID that sets a timestamp no higher
+than an ancestor's retained ID is also unnecessary.
+\end{lemma}
+\begin{proof}
+For fixed $G$ the covered current landmarks are nested in $T$,
+and standalone coverage is its fixed CA membership. If multiple
+timestamps are sent for the same group, the largest contains
+all their relevant coverage. Removing the others saves their
+strictly positive costs.
+
+For the $j$-byte encoding class, the set of representable safe ticks
+is $[L_j,\min(s_G,128^j-1)]\cap\Z$. Every timestamp in this interval
+has equal cost by~\eqref{eq:cost}. Replacing it by the interval's
+largest timestamp preserves admissibility and weakly increases
+coverage because all $w_{i\ell}\ge0$. It therefore suffices to
+keep the representative in (5). If an ancestor is already selected
+at a higher or equal timestamp, all timestamp and standalone
+coverage of the descendant ID is contained in that ancestor's.
+Removing the descendant cannot reduce the objective or standalone
+coverage and decreases cost.
+\end{proof}
+This removes dependence on the numeric range of ticks, which could
+span years. There are at most $32-p_G$ candidates per group. In
+typical recent tick ranges, two or three lengths suffice. The
+reduction assumes a preconfigured group family accepting the full
+integer timestamp range. A deployment with an allowed timestamp
+grid or permitted ticks list can instead use the largest permitted
+tick in each price class. The reduction does not infer the
+availability of any unconfigured identifier.
+
+\section{Hierarchy-constrained exact optimization}
+\subsection{State}
+Let the preconfigured groups form a rooted laminar tree, with the
+complete CA set $R$ at the root and each CA at one leaf. Distinct
+children of a node partition its member set. A forest or missing
+intermediate group can be represented by a nonselectable bookkeeping
+node; the code exposes a selectable-group restriction. Group
+memberships need not represent ownership; in practice they must be
+registered and configured consistently at both endpoints.
+
+Let $Q=\{-1\}\cup\bigcup_G C_G$. The inherited effective timestamp
+$a\in Q$ is the largest timestamp selected on the root-to-parent path.
+Use tables of exact payload costs, with a Boolean recording whether
+standalone support of all CAs in the subtree is already present. Define
+\[
+       F_G(a,b,z)
+\]
+as the largest total utility from all descendant leaves of $G$,
+given inherited timestamp $a$, cost $b$ spent on selections inside
+$G$, and standalone-coverage flag $z\in\{0,1\}$. Unreachable
+states have value $-\infty$. The root's fallback cost is handled
+after the recursion, so a false flag is permitted internally.
+All reachable inherited timestamps satisfy $a\le s_G$ whenever
+$a\ge0$, because parent groups are robustly supported.
+
+The inherited signal alone, if present, covers standalone
+certificates across this whole subtree. Otherwise descendant choices
+must cover every leaf for $z=1$. If $G$ is a leaf CA $i$,
+define its no-local-ID contribution at inherited $h$ as
+\[
+       M_G(h,0,\mathbf{1}_{h\ge0})=f_i(h)
+       \tag{6}
+\]
+and all other entries as unreachable. For internal $G$, with children
+$G_1,\ldots,G_r$ define the convolution
+\[
+ M_G(h,b,z)=\max_{\substack{\sum_{j=1}^r b_j=b\\
+                              \bigwedge_{j=1}^r z_j=z}}
+                  \sum_{j=1}^r F_{G_j}(h,b_j,z_j).
+       \tag{7}\label{eq:merge}
+\]
+One can compute (7) by successive two-child budget convolutions,
+so arbitrary branching factors are supported.
+
+At node $G$ choose no ID (effective timestamp remains $a$) or
+choose one $T\in C_G$ with $T>a$ (effective timestamp $T$).
+The recurrence is
+\[
+ F_G(a,b,z)=\max\left(
+ M_G(a,b,z),\
+ \max_{\substack{T\in C_G\\T>a\\c_G(T)\le b}}
+          M_G(T,b-c_G(T),z)
+ \right).
+ \tag{8}\label{eq:recurrence}
+\]
+Choosing a local ID supplies standalone support to every leaf in its
+subtree through the inherited signal. If no root-to-leaf timestamp
+exists, equations (6)--(7) correctly require local coverage of each
+child before recording $z=1$.
+
+\begin{theorem}[Optimal frontier]
+For any nonnegative integer byte allowance $B$,
+the best robustly inventory-supported signal set satisfying standalone
+availability has reward
+\[
+     \opt(B)=
+       \max_{\substack{0\le b\le B,\ z\in\{0,1\}\\
+                         b+c_0(1-z)\le B}}
+           F_R(-1,b,z).
+      \tag{9}\label{eq:root}
+\]
+Equations (6)--(9) yield every attainable optimum up to a specified
+maximum budget, with one witnessing set of encoded IDs.
+\end{theorem}
+\begin{proof}
+Consider an optimum satisfying the canonicalization lemma. Fix its
+inherited timestamp at a node $G$. If the optimum selects no local
+ID, the effective timestamp is unchanged, $a$. If it selects a
+local ID, it is a representative $T>a$ costing $c_G(T)$, and all
+child subproblems inherit $T$. Every child uses only its own
+subtree of the group hierarchy. Their CA sets are disjoint. Hence
+weights add without overlap; spent bytes add because separate
+length-prefixed IDs are sent; and every CA has standalone support
+if and only if every child does. These are exactly the constraints
+in (7).
+
+At a leaf there are no further decisions after choosing its
+effective timestamp, and (6) accounts for all supported current
+landmarks once. By induction on subtree size, the best state with
+no local ID equals the first term in (8), and each local-ID state
+equals its corresponding second term. Every canonical optimum is
+represented and every finite state can be realized by combining
+child witnesses. This proves the recurrence. At the root all
+standalone support is already present if $z=1$; if $z=0$, exactly
+one baseline ID covers all CAs. Adding this compulsory cost yields
+the feasible set in (9). A redundant baseline when $z=1$ cannot
+improve any objective. Storing maximizing choices reconstructs a
+witness. Evaluating (9) for all budgets yields the frontier.
+\end{proof}
+
+The implementation uses sparse state dictionaries with dominance
+pruning. For fixed inherited timestamp and standalone flag, if a
+state of lower cost attains at least the reward of a higher-cost
+state, the latter may be discarded. Every addition above this node
+has the same inherited timestamp and can substitute the lower-cost
+state without reducing feasibility or reward. This preserves every
+at-most-budget optimum. We preserve the two flags separately
+because a standalone-complete state can avoid the root baseline.
+
+\paragraph{Complexity.}
+Let $N$ be the number of hierarchy nodes and $K=|Q|$. With tables
+bounded by $B$, for each effective inherited timestamp the child
+convolution takes $O(rB^2)$ arithmetic comparisons at an internal
+node of $r$ children. Summing over all nodes and at most $K$
+effective timestamps gives $O(NKB^2)$. The maximization in (8)
+takes at most $O(NK^2 B)$ further comparisons. Numeric scores
+and backpointers require $O(NKB)$ storage if convolution stages
+are stored per child. These are pseudo-polynomial bounds in the
+byte budget and polynomial in $N$ and $K$. The canonicalization
+gives $K\le1+\sum_G(32-p_G)$. The supplied implementation stores
+explicit chosen-ID tuples for clarity rather than compact backpointers,
+which can introduce additional linear factors in witness storage
+and copying. Practical TLS budgets are small; no speed claim about
+browser deployment follows from these complexity bounds.
+
+\subsection{Why the hierarchy matters}
+\begin{proposition}[A $k$-fold coverage separation]
+For every $k$ admitting a preconfigured hierarchy of $2k$ leaves
+with equal encoded prefix lengths, there is a state and budget
+where the full hierarchy covers $k$ times the maximum modeled
+weight attainable by the root common group and all singleton
+groups, even with exact restricted optimization.
+\end{proposition}
+\begin{proof}
+Split the root into two groups of $k$ CAs. At tick one, each CA
+has one currently active landmark of unit weight, allocated at
+tick one. Every CA in the first group has complete metadata and
+the validated root. Every CA in the second has completeness
+horizon zero, so only a timestamp at most zero is justified.
+Let all timestamp IDs at either tick have the same cost $c>0$,
+and the complete standalone-only ID have cost $c_0<c$. Set the
+budget to $B=c_0+c<2c$.
+
+Any selected ID set contains at most one timestamped ID.
+The root timestamp cannot exceed zero and covers no current
+landmark, while a singleton can cover at most one. With
+standalone-only fallback, a fresh singleton realizes weight one.
+In the full hierarchy the first group's timestamp one covers
+all $k$ fresh landmarks; add the same fallback for the other
+CAs. That realizes weight $k$, which is the largest justified
+coverage of any signal set in this state. The ratio is $k$.
+\end{proof}
+The code checks $k=64$ with documentation OIDs: 128 hypothetical
+CAs, 17 bytes, coverage 64 versus one. This is a constructive
+example, not a measured property of a CA ecosystem. The condition of
+equal prefix lengths can be realized for that finite number of
+groups using fixed-length (e.g. two-byte) arcs. The size limit of
+the OID namespace is respected.
+
+If groups are arbitrary overlapping sets, the coverage problem
+has the familiar structure of budgeted maximum coverage
+\cite{coverage}. Even the full-coverage decision includes set cover:
+map every element to a CA with one fully held active landmark,
+let each set be one timestamped group at tick one, take all such
+IDs to have a common cost $c$, and require full unit-weight
+coverage within $kc$. The available catalog need not contain
+a timestamped universal group. An exact set cover of size at
+most $k$ is equivalent to an eligible full-coverage advertisement
+with no need for the standalone fallback. Conversely any full
+coverage needs those elements to appear in the selected timestamp
+groups, and the budget bounds their number. This reduction is a
+boundary of the tractable hierarchy model (in the usual variable-size
+abstract catalog; practical wire-size limits bound the finite
+namespace). It does not establish hardness of any cryptographic
+primitive.
+
+\section{Experimental design}
+\subsection{Published data and modeled state}
+We use four issuer-weight distributions: desktop and mobile issuer
+shares from HTTP Archive's 2025 Web Almanac (top ten issuers,
+Figure 9.6, published January 2026) \cite{almanac}; 2025 IP X.509
+certificate observations for the ten leading issuers in a September
+2026 Internet Society Pulse study \cite{ip}; and a published November
+2026 Certificate Transparency issuance analysis, using its 14 displayed
+issuer-organization counts \cite{ctstats}. These sources provide issuer
+marginals with different populations and units. The Web Almanac
+columns are related observations, not independent samples. We normalize
+each input separately within its listed cohorts. We do not infer TLS
+connection frequencies or the number of MTC deployments.
+
+Each cohort is a hypothetical CA leaf. Actual issuer names only
+attribute the published numeric inputs in \texttt{data/ca\_weights.csv};
+HTTP Archive labels can name intermediates belonging to the same
+operator. All group memberships, issuance landmarks, expiries, receipt
+histories and within-CA request weights are constructed. The group tree
+recursively divides the listed order in half. A supplementary control
+shuffles the leaves after creating the receipt snapshot.
+
+The source weight of each cohort is multiplied by 1,000 and allocated
+exactly among its current landmarks, with a deterministic positive
+age profile and largest-remainder rounding. Cadence is 2, 3, 4 or 6
+ticks per cohort with a random phase; lifetimes alternate among
+36, 42, 48 and 60 ticks. A tick is an abstract common interval.
+The current tick is between 16,400 and 16,423 to include landmarks
+both below and above the 16,384 base-128 length boundary. There
+are 24 deterministic seeds per mode and input. Every modeled active
+landmark is represented; the planner does not signal beyond any
+CA's completeness horizon. We use documentation PEN 32473 \cite{pen}
+exclusively in local examples; these are not registered group
+semantics or deployable configurations.
+
+We consider four modeled update patterns:
+\begin{itemize}
+\item \textbf{Coherent.} Complete through the present with all
+required validated subtree state.
+\item \textbf{Independent.} Each CA independently has 28\% probability
+of lag 12--42 ticks, otherwise 0--6. Within known metadata, local
+holdings independently have a 1.2\% missing probability.
+\item \textbf{Branch-correlated.} One randomly selected half of the
+hierarchy has lag 18--36 ticks, the other lag 0--3. Known holdings
+independently have a 0.4\% missing probability. A shuffled hierarchy
+reuses the same cohort states.
+\item \textbf{Isolated.} One randomly selected CA has lag 42--58 ticks,
+the others 0--2. There are no missing holdings before their horizons.
+\end{itemize}
+The source weights are factual; all lags, subgroup configurations and
+correlations are hypothetical. \texttt{study.py} implements the exact generator.
+
+\subsection{Baselines and objective}
+Each configuration is evaluated at ID payload budgets 10, 20, 30,
+40, 64 and 96 bytes. We solve the exact objective with (i) the root
+common timestamp only, (ii) leaf groups only, (iii) root and leaves,
+and (iv) every group in the hierarchy. All four use identical
+cutoffs, actual ID costs and exact optimization over their
+restricted catalogs. A fifth method greedily adds or advances one
+timestamp group by its marginal reward divided by the greater of
+one and its incremental payload cost. It accounts for fallback
+changes, choosing the best feasible positive gain until none remains.
+This is a heuristic, not an assumed approximation theorem.
+
+We report the fraction of all modeled current cohort weight covered
+by justified relative-certificate signals. The unlimited-payload
+safe-prefix ceiling is
+\[
+                 W_\infty=\sum_i f_i(s_i).
+\]
+It can be below the total current weight even at a large budget.
+We divide each configuration's integer reward by its own total
+weight and average these percentages. No handshake, browser or
+certificate-availability measurement enters the reported percentages.
+
+\section{Results}
+Table~\ref{tab:main} compares four approaches and the safe-prefix
+ceiling. Each row has 96 configurations (24 seeds per input),
+before the shuffle sensitivity. In total, 480 configurations,
+including 96 shuffled branch cases, produce 2,880 budget-result
+rows in \texttt{results.csv}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Update pattern & Bytes & Root & Root + leaf & Greedy & Full & Ceiling\\
+\midrule
+Coherent     & 10 & 100.00 & 100.00 & 100.00 & 100.00 & 100.00\\
+Independent  & 20 & 16.02 & 42.48 & 51.21 & 51.23 & 70.62\\
+             & 30 & 16.02 & 57.61 & 62.04 & 62.04 & 70.62\\
+             & 64 & 16.02 & 67.36 & 69.33 & 69.37 & 70.62\\
+Branch       & 20 & 17.67 & 37.90 & 52.40 & 52.40 & 60.38\\
+             & 30 & 17.67 & 49.48 & 56.87 & 56.90 & 60.38\\
+             & 64 & 17.67 & 58.33 & 60.00 & 60.03 & 60.38\\
+Isolated     & 20 &  1.11 & 39.60 & 70.99 & 70.99 & 87.03\\
+             & 30 &  1.11 & 64.79 & 80.80 & 80.80 & 87.03\\
+             & 64 &  1.11 & 81.44 & 86.94 & 86.94 & 87.03\\
+\bottomrule
+\end{tabular}
+\caption{Mean percentage of modeled current cohort weight signaled.
+The denominator includes unheld and incompletely known landmarks.
+Costs are ID vector payload bytes, excluding fixed framing.
+Full and root+leaf are exact optima on their respective catalogs.}
+\label{tab:main}
+\end{table}
+
+Under branch-correlated updates at 20 bytes, the full hierarchy
+raises mean modeled coverage from 37.903\% for optimally chosen
+root-plus-singleton IDs to 52.403\%, a 14.500 percentage-point
+gain (38.26\% relative to the restricted mean). It strictly
+improves the baseline in 75 of 96 cases. Isolated staleness
+gives 70.994\% versus 39.603\% (31.391 points), improving 86
+of 96 cases. The gain comes from compactly describing unaffected
+branches rather than advancing the incomplete CA's timestamp.
+When metadata is coherent, one common ID already achieves
+full coverage.
+
+The greedy procedure tracks the optimum closely. At 30 bytes,
+it is strictly suboptimal in one independent and three
+branch-correlated cases (out of 96 of each) and ties in the
+isolated cases. At 64 bytes it is strictly suboptimal in eight
+independent and eleven branch-correlated cases. Its mean gap
+is small. The empirical gain comes predominantly from the
+richer hierarchy, not a large improvement over informed greed.
+The exact planner adds a deterministic optimum and a complete
+byte-coverage frontier.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Input distribution & Root & Root + leaf & Full & Ceiling\\
+\midrule
+Web Almanac desktop & 21.584 & 46.559 & 57.506 & 62.507\\
+Web Almanac mobile  & 21.609 & 46.715 & 57.554 & 62.478\\
+2025 IP certificates & 15.122 & 56.420 & 57.331 & 57.639\\
+November 2026 CT issuance & 12.347 & 48.232 & 55.201 & 58.899\\
+\bottomrule
+\end{tabular}
+\caption{Thirty bytes, branch-correlated model, 24 seeds per
+input. All numbers are modeled percentages conditioned on the
+listed issuer cohorts.}
+\label{tab:sources}
+\end{table}
+
+Table~\ref{tab:sources} shows sensitivity to the public marginals.
+The strongly concentrated IP-certificate input shows only 0.911
+percentage-point improvement over root-plus-leaf groups; both
+Web Almanac distributions show gains near 11 points. Shuffling
+the identical branch-state cohorts at 30 bytes retains the
+49.482\% root-plus-leaf optimum while the full-tree mean declines
+from 56.898\% to 52.632\%. Strict gains fall from 89 to 76 of 96
+cases. Useful intermediate groups can reflect correlated update
+availability. Identifying suitable real groups requires
+operational dependency data and agreement on their governance.
+
+\subsection{A byte-budget witness}
+The largest improvement over root-plus-leaf among noncoherent,
+unshuffled 30-byte scenarios is desktop-weighted seed 15 in the
+isolated mode. Total current weight is 7,591,000 and the
+safe-prefix ceiling 7,361,402. Three IDs use 29 payload bytes
+and attain weight 7,121,610 (93.82\%). The exact root-plus-leaf
+optimum attains 4,103,675 units (54.06\%) at the same bound.
+The common root alone covers 3,412 units. The three selected
+IDs already describe every target CA's standalone support,
+so no extra fallback is necessary. This deliberately selected
+favorable example is not a typical result.
+
+The complete \texttt{witness.json} records the scenario, group
+timestamps, encoded requested-list vector, expanded per-CA
+timestamps, safe cutoffs and reconstructed frontier. A separate
+evaluator expands all memberships, checks completeness and
+missing-root predicates directly and recounts weight and bytes.
+This witness checks feasibility and attained value; optimality
+follows from the recurrence and its verified implementation.
+
+\subsection{Verification}
+The independent small-instance oracle enumerates every safe
+encodable timestamp and expands each into explicit membership,
+then evaluates the Cartesian product of group choices including
+a standalone-only fallback whenever needed. Across 800 seeded
+instances and 19,200 budget/frontier cells it agreed with the
+recurrence. Enumeration considered 36,599 product combinations,
+20,681 of which met the instance's maximum budget. Six full-tick
+tests at 127, 128, 129, 16,383, 16,384 and 16,385 check
+encoding boundaries. A further 6,972 direct horizon and
+current-expiry checks exercise the cutoff. These are
+synthetic exhaustive and seeded software tests.
+
+An independent integer-programming reference uses each explicit
+timestamp option as a binary $x_j$, coverage of active landmark
+$\ell$ as binary $y_\ell$ and the fallback as binary $z$.
+For each option's expanded landmark set $S_j$ and standalone
+membership $G_j$, it enforces
+\[
+ \begin{aligned}
+ \sum_j c_jx_j+c_0z&\le B,\\
+ y_\ell&\le\sum_{j:\ell\in S_j}x_j,\\
+ z+\sum_{j:i\in G_j}x_j&\ge1 \quad\text{for every CA }i,\\
+ \sum_{j:\text{origin group }G}x_j&\le1 \quad\text{for every group }G.
+ \end{aligned}
+\]
+The objective is $\max\sum_\ell w_\ell y_\ell$. Nonnegative
+weights make counting all covered records optimal. This reference
+never passes an ancestor timestamp to another subproblem.
+
+For larger ticks it enumerates the first tick of each constant
+expanded-membership, constant-cost interval. Changes can occur
+at activation ticks of current landmarks or base-128 price
+boundaries. Direct checks remove unsupported options. We checked
+event-sweep equivalence to complete option sets on 100 instances.
+SciPy's mixed-integer solver with zero requested relative gap
+matched 432 small instance/budget objectives, including infeasible
+ones, and 48 objectives from real-marginal modeled workloads.
+These numerical results are cross-checks; the theorem and integer
+recurrence establish the exact result.
+
+For 256 synthetic identifiers, OpenSSL 3.5.10 generated the
+full OID DER form with prefix \texttt{1.3.6.1.4.1}. Contents
+octets following that common prefix matched the planner's
+relative-OID contents byte-for-byte, including base-128
+boundaries. The TLS ID length accounting adds one octet.
+This is an independent local ASN.1 encoding experiment,
+not a TLS interoperability exercise or verified MTC implementation.
+
+\section{Deployment considerations and limitations}
+A reasonable integration is to run the optimizer behind an existing
+trusted update service and configured group catalog. First freeze
+the CA trust policy, membership version and metadata snapshot,
+check needed subtrees against established trust policy, and establish
+a conservative completeness horizon for each CA. Determine the
+identifier budget allowed by connection policy. Only then select
+among preconfigured groups and validate the reconstructed
+advertisement. Standalone-only signaling remains available whenever
+necessary for compatibility. Optimization must respect the draft's
+recommendations on exercising the standalone case.
+
+A production implementation must define when a metadata snapshot
+expires and re-evaluate under clock skew or trust updates. A recent
+landmark timestamp from a single authenticated object does not
+establish absence of unobserved earlier landmarks. A service that
+omits completeness information can use a smaller justified horizon
+or standalone-only until such information is established. None of
+the optimizer's choices relax cosigner quorums, signature or
+inclusion-proof validation, revocation, freshness checks, or CA trust.
+
+Trust-anchor signaling conveys information about client state.
+MTC draft-09 Section 11 and Trust Anchor IDs draft-08 discuss privacy
+considerations. We do not measure or claim a reduction in
+fingerprintability. A deployment might use common group families,
+common timestamp bins or other approved policy restrictions, reducing
+the available choices. The optimizer must be subordinate to privacy
+policy and must not introduce individual-client groups without
+agreement. Candidate canonicalization can select the largest
+permitted timestamp within each encoding class if a privacy policy
+specifies a common finite set. A constraint jointly limiting
+combinations may require a new formulation.
+
+The public inputs are issuer marginals from conventional certificate
+ecosystems. They do not contain actual MTC negotiation, landmark-state
+availability, connection frequencies or measured bytes transmitted
+by a relying party. The replay is a comparison under explicit
+modeled scenarios, not a benchmark of a production browser. Gains
+against root-plus-leaf groups depend on provisioned intermediate
+groups and availability dependencies; nearly optimal greedy results
+caution against overstating computational benefits. Multiple
+overlapping group families, different clock grids, multiple membership
+versions, non-additive request costs and changing trust state are
+outside the tree proof. The available group IDs must already be
+agreed by the parties.
+
+General coverage and tree-knapsack literature contains established
+cost-constrained optimization methods \cite{coverage,tree}. This
+contribution is the MTC-specific cutoff, exact encoding-based
+reduction, timestamp inheritance with global standalone accounting,
+and evaluated separation in this application. We make no priority claim
+about dynamic programming, maximum coverage or the draft's group
+construction. Our related-work check was targeted to the current
+MTC and Trust Anchor IDs drafts and public coverage and knapsack
+literature; it does not establish priority over unpublished implementations.
+
+\section{Conclusion}
+An agreed hierarchy of timestamped MTC trust-anchor groups can
+describe heterogeneous validated landmark state more efficiently
+than even an optimal common timestamp with singletons. The
+completeness requirement determines which timestamps are justifiable,
+base-128 encoding provides a small exact candidate set, and the
+tree recurrence yields the best attainable coverage for a fixed
+wire budget in the model. The constructive separation and
+heterogeneous public-weight scenarios quantify when intermediate
+groups help, while the coherent control shows when they add no
+value. Real CA-update and connection-frequency measurements are
+needed before applying the gains as engineering forecasts.
+
+\section*{Reproducibility}
+The project includes this \LaTeX\ source, a bibliography,
+the standard-library optimization and witness evaluator, full-timestamp
+exhaustive references, independent SciPy integer formulations,
+the replay generator, factual numeric tables and provenance,
+all results, the encoded witness and local OpenSSL encoding tests.
+Original code is MIT licensed; source publications and observations
+retain their provenance and terms. No live connections are contacted,
+no keys are retained, and all inputs are local.
+Tests used Python 3.12, SciPy 1.17.0 and OpenSSL 3.5.10.
+
+\begin{thebibliography}{99}
+\bibitem{mtc} D. Benjamin, D. O'Brien, B. Westerbaan, L. Valenta
+and F. Valsorda. \emph{Merkle Tree Certificates}.
+IETF Internet-Draft 09, 2 December 2026, especially Sections
+6.4, 7.4, 8.2.2, and 11.
+\url{https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/09/}
+\bibitem{ta} B. Beck, D. Benjamin, D. O'Brien and K. Nekritz.
+\emph{TLS Trust Anchor Identifiers}.
+IETF Internet-Draft 08, 2 December 2026.
+\url{https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08}
+\bibitem{fips} NIST. FIPS 204, \emph{Module-Lattice-Based Digital
+Signature Standard}, August 2024.
+\url{https://doi.org/10.6028/NIST.FIPS.204}
+\bibitem{coverage} S. Khuller, A. Moss and J. Naor.
+The budgeted maximum coverage problem.
+\emph{Information Processing Letters}, 70(1):39--45, 1999.
+\url{https://doi.org/10.1016/S0020-0190(99)00031-9}
+\bibitem{tree} G. Cho and D. X. Shaw.
+A depth-first dynamic programming algorithm for the tree knapsack problem.
+\emph{INFORMS Journal on Computing}, 9(4):431--438, 1997.
+\url{https://doi.org/10.1287/ijoc.9.4.431}
+\bibitem{previous} E. Uribe.
+\emph{How Many Merkle Landmarks Must a Client Keep?}
+Research preprint, December 2026.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/42a667f93ef4890651d88b7dedbd4a5c7d353d53/pqc-next/Merkle-Landmarks.pdf}{Versioned PDF}.
+\bibitem{almanac} V. Vanderlinden and G. Franken.
+Security. \emph{2025 Web Almanac}, HTTP Archive,
+Figure 9.6, 15 January 2026.
+\url{https://almanac.httparchive.org/en/2025/security}
+\bibitem{ip} Y. Nosyk.
+Let's Encrypt IPs: Tracking the evolution of IP X.509 certificates.
+Internet Society Pulse, Table 1, 8 September 2026.
+\url{https://pulse.internetsociety.org/en/blog/2026/09/lets-encrypt-ips-tracking-the-evolution-of-ip-x509-certificates/}
+\bibitem{ctstats} ctlogs.dev. Post-quantum TLS certificates,
+section Who issues what, December 2026. Retrieved 24 December 2026.
+\url{https://ctlogs.dev/blog/post-quantum-tls-certificates}
+\bibitem{oid} ITU-T Recommendation X.690.
+\emph{ASN.1 encoding rules: BER, CER and DER}, February 2021,
+Section 8.20. \url{https://www.itu.int/rec/T-REC-X.690/}
+\bibitem{pen} P. Eronen and D. Harrington.
+\emph{Enterprise Number for Documentation Use}.
+RFC 5612, August 2009.
+\url{https://www.rfc-editor.org/rfc/rfc5612}
+\end{thebibliography}
+\end{document}
