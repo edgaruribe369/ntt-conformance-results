@@ -2,9 +2,9 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop eight questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
+These papers develop ten questions from [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
 
-Start with the newest studies on [finite majority decisions](07-sequential-majority/main.pdf) and [polarizer stacks](08-polarizer-stacks/main.pdf). See the [two-pass literature review](PRIOR-WORK-4.md) and [222-note screening record](screening-4.csv). Earlier reviews and screening records cover [papers 5 and 6](PRIOR-WORK-3.md) ([screening](screening-3.csv)) and [papers 3 and 4](PRIOR-WORK-2.md) ([screening](selection.csv)).
+Start with the newest studies on [certified attention decisions](09-certified-attention/main.pdf) and [checkpoint budgets](10-replay-budgets/main.pdf). See the [two-pass literature comparison](PRIOR-WORK-5.md) and [222-note screening register](screening-5.csv). Earlier comparisons cover [papers 7 and 8](PRIOR-WORK-4.md) ([screening](screening-4.csv)), [papers 5 and 6](PRIOR-WORK-3.md) ([screening](screening-3.csv)) and [papers 3 and 4](PRIOR-WORK-2.md) ([screening](selection.csv)).
 
 ## 1. Optimal Bernoulli Schedules for the Boolean OR Function
 
@@ -99,6 +99,30 @@ In one deliberately uneven tolerance profile, optimizing the geometric mean leav
 - [34 certified bounds](08-polarizer-stacks/RIGOROUS.md) and [an unequal-radius counterexample](08-polarizer-stacks/FLOOR.md) test the minimum-power calculation.
 - [A laboratory sweep](08-polarizer-stacks/SWEEP.md) checks angular response. [66 coherent examples](08-polarizer-stacks/extinction.csv) examine the limits of the idealized model.
 
+## 9. Exact Decisions from Partially Read Attention Blocks
+
+[PDF, 20 pages](09-certified-attention/main.pdf) · [LaTeX](09-certified-attention/main.tex) · [Code and tables](09-certified-attention) · [Note 140](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000140-aaronson-ambainis-proof/README.md)
+
+With a known sum of attention scores on a page, the worst mass of a candidate and best mass of each rival are simultaneously attainable. The paper solves the corresponding signed optimization problem and compares two ways to select the next page. A two-key construction shows why protection against a fixed baseline and a constant price ratio to the best realized certificate can conflict.
+
+On 297 handwritten-digit queries, one label-grouped adaptive setting used **75.36% fewer logical bytes** than scanning all 1,500 keys. Another layout skipped 94.91% of payload but increased cold traffic by 10.05%. Batching can favor a full scan. These are modeled transfers. The predictions are compared with the same full classifier and separately with the recorded labels.
+
+- [The numerical study](09-certified-attention/scalar.csv) compares 336 exact output intervals for signed values.
+- [The retrieval study](09-certified-attention/DIGITS.md) checks 53,460 decisions with three initial readers. [Adaptive routing](09-certified-attention/ROUTING.md) compares 3,564 paired settings.
+- [Shared batches](09-certified-attention/batch.csv) show when the extra summary no longer pays for itself.
+
+## 10. Checkpointing Under Deadlines and Write Budgets
+
+[PDF, 21 pages](10-replay-budgets/main.pdf) · [LaTeX](10-replay-budgets/main.tex) · [Code and tables](10-replay-budgets) · [Note 162](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000162-ram-time-in-less-space/README.md)
+
+How often should a training job save its state when even a failed save consumes one of a limited number of write requests? The paper derives a balancing result for fixed plans, an optimal policy that adapts after an interruption, and a reserve calculation for any specified number of failures. With a fixed positive interruption budget and fixed save and restore costs, a fixed write cap forces the reserve to grow linearly with work. Sufficient write capacity permits square-root growth.
+
+In a scenario with 180 useful minutes, eight admitted writes and a 228-minute reservation, adaptive replanning raises the modeled chance of finishing **from 61.17% to 75.07%**. Adding six minutes to each recovery lowers the optimized probability to 66.44%. Published observations inform the scales. This is a calculation for a hypothetical job.
+
+- [549 deadline and write-budget settings](10-replay-budgets/frontier.csv) compare fixed schedules with adaptive planning.
+- [Worst-case reserves](10-replay-budgets/reserve.csv) and [combined requirements](10-replay-budgets/guarded.csv) distinguish a hard guarantee from the probability of finishing.
+- [Timing sensitivity](10-replay-budgets/timing.csv) and [changed hazards](10-replay-budgets/shift.csv) examine whether a decision survives incorrect assumptions.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -114,6 +138,7 @@ python3 -B verify.py          # papers 1 and 2
 python3 -B verify-next.py     # papers 3 and 4
 python3 -B verify-third.py    # papers 5 and 6
 python3 -B verify-fourth.py   # papers 7 and 8
+python3 -B verify-fifth.py    # papers 9 and 10
 ```
 
 To rebuild the PDFs with Tectonic, keep each main source beside its figures. Rebuilding a PDF may change its byte hash.
@@ -123,6 +148,8 @@ python3 -B figures.py
 python3 -B figures-next.py
 python3 -B figures-third.py
 python3 -B figures-fourth.py
+python3 -B 09-certified-attention/figures.py
+python3 -B 10-replay-budgets/study.py --check
 tectonic 01-singleton-schedules/main.tex
 tectonic 02-entropy-symmetry/main.tex
 tectonic 03-balanced-readouts/main.tex
@@ -131,6 +158,8 @@ tectonic 05-cyclic-records/main.tex
 tectonic 06-private-witnesses/main.tex
 tectonic 07-sequential-majority/main.tex
 tectonic 08-polarizer-stacks/main.tex
+tectonic 09-certified-attention/main.tex
+tectonic 10-replay-budgets/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Literature comparison for the first nine papers](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)

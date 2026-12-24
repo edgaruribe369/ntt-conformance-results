@@ -1,0 +1,1332 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Exact Decisions from Partially Read Attention Blocks},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, softmax attention, majorization, kernel classification, query complexity},pdfsubject={Sharp bounds with a shared score sum and the cost of certifying a prediction}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Exact decisions from partially read attention blocks}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\newcommand{\lo}{\underline}
+\newcommand{\hi}{\overline}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cD}{\mathcal D}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Optimization and inference \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Exact Decisions from Partially Read Attention Blocks\par}
+\vspace{7pt}
+{\large Sharp bounds with a shared score sum and the cost of certifying a prediction\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/09-certified-attention}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Certified-Attention.bib}{BibTeX}}
+\end{center}
+
+
+\begin{abstract}
+A page of keys may reveal the sum of its attention scores before
+it reveals any individual score. How much of a decision is already
+determined? We give an exact solution for a common score interval,
+one sum per page and known values. For class indicators, the smallest
+mass of a proposed winner and the largest mass of any one rival
+are simultaneously attainable. The resulting strict decision test
+is necessary and sufficient for the specified summaries. For general
+signed values we separate the optimization into a convex allocation
+and a concentrated remainder. On an integer grid we bound the number
+of changes in the maximizing witness during a fractional search.
+We then give two ways to choose which page to read.
+Using 1,500 handwritten-digit references and 297 queries, every
+certified decision agreed with a full read across 53,460 evaluations
+of three initial readers. A separate adaptive rule saved 75.36\%
+of modeled traffic in one setting. In another, skipping
+94.91\% of records still increased traffic. A finite-population
+calculation shows when several queries sharing a scan eliminate
+the benefit. These results concern retrieval and logical data
+transfers. They make no performance prediction for a language model.
+\end{abstract}
+
+\section{When is a partial read a complete decision?}
+
+Imagine a query choosing a label by pooling the votes of stored
+examples. Each vote is positive, its strength depends on the query,
+and a few strong examples can outweigh many weak ones.
+A service can cap the number of pages it fetches. The difficulty
+is explaining when the answer would have been exactly the same
+had it fetched the rest.
+
+There are two distinct costs. Computing a tighter bound for an
+unread page can reduce the number of pages fetched. The summary
+needed for that bound has to travel through the system too. A third
+effect appears with batching. A full scan can serve many requests
+at once. Different requests that each need only a small part of
+the data can collectively need almost everything.
+
+The decision test uses a simple property of an average. Suppose
+sixteen scores lie between zero and one and add to four. A bound
+based only on the interval permits sixteen maximum scores at once.
+A bound based on the sum permits at most four. For softmax the
+distinction persists after exponentiation, but its effect on a
+class comparison depends on which keys carry which labels.
+
+\subsection{Origin and contribution}
+
+The motivation comes from the classical query procedure in
+Anthropic Note 140~\cite{note}. That work gives a way to inspect
+important coordinates and bound the variation of what remains.
+Its results concern bounded polynomials, product measures and
+quantum query simulation. We borrow the question of how much the
+unread coordinates can change an answer. Here the scores have
+an explicit deterministic constraint and the input distribution
+plays no role in the decision certificate. No polynomial degree
+bound or quantum speedup is inferred.
+
+There is also a connection to the earlier paper on finite
+majorities~\cite{majority}. Its inspection guarantee depends on
+a lower bound on the final vote margin. On new inputs a promised
+margin can fail. The present test can decline to stop when no
+margin has been established. The price is a possible full read and
+the need for sound summaries. This is a different observation
+model in which the algorithm has extra information before opening
+any page.
+
+The mathematical claims fall into three groups.
+\begin{enumerate}
+\item A joint extremum makes two separate mass bounds exact for
+each class comparison. We characterize precisely when the sum has
+no effect on the comparison and allow an interval for that sum.
+\item A signed optimization gives an exact support value for a
+normalized vector output. A finite bound on the number of relevant
+changes follows from the common ratio of the discrete marginal gains.
+\item For pages of a single class, two readers exploit the same
+two-class ambiguity. One dominates a fixed reading order. The
+other bounds its cost relative to the best class prefixes in
+hindsight. An example separates these two guarantees.
+\end{enumerate}
+Finally we price the reads. The calculation uses standard sampling
+identities. Its value here is to test a systems conclusion that a
+count of skipped keys alone cannot support.
+
+\subsection{What is already known}
+
+Riegel, Gray and Richards~\cite{riegel} and Richards et
+al.~\cite{quasarcat} describe kernel classification that stops
+when density bounds separate. The latter application classifies
+astronomical sources. Early certification of a label by separated
+bounds therefore has a direct precedent. Quest~\cite{quest}
+illustrates how page geometry can select keys. Canopy~\cite{canopy}
+and Penumbra~\cite{penumbra} pursue retained attention mass with
+different summaries and refinement costs. A mass guarantee can be
+useful even when downstream values are unavailable. Our construction
+uses information about those values.
+
+Wei et al.~\cite{wei} bound the softmax for verification.
+Rezazadeh and Davoodi~\cite{vertex} solve linear objectives over
+a softmax of independently interval-bounded scores, proving a
+vertex and ordering result. Ataei~\cite{ataei}, Theorem 7,
+reduces a fixed-query output problem with independent token sets
+to a scalar equation. Neither independent optimization may simply
+be applied component by component after imposing a common total.
+The fractional equation itself is classical~\cite{dinkelbach}.
+
+For a block of exponentials, an estimate using the mean score
+has a Jensen lower bound and a Hoeffding upper bound, explicit
+for example in QUASAR~\cite{quasar}, Appendix I.4. The fixed-sum
+extreme vector on a bounded interval follows from majorization,
+as in Bianchi, Cornaro and Torriero~\cite{major}, Corollary 6.
+Continuous separable allocation~\cite{pat} and discrete marginal
+allocation~\cite{greedy} are also established. We use these
+ingredients to solve a coupled signed problem and to characterize
+the resulting decision ambiguity. The literature comparison is
+scoped to the sources inspected. It does not establish priority.
+
+\section{What an unread page discloses}
+
+For a query, let $d_i$ be a real cost and $v_i$ a known value in
+$\R^p$. A lower cost receives greater weight. Write
+\begin{equation}\label{eq:out}
+ w(d)=e^{-\lambda d},\qquad
+ Y=\frac{\sum_i v_iw(d_i)}{\sum_i w(d_i)},\qquad \lambda>0.
+\end{equation}
+A dot-product logit $s_i$ can be represented by $d_i=-s_i$ with
+$\lambda=1$. In our retrieval experiment $d_i$ is squared Euclidean
+distance and $\lambda=1/\tau$. The term $-\|q\|^2/\tau$ is common
+to all logits. The remaining terms are inner products between
+$(2q,-1)/\tau$ and $(x_i,\|x_i\|^2)$.
+
+Every unread page $P$ comes with a common lower cost $l$, upper
+cost $u$, size $n$ and sum $S$. Suppressing the page index, the
+uncertainty set is
+\begin{equation}\label{eq:set}
+ \cD=\{(d_1,\ldots,d_n)\in[l,u]^n:\ \textstyle\sum_i d_i=S\}.
+\end{equation}
+In the discrete version intersect this with $\Z^n$ and use integer
+data $l,u,S$. Put $h=u-l$, $R=S-nl$. We require $0\le R\le nh$.
+When $h=0$ all costs are known. A read page contributes fixed terms
+to the numerator and denominator. Distinct unread pages can take
+arbitrary feasible configurations independently of one another.
+This describes the possibilities, with no probability law on the scores.
+
+\paragraph{Which information is charged?}
+In the general problem we need the values or their relevant linear
+projections. They can be expensive. In the one-hot case we need
+only a histogram of labels per page. In neither case can an
+unread value be used without disclosing it as part of the model.
+The sum of dot products with all keys in a page is the dot
+product with the sum of those keys. This motivates storing one
+additional vector. With squared distances we also store a scalar,
+as described in Section~\ref{sec:data}.
+
+\paragraph{Scope of sharpness.}
+The reader uses these summaries through the induced cost box and
+total. The original geometry may exclude score lists that satisfy
+both. For example, coordinate bounds attained by two different
+examples need not occur together. Every certificate below is sound
+for the original keys if they meet the constraints. Necessity is
+for a reader who knows exactly the stated cost information.
+A richer reader can sometimes settle a decision that remains ambiguous here.
+
+\subsection{Two extremal sums}
+
+Distribute $z$ units of excess cost among $m$ positions,
+$0\le z\le mh$. Write $A_m(z)$ for the minimum total weight and
+$B_m(z)$ for the maximum. A subscript zero gives zero on its only
+possible argument. For $m>0$ in the continuous model,
+\begin{equation}\label{eq:A}
+ A_m(z)=m w(l+z/m).
+\end{equation}
+In the integer model, take $a=\lfloor z/m\rfloor$, $b=z-ma$ and use
+\begin{equation}\label{eq:grid}
+ A_m(z)=(m-b)w(l+a)+b w(l+a+1).
+\end{equation}
+Terms with zero multiplicity are omitted throughout. In either model,
+for $h>0$ take $j=\lfloor z/h\rfloor$, $r=z-jh$. Then
+\begin{equation}\label{eq:B}
+ B_m(z)=j w(u)+(m-j-\mathbf 1_{r>0})w(l)+\mathbf 1_{r>0}w(l+r).
+\end{equation}
+For $h=0$ both functions are $mw(l)$.
+
+\begin{lemma}[Extremal mass]\label{lem:ext}
+Equations~\eqref{eq:A}--\eqref{eq:B} give the sharp endpoints.
+Both are strictly decreasing in the assigned excess whenever the
+domain contains more than one point.
+\end{lemma}
+\begin{proof}
+Convexity gives the continuous minimum. For integers, moving a unit
+from the higher of two costs to the lower strictly decreases the
+sum of weights when the difference is at least two. This process
+ends with adjacent integer levels. In the opposite direction, take
+two interior costs and move away from their average until one reaches
+an endpoint. Convexity prevents a decrease. After repeating, at most
+one interior cost remains and the sum fixes its value. This also
+works on the integer grid. Increasing total excess allows any
+minimizer at the smaller total to be increased in at least one
+coordinate without decreasing others. Reversing the argument at
+a maximizer proves strict decrease for the other endpoint.
+\end{proof}
+
+For comparison with existing centroid bounds let $Z$ be total
+page weight and $\bar d=S/n$. The chord bound and Hoeffding's lemma
+for $h>0$ give
+\begin{align}
+ n w(\bar d)&\le A_n(R)\le Z\le B_n(R)\nonumber\\
+ &\le (n-R/h)w(l)+(R/h)w(u)
+ \le n w(\bar d)\exp(\lambda^2 h^2/8).
+ \label{eq:chord}
+\end{align}
+For the last inequality take a single random variable on $l,u$
+with mean $\bar d$. The chord uses its expected weight. The actual
+page has $n$ equal atoms, so an arbitrary mixing proportion can
+be unattainable. For $r=R-h\lfloor R/h\rfloor>0$ the exact excess
+of the chord over the finite upper bound is
+\[
+ (1-r/h)w(l)+(r/h)w(u)-w(l+r).
+\]
+Only one atom is responsible for this gap. It is bounded in
+absolute size by $w(l)-w(u)$, but its relative importance depends
+on how many high-weight atoms can remain.
+
+\begin{table}[ht]
+\centering\small
+\caption{Five grid costs in $[0,4]$, with $w(d)=2^{-d}$.
+The independent upper bound is always 5. The Hoeffding column
+shows its raw value before intersection with that box.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$S$ & Jensen & Sharp lower & Sharp upper & Chord & Hoeffding\\
+\midrule
+1 &4.35275&4.50000&4.50000&4.76563&11.37837\\
+5 &2.50000&2.50000&3.56250&3.82813&6.53516\\
+10&1.25000&1.25000&2.37500&2.65625&3.26758\\
+15&.62500&.62500&1.31250&1.48438&1.63379\\
+19&.35897&.37500&.37500&.54688&.93837\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $S=19$ the distances must be a permutation of $(3,4,4,4,4)$.
+The entire mass is known before reading the page. The identity
+of the entry with distance three can still decide which class
+wins. In particular a tight bound on the denominator alone need
+not resolve a decision.
+
+\section{An exact answer for a class comparison}
+
+Let $v_i$ be a unit coordinate vector for the label of key $i$.
+Write $M_c$ for the unnormalized mass contributed to class $c$
+by a particular page. Let $m_c$ denote its count. A class can
+receive at most $m_ch$ excess cost and the other classes can
+absorb at most $(n-m_c)h$. Therefore
+\begin{equation}\label{eq:bounds}
+ L_c=A_{m_c}\big(\min\{R,m_ch\}\big),\qquad
+ U_c=B_{m_c}\big(\max\{0,R-(n-m_c)h\}\big)
+\end{equation}
+bound $M_c$ below and above. Treating these as independent intervals
+looks like a relaxation. In fact the comparison between any two
+classes loses nothing.
+
+\begin{theorem}[Joint attainment]\label{th:joint}
+For distinct $a,b$ the minimum of $M_a-M_b$ is exactly
+$L_a-U_b$ in either model. If $R$ is known only to lie in a
+feasible interval $[R_-,R_+]$, the result still holds after
+using $R_+$ in the lower bound and $R_-$ in the upper bound,
+with integer endpoints in the grid model.
+\end{theorem}
+\begin{proof}
+Assign available excess first to $a$, then to labels other than
+$a,b$, and finally to $b$. With a fixed excess, this gives $a$
+exactly $\min(R,m_a h)$ and $b$ exactly
+$\max(0,R-(n-m_b)h)$. Distribute the first amount as evenly as
+possible and the last as unevenly as possible using
+Lemma~\ref{lem:ext}. The internal distribution among the remaining
+positions is irrelevant. All allocations respect the same box and total.
+
+For an interval of totals, put $p=m_a h$ and $q=(n-m_b)h$.
+We have $p\le q$. If $R_+<p$, choose $R_+$, which still leaves
+$b$ at zero excess. If $R_->q$, choose $R_-$, which fills $a$.
+Otherwise choose any allowed $R$ in $[p,q]$. Such an integer exists
+for integer data. In each case both required extrema occur together.
+\end{proof}
+
+\begin{corollary}[Exactly when the sum is immaterial]\label{cor:none}
+For positive counts of $a,b$ and $h>0$, the smallest difference
+is unchanged from the independent box if and only if the feasible
+excess interval meets $[m_a h,(n-m_b)h]$.
+\end{corollary}
+\begin{proof}
+The box puts every member of $a$ at cost $u$ and every member of
+$b$ at cost $l$. Strict decrease of $w$ forces all these choices
+for equality. The other positions can absorb every remaining
+amount between zero and $(n-m_a-m_b)h$.
+\end{proof}
+
+\paragraph{A reason to group labels.}
+Suppose each of ten classes has two entries on a page of twenty
+keys. At $R=10h$ every pairwise lower margin is unchanged. There
+is enough freedom in the sixteen other entries to meet the total.
+At the same mean, if every key on a page has the same label,
+both endpoints for its mass improve strictly. This explains why a
+summary can be informative about total mass and uninformative about
+a decision on a mixed page. It also suggests an experimental control
+that changes the layout without changing any weight.
+
+\begin{corollary}[Strict decision]\label{cor:decision}
+Add the bounds for each label over all pages, using exact mass for
+an opened page. Write the results as $\mathcal L_c,\mathcal U_c$.
+A given label $a$ is the unique winner for every compatible score
+list if and only if
+\begin{equation}\label{eq:decision}
+ \mathcal L_a>\max_{b\ne a}\mathcal U_b .
+\end{equation}
+\end{corollary}
+\begin{proof}
+The common denominator is positive and cancels from each comparison.
+If the test fails, choose an offending rival $b$. The witnesses
+of Theorem~\ref{th:joint} concatenate across pages to give a
+nonpositive difference. A separate witness for each rival suffices.
+The converse follows directly by summing the bounds.
+\end{proof}
+
+Only the smallest winning margin is asserted sharp. The full vector
+of all lower and upper endpoints will generally be unattainable.
+An implementation that resolves ties by a fixed priority can use
+weak inequalities against rivals that lose ties. We keep the strict
+test and count an unresolved tie as a failure to certify.
+
+\section{General values and the effect of normalization}
+
+A classifier with one-hot values can discard the denominator.
+A numerical prediction cannot. Consider a linear measurement
+$\langle g,Y\rangle$ of the output and write $y_i=\langle g,v_i\rangle$.
+For example, $g$ could be the difference between two rows of a
+linear readout. Write $N$ and $D$ for its scalar numerator and
+the positive denominator in~\eqref{eq:out}. Fixed terms from
+opened pages are $N_0,D_0$. Define
+\begin{equation}\label{eq:root}
+ F(t)=N_0-tD_0+\sum_{P\ {\rm unread}}
+ \max_{d\in\cD_P}\ \sum_{i\in P}(y_i-t)e^{-\lambda d_i}.
+\end{equation}
+
+\begin{lemma}[Fractional reduction]\label{lem:frac}
+For at least one key overall, $F$ is continuous and strictly
+decreasing. Its unique zero is the largest possible value of
+$\langle g,Y\rangle$. Every maximizing configuration at that
+zero attains the ratio.
+\end{lemma}
+\begin{proof}
+The product of the uncertainty sets is compact, and
+$0<D_{\min}\le D\le D_{\max}<\infty$. For $t_2>t_1$, compare
+the maxima of $N-tD$ by substituting either maximizer into the
+opposite objective. This gives
+\[
+ -D_{\max}(t_2-t_1)\le F(t_2)-F(t_1)
+ \le -D_{\min}(t_2-t_1).
+\]
+At the maximum ratio all residuals are nonpositive and one vanishes.
+Conversely a vanishing maximum residual has that same implication
+for the ratio. Page independence gives the separated maxima in
+\eqref{eq:root}.
+\end{proof}
+
+Negating the values gives the minimum. For a threshold decision
+one evaluation of $F$ can suffice. In particular $F(t)<0$
+certifies that every output is below $t$. For a lower threshold,
+negate the values and the threshold. This application of the
+fractional reduction avoids a numerical root search whenever
+only one side of a specified threshold matters.
+
+\subsection{The coupled maximum inside one page}
+
+For fixed $t$, let $c_i=y_i-t$ and put $x_i=d_i-l$.
+Remove the common positive factor $e^{-\lambda l}$. The page
+problem is
+\begin{equation}\label{eq:mixed}
+ \max\sum_i c_i e^{-\lambda x_i},\qquad
+ 0\le x_i\le h,\qquad\sum_i x_i=R .
+\end{equation}
+Positive terms are convex in cost, negative terms concave. Filling
+the box as for an unsigned exponential sum would be incorrect.
+So would applying a smooth multiplier to the entire objective.
+The two signs require different allocations.
+
+\begin{theorem}[Signed allocation]\label{th:mixed}
+Partition the positions into negative, zero and positive coefficients.
+Fill the capacities of those groups in that order until the
+excess $R$ is exhausted. Each receives all remaining excess up to
+its capacity. The following within-group assignments attain the
+global maximum.
+\begin{enumerate}
+\item In the negative group write $a_i=-c_i>0$. For a continuous
+allocation of amount $z$ take
+\[
+ x_i=\left[\lambda^{-1}\log(a_i/\gamma)\right]_0^h,
+ \qquad \sum_i x_i=z ,
+\]
+where brackets clip to the indicated interval. At the two extreme
+amounts take all zero or all $h$. On an integer grid, repeatedly
+increase an unsaturated coordinate of largest $a_i e^{-\lambda x_i}$
+by one.
+\item In the zero group any feasible allocation suffices.
+\item In the positive group visit coefficients from smallest to
+largest, filling each coordinate up to $h$ before proceeding to
+the next.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+An increase in excess strictly improves any negative term, leaves
+a zero term unchanged and strictly reduces any positive term.
+A transfer from a later group with positive allocation to an earlier
+group with unused capacity improves the objective. On a grid use
+a one-unit transfer. This proves the group totals.
+
+For the negative group minimize $\sum_i a_i e^{-\lambda x_i}$.
+The continuous objective is strictly convex. The clipped formula
+gives derivative $-\lambda\gamma$ at interior coordinates,
+a derivative at least this large at zero and at most this large
+at $h$. The supporting linear inequality, summed over any feasible
+perturbation of zero total, proves optimality. As $\gamma$ decreases
+from the largest $a_i$ to the smallest $a_i e^{-\lambda h}$,
+the assigned total varies continuously from zero to capacity.
+The assignment is unique even if the multiplier is not.
+
+On the grid each position offers consecutive gains
+$a_i(1-e^{-\lambda})e^{-\lambda j}$, $j=0,\ldots,h-1$.
+Taking the $z$ largest gains over all positions respects the prefix
+condition on each decreasing list. Selecting the current maximum
+therefore realizes their sum and proves optimality.
+
+For positives, the sum is convex. Given two interior coordinates,
+keep their sum and move to the better of the endpoints of their
+feasible line segment. This does not reduce the objective and
+leaves at least one fewer interior coordinate. The endpoints are
+integers if the current costs and the capacity are integers.
+The resulting multiset of costs has at most one partial entry.
+For $c_i\le c_j$ and $x_i<x_j$, swapping costs changes the
+objective by $(c_j-c_i)(e^{-\lambda x_i}-e^{-\lambda x_j})\ge0$.
+This orders that multiset exactly as required.
+\end{proof}
+
+For example, take coefficients $(-4,-1,2)$, capacity $4$,
+base two and excess four. The first two gains go to the first
+coordinate. At that point the two negative coordinates have
+equal remaining marginal coefficients. The next two units split
+between them, giving $(3,1,0)$. The objective is $1$.
+Putting all four units on the most negative entry instead gives
+$3/4$. The signed solve has an interior split even though each
+weight individually is convex.
+
+\subsection{An iteration bound for grid scores}
+
+The discrete algorithm uses an integer base $B\ge2$ and
+$w(d)=B^{-d}$. Rational values then give rational residuals.
+Starting at $t_0=\min_i y_i$, take a witness maximizing
+$N-t_jD$ and replace the threshold by that witness's ratio.
+Stop if the residual is zero. This is the fractional iteration
+of Dinkelbach~\cite{dinkelbach}. Its progress before the zero is
+strict since the change is $F(t_j)/D$. The update never overshoots.
+There can be exponentially many feasible distance assignments.
+The following bound counts changes of the witness instead.
+
+\begin{theorem}[Number of threshold events]\label{th:events}
+Use a fixed index to resolve ties within each group and for equal
+gains. Let $n_P$ and $h_P$ be page size and integer span.
+An upper bound on the number of distinct event locations is
+\begin{equation}\label{eq:events}
+ E=\sum_P\left[n_P+\binom{n_P}{2}\max(0,2h_P-1)\right].
+\end{equation}
+The maximum search needs at most $2E+3$ pagewise optimization
+rounds, counting the terminal check. Independent box pages
+without a sum may omit the second term.
+\end{theorem}
+\begin{proof}
+Coefficients change sign only at the $y_i$. The relative order
+of positive coefficients is independent of $t$. Between sign
+changes the group allocations are fixed. Two negative marginal
+gains, after cancellation of common factors, can change order only
+at a solution of
+\[
+ (t-y_i) B^{-a}=(t-y_j)B^{-b},
+ \qquad 0\le a,b<h_P .
+\]
+After multiplication by $B^a$, only the difference $a-b$
+matters. There are $2h_P-1$ differences if $h_P>0$.
+Each equation either gives at most one point or is an identity
+resolved by the index. For a single coordinate gains already
+have a fixed order. For a box without a sum only signs matter.
+
+The sorted union of event locations cuts the line into at most
+$E+1$ open intervals and $E$ points. On each such cell the entire
+witness is fixed, so the update sends every threshold in that
+cell to one value. The strictly increasing nonterminal sequence
+cannot make two strict updates from the same cell. Counting
+one final evaluation gives at most $2E+2$, which implies the
+displayed conservative budget.
+\end{proof}
+
+This is an arithmetic bound. The heap method can consume
+$O(nh\log(n+1))$ comparisons on one page in one round for $h\ge1$.
+Exact rational products and sums grow with the span. The event bound
+does not give a practical speed prediction at high precision.
+For a one-hot decision the direct formulas in~\eqref{eq:bounds}
+avoid both the heap and the ratio iterations.
+
+\section{How much can one sum tell us?}
+
+We compare the sharp scalar interval with and without the sum.
+Each test has four unread pages of size $n=4,8,16,32$ and an opened
+page with eight unit weights carrying value one. Costs on unread
+pages are integers in $[0,h]$ for $h=2,4,8,12$, with weight
+$2^{-d}$. Every page is assigned the same sum $qnh/8$ for
+$q=1,\ldots,7$. The three value profiles deliberately change how
+much the page identity reveals about the values.
+\begin{itemize}
+\item In the constant case the pages carry $-3,-1,1,3$ respectively.
+\item In the mixed case every page cycles through those four values.
+\item In the ordered case the starting offsets are $-3,-2,0,1$.
+Each page adds the repeating sequence $0,1,2$ to its offset.
+\end{itemize}
+The opened page supplies a known directional signal. With no such
+signal, symmetric profiles could remain ambiguous for trivial
+reasons. For each row we solve both extrema twice and record
+the fraction of the original interval width removed. A sign is
+certified only if zero lies strictly outside the interval.
+
+\begin{table}[ht]
+\centering\small
+\caption{Exact rational scalar comparisons. Each profile has 112
+design points. No independent-box interval certified the sign.}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Profile & Median width removed & Signs certified & Most rounds\\
+\midrule
+Constant &69.49\%&52&4\\
+Mixed &12.80\%&5&5\\
+Ordered &49.72\%&23&6\\
+All &44.81\%&80&6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\input{scalar-plot.tex}
+\caption{Median reduction in the range of the scalar output at
+each fraction of excess capacity. Each point combines sixteen
+size and span combinations. The asymmetric patterns reflect
+the anchored contribution of the opened page.}
+\end{figure}
+
+Two endpoints of the study illustrate the mechanism. At $n=4$,
+$h=2$, $q=1$ with constant pages, each page has one unit of
+excess. Its mass is exactly $3.5$ and the four unknown contributions
+to the numerator cancel. The output is $8/(8+14)=4/11$.
+With only the box the interval is $[-2/9,17/15]$. At $n=16$,
+$h=4$, $q=6$ with mixed pages, the summed and independent intervals
+are identical. To maximize the output, four values of 3 can remain
+at zero cost while the twelve other entries absorb all 48 units.
+The analogous assignment keeps the four lowest values at zero cost
+for the minimum. Both independent optimizers meet the sum.
+
+This is a controlled set of inputs. The fractions in the table
+are descriptive counts over a design grid. They do not estimate
+the frequency of successful certificates in an attention layer.
+
+\section{Choosing the next page}\label{sec:routing}
+
+The order of inspection affects cost even when every final decision
+is exact. Suppose from here through the end of this section that
+each page contributes to one label only. The initial mass interval
+for a page shrinks to a nested interval upon reading it. The
+refined interval is predetermined and may be a point. The resulting
+class intervals are sums over the pages. Assume that a complete
+read gives a strict certificate.
+
+Fix a global order, for example by decreasing initial width with
+page index as the tie break. Its restriction to each class gives a
+queue. A permissible certificate reads some prefix of each queue.
+We charge each page a positive cost. The global reader follows the
+prescribed order until~\eqref{eq:decision} holds. A more flexible
+reader can interleave the queues. Neither can choose a later page
+within a class before reading its predecessors.
+
+Selecting a lower-bound leader and an upper-bound competitor is
+familiar from best-arm identification~\cite{huang}. Small witness
+sets for uncertain order statistics and for comparisons of sums
+are established in~\cite{gupta,erlebach}. Residual-price subtraction
+with a twofold guarantee has a direct precedent in sorting under
+uncertainty~\cite{hal}. We state the precise witness for this
+queue restriction, compare it with a prescribed global order and
+then show a limit on obtaining both performance promises.
+
+\begin{lemma}[Two queue heads]\label{lem:heads}
+Take $a$ maximizing $\mathcal L_a$ and $b\ne a$ maximizing
+$\mathcal U_b$ among its rivals. Break ties by least index.
+If $a$ is uncertified, let $H$ contain the first unread page in
+each of those two classes, omitting exhausted queues.
+Every prefix certificate for these outcomes contains a member of $H$.
+\end{lemma}
+\begin{proof}
+Suppose a certificate misses $H$. Its union with all pages already
+read is still a certificate because refinement preserves separation.
+By the queue restriction, this union leaves both selected classes
+unchanged. Class $a$ cannot beat $\mathcal U_b$. Class $b$ has
+$\mathcal L_b\le\mathcal L_a\le\mathcal U_a$. Each other class
+can raise its lower endpoint only as far as its current upper
+endpoint, which is at most $\mathcal U_b$. None can strictly win.
+This contradiction also shows $H$ is nonempty.
+\end{proof}
+
+\begin{theorem}[Two consequences of the same witness]\label{th:policies}
+Consider the following rules, recomputing $H$ after each read.
+\begin{enumerate}
+\item The \emph{pair rule} opens the earliest member of $H$ in
+the global order. Its final set of reads is contained in the
+global reader's set on every realization.
+\item The \emph{credit rule} maintains residual prices initially
+equal to the original page prices. Subtract the smallest residual
+in $H$ from every member of $H$, then open a newly or previously
+zero-price member attaining that minimum before subtraction.
+Break ties by global order. Its cost is at most twice the
+minimum price $C_*$ of a prefix certificate for the realized outcomes.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first assertion the global reader's terminal prefix is
+itself a prefix certificate. It contains some member of $H$ by
+Lemma~\ref{lem:heads}, hence also the earliest member. Apply this
+argument at every step. Set inclusion suffices. The chosen sequence
+need not be a subsequence in the same order.
+
+For the second assertion let $d_j$ denote the subtraction at round
+$j$ and put $D_*=\sum_j d_j$. Every prefix certificate hits the
+set $H_j$ of that round. Charge $d_j$ to one of its members in
+that certificate. All subtractions from a given page total at most
+its price, so even the least-cost certificate costs at least $D_*$.
+Every page read by the algorithm has paid its entire price in
+subtractions. Summing over all pages, including any partly paid
+but unread, gives
+\[
+ C_{\rm credit}\le\sum_j |H_j|d_j\le 2D_*\le 2C_*.
+\]
+A round with zero subtraction still consumes a page. Both procedures
+terminate in at most the total number of pages.
+\end{proof}
+
+The factor applies to additive read prices. It concerns the
+best prefixes in the given queues. A reader allowed to choose
+an arbitrary subset of each class could certify the same outcome
+more cheaply. Both readers can use a single initial sort followed
+by two scans over the classes per step. For $P$ pages and $K$
+classes this is $O(P\log P+KP)$ work after forming the bounds.
+The serial choice of the next page may restrict parallel retrieval.
+
+\subsection{A separation with positive two-key pages}
+
+A natural design request is a reader that costs no more than
+a prescribed global scan on any arrival and stays within a
+constant factor of the cheapest certificate. The following
+obstruction does not require negative values, noisy feedback
+or an approximation to softmax.
+
+\begin{lemma}[Realizing a positive interval]\label{lem:realize}
+Every interval $[a,b]$ with $0<a<b$ is the attainable mass
+interval of a two-key page with common real cost bounds and a fixed
+sum for $\lambda=1$.
+\end{lemma}
+\begin{proof}
+Take $\mu=\log(2/a)$ and $r=\operatorname{arcosh}(b/a)$.
+Use cost bounds $[\mu-r,\mu+r]$ and sum $2\mu$.
+The costs are $\mu-z,\mu+z$ for $|z|\le r$, giving mass
+$a\cosh z$. The endpoints and all intermediate values occur.
+A common shift of every cost in the instance can make all costs
+nonnegative while preserving comparisons and width order.
+\end{proof}
+
+\begin{theorem}[Uniform baseline protection can be arbitrarily costly]
+\label{th:gap}
+No deterministic reader of unit-cost pages that certifies a strict
+winner using at most the global width reader's count on every
+strict realization has a uniform finite ratio to $C_*$.
+This holds with two classes, known page sums, two keys per page
+and real costs.
+\end{theorem}
+\begin{proof}
+For integer $m\ge1$, class A has one page with mass in
+$[5m-1,5m+1]$. Class B has $m$ pages with masses in $[1,5]$.
+Lemma~\ref{lem:realize} realizes all these intervals. The global
+order puts B pages first, indexed $1,\ldots,m$. On the realization
+where every mass takes its upper endpoint, reading A alone certifies
+$5m+1>5m$. The global rule reads all $m+1$.
+
+Suppose the proposed reader deviates at the first step $j\le m$
+along this history. Until then the global observations are
+insufficient to certify. Take a second realization with A equal
+to $5m-1$, B page $j$ equal to 1 and the remaining B pages
+equal to 5. The observations through $j-1$ coincide. The global
+reader certifies A at step $j$ because the upper total for B
+falls to $5m-4$. A deviating reader instead sees either the A
+page at its lower endpoint or another B page at 5. It leaves
+B page $j$ unseen. The B upper total is still $5m$ and the
+lower total is at most $5m-4$. Neither class is certified.
+Indeed B could still win if the missing page took its maximum
+and A its minimum.
+
+Uniform domination therefore forces all $m$ B reads, in order,
+on the all-upper history. With these reads A can still finish on
+either side of $5m$, forcing one more read. The certificate price
+ratio is $m+1$. The comparison even permits the competing reader
+to deviate from the within-class order.
+\end{proof}
+
+The construction uses the attainable cost summaries of
+\eqref{eq:set}. It need not correspond to a particular embedding
+of handwritten images. The restriction to deterministic readers
+matters. The argument uses the first deviation on a common history
+and gives no lower bound for an expected-cost requirement on a
+randomized reader.
+
+\paragraph{Computing the comparator.}
+For the full winner, enumerate each possible prefix of its queue.
+Its lower total supplies a target. For each other class, the
+shortest prefix bringing its upper total strictly below the target
+is cheapest since prices are positive. If any such prefix is
+impossible discard that winner prefix. Minimize the sum over
+feasible choices. The calculation uses outcomes that are hidden
+until read in normal operation. It is a retrospective measure,
+not a scheduling proposal.
+
+\section{A reproducible retrieval experiment}\label{sec:data}
+
+We use the optical handwritten-digit records of Alpaydin and
+Kaynak~\cite{digits} in the numerical copy distributed with
+scikit-learn 1.6.1~\cite{sk}. That copy is itself the test portion
+of the original data collection. The first 1,500 records in its
+file order serve as keys and the remaining 297 as queries. We
+have no guarantee of separation by writer for our split. This
+inference exercise should not be compared to published accuracy
+on the official partition.
+
+Each key has 64 integer coordinates in $[0,16]$ and one of ten
+labels. The reference assigns weight $\exp(-\|q-x_i\|^2/\tau)$
+to its label and selects the largest sum. Repeated labels accumulate
+mass. There is no normalization by class count. Database labels
+are known at index construction. A query label enters only after
+the decision to measure accuracy. Consider four fixed temperatures
+$\tau=64,256,1024,4096$. They change the classifier. Every
+comparison of read strategies holds the classifier fixed.
+
+\subsection{Integer summaries and a safe stopping test}
+
+For each page store the coordinate minima $a_j$, maxima $b_j$,
+class counts, summed key vector $s=\sum_{i\in P}x_i$ and scalar
+$z=\sum_{i\in P}\|x_i\|^2$. For query $q$, the three cost
+parameters are
+\begin{align}
+ l&=\sum_{j=1}^{64}\mathrm{dist}(q_j,[a_j,b_j])^2,\nonumber\\
+ u&=\sum_{j=1}^{64}\max\{(q_j-a_j)^2,(q_j-b_j)^2\},\nonumber\\
+ S&=n\|q\|^2+z-2q^\top s .\label{eq:metadata}
+\end{align}
+The last line is an identity, and the first two bounds enclose
+every key. Using the sum requires no knowledge of the distances
+of individual keys at query time. The source check independently
+computes each distance to verify containment and equality of the
+total. Those extra computations belong to validation and are not
+charged to the modeled reader.
+
+A decision near a tie can be changed by evaluating an exponential
+with ordinary rounding. We use a lookup table whose entries enclose
+the true weight. Let $M=2^{512}$. Construct integer bounds $a,b$
+for $M\exp(-1/\tau)$ using consecutive partial sums of
+\[
+ \sum_{j\ge0}\frac{(-1)^j}{j!\,\tau^j}.
+\]
+For integer $\tau\ge1$ the absolute terms decrease to zero.
+The code stops when $j!\tau^j>M$ and rounds the lower partial
+sum down, the upper up, after multiplication by $M$. With
+$L(0)=U(0)=M$, iterate
+\begin{equation}\label{eq:round}
+ L(d+1)=\lfloor L(d)a/M\rfloor,\qquad
+ U(d+1)=\lceil U(d)b/M\rceil .
+\end{equation}
+All entries are nonnegative. Induction gives
+$L(d)\le M e^{-d/\tau}\le U(d)$ for every distance through
+$64\cdot16^2=16384$. The upper step $b$ is at most $M$ and
+$b-a\le3$ by the width of the partial-sum bracket and the two
+roundings. Consequently $U(d)-L(d)\le5d$. Indeed the difference
+in the two products before rounding is at most the previous width
+plus three, and each rounding adds less than one unit.
+This crude absolute bound suffices even though it can be poor as
+a relative estimate for extremely small weights.
+
+The candidate maximizing or minimizing each one-hot mass depends
+on counts and distances alone. We evaluate the minimizing expression
+with $L$ and the maximizing one with $U$. Opened pages use the sums
+of the same directed bounds at the revealed distances. A strict
+comparison in these units is sufficient for the real-valued
+winner. Necessity in Corollary~\ref{cor:decision} refers to exact
+endpoints. Rounding out can turn a true separation into a request
+for more work. A production version must be able to increase
+precision or report an unresolved case when a full scan does
+not certify.
+
+\subsection{Layouts, controls and byte prices}
+
+The tested maximum page capacities are 4, 8, 16, 32 and 64.
+The source layout preserves file order. The spatial layout partitions
+the keys without using labels. For a group of $n$ records to be
+put in $k$ pages, find the pixel with greatest empirical variance,
+sort by its value and then by the original row index, and allocate
+the first $\lfloor n\lfloor k/2\rfloor/k\rfloor$ records to the
+first $\lfloor k/2\rfloor$ pages. Repeat within each part, stopping
+at one page. Ties in variance favor the lowest pixel index.
+The third layout groups by reference label first and then applies
+the same spatial method within each class. Its pages are label-pure
+and support Theorem~\ref{th:policies}.
+
+The three initial readers use the following nomenclature in the
+tables and code.
+\begin{description}
+\item[Box.] Use class counts and coordinate ranges. Sort pages by
+their widest initial class interval, decreasing.
+\item[Fixed.] Use the additional sum in the certificate and keep
+the box order. This isolates the effect of information.
+\item[Sum.] Use the sum in both the certificate and the initial
+width order. This order is computed once. In the adaptive comparison
+it is called the global order.
+\end{description}
+Ties use page index. For exact arithmetic, within a fixed read order
+the summed model can only narrow the uncertainty set at every prefix.
+It can therefore never require more reads to certify. Reordering
+can break this comparison. The source check verifies the same
+nesting and prefix property for the integer enclosures on every
+realized test case.
+
+We charge 64 bytes for pixels and one for a label per key, so a
+full scan transfers 97,500 bytes. The box index needs 128 bytes
+for extrema and ten for counts per page. The other readers also
+charge 128 bytes for the 64 two-byte coordinate sums and four for
+the total squared norm. The largest coordinate sum fits in 1,024
+units and the largest norm sum in 1,048,576. With $P$ pages, price
+$m$ per summary and $k$ opened keys the cold cost is
+\begin{equation}\label{eq:traffic}
+ C=mP+65k,\qquad m\in\{138,270\}.
+\end{equation}
+The index is fetched once for a cold query. A resident index changes
+the marginal bill to $65k$. We compare logical data from the
+reference store, assuming derived offsets, no padding and a local
+weight table. We omit construction, instruction traffic, lookup
+table access, cache-line rounding, queue management and output
+transfer. In a small workload the weight table alone may be bigger
+than the data. Wide-integer arithmetic is a reference implementation
+for decision correctness.
+
+\section{What the reader pays on actual queries}
+
+The first experiment crosses three layouts, five capacities and
+four temperatures over 297 queries. Each of these 17,820
+query settings is evaluated under three readers. All 53,460
+completed decisions matched a strict full-scan winner. These are
+repeated calculations on 297 inputs. Treating them as independent
+successes would give misleading statistical precision. The
+justification for preserving the winner is the bound. Comparing
+to the complete scan separately tests the implementation.
+
+\subsection{The smallest page can have the largest bill}
+
+\begin{table}[ht]
+\centering\small
+\caption{Reference keys grouped by class, $\tau=4096$, fixed order
+and summed certificate. A full scan reads 1,500 keys. The last
+column charges all metadata once as well as opened records.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Capacity & Pages & Index bytes & Mean keys & Saved payload & Saved total\\
+\midrule
+4 &379&102,330&76.37&94.91\%&$-10.05$\%\\
+8 &191&51,570&157.55&89.50\%&36.60\%\\
+16&100&27,000&256.02&82.93\%&55.24\%\\
+32&50&13,500&411.89&72.54\%&58.69\%\\
+64&30&8,100&533.51&64.43\%&56.13\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\input{traffic-plot.tex}
+\caption{Percentage of the full scan avoided at $\tau=4096$.
+The first two curves use the same page requests, with different
+accounting. The third charges the smaller box-only index and its
+own payload. All use label grouping and the initial box order.}
+\end{figure}
+
+At capacity four, 253 queries out of 297 need no individual
+key. Fetching the summaries still exceeds the full scan before
+reading any keys. A resident index and a cold index clearly favor
+different choices. For fixed $P$ the cost of a stronger summary
+must be recovered by skipping more than $132P/65$ additional
+keys on average. At capacity 16 this threshold is 203.08.
+At $\tau=256$ the new summary saves only 165.41 additional
+keys, but at $\tau=1024$ it saves 476.38. The inequality predicts
+the sign of the cost difference in both cases.
+
+\subsection{Which part of the gain comes from the layout?}
+
+\begin{table}[ht]
+\centering\small
+\caption{Mean keys and cold savings at capacity 16, $\tau=4096$.
+Each pair reports keys followed by percent saved relative to the
+same full scan. The three readers see identical keys and labels.}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Box}&\multicolumn{2}{c}{Fixed}&
+\multicolumn{2}{c}{Sum}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Layout &Keys&\%&Keys&\%&Keys&\%\\
+\midrule
+Source&1363.45&$-4.20$&1363.45&$-16.93$&1363.45&$-16.93$\\
+Spatial&1313.73&$-.89$&1215.35&$-7.05$&676.42&28.87\\
+By label&1246.45&2.75&256.02&55.24&317.27&51.16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the source order the summed certificate with unchanged ordering
+opens exactly as many keys on average as the box. Because it can
+never open more in this comparison, there was no improvement on
+any query. This is consistent with Corollary~\ref{cor:none}.
+The test is about the effect on the stopping point. It does not
+claim that every individual interval stayed identical.
+
+On spatial pages, reordering after imposing the sum cuts the
+average from 1,215 to 676 keys. On label-pure pages it raises
+the average from 256 to 317. The width of a page is only useful
+if its uncertainty can affect the contested comparison. A large
+uncertainty on an eliminated label can have no decision value.
+
+\subsection{A routing comparison at fixed precision}
+
+For label-pure pages we ran the global summed-width reader and
+both adaptive rules at capacities 8, 16 and 32, at the same
+four temperatures. The resulting 3,564 settings are paired.
+Read price is the number of keys in the page. The optional index
+charge is the same for all policies at a given setting. The
+comparison with hindsight excludes that fixed charge.
+
+\begin{table}[ht]
+\centering\small
+\caption{Routing over 3,564 paired settings. Wins and losses refer
+to fewer or more keys than global until a certificate is obtained.
+The final column uses a separate forced-decision experiment.}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Reader&Mean keys&Cold bytes&Wins&Losses&Forced disagreements\\
+\midrule
+Global &555.12&66,773&0&0&465\\
+Pair &435.62&59,005&2,178&0&105\\
+Credit &443.47&59,516&2,131&352&12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pair rule lowers aggregate payload by 21.53\% and cold
+traffic by 11.63\% relative to global. At $\tau=4096$ and
+capacity 32, the mean cost falls to 161.93 keys, or 24,026
+bytes with the index. This saves 75.36\% against one full scan.
+The corresponding credit rule costs 25,136 bytes. At capacity
+8 and $\tau=64$, pair costs 68,916 bytes. At the same temperature
+and capacity the simpler box method costs 46,873 bytes.
+A proof of dominance over a chosen order supplies no dominance
+over every index representation.
+
+The mean optimal certificate respecting the queues costs 384.96
+keys. Query 120 at capacity 8 and $\tau=64$ provides a more
+revealing test of the guarantees. Global and pair read 143 keys,
+credit reads 16 and the prefix optimum reads eight. The pair
+ratio is 17.875. Across the tested cases with positive optimum,
+the largest credit ratio is two. A service that has to limit
+overpayment on difficult individual queries might accept the
+352 losses in return for this bound.
+
+\subsection{When a deadline forces a decision}
+
+Now stop at $\lfloor P/4\rfloor$ pages if certification has not
+yet occurred. For this stress test alone return the largest sum of
+lower weights among opened pages, ignoring unopened contributions.
+Break ties toward the lowest label. This rule can return a label
+even when the exact reader would explicitly request more data.
+
+Pair certified 1,932 settings by the cap and credit certified
+1,837. Yet credit made fewer forced disagreements. Pair introduced
+five disagreements on settings where global had none, despite
+its smaller certified read set. For example, query 11 at capacity
+32 and $\tau=1024$ improves from 1,230 to 1,140 keys to reach a
+certificate, while the early answer becomes wrong relative to the
+full vote. Earlier correctness of the final stop and quality of
+a forced estimate before that stop are different properties.
+
+Finally, at $\tau=64,256,1024,4096$, the four full classifiers
+agree with the recorded labels on $282,278,263,251$ queries out
+of 297 respectively. The appealing 75.36\% traffic reduction
+belongs to the last of these classifiers. Selecting a temperature
+by bytes alone would risk changing the underlying predictive task.
+A deployment comparison should freeze the classifier first.
+
+\section{When requests share a scan}
+
+Consider a store that can serve a batch by fetching a given page
+at most once. Assume summaries are fetched once per batch.
+Each reader follows its own single-query decisions, even when
+another query has fetched a page out of order. The store can cache
+and reuse those pages. We price the union of requested pages.
+There is no additional feedback from sharing. A jointly optimized
+scheduler might improve on this construction.
+
+\subsection{Exact moments from finite request sets}
+
+Take a batch of $b$ distinct queries uniformly from $Q$ recorded
+queries. For page $j$, let $A_j$ be the set of queries requesting
+it, $f_j=|A_j|$, and $w_j$ its byte size. Define
+\[
+ p_b(f)=\frac{\binom{Q-f}{b}}{\binom Qb},
+\]
+where a binomial with too few elements is zero. For an index of
+size $I$ the random batch bill is $C_b=I+\sum_j w_j X_j$, with
+$X_j$ indicating any request for page $j$.
+\begin{theorem}[Shared transfers]\label{th:batch}
+The exact mean and variance are
+\begin{align}
+ \E C_b &= I+\sum_j w_j(1-p_b(f_j)),\label{eq:avg}\\
+ {\rm Var}(C_b)&=\sum_j w_j^2 p_b(f_j)(1-p_b(f_j))\nonumber\\
+ &\quad +2\sum_{j<k}w_jw_k
+ \big[p_b(|A_j\cup A_k|)-p_b(f_j)p_b(f_k)\big].
+ \label{eq:var}
+\end{align}
+The mean is nondecreasing and discretely concave in $b$, taking
+the index as paid even at $b=0$.
+\end{theorem}
+\begin{proof}
+A page is missed when the batch is chosen from the complement
+of its requesters. Two pages are missed together when the batch
+avoids the union. Indicators and their complements have the
+same pairwise covariance. Expanding the square gives the result.
+For $f>0$ the marginal hit probability from adding one query is
+$p_b(f)f/(Q-b)$ for $b<Q$. While positive, the ratio of the
+next marginal to the present one, when defined, is
+$(Q-b-f)/(Q-b-1)\le1$. Subsequent increments stay zero once a
+hit becomes certain. A page with $f=0$ contributes zero throughout.
+\end{proof}
+
+The full scan also benefits from sharing. Its cost in this model is
+97,500 bytes for any positive batch size. There is therefore at
+most one transition from a strict expected saving to no saving.
+At the level of individual batches, the pair rule has a stronger
+property. By Theorem~\ref{th:policies} its read set is contained
+in the global read set for each request. Taking unions preserves
+this containment for every batch. An improvement in average
+single-query byte counts by itself would not imply such a result.
+
+\begin{table}[ht]
+\centering\small
+\caption{First batch size at which the mean cost reaches or exceeds
+one shared full scan. The experiment uses the finite collection of
+297 queries. All readers pay for their index once.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Capacity & $\tau$ & Box & Fixed & Pair & Credit\\
+\midrule
+16&64&6&4&4&4\\
+16&256&3&3&3&3\\
+16&1024&3&5&8&7\\
+16&4096&2&12&47&34\\
+32&64&4&3&3&3\\
+32&256&2&2&3&2\\
+32&1024&2&4&6&5\\
+32&4096&2&15&39&29\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\input{batch-plot.tex}
+\caption{Expected traffic saved by a summed certificate in the
+initial box order, capacity 16, label grouping. A value below
+zero means the full scan transfers fewer bytes on average.}
+\end{figure}
+
+At capacity 16 and $\tau=1024$ the fixed reader saves 39.19\%
+on a single request. At batch size four the mean saving is
+only 1.32\%. The payload standard deviation is 13,807 bytes
+against an expected saving of 1,290 bytes. At five requests the
+same reader costs 4.00\% more on average. Even before the mean
+crosses, the saving is a poor substitute for a per-batch bound.
+
+At $\tau=4096$ a single request favors capacity 32 over 16 for
+the pair rule, at 24,026 versus 32,394 bytes. With eight requests
+the preference reverses. The smaller pages cost 58,104 bytes
+against 63,512 for the larger ones. At capacity 32 the first
+batch size losing the advantage for pair is 39. For capacity 16
+it is 47. The single-query optimum can therefore be the wrong
+page size even while both designs still improve on a full scan.
+
+These moments use actual request identities, including overlap.
+Two independent-looking profiles with the same number of requests
+for each page can have different cost variances. With two equal-size
+pages and two queries, let each page be requested by just one
+query. If the queries differ, one random query always fetches one
+page. If they coincide, it fetches either zero or two. The means
+are identical. The second-moment test in the code includes this
+case. Arrival correlations, locality across batches and cache
+eviction require separate observations.
+
+\section{Implementation limits and tests that could change the decision}
+
+\paragraph{Index consistency.}
+The proof assumes an exact summary of precisely the active keys.
+In a causal computation a page may contain both admitted and future
+positions. A total over the whole page cannot be substituted for
+a total over the eligible positions. For example, suppose two
+keys have costs zero and ten, of which only one is visible.
+The full-page sum ten does not disclose whether the visible cost
+is zero or ten. Using that ten for the single active key could
+underestimate its mass by a factor $e^{10}$ when $\lambda=1$.
+A valid reader can fall back to a wider interval, store an
+appropriate prefix summary or read the boundary page. Updates
+to keys and summaries must be consistent for a query's lifetime.
+
+\paragraph{Numerical and statistical boundaries.}
+The supplied code verifies an integer-distance kernel and a
+separate rational scalar problem. Real-valued score generation on
+an accelerator introduces rounding in dot products as well as
+exponentials. An exact interval on a wrong total cannot rescue the
+certificate. A rounded total can be widened as in
+Theorem~\ref{th:joint}, provided the interval covers every possible
+rounding error. A downstream nonlinear network can also amplify
+small changes. Certifying a linear readout of one attention
+operation is insufficient to guarantee a later generated token.
+
+\paragraph{What a systems trial should measure.}
+A useful trial would first record the full decisions at a frozen
+model and precision. Run both readers on the same request stream.
+Count disagreement and unresolved requests separately. Log bytes
+at each memory level, time spent forming and evaluating summaries,
+synchronization rounds, page fill, and the distribution of end-to-end
+latencies. Repeat with the index cold, resident and refreshed after
+updates. Test real batches against the finite-population prediction.
+Reject the proposed savings if index traffic or serialization
+consumes them even when the payload counter is favorable.
+
+For instance, a system able to transfer $V$ bytes per second
+under both methods saves at most the difference in serialized
+transfer time in a simple bandwidth-only comparison. The capacity
+32 pair case saves about 73,474 bytes. At a hypothetical
+$10^{10}$ bytes per second that is just $7.35$ microseconds
+available for extra work on the critical path. Latency hiding,
+parallel full scans and slower irregular reads could shrink the
+allowance. This calculation is a break-even scale under specified
+throughput, without any measured timing claim.
+
+\section{Reproducibility and conclusions}
+
+The repository includes two independent numerical paths. The scalar
+solver operates on rational data and returns maximizing witnesses.
+The one-hot reader uses outward-rounded integer tables. The test
+suite enumerates feasible assignments for small signed pages,
+checks multi-page normalized extrema by direct evaluation, and
+enumerates small histograms to check simultaneous class extrema.
+The routing suite compares with exhaustive certificate searches
+on small instances. The batch suite enumerates all subsets of a
+small population to check both moments.
+
+From the article directory run the following with Python 3.11 or
+later and assertions enabled.
+\begin{verbatim}
+python3 -B audit.py
+python3 -B study.py --check
+python3 -B digits.py --check
+python3 -B routing.py --check
+python3 -B batch.py --check
+python3 -B figures.py --check
+\end{verbatim}
+Offline checks use the included query logs and page masks.
+The optional source path described in \texttt{DIGITS.md} rebuilds
+the logs, routing outcomes and masks from the pinned numerical
+data. The original images are not redistributed here. The
+experiments were rerun from the source as well as from summaries.
+
+\paragraph{Conclusion.}
+A single score sum can decide a comparison that independent ranges
+cannot settle. It can also do nothing when the labels mix freely.
+The relevant cost depends on the order of inspection, the bytes
+spent learning the sum and how much of the data other queries
+would fetch anyway. The exact threshold for strict decisions,
+the competing scheduling guarantees and the measured request sets
+make those effects separately testable. A promising next experiment
+is to measure how much of the improvement survives on an actual
+memory hierarchy with compressed summaries and delayed fetches.
+
+\paragraph{Status.}
+Working paper pending author and independent review. ChatGPT
+assisted with literature searches, analysis, proofs, implementation
+and drafting. The manuscript makes no claim of priority or of a
+new result about quantum simulation. There were no device timings
+or field trials.
+
+\clearpage
+\begin{thebibliography}{20}\small\raggedright
+\bibitem{note} Claude. \href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000140-aaronson-ambainis-proof/tex/simulation.tex}{A proof of the Aaronson--Ambainis conjecture, classical simulation}.
+Anthropic Note 140, original release, December 2026.
+
+\bibitem{majority} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/1b81169673ead39bb3ad1b4517dd7f25d7c439ee/math-notes-review/07-sequential-majority/main.pdf}{The exact cost of reading a finite majority}. Working paper, 2026.
+
+\bibitem{riegel} R. Riegel, A. Gray and G. Richards.
+\href{https://doi.org/10.1137/1.9781611972788.19}{Massive-scale kernel discriminant analysis. Mining for quasars}. SIAM Data Mining, 2008.
+
+\bibitem{quasarcat} G. T. Richards et al.
+\href{https://arxiv.org/abs/0809.3952}{Efficient photometric selection of quasars from the Sloan Digital Sky Survey II}.
+arXiv:0809.3952 (2008), p.~10.
+
+\bibitem{quest} J. Tang et al.
+\href{https://arxiv.org/abs/2406.10774}{Quest. Query-aware sparsity for efficient long-context LLM inference}.
+arXiv:2406.10774 (2024).
+
+\bibitem{canopy} Y. Lin et al.
+\href{https://arxiv.org/abs/2612.21620}{Can sparse attention prove what it keeps? Coarse-to-fine mass bounds for memory-constrained long-context inference}.
+arXiv:2612.21620 (2026).
+
+\bibitem{penumbra} J. Luo et al.
+\href{https://arxiv.org/abs/2612.23910}{Certify with cheap keys, attend with exact ones. Shadow-key mass certificates for sparse attention}.
+arXiv:2612.23910 (2026).
+
+\bibitem{wei} D. Wei et al.
+\href{https://proceedings.mlr.press/v206/wei23c.html}{Convex bounds on the softmax function with applications to robustness verification}.
+AISTATS 2023.
+
+\bibitem{vertex} N. Rezazadeh and A. G. Davoodi.
+\href{https://arxiv.org/abs/2605.10974}{Vertex-Softmax. Tight transformer verification via exact softmax optimization}.
+arXiv:2605.10974 (2026).
+
+\bibitem{ataei} M. Ataei.
+\href{https://arxiv.org/abs/2611.00585}{Conic certification of transformer attention}.
+arXiv:2611.00585 (2026), Theorem 7.
+
+\bibitem{dinkelbach} W. Dinkelbach.
+\href{https://doi.org/10.1287/mnsc.13.7.492}{On nonlinear fractional programming}.
+\emph{Management Science} 13 (1967), 492--498.
+
+\bibitem{quasar} J. Li, G. Li and Z. Chen.
+\href{https://arxiv.org/html/2612.14231v1}{QUASAR. Query-adaptive sparse attention with recovery for video generation}. arXiv:2612.14231 (2026), Appendix I.4.
+
+\bibitem{major} M. Bianchi, A. Cornaro and A. Torriero.
+\href{https://arxiv.org/abs/1105.1888}{Majorization under constraints and bounds of the second Zagreb index}.
+arXiv:1105.1888 (2011), Corollary 6.
+
+\bibitem{pat} M. Patriksson.
+\href{https://doi.org/10.1016/j.ejor.2006.12.006}{A survey on the continuous nonlinear resource allocation problem}.
+\emph{European Journal of Operational Research} 185 (2008), 1--46.
+
+\bibitem{greedy} A. Federgruen and H. Groenevelt.
+\href{https://doi.org/10.1287/opre.34.6.909}{The greedy procedure for resource allocation problems. Necessary and sufficient conditions for optimality}.
+\emph{Operations Research} 34 (1986).
+
+\bibitem{huang} R. Huang, M. M. Ajallooeian, C. Szepesv\'ari and M. M\"uller.
+\href{https://proceedings.mlr.press/v76/huang17a/huang17a.pdf}{Structured best arm identification with fixed confidence}. ALT 2017, Section 5.
+
+\bibitem{gupta} M. Gupta, Y. Sabharwal and S. Sen.
+\href{https://doi.org/10.1007/s00224-015-9664-y}{The update complexity of selection and related problems}.
+\emph{Theory of Computing Systems} 59 (2016), 112--132.
+
+\bibitem{erlebach} T. Erlebach, M. Hoffmann and F. Kammer.
+\href{https://doi.org/10.1016/j.tcs.2015.11.025}{Query-competitive algorithms for cheapest set problems under uncertainty}.
+\emph{Theoretical Computer Science} 613 (2016), 51--64.
+
+\bibitem{hal} M. M. Halld\'orsson and M. Santos de Lima.
+\href{https://arxiv.org/pdf/2012.09475}{Query-competitive sorting with uncertainty}.
+\emph{Theoretical Computer Science} 867 (2021), 50--67, Algorithm 3 and Theorem 26.
+
+\bibitem{digits} E. Alpaydin and C. Kaynak.
+\href{https://doi.org/10.24432/C50P49}{Optical recognition of handwritten digits}. UCI Machine Learning Repository, 1998, CC BY 4.0. We resplit the records and computed page and decision statistics.
+
+\bibitem{sk} Scikit-learn contributors.
+\href{https://scikit-learn.org/1.6/modules/generated/sklearn.datasets.load_digits.html}{Digits dataset documentation}
+and \href{https://github.com/scikit-learn/scikit-learn/blob/f159b78dc59f250cdde8fe391a21f0bc871960ad/sklearn/datasets/data/digits.csv.gz}{numerical copy at the pinned 1.6.1 revision}.
+\end{thebibliography}
+\end{document}
