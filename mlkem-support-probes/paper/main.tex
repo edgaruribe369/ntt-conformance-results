@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={Two Probes, With a Proof},pdfauthor={Edgar Uribe}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\bitrev}{\operatorname{BitRev}_{7}}
+\title{\vspace{-1.3em}\textbf{Two Probes, With a Proof}\\[5pt]\large Source-Level Sparse-Support Certificates for ML-KEM Multiplication}
+\author{Edgar Uribe}
+\date{December 24, 2026\\\small Research preprint, version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many full-vector evaluations can establish arithmetic agreement when the candidate's possible monomials are independently justified? For a family of coordinate residuals with known supports of cardinalities $s_o$, we construct $D=\max_o s_o$ common finite-field evaluation points, provided that the field cardinality exceeds the sum of the coordinate-wise degree bounds in each variable. A rank argument proves worst-case deterministic query optimality within this independent-coefficient model; the construction is explicit and does not invoke general polynomial identity testing. We specialize the certificate to NTT-domain multiplication in standardized ML-KEM, where each output coordinate has two bilinear monomials. Two equally vectorized evaluations suffice under this exact support promise, compared with four when only block locality and bilinearity are established. We audit actual retained source lines of OpenSSL 3.5.10's scalar multiplication kernel and its Barrett reduction helpers, including canonical-domain and machine-integer range reasoning. The standalone extraction agrees with an independent schoolbook reference across 1,271,040 coordinate comparisons under three local compiler configurations, and 66,453,507 exhaustive integer arguments to the Barrett reducer (repeated across those builds). All arithmetic controls reproduce. The resulting certificate concerns a narrowly specified source-level map and conditional evaluation count, not compiler equivalence, security of ML-KEM, whole-library conformance, or a speedup in production or testing. We place the support promise and source-identity obligations on the same footing as rank and observed agreement.
+\end{abstract}
+\noindent\textbf{Keywords:} post-quantum cryptography; ML-KEM; finite fields; conformance; polynomial identity testing; sparse interpolation; source-level verification.
+
+\section{Introduction}
+Cryptographic migration calls for confidence in concrete arithmetic, not merely in a primitive's mathematical definition. ML-KEM is a standardized key-encapsulation mechanism with common polynomial arithmetic across its three parameter sets \cite{fips203}. It is not enough to know the public formula: an implementation also chooses an integer representation, reduction method, coefficient layout and machine instructions. These choices can complicate the relationship between a mathematical test and the code it evaluates.
+
+A familiar testing dilemma arises. A broad input corpus supplies descriptive evidence but no exhaustive identity guarantee. A structural proof may instead establish the candidate's algebraic form, after which carefully chosen evaluations determine its remaining coefficients exactly. If the coefficient form is already proved including all coefficients, the mathematical source-level equality follows without probes; the test then plays a complementary regression role. What cannot be justified is silently replacing a behavioral test by a smaller one while assuming the structural promise that makes the replacement sound.
+
+In earlier public NTT conformance work, we observed that changes in the full test driver's buffering and call structure can dominate an improvement in comparison arithmetic \cite{uribe2026ntt}. That study concerned transforms and measured complete jobs on one host. Here we ask a different question: within a precisely specified algebraic class, how many full-vector input evaluations are sufficient and necessary? An output vector is counted as one query, regardless of its length. The answer permits a reduction in query count; it makes no direct statement about operating time.
+
+\paragraph{Intuition.}
+Suppose two people independently compute a map of the form $u\mapsto c_1u_1+c_2u_2$. Two independent inputs determine the two unknown coefficients. If a hundred such maps have different pairs of input features, testing them one at a time is unnecessary if the same two inputs make all of their two-column feature matrices invertible. But if a coordinate also contains an unexpected third feature, the original two tests are no longer an exact certificate. Establishing the allowed feature set is not optional.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+ \item A common-probe rank-augmentation construction for explicit per-output finite-field monomial supports, with a worst-case deterministic adaptive lower bound in the query model with independent coefficients. We also identify a small-field obstruction.
+ \item A certificate format that separates structural support containment, deterministic rank evidence, concrete evaluation observations and implementation identity, and a containment method for a transparent intermediate representation.
+ \item An application to standardized ML-KEM multiplication at $q=3329$: two shared vector probes under a two-monomial promise versus a fair four-probe block-local bilinear baseline. The comparison uses equivalent vectorized evaluation units.
+ \item A defensive source audit and local differential evaluation of a public OpenSSL 3.5.10 kernel extraction. We verify reduction ranges, source provenance, every root constant and source-level support, exercise exhaustive bounded integer controls and repeated compiled arithmetic, and record limits.
+\end{enumerate}
+We claim neither a novel primitive nor a solution to general polynomial identity testing (PIT). Known interpolation and finite-grid nonvanishing results provide the mathematical foundation; the proposed engineering quantity is an exact shared query count under declared support and a concrete arithmetic audit.
+
+\section{Mathematical model}
+Let $\F$ be a finite field of cardinality $q$. Let $x=(x_1,\dots,x_n)\in \F^n$. We compare two coordinate maps $f,g:\F^n\to\F^m$ via their residual $r=f-g$. The input and output representations are fixed; arithmetic in this section is exact field arithmetic. We suppose each coordinate is represented by a polynomial with support in an explicitly given finite set $S_o\subseteq\mathbb{Z}_{\geq0}^n$:
+\[
+r_o(x)=\sum_{\alpha\in S_o}c_{o,\alpha}x^\alpha,
+\qquad x^\alpha=\prod_{j=1}^n x_j^{\alpha_j},
+\qquad 1\leq o\leq m.
+\]
+Each $S_o$ lists distinct monomials, not necessarily nonzero coefficients; zero coefficients are admissible. Define
+\[
+s_o=|S_o|,\quad
+D=\max_o s_o,\quad
+d_{oj}=\max_{\alpha\in S_o}\alpha_j,\quad
+B_j=\sum_o d_{oj},
+\]
+where maxima over empty sets and the empty family are zero. The polynomial-coefficient vectors are allowed to vary independently for each output. This is an explicit linear model of uncertainty: correlations between outputs or restrictions on coefficients could lower a query requirement.
+
+For an ordered list $P=(x^{(1)},\ldots,x^{(k)})$ of probe points define
+\[
+E_o(P)_{i,\alpha}=(x^{(i)})^\alpha\in\F,\qquad
+1\leq i\leq k,\quad\alpha\in S_o.
+\]
+In this notation the observed residual in coordinate $o$ is the vector $E_o(P)c_o$. Matrix rank gives a direct certificate for formal equality.
+
+\begin{lemma}[Known-support certificate]\label{lem:rank}
+In the independent-coefficient model, zero residuals at all points of $P$ imply $r_o=0$ as a formal polynomial for every $o$ if and only if $\rank E_o(P)=s_o$ for all $o$.
+\end{lemma}
+\begin{proof}
+Full column rank makes the kernel trivial, and thus every coefficient is zero when the residual observations are zero. Conversely, if some matrix is deficient, take a nonzero vector in its kernel and let it supply the coefficients of that coordinate alone. The resulting distinct formal polynomial is zero on every chosen point. The monomials are distinct, so a nonzero coefficient vector is formally nonzero.
+\end{proof}
+
+Formal identity must be distinguished from equality of polynomial functions over a finite field. For example, the nonzero formal polynomial $x^q-x$ vanishes on $\F$. The following theorem's sufficient degree condition ensures formal polynomials in the model are faithful function representations; the rank condition itself can also be checked directly in any field, with the interpretation owed to the representation.
+
+\begin{theorem}[Common optimal probes]\label{thm:common}
+Suppose $q>B_j$ for every $j$. There is a deterministically constructible sequence of exactly $D$ common probes such that every $E_o$ has full column rank. The probes depend only on the supports. In the unrestricted independent-coefficient model, $D$ full-vector evaluations are also necessary in the worst case for a deterministic zero-error query tester, even if query points are chosen adaptively from previous residual observations.
+\end{theorem}
+\begin{proof}
+Initially let every $E_o$ have zero rows. Suppose we have selected $k$ points. For each coordinate $o$ of deficient rank choose a nonzero right-kernel vector $v_o$ of $E_o$. Such a vector exists. Define
+\[
+p_o(x)=\sum_{\alpha\in S_o}(v_o)_\alpha x^\alpha.
+\]
+It is a nonzero formal polynomial by distinctness of monomials. If a point $x$ satisfies $p_o(x)\ne0$ for every active coordinate $o$, the next row $\big(x^\alpha\big)_{\alpha\in S_o}$ cannot belong to the old row span: all vectors in the old row span annihilate $v_o$, whereas that row does not. This gains exactly one rank for each active coordinate.
+
+We construct a single such point by fixing variables in order. After fixing $x_1,\ldots,x_{j-1}$ assume every active polynomial remains nonzero in the unfixed variables. View each partially specialized polynomial as a polynomial in $x_{j+1},\ldots,x_n$ with coefficients in $\F[x_j]$. At least one coefficient is nonzero, and has degree at most $d_{oj}$. There are at most $d_{oj}$ values of $x_j$ that make this coefficient vanish. In particular the number of choices that turn the whole polynomial into zero is at most $d_{oj}$. The union of these bad sets over active coordinates has size at most $B_j$. Since $q>B_j$, there exists a field element outside it; try any $B_j+1$ distinct field elements, keeping the first for which all specializations remain nonzero. Induction on $j$ gives a point at which all chosen $p_o$ evaluate nonzero. This argument uses only support and computed kernel coefficients, not unknown residual coefficients.
+
+After $k$ common rounds every matrix has rank $\min(k,s_o)$; a full-rank coordinate stays full rank. Thus $D$ rounds suffice, including the vacuous case $D=0$. Lemma~\ref{lem:rank} gives formal equality.
+
+For necessity, run a deterministic tester on the zero residual. If it can accept after $k<D$ queries, let $o$ have $s_o=D$ and consider the $k\times D$ evaluation matrix on this exact transcript. Choose a nonzero vector in its kernel. The resulting residual with only coordinate $o$ nonzero is consistent with all observations. Inductively the adaptively selected queries are identical because the past observations remain zero. The tester must return the same decision. Finally, the degree condition gives $\deg_{x_j}r_o<q$ for each variable. A nonzero multivariate polynomial with these separate degree bounds is a nonzero function on $\F^n$: induct on the number of variables, applying the univariate root bound to a nonzero coefficient in the remaining variables and then to the resulting nonzero univariate polynomial. Thus the indistinguishable residual is also functionally nonzero. Zero-error acceptance after fewer than $D$ queries is impossible in the stated query model.
+\end{proof}
+
+\subsection{Construction, complexity and field boundary}
+The proof is a deterministic algorithm. At each round compute one null vector for each deficient evaluation matrix by exact field row reduction. Partially specialize its associated sparse polynomial coordinate by coordinate, merging coincident residual exponent vectors and trying at most $B_j+1$ distinct values in coordinate $j$. Append the successful point and feature row to every matrix.
+
+Elimination on an at-most $D$ by $s_o$ matrix costs polynomially many field operations. A specialization has at most the original $s_o$ distinct monomials; repeated squaring bounds the power evaluation cost and merging exponent keys costs polynomially in the explicit list and exponent encodings. Across $D$ rounds the search tries at most $D\sum_j(B_j+1)$ specializations of all active polynomials. The work is polynomial in the explicit list size, variables, outputs, $D$ and numerical degree bounds $B_j$, given field operations and enumeration of distinct elements. It is not uniformly polynomial in the bit lengths of binary-encoded high exponents. The Python construction uses prime fields and elementary prime-parameter checking; the theorem also holds for prime powers. Query count is not construction work.
+
+The field inequality is sufficient, not necessary; check a supplied design directly by ranks. Failure of the condition may be a real obstruction, even for separately independent support functions.
+\begin{proposition}[Small-field obstruction]\label{prop:obstruction}
+Over $\F_2$, take four bilinear features $a_0b_0$, $a_0b_1$, $a_1b_0$, $a_1b_1$ and six outputs whose supports are each two-element subset of those features. Although $D=2$, two common probes cannot certify equality. Three suffice.
+\end{proposition}
+\begin{proof}
+Two probes give four columns in $\F_2^2$. Each pair must be independent since every pair defines a coordinate support. The four columns must be distinct and nonzero; there are only three nonzero vectors, a contradiction. The three probes
+\[
+(0,1,0,1),\qquad(1,0,1,1),\qquad(1,1,1,0)
+\]
+give four nonzero, distinct columns $(0,1,1)^\top,(0,1,0)^\top,(0,0,1)^\top,(1,0,0)^\top$ in $\F_2^3$; every pair is independent.
+\end{proof}
+This mathematical example prevents a claim that $D$ common queries always suffice on arbitrary fields.
+
+\section{Where the structural promise comes from}
+Let $S_o$ contain the support of \emph{both} maps in the common field representation. The union of two separately justified support sets suffices, since subtraction cannot introduce a monomial. Observing equality at $D$ points does not prove containment.
+
+A transparent intermediate-language method follows by induction on arithmetic gates. A variable $x_j$ has support given by the unit exponent at $j$; constants have support contained in the all-zero exponent. For support over-approximations $A,B$ of operands $u,v$,
+\[
+\supp(u\pm v)\subseteq A\cup B,\qquad
+\supp(uv)\subseteq A+B=\{\alpha+\beta:\alpha\in A,\beta\in B\}.
+\]
+Induction over the ordered gates proves containment. Cancellations need not be tracked because the lists over-approximate the actual support. A checker that encounters an unsupported operation or exceeds a specified list-size bound must refuse the reduced promise; its input is a field-arithmetic IR, not arbitrary executable code.
+
+A field model for machine arithmetic additionally requires representation and range proofs. Narrowing, intentional wrapping, sign conventions, conditional paths and conversions are not field operations by default. An executable-level proof would require validated extraction or equivalence to the specified representation, which we do not supply for arbitrary code.
+\begin{definition}[Scope-bound agreement certificate]
+Record the field, input/output domain, representation, artifact identity, residual support lists plus their derivation, probe points, full-column-rank evidence, and concrete observations. The scope is the specified artifact and domain under the support premise. Missing structural evidence leaves the claim unresolved rather than establishing a zero-error guarantee.
+\end{definition}
+An independent validator can reconstruct feature matrices; it need not trust the planning algorithm. Source digest and build identity delimit the result, but a hash is not evidence of functional correctness. Actual device/provider mapping may require further evidence. A two-probe fixture is narrower than interoperability, algorithm validation or security assessment.
+
+\section{ML-KEM multiplication as a two-support map}\label{sec:mlkem}
+In FIPS 203, the NTT representation used for multiplication decomposes a degree-256 polynomial ring into 128 quadratic factors over $\F_{3329}$ \cite[Algorithms 11--12]{fips203}. Define $q=3329$, $\zeta=17$ and
+\[
+\gamma_i=\zeta^{2\bitrev(i)+1}\bmod q,\quad0\leq i<128.
+\]
+Here $\bitrev$ reverses the seven-bit representation of $i$. Two adjacent entries in each input form a block, interpreted as $a_0+a_1X$ and $b_0+b_1X$ in $\F_q[X]/(X^2-\gamma_i)$. Multiplying these polynomials and replacing $X^2$ by $\gamma_i$ yields
+\begin{align}
+c_{2i}&=a_0b_0+\gamma_i a_1b_1,\label{eq:even}\\
+c_{2i+1}&=a_0b_1+a_1b_0.\label{eq:odd}
+\end{align}
+The complete operation maps two length-256 vectors to one length-256 vector. The output supports occupy disjoint blocks. In each coordinate exactly two features are possible under this model. This does not assert that every conforming executable uses a syntactically similar circuit; evidence for its algebraic support in the common representation is necessary.
+
+\subsection{Pinned OpenSSL source and scope}
+To move beyond testing formulas against themselves, we inspect the public OpenSSL 3.5.10 C kernel \texttt{scalar\_mult} in \texttt{crypto/ml\_kem/ml\_kem.c}, at the pinned commit\footnote{\texttt{938b2b47eb2a7c2d12fd0f23aa14b560249883ca}.} \cite{openssl2026}.
+OpenSSL documents the scalar coefficient invariant $0\leq c_i<q$ on entry and exit. The selected function loads two consecutive canonical entries from each operand and one fixed root per iteration, computes two coefficients with intermediate/final reductions, and advances. We establish the necessary support under its canonical-domain precondition and disjoint valid scalar objects. This does not address arbitrary inputs outside the precondition, the function's callers or the full executable.
+
+The retained arithmetic source lines and root table are unmodified. They were re-fetched at the release tag and its resolved commit with matching blob identifiers; each retained range was checked line-for-line against its upstream blob. The source files carry Apache-2.0 copyright and license notices. Our C wrapper provides ordinary headers and omits an upstream unused-result warning annotation, not arithmetic logic. It verifies canonical inputs and copies into distinct scalar structs. This is a standalone extraction, not a test of a production-linked OpenSSL module.
+
+We specify 16-bit $\mathtt{uint16\_t}$, 32-bit $\mathtt{uint32\_t}$, 32-bit signed and unsigned \texttt{int} promotions, two's-complement signed integers and $\mathtt{size\_t}$ of at least 32 bits. The wrapper asserts these conditions. Production callers with other representations or optimized implementations are beyond this proof's domain.
+
+\begin{lemma}[Canonical reduction for the kernel domain]\label{lem:reduction}
+For every integer $0\leq x\leq X_{\max}=2(q-1)^2=22{,}151{,}168$, under the stated integer semantics the extracted \texttt{reduce} function returns the unique integer in $[0,q)$ congruent to $x$ modulo $q$.
+\end{lemma}
+\begin{proof}
+Let $B=2^{24}$, $M=\lfloor B/q\rfloor=5039$ and $\delta=B-Mq=2385$. The helper computes $Q=\lfloor xM/B\rfloor$ using a product widened to 64 bits, and $r=x-Qq$. Since
+\[
+0\leq \frac{x}{q}-\frac{xM}{B}
+=\frac{x\delta}{qB}
+\leq\frac{52{,}830{,}535{,}680}{55{,}851{,}352{,}064}<1,
+\]
+$Q$ is either $\lfloor x/q\rfloor$ or one less. Consequently $0\leq r<2q$ and $r\equiv x\pmod q$. The maximum widened product $xM$ is $111{,}619{,}735{,}552<2^{64}$. Also $Qq\leq x<2^{32}$, so the multiplication and subtraction do not overflow or underflow. As $r<2q=6658<2^{16}$, conversion to the final 16-bit helper's input is exact.
+
+For $0\leq r<2q$, the value of $r-q$ converted to an unsigned 16-bit integer is in $[0,q-1]$ if $r\geq q$, and in $[2^{16}-q,2^{16}-1]$ otherwise. Its bit 15 therefore indicates $r<q$. The code forms a mask by subtracting that bit from zero in unsigned arithmetic and narrowing to 16 bits. This produces either all zeros or all ones. The subsequent bitwise selection returns $r-q$ if $r\geq q$ and $r$ otherwise. Intentional unsigned narrowing of the negative difference is included in this proof. Thus the result is canonical and congruent to $x$.
+\end{proof}
+\begin{proposition}[Source-level support]\label{prop:source}
+Assume normalized inputs, the stated machine semantics, valid disjoint scalar arrays, and the source table's 128 canonical roots. The source semantics of the extracted multiplication have even support contained in $\{a_0b_0,a_1b_1\}$ and odd support contained in $\{a_0b_1,a_1b_0\}$ per block, with no cross-block feature.
+\end{proposition}
+\begin{proof}
+Each iteration reads precisely two entries from each operand and one root, and writes precisely two entries to the output; a 256-entry scalar thus uses exactly 128 roots with no cross-block reads. Each input product is bounded by $(q-1)^2$. The source's inner reduction of the $a_1b_1$ product returns a canonical residue by Lemma~\ref{lem:reduction}. Its product with the canonical root is bounded by $(q-1)^2$, and the sum with $a_0b_0$ is at most $2(q-1)^2$. The odd sum of $a_0b_1$ and $a_1b_0$ has the same bound. All these 32-bit operations fit. Lemma~\ref{lem:reduction} applies to each inner and outer call. Hence the represented field expressions are exactly (\ref{eq:even})--(\ref{eq:odd}) when the corresponding root is $\gamma_i$. This proves the claimed containment. The experiment checks all 128 table entries separately against independently calculated $\gamma_i$.
+\end{proof}
+
+This is an interpreted source-semantics argument, not a formal proof of the compiler's translation to machine code. In fact, once the helper and root-table identities are established, source-level algebraic equality to FIPS 203 follows in this domain. The reduced evaluations provide conditional regression evidence and an independently checkable query-count result. They do not replace source-support justification or establish that a compiled binary preserved the support from a few observations.
+
+\subsection{Two shared probes and the fair four-probe baseline}
+The maximum local support size is two. One may use the explicit common local tuples
+\[
+(a_0,a_1,b_0,b_1)=(1,1,1,1),\quad (1,2,1,3)
+\]
+in every one of the 128 blocks simultaneously. The even and odd two-column feature matrices are
+\[
+E_{\mathrm{even}}=\begin{pmatrix}1&1\\1&6\end{pmatrix},\qquad
+E_{\mathrm{odd}}=\begin{pmatrix}1&1\\3&2\end{pmatrix}.
+\]
+The determinants are 5 and $-1\bmod3329$, respectively. Hence both coordinates of each block have full rank at the same two vector inputs. These matrices omit the known root coefficient because the tested coefficients are unknown within the supported class; the root is separately verified. Lemma~\ref{lem:rank} makes the two-query implication exact under the premise. Theorem~\ref{thm:common} has $B_j=2$ here across the full vector outputs because each input appears in one monomial in each of the two outputs of exactly one block. The adaptive lower bound also shows that one full vector query cannot distinguish arbitrary independent coefficients in the two-feature class.
+
+The fairest weaker-promise baseline retains block locality and bilinearity but allows each coordinate to be a linear combination of all four local products. Take the four local basis pairs $(e_i,e_j)$ for $i,j\in\{0,1\}$, repeated in all 128 blocks. Their feature matrix is exactly the $4\times4$ identity under the product order $(a_0b_0,a_0b_1,a_1b_0,a_1b_1)$. Both designs supply all 256 output coordinates per evaluation. Four queries are necessary in this broader independent-coefficient class by the same rank lower bound. Thus the promised support reduces full-vector query count by one half, \emph{not} the demonstrated runtime by one half. The two models admit different maps.
+
+Under unstructured bilinearity between all input pairs there are $256^2$ independent monomials per output; all corresponding global input-basis pairs would be required in that unrestricted query model. This is not a reasonable practical speed comparator for the block-local kernel; ignoring its structure would artificially inflate a relative improvement. We emphasize only the fair two-versus-four comparison in equivalent vector units.
+
+\paragraph{Support-negative control.}
+Consider the abstract residual $p=a_0b_0+a_0b_1-2a_1b_0$. It is outside either single-coordinate two-feature promise and vanishes on both shared probes, but in the four basis evaluations yields $(1,1,-2,0)$, which is not the zero vector. This deliberately synthetic mathematical residual is a counterexample to dropping the support requirement; it is not a modified implementation or a discovered security flaw.
+
+\subsection{A second algebraic specialization: negacyclic convolution}
+For $a,b\in\F^n$, consider $c=ab\bmod(X^n+1)$. Each coefficient $c_k$ has support $\{a_i b_j:i+j\equiv k\pmod n\}$ with fixed signs in the reference. Allowing the $n$ corresponding coefficients to be unknown and independent in each output, set $b$ to the all-ones vector and $a=e_i$ for $i=0,\ldots,n-1$. For every output $k$ the feature row has a single nonzero entry, corresponding to the first index $i$ and second index $k-i\bmod n$. Ordering support columns by first index makes every evaluation matrix $I_n$. Thus $n$ common probes suffice and are necessary in the stated model, even when the theorem's sufficient field-size bound on the sum of degrees fails. A separate model-only reference comparison at $n=256$ tests all 65,536 output coordinates. This is not a measured OpenSSL convolution or a claim about the transform itself.
+
+\section{Local experimental validation}
+We distinguish mathematical validation of the construction from differential tests of the actual public source extraction. All inputs are public normalized field vectors, not keys or data from external endpoints.
+\subsection{Finite model checks}
+The accompanying prime-field construction was exercised on 256 ordered two-output support families over $\F_3$, formed from all subsets of the four multiaffine monomials in two variables. The degree sums were bounded by two. An independent exhaustive coefficient-kernel test examined 8,192 coefficient vectors in full-rank designs and additionally tested deficiency where a largest support loses its final query. We also checked 500 seeded support families over $\F_{17}$ with largest support size eight. All ranks passed. The obstruction of Proposition~\ref{prop:obstruction} was checked across every ordered pair of the 16 binary tuples: zero out of 256 pairs succeeded. Twelve of 560 three-distinct-point choices succeeded. These finite checks challenge the algorithm and proof boundary, not unbounded supports. A separate 12-gate arithmetic IR checks support propagation and refuses unsupported nodes or exceeded support bounds.
+
+\subsection{Differential source-extraction test}
+The C harness interfaces the retained upstream functions with an independent Python reference: degree-two schoolbook polynomial convolution followed by reduction modulo $X^2-\gamma_i$ and $q$. The roots are separately recomputed using modular exponentiation and reversal of seven-bit integer strings. The extracted output must be canonical and exactly equal to the reference.
+
+The fixture was compiled locally on x86-64 using GCC 14.2.0 (Debian 14.2.0-19) in three configurations: unoptimized (\texttt{-O0}), optimized (\texttt{-O2}), and \texttt{-O2} with the undefined-behavior sanitizer and no sanitizer recovery. These are three profiles on one architecture/toolchain, not independent hardware. Each uses unchanged extracted arithmetic; the harness supplies the stated scalar preconditions and the shared objects are temporary.
+
+Table~\ref{tab:observations} records identical successful counts for each profile. The probe comparisons are actual calls to the extraction, but no wall-clock timing is recorded. Both probe designs evaluate the identical full vector kernel. Boundary and seeded vectors are complementary differential checks, not proofs of the support promise.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Multiplication test per build & Full vector calls & Coordinates compared\\
+\midrule
+Conditional two-probe & 2 & 512\\
+Block-local four-probe & 4 & 1,024\\
+Exhaustive boundary alphabet & 625 & 160,000\\
+Seeded normalized vectors & 1,024 & 262,144\\
+\midrule
+Total & 1,655 & 423,680\\
+\bottomrule
+\end{tabular}
+\caption{Observed exact coordinate agreement for the extraction in each test profile. All three profiles passed, for 4,965 vector calls and 1,271,040 coordinate comparisons. Input designs may overlap; repeated profiles are not distinct input-domain coverage.}
+\label{tab:observations}
+\end{table}
+
+For the boundary control, let $L=\{0,1,2,q-2,q-1\}$. Enumerate all $5^4=625$ local tuples in a vector, rotating the tuple index across blocks. After all 625 vectors each block has seen every tuple in $L^4$ once, with 80,000 local block cases per build. This is exhaustive only for that finite alphabet, not all $q^4$ possible quadruples. The seeded control uses 1,024 vectors with generated canonical coordinates and deterministic seed 20261224.
+
+We also exhaustively exercise the two reduction helpers on their entire integer domains used in Lemma~\ref{lem:reduction}. A C control compares each result with the ordinary remainder operator. This is independent of the scalar output formula; the proof accounts for the integer conversions. Table~\ref{tab:reduce} shows the exact successful argument counts. The tests include both endpoints of the closed reducer domain. The sanitizer execution emitted no diagnostics on tested inputs; absence of diagnostics is not a general machine-code or side-channel proof.
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Control & Per build & Across three builds\\
+\midrule
+Root constants compared & 128 & 384\\
+Single reduction $0\leq r<2q$ & 6,658 & 19,974\\
+Barrett reduction $0\leq x\leq 2(q-1)^2$ & 22,151,169 & 66,453,507\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive helper and root controls over the specified scalar multiplication input range; profiles repeat these integer inputs.}
+\label{tab:reduce}
+\end{table}
+Every observation count reproduced byte-for-byte on rerun using newly compiled shared objects. The artifact contains the wrapper, unmodified source excerpts, license notices, Python independent reference, rank calculations, abstract support-negative control, script and results. No network or package installation is needed for local reproduction given a compatible compiler/sanitizer runtime and Python 3.
+
+\subsection{Artifact identity and reproduction}
+The pinned release has source blob \texttt{6c3141ca2d32e8c81dad4bf85b64c1301c38a4e4} for the implementation and \texttt{dbe91923647c3f901fe6f86533b0a8a16ae65c3d} for its parameter header. The retained source ranges, Git identities, full licenses and copyright records appear in \texttt{upstream/provenance.json}. The output JSON includes SHA-256 hashes of the excerpt and harness inputs; these delimit the tested artifact. The original test code is MIT-licensed. Upstream OpenSSL excerpts and notices retain separate Apache-2.0 terms and attribution: they are not part of the original-code MIT grant.
+
+For replication from the project directory:
+\begin{verbatim}
+sh reproduce.sh
+\end{verbatim}
+This creates ephemeral builds, compares the newly observed JSON byte-for-byte with the released record, and removes temporary objects. Applying the assertion to another provider, release, compiler, representation or architecture requires new evidence.
+
+\section{Related work and limits of novelty}
+\paragraph{Interpolation and PIT.}
+The finite-grid nonvanishing step rests on elementary root bounds of the same kind underlying the Combinatorial Nullstellensatz \cite{alon1999}, and randomized identity-testing methods due to Schwartz and Zippel \cite{schwartz1980,zippel1979}. Sparse multivariate interpolation has established deterministic and randomness-efficient methods \cite{benor1988,klivans2001}. The rank lemma is elementary linear algebra. Our narrower question is a simultaneous exact vector-query count for several \emph{explicitly known} coordinate support lists under an independent-coefficient class. This is not a general sparse interpolation novelty or a general black-box PIT algorithm. It uses the support lists directly, whereas a circuit may describe exponentially many monomials (a product of $n$ binomials is an elementary example). It does not extract sparse polynomial representations from arbitrary circuits efficiently.
+
+\paragraph{Recent arithmetic complexity results.}
+Valiant's VP is the class of polynomially bounded-degree families in polynomially many variables with polynomial-size arithmetic circuits; VNP permits exponential Boolean summations of VP families \cite{valiant1979}. These are different models from Boolean complexity classes. Kabanets and Impagliazzo established connections between general PIT derandomization and circuit lower bounds \cite{kabanets2004}. A November 2026 preprint gives deterministic low-degree finite-field PIT and studies the circuit lower-bound implications of improvements in its general-circuit model \cite{chukhin2026}. A December report addresses specific depth-four circuits over characteristic-zero fields \cite{guo2026}. These do not share our premise of explicit monomial lists and measure computational work rather than the narrow query count.
+
+November 2026 public reports also describe formalized results on separating arithmetic complexity classes \cite{anthropic2026,openai2026hierarchy}; the Anthropic report's repository explicitly cautions that its proof had not been reviewed by a human mathematician. We mention these reports solely to distinguish the arithmetic-complexity problem and its evidence boundaries. A subsequent preprint derives integer PIT and exact matching results conditional on reported permanent lower bounds \cite{goel2026}. We have not independently assessed those complexity proofs, and neither their truth nor falsity is used here. Even a general result separating VP and VNP does not itself settle P versus NP. Nothing about the supported residual rank problem implies a change in the security of standardized cryptography.
+
+\paragraph{Cryptographic software verification.}
+Machine-checked verification of optimized NTT multiplication and range bounds predates this study. Hwang et al. verify assembly implementations for Kyber, Saber and NTRU using CryptoLine \cite{hwang2022}; Chiu et al. study algebraic linear and range analysis for NTT implementations in lattice-based cryptography \cite{chiu2025}. Xu et al. address faster formally verified NTT code generation with Plantard reduction \cite{xu2026}. The libcrux ML-KEM verification effort uses hax and F* to prove implementation properties for portable and optimized code \cite{cryspen2024}; Formosa ML-KEM's verified implementation ecosystem accompanies machine-checked ML-KEM correctness and security work in EasyCrypt \cite{almeida2024,formosa}. Those projects establish stronger and broader formal implementation claims than our standalone source-fragment argument. We do not present our source review as new general formal verification. Their approaches are natural sources of trustworthy arithmetic support evidence, potentially making a reduced test auditable in a larger validation workflow. Our specific subject is conditional optimal simultaneous probe design, its support boundary, and the OpenSSL scalar fragment evidence; we make no claim of exhaustive priority.
+
+The ACVP ML-KEM Internet-Draft separately tests functions including key generation and encapsulation/decapsulation \cite{acvp}. Its purpose and test interfaces are different. We do not propose replacing algorithm-validation suites. Earlier public NTT harness results \cite{uribe2026ntt} emphasized the distinction between comparison and complete job timing. The new work changes a mathematical evaluation count, rather than claiming the earlier timing improvements for this operation.
+
+\section{Engineering implications and limitations}
+The potential use is a deliberately scoped regression check after support and artifact equivalence have been established. A library maintainer comparing normalized scalar kernels may want an exact query certificate under the declared support rather than a dense collection of inputs. The maintainer must derive and review the support of each implementation, identify any representation conversions, verify the rank condition, and obtain actual outputs. If the support is only block-local bilinear, use the broader four-probe design. If support containment or normalized representation has not been established, neither the two nor the four probes are a universal certificate. Keep broader tests and validation methods for their distinct purposes.
+
+To make the cost tradeoff explicit, suppose the same proof of support remains valid for repeated regression checks of one precisely scoped artifact. Let $C_s$ be the additional cost of deriving and checking the tighter support beyond the broader model, $C_e$ the cost of one full-vector evaluation and comparison, and $t$ the number of legitimate repetitions for which the tighter evidence can be reused. If all other costs were equal, then the modeled totals for the two designs are $C_s+2tC_e$ and $4tC_e$, respectively. The smaller design amortizes its additional audit only if $C_s<2tC_e$. This is an accounting model, not a measured result; build changes may invalidate reusable support evidence, costs can differ between designs, and the number of repetitions is not a reason to skip revalidation. Our earlier measurements show that collection and process overhead can dominate arithmetic. No timing outcome for this test, implementation or deployment is inferred from its exact query count.
+
+Several limitations separate a mathematical certificate from operational confidence:
+\begin{itemize}
+\item We checked one public scalar multiplication source fragment and its ordinary helper definitions. We did not establish equivalence to the full production OpenSSL-linked provider, to every compiler optimization, to platform-specific paths, or to other implementations.
+\item The proof assumes canonical field representation, specified integer semantics, valid disjoint scalar objects, no unexpected cross-block coupling, and correct roots. No assertion is made about noncanonical inputs, alternative representations or arbitrary aliasing. Other operations including forward/inverse NTT, accumulation, serialization, key generation and complete protocol use are outside the fixture.
+\item Finite successful observations cannot prove arbitrary behavior or absence of timing leakage. Helper controls prove neither whole-library security nor a cryptographic primitive's security. They are exhaustive only on their declared integer domains, and the multiplication boundary sweep uses a finite five-element alphabet.
+\item The reduced support tests establish formal equality only within the promised coefficient model. The lower bound concerns deterministic query-only tests in that model, not inspection of known implementations, probabilistic tests with allowed error, tests combining proof and queries, or total computational complexity.
+\item The method is not a new FIPS validation program. It supplements, rather than substitutes for, formal implementation verification, known-answer tests, provider tests, interoperability and other applicable assessments.
+\end{itemize}
+
+\section{Conclusion}
+Two common full-vector probes can certify agreement of all 256 coordinates of ML-KEM's NTT-domain block multiplication when an independent argument establishes the exact two-monomial support for both represented maps. Four equally vectorized probes are necessary when only block locality and bilinearity are known. The rank-augmentation theorem makes the broader known-support query condition explicit; the small-field example and abstract residual control show why it must not be generalized without its premises. Our audit of actual OpenSSL source arithmetic and repeatable differential controls supplies a concrete instance rather than merely a formula-level illustration. The practical research direction is a version-bound support-and-rank artifact for small transparent arithmetic kernels, combined with actual observations and stronger whole-implementation evidence where available. The contribution is scoped functional assurance, not general PIT, a runtime improvement, or a cryptographic security claim.
+
+\begingroup\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}
