@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdftitle={Every Exchange Leaves a Trace},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\title{Every Exchange Leaves a Trace:\\Sparse Discrepancy Certificates for Quantum Key Relay\\Under Changing Route Authorization}
+\author{Edgar Uribe}
+\date{December 24, 2026 --- Research preprint, version 1}
+\begin{document}
+\maketitle
+\begin{abstract}
+A quantum key management service may plan fractional route allocations, but issues whole key units under changing authorization, bounded inventories and delayed receipt observations. Unrestricted route rounding does not explain how much additional stock a physical link requires when only a few authorized routes interact. We give deterministic causal dependent rounding on an explicit observation tree, maintaining a half-open discrepancy account on each interacting pair. The resulting physical-link discrepancy is a graph cut sum; the certificate uses only exchanges actually touched by the policy. A first--last-touch sweep provides strict integer reserve guarantees for every saturating inventory interval. In particular, a link crossed by at most one touched pair requires no augmentation. A capacitated orientation characterization identifies when pair-only support graphs admit zero opening augmentation, and a matching-transversal family attains the centered worst-case bound. A stronger history-aware global rounding baseline distinguishes reserve certification from realized storage. Across 306 modeled contracts constructed from 341 published metropolitan key-rate averages and 627 QKD testbed records, all integer feasibility witnesses replay successfully. The cut-aware certificate reduces aggregate capacity allowance by 46.0\% relative to the global guarantee in multiway contracts; oriented pair-only certificates reduce it by 88.1\%. These are modeled planning guarantees, not network throughput measurements. Exact physical replay, independent rational arithmetic checks, and public data provenance are provided.
+\end{abstract}
+\section{Motivation and scope}
+Quantum key distribution (QKD) produces shared classical secret material at endpoints; trusted relay and key management systems expose that material to applications under their own authorization and inventory policies. ITU-T Y.3803/Y.3804 and ETSI GS QKD 018 provide relevant management and orchestration context \cite{itu3,itu4,etsi}. The present paper addresses a resource-allocation layer after key generation. It neither changes quantum protocols nor establishes confidentiality, authentication, forward secrecy, or a secure relay construction. The key unit is an indivisible application-defined accounting unit; a real KMS must separately enforce lifecycle, synchronization, single use, key identity, reservations and its trust model.
+
+One can compute a fractional feasible routing plan but issue only integral units. An earlier fixed-menu study \cite{whole} used global discrepancy for bounded storage. Here the authorized subset and per-route limits can change with the observable history. This makes local exchange structure important: if two paths share a physical link, reallocating between them does not change its draw. If they differ, the link sees the exchange. The main contribution is to persist discrepancy in a sparse graph of these exchanges, with strict endpoints to exploit integer draw constraints. Pairwise dependent rounding and online graph discrepancy are established ideas \cite{gandhi,fiat,copper}; novelty is sought in this deterministic multiway, pointwise-quota and saturating-stock certificate, not in those primitives.
+
+Practical questions: (i) Can a feasible fractional plan be rounded without using an unauthorized route or violating its integral bounds? (ii) Can an operator size extra inventory from the support of causal exchanges rather than the total number of routes? (iii) Under what structural condition can opening stock be left unchanged? (iv) Does the tightest guarantee also imply the best observed policy? We answer (i)--(iii) by proof and (iv) by a comparative, explicitly modeled replay.
+\section{Causal contract and inventory recurrence}
+Let $V=\{1,\ldots,m\}$ index one fixed universe of candidate relay routes. A physical link $\ell$ has membership $T_\ell\subseteq V$; use a fixed incidence for the contract horizon (a change can instead introduce a distinct route label). A finite observation tree has node $v$, parent $\pi(v)$, and public integer demand $d_v$. A fractional plan $x_v\in\R_{\ge0}^m$ satisfies $\sum_i x_{vi}=d_v$ and known integral quota bounds $L_{vi}\le x_{vi}\le U_{vi}$. Ineligible routes have $L=U=0$. We require each integral action $y_v$ to satisfy
+\begin{equation}\label{quotas}
+ \lfloor x_{vi}\rfloor\le y_{vi}\le\lceil x_{vi}\rceil,\qquad \sum_i y_{vi}=d_v.
+\end{equation}
+In particular this retains every integral quota and every authorization constraint. A node specifies only information available at the decision. Receipt scenarios $\omega$ traverse paths of this tree, possibly sharing nodes even when their hidden past receipts differ. No action may depend on which of those scenarios actually occurred. The root parent is initialized with zero accounts. The planner may know the entire contractual tree but must choose one action per node.
+
+For a physical link suppress $\ell$ and $\omega$ in notation. Its draw at slot $t$ is $u_t(z)=\sum_{i\in T}z_{ti}$, receipt $r_t\ge0$, opening stock $I$, stock limit $C\ge I$, required post-draw floor $F\ge0$. Receipts precede draws and excess receipts are discarded, so
+\begin{equation}\label{inventory}
+  S_0=I,\qquad S_t=\min(C,S_{t-1}+r_t)-u_t(z),\quad S_t\ge F.
+\end{equation}
+All physical parameters and integral action draws are measured in integer units. Fractional feasibility means the recurrence with $z=x$ satisfies every floor on every scenario. This is a hard service contract, not an expectation or probability guarantee. Expanding the nested minima gives
+\begin{equation}\label{arms}
+ S_t=\min\left\{ I+\sum_{k=1}^t(r_k-u_k),\;
+ \min_{1\le s\le t}\left[C+\sum_{k=s+1}^t r_k-\sum_{k=s}^t u_k\right]\right\}.
+\end{equation}
+The formula follows by induction from \eqref{inventory}: the new capacity arm is $C-u_t$ and all older arms gain $r_t-u_t$. Thus extra opening and capacity may be certified separately. For $D_T(s,t)=\sum_{k=s}^t\sum_{i\in T}(y_{ki}-x_{ki})$, any bounds $A\ge\max_t D_T(1,t)$ and $B\ge\max_{s,t}D_T(s,t)$, $B\ge A\ge0$, give a sufficient integer augmentation $I'=I+A,C'=C+B$ if these are integer. More generally the arms of the rounded recurrence are integer: if a bound on the adverse discrepancy is $b$ (weak) or $<b$ (strict), adding $\max(0,\lfloor b\rfloor)$ or $\max(0,\lceil b\rceil-1)$ suffices. Indeed every original fractional arm is $\ge F$, so the integer rounded arm is then $>F-1$ and hence $\ge F$. This is not naive rounding of a fractional discrepancy itself, which need not be integer.
+\section{Persistent edge exchange}
+Choose a fixed orientation of every potential undirected pair, and a bias $0\le\beta<1$. For edge $e=(i,j)$ (tail to head), an account $a_e$ is in $[-\beta,1-\beta)$; missing entries are zero. For each node inherit its parent's accounts. Write $x=b+p$ with $b_i=\lfloor x_i\rfloor$, $p_i\in[0,1)$; the residual sum $q=\sum_i p_i$ is integral. Choose two strictly fractional coordinates $i,j$; exchange $p_i\leftarrow p_i+\delta$, $p_j\leftarrow p_j-\delta$ and $a_e\leftarrow a_e-\delta$. The extreme allowable transfers that fix a coordinate are
+\begin{equation}
+ \delta_-=-\min(p_i,1-p_j),\quad \delta_+=\min(1-p_i,p_j).
+\end{equation}
+\begin{lemma}[Endpoint existence]\label{endpoint}
+At least one of these endpoints retains the half-open account invariant and both pointwise quota bounds.
+\end{lemma}
+\begin{proof}
+The interval allowed by the account is $(a_e-(1-\beta),a_e+\beta]$, of width one, containing zero. The two transfers straddle zero, and $\delta_+-\delta_-\le1$: if $p_i+p_j\le1$ the width is $p_i+p_j$, otherwise it is $2-p_i-p_j$. If neither endpoint is in the allowed interval, the negative endpoint is at or below the excluded lower end and the positive endpoint is strictly above the included upper end. Their separation would then exceed one. Both extremes retain $p_i,p_j\in[0,1]$.
+\end{proof}
+Choose a feasible endpoint minimizing $|a_e-\delta|$, resolving ties by the smaller $\delta$. Any deterministic feasible choice works for the proof. Repeat only on strictly fractional coordinates. Each exchange removes at least one from that set; a singleton fractional coordinate cannot remain since $q$ is integral. Output $y=b+p$ (now integral).
+\begin{theorem}[Causal quota rounding]\label{rounding}
+At every observation node the above algorithm terminates, obeys \eqref{quotas}, and has cumulative discrepancy $\sum_{k\preceq v}(x_k-y_k)=\operatorname{div}a(v)$, where divergence is the sum of outgoing accounts minus incoming accounts. With $h$ initially fractional coordinates it needs at most $\max(0,h-1)$ pair operations; the distinct pairs used within a node form a forest.
+\end{theorem}
+\begin{proof}
+Each exchange preserves the sum and updates $p$ within the unit cube by Lemma~\ref{endpoint}; termination and quotas follow. The outgoing-tail discrepancy increases by $-\delta$ and incoming-head discrepancy by $\delta$, exactly the divergence of the account increment. Sum along the parent chain. Initially the used-pair graph has all fractional vertices as separate components. Each component has at most one still-fractional coordinate, maintained by joining two such distinct components and fixing at least one endpoint. Hence all added edges join distinct components and no cycle occurs. The action is a deterministic function of the observed node and inherited state, so histories that share the node cannot separate.
+\end{proof}
+The default implementation keeps a deque of fractional coordinates and needs $O(h)$ pair operations (excluding account copying, route scans and bit complexity of exact rational arithmetic). A cut-aware heuristic instead chooses the active pair minimizing newly introduced physical incidence-cut distance, then the distance, then index order. It examines at most $O(h^3)$ candidate pairs per node after preprocessing distances. It is not claimed optimal. Both algorithms persist state per branch rather than mixing incompatible histories.
+\section{Physical-cut reserve certificates}
+For a set $T$, let $\partial T$ be the interacting edges with exactly one endpoint in $T$. Define $\sigma_e=+1$ when the tail belongs to $T$ and $-1$ when the head belongs to $T$. Theorem~\ref{rounding} yields
+\begin{equation}\label{cutdelta}
+ D_T(s,t)=-\sum_{e\in\partial T}\sigma_e(a_e(t)-a_e(s-1)).
+\end{equation}
+Only pairs touched in $[s,t]$ can contribute; all edges internal to $T$ cancel. In particular a trunk used by every route has exact discrepancy zero. For a touched crossing edge let $f_e$ and $l_e$ denote its first and last touches on the chosen scenario path. Define $w_e=\beta$ for $\sigma_e=+1$, and $w_e=1-\beta$ for $\sigma_e=-1$. In the latter case a first-touch contribution is strictly below its weight; in the former it is at most its weight.
+\begin{theorem}[Sparse capacity sweep]\label{sparse}
+For each scenario and link, define for every start $s$ the endpoint-marked bound
+\begin{equation}\label{sweep}
+ H_T(s)=\sum_{e\in\partial T:\, f_e\text{ exists}}\begin{cases}
+ w_e & s\le f_e,\\
+ 1 & f_e<s\le l_e,\\
+ 0 & s>l_e.
+ \end{cases}
+\end{equation}
+Mark $H_T(s)$ strict if any nonzero case in its sum uses an open endpoint: $s\le f_e$ and $\sigma_e=-1$, or $f_e<s\le l_e$. (A strict weight is positive under the assumed bias.) Let $J(H)$ send a weak bound $H$ to $\max(0,\lfloor H\rfloor)$ and a strict bound to $\max(0,\lceil H\rceil-1)$. Then feasible fractional inventories admit the rounded actions with additions
+\begin{equation}\label{augment}
+ A_T=\max_{\omega} J(H_{T,\omega}(1)),\qquad B_T=\max_{\omega,s} J(H_{T,\omega}(s)).
+\end{equation}
+The opening allowance is no greater than the capacity allowance. The capacity bound can be computed by event sorting, with at most two changes per touched crossing edge, rather than enumerating all start/end intervals.
+\end{theorem}
+\begin{proof}
+When $s\le f_e$, the initial account is zero and the adverse contribution at any $t\ge s$ is at most $w_e$, strictly below $w_e$ for a head. When $f_e<s\le l_e$, the difference of any two half-open accounts is strictly between $-1$ and $1$. When $s>l_e$ the difference vanishes. Bounds may include a pair not yet touched by $t$; its actual contribution zero satisfies the same inequality (strict weights are positive). Sum these bounds in \eqref{cutdelta}, preserving strictness if any summand is strict. To derive physical augmentation apply the integrality argument following \eqref{arms} to each arm; $B_T\ge A_T$ ensures $I+A_T\le C+B_T$. For the sweep initialize the first case, replace it by the middle case at $f_e+1$ if another touch remains, remove the contribution at $l_e+1$, and retain the count of strict summands. Evaluating every constant interval of this event sequence computes its maximum.
+\end{proof}
+\begin{corollary}[Centered sparse cuts]\label{center}
+For $\beta=1/2$, if a path touches $c$ distinct edges crossing $T$, opening allowance is at most $\lfloor c/2\rfloor$, and capacity allowance is at most $\max(0,c-1)$; if $c\le1$ both are zero. Use maxima over scenarios for the contract.
+\end{corollary}
+\begin{proof}
+The opening weights are all $1/2$. If $H_T(s)=c>0$, every pair must contribute in the middle case, hence strictness yields $c-1$. Otherwise at least one pair contributes at most $1/2$ and $\lfloor H_T(s)\rfloor\le c-1$. For $c=0$ there is no possible adverse discrepancy. This uses integer inventories and is not a claim that fractional discrepancy is identically zero for a single crossing edge.
+\end{proof}
+A less discriminating sparse bound uses the union of cliques on each fractional support. This is a valid superset of touched edges but can include edges not needed by the algorithm. The certificate in Theorem~\ref{sparse} exploits the actual pair choices and when they occur; it certifies the deterministic policy, not every possible rounding of the plan. It is available at planning time when the finite scenario tree is specified, or retrospectively for a realized trace. Without a known horizon/menu, an ex ante operator must bound future touched pairs or use a universal bound.
+\subsection{Exact fixed-policy sizing}
+The certificate can be conservative. Once a fixed rounded policy and modeled receipts are known, the minimum independent additions have an elementary formula. Let $P_t=I+\sum_{k=1}^t(r_k-u_k(y))$, and $Q_t$ be the minimum over the capacity arms in \eqref{arms}. Set $Q_1=C-u_1(y)$ and $Q_t=\min(C,Q_{t-1}+r_t)-u_t(y)$. Then
+\begin{align}
+ A^*&=\max_{\omega,t}\{0,F-P_t\},\\
+ B^*&=\max\{0,I+A^*-C,\max_{\omega,t}(F-Q_t)\}.
+\end{align}
+These are the componentwise least nonnegative integer additions for that action policy: each arm imposes its stated necessary lower bound, the initial stock must fit, and together these constraints suffice by \eqref{arms}. They can be evaluated by streaming prefixes and capacity minima over each scenario. For fractional sizing with integer inventories take ceilings of the maxima. This is not a minimum over alternative causal action policies.
+\section{Orientation as a budget-allocation theorem}
+For pair-only fractional supports (at most two fractional coordinates per node) the touched pair is fixed by the target. Let $G=(V,E)$ be the union of those pairs over the whole known contract. Take $\beta=0$, so the accounts live in $[0,1)$. For a link membership $T$, let $\operatorname{in}_G(T)$ count oriented crossing edges whose heads lie in $T$. All outgoing adverse first-touch contributions are nonpositive, and every incoming contribution is $<1$. Thus an opening augmentation of $\max(0,\operatorname{in}_G(T)-1)$ suffices. The same argument applies to the subset actually touched on a path; the whole-graph bound is uniform.
+\begin{theorem}[Capacitated orientation]\label{hall}
+Given integer allowance targets $b_v\ge0$ for singleton memberships, there exists a fixed orientation with the whole-graph singleton certificate at most $b_v$ at every vertex if and only if
+\begin{equation}\label{hallcondition}
+ |E(S)|\le\sum_{v\in S}(b_v+1)\quad\text{for all } S\subseteq V.
+\end{equation}
+Here $E(S)$ denotes edges with both endpoints in $S$. Such an orientation can be computed by matching each edge to one of its endpoints with endpoint capacity $b_v+1$; orient toward the matched endpoint.
+\end{theorem}
+\begin{proof}
+The whole-graph singleton guarantee is $\max(0,\deg^-(v)-1)$, so the constraint is precisely $\deg^-(v)\le b_v+1$. Every internal edge of $S$ must be assigned to a head in $S$, giving necessity. Conversely take a bipartite matching problem with edge objects on the left and $b_v+1$ duplicate slots for each vertex on the right. Each edge can use either endpoint's slots. For any subset of left objects $D$, its endpoint union $S=N(D)$ (before duplicating) contains both ends of $D$. Thus $|D|\le|E(S)|\le\sum_{v\in S}(b_v+1)$, Hall's condition for a matching of all edge objects. This gives the orientation and the required certificate. The characterization concerns this full-graph certificate; failure need not imply that every physical policy needs additional stock.
+\end{proof}
+\begin{corollary}[Pseudoforest and shared memberships]\label{pseudo}
+A zero singleton opening certificate exists iff $G$ is a pseudoforest (each component has at most one cycle). Under an indegree-one orientation every nonempty membership $T$ whose induced subgraph $G[T]$ is connected also has zero opening allowance.
+\end{corollary}
+\begin{proof}
+For $b_v=0$, \eqref{hallcondition} says each induced subgraph has at most as many edges as vertices, equivalent to every component being a tree or unicyclic (isolates included). For a nonempty connected $G[T]$, $|E(T)|\ge |T|-1$, and $\operatorname{in}_G(T)=\sum_{v\in T}\deg^-(v)-|E(T)|\le1$. Apply the strict incoming-edge bound. The empty set is trivial.
+\end{proof}
+More generally the certified opening allowance for $T$ is bounded by $\max(0,\sum_{v\in T}(b_v+1)-|E(T)|-1)$. Optimal uniform singleton allowance for nonempty $V$ is $\max(0,\max_{S\ne\emptyset}\lceil |E(S)|/|S|\rceil-1)$, i.e. the usual pseudoarboricity relation offset by one. These are certificates for the actual oriented graph, not an arbitrary connectivity assumption about physical fiber. The release implements capacitated matching by augmenting paths; its oriented experiment uses the indegree-one case. Multiway rounding may introduce new edges not in a proposed graph, so no universal pseudoforest assertion is made for that setting.
+\section{A sharp lower family}
+Take $p\ge1$ disjoint route pairs $(a_i,b_i)$, one active pair at each slot $i$, demand one, fractional target $(1/2,1/2)$ and zero elsewhere. For every transversal $T$ selecting one member of each pair, create a physical-link membership $T$. Each such link has total fractional draw $p/2$. Give every link $I=C=\lceil p/2\rceil$, zero receipts and floor zero. This contract is feasible fractionally. Every legal integral policy selects one route per pair; its selected routes constitute a transversal $T^*$ whose link consumes $p$. Thus a uniform opening addition of at least $p-\lceil p/2\rceil=\lfloor p/2\rfloor$ is necessary. To isolate the capacity requirement, set $I=0$, $C=\lceil p/2\rceil$, receipt $p$ at slot one and no later receipts. The same transversal requires at least $\lfloor p/2\rfloor$ extra capacity regardless of added opening stock, since saturation truncates to capacity before the first draw. Every crossed pair is touched once, the centered sweep has maximum allowance at most $\lfloor p/2\rfloor$, and the bound is attained. For $p=2$ the pair-only quotas alone cannot guarantee exact feasibility. The construction uses exponentially many physical memberships; a layered abstract network can realize them by a shared link and bypass per stage, with the externally selected route labels following the defined incidences. This is a worst-case combinatorial statement, not a claim about typical deployment topologies.
+\section{Strong comparator: globally persistent discrepancy}
+A stateless largest-remainder rule selects the $q$ largest nonzero fractional parts, ties by route index. It does not track history. A more competitive comparator persists the route-level vector $e=\sum(x-y)$ and selects the $q$ largest $e_i+p_i$ among currently fractional routes (ties by index); integral coordinates remain fixed. Its discrepancy is universally bounded as follows. This proof also verifies the use of changing pointwise quotas in the comparator, rather than treating them as fixed eligibility.
+\begin{theorem}[Global support-aware majorization]\label{global}
+For every node and all $k=0,\ldots,m$, the sum of the $k$ largest discrepancies is at most $B_k=k(m-k)/2$. Thus a cut of size $k$ admits opening allowance $\lfloor B_k\rfloor$ and capacity allowance $k(m-k)$, regardless of the changing supports.
+\end{theorem}
+\begin{proof}
+The total discrepancy is zero and the bound holds initially. Suppose one new step violates a bound. Write its descending sorted discrepancies as $z_1\ge\cdots\ge z_m$ and let $S_k=\sum_{j\le k}z_j$. Choose the largest index $k$ maximizing $S_k-B_k>0$. Since $S_0-B_0=S_m-B_m=0$, $1\le k<m$. We have $z_k\ge B_k-B_{k-1}$ and $z_{k+1}< B_{k+1}-B_k$, giving $z_k-z_{k+1}>1$. For the set of these $k$ new largest coordinates, its old sum was at most $B_k$ by induction, so the step increased its sum. There must be an unchosen fractional coordinate inside (positive increment) and a chosen fractional coordinate outside (negative increment, since total increment zero). Let these indices be $i,j$. Selection by score implies $e_j+p_j\ge e_i+p_i$, so their new difference $z(i)-z(j)=(e_i+p_i)-(e_j+p_j-1)\le1$, contradicting the sorted gap. This proves induction along each branch. A set of size $k$ has discrepancy between $-B_k$ and $B_k$ by total zero and $B_k=B_{m-k}$. Apply the resulting prefix and interval bounds to \eqref{arms}, with integer opening and capacity.
+\end{proof}
+The $k(m-k)/2$ form is related to the cup/carpool discrepancy literature \cite{copper,fiat}; our comparator deliberately uses a valid broad bound rather than a best possible guarantee for each particular support process. It may produce better realized allocations than the local method, while the local trace provides a smaller worst-case certificate. The two metrics should not be conflated.
+\section{Measured-input experiments}
+\subsection{Sources, model construction and baselines}
+We use two public primary sources: Chen et al.'s 31 monthly mean key-rates on each of 11 links (341 values) from the 46-node metropolitan QKD network \cite{chen}; and Horgan et al.'s IrelandQCI Toshiba LE Research characterization dataset \cite{ireland}, 627 selected baseline/continuous-noisy observations (105/104 each at 9, 12, 15 dB). Their factual transcriptions or line-ending-normalized copies and checksums are provided separately under the source CC BY 4.0 terms; original code is MIT. The measurements are not contractual demand, simultaneous network receipts, or installed buffer capacities. We normalize Chen values by integer floor after dividing displayed kbps by 5, IrelandQCI secure-key-rate bps by 100,000. We do not compare levels across sources as physical rates.
+
+Each of 51 profiles uses 3--5 hypothetical routes between two endpoints, a shared trunk, and parallel, group-shared or overlapping-crossing paths. Each has ten slots (one opening slot without receipts, then three epochs of three slots), eight receipt paths (two condition choices per epoch), and a load based on a static modeled capacity at 75, 100 or 125 percent. Timestamp alignment of Chen monthly summaries is retained without assuming concurrent operation; IrelandQCI rows are ordered blocks with no inferred sampling interval. We construct three receipt-notice contracts (current history, two-slot delayed, no history), then two eligibility processes per contract: 153 pair-only and 153 mixed multiway. These are deliberately boundary-oriented stress cases, not a representative probability sample.
+
+The target at a positive-demand node is generated deterministically from SHA-256 of the Python representation of the observation and slot. Pair-only targets use adjacent labels on a chain, while mixed targets use 2--$m$ cyclic labels. Let $c$ be the resulting integer hash prefix, $h$ the active count and $q=1+(\lfloor c/(m+1)\rfloor\bmod\min(h-1,d))$. Each active coordinate receives fractional residue $q/h$ plus a balanced integer portion distributing $d-q$ (the remainder goes to earlier active labels). All inactive coordinates are zero. The quotas are precisely the floor and ceiling of each target. Zero demand has zero allocations. We size integer stocks and limits by the exact fixed-policy recurrence for this constructed fractional policy across all scenarios, with zero floor. This puts the fractional plan at its boundary, not at the globally optimum inventory. The implementation and full generator are provided in the artifact.
+
+Four or five deterministic choices are replayed at each observation contract: stateless largest remainder; global support-aware greedy; centered local with stable deque indices; centered local with cut-aware pair selection; oriented pair-local (pair-only). We report the smallest componentwise additions for each chosen policy and the guaranteed additions where available. The union-of-support-cliques guarantee is a second sparse comparator. We separately solve original stock feasibility with a mixed-integer formulation: one integer route-allocation vector per observed node, auxiliary scenario-specific stock $s_{\omega t\ell}\ge0$, and constraints $s_{\omega t\ell}+u_{\omega t\ell}\le C_\ell$ and $s_{\omega t\ell}+u_{\omega t\ell}\le s_{\omega,t-1,\ell}+r_{\omega t\ell}$ (use $I$ for $t=1$). The true maximal-stock recurrence dominates any feasible auxiliary stocks by induction, justifying the relaxation of stock integrality. SciPy/HiGHS supplies candidates; integer split witnesses are independently replayed in exact arithmetic. This solver is an offline feasibility comparator, not the rounding algorithm.
+\subsection{Results}
+\begin{table}[htbp]
+\centering\small
+\caption{Summed extra units across modeled contracts and physical links. Realized additions are exact for each returned policy; guarantees are sufficient, not minima over policies. Each group contains 153 contracts.}
+\label{tab:results}
+\begin{tabular}{llrrrrr}
+\toprule
+Group & Policy & \multicolumn{2}{c}{Realized} & \multicolumn{2}{c}{Guaranteed} & Zero \\
+ & & Opening & Capacity & Opening & Capacity & both \\
+\midrule
+Mixed & Stateless & 273 & 230 & -- & -- & 57\\
+ & Global & 4 & 8 & 1737 & 3852 & 141\\
+ & Centered index & 6 & 16 & 1108 & 2211 & 131\\
+ & Centered cut & 7 & 14 & 1047 & 2080 & 133\\
+\midrule
+Pair & Stateless & 197 & 223 & -- & -- & 41\\
+ & Global & 4 & 16 & 1737 & 3852 & 137\\
+ & Centered index & 0 & 16 & 0 & 483 & 137\\
+ & Centered cut & 0 & 16 & 0 & 483 & 137\\
+ & Oriented & 0 & 16 & 0 & 458 & 137\\
+\bottomrule
+\end{tabular}
+\end{table}
+The solver returned feasible integer witnesses for all 306 contracts at their original stocks and capacities, confirmed by exact replay. This is an important negative control: any positive additions here are consequences of the chosen deterministic policy, not necessary resources for the modeled system. Every local certificate and every exact-addition replay satisfied the physical recurrence. For mixed contracts, the cut-aware policy's certified capacity allowance is 2080 versus 3852 for global (46.0\% reduction) and 2655 for the clique-union certificate (21.7\% reduction). Its opening allowance is 1047 versus 1737 (39.7\% reduction). For pair-only, orientation gives 458 versus 3852 (88.1\% reduction); all 153 had zero certified opening addition. The pair clique union yielded capacity allowance 488, so timing/strictness/orientation also improve over that stronger sparse comparator. The two local centered strategies are identical on pair-only nodes by construction; their results are not independent replications.
+
+Global greedy realized smaller additions in the mixed group (4,8) than the cut-aware choice (7,14); the cut-aware choice was much better than stateless (273,230). The guaranteed improvement is consequently not evidence of superiority over global greedy in realized reserves. Within mixed cases, the cut-aware capacity guarantee was 946 versus 1719 global for Chen and 1134 versus 2133 for IrelandQCI. These are sums over different hypothetical links and contracts, not a pooled physical quantity or a monetary saving. The most practically interesting use is a smaller auditable worst-case reserve from sparse authorization interactions and a reproducible rounder respecting changing local quotas.
+
+\subsection{Independent controls and reproducibility}
+Separate controls use rational arithmetic, a different permitted endpoint choice, explicit interval enumeration, and exhaustive small-graph matching. They check 57,760 endpoint cases, 137,992 strict interval inequalities across 3,200 modeled physical links, 4,352 connected-membership pseudoforest cases, 5,821 Hall/exhaustive decisions, 1,020 sharp matching-transversal controls, and 300 release policy-tree comparisons (6,300 observation nodes). Independent full replay of all 306 contracts reproduced the CSV and summary byte-for-byte. The solver is used only to provide feasible integer witnesses, not to certify an infeasibility result from numerical tolerances. All proofs are conditional on the stated model; controls are finite and support rather than replace the proofs. Reproduction commands and raw results are in the public project folder.
+\section{Prior work and boundary of contribution}
+Online allocation, carpool discrepancy and dependent rounding have a substantial literature. Gandhi et al. study randomized dependent rounding with marginal and degree properties \cite{gandhi}. Coppersmith et al. study online balancing in the carpool setting \cite{copper}; Fiat et al. exploit graph-local support in carpooling \cite{fiat}. Liu and Reis consider weighted chairman assignment and flow-based discrepancy \cite{liu}. These are direct conceptual antecedents; neither the endpoint exchange nor the graph orientation is new by itself. In QKD management, Popa and Popescu formulate key forwarding and redistribution using linear programs \cite{popa}; Lauterbach et al. consider changing key supply and buffer-aware relay assistance \cite{lauterbach}, with additional implementation-level comparisons of key delivery interfaces \cite{interfaces}. This paper does not replace network routing or scheduling optimizers. It certifies the conversion of an already feasible fractional plan into whole-unit actions under a contractual observation process. The searched literature did not establish priority for this specific combination of half-open persistent multiway accounts, pointwise quota preservation, and first/last-touched physical-cut saturation certificates; that is not proof of absence, and the work should be evaluated against additional related literature before submission.
+\section{Limitations and next steps}
+The constructed contracts use a fixed finite horizon, fixed physical route incidences and a feasible nonanticipative fractional plan; new labels or observations require an enlarged contract or a conservative universal certificate. The support graph can become dense, where global greedy may be more useful. Strict integer improvements assume genuine integer draws, receipts, capacities and floors in a common unit, with receipts before draws. Real KMS traffic may involve admission control, multiple key sizes, latency, simultaneous endpoint requests, reservations, authenticated synchronization, and route failures; these are outside the present model. The trace need not reveal actual keys, but it can reveal route interactions, so dissemination should follow operational policies. No timing superiority is established; the cut-aware method uses more pair searches. No optical network or field deployment was exercised. Future work should obtain authorized operator traces including demand and key lifecycle state, compare additional history-aware and offline methods, quantify planner scaling and branch-tree compression, and optimize the local pair forest or its orientation subject to multiple physical cut budgets. An independent publication review remains necessary.
+
+\paragraph{Artifact.} Source, reproducible tests, citation metadata, and data provenance: \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/sparse-rounding}{public sparse-rounding project}. Original code MIT; third-party facts/data retain their source terms. This is a research preprint, not a security certification or peer-reviewed venue publication.
+\input{references}
+\end{document}
