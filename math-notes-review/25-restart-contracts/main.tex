@@ -1,0 +1,840 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Does Restart Feedback Save Nonces?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, two-stage allocation, nonce reservation, communication, incomplete reports},pdfsubject={Sharp reservation and message bounds for two waves of work}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Feedback for restart reservations}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries When Does Restart Feedback\\[2pt]Save Nonces?\par}
+\vspace{6pt}
+{\large Sharp reservation and message bounds for two waves of work\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 25 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/25-restart-contracts}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Restart-Contracts.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A coordinator allocates disjoint ranges of sequence numbers to workers in two waves.
+It knows that some lane will deliver in both waves but does not know which lane.
+Up to $h$ first-wave reports can arrive too late to guide the second allocation.
+What is the smallest budget sufficient for $n$ completions?
+
+We prove that equal integer first grants always attain the minimax value.
+One integer threshold and at most two candidate grant sizes suffice.
+For $m=k(k+h)+h$ lanes and $n$ divisible by $2k+h$, the exact budget is
+$(k+h)n$. Fixed grants need $mn$. Thus prompt feedback at square lane counts
+can reduce the reservation by an unbounded factor, despite its zero value in
+the interchangeable-exit model of Paper~21. Reporting only the number of
+successful lanes loses all of that advantage.
+
+We also ask how short a single feedback message can be. At $m=d^2$,
+$n=2d$ and $h=0$, retaining the optimum requires
+$2d\log_2 d-2d\log_2\log d+O(d)$ bits. A nine-lane instance needs exactly
+246 messages. We exercise the decision rules in 820 local worker processes
+using SQLite and AES-256-GCM. They complete 30,751 authenticated round trips
+with 706 controlled postcommit exits. These trials test the allocator under
+a stipulated availability contract. They do not establish that contract in a deployment.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Advance reservation, robust allocation, missing reports,
+covering designs, authenticated encryption.
+
+\section{The information that makes a restart cheaper}
+
+An export service has sixteen execution lanes. Each lane can be assigned
+a batch now and a second batch after a restart barrier. A lane can represent a
+supervised queue with its own execution window. At least one queue has
+capacity reserved for both waves. Its identity is unavailable to the
+planner. A batch that finishes contributes all of its records and a worker
+that exits immediately after obtaining its range contributes none. The
+sequence allocator irrevocably charges each committed range. Suppose the
+job requires 1,024 authenticated operations.
+
+With no feedback, 16,384 positions are necessary in this example.
+With immediate labeled receipts, 4,096 suffice. With as many as four
+receipts pending when the second grants are decided, the exact requirement
+is 6,144. Knowing the exact \emph{number} of first-wave successes, in place
+of the lane identities, takes the budget back to 16,384. A tally and a
+set of names can support radically different actions even though both
+report completed work accurately.
+
+These comparisons require a precise model of service. Fourteen lanes that
+complete the first wave and two different lanes that complete the second
+do not guarantee a common completing lane. On the other hand, a supervisor
+that guarantees at least nine of sixteen lanes in each wave guarantees an
+intersection by counting. Such a contract is stronger than the one analyzed
+here, since it excludes many of the worst cases. The bounds below remain
+sufficient in that stronger setting but may lose necessity. A statistical
+tendency for failures to persist gives no deterministic guarantee.
+
+\paragraph{Where the earlier theorem stops.}
+Paper~21 \cite{prior} treats a budget of interruptions assignable to any
+grant, with a possible lower bound on progress for each interruption.
+A fixed plan then achieves the same worst-case allocation as a scheduler
+receiving complete feedback. The present contract pairs two opportunities
+by a persistent label. An interruption in one wave changes which lanes
+can be the common completing lane. This constraint breaks the
+interchangeability behind the earlier lower bound. We retain the same
+accounting of committed positions. The difference between the results
+comes from the change in admissible histories and the two-wave timing.
+
+\paragraph{Practical scope.}
+A small per-job allocation can come from a coordinator that parcels out
+disjoint ranges and cannot issue another range during a maintenance
+window. These figures are application quotas. They do not alter an
+encryption mode's invocation limits. In a service where another range is
+cheap, the cost of collecting feedback may dominate any reduction in
+reserved volume. The mathematical contribution concerns a resource
+allocation problem above an established encryption interface.
+
+\section{Two waves with a common completing lane}\label{sec:model}
+
+Let $[m]=\{1,\ldots,m\}$, with integers $m,n\ge1$ and $0\le h\le m$. The coordinator first grants
+a positive integer $x_i\le n$ to every lane $i$. All first grants are
+decided before outcomes become available. A second grant $y_i$ is an
+integer between zero and $n$, with zero meaning that the lane is skipped.
+All second grants are decided together. No grant can be returned or
+resized once committed. Ranges issued in separate transactions count as
+one wave if the decisions do not depend on results within that wave.
+
+A history specifies sets $A,B\subseteq[m]$ of lanes able to complete
+their entire grants in waves one and two. A lane outside the corresponding
+set provides no credited progress. The uncertainty set consists of
+\emph{all} pairs satisfying
+\begin{equation}\label{eq:joint}
+                            A\cap B\ne\varnothing.
+\end{equation}
+This includes histories where the only common lane changes identity
+between trials. The predicate on $B$ describes ability to complete a
+positive grant even when a policy happens to skip that lane.
+
+A set $H$ of at most $h$ first reports is pending. The planner receives
+$S=A\setminus H$ and $H$, so it knows the failures outside $S\cup H$.
+The missing positions can be chosen after the first grants are known.
+For any observed $(S,H)$ all completions of that partial report consistent
+with \eqref{eq:joint} remain possible. There is no independent tally of the
+hidden work. A response $y(S,H)$ succeeds if
+\[
+                  x(A)+y(S,H)(B)\ \ge\ n
+\]
+for every compatible history, writing $x(U)=\sum_{i\in U}x_i$ and
+similarly for the second vector. Completions are distinct interchangeable
+units. More than $n$ may be supplied. Persistent application state can
+credit work once the remaining receipts arrive. A contract requiring
+proof of $n$ completions \emph{at the barrier} is different.
+
+The objective $R(m,n,h)$ is the minimum over first grants and response
+functions of the largest possible sum of both granted volumes. An
+unconditional second vector defines the fixed-plan benchmark. For
+$A=B=\{i\}$ any such vector must satisfy $x_i+y_i\ge n$. Summing over
+$i$ proves the lower bound $mn$. The first vector $x_i=n$ attains it.
+The same argument applies if a message only gives $|A|$, since all these
+singleton histories produce the same message. More generally, any response
+that cannot distinguish the singleton reports for different lanes pays
+at least $mn$ in the worst case.
+
+\paragraph{Storage and execution premises.}
+A single trusted allocator advances a monotone cursor under a transaction
+before any admitted encryption. A grant is charged even on immediate exit.
+Different invocations use distinct positions within their assigned ranges.
+No lane ever resumes the abandoned suffix of another invocation. A missing
+receipt is a statement about knowledge, with no authority to reclaim an
+identifier. Operations lacking a confirmed allocation stop. The model
+excludes storage rollback, counter wrap, partial credit and independent
+uncoordinated allocators. Ordinary key management and all applicable
+mode limits remain necessary \cite{rfc,nist}. No assumption on the
+difficulty of a mathematical problem enters our cost proofs.
+
+\section{The least sufficient response}\label{sec:response}
+
+\begin{lemma}\label{lem:response}
+For fixed $x$ and an admissible report, put $g=n-x(S)$. The componentwise
+smallest feasible response is
+\begin{equation}\label{eq:response}
+ y_i=
+ \begin{cases}
+    g_+, & i\in S,\\
+    (g-x_i)_+, & i\in H,\\
+    0, & i\notin S\cup H,
+ \end{cases}
+ \qquad u_+=\max\{u,0\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $i\in S$, choose $A=S$ and $B=\{i\}$. For $i\in H$ choose
+$A=S\cup\{i\}$ and $B=\{i\}$. These histories force the stated lower
+bounds individually. Conversely any real history has a common lane $i$.
+If it is visible, its second grant plus $x(S)$ suffices. If it is hidden,
+the additional amount $x_i$ must already have been supplied for this lane
+to be common. Its smaller second grant then suffices. Every other completion
+can only increase the total.
+\end{proof}
+
+It may look optimistic to subtract $x_i$ for a lane with a missing report.
+The subtraction is local to its own fallback assignment. It gives no credit
+to other lanes. Giving that credit to every response would use an
+unconfirmed completion as a fact. The proof uses it only in the history
+where the same lane is responsible for both stages.
+
+It suffices to maximize the response cost over $|H|=h$. Indeed, hiding a
+further report enlarges the set of compatible histories, so no minimum
+cost can fall. When no positive receipt is visible, a pending position
+is required. We may harmlessly include the formal empty report with
+$S=H=\varnothing$ and response zero in maxima.
+
+\subsection{Reduction to almost equal vectors}
+
+Write $x_{(1)}\le\cdots\le x_{(m)}$ and $L_j=\sum_{i=1}^j x_{(i)}$,
+including $L_0=0$. For fixed $s=|S|$ and $\ell$ charged hidden positions,
+the response cost is the maximum of
+\[
+             (s+\ell)n-(s+\ell)x(S)-x(J),
+             \qquad J\subseteq H,\quad |J|=\ell ,
+\]
+over $\ell=0,\ldots,h$ and $J$, with a floor of zero. To see this,
+expand the positive parts in \eqref{eq:response}. If $g<0$ all
+responses are zero. Otherwise all visible terms can be included and
+we select exactly the positive hidden terms. Maximizing over reports
+now puts the smallest $s$ grants in $S$ and the next $\ell$ in $J$.
+The coefficient on a visible grant is at least that on a hidden one
+whenever $s+\ell\ge1$. Thus the worst cost of $x$ is
+\begin{equation}\label{eq:all}
+ \sum_i x_i+\max_{\substack{0\le s\le m-h\\0\le\ell\le h}}
+ \left\{(s+\ell)n-(s+\ell-1)L_s-L_{s+\ell}\right\}.
+\end{equation}
+The zero term is supplied by $s=\ell=0$.
+
+At fixed total, a vector whose entries differ by at most one maximizes
+all smallest partial sums simultaneously. To verify this, transfer one
+unit from a largest entry to a smallest whenever the difference is at
+least two. The minimum sum over subsets of any fixed size cannot fall.
+For a subset containing only the donor of the two, the original sum
+with the recipient substituted was at least two smaller. The other
+subsets keep their sum or increase it. The transfer strictly decreases
+the sum of squares. At termination, all entries are equal up to one.
+By \eqref{eq:all} such a vector minimizes the worst cost at its total.
+This familiar exchange \cite{tamir} leaves a separate integer question.
+Can a mixture of two adjacent grants improve on both constant choices?
+
+\section{Equal grants are exactly optimal}\label{sec:optimal}
+
+For $0\le s\le m-h$ write $w_s=s(s+h)+h$ and
+\begin{equation}\label{eq:envelope}
+          F(q)=\max_{0\le s\le m-h}
+          \left\{(s+h)n+(m-w_s)q\right\},\qquad 1\le q\le n.
+\end{equation}
+
+\begin{lemma}\label{lem:envelope}
+The equal grant $x_i=q$ has worst cost $F(q)$. One maximizing report
+has the nearest feasible integer to $(n/q-h)/2$ visible successes.
+\end{lemma}
+\begin{proof}
+For fixed $s$ the second-wave maximum is
+$s(n-sq)_+ + h(n-(s+1)q)_+$. When $h=0$, maximizing the raw quadratic
+includes zero at $s=0$. For $h\ge1$, any positive value from a visible
+term with a strictly negative raw hidden term has $s\ge1$. The raw
+second-wave value at $s-1$ then equals
+\[
+              (s-1+h)(n-sq)+(s-1)q\ \ge\ s(n-sq).
+\]
+Zero values cannot improve on $s=0$, whose raw value is $h(n-q)$.
+Therefore removing positive parts before maximizing preserves the result.
+Adding $mq$ gives \eqref{eq:envelope}. The quadratic in $s$ is concave
+and has the indicated vertex. When $h=0$ and $q=n$, use one success
+in place of a formal empty witness.
+\end{proof}
+
+\begin{theorem}[Integer reservation formula]\label{thm:main}
+The minimax budget is $\min_{q\in\{1,\ldots,n\}} F(q)$.
+If $h=m$, this is $mn$. Otherwise set
+\[
+  k=\min\{s:w_s\ge m\},\qquad
+  D=2k+h-\ind\{w_k>m\}.
+\]
+It suffices to test $\max(1,\lfloor n/D\rfloor)$ and $\lceil n/D\rceil$.
+The threshold index can be found in $O(\log(m+1))$ integer comparisons.
+\end{theorem}
+
+\begin{proof}
+We first show that a mixed integer layer cannot improve on both neighboring
+constant vectors. By the preceding exchange, it suffices to consider
+$b$ entries equal to $q$ and $m-b$ equal to $q+1$, where
+$1\le b<m$ and $q<n$. Let $s$ be the \emph{smallest} maximizer in
+\eqref{eq:envelope} at $q$ and $u$ the \emph{largest} at $q+1$.
+
+If $b\ge s$, put the visible successes on $s$ of the low entries. The
+first wave costs $m-b$ more than the constant $q$ vector. Its visible
+contributions to the second-wave raw formula are unchanged. The hidden
+cost can drop by at most $m-b$, one per raised hidden entry. Using
+$\ell=h$ in \eqref{eq:all} proves a price at least $F(q)$.
+
+If $b\le w_u$, compare with the constant $q+1$ vector, placing the $u$
+smallest grants in the visible set and the next $h$ in the pending set.
+Lowering $b$ grants saves $b$ initially. The raw follow-up increases by
+\[
+       (u+h)\min(u,b)+\min\{h,(b-u)_+\}.
+\]
+For $b\le u$ this is at least $b$. For $u<b\le u+h$ the first term
+covers at least $u$ and the second covers $b-u$. For $b>u+h$ the
+increase equals $w_u\ge b$. This gives a price at least $F(q+1)$.
+
+It remains to rule out $w_u<b<s$. This would imply $s\ge w_u+2$ and
+$u<m-h$. Compare each maximizer with its adjacent competitor. The tie
+conventions give strict inequalities
+\[
+             (2w_u+3+h)q\ \le\ (2s-1+h)q<n
+                  <(2u+1+h)(q+1).
+\]
+Using $q+1\le2q$, this is impossible if
+\[
+   2w_u+3+h-2(2u+1+h)=2u^2+2(h-2)u+1+h\ \ge0 .
+\]
+For nonnegative integers the only exception is $u=1,h=0$, which
+requires $5q<n<3q+3$. No positive integer $q$ admits an integer $n$
+in this open interval. This proves the equal-grant assertion.
+
+For the remaining minimization extend \eqref{eq:envelope} to real $q>0$.
+It is convex as an upper envelope of lines. For $h<m$ we have
+$1\le k\le m-h$ since $w_0=h$ and $w_{m-h}\ge m$. If $w_k>m$,
+the adjacent lines $k$ and $k-1$ have opposite slope signs and meet
+at $n/(2k+h-1)$. Both are active there by the quadratic vertex formula.
+If $w_k=m$, its zero-slope line is active at $n/(2k+h)$. Each point
+is a global real minimum. Round to its neighbors within the permitted
+interval. For $h=m$ the only line has value $mn$.
+\end{proof}
+
+\begin{corollary}\label{cor:family}
+For integers $k\ge1$, $h\ge0$ and $t\ge1$, let
+\[
+              m=k(k+h)+h,\qquad n=(2k+h)t .
+\]
+The exact budget is $(k+h)n$, attained by the common grant $t$.
+When $h=0$ this gives a fixed-to-adaptive ratio of $\sqrt m$.
+\end{corollary}
+\begin{proof}
+The $k$th line has zero slope and is active at $t$.
+\end{proof}
+
+The lower bound has a simple interpretation in this family. Select $k$
+visible and $h$ pending lanes uniformly without replacement. In the raw
+cost each visible first grant saves $k+h$ units of follow-up per unit
+and each pending grant saves one. The expected saving per first unit
+is $[k(k+h)+h]/m=1$, exactly its cost. Thus a report exists charging
+at least $(k+h)n$ regardless of how the initial volume is distributed.
+This averaging argument supplies a direct second proof of the lower
+bound with no rounding or symmetry assumption.
+
+\subsection{A service threshold in sixteen lanes}
+
+\begin{table}[ht]
+\centering
+\caption{Exact plans for 1,024 operations on sixteen lanes. The final
+column gives unused positions in a 6,144-position allocation. Negative
+entries quantify the shortfall.}
+\label{tab:curve}
+\begin{tabular}{rrrrrr}
+\toprule
+Late limit $h$ & Grant & Visible $s$ & First volume & Total & Slack\\
+\midrule
+0&128&4&2,048&4,096&2,048\\
+1&128&4&2,048&4,480&1,664\\
+2&146&3&2,336&4,974&1,170\\
+3&128&3&2,048&5,504&640\\
+4&128&2&2,048&6,144&0\\
+5&128&2&2,048&6,784&$-640$\\
+8&113&1&1,808&9,103&$-2,959$\\
+12&79&0&1,264&12,604&$-6,460$\\
+16&1&0&16&16,384&$-10,240$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The minimum price increases weakly as more reports may be missing, by
+inclusion of the uncertainty sets. A selected optimal grant need not
+be monotone. Table~\ref{tab:curve} gives an operational stopping rule.
+At most four reports may remain late if the quota is 6,144. A fifth
+moves the minimum above the quota. A planner that can wait for additional
+reports must still account separately for any lost execution time.
+If waiting changes the second-wave capacity, the two decisions cannot
+be optimized separately using this table.
+
+At $h=4$, a report with two positive and four pending lanes leaves a
+visible gap of 768. Each of the two receives 768. Each pending lane
+receives 640. An otherwise tempting policy would send 768 to all six,
+raising the total at this report to 6,656. The unnecessary 512 positions
+come from paying four times for 128 units of progress guaranteed precisely
+when those pending lanes serve as the common lane.
+
+\section{How many messages preserve the optimum?}\label{sec:code}
+
+Suppose a collector observes $A$ completely but can send only one
+fixed-width message to the second allocator. The response depends
+solely on that message and public parameters. The collector cannot see
+$B$. We allow arbitrary encoding, including different success counts
+sharing the same message. There is no separate count or side channel.
+We study $m=d^2$, $n=2d$, $h=0$ for $d\ge2$. Corollary~\ref{cor:family}
+gives budget $2d^2$.
+
+\begin{lemma}
+Any policy attaining this budget must give one unit to every lane
+initially. It can spend at most $d^2$ additional positions
+on each report.
+\end{lemma}
+\begin{proof}
+With first volume $T$, the sum $L_d$ of the smallest $d$ grants is
+at most $dT/m$, with strict inequality for a nonconstant vector since
+$d<m$. Even full information requires at least $T+d(n-L_d)$, strictly
+above $dn=2d^2$ if the vector is nonconstant. For a constant $q\ge2$
+use $s=d-1$ in \eqref{eq:envelope}. Its line exceeds $dn$ by
+$(2d-1)q-2d>0$. Thus only $q=1$ works.
+\end{proof}
+
+For each nonempty $A$ of size $s<2d$, a vector $y$ covers the report
+exactly when every $i\in A$ has $y_i\ge2d-s$. Larger reports need no
+response. Let $M_d$ be the fewest different response vectors covering
+every report at the optimum. Write $C(v,b,s)$ for the minimum number
+of $b$-subsets of $[v]$ whose union of families of $s$-subsets includes
+every $s$-subset of $[v]$. Put
+\[
+           b_s=\left\lfloor\frac{d^2}{2d-s}\right\rfloor,\qquad
+           G_s=\binom{d^2}{s}\bigg/\binom{b_s}{s}.
+\]
+Here $b_s\ge s$ by $(d-s)^2\ge0$ and $b_s\le d^2$.
+
+\begin{lemma}\label{lem:cover}
+The following bounds hold.
+\[
+ \max_{1\le s<2d}G_s\le
+ \max_{1\le s<2d} C(d^2,b_s,s)\le M_d\le
+ \sum_{s=1}^{2d-1} C(d^2,b_s,s).
+\]
+\end{lemma}
+\begin{proof}
+For a fixed $s$ each vector can afford to spend $2d-s$ or more on at
+most $b_s$ positions. Enlarge these position sets to size $b_s$ to
+obtain a covering design. Counting covered $s$-sets gives $G_s$.
+Conversely any block of such a design gives a legal response by spending
+$2d-s$ on that block. Using separate designs for each $s$ suffices.
+Larger reports can use any label.
+\end{proof}
+
+This is the covering argument underlying asymmetric string guessing
+\cite{boyar} with a different size allowance. Here the admissible block
+size varies reciprocally with the unsatisfied demand. It is the variation
+of this allowance across layers that determines the second-order term.
+
+\begin{theorem}\label{thm:bits}
+As $d$ tends to infinity the least fixed message width at optimal
+reservation cost is
+\[
+       \left\lceil\log_2 M_d\right\rceil
+          = 2d\log_2 d-2d\log_2\ln d+O(d).
+\]
+\end{theorem}
+\begin{proof}
+Set $r=2d-s$. Since
+$G_s\ge(d^2/b_s)^s\ge r^s$, taking $r=\lceil d/\ln d\rceil$ gives
+the claimed lower bound after taking logarithms. For the upper bound,
+draw blocks independently and uniformly. Each particular $s$-set is
+covered in one trial with probability $1/G_s$. After
+$\lceil G_s(1+\ln\binom{d^2}{s})\rceil$ trials the expected number
+left uncovered is less than one. Thus taking the logarithm of the sum
+in Lemma~\ref{lem:cover} costs only $O(\ln d)$ beyond the largest
+$\ln G_s$. This argument is existential and need not yield an efficient
+code construction.
+
+Use $\binom{v}{s}\le(ev/s)^s$ and $\binom{b}{s}\ge(b/s)^s$.
+The floor in $b_s$ loses at most a factor two, giving
+$\ln G_s\le(2d-r)\ln(2er)$. Set $L=\ln(d/\ln d)$. For
+$r\le d/\ln d$ the bound is at most $2dL+O(d)$. Otherwise write
+$r=x d/\ln d$ with $x>1$. For large $d$, $\ln r\ge(\ln d)/2$.
+Consequently
+\[
+       (2d-r)\ln r\le 2d L+d(2\ln x-x/2)\le 2dL+O(d).
+\]
+Changing the base of logarithms proves the assertion.
+\end{proof}
+
+At the peak reservation layer $s=d$ alone the number of messages must
+be at least $\binom{d^2}d$, since $b_d=d$. Its logarithm has leading
+term $d\log_2 d$, only half the leading term in
+Theorem~\ref{thm:bits}. Provisioning feedback based only on histories
+that maximize reserved volume can therefore miss the leading scale of
+the information requirement. The optimal width still grows sublinearly
+in the $d^2$ positions of a full receipt bitmap.
+
+\subsection{Nine lanes in a byte}\label{sec:byte}
+
+\begin{theorem}
+For $d=3$ exactly $M_3=246$ messages are necessary and sufficient.
+\end{theorem}
+\begin{proof}
+There are nine lanes, six required completions and nine follow-up positions.
+At sizes $2,3,4$ the respective demands per member are $4,3,2$. A vector
+cannot serve two distinct reports at any one of these sizes, since their
+union would cost at least $12,12,10$, respectively. To serve two different
+sizes the lowest joint cost occurs for nested sets. For sizes $(2,3)$,
+$(2,4)$ and $(3,4)$ those costs are $11,12,11$. Thus all
+$\binom92+\binom93+\binom94=36+84+126=246$ reports require distinct
+messages.
+
+Start with the minimal vectors for these reports. Each initial pair vector has one spare
+unit. In a cyclic numbering, use the vector for $\{i,i+1\}$ to serve
+singleton $\{i\}$ too, by raising its $i$th entry from four to five.
+Triples need no adjustment. Each four-set has one spare unit. Match every
+four-set to a containing five-set and put its spare unit on the additional
+element. Such a matching exists since every four-set has five possible
+partners and every five-set has five eligible four-sets. Any family of
+four-sets therefore has at least as many candidate partners as members,
+by counting incidences. Hall's marriage theorem gives a matching and the
+two sides are equal in size. This covers all five-sets. Any report of at
+least six successes can reuse an existing message, completing the cover.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Response vectors at $m=9,n=6$. A paid position is one additional
+authorized sequence value. The one-byte identifier is the payload only.}
+\begin{tabular}{lrrrl}
+\toprule
+Base report & Labels & Per member & Spare & Additional use\\
+\midrule
+Pair &36&4&1&Nine singletons by cyclic assignment\\
+Triple &84&3&0&None required\\
+Four-set &126&2&1&126 five-sets by matching\\
+\midrule
+Total &246&&&All 511 nonempty masks covered\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A byte can therefore replace the nine-bit bitmap at this budget. Its
+index is meaningful only relative to the same lane ordering, codebook
+and epoch. It is neither a receipt authentication mechanism nor a compact
+proof that the common-lane premise held. The collector must receive the
+original receipts. Only its outgoing message is compressed. If avoiding
+unnecessary second work after the target is met is important, the byte
+has ten spare labels, so a dedicated stop label fits. The 246-label
+extremal result permits excess work and the supplied implementation
+reuses an ordinary label on completed reports.
+
+\subsection{When a work total can reveal identities}
+
+The fixed $mn$ lower bound for a count referred to the number of lanes
+that delivered. For an equal first grant the work total determines exactly
+that same count. Unequal grants can turn a work total into a substantially
+different signal. Consider $m=d^2$ and $n=2dt$ with $t\ge 2^m$.
+For mathematical clarity number lanes $0,\ldots,m-1$ and take
+$x_i=t+2^i$. The exact work total satisfies
+\[
+                    x(A)\bmod t=\sum_{i\in A}2^i.
+\]
+No wrap occurs in the sum on the right. Its binary expansion reveals
+the full set. Compared with equal first grants of $t$, the extra initial
+volume is $2^m-1$, while the minimal response at every set can only
+decrease. Thus a single exact work total gives a policy with budget
+at most $dn+2^m-1$ in this regime. At $d=2,t=16$ the initial grants
+are $17,18,20,24$. They use 79 positions. At a pair the worst response
+costs $2(64-17-18)=58$, exceeding the singleton maximum of 47 and
+the triple maximum of 27. This gives 137 positions against the fixed
+256 and the full-receipt optimum of 128.
+
+This observation has two limits. The required grants can be enormous and
+the count itself can consume many bits. It offers no compression claim.
+It also means that calling a report an aggregate does not by itself say
+what it reveals about the participating lanes. Do not expose a detailed
+total on the assumption that individual service histories cannot be
+deduced. The example distinguishes two measurement contracts. It is unsuitable as a production encoding.
+
+\section{An allocator under contention}\label{sec:lab}
+
+The supplied local lab uses an isolated SQLite database and a fresh
+AES-256-GCM test key per trial. The parent launches a separate process
+for every positive grant. Before launching a wave it holds a write
+transaction. Each child tries an immediate write transaction with zero
+wait, checks that it returns \texttt{SQLITE\_BUSY} and signals readiness.
+The parent waits for all signals, releases its transaction and makes
+the test key available over local pipes. A child retries with a bounded
+busy timeout, reads the current cursor and advances it by its grant.
+It records stage, lane and both endpoints in the same transaction. Only
+a confirmed commit permits an invocation. This arrangement forces an
+actual lock encounter for every child. One such encounter is intentional
+and carries no information about naturally occurring lock rates.
+
+The database uses write-ahead logging and the \texttt{FULL} synchronous
+setting. These are documented interfaces \cite{sql,wal,sync}. On every
+controlled exit the worker terminates immediately after its confirmed
+reservation, without closing SQLite through the application. A successful
+worker uses each assigned position once for encryption, then opens the
+result and compares the exact bytes. Its 12-byte nonce consists of the
+four-byte fixture label \texttt{R025} and the eight-byte big-endian
+position. Associated data identifies stage and lane. Each 56-byte message
+contains a random 48-byte prefix generated per worker and the eight-byte
+position. A successful receipt is emitted only after all local opens
+match. The fixture follows the ordinary PyCA authenticated-encryption
+interface \cite{pyca}.
+
+After each wave the parent reopens the database and sorts committed
+intervals by starting position. It checks contiguity, uniqueness, grant
+lengths, expected lane membership and the terminal cursor. The transaction
+order may differ between runs. The program neither assumes the lane order
+is the lock order nor saves the order in the released evidence. Failed
+workers count against the entire committed reservation. Any unexpected
+exit, missing receipt, unexpected lock outcome or failed comparison
+aborts the run. A hidden receipt in this lab is a successful or absent
+output deliberately masked at the reporting boundary. The parent retains
+the full test truth for auditing.
+
+\subsection{How the cases were selected}
+
+For every $h=0,\ldots,16$, the planner constructs one worst-cost report
+at $m=16,n=1,024$. If it contains a visible success we choose its first
+such lane as the only second-wave success, with all pending lanes
+unproductive in wave one. If the report contains a pending lane we
+also run the history where the first pending lane completes both waves,
+with every other pending lane unproductive. These histories instantiate
+the two distinct lower bounds in Lemma~\ref{lem:response}. This yields
+30 trials. Five further trials take the first $s$ lanes for
+$s=1,\ldots,5$ at $m=9,n=6$, convey the corresponding label and use its
+response vector. The first four- and five-set witnesses need not share
+a label because the matching chooses partners by a deterministic search.
+
+\begin{table}[ht]
+\centering
+\caption{Observed counts per local campaign. Every started worker encountered
+the deliberate parent lock once before receiving its grant.}
+\label{tab:lab}
+\begin{tabular}{lrrrrr}
+\toprule
+Cases & Trials & Workers & Exits & Reserved & Exact opens\\
+\midrule
+Sixteen-lane delay limits &30&758&664&275,912&30,720\\
+Nine-lane code &5&62&42&90&31\\
+\midrule
+Combined &35&820&706&276,002&30,751\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two campaigns with freshly generated inputs produced identical summary
+rows. Each processed 1,722,056 plaintext bytes. The final five-set
+history delivered seven operations for a six-operation target because
+the selected common lane was also a member of the matched four-set.
+This is permitted oversupply. The CSV preserves it. The sixteen-lane
+trials all delivered exactly the target. They are deliberately close to
+the contractual boundary. The ratio of committed volume to successful
+operations in this table is unsuitable for estimating ordinary demand.
+
+\paragraph{Two indistinguishable reports.}
+Trials 7 and 8 have the same two visible successes and four missing
+receipts at $h=4$. The visible-common history delivered 256 then 768.
+The hidden-common history delivered 384 then 640. Both reserved 6,144.
+A policy using the actual historical count of 384 to reduce the next
+visible assignment would rely on information absent from the common
+report. The lab keeps these two rows separate so that the comparison
+can be replayed directly.
+
+\section{Independent checks and replication}
+
+The offline verifier uses only the Python standard library. It enumerates
+all nonempty first and second availability sets with nonempty
+intersection, followed by every allowed mask of pending positions.
+It groups these histories by the actual report string. For each initial
+grant vector and report the cases with one available second lane impose
+individual lower bounds. The checker takes their maxima without applying
+the response formula. It then confirms every feasible history directly.
+For one or two lanes it also enumerates every possible follow-up vector.
+This order of calculation avoids the sorted-sum and integer envelope
+arguments in the planner.
+
+\begin{table}[ht]
+\centering
+\caption{Offline checks. Counts in different rows have different units.}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Calculation & Cases\\
+\midrule
+Parameter triples, $m\le4$, $n\le5$, all delay limits &70\\
+Positive first vectors across those triples &5,990\\
+State and pending-set combinations before crossing with vectors &45,995\\
+Separate sweep of all equal grants and visible counts &8,569\\
+Closed-family identities, including large integer targets &1,044\\
+Nine-lane nonempty first masks &511\\
+Incompatible pairs in the message lower bound &30,135\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The equal-level sweep covers $m=1,\ldots,19$, $n=1,\ldots,41$ and
+all $h$. It uses the original positive parts at every feasible success
+count. The family check uses $k=1,\ldots,29$, $h=0,\ldots,11$ and
+$t\in\{1,17,10^{16}\}$. Large values are planner arithmetic only.
+The message test computes the coordinatewise maximum required to serve
+each pair of reports at sizes two through four and checks that its cost
+exceeds nine. The saved ledger summaries are recomputed from the trial
+contracts. They cannot independently demonstrate that the encryption
+library ran. A separate execution of the lab repeats those calls.
+
+\paragraph{Commands.}
+Run in this paper's directory with Python 3.11 or later. The live fixture
+additionally requires PyCA cryptography and a POSIX system supporting
+local process pipes, SQLite WAL and the tested selector behavior.
+The recorded environment was Python 3.12.14, SQLite 3.53.1,
+cryptography 50.0.2 and macOS 15.6.
+\begin{verbatim}
+python3 -B planner.py 16 1024 4
+python3 -B messages.py
+python3 -B verify.py
+python3 -B lab.py new-trial
+cmp data/observations.csv new-trial/observations.csv
+\end{verbatim}
+The output directory must be new. The planner returns a worst report and
+optionally prices a supplied one. In \texttt{frontier.csv} we sweep five
+lane counts and three targets over all permitted late-report limits.
+Do not run the fixture with production key material. It is designed only
+for freshly generated data on the local host.
+
+\section{Adoption criteria and limits}
+
+\paragraph{Obtain a defensible overlap guarantee first.}
+If a service can supply a different nonempty set in each wave with no
+overlap, a singleton in each yields constraints on every ordered pair
+of lanes. A first grant observed to succeed gives no reason to favor the
+same second lane. Our response rule can fail under that weaker premise.
+For example with nine initial grants of one, just one first success and
+a different single second success, sending the remaining five positions
+only to the first success delivers one. The model assumes a shared
+capacity commitment across the two waves.
+
+\paragraph{Separate task availability from receipt availability.}
+A completed batch may have a delayed receipt while its work remains
+available. If the work itself disappears, treating the lane as
+successfully completed can overstate the guarantee. The same applies to
+partial writes that cannot be used until an entire object is committed.
+A production service needs its own rule defining exactly when the
+application accepts each unit and how deferred receipts are reconciled.
+A replay of the fixture measures neither object durability nor final
+delivery to an external client.
+
+\paragraph{Keep the failure boundary explicit.}
+The process experiment uses isolated workers on one host, a live parent
+and a database that remains available. The parent controls the lock
+and determines the success masks. It does not simulate physical power
+loss, storage rollback, lost key state, cross-region failover, failure
+during the transaction itself or synchronization between independent
+allocators. Partial execution followed by an exit can consume a prefix
+even when no application progress is credited. The full range must still
+be charged and abandoned. This conservative accounting can be used with
+a binary service rule if the common completing lane remains guaranteed.
+
+\paragraph{Assign a price to the communication.}
+When the caller can cheaply ask for more sequence positions, transmitting
+and authenticating fine-grained receipt information may be a net loss.
+At $m=16,n=1,024$, a business case for a labeled report must value the
+saved quota against the cost of waiting, reading and validating it.
+The 246-label result assumes a shared codebook and trusted association
+with the correct campaign. A compact payload alone supplies neither
+ordering nor authenticity. If the mapping between lanes changes on
+restart, reject a stale report. Under no circumstances does eliminating
+a label from the second plan restore its first range for reuse.
+
+\section{Relation to earlier results and open questions}
+
+Advance storage of a future nonce and restart-aware sequence advances
+are established techniques \cite{rfc,oscore}. The new question is how
+a joint service guarantee interacts with irrevocable charges. In robust
+optimization, static and adaptive policies under coefficient uncertainty
+are compared by Awasthi, Goyal and Lu \cite{ag}. Vayanos, Georghiou and
+Yu \cite{ddid} explicitly address how revealed information constrains
+later actions. Our uncertainty is a finite family of service masks,
+with the revealed part specified externally and the second wave subject
+to an integer cost. The exchange argument belongs to the established
+theory of balancing \cite{tamir}. Our additional step excludes a mixed
+layer that improves on both adjacent equal plans.
+
+Covering designs are classical \cite{gkp}. Boyar and coauthors
+\cite{boyar} connect them to feedback requirements for asymmetric
+string guessing. Their argument is a close precedent for
+Lemma~\ref{lem:cover}. The candidate contribution here is the induced
+reciprocal allowance, its bit scaling and the cross-size sharing needed
+for the exact nine-lane count. The literature review is targeted.
+Priority and generality beyond these assumptions remain open.
+This AI-assisted working paper awaits author and independent review.
+
+Two questions follow directly. If at least $r>1$ lanes are guaranteed
+to complete both waves, an individual second coordinate need not cover
+the entire residual. The least response may cease to be componentwise
+unique. Also, when overlapping guarantees hold only in a hierarchy of
+service classes, the critical second grants may be associated with
+different classes in different histories. A useful extension would
+identify exactly which of these contracts still admit a single
+integer grant level and when additional feedback can justify its cost.
+
+\begin{thebibliography}{99}\small
+\bibitem{prior} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/21-nonce-reservations}{How Many Nonces Must a Restartable Writer Reserve?}
+Working paper 21, 2026.
+\bibitem{rfc} D. McGrew.
+\href{https://www.rfc-editor.org/rfc/rfc5116.html#section-3.1}{An Interface and Algorithms for Authenticated Encryption}.
+RFC 5116, Section 3.1, 2008.
+\bibitem{nist} M. Dworkin.
+\href{https://csrc.nist.gov/pubs/sp/800/38/d/final}{Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC}.
+NIST SP 800-38D, 2007.
+\bibitem{tamir} A. Tamir.
+\href{https://www.math.tau.ac.il/~atamir/least_95.pdf}{Least Majorized Elements and Generalized Polymatroids}.
+Mathematics of Operations Research, 1995.
+\bibitem{sql} SQLite.
+\href{https://www.sqlite.org/lang_transaction.html}{Transaction}. Immediate transactions and writer serialization.
+\bibitem{wal} SQLite.
+\href{https://www.sqlite.org/wal.html}{Write-Ahead Logging}. Concurrency and single-writer behavior.
+\bibitem{sync} SQLite.
+\href{https://www.sqlite.org/pragma.html#pragma_synchronous}{Synchronous pragma}. WAL durability settings.
+\bibitem{pyca} PyCA.
+\href{https://cryptography.io/en/latest/hazmat/primitives/aead/}{Authenticated encryption}. AESGCM interface.
+\bibitem{oscore} G. Selander et al.
+\href{https://www.rfc-editor.org/rfc/rfc8613.html#appendix-B.1.1}{Object Security for Constrained RESTful Environments}.
+RFC 8613, Appendix B.1.1, 2019.
+\bibitem{ag} P. Awasthi, V. Goyal and B. Lu.
+\href{https://optimization-online.org/2014/12/4706/}{On the Adaptivity Gap in Two-stage Robust Linear Optimization under Uncertain Constraints}.
+Manuscript, updated 2015.
+\bibitem{ddid} P. Vayanos, A. Georghiou and H. Yu.
+\href{https://arxiv.org/abs/2004.08490}{Robust Optimization with Decision-Dependent Information Discovery}.
+arXiv:2004.08490.
+\bibitem{gkp} D. Gordon, G. Kuperberg and O. Patashnik.
+\href{https://arxiv.org/abs/math/9502238}{New constructions for covering designs}. 1995.
+\bibitem{boyar} J. Boyar, L. M. Favrholdt, C. Kudahl and J. W. Mikkelsen.
+\href{https://arxiv.org/abs/1408.7033}{The Advice Complexity of a Class of Hard Online Problems}.
+arXiv:1408.7033, Section 3.1.
+\end{thebibliography}
+\end{document}

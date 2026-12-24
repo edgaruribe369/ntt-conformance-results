@@ -2,7 +2,7 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-This collection contains twenty-four numbered working papers, a combined checkpoint study and a companion to Paper 17. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+This collection contains twenty-eight numbered working papers, a combined checkpoint study and a companion to Paper 17. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
 
 ## Information sufficiency under resource constraints
 
@@ -13,6 +13,26 @@ The program connects the five priority studies below. Paper 17 gives the exact s
 **[Companion to 17 · What Does a Recovery Total Tell Us?](17-finite-telemetry/live/main.pdf)** · 16 pages · [Live service, data and proof checks](17-finite-telemetry/live/) · [Verify both runs](verify-live.py)
 
 The total can be retained at the minimum state count exactly when all classes allow the same number of misses. Ordinary binary addition sometimes needs one extra bit. Two local runs cover 24,000 generated encrypted records. In the repeat two cohorts each had 791 timely successes in 800 attempts and gave opposite quota decisions.
+
+## Encryption infrastructure and matrix theory
+
+[Check Papers 25–28 offline](verify-contracts.py) · [Evidence and replication guide](FIELD-VALIDATION.md) · 51 pages · AI-assisted working papers pending author and independent review
+
+**[28 · How Many Counters Choose an Encrypted Storage Layout?](28-layout-rank/main.pdf)** · [Tools and observations](28-layout-rank/) · [Prior work](28-layout-rank/PRIOR-WORK.md)
+
+For a 128-page model, 1,799 linear measurements select a cheapest layout for any prescribed count from 10 through 113. The optimized 16-chunk layout saved 43.97% of encrypted input on two training groups and 0.73% on held-out queries.
+
+**[27 · Can One Cache Meet Every Proof Budget?](27-proof-contracts/main.pdf)** · [Tools and observations](27-proof-contracts/) · [Prior work](27-proof-contracts/PRIOR-WORK.md)
+
+On a 441-entry manifest, six proof limits each attainable with 64 cached digests require 139 when combined. Meeting every individually optimized batch limit requires 145. A local signature fixture checks 2,205 batches.
+
+**[26 · When Should Encrypted Storage Use Equal Chunks?](26-range-contracts/main.pdf)** · [Tools and observations](26-range-contracts/) · [Prior work](26-range-contracts/PRIOR-WORK.md)
+
+Three sharp thresholds describe when equal chunks become optimal under uncertain demand. In 10,368 encrypted SQLite executions, retaining just the last chunk matched full query caching and reversed one layout ranking.
+
+**[25 · When Does Restart Feedback Save Nonces?](25-restart-contracts/main.pdf)** · [Tools and observations](25-restart-contracts/) · [Prior work](25-restart-contracts/PRIOR-WORK.md)
+
+With at least one lane able to complete both waves, timely labeled reports cut a 16-lane reservation from 16,384 to 4,096 positions. Reporting only the number of successes loses this gain. A local SQLite trial exercises 820 workers.
 
 ## Cryptography in running systems
 
@@ -289,6 +309,30 @@ Endpoint counts suffice for workload pricing. A separate bound covers every alig
 
 Unequal blocks reduce the worst batch cost but can raise the cost of single records and contiguous windows.
 
+## 25. When Does Restart Feedback Save Nonces?
+
+[PDF, 13 pages](25-restart-contracts/main.pdf) · [Run the experiment](25-restart-contracts/) · [Check the math](25-restart-contracts/verify.py) · [Prior work](25-restart-contracts/PRIOR-WORK.md)
+
+A shared completion guarantee across waves gives timely identities value. Late reports erode the advantage.
+
+## 26. When Should Encrypted Storage Use Equal Chunks?
+
+[PDF, 13 pages](26-range-contracts/main.pdf) · [Run the experiment](26-range-contracts/) · [Check the math](26-range-contracts/verify.py) · [Prior work](26-range-contracts/PRIOR-WORK.md)
+
+The universal switch to equal widths depends on which requests are possible. Caching can reverse an uncached choice.
+
+## 27. Can One Cache Meet Every Proof Budget?
+
+[PDF, 14 pages](27-proof-contracts/main.pdf) · [Run the experiment](27-proof-contracts/) · [Check the math](27-proof-contracts/verify.py) · [Prior work](27-proof-contracts/PRIOR-WORK.md)
+
+Independent optimizations can substantially understate the joint storage requirement. The solver prices both a larger cache and a relaxed bandwidth limit.
+
+## 28. How Many Counters Choose an Encrypted Storage Layout?
+
+[PDF, 11 pages](28-layout-rank/main.pdf) · [Run the experiment](28-layout-rank/) · [Check the math](28-layout-rank/verify.py) · [Prior work](28-layout-rank/PRIOR-WORK.md)
+
+One fewer measurement is required to choose an optimum than to report every price. One more scalar extends the price report across chunk counts.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -300,6 +344,7 @@ The entropy paper rounds the trace-distance thresholds to three significant digi
 Run the following from this directory with Python 3.11 or later, without optimization. Testing needs only the standard library.
 
 ```sh
+python3 -B verify-contracts.py # papers 25–28, SQLite, proof limits and exact ranks
 python3 -B verify-crypto.py    # papers 21–24, local observations and mathematical checks
 python3 -B verify-interop.py   # paper 20, interoperability matrices and grouped losses
 python3 -B verify-repeat.py    # paper 19, calendar proofs, records and partial reports
@@ -352,6 +397,10 @@ tectonic 21-nonce-reservations/main.tex
 tectonic 22-signed-approvals/main.tex
 tectonic 23-encrypted-ranges/main.tex
 tectonic 24-archive-proofs/main.tex
+tectonic 25-restart-contracts/main.tex
+tectonic 26-range-contracts/main.tex
+tectonic 27-proof-contracts/main.tex
+tectonic 28-layout-rank/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Initial literature comparison](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)

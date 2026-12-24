@@ -1,0 +1,739 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Many Counters Choose an Encrypted Storage Layout?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, matrix rank, storage telemetry, query costs, decision sufficiency},pdfsubject={The exact rank of query costs with authenticated chunk reuse}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Choosing layouts from linear reports}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries How Many Counters Choose an\\[2pt]Encrypted Storage Layout?\par}
+\vspace{6pt}
+{\large The exact rank of query costs with authenticated chunk reuse\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 28 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/28-layout-rank}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Layout-Rank.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+When an encrypted file is read in chunks, a query that needs multiple pages
+from the same chunk can pay for it once. Page counts alone then lose
+information. We ask how many fixed rational linear measurements of a
+workload are necessary to select \emph{one} cheapest layout, with no
+requirement to report its cost. Workloads have arbitrary nonnegative
+integer multiplicities. Layouts partition $n$ ordered pages into exactly
+$k$ intervals of width at most $M$.
+
+Let $E$ count the intervals occurring in a feasible layout and $V$ the
+possible boundary positions. We give an explicit integer $c$ for which
+all prices require $E-V+2-c$ measurements and selection requires
+exactly one fewer. A mixture over page sets makes every layout tie while
+giving each nonempty query positive weight. This allows the selection
+lower bound even for nonlinear decoders and arbitrary tie breaking.
+
+With 128 pages and $M=16$, the same 1,799 numbers select an optimum
+for every prescribed count from 10 to 113. One more number prices all
+layouts at a single count and one further number transfers prices across
+counts. We check the rank by two types of elimination. In a local
+SQLite experiment, 16 chunks optimized for two query groups use 43.97\%
+fewer encrypted input bytes there than equal 16-chunk storage. Equal
+32-chunk storage uses slightly fewer bytes still. All 87,150 calls in
+the encrypted trials match the reference bytes.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Matrix rank, workload summaries, storage layouts,
+interval prices, decision sufficiency, authenticated reads.
+
+\section{What must a storage team remember?}
+
+Suppose a service collects read statistics for a month. It plans to
+repackage a read-only database and must decide where to place
+authenticated chunk boundaries. The service can compute a fixed set of
+counters as queries finish. It would like to discard individual query
+histories and still choose the best layout later, even if the metadata
+budget changes. Three questions have different answers. Can the team
+choose one cheapest layout? Can it quote an exact price? Can it use the
+same data to compare a different number of chunks?
+
+In Paper~23 \cite{p23} each contiguous read incurs its own charge.
+Paper~26 \cite{p26} studies distribution changes and also measures
+what happens if the reader retains authenticated chunks until the end
+of a query. The latter change is consequential. For instance, a header
+read and a full read of the first page can produce two calls at the
+database interface but only one authenticated open. A query may next
+read a distant page without touching anything between. A histogram
+cannot in general detect which calls can share a chunk.
+
+Our problem is a linear measurement question about costs in the
+application. It uses no assumption about the distribution of ciphertext
+bytes or the difficulty of any cryptographic problem. The formal
+resource is the number of exact scalar counters. An entry can grow
+with the workload. Storage in bits, update time, privacy and tolerance
+to a missing counter are distinct resources. A counter can disclose
+sensitive information about usage. The constructions below do not
+supply a privacy guarantee.
+
+\paragraph{Main result in operational terms.}
+At the dimensions of the live fixture, exact selection with 16 chunks over arbitrary page sets and unbounded multiplicities requires 1,799 counters. The 384 observed queries alone do not imply this lower bound. Quoting every price at that count needs 1,800.
+The same selection report works if the team later chooses to use 32
+chunks. One additional signed scalar on top of the pricing report then
+suffices to compare any two chunk counts. The result is a worst-case
+guarantee over a family of workloads. For a short history, saving a
+compressed list of requests could easily cost less than keeping the
+counters.
+
+\section{The query-price matrix}\label{sec:model}
+
+Positions start at zero. A layout partitions $[0,n)$ into $k$ adjacent
+integer intervals of lengths between 1 and $M$, with
+$1\le M\le n$ and $k\le n\le kM$. Let $\mathcal L$ denote the layouts.
+Let $\mathcal I$ be the set of intervals occurring in at least one
+layout, and $\mathcal X$ the set of possible endpoints, including $0,n$.
+Set $E=|\mathcal I|$, $V=|\mathcal X|$. These sets are simple to
+compute. Writing $u(x)=\lceil x/M\rceil$,
+\begin{align}
+ x\in\mathcal X &\iff 0\le x\le n,\quad u(x)+u(n-x)\le k,\\
+ [a,b)\in\mathcal I &\iff 0\le a<b\le n,\quad b-a\le M,\quad
+ u(a)+u(n-b)\le k-1\le a+n-b .
+\end{align}
+Indeed, the feasible numbers of chunks covering a width $w$ are all
+integers from $u(w)$ through $w$, including zero at $w=0$. Add the
+ranges on the two sides of a forced endpoint or interval.
+
+A query is a nonempty set $S$ of pages. Let $z_S$ be its multiplicity.
+A file has a positive integer charge $p$ per page and a positive
+integer charge $h$ per touched chunk. All pages in a touched chunk are
+authenticated together before any part is returned. Each distinct chunk
+is charged once per query. Between queries the reader starts over.
+Define
+\[
+ H_I(z)=\sum_{S:S\cap I\ne\varnothing}z_S,\qquad
+ X_I(z)=(p|I|+h)H_I(z),\qquad
+ L_C(z)=\sum_{I\in C} X_I(z).
+\]
+Let $A$ be the zero-one layout by interval incidence matrix, $B$ the
+interval by nonempty set intersection matrix, and $W$ the diagonal
+matrix of charges. The complete price map is $L=AWB$. All ranks in
+the paper are over the rationals unless specified otherwise.
+
+A report of dimension $d$ is $Rz$ for a fixed rational matrix $R$
+with $d$ rows. A decoder can use the model parameters and the report.
+It receives no extra counters for free. It may be nonlinear. It must
+work for every finite workload, with no common upper bound on
+multiplicities. The selection task accepts any one minimizing layout,
+including when several tie. All counters here may be signed.
+
+\subsection{A four-page failure of a page histogram}
+
+For four pages with $p=4096$, $h=16$, $k=2$, $M=3$, compare
+\[
+ \mathcal A=(\{0\},\{0\},\{1,2\}),\qquad
+ \mathcal B=(\{0\},\{2\},\{0,1\}).
+\]
+Both give the page counts $(2,1,1,0)$ and the same distribution of
+query sizes. Their unique best layouts differ.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Chunk widths & $(1,3)$ & $(2,2)$ & $(3,1)$\\
+\midrule
+Workload $\mathcal A$ & \textbf{20,528}&32,832&36,912\\
+Workload $\mathcal B$ &32,832&\textbf{24,624}&36,912\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The query touching two pages in $\mathcal A$ fits inside the second
+chunk of $(1,3)$. In $\mathcal B$ it straddles that cut. No amount of
+additional precision in those four page counts can resolve the choice.
+
+\section{From selecting one answer to a rank bound}\label{sec:tie}
+
+\begin{lemma}[Full row rank of intersection counts]\label{lem:hit}
+$B$ has row rank $E$. Singleton and two-page queries suffice to test
+this statement for every subfamily of integer intervals.
+\end{lemma}
+\begin{proof}
+First use all intervals, including widths larger than $M$.
+For a pair $i<j$, add the columns for $\{i\}$ and $\{j\}$ and subtract
+the column for $\{i,j\}$. The result indicates precisely those intervals
+containing both $i$ and $j$, equivalently containing $[i,j+1)$.
+A singleton column gives the analogous indicator for width one.
+These containment columns, ordered along with the rows by increasing
+width, form a triangular matrix with diagonal one. Removing rows
+preserves their independence. Since $W$ is nonsingular, $L$ has the
+same rank as $A$. The argument also applies to differences of rows
+of $A$.
+\end{proof}
+
+A difficulty with a selection lower bound is that the decoder need
+never reconstruct prices. Large errors in costly alternatives might
+have no effect. Here a strictly positive workload puts every alternative
+in a tie. This step uses the affine per-chunk price and arbitrary query sets.
+
+\begin{lemma}[A rational workload with a complete tie]\label{lem:tie}
+There is an integer vector $z^*$ with $z^*_S>0$ for every nonempty
+$S$ on which all partitions of all allowed sizes have the same cost.
+\end{lemma}
+\begin{proof}
+Set $\alpha=h/p>0$. Draw a real $t\in(0,1)$ with density
+$\alpha t^{\alpha-1}$. Conditional on $t$, omit each page independently
+with probability $t$. For a width $w$, the probability of missing the
+entire interval is
+\[
+ \int_0^1\alpha t^{\alpha+w-1}\,dt
+       =\frac{\alpha}{\alpha+w}=\frac{h}{h+pw}.
+\]
+The expected charge of this interval is consequently $pw$.
+All layouts cost $pn$ in expectation. A particular set of size $s$
+has positive probability
+\[
+ \int_0^1 \alpha t^{\alpha+n-s-1}(1-t)^s\,dt
+ =\sum_{j=0}^s(-1)^j\binom sj\frac{\alpha}{\alpha+n-s+j},
+\]
+a rational number. Drop the empty set, whose price is always zero,
+without renormalizing. Clearing denominators gives the claim.
+\end{proof}
+
+\begin{theorem}[Selection and pricing]\label{thm:choose}
+If $r=\operatorname{rank} A$, the minimum dimension for returning
+all prices is $r$. Returning a single optimal layout requires exactly
+$r-1$ measurements. This also suffices to report
+every pairwise difference.
+\end{theorem}
+\begin{proof}
+A basis of price rows suffices for pricing. Any kernel direction of
+a valid pricing report must be annihilated by every price row.
+Otherwise scale a rational direction to an integer vector and separate
+it into its positive and negative parts. These workloads have equal
+reports but differing prices. Thus pricing needs $r$ rows.
+
+Fix a reference layout. The span of all layout differences has
+dimension $r-1$, since all incidence rows have exactly $k>0$ ones,
+every difference has sum zero, and the reference together with the
+differences generates the rows. Lemma~\ref{lem:hit} transfers this
+statement to the prices. A basis of differences suffices to select.
+Conversely, if the report does not span every difference, some
+integer $v$ in its kernel gives a nonconstant vector $Lv$. For
+large enough integer $a$, both $az^*+v$ and $az^*-v$ are nonnegative.
+They give identical reports. The first workload requires a minimizer
+of $Lv$ and the second a maximizer. These sets are disjoint.
+\end{proof}
+
+The argument is related to full-tie reasoning in finite loss-matrix
+problems \cite{ramaswamy}. We apply it to integer workloads and rational
+reports. The proof does not require a practical way of generating the
+potentially enormous log after clearing denominators. A fixed public
+upper bound on the log length changes the problem. A single large
+mixed-radix integer can encode a bounded log if no bit cost is charged.
+Arbitrary irrational coefficients can likewise defeat a dimension
+bound over integer inputs.
+
+\section{Exact rank for an ordered file}\label{sec:rank}
+
+Define $c$ using the first applicable line below.
+\[
+c=\begin{cases}
+ 0 & k\le2,\ \text{or }n=k,\ \text{or } n>(k-1)M,\\
+ \min(M,n-2)-\max(2,n-M)+1 & k=3\text{ in the remaining range},\\
+ 1 & \text{otherwise}.
+\end{cases}
+\]
+Three chunks can admit several independent increments, an issue
+missed by counting only boundary positions.
+
+\begin{theorem}[Rank of the layout matrix]\label{thm:rank}
+The rational rank of $A$ is $E-V+2-c$. Choosing a layout therefore
+requires $E-V+1-c$ counters under the reporting contract.
+\end{theorem}
+
+\begin{proof}
+Call $(j,x)$ feasible if some layout reaches endpoint $x$
+after $j$ chunks. At fixed $x$ the feasible values of $j$ are consecutive
+because
+\[
+ u(x)\le j\le x,\qquad u(n-x)\le k-j\le n-x.
+\]
+Give each usable interval $[x,y)$ a formal weight $b_{xy}$.
+We first count the dimension of the space of weights for which
+all full layouts have a common total, allowing any such total.
+
+\paragraph{Prefix values.}
+For any such weighting the sum reaching $(j,x)$ is well defined.
+Any two prefixes to this state admit a common suffix and their
+completed totals agree. Write the sum as $F_j(x)$ with $F_0(0)=0$.
+At each feasible step,
+\begin{equation}\label{eq:step}
+                   b_{xy}=F_{j+1}(y)-F_j(x).
+\end{equation}
+Conversely a prefix table with this difference independent of the step
+number for every usable interval gives a constant total by telescoping.
+It determines the weights uniquely and can be recovered from them by
+following prefixes. The feasible step numbers for $[x,y)$ are consecutive
+because the bounds on the prefix and suffix lengths are integer intervals.
+
+\paragraph{Adjacent increments.}
+Let $g_j(x)=F_{j+1}(x)-F_j(x)$ wherever both entries exist. The condition
+that \eqref{eq:step} agree for successive steps is exactly
+\begin{equation}\label{eq:g}
+                  g_j(x)=g_{j+1}(y)\quad (1\le y-x\le M)
+\end{equation}
+whenever these increments exist. Both copies of the step
+are then feasible, since any allowed prefix and suffix at the indicated
+positions concatenate with $[x,y)$. These equalities suffice by
+consecutiveness. Thus one freely chooses the first feasible prefix
+value at each position except zero, contributing $V-1$ parameters,
+and then the independent values of $g$. There are no other constraints.
+
+\paragraph{Counting the increments.}
+They can occur only for $1\le j\le k-2$. The positions of $g_j$ are
+the integers in
+\[
+ J_j=[j+1,jM]\cap[n-(k-j-1)M,n-(k-j)] .
+\]
+All are empty in the first case of the formula. In the other cases
+$M\ge2$ and $k+1\le n\le(k-1)M$. Comparing endpoints shows every
+$J_j$ is nonempty. For $k=3$ there is only $J_1$ and no constraints
+between its positions. Its size gives the second line.
+
+Suppose $k\ge4$. For each $x\in J_j$, $j<k-2$, the integer interval
+$[x+1,x+M]$ meets $J_{j+1}$. Indeed its upper endpoint reaches
+both lower bounds defining $J_{j+1}$ and its lower endpoint does
+not exceed either upper bound. Similarly $[y-M,y-1]$ meets $J_j$
+for each $y\in J_{j+1}$. Two adjacent positions $x,x+1$ in $J_j$
+have a common successor since $M\ge2$ and the interval $J_{j+1}$
+meets both successor ranges. By \eqref{eq:g} their increments must
+agree. This proves constancy throughout $J_j$ and propagates that
+value to every point of $J_{j+1}$. Hence there is only one free
+increment in all these layers combined.
+
+\paragraph{One last equation.}
+Weights with a common total therefore have dimension $V-1+c$.
+For membership in $\ker A$ the common total must be zero. This removes
+one dimension since assigning every interval weight one gives total
+$k>0$. Rank-nullity now gives $E-(V-2+c)$.
+\end{proof}
+
+\paragraph{Why three chunks are special.}
+Take $n=6,M=4,k=3$. The positions $2,3,4$ can each be reached
+in one or two steps, so $c=3$. In contrast $k=4$ has a second
+layer of equalities linking the possible increments. Using a single
+free increment by default would overstate the rank in the three-chunk
+example by two. At the opposite extreme a unique feasible partition
+has rank one and can always be chosen without measuring the workload.
+
+\section{A report that transfers between budgets}\label{sec:transfer}
+
+Assume $M\ge2$. A particularly simple construction applies when every
+interval of width at most $M$ occurs and $c=1$. Then $V=n+1$ and
+$E=Mn-M(M-1)/2$. Use all intervals of those widths in the construction
+below, even if some occur only at other budgets. Write $X_{ab}$ for the
+workload price of $[a,b)$, $s_i=X_{i,i+1}$, $S_0=\sum_i s_i$, and
+\[
+ d_{ab}=X_{ab}-\sum_{i=a}^{b-1}s_i,\quad \gamma=d_{0,2},\quad
+ e_{ab}=d_{ab}-(b-a-1)\gamma.
+\]
+Every singleton coefficient $e_{i,i+1}$ vanishes and $e_{0,2}=0$.
+The report keeps all other $e$ coefficients. With a designated reference
+count $k$, it can optionally include $T_k=S_0+(n-k)\gamma$ and $\gamma$.
+
+\begin{theorem}[One scalar transfers prices]\label{thm:transfer}
+For a layout $C$ of $j$ chunks,
+\[
+              L_C=T_k+(k-j)\gamma+\sum_{[a,b)\in C}e_{ab}.
+\]
+The $e$ coefficients alone select a cheapest layout for any prescribed
+feasible $j$. At a reference count with full interval coverage and $c=1$,
+their number is minimal. Including $T_k$ attains the minimum for pricing
+at $k$. For pricing at $k$ and any one additional distinct feasible
+count, including $\gamma$ is sufficient and the resulting dimension
+is necessary.
+\end{theorem}
+\begin{proof}
+Summing the defining identity counts each singleton once, and the
+sum of widths minus one per chunk is $n-j$. This proves the formula.
+At the reference count the number of stored $e$ values is
+$E-n-1$, which equals $r-1$ by Theorem~\ref{thm:rank}. The first extra
+scalar raises this to $r$.
+
+For the last assertion, assign a formal interval increment
+$b_{ab}=k(b-a)-n$. It sums to zero on every $k$-chunk layout and to
+$n(k-j)$ on every $j$-chunk layout. By Lemma~\ref{lem:hit} and
+invertibility of $W$, this direction is realizable by rational signed
+workload increments. Thus adding even one $j$-chunk price raises the
+rank by at least one. The formula gives the matching upper bound.
+Clearing denominators and separating positive and negative parts
+again gives actual integer workloads.
+\end{proof}
+
+\paragraph{A small witness.}
+Take $n=6,M=3,k=4$ with $p=h=1$ in common charge units.
+Log A has singleton counts $(5,21,16,16,21,5)$ and five copies of each
+pair at distance two. Log B has 16 copies of each adjacent pair.
+No other groups occur. For widths $1,2,3$ the differences in numbers
+of queries hitting a block are respectively $-6,4,9$ irrespective
+of its position. Multiplication by $w+1$ gives $6(4w-6)$.
+Every four-chunk price agrees, yet all three-chunk prices differ by
+36 units. All pairs of layouts of the same size retain their price
+differences. This is precisely the information carried by the slope.
+
+\paragraph{Beyond full coverage.}
+The same formula still works when some intervals cannot occur or
+when $c\ne1$. Its list then need not be minimal for that budget.
+The exact rank command and the reusable report serve different
+purposes. The report deliberately supports future changes of $k$.
+It holds $p,h,n,M$ and the query reuse rule fixed. A change of codec,
+page order or page charge can require new telemetry.
+
+
+\section{Collecting and using the report}
+
+A naive collector could evaluate every block by scanning all queries.
+A smaller input suffices. For each deduplicated query, sort its page
+positions. Let $v_i$ count queries containing $i$. For $i<j$ let
+$g_{ij}$ count times $i$ and $j$ are \emph{consecutive in that sorted
+set}. This use of a consecutive pair is different from two pages merely
+appearing together. Actual call order is irrelevant once each chunk
+is charged at most once per query. Only gaps shorter than $M$ need
+to be counted.
+
+\begin{lemma}[Interval price from local counts]\label{lem:gap}
+For $1\le b-a\le M$,
+\[
+ H_{[a,b)}=\sum_{a\le i<b}v_i-\sum_{a\le i<j<b}g_{ij}.
+\]
+For width at least two this gives
+\[
+ H_{[a,b)}=H_{[a,b-1)}+H_{[a+1,b)}-H_{[a+1,b-1)}-g_{a,b-1},
+\]
+where empty intervals have count zero.
+\end{lemma}
+\begin{proof}
+An interval picks out consecutive entries of the sorted query. If
+there are $q>0$ entries, there are exactly $q-1$ consecutive pairs
+among them. If $q=0$, there are no such pairs. Subtracting gives
+the required zero-one hit for each query. Inclusion and exclusion
+of the two endpoints gives the second identity.
+\end{proof}
+
+This is closely related to using a previous occurrence for distinct
+range counting \cite{document}. Here each query acts as a label on
+several page positions. The full table can be built by increasing
+width in $O(nM)$ arithmetic operations after counting gaps.
+The program uses these local counts as workspace and exports the
+linear report. It does not claim the same bound on peak workspace
+or the number of writes needed to update a report. Independent
+collectors can add reports over disjoint groups of \emph{complete}
+queries. Splitting a single query across collectors and then adding
+their costs can count a shared chunk twice.
+
+\paragraph{Choosing widths.}
+For exactly $j$ chunks ending at $b$, let $D(j,b)$ be the smallest
+sum of reduced weights. Initialize $D(0,0)=0$, with unreachable
+states at $+\infty$. For subsequent layers take
+\[
+ D(j,b)=\min_{\max(0,b-M)\le a<b}
+                 \{D(j-1,a)+e_{ab}\}.
+\]
+Deleting the last chunk proves this recursion by induction.
+At a prescribed count $k$, the missing additive term is the same
+for every feasible layout. Thus the choices leading to $D(k,n)$
+give a minimizer even if some reduced entries are negative.
+With scalar comparisons and backpointers the recursion takes
+$O(knM)$ operations. The portable reference implementation carries
+explicit tuples to resolve ties lexicographically, incurring extra
+copying. For a separate all-range allowance the optimizer must
+restrict the feasible family, as in Paper~23. The report still prices
+each allowed layout, but the dimension lower bound for an unrestricted
+family need not persist.
+
+\section{What the 128-page case predicts}
+
+The public fixture has $p=4096$, $h=16$, $M=16$ and $n=128$. There
+are 1,928 candidate intervals, including 128 singletons. Every interval
+occurs for $10\le k\le113$. To see the lower endpoint, the two
+nonnegative outside lengths sum to at most 127, so the sum of their
+ceilings in units of 16 is at most nine. An interior singleton with
+outside lengths 1 and 126 attains nine. At the other end a width-16
+block leaves only 112 pages available for other chunks. All positions
+are usable throughout the stated range and $c=1$. The resulting
+plateau in Table~\ref{tab:ranks} spans 104 possible counts.
+
+\begin{table}[ht]
+\centering
+\caption{Exact numbers of measurements for the 128-page family.
+Selection assumes the chunk count is prescribed.}
+\label{tab:ranks}
+\begin{tabular}{rrrrrr}
+\toprule
+Chunks & $E$ & $V$ & $c$ & All prices & One optimum\\
+\midrule
+8 & 8&9&0&1&0\\
+9 & 1,088&129&1&960&959\\
+10 & 1,928&129&1&1,800&1,799\\
+16 & 1,928&129&1&1,800&1,799\\
+32 & 1,928&129&1&1,800&1,799\\
+113 & 1,928&129&1&1,800&1,799\\
+114 & 1,815&129&1&1,687&1,686\\
+128 & 128&129&0&1&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretation.}
+With eight chunks the only choice is sixteen pages per chunk. No
+measurements are necessary to pick it. Just two additional slots
+raise the minimum to 1,799. In the middle of the range, changing
+the number of chunks by a factor of three need not change this
+requirement at all. Yet even 1,799 counters save only 129 compared
+with directly transmitting every candidate hit count. The more
+useful feature may be the ability to reprice all future counts
+from 1,801 scalars. For illustration, at eight bytes each that
+report would take 14,408 bytes, assuming separately proved bounds
+on the signed counters. Our Python implementation uses arbitrary
+precision and serializes JSON. It makes no eight-byte guarantee.
+
+\section{Live validation on the SQLite fixture}\label{sec:lab}
+
+We use the exact public database and VFS from Paper~26. The query
+generator issues 128 aggregate statements in each of three groups.
+The fit workload reads integer matrix loss patterns, shift reads
+archive receipt measurements and holdout reads approval counts.
+Every statement starts a fresh SQLite connection. The 100-byte
+header read touches page zero. Other reads return full pages.
+We convert each query's calls to a set of touched pages, retaining
+separate query identities even when two sets happen to agree.
+
+\paragraph{Plan and validation.}
+Train on fit alone, shift alone, their union or all three groups.
+For each training selection create a transfer report at $k=16$
+and decode layouts at 10, 16 and 32 chunks. Add equal 16- and
+32-chunk partitions. The resulting 14 layouts run through three
+cache policies. Each trial uses a fresh disposable AES-256-GCM key,
+one seal per distinct chunk index, and the complete layout bound
+in the authenticated metadata. The local verifier opens a whole
+chunk before returning the requested slice. Each run compares
+the decrypted bytes to the original, checks the offsets and sizes
+against a plaintext run and compares the SQL aggregates directly
+to sums from the input tables. The VFS interface and library usage
+are described in \cite{sqlite,pyca,p26}.
+
+The three policies are no reuse, keeping the last authenticated chunk
+only, and retaining all authenticated chunks until the current query
+ends. The theory prices the third. All observed page sequences were
+nondecreasing, so the second also gives those exact prices. A return
+to an earlier chunk after reading another chunk would break that
+equivalence. Each of the 42 trials runs 384 statements. In total
+16,128 encrypted statements issued 87,150 reads, with 56,942
+authenticated opens, 1,451,575,008 input bytes and 292,518,912
+bytes returned to the SQL engine. Two campaigns gave identical
+counts with fresh keys. Timing and physical device traffic were
+not measured.
+
+\begin{table}[ht]
+\centering\small
+\caption{Measured encrypted input with within-query reuse. Fit and
+shift together form the pooled training set. The rows using all
+groups include the holdout in training.}
+\label{tab:bytes}
+\begin{tabular}{lrrrr}
+\toprule
+Training & Chunks & Fit & Shift & Holdout\\
+\midrule
+Equal & 16 &8,589,408&11,966,160&8,982,816\\
+Fit & 16 &5,128,304&15,406,640&8,916,992\\
+Shift & 16 &13,375,552&3,271,344&8,916,992\\
+Pooled & 16 &6,602,848&4,913,456&8,916,992\\
+All & 16 &7,477,312&4,389,168&4,722,688\\
+\midrule
+Equal & 32 &4,641,200&6,773,200&6,412,400\\
+Pooled & 32 &3,967,168&2,997,216&4,722,688\\
+All & 32 &4,225,184&3,271,344&2,904,144\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A decision the numbers support}
+
+At the 16-chunk budget, pooled training reduces bytes on the two
+training groups from 20,555,568 to 11,516,304. That is a $43.97\%$
+reduction. On the separate holdout, the same layout saves just
+65,824 bytes, about $0.73\%$. Training on fit alone reduces input
+there but raises shift input from 11,966,160 to 15,406,640.
+No layout is justified by a percentage that omits the workload
+used to choose it.
+
+The pooled 16-chunk design comes within $0.90\%$ of the 11,414,400
+bytes used by equal 32-chunk storage on the two training groups.
+It uses 665 authenticated opens against 696 at equal 32.
+The pooled 32-chunk design drops traffic further to 6,964,384
+bytes, at 842 opens. Comparing only within a fixed layout count
+would conceal this option. Assigning each extra open a hypothetical
+price $\lambda$ in byte-equivalent units, the pooled 32-chunk
+design beats pooled 16 on those groups precisely when
+\[
+         177\lambda < 11{,}516{,}304-6{,}964{,}384=4{,}551{,}920.
+\]
+This is a comparison between two fixed alternatives. It does not
+optimize layouts at the new price. A planner that expects $\lambda$
+to change can keep hit counts for all intervals and reweight
+them before reducing the report. Reusing a price-specific report
+without checking the weights has no such guarantee.
+
+
+\section{Independent verification}\label{sec:checks}
+
+\paragraph{Direct rational elimination.}
+For every $1\le n\le10$, all $1\le M\le n$ and feasible $k$,
+enumerate the $k-1$ internal cuts and reject excessive widths.
+Form both the layout incidence matrix and the layout-by-query
+price matrix for singletons and pairs using direct set intersection.
+Sparse elimination over fractions checks Theorem~\ref{thm:rank}
+and Lemma~\ref{lem:hit} across 285 parameter choices and 6,668
+layouts. The program also checks 105 width and charge combinations
+in the rational tie construction, both explicit counterexamples
+and 597 comparisons between an exhaustive optimizer and the
+transferred report. These are deterministic tests and share inputs.
+
+\paragraph{A scalable lower certificate.}
+At 128 pages, it is unnecessary to materialize the full matrix.
+Process feasible prefixes one layer at a time. Keep one representative
+incidence vector at each state. For every other incoming prefix to
+that state, subtract the representative and retain the difference.
+A common suffix exists, so each such difference is a difference
+of full layouts. Reduce the resulting vectors modulo two using
+integer bit masks. Any independent family found this way remains
+independent over the rationals because some integer minor is odd.
+A modular calculation giving a smaller rank would be inconclusive.
+
+For $k=16$ the procedure generates 12,656 differences. Elimination
+keeps 1,799 independent ones. Adding the final representative raises
+the rank to 1,800. The same procedure attains both predicted values
+for all 121 feasible counts. This test neither computes the vertical
+increments of Section~\ref{sec:rank} nor assumes that every
+candidate difference adds a dimension.
+
+\paragraph{Reproduction.}
+From a complete series checkout, enter the directory of Paper~28.
+The first command uses the Python standard library. The second
+rebuilds and encrypts the SQLite test file and requires the
+dependencies of the Paper~26 lab. The third command gives the two
+minimum dimensions for one choice of parameters.
+\begin{verbatim}
+python3 -B verify.py
+python3 -B lab.py
+python3 -B layout.py rank 128 16 16
+\end{verbatim}
+The archived campaign used Python 3.12.14, cryptography 50.0.2,
+SQLite 3.53.1 to build the file and SQLite 3.43.2 for the VFS
+reader. Hardware, library versions, database shape and SQL plans
+can change physical page access. The offline verifier checks
+the evidence with an independent cache simulation. It does not
+repeat encryption. No private keys or plaintext customer traces
+are required.
+
+\section{What the literature already provides}
+
+There are three distinct sources of precedent. First, workload-aware
+partitioning and the cost of loading grouped values are established
+database design questions \cite{amossen}. Ahrens \cite{ahrens}
+studies contiguous partitioning with communication and computation
+costs. The underlying one-dimensional dynamic program and the idea of
+counting distinct labels have substantial precedent. Second, a
+fixed-count interval partition can be represented as an ordered
+fixed-length path. The path polytope literature includes dimension,
+cardinality and projection results \cite{stephan,kaibel,dahl}. The
+row rank of our incidence matrix is one more than the affine
+dimension of the layout rows, since they have the same nonzero
+row sum. A result on another domain cannot be transferred merely
+by deleting columns for unavailable intervals. Feasible rows also
+change. Our proof explicitly accounts for repeated uses of a
+position at different prefix lengths and the three-chunk exception.
+
+Third, the row-space principle for reconstructing a workload of
+linear queries is standard \cite{li}. The distinction between a
+decision and a complete loss vector has been studied under other
+reporting rules, including convex calibration \cite{ramaswamy}.
+The present dimension is for deterministic exact rational linear
+counters with unrestricted decoding. It is not a privacy guarantee,
+a bound on general sketches or a calibration dimension.
+
+Our proposed contribution combines the explicit rank for this
+bounded-width family, a realizable full-support tie for authenticated
+read costs and the one-scalar transfer of exact prices. The accompanying
+two searches document close references and remaining uncertainties.
+They cannot establish publication priority. This AI-assisted working
+paper awaits author and independent review.
+
+\section{Limitations and further tests}
+
+\paragraph{A deployment decision.}
+Check the memory contract first. If a query revisits an evicted chunk,
+the set model underprices the work. Check the amount and stability
+of demand next. A report can identify the exact historical optimum
+while giving poor advice under a shift. A team with an aligned
+range limit should also check the maximum for each candidate.
+Smaller measured totals do not imply a smaller tail cost.
+
+\paragraph{Information at risk.}
+The gap counts disclose local co-access. Linear combinations can
+retain this information even after individual page identifiers are
+removed from a log. The report changes the information required for
+exact pricing. It offers no formal confidentiality guarantee for
+the workload. Keep collection in an authorized environment and use
+public or synthetic traces for replication.
+
+\paragraph{A remaining mathematical question.}
+The tie construction ranges over all nonempty page subsets. Some
+services allow only a small family, for example queries composed of
+one index lookup and one sequential interval. In such a family a
+full-support tie may not exist. Then the rank of differences may
+overstate what is needed to choose one winner. Characterizing which
+workload restrictions permit exact selection with fewer measurements
+would connect storage contracts to the practical value of telemetry.
+
+\begin{thebibliography}{99}\small
+\bibitem{p23} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/23-encrypted-ranges}{How Much Extra Data Must an Encrypted Range Read Fetch?} Working paper 23, 2026.
+\bibitem{p26} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/26-range-contracts}{When Should Encrypted Storage Use Equal Chunks?} Working paper 26, 2026.
+\bibitem{ramaswamy} H. G. Ramaswamy and S. Agarwal. \href{https://www.jmlr.org/papers/v17/14-316.html}{Convex Calibration Dimension for Multiclass Loss Matrices}. JMLR 17(14), 2016.
+\bibitem{document} S. Muthukrishnan. \href{https://www.researchwithrutgers.org/en/publications/efficient-algorithms-for-document-retrieval-problems/}{Efficient Algorithms for Document Retrieval Problems}. SODA, 2002.
+\bibitem{sqlite} SQLite. \href{https://sqlite.org/vfs.html}{The SQLite OS Interface}. Virtual file system documentation.
+\bibitem{pyca} PyCA. \href{https://cryptography.io/en/latest/hazmat/primitives/aead/}{Authenticated encryption}. AESGCM API.
+\bibitem{amossen} R. R. Amossen. \href{https://arxiv.org/abs/0911.1691}{Vertical Partitioning of Relational OLTP Databases Using Integer Programming}. arXiv:0911.1691, 2009.
+\bibitem{ahrens} W. Ahrens. \href{https://willowahrens.net/assets/documents/ahrens_contiguous_2021.pdf}{Contiguous Graph Partitioning for Optimal Total or Bottleneck Communication}. 2021.
+\bibitem{stephan} R. Stephan. \href{https://arxiv.org/abs/math/0606308}{Facets of the $(s,t)$-$p$-path polytope}. arXiv:math/0606308, 2006.
+\bibitem{kaibel} V. Kaibel and R. Stephan. \href{https://arxiv.org/abs/0710.3036}{On cardinality constrained cycle and path polytopes}. arXiv:0710.3036, 2007.
+\bibitem{dahl} G. Dahl and B. Realfsen. The cardinality-constrained shortest path problem in 2-graphs. Networks 36(1), 2000.
+\bibitem{li} C. Li, M. Hay, V. Rastogi, G. Miklau and A. McGregor.
+\href{https://people.cs.umass.edu/~mcgregor/papers/10-pods.pdf}{Optimizing Linear Counting Queries Under Differential Privacy}. PODS, 2010.
+\end{thebibliography}
+\end{document}

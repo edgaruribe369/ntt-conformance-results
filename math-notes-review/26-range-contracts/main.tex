@@ -1,0 +1,771 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={When Should Encrypted Storage Use Equal Chunks?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, encrypted storage, robust optimization, contamination, SQLite, access cost},pdfsubject={Sharp thresholds under demand drift and a live SQLite experiment}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Encrypted storage under demand drift}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries When Should Encrypted Storage\\[2pt]Use Equal Chunks?\par}
+\vspace{6pt}
+{\large Sharp thresholds under demand drift and a live SQLite experiment\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 26 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/26-range-contracts}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Range-Contracts.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A storage service can shorten authenticated chunks around today's frequent
+reads. How much uncertainty about tomorrow's requests makes equal lengths
+optimal whatever the historical workload? We answer this question exactly
+for aligned records when the number of chunks divides the file length, one
+page costs more than the variation in tag count, and the mean width lies
+between four pages and the number of chunks. Every layout must also respect
+a separate excess-byte allowance for every range.
+
+The threshold depends on which requests can occur. With no binding hard cap, sixteen chunks averaging eight pages and single-page history, allowing arbitrary future
+ranges makes equal lengths universally optimal at about $78.08\%$
+contamination. Restricting the unknown demand to pages raises the
+threshold to $87.5\%$. A larger uncertainty set can therefore bring
+uniformity sooner. With arbitrary historical ranges the threshold is
+about $89.20\%$. Explicit layouts and one-request distributions witness
+all three bounds.
+
+A second calculation prices a particular history at all contamination
+levels. In an experiment serving encrypted data to SQLite, a layout
+chosen for a $10\%$ unknown fraction reduced uncached ciphertext input
+against equal lengths by $46.46\%$, $24.54\%$ and $22.41\%$ on three
+workloads. Its ranking against another layout reversed when the reader
+retained one authenticated chunk. We separate these observations from
+the universal guarantees and show how to plan when no single
+contamination level is defensible.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Authenticated range reads, robust storage
+design, minimax regret, workload drift, SQLite.
+
+\section{The choice before the next read}
+
+An immutable encrypted archive contains a small catalog and a much
+larger collection of payload pages. A common query reads a few catalog
+pages first. A designer can place those pages into short independently
+authenticated chunks. Keeping the chunk count fixed makes some other
+chunks longer. Tomorrow a different query may land on those longer
+chunks. The cost of the choice then depends on the new request offsets,
+the parts of the old demand that persist and the reader's reuse policy.
+
+Paper~23 \cite{previous} optimized a representative workload subject to
+an excess-input guarantee over all aligned requests. Moving the popular
+offsets in that study changed a saving into an increase in bytes read.
+Here we ask which layouts can remain optimal when a fraction of the
+future demand is unknown. We distinguish three decisions.
+\begin{enumerate}
+\item Before seeing any history, at which uncertainty level is an equal
+layout optimal for \emph{every} admissible history?
+\item With a recorded history, which layout minimizes worst expected
+excess at each uncertainty level? What can a hard allowance achieve
+that tuning a probability weight cannot?
+\item If the uncertainty level is itself uncertain, how much extra
+cost would a single layout incur against a planner told that level?
+\end{enumerate}
+The first question is the main mathematical problem. The second and
+third supply planning calculations for a fixed model. We test their
+premises under an actual read-only SQL interface using controlled
+queries and a public research dataset. All experiments are local.
+This AI-assisted working paper awaits author and independent review.
+
+\paragraph{The resource under study.}
+We count ciphertext input to the reader. We make no assumptions about
+wall-clock speed, disk requests after operating-system caching, or
+the relative cost of authenticating two chunks rather than one.
+The problem begins with an authenticated read operation for each
+chunk. Our results concern where to place boundaries and how to price
+uncertainty. They imply no change to the cryptographic algorithms.
+
+\section{Admissible layouts and the future demand model}
+
+An object has $n$ pages of $p>0$ bytes. A layout $L$ partitions them
+in order into $k$ chunks of positive integer widths $l_0,\ldots,l_{k-1}$
+at most $M$. We assume $k\le n\le kM$. The charged input for chunk
+$i$ is $pl_i+h$ with $h>0$. In the experiment $h$ is a 16-byte
+authentication tag. The trusted manifest and offsets are already in
+memory. For a nonempty aligned interval $r=[a,b)$, with
+$0\le a<b\le n$, the reader authenticates every intersecting chunk
+once. Let $C_L(r)$ be their total charge. Define
+\[
+ D_L(r)=C_L(r)-p(b-a),\qquad
+ W_L=\max_{r\in\mathcal A}D_L(r),\qquad
+ V_L=\max_{r\in\mathcal P}D_L(r),
+\]
+where $\mathcal A$ contains all such ranges and $\mathcal P$ only
+the single-page requests. We can impose $W_L\le B$ even when the
+currently recorded calls are all for one page. This also covers a
+possible future range interface. Set $B=+\infty$ when no universal
+cap is required.
+
+\begin{lemma}[Endpoint accounting, Paper~23]\label{lem:end}
+For $k\ge2$,
+\[
+ W_L=\max_{i<j}\{p(l_i+l_j-2)+(j-i+1)h\},\qquad
+ V_L=p(\max_i l_i-1)+h .
+\]
+\end{lemma}
+\begin{proof}
+A request crossing from chunk $i$ to $j$ leaves at most $l_i-1$ and
+$l_j-1$ unused pages at its two ends. The last page of $i$ through
+the first of $j$ realizes both maxima. Whole intervening chunks add
+only tags to excess. Any request within one chunk has excess at most
+the cost of a one-page request in that chunk. Pairing a longest chunk
+with another strictly exceeds that bound.
+\end{proof}
+
+\paragraph{Mixture uncertainty.}
+Let $P$ be the nominal law on a set $\mathcal S$ of possible historical
+requests. For a specified fraction $0\le \rho\le1$, consider the laws
+\[
+      (1-\rho)P+\rho Q,\qquad Q\text{ any probability law on }\mathcal T.
+\]
+We take $\mathcal S\subseteq\mathcal T$, so this includes smaller
+contamination fractions. This is the classical contamination model
+\cite{huber}. It permits unrestricted future concentration on a
+single request. A fraction $\rho$ is a modeling choice. It is not
+automatically a confidence level or a bound on a distance to every
+plausible workload.
+
+Write $W_L^{\mathcal T}=\max_{r\in\mathcal T}D_L(r)$ and
+$\mu_L(P)=\E_P D_L$. For a fixed layout the worst mean excess is
+\begin{equation}\label{eq:objective}
+ F_L(\rho;P,\mathcal T)=(1-\rho)\mu_L(P)+\rho W_L^{\mathcal T}.
+\end{equation}
+A point mass on any maximizing request realizes the right side.
+For $\mathcal T=\mathcal A$ the second term uses $W_L$ and for
+$\mathcal T=\mathcal P$ it uses $V_L$. This derivation relies on the
+additivity of separate calls. We test that assumption in
+Section~\ref{sec:livevfs}.
+
+\paragraph{Why excess matters.}
+With fixed $P$, total and excess have the same nominal minimizers.
+Their worst means under contamination could rank layouts differently.
+For arbitrary ranges the full-file request always realizes maximum
+total input $np+kh$, independent of layout. Minimizing worst mean
+\emph{total} input would therefore keep the nominal optimum for every
+$\rho<1$. Excess isolates what the decision can change after accounting
+for useful content. When only one-page requests are allowed, the
+subtraction is constant throughout the uncertainty set.
+
+\section{A sharp threshold for equal chunks}\label{sec:sharp}
+
+Take
+\begin{equation}\label{eq:domain}
+ n=kq,\quad q\in\mathbb{Z},\quad 4\le q\le k,\quad M\ge q+1,\quad p>(k-1)h .
+\end{equation}
+The equal layout $U=(q,\ldots,q)$ has
+$W_U=2p(q-1)+kh$. Assume $B\ge W_U$. Define the universal threshold
+$r_{\mathcal S,\mathcal T}$ as the least contamination fraction
+above which, including equality, $U$ minimizes \eqref{eq:objective}
+over all admissible layouts for every $P$ on $\mathcal S$.
+An individual workload may switch to $U$ much earlier.
+
+Put
+\[
+ \Delta=p-\lfloor k/2\rfloor h,\qquad
+ H_s=2p+(s-k)h\quad (2\le s\le q-1).
+\]
+Let $s_B$ be the largest member of
+$\{1\}\cup\{s:2\le s\le q-1,\ H_s\le B-W_U\}$.
+This number depends on the hard allowance, not on a fitted request
+distribution. For convenience let $\psi(x)=x/(1+x)$.
+
+\begin{theorem}[Uniformity under three support contracts]\label{thm:sharp}
+Under \eqref{eq:domain}, if $B<W_U+\Delta$ only $U$ is feasible and
+all three thresholds are zero. Otherwise,
+\begin{align}
+ r_{\mathcal A,\mathcal A}
+  &=\psi\left(\frac{pq+h}{\Delta}\right),\label{eq:aa}\\
+ r_{\mathcal P,\mathcal A}
+  &=\psi\left(\max\left\{\frac p\Delta,
+                \max_{2\le s\le s_B}\frac{sp}{H_s}\right\}\right),
+                 \label{eq:pa}\\
+ r_{\mathcal P,\mathcal P}
+  &=\frac{s_B}{1+s_B}.\label{eq:pp}
+\end{align}
+Ignore an empty inner maximum. The positive ratios $sp/H_s$ increase
+with $s$, so the last eligible $s$ suffices. Every nonzero threshold
+has a one-request nominal distribution that ties $U$ with a nonuniform
+layout at the threshold and beats $U$ at all smaller fractions.
+\end{theorem}
+
+The hard cap applies to \emph{all} ranges in each line, including
+\eqref{eq:pp}. A service promising a cap only on page calls would
+have a different feasible set.
+
+\subsection{Two quantities suffice for a universal comparison}
+
+For $L\ne U$ define
+\[
+ G_{\mathcal S}(L)=\max_{r\in\mathcal S}\{D_U(r)-D_L(r)\},
+ \qquad
+ J_{\mathcal T}(L)=W_L^{\mathcal T}-W_U^{\mathcal T}.
+\]
+Every nonuniform layout has a shorter chunk, hence a page where
+$G_{\mathcal S}>0$ for either support. The penalty $J_{\mathcal T}$
+is positive by Lemma~\ref{lem:gap} below and the strict increase in
+longest width. By \eqref{eq:objective}, $U$ beats or ties $L$ for all
+nominal laws precisely when
+\[
+             (1-\rho)G_{\mathcal S}(L)\le\rho J_{\mathcal T}(L).
+\]
+Indeed a point mass realizes the largest nominal saving. Taking the
+maximum of $G/J$ over admissible nonuniform layouts and applying $\psi$
+therefore gives the required threshold. The two maximizers have
+different roles. The nominal request compares the two layouts on
+the same position. The worst future request may differ between layouts.
+
+\begin{lemma}[Least possible peak increase]\label{lem:gap}
+Write $t=\max_{i<j}(l_i+l_j)-2q$ and let $d$ be the greatest index
+separation of any pair attaining that sum. For every $L\ne U$,
+\[
+      t\ge1,\qquad W_L-W_U=tp-(k-1-d)h .
+\]
+If $t=1$, $L$ has one $q+1$, one $q-1$ and all other widths $q$.
+Its peak increase is at least $\Delta$, with equality possible.
+If $t\ge2$, its increase is at least $H_2>2\Delta$.
+\end{lemma}
+\begin{proof}
+Write the largest width as $q+a$ with $a\ge1$. All others are at
+most $q+t-a$. Summing forces $(k-1)t\ge(k-2)a$. As $k\ge4$, this
+gives $t\ge1$ and forces $a=1$ for $t=1$. Then all remaining widths
+are at most $q$ and their total deficit is one. The assumption on $p$
+orders pair costs first by sum and then by distance, giving the
+displayed formula. For $t=1$ the large width has $k-2$ partners of
+width $q$, at most two at any given distance. Thus
+$d\ge\lceil(k-2)/2\rceil$. Putting the large width at index
+$c=\lfloor(k-1)/2\rfloor$ and the short width last attains the bound.
+Substitution gives $\Delta$. For $t\ge2$ use $d\ge1$ and
+$2\lfloor k/2\rfloor>k-2$.
+\end{proof}
+
+\subsection{Arbitrary historical intervals}
+
+For $t=1$, reverse the object if necessary so the long width occurs
+before the short one. Each internal cut has moved right by one page
+or stayed fixed. The chunk containing any particular page now has
+index equal to its former index or one less. For the first requested
+page the left cut can advance by at most one. For the last requested
+page the right cut can retreat by at most $q-1$ pages, since its old
+chunk had width $q$ and its new right cut must still follow that page.
+The number of touched chunks can decrease by at most one, by the
+index comparison at the two ends. Hence
+\[
+                       G_{\mathcal A}(L)\le pq+h .
+\]
+Use the minimizing layout in Lemma~\ref{lem:gap}. Directly after the
+long width there is at least one ordinary width before the last short
+one. The request spanning that entire ordinary chunk occupies exactly
+$q$ pages in one new chunk and crosses two equal chunks in $U$.
+It saves $pq+h$. This example attains the ratio in \eqref{eq:aa}.
+
+For $t\ge2$ the saving cannot exceed $W_U-h$, since every nonempty
+request costs at least one tag in excess. As $(k-1)h<p$,
+$W_U-h<2(pq+h)$. The penalty exceeds $2\Delta$ by
+Lemma~\ref{lem:gap}. Such a layout cannot improve the ratio. This
+also proves that once the cheapest departure from equal widths is
+feasible, loosening the cap further cannot change \eqref{eq:aa}.
+
+\subsection{Page histories and two kinds of unknown demand}
+
+Let $s=q-\min_i l_i$ denote the largest deficit. A request for a page
+in a shortest chunk realizes $G_{\mathcal P}(L)=sp$. For $t=1$
+we have $s=1$ with minimum penalties $\Delta$ for arbitrary future
+ranges and $p$ for future pages. For $s\ge2$ we claim
+\begin{equation}\label{eq:deficit}
+         W_L-W_U\ge H_s,\qquad V_L-V_U\ge p ,
+\end{equation}
+with simultaneous equality possible at every $s=2,\ldots,q-1$.
+
+If $t\ge3$, the first penalty is at least $3p-(k-2)h>2p>H_s$.
+For $t=2$ consider the maximum width $q+a$. If $a\ge2$, all others
+are at most $q+2-a$. Since $s\ge2$, one of the remaining widths
+is at most $q-2$. For $a>2$ even the bound
+$(k-1)2\ge(k-2)a$ permits only $k=4,a=3$. Equality there would force
+all three others to be $q-1$, contradicting $s\ge2$. Thus $a=2$
+in this case and all deficits together sum to two, yielding $s=2$.
+Lemma~\ref{lem:gap} gives $H_2$. If $a=1$, there must be at least
+$s$ chunks of width $q+1$ to compensate for the shortest chunk.
+Two such chunks are at least $s-1$ positions apart. The pair-sum
+formula then gives $H_s$. The second inequality follows because the
+largest width exceeds $q$.
+
+For attainment put $s$ successive chunks of width $q+1$ first,
+one of width $q-s$ next, and fill the remainder with widths $q$.
+The condition $s\le q-1\le k-1$ makes these choices possible.
+The largest pair sum occurs on the long chunks with greatest
+distance $s-1$. The two penalties are exactly $H_s$ and $p$.
+
+Consequently $s_B$ is the greatest affordable deficit whenever
+$B\ge W_U+\Delta$. The ratios for arbitrary future ranges are
+$p/\Delta$ at $s=1$ and $sp/H_s$ at $s\ge2$. The latter increase
+strictly because $2p-kh>0$. For future pages the ratio is at most
+$s$, with equality in our constructions. Taking a point mass on the
+shortest chunk proves sharpness in both cases and completes
+Theorem~\ref{thm:sharp}. \hfill$\square$
+
+\paragraph{A discontinuity in service design.}
+For the experiment let $k=16$, $q=8$, $M=16$, $p=4096$ and $h=16$.
+The equal maximum is 57,600 bytes, $\Delta=3,968$, and
+$H_s=8,192+16(s-16)$. Table~\ref{tab:threshold} gives the exact
+transition locations in $B$ and the resulting rounded thresholds.
+Allowing 16 extra bytes from 65,568 to 65,584 increases the universal
+threshold for page histories with arbitrary contamination by almost
+ten percentage points. This is an integer change in which layouts
+compete. It does not predict any increase in actual demand drift.
+
+\begin{table}[ht]
+\centering\small
+\caption{First allowance at which each row applies. Thresholds are
+fractions of unknown demand, rounded to four decimals.}
+\label{tab:threshold}
+\begin{tabular}{rrrrr}
+\toprule
+$B$ in bytes & Largest deficit & Range to range & Page to range & Page to page\\
+\midrule
+57,600 &0&0&0&0\\
+61,568 &1&0.8920&0.5079&0.5000\\
+65,568 &2&0.8920&0.5079&0.6667\\
+65,584 &3&0.8920&0.6062&0.7500\\
+65,600 &4&0.8920&0.6719&0.8000\\
+65,616 &5&0.8920&0.7187&0.8333\\
+65,632 &6&0.8920&0.7537&0.8571\\
+65,648 &7&0.8920&0.7808&0.8750\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For unrestricted $B$ the three thresholds are respectively
+$2049/2297$, $1792/2295$ and $7/8$. Restricting unknown traffic to
+pages changes what the largest competing penalty can be. With pages
+only, seven shortfall pages can be offset by seven widths of nine.
+The longest chunk grows by only one page. An arbitrary range can
+pay at both ends. The penalty for the same layout then grows faster.
+This explains why a larger set of contaminants can favor the equal
+layout at a smaller fraction. At the first feasible departure the
+ordering reverses slightly, since the tag contribution makes the
+cheapest arbitrary-range penalty smaller than $p$.
+
+\section{Solving for a specific trace}\label{sec:frontier}
+
+The universal comparison takes the worst nominal law. In practice a
+team may be willing to use the actual nominal distribution. We price
+every value of $\rho$ exactly for empirical $P$ and
+$\mathcal T=\mathcal A$. The method works also for unequal division
+of $n$ by $k$ and general positive integral byte costs.
+
+\paragraph{Candidate peaks.}
+Let $N$ be the number of calls and $d_L$ their total excess. For $k\ge2$
+the set of possible peaks is contained in
+\[
+ \{up+(v+1)h : 0\le u\le2M-2,\ 1\le v\le k-1\}.
+\]
+For $k=1$ there is just one layout. For a given upper allowance $b$
+the objective is to minimize $d_L$ subject to $W_L\le b$. By
+recording successively smaller feasible peaks we obtain the
+nondominated pairs $(W_L,d_L)$. At each step solve at the greatest
+remaining candidate, then skip every candidate at least as large as
+the achieved peak. A solution at any skipped allowance can do no
+better on nominal cost. Replace a previous point if we find the same
+nominal cost at smaller peak. The hard cap $B$ is applied by dropping
+candidates above it.
+
+\paragraph{Solving at one peak.}
+For completeness we spell out the ingredients from Paper~23
+\cite{previous}. For a chunk covering $[x,y)$, let $A(y)$ count
+requests starting strictly before $y$ and $Z(x)$ count requests ending
+no later than $x$. Its total input charge is
+\[
+               c(x,y)=(p(y-x)+h)(A(y)-Z(x)).
+\]
+Thus separate histograms of starts and ends suffice to price every
+layout. The useful-byte subtraction is independent of the layout.
+
+Set $e=b-h$ and $u_i=p(l_i-1)$. The peak inequalities give
+$u_i+u_j+|i-j|h\le e$ for distinct indices and $u_i\le e$.
+If all $2u_i\le e$, the closed intervals
+\[
+      [2ih-e+2u_i,\ 2ih+e-2u_i]
+\]
+intersect pairwise, hence have a common point $z$ equal to a largest
+left endpoint. Guess its index $i$ and the width at $i$. The resulting
+componentwise upper bounds on all widths are
+$1+\lfloor(e-|z-2jh|)/(2p)\rfloor$, clipped to $M$. Every positive
+width vector respecting those bounds satisfies the pair constraints.
+If instead $2u_i>e$, that index is unique. Guess it and its width.
+Bound it by that width and every other $j$ by
+$1+\lfloor(e-u_i-|i-j|h)/p\rfloor$ clipped to $M$. Any two other
+indices satisfy their inequality because $2(e-u_i)<e$ and
+$|j-r|\le|j-i|+|i-r|$. Decreasing the guessed width preserves all
+inequalities. In both cases discard a box with a cap below one or
+total capacity below $n$.
+
+For each of at most $kM$ boxes with caps $m_i$, start with cost zero
+for an empty prefix. Extend a prefix ending at $x$ to $y$ by paying
+$c(x,y)$ where $1\le y-x\le m_i$. Keep the least cost at each index
+and end position, and require the final position to be $n$. This
+takes $O(knM)$ transitions per box. The direct search across
+$O(kM)$ candidate peaks therefore needs $O(k^3 nM^3)$ transitions
+in the worst case. This estimate ignores bit costs and storage of
+paths. The implementation removes contained boxes and caches common
+prefix calculations. The bound is polynomial in the size of the page
+grid. It does not make a cell-by-cell plan cheap for terabyte objects.
+
+\paragraph{From points to radii.}
+Each pair gives the line $(1-\rho)d_L/N+\rho W_L$.
+Take their lower envelope, breaking ties toward smaller peaks and then
+smaller nominal loss. When nominal total rises by $a$ and peak falls
+by $b$, their intersection is $a/(a+Nb)$. Sorting by decreasing peak
+gives a stack algorithm. If the new intersection would precede the
+previous line's start, that line has no winning open interval and can
+be removed. All comparisons use rational arithmetic. This is a standard
+parametric optimization procedure \cite{duin}. A point off the envelope
+can still be required by a hard service limit or a regret criterion.
+
+\subsection{When estimating the contamination fraction is itself risky}
+
+Write $F_*(\rho)=\min_L F_L(\rho)$ over the same feasible layouts.
+Suppose a policy team can defend only a range $[\alpha,\beta]$ for
+$\rho$. For a fixed $L$ define
+\[
+  R_L=\max_{\rho\in[\alpha,\beta]}(F_L(\rho)-F_*(\rho)).
+\]
+This is regret against an oracle told the contamination fraction.
+Both parties still guard against the unknown law. An oracle told the
+actual requests would be a different and stronger benchmark.
+
+\begin{lemma}[Endpoint test]\label{lem:regret}
+Only $\alpha$ and $\beta$ need to be evaluated. In particular for
+$[0,1]$ and arbitrary-range contamination,
+\[
+ R_L=\max\{\mu_L-\min_J\mu_J,\ W_L-\min_J W_J\}.
+\]
+A minimum-regret layout can be selected from the nondominated pairs.
+\end{lemma}
+\begin{proof}
+The lower envelope of affine functions is concave, so subtracting
+it from one affine function gives a convex function. Each interior
+value is no larger than a convex combination of the endpoint values.
+A layout weakly improving both coordinates cannot increase either
+endpoint regret.
+\end{proof}
+
+The lemma is elementary. The consequential question is whether one
+could solve this problem just by trying every contamination weight
+and retaining only the winners. The next section supplies a negative
+example from a recorded workload. All comparisons use a single fixed
+layout. Randomizing over separately stored representations would
+change the feasible decisions and the storage costs.
+
+\section{Measured workloads and exact planning decisions}
+
+We built a 128-page read-only SQLite object from three public tables
+of this research program. Each page is 4,096 bytes. We compare
+16-chunk partitions with widths of at most 16 pages and charge
+16 bytes of tag per authenticated chunk. We also report a comparator
+with twice the number of chunks. The queries are controlled row ranges.
+The page offsets are measured from SQLite's file calls.
+Section~\ref{sec:livevfs} describes how the same SQL ran over the
+encrypted representations.
+
+\paragraph{Inputs to the planner.}
+The \emph{fit} sample contains 651 calls to read the loss-pattern table,
+touching 96 distinct pages across 128 queries. The \emph{shift} workload
+runs 128 queries on the receipt table, giving 691 calls on 24 pages.
+The \emph{holdout} uses another 128 queries on the time table,
+giving 733 calls on nine pages. We also train on a \emph{pooled} sample
+by combining fit and shift calls with equal weight per call. In no case
+do holdout offsets enter the planner. This is a retrospective comparison
+on one small object. The names identify which samples entered an
+optimization and confer no statistical independence.
+
+Every observed call touched one page. In each group the reader requested
+the first page twice per connection, once for the initial header, so
+that page alone appears 256 times. In fit the next most frequent page
+is page one with 128 calls. The other two traces instead have 128 calls
+to page 105 and page 97, respectively. This shared concentration at
+page zero explains why an unequal layout could save input across tables.
+
+\subsection{The cost of keeping the current workload}
+
+Table~\ref{tab:path} gives the full solution path for fit under
+arbitrary future intervals and no explicit cap. There are 40
+nondominated peak and nominal loss pairs. Only seven optimize the
+weighted cost for any $\rho$, including ties. A grid with a step of
+one percentage point misses the second winning layout entirely.
+The empirical transition to equality occurs at
+$34432/52877\approx0.65117$. Theorem~\ref{thm:sharp} gives $0.78083$
+for all possible page histories. The empirical transition respects
+that bound and need not attain it.
+
+\begin{table}[ht]
+\centering\small
+\caption{Fit sample. Each row becomes optimal at the listed fraction
+and stays optimal until the next row. Mean input is rounded to bytes per
+call. The two rightmost quantities exclude the useful aligned payload.}
+\label{tab:path}
+\begin{tabular}{rrrrr}
+\toprule
+Exact start & Fraction & Mean input & Total fit excess & Peak excess\\
+\midrule
+$0$ & 0.00000 &15,507&7,428,272&122,912\\
+$5/222$ &0.02252&15,601&7,489,712&118,816\\
+$27904/1193845$ &0.02337&16,287&7,936,176&90,160\\
+$13/447$ &0.02908&16,532&8,095,920&81,968\\
+$15616/343069$ &0.04552&16,916&8,345,776&73,920\\
+$12928/178933$ &0.07225&17,551&8,759,472&65,760\\
+$34432/52877$ &0.65117&32,784&18,675,888&57,600\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The penultimate solution uses two singleton chunks followed by fourteen
+chunks of width nine. We call it Drift10 because it is the optimizer at
+$\rho=0.10$. The same partition remains optimal from about $7.23\%$
+until $65.12\%$. This wide interval is useful when the precise
+contamination fraction cannot be calibrated. The first two singletons
+protect the two most requested fit pages. The remaining widths differ
+from equal lengths by just one page. Their greatest pair separation is
+13, so the worst excess is $16(4096)+14(16)=65,760$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Savings in ciphertext input versus 16 equal chunks on the
+observed SQL calls with no reuse. Positive numbers mean less input,
+negative numbers mean more. All layouts except Equal32 use 16 chunks.}
+\label{tab:savings}
+\begin{tabular}{llrrrr}
+\toprule
+Layout & How chosen & Fit (\%) & Shift (\%) & Holdout (\%) & $W_L$ bytes\\
+\midrule
+Equal & Width eight &0&0&0&57,600\\
+Fit & Fit only, $\rho=0$ &52.70&$-30.52$&$-34.50$&122,912\\
+Shift & Shift only, $\rho=0$ &$-15.55$&75.61&$-26.37$&114,784\\
+Pooled & Combined, $\rho=0$ &35.35&62.52&$-34.50$&114,816\\
+Drift03 & Fit, $\rho=0.03$ &49.57&8.81&6.15&81,968\\
+Drift10 & Fit, $\rho=0.10$ &46.46&24.54&22.41&65,760\\
+Pooled20 & Combined, $\rho=0.20$ &39.09&38.46&32.23&65,712\\
+Cap & Fit, $B=65,632$, $\rho=0$ &43.16&19.91&18.05&65,632\\
+Equal32 & Width four &49.98&49.98&49.98&25,088\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretation.}
+The nominal fit layout saves 52.70\% on fit but costs 34.50\% more
+on holdout. The new workload hits the long tail left by the fit-only
+plan. Adding shift calls to training still leaves the holdout cost
+34.50\% above equal lengths. The deliberately conservative Drift10
+layout sacrifices 6.24 percentage points of fit saving to bring the
+holdout cost 22.41\% below equal lengths. The larger metadata budget of
+Equal32 beats Drift10 on every one of these uncached page traces.
+A team free to increase the chunk count should test that option before
+using a more complex index.
+
+\paragraph{What the improvement cannot demonstrate.}
+Some pages present in fit have zero calls in shift or holdout. For
+any $\rho<1$ the mixture model would assign each of those pages
+positive mass. Thus neither later empirical law is literally represented
+by the fit contamination family at $\rho=0.10$ or any other fraction
+below one. Their measured savings are out-of-family observations.
+A finite sample can miss a positive-probability page, so this also
+does not identify a population radius. Model selection should use
+independent deployment traces and retain the hard cap where a single
+range overrun would be unacceptable.
+
+\subsection{A decision no contamination weight selects}
+
+On fit, a hard cap of 65,632 selects a width-two chunk, nine width-eight
+chunks and six width-nine chunks at the nominal optimum. Its excess
+sum is 9,463,984. The layout is absent from Table~\ref{tab:path}.
+To see directly why changing just $\rho$ fails, compare it with Equal
+and Drift10. The line segment between those two points in the
+$(W,d)$ plane has nominal excess
+\[
+  \frac{128}{8160}(18{,}675{,}888)
+       +\frac{8032}{8160}(8{,}759{,}472)
+       <9{,}463{,}984
+\]
+at peak 65,632. For $\rho<1$, at least one endpoint beats Cap on
+the weighted objective. At $\rho=1$, Equal wins. But Drift10 exceeds
+the hard cap and Equal is too expensive on nominal input to win the
+constrained comparison. No randomization is needed for this argument.
+
+The same issue affects minimax regret. For fit, the best fixed
+partition under Lemma~\ref{lem:regret} has a width-four chunk,
+eleven width-eight chunks and four width-nine chunks in that order.
+Its peak is 65,600 and total fit excess is 12,363,952.
+Relative to the nominal optimum it costs
+$(12{,}363{,}952-7{,}428{,}272)/651\approx7{,}582$
+bytes more per call. Its peak penalty is 8,000. Any smaller peak
+has total excess at least 13,883,568 by the complete frontier,
+giving a nominal penalty over 8,000. A larger peak also cannot help.
+The best of the seven solutions on the weighted path suffers
+8,160 bytes of regret. That 160-byte gap is a concrete example
+of a layout missed by \emph{every} fixed drift weight.
+
+\begin{table}[ht]
+\centering\small
+\caption{Minimum worst regret in bytes per call over $0\le\rho\le1$.
+The last column restricts the choice to layouts optimal for some
+fixed weight. All values are for 16 chunks.}
+\label{tab:regret}
+\begin{tabular}{lrrrr}
+\toprule
+History & Nondominated pairs & Weighted winners & Full set & Winners only\\
+\midrule
+Fit &40&7&8,000&8,160\\
+Shift &28&7&11,422.56&11,422.56\\
+Pooled &51&10&8,016&8,112\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These are modest absolute differences. The practical message is that
+retaining the full frontier can matter even after all weighted solutions
+have been computed. The 119 nondominated points for the three samples
+fit comfortably in a small text file.
+
+\input{trace/appendix.tex}
+
+\section{Independent calculations and reproducibility}
+
+The main optimizer combines cap boxes with shortest prefix costs.
+A second implementation in \texttt{oracle.py} does not build boxes
+or enumerate thresholds. After choosing $j$ widths ending at page $x$,
+it stores the triple
+\[
+ \left(\max_{i<j}\{p(l_i-1)-ih\},\
+              \text{largest prefix excess},\
+              \text{accumulated input}\right).
+\]
+On adding width $l_j$, with $a=p(l_j-1)$, the largest new two-end
+charge is the first coordinate plus $a+(j+1)h$ if the prefix is
+nonempty. The new single-chunk charge is $a+h$. The first coordinate
+is updated with $a-jh$. The third uses direct intersection counts
+against every request. At the same $(j,x)$ a triple weakly worse in
+all coordinates can be dropped, since every extension is monotone
+in them. This verifier can retain many incomparable prefixes.
+It agreed on all 119 final price pairs, including solutions absent
+from the weighted envelope.
+
+\paragraph{Small-instance checks.}
+The verifier enumerates 17,188 nonuniform layouts across seven
+combinations of $(k,q,M)$ and two choices of page and tag costs.
+The latter include the near-boundary case $p=k,h=1$.
+For each layout it charges every interval from an explicit page owner
+array and compares directly with equal chunks. It tests all three
+universal thresholds at 426 cap settings, including one byte below
+each attainable change. These finite tests support implementation
+correctness. The proofs above handle the infinite parameter family.
+A separate suite checks 135 small frontier instances with as many as
+nine pages at three cost ratios, plus 300 hard-cap cases. It compares
+the two solvers against direct enumeration and checks the weighted
+choice at every transition and on a grid of fractions.
+
+\paragraph{Reproduction commands.}
+From the paper directory, use the following with Python 3.11 or newer.
+A full checkout is needed to verify the SQL results against the
+three source tables. The planner requires only the standard library.
+\begin{verbatim}
+python3 -B planner.py example.json --radius 1/10
+python3 -B verify.py
+python3 -B study.py
+\end{verbatim}
+The first command demonstrates a small instance. The second verifies
+the planning and archived SQL evidence. The third reconstructs the
+workload tables. The \texttt{trace} directory documents the C compiler,
+SQLite library and Python cryptography package needed for a fresh
+encrypted run. Changes to SQLite may change file layout or read
+order. A stored counter table can be replayed offline but cannot
+substitute for a fresh run of the authenticated reader.
+
+\section{Related work and limits of the result}
+
+Robust physical database design has a long history. El Gebaly and
+Aboulnaga \cite{robust} study uncertainty in both cost estimates and
+future workloads. Huynh and colleagues \cite{endure} address robust
+tuning of log-structured storage under workload uncertainty. Li,
+Yiu and Chan \cite{paw} explicitly consider partitioning when the
+future workload varies. These results make general claims about the
+novelty of workload-aware robustness inappropriate. The setting here
+charges a fixed tag and the full plaintext length of each touched
+chunk and asks for a threshold over all nominal histories.
+
+The contamination neighborhood \cite{huber}, processing weighted
+objectives through a parametric enumeration \cite{duin} and minimizing
+worst regret \cite{regret} all have established precedents. Paper~23
+already gave the all-range maximum and the cap reduction. The proposed
+mathematical contribution here is the sharp three-support threshold
+including its discrete dependence on a separate cap. We have recorded
+two targeted literature searches. They cannot establish priority.
+
+\paragraph{Format assumptions.}
+A deployed system may prescribe fixed-size segments, as in the
+streaming authenticated encryption interface of Tink \cite{tink}.
+Variable boundaries require trusted layout information and can
+reveal demand concentrations to anyone who can inspect the index.
+The experiment does not include variable index costs, key management,
+mutable pages, checkpoint freshness, write amplification, cache
+eviction across connections or the cost of rebuilding an archive.
+A service using a fixed public format cannot assume that arbitrary
+widths are valid under that format.
+
+\paragraph{Next validation.}
+On a candidate workload, measure the total transferred bytes and
+authentication count under the actual reuse policy. Reserve a
+separate trace from another time period. Compare equal chunks at
+the current and a larger metadata budget, then compare any proposed
+layout against both. Check the peak on every admissible range even
+if the recorded trace contains only pages. Rebuild cost and cache
+residency should be included before changing a stored representation.
+A layout optimized for an uncached reader can lose precisely because
+the deployed reader saves work.
+
+\begin{thebibliography}{99}\small
+\bibitem{previous} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/23-encrypted-ranges}{How Much Extra Data Must an Encrypted Range Read Fetch?} Working paper 23, 2026.
+\bibitem{huber} P. J. Huber. \href{https://doi.org/10.1214/aoms/1177703732}{Robust Estimation of a Location Parameter}. Annals of Mathematical Statistics 35(1), 73--101, 1964.
+\bibitem{duin} C. W. Duin and A. Volgenant. \href{https://doi.org/10.1016/j.ejor.2012.01.054}{On weighting two criteria with a parameter in combinatorial optimization problems}. European Journal of Operational Research 221(1), 1--6, 2012.
+\bibitem{robust} K. El Gebaly and A. Aboulnaga. \href{https://ashraf.aboulnaga.me/pubs/edbt08robust.pdf}{Robustness in Automatic Physical Database Design}. EDBT, 2008.
+\bibitem{endure} A. Huynh, H. A. Chaudhari, E. Terzi and M. Athanassoulis.
+\href{https://arxiv.org/abs/2110.13801}{Endure: A Robust Tuning Paradigm for LSM Trees Under Workload Uncertainty}. arXiv:2110.13801, 2021.
+\bibitem{paw} Z. Li, M. L. Yiu and T. N. Chan. \href{https://cloudray8580.github.io/papers/ICDE2022.pdf}{PAW: Data Partitioning Meets Workload Variance}. ICDE, 2022.
+\bibitem{regret} A. Candia-V\'ejar et al. \href{https://www.numdam.org/article/RO_2011__45_2_101_0.pdf}{Minmax regret combinatorial optimization problems: an algorithmic perspective}. RAIRO Operations Research 45, 2011.
+\bibitem{tink} Google Tink. \href{https://developers.google.com/tink/streaming-aead}{Streaming Authenticated Encryption with Associated Data}. Interface and segment parameters.
+\end{thebibliography}
+\end{document}

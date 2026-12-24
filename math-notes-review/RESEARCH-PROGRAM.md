@@ -10,6 +10,26 @@ A backup system might report 95% successful restores. The decision may require 9
 
 The program asks which information prevents that error and what it costs to retain. It covers number theory, matrix theory, operations research and defensive security testing. The immediate application is authorized recovery of encrypted records. None of the studies estimates the difficulty of breaking encryption.
 
+## Encryption infrastructure and matrix theory
+
+[Check Papers 25–28 offline](verify-contracts.py) · [Evidence and replication guide](FIELD-VALIDATION.md) · 51 pages · AI-assisted working papers pending author and independent review
+
+**[28 · How Many Counters Choose an Encrypted Storage Layout?](28-layout-rank/main.pdf)** · [Tools and observations](28-layout-rank/) · [Prior work](28-layout-rank/PRIOR-WORK.md)
+
+For a 128-page model, 1,799 linear measurements select a cheapest layout for any prescribed count from 10 through 113. The optimized 16-chunk layout saved 43.97% of encrypted input on two training groups and 0.73% on held-out queries.
+
+**[27 · Can One Cache Meet Every Proof Budget?](27-proof-contracts/main.pdf)** · [Tools and observations](27-proof-contracts/) · [Prior work](27-proof-contracts/PRIOR-WORK.md)
+
+On a 441-entry manifest, six proof limits each attainable with 64 cached digests require 139 when combined. Meeting every individually optimized batch limit requires 145. A local signature fixture checks 2,205 batches.
+
+**[26 · When Should Encrypted Storage Use Equal Chunks?](26-range-contracts/main.pdf)** · [Tools and observations](26-range-contracts/) · [Prior work](26-range-contracts/PRIOR-WORK.md)
+
+Three sharp thresholds describe when equal chunks become optimal under uncertain demand. In 10,368 encrypted SQLite executions, retaining just the last chunk matched full query caching and reversed one layout ranking.
+
+**[25 · When Does Restart Feedback Save Nonces?](25-restart-contracts/main.pdf)** · [Tools and observations](25-restart-contracts/) · [Prior work](25-restart-contracts/PRIOR-WORK.md)
+
+With at least one lane able to complete both waves, timely labeled reports cut a 16-lane reservation from 16,384 to 4,096 positions. Reporting only the number of successes loses this gain. A local SQLite trial exercises 820 workers.
+
 ## Cryptography in running systems
 
 [Verify all four working papers offline](verify-crypto.py) · 50 pages · AI-assisted manuscripts pending author and independent review
@@ -30,9 +50,9 @@ Python and Node.js each verified 3,840 synthetic signatures. Of 192 changes, 120
 
 A fixed reservation plan matches the worst-case guarantee of an adaptive scheduler under the stated exit model. A local SQLite exercise checks 300 workers and 31,496 authenticated round trips.
 
-### The next replication
+### Moving from the model to the database
 
-Paper 23 gives the clearest test for a storage team. Use a fixed byte allowance and measure both repeated and shifted demand, comparing optimized chunks with equal chunks at more than one chunk count. Paper 24 asks the companion question for a signed manifest. Its workload calculation minimizes the cost of consecutive requests while reserving enough bandwidth for an arbitrary batch. In both studies the service limit and the workload must be specified separately.
+Papers 26 and 28 implement this replication on SQLite with controlled queries over earlier public tables. The byte savings depend on reuse, the metadata allowance and the query groups used for selection. The [validation guide](FIELD-VALIDATION.md) explains what can be concluded, what would change the recommendation and what remains for external replication.
 
 ## Related work on interoperability matrices
 
@@ -71,6 +91,10 @@ Paper 18 classifies binary-counter costs for two quota families and measures how
 | [22 · signed approvals](22-signed-approvals/main.pdf) | Do verified receipts establish an approval quota? | The answer can depend on which clocks share a correction, even with the same signed receipts. |
 | [23 · encrypted ranges](23-encrypted-ranges/main.pdf) | How much extra input must a reader authenticate? | Endpoint counts suffice for workload pricing. A separate bound covers every aligned range. |
 | [24 · archive proofs](24-archive-proofs/main.pdf) | Where should a verifier keep 64 hashes? | Unequal blocks reduce the worst batch cost but can raise the cost of single records and contiguous windows. |
+| [25 · restart contracts](25-restart-contracts/main.pdf) | When do labeled reports change the reservation? | A shared completion guarantee across waves gives timely identities value. Late reports erode the advantage. |
+| [26 · range contracts](26-range-contracts/main.pdf) | How should a layout account for demand drift? | The universal switch to equal widths depends on which requests are possible. Caching can reverse an uncached choice. |
+| [27 · proof contracts](27-proof-contracts/main.pdf) | Can one cache satisfy every batch-size promise? | Independent optimizations can substantially understate the joint storage requirement. The solver prices both a larger cache and a relaxed bandwidth limit. |
+| [28 · layout rank](28-layout-rank/main.pdf) | What must be retained to change a layout later? | One fewer measurement is required to choose an optimum than to report every price. One more scalar extends the price report across chunk counts. |
 
 ### A common mathematical test
 

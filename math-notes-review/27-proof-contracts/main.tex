@@ -1,0 +1,900 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Can One Cache Meet Every Proof Budget?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, Merkle multiproofs, archive verification, simultaneous optimization, cache placement},pdfsubject={The exact storage cost of simultaneous archive guarantees}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape One cache for many batch sizes}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries Can One Cache Meet\\[2pt]Every Proof Budget?\par}
+\vspace{6pt}
+{\large The exact storage cost of simultaneous archive guarantees\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 27 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/27-proof-contracts}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Proof-Contracts.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A verifier chooses a disjoint cover of a signed archive and retains one
+digest per block. The next query can request any set of positions. For each
+batch size, a planner recommends a maximum proof size that can be met with
+$m$ digests if the planner knows the size in advance. How many digests does
+one fixed cover need to keep all the promises?
+
+For archives that recursively split at the largest smaller power of
+two, we give an exact algorithm for any finite menu of limits. For limits
+at every query size, a dual description reduces the problem to one integer
+per height. For $n=2^h$ we derive the exact minimum storage and show that
+its largest ratio to $m$, over all $m$, is
+$h/2-\log_2 h+O(1)$. The extra storage can therefore be unbounded as a
+multiple of the budget used for each separate recommendation.
+
+On a 441-entry public checksum manifest, six individually attainable
+limits for 64 slots require 139 slots together. All 441 limits require
+145. At the original 64 slots the smallest common relaxation is 17 helper
+digests. We cross-check 2,205 maximizing batches with a local signing and
+verification fixture. These results price a particular proof protocol.
+They exclude the records, setup traffic and transport overhead.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Merkle multiproofs, minimax optimization,
+simultaneous guarantees, fixed caches, integer allocation.
+
+\section{A capacity report that cannot be deployed}
+
+A team publishes separate estimates for checking one release file, a
+small patch, or a selection from a full inventory. Each estimate uses a
+2,048-byte cache. At 32 bytes per digest this buys 64 entries. The reviewer
+can recompute the individual estimates, so it seems reasonable to reserve
+2,048 bytes once and offer all three service levels. The difficulty is
+that a different set of 64 entries may support each estimate.
+
+This issue arises in Paper 24 \cite{p24}, which finds optimal covers for
+one batch allowance with an optional singleton limit. That study allows
+the cover to change between rows of a planning table. Its closing
+question asks what happens when one cover must satisfy separate bounds
+at several sizes. Here we solve that problem for the binary interval
+convention of its experiments. The distinction is the order of the
+decisions. The operator must install the cover before learning even
+the number of requested records.
+
+\paragraph{A small example.}
+Eight ordered records fit in four cached pairs. A single record then
+needs at most one helper hash. Four records need as many as four, by
+choosing one from each pair. A different four-slot layout with widths
+$4,2,1,1$ limits every request of up to four records to three helpers.
+It may need two helpers for a singleton. Any four-slot layout meeting the
+first requirement must consist entirely of pairs, since a block of
+height two violates it. Both bounds can be met with five slots of widths
+$2,2,2,1,1$. This is the smallest instance we use to explain the cost of
+committing early.
+
+\paragraph{Results.}
+Section~\ref{sec:finite} gives a finite-menu planner whose state count
+is polynomial in archive height and number of contracts. It handles
+arbitrary record counts without enumerating the records. Section~\ref{sec:all}
+turns the entire set of size-specific recommendations into a short list
+of threshold charges. Section~\ref{sec:perfect} gives an exact formula
+for a power-of-two archive and proves a worst-case asymptotic estimate
+including its logarithmic correction. Section~\ref{sec:lab} translates
+the result into a verifiable capacity decision. Two independent
+enumerations and a separate optimization algorithm check the mathematics
+on finite cases.
+
+\paragraph{Meaning of the comparator.}
+In the size-specific benchmark a planner knows $k$ but never the actual
+positions before installation. Each benchmark cost is attainable
+separately under a cache limit $m$. This is a standard of comparison
+for a fixed cache. A real service switching between covers would also
+need to deliver and authenticate the replacements. The calculation
+gives that benchmark no charge for switching, which makes its performance
+an ambitious target for the fixed layout.
+
+\section{Protocol and cost model}\label{sec:model}
+
+The archive has $n\ge1$ ordered records and a known authenticated root.
+Write $H=\lceil\log_2 n\rceil$. All logarithms have base two. Starting
+with the interval of all records, split each nonsingleton block of
+width $w$ into a left block of the largest power of two strictly below
+$w$ and a right block of the remaining width. In particular a block of
+width eight splits into two blocks of four. The height of a block is the
+maximum remaining number of splits on a path to a record, equal here to
+$\lceil\log_2 w\rceil$.
+
+A \emph{cover} $C$ starts with the whole archive and replaces selected
+blocks by their two children. It ends with nonoverlapping blocks covering
+every position. The verifier stores one digest per final block. A
+singleton block stores only the digest of a record. The
+two sides agree on the placement rule. The verifier first recomputes
+the root from the block commitments and checks it against the signed
+checkpoint. The public verification key, signed root, layout description
+and workspace are common or separately budgeted overhead. We count
+even a one-block cover as one slot.
+
+For a set $S$ of distinct positions, open only the blocks intersecting
+$S$. Within each such block descend recursively toward the selected
+positions. At a split with exactly one child containing requested
+positions, provide the other child's digest. A split with both children
+selected costs no helper at that split. The leaves provide the requested
+records. The verifier reconstructs each opened block digest and
+compares it with its cached value. This is the usual compact multiproof
+calculation applied within each retained interval \cite{ram,compact}.
+
+Let $c_C(S)$ count helper digests, with $c_C(\varnothing)=0$. Define
+\[
+   F_C(k)=\max_{|S|=k} c_C(S),\qquad
+   G_C(k)=\max_{0\le i\le k}F_C(i).
+\]
+We call these the exact-size and up-to-size guarantees. The distinction
+is necessary. We have $F_C(n)=0$ while $G_C(n)$ can be large. A finite
+menu contains triples $(k_i,b_i,\sigma_i)$ where the mode selects
+$F_C(k_i)\le b_i$ or $G_C(k_i)\le b_i$. Batch sizes are positive
+integers at most $n$, and allowances are nonnegative integers. The
+primary objective is to minimize $|C|$ subject to all the promises.
+
+\paragraph{What is fixed.}
+Records, root and order stay unchanged. Requests do not teach the cache
+new entries. Duplicate hash values still occupy separate logical slots.
+We allow no overlapping anchors, alternative proof encodings, out-of-band
+lookup, or substitution of extra records for helpers. Positions are
+known to the verifier. If a link must carry indices, headers, records,
+or checkpoint information, these consume a separate part of the wire
+budget. The question concerns layout and traffic for ordinary verification.
+
+\subsection{The threshold representation}
+
+We recall the main ingredients of Paper 24 and give proofs for
+completeness. Let $E_t(C)$ be the sum of the positive parts of the
+entries of a list $z_C$ minus the integer $t$, with the list defined
+in the next lemma. Thus $E_t(C)=\sum_{x\in z_C}(x-t)_+$, where
+$(u)_+=\max(u,0)$. Its thresholds run from $-1$ through $H$.
+
+\begin{lemma}[Marginal representation, after Paper 24]\label{lem:cost}
+There is a list of $n$ integers between $-1$ and $H$ whose $k$ largest
+entries sum to $F_C(k)$. Moreover
+\begin{align}
+ F_C(k)&=\min_{-1\le t\le H}\{kt+E_t(C)\},&
+ G_C(k)&=\min_{0\le t\le H}\{kt+E_t(C)\},\label{eq:primal}\\
+ E_t(C)&=\max_{0\le k\le n}\{F_C(k)-kt\}
+       =\max_{0\le k\le n}\{G_C(k)-kt\}\quad(t\ge0).\label{eq:dual}
+\end{align}
+Here all extrema are over integers. The two endpoint charges are
+$E_{-1}(C)=n$ and $E_H(C)=0$.
+\end{lemma}
+
+\begin{proof}
+For a block $B$, maximize the number of hit internal splits for $q$
+selected records. A singleton has marginal list $(0)$. Otherwise
+merge the two child lists in nonincreasing order and add one to the
+first entry. Indeed the best allocation of $q$ positions to the children
+takes the $q$ largest combined increments, preserving each child's order
+in ties. The parent contributes once if $q>0$. Induction proves that
+all prefixes attain the stated maximum and that the first entry equals
+the height.
+
+When $q>0$, exactly $q-1$ hit splits have two hit children. Starting
+with one hit block, each such split increases the number of hit pieces
+by one, ending at $q$. The remaining hit splits cost one helper each.
+In each retained block leave the first marginal unchanged and subtract
+one from all later marginals. The resulting nonincreasing list now
+gives the maximum helper count by its prefix sums. Merge these lists
+over the cover to obtain $z_C$.
+
+The sum of the $k$ largest entries is at most $kt+E_t(C)$, with
+equality for a threshold at the $k$th entry when $k>0$. At zero use
+$H$. Maximizing over prefix lengths through $k$ replaces negative
+entries by zero, giving the second formula in \eqref{eq:primal}.
+At $t\ge0$, both maxima in \eqref{eq:dual} include the prefix taking
+precisely the entries greater than $t$, which attains $E_t(C)$. The
+sum of the full list is zero by $F_C(n)=0$. This gives both endpoint
+charges.
+\end{proof}
+
+\begin{lemma}[One split]\label{lem:split}
+If a retained block has child heights $a\ge b$, replacing it by the two
+children reduces $E_t$ by $\ind\{b\le t\le a\}$. For an unsplit block
+of width $w$ and $t\ge0$, the charge equals
+\begin{equation}
+ e_t(w)=
+ \begin{cases}0 & w\le 2^t,\\
+       \lceil w/2^{t+1}\rceil & w>2^t.
+ \end{cases}\label{eq:cost}
+\end{equation}
+We also use $e_t(0)=0$ for an empty remainder.
+\end{lemma}
+\begin{proof}
+The two leading child values contribute $(a+1,b-1)$ in the unsplit
+list and $(a,b)$ after splitting. All other terms are unchanged. The
+difference of the positive parts gives the indicated unit reduction.
+If $w\le 2^t$ the block has height at most $t$. Otherwise write
+$w=L+R$ using the stipulated split. If $L=2^t$, both child charges
+are zero and the single reduction at $t$ contributes one. If $L>2^t$,
+the left width is a multiple of $2^{t+1}$. The right block contributes
+$\lceil R/2^{t+1}\rceil$ by induction when $R>2^t$. For $R\le 2^t$
+the right charge vanishes and the parent contributes one instead.
+These are exactly the two terms of the ceiling in \eqref{eq:cost}.
+\end{proof}
+
+\section{Representing the possible covers}\label{sec:profiles}
+
+A perfect block has power-of-two width. Each split of an imperfect
+block exposes a perfect left block and a smaller right remainder.
+Therefore all the imperfect splits that are taken form an initial
+segment along the right edge. For each choice of segment length $j$
+fix the resulting list of perfect roots and, if present, one imperfect
+tail $w$ which will remain unsplit. Include the final right block in
+the perfect list if its width is a power of two and put $w=0$ in that
+case. A binary expansion with $s$ one bits gives exactly $s$ choices
+of $j$, from zero to $s-1$.
+
+For a fixed choice let $a_\ell$ count the exposed perfect roots of height
+$\ell$, let $r=\sum_\ell a_\ell+\ind\{w>0\}=j+1$, and let $q_t$ count
+further splits of perfect blocks at height $t+1$. An index $t$ refers
+to a threshold as well as to the height of the resulting children.
+Put $q_H=0$. The root counts depend on the choice of $j$.
+
+\begin{lemma}[Feasible counts]\label{lem:levels}
+The feasible integer vectors are exactly
+\[
+        0\le q_t\le a_{t+1}+2q_{t+1}\qquad(0\le t<H).
+\]
+For any such vector the number of slots is $r+\sum_{t=0}^{H-1}q_t$.
+At nonnegative thresholds,
+\begin{equation}
+ E_t(C)=A_t+e_t(w)-q_t,\qquad
+ A_t=\sum_{\ell>t}a_\ell 2^{\ell-t-1}.\label{eq:offsets}
+\end{equation}
+\end{lemma}
+\begin{proof}
+At height $t+1$ we can split exposed roots at that height and the
+children of previous splits one level up. This gives necessity, and
+choosing any required number from these available blocks in descending
+height order gives sufficiency. Each split adds one slot. A perfect
+split of height $t+1$ reduces exactly the charge at $t$ by
+Lemma~\ref{lem:split}. Before any such splits the exposed perfect
+roots contribute $A_t$ by \eqref{eq:cost}.
+\end{proof}
+
+This description gives a simple way to meet several lower requirements
+$q_t\ge u_t$. Process heights in ascending order, starting from $v_0=0$,
+and set
+\begin{equation}
+ q_t=\max(0,u_t,v_t),\qquad
+ v_{t+1}=\max\left(0,\left\lceil\frac{q_t-a_{t+1}}{2}\right\rceil\right).
+ \label{eq:carry}
+\end{equation}
+A positive final $v_H$ means the requirements are impossible in this
+branch. Otherwise induction shows that every feasible vector meeting
+the same requirements dominates this one coordinatewise. We call
+\eqref{eq:carry} the closure of the lower requirements. The direction
+of computation is opposite to physical construction of the cover.
+It gives a short certificate without storing every record or block.
+
+\section{A finite menu of service levels}\label{sec:finite}
+
+Discard a contract if $b_i\ge k_iH$. For exact size also discard it
+when $b_i\ge n-k_i$, since the term at $-1$ in \eqref{eq:primal}
+already certifies it. In the remaining $p$ contracts the only useful
+thresholds are $0,\ldots,H-1$. Sort contracts by nonincreasing batch
+size. For fixed $j$ and a given contract, threshold $t$ is a sufficient
+witness precisely when
+\begin{equation}
+     q_t\ \ge\ L_{it}=k_i t+A_t+e_t(w)-b_i . \label{eq:need}
+\end{equation}
+Each contract needs \emph{one} witness. Demanding this inequality at
+every threshold would be much stronger than the service promise.
+
+\begin{lemma}[Ordered witnesses]\label{lem:order}
+Whenever a cover meets all constraints there is a choice of witnesses
+in nondecreasing threshold order through the sorted contracts.
+\end{lemma}
+\begin{proof}
+Choose a minimizing threshold from \eqref{eq:primal}, consistently
+breaking ties for equal $k$. If $k_i>k_j$ and the chosen thresholds are
+$t_i,t_j$, add the inequalities comparing the two alternatives at $i$
+and $j$. The common charges cancel, leaving
+$(k_i-k_j)(t_i-t_j)\le0$. A minimizing threshold is a valid witness
+since the cover is feasible. The discarded endpoint possibilities
+cannot be needed for any remaining contract.
+\end{proof}
+
+\subsection{Dynamic program}
+
+At each threshold $t$ store states $(i,u)$ with their least accumulated
+cost. Here $i$ is the number of promises already assigned a witness
+and $u$ the pending minimum split count at this threshold. The
+accumulated cost counts finalized splits at strictly smaller thresholds.
+Start with $(0,0)$ of cost zero. There are two actions.
+
+\begin{enumerate}
+\item Assign the next promise to the current threshold. Replace $i$ by
+$i+1$ and $u$ by $\max(u,L_{i+1,t})$, keeping the cost. Skip transitions
+requiring more than $A_t$ splits. This is the absolute number of
+available perfect blocks of that height under full refinement.
+\item Finalize $q_t=u$, charge $u$ and advance to threshold $t+1$.
+The new state is $(i,\max(0,\lceil(u-a_{t+1})/2\rceil))$.
+\end{enumerate}
+At threshold $H$ accept only $(p,0)$. Add $r$ to its cost. Choose
+the smallest result over the right-edge choices. When $n=1$ all
+constraints are discarded, leaving one slot.
+
+\begin{theorem}[Minimum storage for a finite menu]\label{thm:finite}
+The procedure returns the minimum possible number of slots for the
+entire menu. For $H,p\ge1$ it uses $O(H^2p^2)$ state transitions per
+right-edge choice and at most $O(H^3p^2)$ overall, after sorting.
+The bounds count integer operations on the states, excluding the cost
+of copying or expanding output.
+\end{theorem}
+\begin{proof}
+Every accepted sequence closes a vector of requirements by
+\eqref{eq:carry}. It is feasible by Lemma~\ref{lem:levels}, with each
+contract witnessed by \eqref{eq:need}. Conversely, given an optimal
+cover, take ordered witnesses from Lemma~\ref{lem:order}. The procedure
+can follow that order. Finalizing only the least required count cannot
+increase future requirements, by monotonicity of the closure. It
+therefore costs at most the original optimal cover. Two paths reaching
+the same state have identical remaining choices, so retaining only the
+least past cost is safe.
+
+At threshold $t$ each pending count is zero or a previous requirement
+$L_{i,s}$, $0\le s\le t$, propagated through the fixed successive
+ceiling maps from $s$ to $t$. Indeed a monotone map of integers preserves
+a maximum and the carry maps preserve zero. Hence there are at most
+$1+p(t+1)$ distinct pending values per threshold. There are $p+1$
+positions in the sorted menu, and each state has at most two transitions.
+Sum over thresholds and then over at most $H+1$ right-edge choices.
+\end{proof}
+
+The program retains the prefix of the winning split counts at each
+state for readability. A backpointer implementation avoids repeated
+tuple copying. Caps can be expressed in bytes by first subtracting the
+known nonhelper cost and dividing down by the digest width. A negative
+remainder signals a separate packaging failure. It must not be rounded
+up to one available digest. The state counts are polynomial in the
+number of promises, which can still be large if the operator names
+every possible batch size individually.
+
+\section{Matching all the individual optima}\label{sec:all}
+
+Give the size-specific planner $m$ slots, $1\le m\le n$. For each
+$k$ write
+\[
+  F_m^*(k)=\min_{|C|\le m}F_C(k),\qquad
+  G_m^*(k)=\min_{|C|\le m}G_C(k),\qquad
+  B_t(m)=\min_{|C|\le m} E_t(C).
+\]
+The minima can use different layouts. We seek the fewest slots for one
+cover $C$ such that $G_C(k)\le G_m^*(k)+s$ at every $k$, for a
+nonnegative integer slack $s$. In this section $s$ counts helpers.
+There is no obligation to store exactly $m$ digests in the new cover.
+
+\begin{theorem}[All-size comparison]\label{thm:all}
+For any cover $C$ the following three statements are equivalent.
+\begin{enumerate}
+\item $F_C(k)\le F_m^*(k)+s$ for every $1\le k\le n$.
+\item $G_C(k)\le G_m^*(k)+s$ for every $1\le k\le n$.
+\item $E_t(C)\le B_t(m)+s$ for each $0\le t<H$.
+\end{enumerate}
+Thus the minimum number $U(n,m,s)$ of slots is identical for the two
+all-size comparisons. It can be computed without iterating over $k$.
+\end{theorem}
+\begin{proof}
+For either mode, let $D$ be any competitor with at most $m$ slots.
+The corresponding statement at all sizes implies a pointwise bound
+by that competitor's costs plus $s$, including the empty request.
+Taking a maximum after subtracting $kt$ gives
+$E_t(C)\le E_t(D)+s$ by \eqref{eq:dual}. Minimize over competitors.
+In the other direction compare charges with each $D$. The two endpoint
+charges are independent of the cover. Taking the minima of the affine
+expressions in \eqref{eq:primal} gives both desired comparisons after
+minimizing over $D$.
+\end{proof}
+
+This equivalence is stronger than integrating an average over query
+sizes. It identifies the largest uniform shortfall exactly. For
+example the smallest nonnegative common slack for a prescribed $C$
+is the maximum of zero and the largest $E_t(C)-B_t(m)$. The charge
+comparison is also useful for domains where a full-archive download
+has a special fast path. That exception alone cannot reduce this
+all-size storage requirement, since the exact full-archive helper count
+was already zero.
+
+\paragraph{How to compute the charges.}
+For a given branch $j$ with $r\le m$, find the largest feasible $q_t$
+at one chosen threshold under $\sum q_i\le m-r$. Binary search
+$0,\ldots,\min(A_t,m-r)$, closing that one lower requirement by
+\eqref{eq:carry} at each trial. Use \eqref{eq:offsets} and minimize over
+branches for $B_t(m)$. Repeat at all thresholds. In the final pass the
+branch need no longer satisfy $r\le m$. For each branch close the
+requirements
+\[
+               u_t=A_t+e_t(w)-B_t(m)-s .
+\]
+Choose the least feasible slot count. Minimizing separate charges
+does not assume their separate minimizers are compatible. The final
+closure is precisely the compatibility check. With precomputed root
+counts, one closure costs $O(H)$ integer operations. Thus this
+procedure takes $O(H^3\log(m+1))$ integer operations and can use
+$O(H)$ temporary storage apart from the output. Our code uses short
+tuples and simple scans to implement the root counts.
+
+\paragraph{Interpretation.}
+For a fixed deployment cache of $M$ slots, binary search for the least
+$s$ with $U(n,m,s)\le M$. The result is an additive service guarantee
+against a size-specific planner. The extra bytes are a worst-case
+allowance relative to the applicable benchmark. Some requests may use
+fewer bytes even when their size is the same. A nonuniform set of
+promises should use Theorem~\ref{thm:finite} instead of stretching a
+uniform allowance beyond the business requirement.
+
+\section{A closed cost and a growing separation}\label{sec:perfect}
+
+Let $n=2^h$, with $h\ge1$. At depth $d$ from the top write $x_d=q_{h-1-d}$ for
+the number of splits. They satisfy $x_0\le1$ and $x_{d+1}\le2x_d$.
+Taking $p$ splits at depth $d$ requires at least
+\[
+       A(d,p)=\sum_{i=0}^d\left\lceil p/2^i\right\rceil
+\]
+splits overall. Equality holds by taking the first $p$ blocks at that
+depth and exactly the required containing blocks. For $1\le p\le2^d$
+this sum equals $2p+d-1-\nu(p-1)$, where $\nu(z)$ counts ones in the
+binary expansion of $z$. Indeed writing each ceiling as one plus a
+floor at $p-1$ reduces the sum to that of the shifted binary digits.
+Each digit $2^b$ contributes $2^{b+1}-1$ across all floors. We set
+$A(d,0)=0$. This single-depth calculation is the unrestricted-height
+case of Paper 24.
+
+\begin{theorem}[Exact universal storage]\label{thm:formula}
+For $0\le d<h$ put
+\[
+ p_d=\max\left(\{0\}\ \cup\
+ \{p\in\mathbb Z:1\le p\le2^d,\ 2p+d-\nu(p-1)\le m\}\right).
+\]
+Then
+\[
+                   U(2^h,m,0)=1+\sum_{d=0}^{h-1}p_d.
+\]
+This is also the largest minimum fixed storage of \emph{any} finite
+menu for which each contract alone is feasible with at most $m$ slots.
+At most $h$ separate binary searches suffice to compute it.
+\end{theorem}
+\begin{proof}
+By the split count calculation $p_d$ is the largest $x_d$ under $m$
+slots. The charge at $h-1-d$ is $2^d-x_d$. Theorem~\ref{thm:all}
+therefore requires $x_d\ge p_d$ for every $d$. The vector $p$ is itself
+feasible without the old storage bound. To see this, take an individual
+layout attaining $p_{d+1}$. It must have at least $p_{d+1}/2$ splits at
+depth $d$, and that many cannot exceed $p_d$. Thus $p_{d+1}\le2p_d$,
+and $p_0\le1$. It follows that the displayed storage suffices. Every
+contract attainable separately is at least as generous as its
+size-specific optimum. The menu of all up-to-size optima attains the
+largest required storage.
+\end{proof}
+
+A consequence is that the penalty need not be a constant factor.
+For instance at $2^{10}$ records and $m=64$ the strongest compatible
+requirements on the split counts are
+\[
+               (1,2,4,8,16,32,31,30,30,29).
+\]
+These sum to 183, so the universal cover costs 184 slots. The 64-slot
+figures can be individually correct for every row of a table that no
+single 183-slot cover could satisfy.
+
+\begin{theorem}[Extremal ratio]\label{thm:ratio}
+As $h$ tends to infinity,
+\[
+ \max_{1\le m\le2^h}\frac{U(2^h,m,0)}{m}
+           =\frac h2-\log_2 h+O(1).
+\]
+In particular choosing $m=h^2$ attains this order including the
+logarithmic correction.
+\end{theorem}
+\begin{proof}
+For the lower bound take $m=h^2$ at sufficiently large height.
+Every $d\ge\lceil\log_2 m\rceil$ admits
+$p=\lfloor(m-h)/2\rfloor$ since $2p+d\le m$ and $p\le 2^d$.
+There are $h-\lceil\log_2 m\rceil$ such depths, proving the lower bound.
+
+For the upper bound let $g=\lfloor\log_2 m\rfloor$. At depths
+$d<g$, $p_d=2^d$, so together with the initial slot they
+cost $2^g\le m$. Any $p$ splits at one depth require at least $2p-1$
+splits including those above them. This follows also from the count
+formula since $\nu(p-1)\le d$. Thus $p_d\le m/2$. When $p_d>0$ we
+have $\nu(p_d-1)\le g$ and consequently
+\[
+                p_d\le \max\{0,(m-d+g)/2\}\qquad (d\ge g).
+\]
+If $m\le h$ the sum of these upper bounds is at most $m(m+1)/4$,
+giving a ratio at most $1+(h+1)/4$. If $g\ge h/2$, use $m/2$ per
+remaining depth for a ratio at most $1+h/4$. Both estimates suffice.
+
+Otherwise $m>h$ and $L=h-g>h/2$. The arithmetic series gives
+\[
+ \frac{U}{m}\le 1+\frac L2-\frac{L(L-1)}{4m}
+ \le \frac h2-\log_2 h+
+ \frac32+\frac12\log_2(h^2/m)-\frac{h^2}{32m}.
+\]
+Here $g\ge\log_2 m-1$ and $L(L-1)\ge h^2/8$ for $h\ge4$.
+The function $\frac12\log_2 x-x/32$ is bounded above for $x>0$.
+This proves the uniform upper bound.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Storage to match every size. These are formula evaluations.
+No physical archive of the indicated sizes was constructed.}
+\label{tab:large}
+\begin{tabular}{rrrrr}
+\toprule
+Height & Benchmark slots & Fixed slots & Ratio & Fixed digest bytes\\
+\midrule
+3 & 4 &5 & 1.25 &160\\
+10 &64 &184&2.88 &5,888\\
+16 &256 &1,255&4.90 &40,160\\
+20 &400 &2,591&6.48 &82,912\\
+24 &576 &4,740&8.23 &151,680\\
+32 &1,024 &12,136&11.85 &388,352\\
+64 &4,096 &109,828&26.81 &3,514,496\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The denominator in Table~\ref{tab:large} is the \emph{separate} slot
+budget. The ratio measures how much storage is needed to attain all
+those same guarantees exactly. It is not a lower bound on wire
+inflation when storage is fixed. Even a small concession on each response
+can change which layout the verifier should install.
+
+\section{The public release manifest}\label{sec:lab}
+
+\subsection{Promises a reviewer could check}
+
+To make the comparison with Paper 24 exact, we use its public
+441-entry manifest at repository commit \texttt{74ebded4a494}
+\cite{manifest}. The 42,743-byte snapshot contains artifact paths and
+checksum strings. Its line order defines positions, with line terminators
+removed. The workload is constructed for verification, with no claim
+about access patterns of actual repository users. The counts depend on
+positions and their decomposition. Using real records exercises a second
+part of the claim, that a concrete verifier can consume the predicted
+number of helpers on the same bytes.
+
+Set $m=64$. A separate terminal-cost calculation gives the threshold
+charges
+\[
+        (B_0,\ldots,B_9)=(191,80,25,0,0,0,0,0,0,0).
+\]
+Interchanging the two finite minima over covers and thresholds in
+\eqref{eq:primal} gives the separate benchmark
+\begin{equation}
+    G_{64}^*(k)=\min(191,\ k+80,\ 2k+25,\ 3k).\label{eq:manifest}
+\end{equation}
+Choose six up-to-size rows from this curve. Table~\ref{tab:manifest}
+shows their input limits and three plans. The first column of measured
+costs uses the fewest slots that meet the 64-record limit alone.
+The second is an optimal cover for the six promises. The last must
+also meet all intermediate promises from \eqref{eq:manifest}.
+
+\begin{table}[ht]
+\centering
+\caption{Every entry in the three right columns is a maximum number
+of helper digests. Slots refer to installed block commitments.
+The 79-record row illustrates an omitted service level.}
+\label{tab:manifest}
+\begin{tabular}{rrrrrr}
+\toprule
+Up to & Separate & Minimum & One promise & Six promises & Every size\\
+records & limit & slots alone & 63 slots & 139 slots & 145 slots\\
+\midrule
+1 &3&56 &8&3&3\\
+8 &24&56&42&24&24\\
+32 &89&64&104&80&89\\
+64 &144&63&144&144&144\\
+128&191&64&208&191&191\\
+256&191&64&220&191&191\\
+\midrule
+79 &159&---&159&174&159\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A capacity decision.}
+A cache limited to 64 digests needs 2,048 bytes of digest payload.
+The six promises require 4,448 bytes together. Meeting all 441 requires
+4,640 bytes. The last 192 bytes of this increase avoid a 480-byte
+excess on a worst 79-record request of the displayed six-promise plan.
+The 64-record optimum on its own costs only 63 slots. Minimizing its
+storage leaves no assurance about the unmentioned rows. The one-promise
+plan in the table exceeds its separate benchmark by up to 29 digests,
+first reached at 140 records.
+
+\subsection{A certificate that fits on one page}
+
+A single-record limit of three permits at most eight records in a
+retained block. Splitting all larger blocks exposes 55 perfect eights
+and one singleton. Let $x$ count subsequent splits of eights, $y$
+splits of fours and $z$ splits of pairs. Then
+\[
+ 0\le x\le55,\quad 0\le y\le2x,\quad 0\le z\le2y,\qquad
+ |C|=56+x+y+z .
+\]
+These bounds describe every admissible cover up to equivalent
+placements. By \eqref{eq:offsets},
+\begin{equation}
+ G_C(k)=\min\{3k,\ 2k+55-x,\ k+110-y,\ 220-z\}.\label{eq:manual}
+\end{equation}
+
+For the six-row problem the 256-record limit forces $z\ge29$.
+If $z\ge76$ the cover already costs at least $56+19+38+76=189$
+slots. Otherwise the 64-record limit requires $x\ge39$ or $y\ge30$.
+In the first case $y\ge15$ because $z\ge29$, giving a total of at
+least $56+39+15+29=139$. In the second case the 32-record limit
+requires $x\ge30$ or $y\ge53$. Either yields at least 145 slots,
+using $x\ge\lceil y/2\rceil$ in the latter case.
+The triple $(39,15,29)$ attains all six limits by direct substitution,
+proving 139.
+
+For all sizes, Theorem~\ref{thm:all} simply requires
+$55-x\le25$, $110-y\le80$ and $220-z\le191$.
+The smallest triple $(30,30,29)$ is feasible, giving
+$56+30+30+29=145$. The corresponding cover retains 25 eights,
+30 fours, 31 pairs and 59 singletons. The six-row optimum retains 16
+eights, 63 fours, one pair and 59 singletons. The two layouts devote
+the same number of slots to singleton digests. The extra flexibility
+comes from redistributing the larger intervals.
+
+\paragraph{A subtle upgrade cost.}
+An operator cannot obtain the all-size optimum merely by splitting six
+more blocks of the six-row solution. A split-only upgrade must keep
+$x\ge39$, whereas the 145-slot optimum needs $x=30$. Combining
+$x\ge39$ with the all-size requirements gives a minimum of
+$56+39+30+29=154$. This count is attainable by splitting another
+15 fours. Nine more slots than the replacement optimum are necessary
+when removal of existing boundaries is forbidden. These figures charge
+final storage only. If pinned commitments must also remain installed
+as overlapping entries, the model changes.
+
+\subsection{Keeping the original storage allocation}
+
+A separate calculation asks for the smallest common additive slack $s$
+under a fixed installation limit. The left pair of columns in
+Table~\ref{tab:slack} compares storage at the same slack. The right
+pair shows the digest payload of the all-size plan and the per-query
+allowance associated with the slack. The results follow from distinct
+optimizations for the finite menu and the complete curve.
+
+\begin{table}[ht]
+\centering
+\caption{Minimum installation as each helper limit is relaxed. A 32-byte
+digest is used for both storage and additional helper traffic.}
+\label{tab:slack}
+\begin{tabular}{rrrrr}
+\toprule
+Slack & Slots for six limits & All-size slots & Installed bytes & Extra bytes allowed\\
+\midrule
+0 &139&145&4,640&0\\
+1 &135&141&4,512&32\\
+4 &122&126&4,032&128\\
+8 &104&106&3,392&256\\
+12&84&87&2,784&384\\
+15&69&74&2,368&480\\
+16&62&66&2,112&512\\
+17&57&62&1,984&544\\
+24&27&27&864&768\\
+31&1&1&32&992\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Monotonicity in $s$ and the neighboring rows prove that the smallest
+slack at 64 slots is 16 for the six service levels and 17 for the
+entire curve. At slack 16 the universal target misses the storage
+limit by two slots. The choices include adding 64 bytes of digest
+storage or allowing one further helper in the worst-case comparison.
+The latter changes the minimum to 62 slots. These are exact statements
+about required capacity. They do not predict average traffic.
+
+\paragraph{A risk hidden by uniform slack.}
+The all-size plan at slack 17 actually requires eight helpers for a
+single record, against the original limit of three. A short-response
+protocol with little spare room at that size might reject this
+tradeoff. In such a case retain the singleton bound as a hard
+constraint. It can be added to the universal procedure by keeping the
+original charge requirements and forcing every block taller than the
+bound to split. Equivalently one can use the explicit finite menu with
+the stricter row. A varying allowance makes the finite method useful
+even when an all-size envelope is available.
+
+\section{Replication and independent calculations}
+
+\subsection{Numerical checks}
+
+The primary implementations \texttt{contracts.py} and
+\texttt{universal.py} use integers throughout. We test complementary
+parts of the construction rather than relying on a single sequence of
+recomputed tables.
+
+\begin{enumerate}
+\item \textbf{All small covers.} For each width from one through twelve,
+generate every cover recursively and count its helpers for every subset
+by bit masks. At each internal split a nonempty hit on exactly one side
+adds one. The 776,178 cover and subset pairs supply an oracle without
+threshold charges. For widths through six we test all pairs with
+repetition from both modes, every batch size and every allowance from
+zero to the width. Two hundred further menus at each width through
+twelve use a fixed pseudorandom seed. This gives 9,008 menu comparisons.
+All 1,456 all-size comparisons over cache budgets, both modes and
+slack from zero to the width agree with the direct oracle.
+\item \textbf{A second optimizer.} For a single unsplit interval compute
+the exact-size maximum for each request count by enumerating the
+allocation of that count between the two children. Add one if exactly
+one child is hit. Compute the threshold price of this whole interval
+by maximizing the resulting count minus $kt$. For $m>1$ retained
+blocks split the interval and minimize the sum of child prices over
+all possible slot allocations. Splitting never worsens a price, so
+using exactly $m$ slots suffices. This routine needs neither the
+right-edge decomposition nor the ceiling closure. It checks every
+threshold for 528 size and slot pairs through width 32 and the
+441-record benchmark at 64 slots.
+\item \textbf{The manifest and large cases.} Enumerate the 234,136
+triples $(x,y,z)$ from the singleton-restricted case directly. The
+minima agree with 139 and 145. The perfect-size formula and the
+general procedure agree for every slot count through height ten and
+six additional height and budget pairs through height 128, totaling
+2,053 comparisons. These are arithmetic tests only.
+\end{enumerate}
+
+\subsection{Signature and proof exercise}
+
+For each of five layouts, construct one maximizing set at every exact
+size from one through 441. We obtain nested positions by keeping a queue
+of unopened blocks. An initially cached block offers its height as the
+gain for opening its first position. A block currently represented by
+a helper offers its height minus one, because opening it replaces that
+helper. Choose the largest gain, descend along a tallest path, and add
+the siblings on that path to the queue as helper blocks. Our split
+convention always permits a tallest path on the left. A new gain never
+exceeds the gain just taken. This process implements the sorted
+increments of Lemma~\ref{lem:cost}. As a separate check, we explicitly
+maximize over allocations of positions to the retained blocks using
+the direct interval profiles, for all five layouts and all 441 sizes.
+
+We reused the frozen records and the Node.js verifier from Paper 24.
+Each leaf digest is SHA-256 of byte zero followed by the record. Each
+parent digest is SHA-256 of byte one and the two child digests, in order.
+A temporary P-256 test key signs the label \texttt{ArchiveLab-v1}, a
+null byte, the record count in eight big-endian bytes and the root,
+using ECDSA with SHA-256. The Python driver checks the signature and
+sends the public key, signature, public records and proof material to a
+local Node process \cite{pyca,node}. Node verifies the checkpoint,
+rebuilds the root from the cached digests of each proposed cover and
+reconstructs the hit intervals from the supplied proofs. It must consume
+the exact expected number of helpers and selected positions.
+
+The five plans are the three displayed in Table~\ref{tab:manifest}
+and the two all-size plans at slacks 16 and 17. Each local run accepted
+$5\cdot441=2,205$ batches totaling 487,305 record appearances and
+9,663,488 helper bytes. Repeating the run with a fresh key produced
+the same count file. The test environment used Python 3.12.14,
+cryptography 50.0.2 and Node.js 26.15.0. The public fixture is provided
+in memory. Its records are accessed by index for proof comparison.
+The evidence counts bytes in the helper field alone and gives no
+measure of process start time, database I/O or end-to-end latency.
+
+\paragraph{Reproduction.}
+From the paper folder, use Python 3.11 or later with assertions
+enabled. The first three commands require only the standard library.
+The final command needs the Python cryptography package and Node.js and
+writes a new directory.
+\begin{verbatim}
+python3 -B verify.py
+python3 -B contracts.py example.json --expand
+python3 -B universal.py 441 64 --slack 17
+python3 -B lab.py new-trial
+\end{verbatim}
+The offline verifier checks the supplied counts and root. It cannot
+independently establish that another process verified a signature.
+Use the last command for a fresh operation. The signature is solely a
+test fixture. It expresses no release approval by the publisher.
+
+\section{Prior research and limits of the conclusion}
+
+Compact multiproof representations \cite{ram}, commitments to intervals
+\cite{compact}, and worst-case paths for selective quotation \cite{boyar}
+establish the basic operations and many uncached size bounds. A
+technical analysis of multi-proofs \cite{blog} computes extrema and
+distributions for random openings and studies caps. Equal-depth caps
+are also documented in software \cite{caps}. We keep the interval
+operation and proof format fixed. Our question is the extra storage
+needed to remove a dependence of the layout on future batch size.
+
+The threshold formula relates to classical sums of the $k$ largest
+functions \cite{top}. Optimization by depth has precedents in
+prefix-free coding \cite{golin,banchhor}. Requiring one solution
+to compare well across many top-$k$ criteria is central to work on
+simultaneous approximation \cite{cao}. In this setting a fixed
+solution is allowed more storage to preserve the separate optima
+exactly. We use the archive's special split constraints to calculate
+the necessary resource increase, including the second term of its
+worst ratio. The accompanying research record documents two targeted
+prior-work passes. Establishing publication priority would require
+further review across these literatures.
+
+The claims concern a frozen snapshot. An archive operator should
+budget root distribution and cache refresh, authenticate the intended
+checkpoint and version, and plan for clients without a usable cache.
+With an untrusted or stale checkpoint, arithmetic about proof length
+does not establish that the correct release was verified. Inclusion
+alone does not establish completeness of an inventory. The model also
+assumes that every record can be fetched. It makes no claim about the
+confidentiality of record contents or the cryptographic strength of
+the signature and digest functions.
+
+\section{Conclusion}
+
+A bandwidth table chosen row by row can make an impossible storage
+promise. For the archive studied here, the 64-slot benchmark becomes
+a 145-slot requirement across all sizes. Allowing 17 more helpers
+returns the requirement to within the original storage limit. The
+finite-menu algorithm supports unequal promises, and the all-size
+criterion lets the planner check the complete curve through its
+threshold charges. The largest storage ratio for a perfect archive
+grows with its height. Whether it matters in a deployment depends
+on how many service levels are promised, how often the root changes
+and how much additional traffic a receiver can actually accept.
+
+Two natural extensions require a different model. An updating archive
+may be allowed only a bounded number of changed commitments per release.
+A heterogeneous client may retain arbitrary overlapping entries.
+The capacity results here provide a baseline for testing each extension.
+This AI-assisted working paper awaits author and independent review.
+
+\begin{thebibliography}{99}\small
+\bibitem{p24} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/24-archive-proofs}{Where Should a Verifier Cache Archive Hashes?} Working paper 24, 2026.
+\bibitem{ram} L. Ramabaja and A. Avdullahu.
+\href{https://arxiv.org/abs/2002.07648}{Compact Merkle Multiproofs}. arXiv:2002.07648, 2020.
+\bibitem{compact} Transparency.dev. \href{https://github.com/transparency-dev/merkle/blob/main/docs/compact_ranges.md}{Compact ranges}. Merkle project documentation.
+\bibitem{manifest} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/74ebded4a494abfbba4c314541b08f58bf57b048/math-notes-review/SHA256SUMS}{Public mathematics manifest}. Snapshot of 23 December 2026.
+\bibitem{pyca} PyCA. \href{https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ec/}{Elliptic curve cryptography}. ECDSA interface.
+\bibitem{node} Node.js. \href{https://nodejs.org/api/crypto.html}{Crypto API}. Signature verification and hash interfaces.
+\bibitem{boyar} J. Boyar, S. Erfurth, K. S. Larsen and R. Niederhagen. \href{https://arxiv.org/abs/2212.10963}{Quotable Signatures for Authenticating Shared Quotes}. arXiv:2212.10963, 2022.
+\bibitem{blog} Math \& Engineering. \href{https://xn--2-umb.com/25/merkle-multi-proof/}{Merkle Multi-Proofs}. Technical article, 16 October 2025.
+\bibitem{caps} \href{https://docs.rs/qp-plonky2-core/latest/qp_plonky2_core/merkle_tree/index.html}{MerkleCap module documentation}. qp-plonky2-core.
+\bibitem{top} W. Ogryczak and A. Tamir. \href{https://doi.org/10.1016/S0020-0190(02)00370-8}{Minimizing the sum of the $k$ largest functions in linear time}. Information Processing Letters 85(3), 117--122, 2003.
+\bibitem{golin} M. Golin, X. Xu and J. Yu. \href{https://arxiv.org/abs/0809.4577}{A Generic Top-Down Dynamic-Programming Approach to Prefix-Free Coding}. arXiv:0809.4577, 2008.
+\bibitem{banchhor} S. Banchhor, R. Gajjala, Y. Sabharwal and S. Sen.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2021.8}{Generalizations of Length Limited Huffman Coding for Hierarchical Memory Settings}. FSTTCS, 2021, article 8.
+\bibitem{cao} N. Cao, S. Li and J. Ye.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2025.40}{Simultaneously Approximating All Norms for Massively Parallel Correlation Clustering}. ICALP, 2025, article 40.
+\end{thebibliography}
+\end{document}

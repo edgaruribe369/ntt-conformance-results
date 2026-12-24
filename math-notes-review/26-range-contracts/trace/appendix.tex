@@ -1,0 +1,102 @@
+\section{Serving the encrypted pages to SQLite}\label{sec:livevfs}
+
+A trace records requests after the database has made its own caching
+decisions. To test whether the planned costs survive contact with the
+database, we place a local encrypted reader underneath SQLite and run
+the queries again. A second experiment changes the amount of reuse in
+that reader. The cost model in the main analysis charges each call
+separately. The other two policies here change that assumption.
+
+\paragraph{Source and protocol.}
+The public tables contain 20,475 loss patterns from Paper~20, 960 time
+scenarios from Paper~22 and 3,591 receipt checks from Paper~24. We
+build a 128-page database with SQLite 3.53.1 and issue queries from
+SQLite 3.43.2 via the
+\href{https://www.sqlite.org/vfs.html}{documented VFS interface}.
+The database is immutable for the run. All 384 connections are opened
+read-only, one per query. The only file is this local fixture.
+The three groups of 128 statements each return a count and two sums
+over a row identifier interval. Within each table of $R$ rows, query
+$i=0,\ldots,127$ takes $s=1+((97i+37)\bmod481)$ rows starting at
+$1+((7919i+51)\bmod(R+1-s))$. The fit, shift and holdout groups read
+the loss, receipt and time tables, respectively. All answers are
+checked against direct sums over the source CSV files.
+
+The C reader sends each \texttt{xRead} offset and length to its Python
+parent through local pipes. In a reference run the parent serves the
+original bytes. In an encrypted run it reads from a temporary ciphertext
+file, opens the required chunk with the
+\href{https://cryptography.io/en/latest/hazmat/primitives/aead/}{PyCA
+AESGCM interface} and supplies the requested slice only after
+authentication. Each file uses a new 256-bit test key. The one-time
+index for each sealed chunk is encoded in twelve bytes. The associated
+data binds a fixture label, random file identifier, page size, complete
+width vector and chunk index. The driver knows the layout and file
+identifier in advance. All files and keys are disposable.
+
+The first 100-byte header request in each connection touches page zero.
+The next call reads that entire page. Each counts as one request in the
+uncached objective. The SQL process receives the true requested number
+of bytes. Thus subtracting whole pages in a planning calculation has a
+different interpretation from subtracting the bytes returned by the
+system calls. Within each workload the difference is a constant
+$128(4096-100)=511{,}488$ bytes across every layout.
+
+\paragraph{Three reuse rules.}
+For each design we serve every call afresh, keep just the most recently
+authenticated chunk, or keep all touched chunks until the query finishes.
+Caches begin empty on each query. For a fixed partition, the second and
+third rules give the same cost exactly when the calls touching each
+chunk form at most one run per query. Indeed, keeping one chunk charges
+once per run and keeping them all charges once per distinct chunk.
+Each charge is positive. A pattern of chunk indices $A,B,A$ already
+separates the rules. Every one of the 384 measured page sequences was
+nondecreasing. All contiguous partitions therefore satisfy this condition
+on this fixture, including partitions that were never tested.
+
+\begin{table}[ht]
+\centering\small
+\caption{Measured ciphertext input in bytes. Last-chunk caching matched
+full query caching on every row. The peak column counts only retained
+plaintext chunk bytes for the last-chunk policy over all three workloads.}
+\begin{tabular}{llrrrr}
+\toprule
+Design & Reuse & Fit & Shift & Holdout & Peak (KiB)\\
+\midrule
+Equal & None &21,342,384&22,653,744&24,030,672&---\\
+Equal & Last &8,589,408&11,966,160&8,982,816&32\\
+Drift10 & None &11,425,968&17,095,472&18,644,432&---\\
+Drift10 & Last &6,326,512&9,525,056&8,934,976&36\\
+Cap & None &12,130,480&18,144,048&19,693,008&---\\
+Cap & Last &5,755,072&10,049,344&9,459,264&36\\
+Equal32 & Last &4,641,200&6,773,200&6,412,400&16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A ranking reversal.}
+On fit, Drift10 uses 704,512 fewer bytes than Cap if each call
+reopens its chunk. With last-chunk reuse Cap uses 571,440 fewer.
+The preferred choice changes even though both serve the same SQL
+queries. On shift and holdout Drift10 remains cheaper in this pair.
+The 32-chunk comparator cuts input further on these three workloads.
+It uses a different metadata budget. For equal 16-chunk storage, the
+largest saved plaintext cache fell from 128 to 32 KiB with a last-only
+rule. This measures retained chunks, excluding SQLite's own cache,
+ciphertext, transient buffers, index and runtime overhead.
+
+\paragraph{Evidence limits.}
+One campaign includes nine layouts, three policies and 384 statements
+each, for 10,368 encrypted executions. All answers and all 56,025
+read calls matched the unencrypted reference. The driver counted
+37,353 authenticated opens, 928,763,536 bytes of encrypted input and
+188,047,872 bytes returned to SQLite. A repeat used fresh keys and
+matched the recorded counters. The VFS exercises real calls on a
+controlled workload. It measures neither production demand nor
+physical disk reads, latency or energy. The fixture has no write path,
+concurrency, crash handling, key store, or protection against a stale
+catalog. It is unsuitable as a production encryption layer.
+The \href{https://utelle.github.io/SQLite3MultipleCiphers/docs/architecture/arch_vfs/}{SQLite3 Multiple Ciphers VFS}
+and \href{https://github.com/mlin/sqlite_web_vfs}{sqlite\_web\_vfs}
+are relevant precedents for VFS integration and read caching.
+The supplied implementation focuses on checking the cost comparison.
