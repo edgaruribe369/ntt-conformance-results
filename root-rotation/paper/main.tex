@@ -1,0 +1,300 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={The Byte Cost of Rotating TUF Roots to ML-DSA},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Post-quantum root rotation}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\git}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/#1}{#2}}
+\linespread{1.09}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\sffamily WORKING PAPER \quad / \quad 23 DECEMBER 2026}\\[15pt]
+{\LARGE\bfseries The Byte Cost of Rotating\\[4pt]TUF Roots to ML-DSA\par}\vspace{8pt}
+{\large Edgar Uribe}\\[6pt]
+{\small\git{tree/main/root-rotation}{Offline measurements and tests} \quad
+\git{blob/main/papers/cite/Root-Rotation.bib}{Bib\TeX}}
+\end{center}
+\begin{abstract}
+An offline client may have to retrieve every intervening root file in The Update Framework (TUF). Splitting a migration can make the largest file smaller while increasing the total download. We give an exact schedule for replacing a fixed number of classical root keys with ML-DSA keys under a per-file limit. When the growth in published key material per replacement covers the price of a classical signature entry, a backward algorithm minimizes the number of files and their total size simultaneously. The result allows a minimum number of post-quantum signatures that rises during the transition.
+
+We prove a sharp bound on the effect of tightening the file limit by one byte between two-stage optima. In a deliberately selected 46-of-68 laboratory configuration the minimum total rises by 156,687 bytes. The change is 9,199 bytes with either of two smoother signing rules. We reproduce these sizes with signed metadata. Separately, we verify historical Sigstore roots and find three changes of every root key identifier that retained all five public points. These records inform the accounting assumptions. They are not examples of ML-DSA migration.
+\end{abstract}
+
+\section{The planning question}
+Suppose a client starts at the root trusted before a migration. Its application accepts at most $M$ bytes per new root. What is the least it must download to reach a root whose signing keys are all post-quantum? Which intermediate files should the publisher sign? The answers depend on how the publisher introduces new signers, even if the initial and final trust policies are identical.
+
+\newpage
+\section{What the client has to receive}
+TUF specifies a chain of consecutive versions. A client at version $N$ retrieves $N+1$ subject to an application-selected size bound. The new root must carry signatures meeting both the previous and the new root threshold \cite{tuf}. An entry authorized by both roots can contribute once to each check. Different checks may perform the underlying verification twice \cite{go}. We count transmitted bytes. Verification time and the number of signing devices are separate quantities.
+
+\paragraph{Recent work.}
+Romansky, Mazzuchi and Sarkani model TUF state transitions and the cumulative effect of larger post-quantum signatures \cite{romansky}. TUF Augmentation Proposal 21 (TAP 21) specifies a signing procedure for ML-DSA and provides metadata size comparisons \cite{tap}. The go-tuf project documents support in version 2.6.0 \cite{go}. These sources motivate a constrained choice among valid paths. The optimization here takes the size of each intermediate key set into account in addition to its signature requirements.
+
+\paragraph{Different migration architectures.}
+An organization can distribute a new trust anchor separately. Sigstore's October 2026 plan describes a separate post-quantum infrastructure with a new TUF repository \cite{sigplan}. Our in-place model applies when continuity through the original repository is required. It presupposes clients already able to parse and verify the new algorithms. The model does not bridge unsupported clients to new verification code.
+
+\paragraph{Contributions.}
+We derive the cheapest admissible set of signature entries on an edge of the chain. We then give a condition under which taking the earliest feasible predecessor at every step minimizes both file count and weighted download cost. Finally, we identify the largest possible change in the two-stage optimum at a one-byte boundary. We use a public archive to check what an overlapping key means, and newly generated laboratory keys to test the model. These results concern one fixed encoding and a stated class of policies. We make no claim of priority for backward scheduling or threshold accounting.
+
+\newpage
+\section{A historical check on the unit of account}
+The Sigstore root-signing repository contains 16 numbered roots at the pinned 23 December 2026 revision \cite{archive}. Each root role has five P-256 keys and a threshold of three. For each root we recompute the identifiers from canonical key objects, parse the public points and verify nonempty signatures on the canonical signed body. We use version 1 as the starting record. Its self-signatures do not by themselves establish trust in the starting root.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+New version & Shared IDs & Shared points & Signed rows & Min.\ rows\\
+\midrule
+4 &4&4&5&3\\
+5 &0&5&8&6\\
+9 &0&5&10&6\\
+10&0&5&10&6\\
+13&4&4&5&3\\
+Other ten transitions &5 each&5 each&43 total&30 total\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The files for versions 2--16 total 85,500 bytes. Of 85 signature slots, four are empty. All 81 nonempty entries verify against an authorized previous or current root key. These contain 5,757 bytes of DER signatures before hex encoding. An exhaustive search over pairs of three-signer subsets gives a minimum of 54 rows across the chain using the entries present. This is a retrospective threshold calculation. Additional signatures may serve governance or availability goals.
+
+\paragraph{The distinction.}
+When old and new identifiers are disjoint, six rows are needed for two three-signature thresholds even if the mathematical points coincide. At versions 5 and 9 the two identifiers for each signing point carry identical signature bytes. Four of the five authorized points signed version 5. At version 10 the paired signatures differ. Collapsing by point alone would give the wrong row count in all three cases. In the other direction, counting identifier changes as physical key replacements would also be misleading. Our model below assumes a fresh independent key for each real replacement and stable identifiers on unchanged keys. It never substitutes an identifier from another authorization list.
+
+\newpage
+\section{A fixed-size root role}
+There are $n$ root slots and threshold $t$, with $1\le t\le n$. At state $j$ the first $j$ slots have switched to post-quantum (PQ) keys. A step $i\to j$ replaces $j-i$ further keys, at least one and at most $h$. Keys stay in place once switched. All signers needed for the transition are available. No key serves another role. All other metadata has constant encoded length, including the width of version numbers. The state is a count of replacements, distinct from the file version, which advances by one per step.
+
+Let $c>0$ and $p\ge c$ be byte prices of a classical and PQ signature entry, respectively. The cost outside those entries is $a+Aj$ with $a,A\ge0$. Array separators can be assigned to entries by subtracting one separator from the fixed term. We work in integer bytes. We assume one entry per signing identifier and count distinct authorized keys within each threshold.
+
+\paragraph{Optional participation policy.}
+At state $j$ the publisher can require at least $f(j)$ PQ signatures from that state's authorized keys, where $f$ is nondecreasing and $0\le f(j)\le\min(j,t)$ is integral. Each file must satisfy this policy on both sides of the transition. We study three choices.
+\begin{itemize}
+\item \textbf{Basic.} $f(j)=0$. Only the two ordinary thresholds apply.
+\item \textbf{Early.} $f(j)=\min(j,t)$. Require each available PQ signer until a full quorum is available, then require a PQ quorum.
+\item \textbf{Threshold switch.} $f(j)=t\,\mathbf{1}_{j\ge t}$. Require a PQ quorum as soon as one can be formed.
+\end{itemize}
+
+The last two are additional publisher rules. An ordinary TUF threshold does not encode this algorithm-specific requirement. A policy about which signatures a publisher collects is distinct from what a client independently enforces. We fix the rule before optimizing cost.
+
+\newpage
+\section{Minimum size of one file}
+Write $(x)_+=\max(0,x)$, $d=n-t$, and define
+\[
+ u(j)=\max\{f(j),j-d\},\qquad
+ B(j)=a+Aj+ct+(p-c)u(j).
+\]
+The new role contains only $n-j$ classical keys. Even without an explicit floor, at least $j-d$ PQ signatures are needed when $j>d$.
+
+\begin{theorem}[Entry cost]\label{edge}
+The smallest possible encoded file on $i\to j$ has size
+\[
+ F(i,j)=B(j)+c\,(u(j)-i)_+ .
+\]
+\end{theorem}
+\begin{proof}
+Let $x$ be the number of PQ entries. All PQ keys authorized before the step remain authorized after it. Removing unrelated entries cannot hurt. We have $x\ge u(j)$. The new and old quorums require at least $t-x$ and $t-i$ classical entries, respectively, subject also to nonnegativity. Hence entry cost is at least
+\[
+ px+c\max(0,t-x,t-i).
+\]
+Increasing $x$ by one can lower the classical term by at most $c$. Since $p\ge c$, evaluating the bound at $x=u(j)$ gives the claimed lower bound.
+
+Select $u(j)$ PQ keys, using $\min(i,u(j))$ previously authorized ones. This covers the previous PQ floor since $f(i)\le i$ and $f(i)\le f(j)\le u(j)$. Add $t-u(j)$ unchanged classical keys, available because $u(j)\ge j-d$. Now the earlier threshold lacks exactly $(u(j)-i)_+$ entries. Select that many departing classical keys, available since $u(j)\le j$. The construction attains the bound.
+\end{proof}
+
+\paragraph{Why require monotonicity?}
+For $n=3,t=1$ consider the step $1\to2$ with floors one then zero. The unchanged classical key alone would meet both ordinary thresholds. The previous PQ rule still requires its PQ key. With $p>c$ the displayed expression would underprice this case by $p-c$.
+
+\newpage
+\section{Plan backward from the last root}
+Fix a file limit $M$ and a batch limit $1\le h\le n$. Starting at $j=n$, fail if $B(j)>M$. Otherwise compute
+\begin{equation}
+ e(j)=\max\left\{0,\ j-h,\ u(j)-\left\lfloor\frac{M-B(j)}{c}\right\rfloor\right\}.
+ \label{pred}
+\end{equation}
+If $e(j)\ge j$ report infeasibility. Otherwise prepend $e(j)$ and repeat from this new state until zero. The publisher issues the files in forward order.
+
+\begin{theorem}[Fewest steps]\label{steps}
+The procedure returns a feasible chain of minimum length or certifies infeasibility. It uses one evaluation of \eqref{pred} per returned file on a successful run, assuming constant-time access to the floor.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{edge} the feasible predecessors of $j$ form exactly the integer interval $[e(j),j-1]$ when $B(j)\le M$. Both $u$ and $B$ are nondecreasing, so $e$ is nondecreasing wherever defined.
+
+Write $g_1=n,g_2,\ldots$ for the backward traversal. For any feasible competitor $x_1=n,x_2,\ldots,x_{r+1}=0$ we have $x_\ell\ge g_\ell$ up to termination. This follows by induction from $x_{\ell+1}\ge e(x_\ell)\ge e(g_\ell)$. A competitor cannot reach zero sooner. If the procedure fails at $j$ because $B(j)>M$, no file ending at or beyond $j$ is affordable. If $e(j)\ge j$, any affordable step ending at or beyond $j$ must start at or beyond $j$. Neither case permits crossing from zero to $n$.
+\end{proof}
+
+\paragraph{The size of the final step.}
+Every route has peak at least $F(n-1,n)$. When $A\ge c$, unit steps suffice to attain that peak. Indeed $F(j-1,j)\le B(j)+c\le B(n)$ for $j<n$. The minimum peak is therefore $B(n)$ for $t<n$ and $B(n)+c$ for $t=n$. A separate limit on the number of files can raise this minimum.
+
+\newpage
+\section{When the same plan minimizes total bytes}
+Index positive weights from the end. Weight $w_1$ applies to the final file, $w_2$ to its predecessor, and so on. Equal weights give the download for a client catching up from the original root. Other weights can express relative demand for recent files, provided they are fixed by distance from the end across all candidate chains.
+
+\begin{theorem}[Weighted optimum]\label{cost}
+If $A w_{\ell+1}\ge c w_\ell$ for every $1\le\ell<n$, the schedule from Theorem~\ref{steps} minimizes weighted total size over chains of any feasible length. In particular $A\ge c$ suffices for equal weights.
+\end{theorem}
+\begin{proof}
+Let the returned chain have $m$ steps and let a comparator have $r\ge m$. Align the two backward as before, with $g_{m+1}=0$. Write $\delta_\ell=x_\ell-g_\ell\ge0$ for $\ell\le m+1$. We have $\delta_1=0$. Increasing an endpoint by $\delta_\ell$ raises $B$ by at least $A\delta_\ell$ and cannot decrease $u$. Increasing the predecessor by $\delta_{\ell+1}$ can reduce the surcharge by at most $c\delta_{\ell+1}$. Thus the comparator's excess over the last $m$ files is at least
+\[
+ \sum_{\ell=2}^{m}(Aw_\ell-cw_{\ell-1})\delta_\ell
+       -cw_m\delta_{m+1}.
+\]
+All summands in the sum are nonnegative. When $r=m$ the last difference vanishes. Otherwise the next comparator file ends at $x_{m+1}=\delta_{m+1}$ and contributes at least $Aw_{m+1}\delta_{m+1}$, covering the remaining deficit. Earlier costs are nonnegative.
+\end{proof}
+
+\paragraph{Sharpness across models.}
+Take $n=4,t=2,h=4$, basic policy and $M=B(4)+c$. The algorithm chooses $0,1,4$. The feasible alternative $0,2,4$ has cost difference $Aw_2-cw_1$ relative to the returned path. The alternative is cheaper when this difference is negative. For such cases the supplied planner can enumerate predecessor choices by dynamic programming.
+
+\newpage
+\section{A sharp one-byte sensitivity result}
+Assume equal weights, $t<n$, $h=n$, $A\ge c$ and $A(n-t)\ge ct$. Consider limits $B(n)\le M<B(n)+ct$. A direct move exceeds the limit. The smallest feasible predecessor of the final root is
+\[
+ k=t-\left\lfloor(M-B(n))/c\right\rfloor,\quad 1\le k\le t .
+\]
+The first step fits because $F(0,k)=a+Ak+ct+p\,u(k)\le B(n)$, using $A(n-k)\ge ct$ and $u(k)\le t$. Thus the optimal route is $0,k,n$. Its total is
+\[
+ T(k)=a+Ak+ct+p\,u(k)+B(n)+c(t-k).
+\]
+
+\begin{theorem}[One-byte change between two-step optima]\label{jump}
+Suppose $t\ge2$ and $M=B(n)+c(t-k)$ for $1\le k<t$. Tightening $M$ by one increases the minimum total by
+\begin{align*}
+ T(k+1)-T(k)&=A-c+p\,[u(k+1)-u(k)]\\
+ &\le A-c+p\min(t,n-t+1).
+\end{align*}
+The bound is attained at $k=t-1$ under the threshold switch.
+\end{theorem}
+\begin{proof}
+At $M-1$ the floor in the predecessor formula decreases by one. Both first steps fit by the preceding argument. Subtracting the two totals gives the identity. Since $u(k+1)\le\min(k+1,t)$ and $u(k)\ge\max(0,k-d)$, the difference is at most $t$ and at most $d+1$. At $k=t-1$ the threshold switch gives $u(t)=t$ and $u(t-1)=\max(0,t-1-d)$, attaining both bounds' minimum.
+\end{proof}
+
+When the effective quota rises by at most one at a time, the increase is bounded by $A-c+p$. Neither result covers losing the direct route or falling below the feasible range. An operator can locate the relevant boundaries from the byte prices before deciding how much space to reserve.
+
+\newpage
+\section{Signing experiment}
+We generate independent Ed25519 and ML-DSA keys locally. At each root, three fixed Ed25519 keys serve targets, snapshot and timestamp separately. The root role has its own keys. The laboratory holds expiry string length, three-digit version width, identifiers and other formatting choices fixed. We serialize compact sorted ASCII JSON without a trailing newline. The signed input instead uses canonical TUF JSON. In particular, PEM newlines in the canonical input are literal even though the outer file escapes them \cite{canon}.
+
+For ML-DSA we implement TAP 21 version 1 \cite{tap,fips,spki}. We encode the public key as PEM SubjectPublicKeyInfo, form the 68-byte message from the three ASCII bytes for \texttt{tuf}, byte 1 and SHA-512 of the canonical signed object, then sign with pure ML-DSA and an empty context. Ed25519 signs the canonical body directly. Signatures are hex strings. We reparse the file and check the signatures, role memberships and both thresholds.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+New scheme & Raw signature & Entry $p$ & Growth $A$ & $A/c$\\
+\midrule
+ML-DSA-44 & 2,420 & 4,926 & 1,829 & 8.55\\
+ML-DSA-65 & 3,309 & 6,704 & 2,709 & 12.66\\
+ML-DSA-87 & 4,627 & 9,340 & 3,591 & 16.78\\
+\bottomrule
+\end{tabular}
+\end{center}
+The classical entry costs $c=214$ bytes. For $n=5,t=3$, $a=2403$. For the tested larger profiles, $a=2403+262(n-5)+\mathrm{digits}(t)-1$. We compute these numbers from serialization and check them against signed files.
+
+\paragraph{Replication.}
+For five slots we test all 15 edges under basic and early participation for all three suites. The 90 files contain 366 signatures, each verified by Python cryptography 50.0.0 and the OpenSSL 3.5.10 command line. The Python backend uses OpenSSL 4.0.1. The builds share implementation lineage. We check sizes and signatures, without running a full TUF updater or simulating network traffic.
+\newpage
+\section{The price of staging}
+The five-slot example matches the historical quorum size. Its independent roles, keys and encoding are laboratory choices. The table reports all distinct optimum paths as the cap varies for ML-DSA-65. The minimum cap for each row is its largest file. Read down to the last row that fits.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+States & Minimum cap & Basic total & Early total\\
+\midrule
+$0,3,5$ &36,060 &53,936 &67,344\\
+$0,2,5$ &36,274 &44,737 &58,145\\
+$0,1,5$ &36,488 &42,242 &48,946\\
+$0,5$   &36,702 &36,702 &36,702\\
+\bottomrule
+\end{tabular}
+\end{center}
+Staging saves at most 642 bytes on the largest file. The final file still has to contain all five public keys and three PQ signatures. Staging can eliminate only three classical entries from that file. At the tightest feasible limit the basic chain costs 17,234 additional bytes. Even a small gain in peak size can entail a substantial cumulative increase.
+
+\paragraph{A larger stress test.}
+The go-tuf v2.6.0 configuration sets a default root length limit of 512,000 bytes \cite{config}. We use that number as an inclusive cap. We selected large synthetic roles near it, with $t=\lfloor 2n/3\rfloor+1$. We signed the direct file and the optimal two-step route separately. Columns below are serialized bytes under basic participation.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Suite & $t/n$ & Direct & First & Final & Total\\
+\midrule
+44 & 62/92 &512,146 &40,295 &511,932 &552,227\\
+65 & 46/68 &521,350 &295,438 &511,934 &807,372\\
+87 & 34/50 &518,580 &272,891 &511,946 &784,837\\
+\bottomrule
+\end{tabular}
+\end{center}
+The respective intermediate states are 1, 44 and 31. Early participation increases the totals to 557,153, 954,860 and 934,277 bytes. These roles illustrate a boundary condition. They do not estimate quorum sizes in production.
+
+\newpage
+\section{An attained discontinuity}
+Use the ML-DSA-65 stress case, with $n=68$, $t=46$, $d=22$ and $a=18{,}910$. The minimum final size $B(n)$ is 511,506. Reserving 280 bytes below 512,000 leaves exactly enough room for one classical entry above this minimum. Reserving 281 leaves room for none. We selected these two limits from the formula to test the extremum.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Cap & First file & Final file & Total\\
+\midrule
+Basic &511,720 &304,851 &511,720 &816,571\\
+Basic &511,719 &314,264 &511,506 &825,770\\
+Early &511,720 &452,339 &511,720 &964,059\\
+Early &511,719 &461,752 &511,506 &973,258\\
+Threshold switch &511,720 &304,851 &511,720 &816,571\\
+Threshold switch &511,719 &461,752 &511,506 &973,258\\
+\bottomrule
+\end{tabular}
+\end{center}
+The optimal intermediate state changes from 45 to 46. Under the threshold switch, the first file at 45 has 23 PQ signatures because only 23 classical keys remain in the new role. At 46 it must have 46 PQ signatures. In both first files, the previous all-classical role still requires 46 classical signatures. The first file grows by one public-key increment and 23 PQ entries, while the last file loses a classical entry. Hence
+\[
+ 2709+23(6704)-214=156{,}687\ \text{bytes}.
+\]
+The other two rules each add just one PQ entry to the first file. Their change is $2709+6704-214=9199$ bytes.
+
+\paragraph{What changed.}
+The limit is a planning constraint. Reducing it by one byte changes the best set of files to publish. An existing immutable root does not grow when a client changes a setting. No production download, service disruption or timing effect is inferred. While the threshold switch has the largest jump, early participation already costs more at the looser limit. Smoothness alone is an inadequate policy objective.
+
+\newpage
+\section{Independent checks and limitations}
+An independent checker enumerates nonempty subsets of the union of two roles and tests both thresholds directly. It prices every increasing chain for small instances, without using the derived cost to construct the benchmark. Across $n\le8$, the basic-policy test examines 340,188 signer sets, 26,026 cap and batch combinations and 16,518 weighted optima. A second test covers all 422 admissible monotone profiles indexed by $(n,t,f)$ for $n\le5$. It checks 27,590 edge prices, 203,203 cap cases and 151,637 weighted optima. Cases include multiple price profiles and shared parameter values across the two suites. They are deterministic checks, not independent statistical samples.
+
+\paragraph{Fallback solver.}
+A separate dynamic program starts with $D_0(n)=0$, with all other entries infinite. For each reachable state $j$ and admissible edge $i\to j$ under the cap, update
+\[
+ D_{\ell+1}(i)\gets\min\{D_{\ell+1}(i),D_\ell(j)+w_{\ell+1}F(i,j)\}.
+\]
+Each backward path has a unique last added edge. Induction on $\ell$ therefore gives the exact minimum for each remaining state and length. Take the least $D_\ell(0)$ over lengths 1 to $n$. This costs $O(n^2h)$ arithmetic updates. It covers weights outside the sufficient condition. The planner checks include 2,325 one-byte transitions and all six signed boundary cases. Repeated fixture runs reproduced the size and count tables with fresh keys.
+
+\paragraph{Before using the result.}
+Measure the actual serializer, signature lengths, expiry and version widths. If another role still needs a departing key, it may remain in the file. Variable-length signatures, aliases, compression and signer unavailability may change edge costs. A per-session rotation limit must accommodate the returned number of steps. A constraint on total bytes alone does not guarantee a particular file fits.
+
+A practical review should hold the required authorization policy fixed, then compare the largest individual file to the complete download for an offline client. When the direct file fits and $A\ge c$, staging has no cumulative byte advantage in this model. When it barely misses, check the next participation threshold before selecting a margin.
+
+\newpage
+\section*{Reproducibility}
+\small
+The project includes \texttt{plan.py} for both optimizers, \texttt{weighted.py} and \texttt{floors.py} for independent finite checks, \texttt{fixture.py} for the signing experiment, \texttt{check.py} for sensitivity and size assertions, and \texttt{history.py} for public records. The README describes exact inputs, versions, output formats and local commands. The archive check uses separately obtained upstream files identified by SHA-256. No private keys, signed production objects or network services are needed for the synthetic experiments.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\bibitem{tuf} The Update Framework project. \href{https://theupdateframework.github.io/specification/v1.0.37/}{The Update Framework Specification}, version 1.0.37, 2026. Sections 4.2, 5.3 and 6.1.
+\bibitem{go} The Update Framework contributors. \href{https://pkg.go.dev/github.com/theupdateframework/go-tuf/v2@v2.6.0}{go-tuf v2.6.0}. See the \href{https://github.com/theupdateframework/go-tuf/blob/v2.6.0/metadata/trustedmetadata/trustedmetadata.go}{root update} and \href{https://github.com/theupdateframework/go-tuf/blob/v2.6.0/metadata/metadata.go}{delegation checks}.
+\bibitem{romansky} B. Romansky, T. Mazzuchi and S. Sarkani. \href{https://arxiv.org/abs/2502.18092}{State Machine Model for The Update Framework (TUF)}. arXiv:2502.18092, 2025.
+\bibitem{tap} F. Skogman. \href{https://github.com/theupdateframework/taps/blob/21efd9762c6bae5c6f61199d1fce7756c9dd18d2/tap21.md}{ML-DSA signing scheme for TUF metadata}. TAP 21, version 1, accepted, last modified 30 September 2026.
+\bibitem{sigplan} Sigstore TSC and Community Chair. \href{https://blog.sigstore.dev/pqc-sigstore/}{Post-Quantum Cryptography for Sigstore}. 2 October 2026.
+\bibitem{archive} Sigstore contributors. \href{https://github.com/sigstore/root-signing/tree/188cafab2cae44fa488fe016155a040cf5132344/metadata/root_history}{Root signing history}. Versions 1--16 at commit \texttt{188cafa}, 23 December 2026. Apache License 2.0.
+\bibitem{canon} Secure Systems Lab contributors. \href{https://github.com/secure-systems-lab/securesystemslib/blob/v1.5.0/securesystemslib/formats.py}{Canonical JSON encoding}, securesystemslib v1.5.0. See also the TUF specification.
+\bibitem{fips} NIST. \href{https://doi.org/10.6028/NIST.FIPS.204}{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
+\bibitem{spki} IETF. \href{https://www.rfc-editor.org/rfc/rfc9881.html}{Internet X.509 Public Key Infrastructure --- Algorithm Identifiers for the Module-Lattice-Based Digital Signature Algorithm (ML-DSA)}. RFC 9881.
+\bibitem{config} The Update Framework contributors. \href{https://github.com/theupdateframework/go-tuf/blob/v2.6.0/metadata/config/config.go}{go-tuf v2.6.0 client defaults}. See \texttt{RootMaxLength} and \texttt{MaxRootRotations}.
+\end{thebibliography}
+\end{document}
