@@ -1,0 +1,464 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Many Nonces Must a Restartable Writer Reserve?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, reservation, authenticated encryption, process restart, minimax cost},pdfsubject={Exact budgets for durable counters under partial progress}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Reserving nonces across process exits}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries How Many Nonces Must a\\[2pt]Restartable Writer Reserve?\par}
+\vspace{6pt}
+{\large Exact budgets for durable counters under partial progress\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 21 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/21-nonce-reservations}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Nonce-Reservations.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A writer persists the upper end of a range of sequence numbers before using any of them for authenticated encryption. An unexpected exit retires the rest of that range. How much of a finite allocation should the operator set aside for restarts? We allow unequal limits on the sizes of successive reservations and a family of scenarios specifying how much progress each interruption must leave behind.
+
+We prove an exact worst-case budget. A fixed list of integer ranges attains the same guarantee as a scheduler that learns every interruption, observes its progress and can reorder the remaining reservation opportunities. The proof uses a threshold on grant sizes and counts the interruptions that can affect that threshold. We also invert the guarantee to find the minimum number of durable reservations when size limits do not bind.
+
+In a twelve-reservation example, guaranteeing 1,027 completions requires 1,697 sequence numbers under a mixed progress contract and 2,122 under five unrestricted exits. We check the result against an independent sequential game, then exercise SQLite and AES-256-GCM in 300 local worker processes. All 31,496 generated messages round-trip exactly. The experiments measure process recovery under controlled exits. They supply no power-loss or rollback guarantee.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Authenticated encryption, persistent counters, minimax allocation, majorization, crash recovery.
+
+\section{Two budgets in one operation}
+
+An encrypted export runs in short-lived processes. Its coordinator permits twelve reservations from a sequence allocator. Some execution windows can process fewer records than others. A replacement worker can read the last committed upper endpoint but has no authoritative record of which numbers inside the last range reached the encryption routine. It retires the entire range. Which sequence budget will let the export finish even if workers stop early?
+
+Writing a counter in advance is established practice~\cite{aead,oscore}. Reserving a larger block reduces the number of trips to persistent storage during uninterrupted operation. Once the process can disappear, the unused part matters. A reservation of 256 values may cost all 256 if the process stops immediately after commit. Counting it as a maximum loss of 255 assumes that one completed use precedes every exit. The distinction is easy to overlook in a test that interrupts workers only after they emit a record.
+
+There are two different engineering obligations. The writer must keep separate invocations under the same key in disjoint positions of the sequence. It also has a service objective, such as completing a finite export without asking for another range from a supervisor. Under the first obligation, an uncertain suffix is retired even if doing so misses the second objective. The question studied here is how large the initial allocation must be to satisfy both obligations under an explicit service model.
+
+\paragraph{Why a finite allocation?}
+A service may grant a worker only a small part of a much longer counter, limit sequence jumps for operational reasons, or allow only a few commits during maintenance. The numbers below are deliberately small application quotas. No claim is made that the deterministic invocation field itself is normally scarce. If another allocation is cheap and prompt, optimizing wasted numbers may matter much less than reducing coordination. The inverse problem in Section~\ref{sec:inverse} addresses that case.
+
+\paragraph{Relation to the research program.}
+Paper 13~\cite{p13} asks whether an encrypted archive can retire keys on time. Papers 10 and 11~\cite{joint} study the interplay between checkpoints and write budgets. Here the state saved at a commit is ahead of the work. Its value records how far the writer must advance, even if the work never completes. We ask whether better information about progress after each exit can reduce the initial allocation. In the model below, the answer is exactly zero. In contrast, a prior guarantee about the minimum progress can change the required allocation substantially.
+
+\section{Reservation and interruption contracts}
+
+A \emph{slot} is one opportunity to commit a reservation. Slot $i$ has an integer upper limit $c_i\ge0$. There are $w$ slots and a target of $n\ge1$ completed operations. A grant $b$ in slot $i$ satisfies $0\le b\le c_i$. Choosing zero skips the opportunity. The entire grant consumes budget immediately. A normal grant contributes $b$ completions. The writer can stop when the target is reached. The budget counts the last committed grant in full.
+
+An exit profile $m=(m_1,\ldots,m_k)$ is a multiset of nonnegative integers. Each entry permits one interruption. During a grant of size $b$, an unused entry $m_j<b$ may be spent to reduce completions to any integer $x$ with $m_j\le x<b$. The remaining $b-x$ positions cease to be available. An unused entry can be omitted. A complete grant consumes no entry. Interruptions can occur in any order and at most once per grant. Other slots remain available after the restart. In particular, exits that also destroy future slots require a different contract.
+
+A zero permits an immediate postcommit stop. A positive floor models, for example, a planned yield that the supervisor defers until a small protected unit of work has completed. Arbitrary process crashes deserve zero floors. Combining an uncontrolled exit with several planned yields is one way to justify a heterogeneous profile. If a single early exit can invalidate a positive floor, use a more conservative profile. A good sample average cannot substitute for a floor.
+
+\paragraph{Information and costs.}
+A fixed plan specifies every range length before the first operation. For a stronger comparison, an adaptive scheduler can choose any remaining slot, select its grant and observe both progress and the identity of any exit entry spent. We minimize the maximum number of reserved positions over all histories on which the target must be achieved. Any policy that can miss the target has value $+\infty$. The guaranteed number of completions for a fixed list counts the entire list as if demand were unlimited. Stopping at $n$ can only reduce the budget spent on that list.
+
+\paragraph{Storage premise.}
+For a single provisioned key and writer context, let $H$ denote the first unreserved integer. A linearizable commit first replaces $H$ by $H+b$. Only after confirmed success may the designated writer use the half-open interval $[H,H+b)$, once per index. If the outcome is uncertain, the worker stops and relinquishes the range. Restart requires a trustworthy, current allocator state. A lower endpoint restored from an older snapshot cannot serve this purpose. Ambiguous operations count as zero progress unless completion can be proved independently.
+
+Under these premises two committed intervals are disjoint by induction on commits. Within each interval the owner advances once per invocation and never restarts that interval. An injective fixed-width encoding therefore gives distinct nonces in the context. There is no wraparound. The policy refuses an out-of-bounds reservation. This argument is a statement about assigned identifiers. It requires the usual key lifecycle and mode-specific requirements~\cite{gcm}, and does not authorize any higher limit on key use.
+
+\section{What a fixed plan can guarantee}
+
+Write $b_{[1]}\ge\cdots\ge b_{[w]}$ for grant lengths in descending order and $m_{(1)}\le\cdots\le m_{(k)}$ for floors in ascending order. When convenient, append infinite floors or discard entries after the first $w$. Let $z_+=\max(0,z)$ and $M_s=\sum_{j=1}^s m_{(j)}$ with $M_0=0$.
+
+\begin{lemma}[Exact loss for fixed grants]\label{lem:fixed}
+The minimum total progress in a fixed list is
+\begin{align}
+P(b,m)
+ &=\sum_i b_i-\sum_{j=1}^{\min(k,w)}(b_{[j]}-m_{(j)})_+ \label{eq:p}\\
+ &=\min_{0\le s\le\min(k,w)}
+ \left(M_s+\sum_{j=s+1}^w b_{[j]}\right). \label{eq:prefix}
+\end{align}
+In particular $P$ is coordinatewise nondecreasing in the grants.
+\end{lemma}
+\begin{proof}
+For exactly $s$ effective interruptions the lost amount is at most the sum of the $s$ largest grants less the sum of the $s$ smallest floors. Maximize over $s$ including zero. The successive differences $b_{[j]}-m_{(j)}$ are nonincreasing, so one optimum uses just the strictly positive terms. Assign these entries to the corresponding grants and stop each at its floor. Every assigned pair is feasible. The remaining expression is a minimum of sums of the smallest grants plus constants. Each such sum is nondecreasing in every coordinate.
+\end{proof}
+
+The pairing can be fixed on the \emph{slot labels} themselves. Match the largest limits $c_{[j]}$ with the smallest floors. Whenever that slot is chosen, let its grant complete if it fits the assigned floor and end it at the floor otherwise. Every scheduler then delivers at most $P(c,m)$, even if it can reorder the slots. Full grants attain this limit. Thus $P(c,m)<n$ is an exact certificate that more sequence numbers alone cannot solve the problem.
+
+\subsection{Why equalization appears}
+
+For a fixed total $R$ between zero and $\sum_i c_i$, raise all unsaturated grants one unit at a time in rounds. Break ties by index within a round. A completed round $t$ gives the vector $c\wedge t=(\min(c_i,t))_i$. Call the vector after exactly $R$ unit increases $b(R)$. This construction is conceptual. The implementation jumps directly to the last partial round.
+
+Consider any two entries with $b_i\ge b_j+2$ and $b_j<c_j$. Moving one unit from $i$ to $j$ cannot increase any sum of the largest $s$ entries. For a subset containing $j$ but excluding $i$ the original subset with $i$ substituted for $j$ already had a larger sum than the changed subset. All other subset sums stay constant or decrease. Each transfer decreases the sum of squares. At termination, either every slot is saturated or, for the smallest unsaturated level $a$, all entries are at most $a+1$ and all below $a$ are saturated. The resulting sorted vector is that of $b(R)$.
+
+Equation~\eqref{eq:prefix} now shows why one balancing rule works for every fixed profile simultaneously. This is a familiar majorization argument~\cite{tamir}. It only compares lists of grants with the same total. A sequential scheduler could in principle reserve different lists on different histories. The next section deals with this extra freedom.
+\section{A sharp bound against adaptive scheduling}
+
+Let $S(t)=\sum_i\min(c_i,t)$, $C(t)=P(c\wedge t,m)$, and define
+\[
+ h(t)=\#\{i:c_i\ge t\},\qquad
+ s(t)=\#\{j:m_j<t\}.
+\]
+For each integer $t\ge1$,
+\begin{equation}\label{eq:deriv}
+ C(t)-C(t-1)=(h(t)-s(t))_+.
+\end{equation}
+Indeed, the first $h(t)$ sorted grants increase by one. Each of these paired with a floor below $t$ loses the increment. Every other increment survives. As $h$ decreases and $s$ increases, the gain can only fall.
+
+\begin{theorem}[Exact reservation budget]\label{thm:main}
+Assume $P(c,m)\ge n$. Define the first successful level and the corresponding cost by
+\begin{equation}\label{eq:q}
+ q=\min\{t:C(t)\ge n\},\qquad
+ R^*=n+D(q),\qquad D(q)=\sum_{j=1}^k(q-m_j)_+.
+\end{equation}
+The deterministic minimax cost is $R^*$ for both fixed and adaptive schedulers. In particular, the fixed plan $b(R^*)$ attains it, independently of the order of its entries relative to their associated slots.
+\end{theorem}
+
+\begin{proof}
+Since $C(q-1)<n\le C(q)$, equation~\eqref{eq:deriv} gives $h(q)>s(q)$. Write $s=s(q)$. All $s$ effective floors at level $q$ can be paired with grants of length $q$. It follows that
+\[
+ C(q)=S(q)-D(q),\qquad
+ C(q-1)=S(q-1)-D(q-1),\qquad
+ D(q)-D(q-1)=s.
+\]
+Consequently $S(q-1)+s<R^*\le S(q)$. The vector $b(R^*)$ lies in round $q$ and has at least $s+1$ entries of size $q$. Its exact loss is $D(q)$ by Lemma~\ref{lem:fixed}. Its minimum progress is $n$.
+
+For the converse use induction on the number of slots, granting the scheduler full feedback. The infeasibility certificate above applies to any residual instance, including zero slots and positive demand. If $s=0$, at least $n$ positions must be reserved. Otherwise $s\ge1$. Consider the first choice of a slot of limit $c_i$ and length $b$.
+
+\emph{Small grant, $b<q$.}
+Let it complete. At level $q-1$, deleting the chosen slot removes $\min(c_i,q-1)$ from the total grant. At least $s$ remaining limits still reach $q$, so the loss at level $q-1$ stays equal to $D(q-1)$. The new progress at that level is
+\[
+ C'(q-1)=C(q-1)-\min(c_i,q-1)<n-b.
+\]
+In particular the residual demand is positive. If feasible, the new first successful level $q'$ is at least $q$. The remaining floors are unchanged. By induction, the total expense on some continuation is at least $b+(n-b)+D(q')\ge R^*$.
+
+\emph{Large grant, $b\ge q$.}
+Select any entry $m_j<q$ and stop this grant at $m_j$. Remove its slot and the spent entry. Again enough limits remain to pair the active floors. At level $q-1$ the total grant decreases by $q-1$, and the loss decreases by $q-1-m_j$. Hence
+\[
+ C'(q-1)=C(q-1)-m_j<n-m_j.
+\]
+The residual demand is positive and the next successful level, if one exists, is at least $q$. At this level the unspent entries cost at least $D(q)-(q-m_j)$. Adding the first grant gives the lower bound
+\[
+ b+(n-m_j)+D(q)-(q-m_j)=R^*+b-q\ge R^* .
+\]
+Both continuations obey the original profile. This proves the lower bound for every first choice and completes the induction.
+\end{proof}
+
+\begin{corollary}[Uncertain profile]\label{cor:fam}
+For a nonempty finite family $\mathcal F$ of possible profiles, the minimax budget is $\max_{m\in\mathcal F}R^*(m)$, including the convention $+\infty$ for infeasibility. The same fixed list works even if the actual profile is never revealed.
+\end{corollary}
+\begin{proof}
+The lower bound holds even with advance knowledge of the worst member. The vectors $b(R)$ are nested coordinatewise using the same tie order, and progress is monotone for every member. Thus the vector at the largest finite cost satisfies all members.
+\end{proof}
+
+\paragraph{Interpretation.}
+A robust planner can know the aggregate budget of interruptions while remaining uncertain about their order or the reason a particular worker stopped. It can use the maximum of the separate costs without combining all possible exits into one profile. This applies when one member describes the whole execution. If both scenarios may occur cumulatively, their combined profile must be included. A system that needs only an expected cost bound under a probability model poses a different problem.
+
+\subsection{Computing and checking a certificate}
+
+The planner first sorts the limits and the floors. For each profile, compute $P(c,m)$ once. If it is too small, report impossibility together with the full-capacity guarantee. Otherwise binary search for $q$ using the monotonicity of $C(t)$. Construct the last round by distributing $R^*-S(q-1)$ extra units to distinct slots with $c_i\ge q$. The direct checker sorts each candidate vector on demand. For a profile with $k$ entries and maximum limit $U$, the implementation uses
+\[
+ O\bigl(k\log(2+k)+w\log(2+w)\log(2+U)\bigr)
+\]
+comparisons and arithmetic operations, with $O(w+k)$ auxiliary space. Sorting the limits once and retaining their order removes the repeated sort. The number of search steps grows linearly with the bit length of the largest limit. A check of $C(q-1)$ and $C(q)$ plus the sum of the proposed grants and equation~\eqref{eq:p} suffices to validate a single finite optimum.
+
+\section{An inverse formula for the write budget}\label{sec:inverse}
+
+Suppose every slot can reserve at least $n$ numbers. Let $w$ vary and retain the entire sorted profile, even if it contains more entries than slots. For each $s\in\{0,\ldots,k\}$ write $d_s=n-M_s$. Indices with $d_s\le0$ impose no constraint.
+
+\begin{theorem}[Both directions of the frontier]\label{thm:inverse}
+If $w>s$ for every index with $d_s>0$, then
+\begin{equation}\label{eq:forward}
+ R^*(w)=\max_{0\le s\le k:\ d_s>0}
+ \left(d_s+s\left\lceil\frac{d_s}{w-s}\right\rceil\right).
+\end{equation}
+Otherwise the instance is infeasible. For a budget $R\ge n$, the least number of slots is
+\begin{equation}\label{eq:inverse}
+ w^*(R)=\max\left(\{1\}\cup
+ \left\{s+\left\lceil\frac{d_s}{\lfloor(R-d_s)/s\rfloor}\right\rceil:
+ 1\le s\le k,\ d_s>0\right\}\right).
+\end{equation}
+A zero denominator with positive numerator makes the required number infinite.
+\end{theorem}
+
+\begin{proof}
+If $s\ge w$ and $M_s<n$, then $M_w\le M_s<n$ and the full-capacity pairing makes the target impossible. Otherwise, in the regime with no binding size limits, the sorted balanced vector for $R=aw+r$, $0\le r<w$, has $r$ entries $a+1$ and $w-r$ entries $a$. For a given $s$ the sum of its smallest $w-s$ entries is
+\[
+ (w-s)a+(r-s)_+ .
+\]
+By equation~\eqref{eq:prefix} this must reach $d_s$. Let $t=\lceil d_s/(w-s)\rceil$. Write $d_s=(w-s)(t-1)+e$ with $1\le e\le w-s$. The first successful total for that constraint is $w(t-1)+s+e=d_s+st$, including the case $s+e=w$. Each threshold is at most $wn$, so no slot requires more than $n$. Taking the maximum and applying Theorem~\ref{thm:main} yields~\eqref{eq:forward}. For $s\ge1$ and positive $d_s$, rearrange $d_s+s\lceil d_s/(w-s)\rceil\le R$ to obtain
+\[
+ \left\lceil\frac{d_s}{w-s}\right\rceil\le
+ \left\lfloor\frac{R-d_s}{s}\right\rfloor.
+\]
+Inverting the positive integer bound gives~\eqref{eq:inverse}. The $s=0$ constraint is $R\ge n$.
+\end{proof}
+
+For $f$ arbitrary exits take all floors zero. Assuming $w>f$,
+\[
+ R^*=n+f\left\lceil\frac{n}{w-f}\right\rceil .
+\]
+This exhibits a discrete effect. With ten operations, five slots and two exits, the continuous relaxation requires $50/3$ positions. Rounding that number up to 17 is insufficient. The largest two grants in a balanced allocation of 17 are both four, leaving only nine. A budget of 18 yields $(4,4,4,3,3)$ and ten surviving operations. A controller that observes every exit cannot make the extra position disappear.
+
+\paragraph{Which profile matters?}
+For $n=1{,}027$, consider three possible operating contracts,
+\[
+ A=(0,0,0),\quad B=(0,16,32,48,64),\quad C=(0,0,0,0,0).
+\]
+Table~\ref{tab:inverse} gives both frontiers without slot limits. At 15 slots $B$ costs more than $A$. At 16, $A$ costs two positions more than $B$. A count of exits alone fails to rank the first two contracts across budgets. The third is appropriate if any of five stops can occur immediately.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+Slots & $A$ & $B$ & $C$\\
+\midrule
+6 &2056&5202&6162\\
+8 &1645&2312&2742\\
+10&1468&1737&2057\\
+12&1372&1487&1762\\
+14&1309&1352&1602\\
+15&1285&1302&1542\\
+16&1264&1262&1497\\
+20&1210&1167&1372\\
+24&1174&1120&1302\\
+32&1135&1081&1222\\
+\bottomrule
+\end{tabular}
+\hspace{1.8em}
+\begin{tabular}{rrrr}
+\toprule
+Positions & $A$ & $B$ & $C$\\
+\midrule
+1090&52&30&91\\
+1370&13&14&21\\
+1500&10&12&16\\
+1700&8&11&13\\
+1800&7&10&12\\
+2100&6&9&10\\
+\bottomrule
+\end{tabular}
+\caption{Exact forward and inverse costs for 1,027 operations without binding per-slot limits. Left, minimum reserved positions by slot count. Right, minimum slot count by available positions. Entries are integer calculations.}
+\label{tab:inverse}
+\end{table}
+
+\section{A decision with unequal slots}\label{sec:decision}
+
+Now impose the caps
+\[
+ c=(18,160,160,32,240,240,240,240,240,240,240,240).
+\]
+Imagine that two windows are short, two allow an intermediate amount of work, and eight are long. These limits are a synthetic contract. They are fixed before observing any run. Summing the limits gives 2,290. If the application can complete each window, the target appears to use less than half this allowance. Once five immediate exits are permitted, even the full allocation guarantees only 1,090. No schedule within these caps can guarantee 1,091.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{crrrrrr}
+\toprule
+Profile & $q$ & $C(q-1)$ & $C(q)$ & $S(q-1)$ & $D(q)$ & $R^*$\\
+\midrule
+$A$ & 140 & 1023 & 1030 & 1440 & 420 & 1447\\
+$B$ & 166 & 1025 & 1028 & 1690 & 670 & 1697\\
+$C$ & 219 & 1024 & 1027 & 2114 & 1095 & 2122\\
+\bottomrule
+\end{tabular}
+\caption{Certificates for the capped problem. Compare 1,027 with the third and fourth columns to verify the crossing. The fifth column shows the cost before the final round.}
+\label{tab:certificate}
+\end{table}
+
+For $B$ the last partial round raises seven eligible grants from 165 to 166. One choice of plan is
+\[
+ (18,160,160,32,166,166,166,166,166,166,166,165).
+\]
+The largest five grants sum to 830. The five floors guarantee at least 160 of these operations if the associated exits are all used on those grants. The total loss can reach 670. For the same list the worst loss under $A$ is 498. Thus 1,697 positions cover the family $\{A,B\}$, including a scenario in which the positive floors from $B$ are wholly absent but at most three exits occur.
+
+A tempting policy fixes a 128-position grant and truncates it at each limit. It reserves 1,330 positions and leaves 850 operations in the worst $B$ placement. The allocator cannot recover those missing 177 operations simply by hearing a better postmortem. A second tempting policy treats all slots as unconstrained. For $B$ its budget of 1,487 from Table~\ref{tab:inverse} falls short of the capped optimum by 210 positions.
+
+The difference between 1,697 and 2,122 is the price of retracting the positive floors and allowing all five exits immediately. At a hard allowance of 1,700 the mixed contract fits with three positions to spare. If the service cannot substantiate those floors, it should change the contract, add capacity or lower the target. No change to a sequence allocation justifies resuming an uncertain interval.
+
+\section{Process restart experiment}
+
+\subsection{What is being measured}
+
+The process trial asks whether a small implementation can advance past an interrupted grant without losing the arithmetic correspondence between committed ranges and completed operations. All inputs are local and synthetic. No network service is contacted. The trial repeats ordinary successful encryption and authenticated decryption. It uses fresh material and offers no evidence about the general security of the algorithm or library.
+
+The trial uses Python 3.12.14, SQLite 3.53.1, PyCA cryptography 50.0.2 and macOS 15.6 on arm64. Each of five plans is run with five placements. Each of the 25 trials has its own newly generated 256-bit AES key and an initially empty allocation in a disposable database. The orchestrator starts 12 successive worker processes in each trial. The parent transfers the test key by a pipe. No keys, raw messages or ciphertexts are included in the research files.
+
+\paragraph{Commit before use.}
+The database holds one integer, initially zero. Workers require write-ahead logging and set \texttt{synchronous=FULL} on each new connection. The setting asks SQLite to synchronize the write-ahead log at transaction commit~\cite{sqlite}. Each worker starts an immediate transaction, reads the current upper endpoint, checks it against an expected value from the orchestrator and advances it by the grant. The worker waits for commit before the first encryption. If the state check fails, the worker aborts. The parent reopens the file and confirms the saved value after each process. The expected endpoint is a test guard. It cannot repair a missing or stale allocator and the scheme assumes a single authorized owner for each interval.
+
+\paragraph{Messages.}
+For each position $i$ used inside a trial, the 96-bit nonce comprises the fixed four bytes \texttt{P021} followed by the unsigned big-endian eight-byte encoding of $i$. The position is unique within a trial and different trials use fresh keys. The message is random with length selected by $i\bmod 10$ from
+\[
+ (0,1,15,16,17,255,256,257,1024,4096).
+\]
+The associated data contains a fixed label and the four-byte message length. We call the documented AES-GCM interface~\cite{pyca} for encryption and decryption, and compare the returned bytes exactly. A mismatch or exception prevents completion of the campaign.
+
+\paragraph{Controlled exits.}
+On a shortened grant, a worker reports its counts to the parent, flushes the report and exits through \texttt{os.\_exit(73)} without closing SQLite explicitly. This models a process disappearing after a completed commit and a prescribed number of successful operations. A normal worker uses every position and closes the database. All 12 reservations are exercised even after the target is met so that total progress is comparable across plans. No process is interrupted during a database commit. These are controlled application exits, with a surviving host, parent and storage system.
+
+\subsection{Placements, controls and results}
+
+For the three worst placements, select the largest grants in descending order, breaking ties by ascending slot index, and assign floors in ascending order. In the shifted placement assign the entries of $B$ to slots $(0,3,11,10,9)$ in that order, using zero-based slot indices. This puts the two smallest floors in short windows. Finally, the uninterrupted control uses every grant.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Plan & Complete & $A$ & $B$ & Shifted $B$ & $C$\\
+\midrule
+Clipped 128 & 1330&946&850&1056&690\\
+Sized for $A$ &1447&1027&907&1140&747\\
+Sized for $\{A,B\}$ &1697&1199&1027&1310&867\\
+Sized for $C$ &2122&1465&1187&1575&1027\\
+Full limits &2290&1570&1250&1680&1090\\
+\bottomrule
+\end{tabular}
+\caption{Authenticated round trips with exact byte matches in each local trial. Each complete column entry also equals the total positions reserved for any trial in its row. Each of the other columns uses the same grants with different stop positions. The target is 1,027.}
+\label{tab:lab}
+\end{table}
+
+All 300 workers returned the expected result. There were 90 early process exits, including 50 with zero progress. The workers completed 31,496 encryptions and corresponding authenticated reads, comparing 18,660,669 bytes of plaintext. The saved high endpoint matched the expected endpoint on every reopen. Table~\ref{tab:lab} reports every trial in this campaign. A second campaign with fresh inputs returned the same metadata. We tabulate only the first to avoid doubling the apparent evidence. Each worst-case column attains the calculated value from Lemma~\ref{lem:fixed}. The complete control is a check on the reservation total, including the effect of the two short windows.
+
+The placement contrast matters for test design. The clipped 128 plan passes the shifted trial by 29 completions, yet under the same multiset of floors it misses the worst placement by 177. The difference of 206 is entirely explained by moving the interruptions. Testing five stops in convenient windows can therefore validate a configuration that fails the stated completion objective. A test plan can include the exact loss-maximizing assignment as a deterministic boundary case alongside ordinary exercises. For a fixed plan this requires sorting two short lists.
+
+\paragraph{What the trial cannot establish.}
+The test deliberately controls the placements. No inference about their field frequencies or confidence interval for a failure rate is appropriate. Installing an exit hook also changes timing. No timing or flash-wear claim follows from the record count. The laboratory stores only the allocation state and returns completion counts over a pipe. Real applications may charge additional commits to make output durable, recover an ambiguous job, or reconcile an external queue. The unit of progress here is one verified message round trip. If a deployment requires a durable publication acknowledgment, its floors must refer to that acknowledgment.
+
+\section{Independent checks on the mathematics}
+
+A separate recurrence in \texttt{verify\_math.py} enumerates the sequential choices directly. It uses no sorting formula for loss or water-filling formula for grants. Apart from the test comparison, it has no need for the planner. Represent the remaining slot multiset by $L$, the remaining floor multiset by $F$, and write $V(n,L,F)$ for required positions. Empty demand has value zero. A positive demand with no slots has value $+\infty$. With $L'=L\setminus\{c\}$, deleting one copy, the recurrence is
+\begin{align*}
+ V(n,L,F)
+ &=\min_{\substack{c\in L\\0\le b\le c}}\left[b+\max\left\{
+ V(n-b,L',F),\ \max_{\substack{m\in F\\m\le x<b}}
+ V(n-x,L',F\setminus\{m\})\right\}\right].
+\end{align*}
+The inner maximum contributes nothing when no interruption is admissible. Every integer progress value is examined. The recurrence treats the scheduler as informed of which entry was used. The independent oracle thus checks the stronger comparison in Theorem~\ref{thm:main}. A second recursion enumerates the possible placements of floors on a \emph{fixed} list. For that recursion an interruption at its minimum progress is sufficient because the remaining list is unchanged.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.39\linewidth}r p{0.37\linewidth}@{}}
+\toprule
+Check & Cases & Comparison\\
+\midrule
+Single profile & 106,830 & Exact game versus computed optimum or infeasibility\\
+Feasible single profiles & 38,024 & Grant sum and minimum progress by direct placement\\
+Two-profile families & 3,375 & Maximum of two informed games and common fixed list\\
+Inverse calculation & 57,960 & Direct formula versus search over slot counts\\
+\bottomrule
+\end{tabular}
+\caption{Finite checks. The second row is a subset of the first. These are deterministic tests and do not represent samples from a deployment.}
+\label{tab:math}
+\end{table}
+
+For the single-profile tests choose one to four slots with limits in $\{0,\ldots,4\}$, a multiset of zero to $w+1$ floors in $\{0,\ldots,3\}$ and demand one to nine. This includes zero-capacity slots and more exits than slots. For the family checks use the same limits and demands with three pairs of profiles,
+\[
+ \{(0),(1,1)\},\quad
+ \{(0,0),(0,1,2)\},\quad
+ \{(0,3),(1,1,1)\}.
+\]
+In the inverse tests demand ranges from one through 20, the budget ranges from demand through twice demand, and up to five floors are drawn as multisets from zero through four. The comparison searches the forward planner through $n+k$ slots. At that point unit grants suffice whenever a finite solution exists, since zero-floor exits account for at most $k$ lost units and positive floors cannot interrupt a unit grant. More formally, if the budget cannot pay for $n$ positions and one extra for each zero floor, equation~\eqref{eq:forward} makes a finite solution impossible. All checks in Table~\ref{tab:math} passed.
+
+\paragraph{Evidence boundary.}
+The game oracle independently computes the minimax budget. The inverse check uses the tested forward planner. Replay checks counts, ranges, payload volumes, codes and saved endpoints. It rejects 11 altered reports, including missing and duplicate rows. Historical CSV metadata cannot confirm authenticated reads. The live fixture repeats those operations with fresh material.
+
+\section{Where the bound changes an operational decision}
+
+\subsection{Translate the contract before sizing}
+
+A fleet operator first needs a precise definition of progress. In a job that uploads encrypted objects, a worker might finish encryption but receive no durable application acknowledgment. Charge the position to the reservation even if the operation counts as incomplete. If a restarted worker must repeat the work, it receives another position. The arithmetic depends only on confirmed progress and irrevocably allocated positions. It presumes each uninterrupted operation costs one position and all losses occur in the interrupted suffix. Normal retries within an otherwise successful grant need their own allowance.
+
+A useful capacity review can record the grant limit of each opportunity, the maximum number of immediate exits, the guaranteed progress of any planned yields and the total application allocation. Ask which profiles may coexist. Select the full-capacity certificate first, then compare the available allocation with the computed minimum. If the first check fails, enlarging the allocation cannot compensate for slot limits. If the first succeeds and the second fails, Table~\ref{tab:certificate} illustrates how to quantify the shortfall.
+
+For example, in the twelve-window case an operator allowing all five exits immediately might have 2,100 positions. The shortfall is 22. The uncapped calculation would have suggested ten slots suffice at that budget. To keep all twelve windows and their caps, one must either obtain 22 more positions or change some other term of the service promise. A lower bound on what needs to change is often more useful in an engineering review than a single proposed schedule.
+
+\subsection{Separate service recovery from key safety}
+
+Suppose a restart occurs after the allocator commits and before the new grant reaches its intended owner. This is a zero-progress interruption. Suppose instead a worker disappears before it obtains any grant and the opportunity expires. A zero-progress interruption charged as though the grant were made is conservative for the position budget, provided the slot is counted and the allocator state remains trustworthy. In both cases the model needs enough future slots. If one outage can remove many remaining opportunities or multiple writers can act on the same range, the single-writer capacity calculation does not apply directly.
+
+A restored database snapshot, an unfenced second owner, separate machines with their own copies of a counter, and a key restored independently of its latest allocation state violate the storage premise. An operator facing uncertain state should suspend issuance in that context and follow the approved recovery and key-management procedure. The planner cannot diagnose a stale ledger. A write-ahead log and a successful process-restart test alone give no assurance about the ordering of backups, power failure, storage rollback or multi-host failover.
+
+\subsection{Information worth collecting}
+
+The proof assigns zero value to feedback for one particular objective, the worst-case initial position budget. Feedback still lets a service stop issuing ranges as soon as work is done. Average position consumption, queue latency, energy and continued availability after a change of contract can all depend on what the service observes. In the example a credible planned-yield policy saves 425 positions compared with treating five exits as immediate. Recording a large completion count after one convenient run cannot provide that prior guarantee. The distinction suggests directing verification effort toward the preconditions of planned yields and persistence.
+
+The caps matter independently of floor semantics. Under profile $C$ a system with twelve unbounded slots needs 1,762 positions. The actual cap vector increases that figure by 360. This is a separate cost from changing the exit assumptions and need not add linearly to it. For a review, recompute the entire plan after changing any limit that crosses the active level $q$.
+
+\section{Relation to earlier results and scope}
+
+Advance storage of future nonces, fixed and counter fields, and a restart procedure with limited nonvolatile writes all have explicit precedents~\cite{aead,oscore,gcm}. Practical guidance for embedded devices also discusses the tension between larger blocks and positions discarded on reset~\cite{hubble}. These sources establish the engineering motivation. The present work treats the block sizes as decision variables under two finite budgets.
+
+Bettati, Bowen and Chung~\cite{bettati} study checkpoint placement under a bound on failures. In real-time scheduling, Zhang, Chakrabarty and Swaminathan~\cite{zhang} account for checkpoint overhead and the time spent repeating work after bounded failures. Our loss is an irrevocable range of identifiers. One commit may save a worker from starting over at an earlier counter but consumes the full grant even if no work follows. The mathematical similarities warrant caution in assigning priority.
+
+For zero floors, the sum of the largest losses has the familiar form of budgeted robust optimization~\cite{bs}. For fixed totals, equalization and simultaneous control of sorted partial sums are standard parts of majorization theory~\cite{tamir}. The contribution proposed for review is the sequential lower bound for a common set of unequal caps and partial-progress floors, its equality with an integer fixed plan across uncertain profiles, and the resulting exact forward and inverse decisions. Two literature passes are documented in the accompanying prior-work file. They do not establish novelty or exclude an equivalent result in allocation or scheduling under a different name.
+
+A useful next test would charge separately for durable application progress and advance reservations, allowing one physical transaction to certify both. Another would measure a per-window restart delay that removes later slots. Either modification changes the residual state in the induction. Neither extension is covered by the present guarantee.
+
+\section{Reproduction and status}
+
+Run \texttt{python3 -B verify.py} from the paper directory with Python 3.11 or newer and assertions enabled. The standard-library verifier replays the saved CSV, recomputes both frontiers and runs the enumerations in Table~\ref{tab:math}. The planner takes a positive target, an array of limits and an array of floor profiles as command-line arguments. Its output states feasibility, cost, individual thresholds and one complete grant list.
+
+To repeat the worker experiment install the documented PyCA dependency and run \texttt{python3 -B lab.py fresh} with a new output directory, followed by \texttt{python3 -B verify.py fresh}. The test expects SQLite with write-ahead logging on a local filesystem. The repository includes the commands, version record and nonsecret output. The working paper is pending author and independent review.
+
+\begin{thebibliography}{10}\small
+
+\bibitem{aead}
+D. McGrew. \href{https://www.rfc-editor.org/rfc/rfc5116.html#section-3.1}{An Interface and Algorithms for Authenticated Encryption}. RFC 5116, Sections 3.1--3.2, 2008.
+
+\bibitem{oscore}
+G. Selander, J. Mattsson, F. Palombini and L. Seitz.
+\href{https://www.rfc-editor.org/rfc/rfc8613.html#appendix-B.1.1}{Object Security for Constrained RESTful Environments (OSCORE)}. RFC 8613, Appendix B.1.1, 2019.
+
+\bibitem{p13}
+E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/13-key-retirement}{The Cost of Retiring Encryption Keys on Time}. Working paper 13, 2026.
+
+\bibitem{joint}
+E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/10-11-checkpoint-recovery}{Adaptive Checkpointing Under Write Budgets}. Combined working papers 10 and 11, 2026.
+
+\bibitem{gcm}
+M. Dworkin. \href{https://doi.org/10.6028/NIST.SP.800-38D}{Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC}. NIST SP 800-38D, Sections 8 and 9, 2007.
+
+\bibitem{tamir}
+A. Tamir. \href{https://www.math.tau.ac.il/~atamir/least_95.pdf}{Least Majorized Elements and Generalized Polymatroids}. Mathematics of Operations Research, 20(3), 583--589, 1995.
+
+\bibitem{sqlite}
+SQLite. \href{https://sqlite.org/pragma.html#pragma_synchronous}{Pragma statements supported by SQLite}. Synchronous settings and write-ahead logging.
+
+\bibitem{pyca}
+PyCA. \href{https://cryptography.io/en/stable/hazmat/primitives/aead/}{Authenticated encryption}. AESGCM API documentation. The laboratory version is recorded separately.
+
+\bibitem{hubble}
+Hubble Network. \href{https://hubblenetwork.github.io/hubble-device-sdk/main/best-practices/counter-persistence.html}{Persisting Counters Across Reboots}. Hubble Device SDK documentation.
+
+\bibitem{bettati}
+R. Bettati, N. S. Bowen and J.-Y. Chung.
+\href{https://people.engr.tamu.edu/bettati/Papers/rtss92.pdf}{Checkpointing Imprecise Computation}. IEEE Workshop on Imprecise and Approximate Computation, 45--49, 1992.
+
+\bibitem{zhang}
+Y. Zhang, K. Chakrabarty and V. Swaminathan.
+\href{https://www.cs.york.ac.uk/rts/docs/SIGDA-Compendium-1994-2004/papers/2003/iccad03/pdffiles/03c_4.pdf}{Energy-Aware Fault Tolerance in Fixed-Priority Real-Time Embedded Systems}. ICCAD, Section 2.1, 2003.
+
+\bibitem{bs}
+D. Bertsimas and M. Sim. \href{https://doi.org/10.1287/opre.1030.0065}{The Price of Robustness}. Operations Research, 52(1), 35--53, 2004.
+
+\end{thebibliography}
+\end{document}

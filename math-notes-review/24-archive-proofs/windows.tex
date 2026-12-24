@@ -1,0 +1,83 @@
+\section{Routine traffic under a hard limit}\label{sec:windows}
+
+An operator may be willing to spend the entire 160-digest allowance on
+rare batches if that lowers traffic on routine scans. An arbitrary
+choice among worst-case minimizers need not give the best scan. We
+minimize the cost of a workload subject to both service guarantees.
+
+For a multiset $W$ of requests let $T(B)$ sum all helper counts within
+block $B$. The total over the partition counts each helper once. For
+all consecutive windows of width $k$ among $n$ positions, the number
+touching $[i,i+w)$ is
+\[
+ V(i,w)=\min(n-k,i+w-1)-\max(0,i-k+1)+1 .
+\]
+For children $A,E$ of $B$, the number of windows hitting exactly one
+child is $2V(B)-V(A)-V(E)$. A window hitting both contributes zero
+and one hitting just one side contributes one. Thus $T(B)$ equals
+this expression plus $T(A)+T(E)$, starting with zero at singletons.
+The endpoint calculation is related to Paper~23 \cite{p23}, where
+the cost is reading whole authenticated chunks.
+
+\begin{theorem}[Routine traffic under a batch allowance]
+Let $Q$ bound every proof for at most $k$ records. For each integer
+$0\le t\le \min(H,\lfloor Q/k\rfloor)$ retain the nondominated pairs
+\[
+                \left(\sum_{B\in C} L_t(B), \sum_{B\in C} T(B)\right)
+\]
+for each interval and slot count, subject to the singleton bound.
+At the full interval with $m$ slots, the least second coordinate with
+first coordinate at most $Q-kt$, minimized over $t$, is the minimum
+possible routine traffic. An empty feasible set certifies infeasibility.
+\end{theorem}
+\begin{proof}
+For one slot the only pair is the terminal block's pair, provided the
+height test passes. Otherwise split and add child pairs coordinatewise,
+trying every feasible allocation of the slots. A pair no smaller than
+another in both coordinates can be discarded because every future
+addition preserves this order. All first coordinates are nonnegative,
+so values over $Q-kt$ can be dropped early. By
+\eqref{eq:threshold}, meeting the cap is equivalent to passing one of
+these threshold tests. Taking the least total over their union proves
+the claim.
+\end{proof}
+
+There are at most $Q-kt+1$ pairs per state at a fixed threshold because
+the first coordinate is a nonnegative integer. Merging lists can take
+quadratic time in this count. The method is intended for moderate
+integer budgets. It gives no guarantee that future traffic resembles
+the chosen windows.
+
+\begin{table}[ht]
+\centering
+\caption{Minimum total helper counts for 378 consecutive windows
+using 64 slots. Each allowance covers every request of up to 64
+positions. A dash denotes infeasibility. These are calculated values.}
+\label{tab:frontier}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Allowance $Q$ &144&148&154&156&160&164&168\\
+\midrule
+Unrestricted singleton &1,978&1,469&1,259&1,181&1,123&1,091&1,065\\
+Singleton limit four &---&---&1,259&1,227&1,123&1,091&1,065\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The interaction is nonmonotone. At $Q=154$ the singleton guarantee
+costs nothing in minimum window traffic. At $156$ it costs 46 helpers
+in total, then at $160$ it is free again. Each individual cost curve
+is nonincreasing, yet their difference need not be. The first layout
+found by the worst-case optimizer at $D=4$ uses 1,355 helpers over all
+windows. Holding its peak of 154 and choosing a better tie reduces the
+total to 1,259. Permitting 160 reduces it further to 1,123, or 2.97
+per window. Thus a team with the two promises from the opening example
+can get close to the widest baseline's mean of 2.90 while satisfying a
+batch allowance that the baseline violates.
+
+The file \texttt{windows.csv} gives widths and achieved maxima.
+We re-evaluate every window of each of the 54 stored plans by walking
+the interval decomposition. An independent exhaustive search checks
+4,608 small budget instances through nine records, including infeasible
+cases. These additional layouts are planning calculations. The signed
+exercise covers the original seven layouts.

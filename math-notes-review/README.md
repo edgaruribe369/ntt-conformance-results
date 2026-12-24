@@ -2,7 +2,7 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-This collection contains twenty numbered working papers, a combined checkpoint study and a companion to Paper 17. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+This collection contains twenty-four numbered working papers, a combined checkpoint study and a companion to Paper 17. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
 
 ## Information sufficiency under resource constraints
 
@@ -13,6 +13,28 @@ The program connects the five priority studies below. Paper 17 gives the exact s
 **[Companion to 17 · What Does a Recovery Total Tell Us?](17-finite-telemetry/live/main.pdf)** · 16 pages · [Live service, data and proof checks](17-finite-telemetry/live/) · [Verify both runs](verify-live.py)
 
 The total can be retained at the minimum state count exactly when all classes allow the same number of misses. Ordinary binary addition sometimes needs one extra bit. Two local runs cover 24,000 generated encrypted records. In the repeat two cohorts each had 791 timely successes in 800 attempts and gave opposite quota decisions.
+
+## Cryptography in running systems
+
+[Verify all four working papers offline](verify-crypto.py) · 50 pages · AI-assisted manuscripts pending author and independent review
+
+**[24 · Where Should a Verifier Cache Archive Hashes?](24-archive-proofs/main.pdf)** · [Lab and code](24-archive-proofs/) · [Prior work](24-archive-proofs/PRIOR-WORK.md)
+
+On a 441-entry public manifest, moving 64 cached hashes lowers the worst proof for 64 records from 174 to 144 helper hashes. For consecutive windows the maximum instead rises from four to nine.
+
+**[23 · How Much Extra Data Must an Encrypted Range Read Fetch?](23-encrypted-ranges/main.pdf)** · [Lab and code](23-encrypted-ranges/) · [Prior work](23-encrypted-ranges/PRIOR-WORK.md)
+
+A planner limits the excess input for every aligned read. At 16 chunks the selected layout saved 19.80% of input on repeated demand but cost 14.74% more when popular regions moved. The local lab checked 82,992 encrypted range reads.
+
+**[22 · How Many Approvals Survive Clock Uncertainty?](22-signed-approvals/main.pdf)** · [Lab and code](22-signed-approvals/) · [Prior work](22-signed-approvals/PRIOR-WORK.md)
+
+Python and Node.js each verified 3,840 synthetic signatures. Of 192 changes, 120 met the quota at nominal times, 45 were guaranteed under a common uncertain offset and four under independent offsets.
+
+**[21 · How Many Nonces Must a Restartable Writer Reserve?](21-nonce-reservations/main.pdf)** · [Lab and code](21-nonce-reservations/) · [Prior work](21-nonce-reservations/PRIOR-WORK.md)
+
+A fixed reservation plan matches the worst-case guarantee of an adaptive scheduler under the stated exit model. A local SQLite exercise checks 300 workers and 31,496 authenticated round trips.
+
+## Reports and inspections
 
 **[20 · Can a Missing Interoperability Report Be Recovered?](20-interop-matrices/main.pdf)** · [SQLite collector and code](20-interop-matrices/) · [Prior work](20-interop-matrices/PRIOR-WORK.md) · [Verify](verify-interop.py)
 
@@ -243,6 +265,30 @@ A discrete moment test gives the persistence threshold for pooled sampling. The 
 
 Counter placement changes which bounded tables can be recovered. Grouping 28 counters into seven batches raises the guaranteed number of tests per route under one batch loss from 13 to 243. Under nested policies, the optimal grouping for the ordered model reaches 520. Both optima are specific to the published matrix.
 
+## 21. How Many Nonces Must a Restartable Writer Reserve?
+
+[PDF, 13 pages](21-nonce-reservations/main.pdf) · [Run the experiment](21-nonce-reservations/) · [Check the math](21-nonce-reservations/verify.py) · [Prior work](21-nonce-reservations/PRIOR-WORK.md)
+
+Guaranteed progress changes the exact sequence budget. A fixed list matches an adaptive scheduler under the model.
+
+## 22. How Many Approvals Survive Clock Uncertainty?
+
+[PDF, 13 pages](22-signed-approvals/main.pdf) · [Run the experiment](22-signed-approvals/) · [Check the math](22-signed-approvals/verify.py) · [Prior work](22-signed-approvals/PRIOR-WORK.md)
+
+The answer can depend on which clocks share a correction, even with the same signed receipts.
+
+## 23. How Much Extra Data Must an Encrypted Range Read Fetch?
+
+[PDF, 12 pages](23-encrypted-ranges/main.pdf) · [Run the experiment](23-encrypted-ranges/) · [Check the math](23-encrypted-ranges/verify.py) · [Prior work](23-encrypted-ranges/PRIOR-WORK.md)
+
+Endpoint counts suffice for workload pricing. A separate bound covers every aligned range.
+
+## 24. Where Should a Verifier Cache Archive Hashes?
+
+[PDF, 12 pages](24-archive-proofs/main.pdf) · [Run the experiment](24-archive-proofs/) · [Check the math](24-archive-proofs/verify.py) · [Prior work](24-archive-proofs/PRIOR-WORK.md)
+
+Unequal blocks reduce the worst batch cost but can raise the cost of single records and contiguous windows.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -254,6 +300,7 @@ The entropy paper rounds the trace-distance thresholds to three significant digi
 Run the following from this directory with Python 3.11 or later, without optimization. Testing needs only the standard library.
 
 ```sh
+python3 -B verify-crypto.py    # papers 21–24, local observations and mathematical checks
 python3 -B verify-interop.py   # paper 20, interoperability matrices and grouped losses
 python3 -B verify-repeat.py    # paper 19, calendar proofs, records and partial reports
 python3 -B verify-delayed.py   # paper 18, all three runs and proof checks
@@ -301,6 +348,10 @@ tectonic 17-finite-telemetry/live/main.tex
 tectonic 18-delayed-counts/main.tex
 tectonic 19-repeat-audits/main.tex
 tectonic 20-interop-matrices/main.tex
+tectonic 21-nonce-reservations/main.tex
+tectonic 22-signed-approvals/main.tex
+tectonic 23-encrypted-ranges/main.tex
+tectonic 24-archive-proofs/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Initial literature comparison](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)

@@ -1,0 +1,890 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Many Approvals Survive Clock Uncertainty?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, approval thresholds, clock uncertainty, signed receipts, interval depth},pdfsubject={Distinct signers across clock domains and key rotations}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Approval counts under clock uncertainty}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries How Many Approvals Survive\\[2pt]Clock Uncertainty?\par}
+\vspace{6pt}
+{\large Distinct signers across clock domains and key rotations\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 22 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/22-signed-approvals}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Signed-Approvals.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A release board requires eight distinct approvers. Every signature
+verifies, but the signing keys rotate during the observation window.
+Can the records establish that at least eight people approved while
+authorized? A correction to one clock can remove one eligible person
+and add another. Requiring eight individually certain names can
+therefore miss a quota that holds in every admissible history.
+
+We give exact upper and lower counts for a common clock correction
+with bounded local deviations. The computation partitions time at
+authorization endpoints and separates identities recorded in multiple
+clock domains. Its exponential factor depends on the number of such
+identities. A second result determines the sharpest upper bound
+on the guaranteed count obtainable from a compact record of where
+certain identities are absent. It reduces to maximum interval depth.
+
+In a synthetic key rotation exercise, Python and Node.js each
+verified 3,840 Ed25519 signatures. With a quota of eight, nominal
+timestamps passed 120 of 192 changes. A common uncertain offset
+guaranteed 45. Allowing each local clock one tick of deviation
+reduced this to 20. Independent offsets guaranteed four. Exhaustive
+enumeration checks both extrema at every tested radius. These
+differences measure the assumptions encoded by the exercise.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Signed approvals, temporal uncertainty,
+key rotation, authorization, subset convolution, interval depth.
+
+\section{The decision behind the signatures}
+
+A release manager has a set of approval records. For each record,
+a verifier has checked the signed bytes, the relevant key and the
+identity behind it. An application rule permits an old signing key
+before tick 100 and a new one from tick 100 onward. A receipt stamped
+99 could fall on either side of that boundary. A second receipt
+from the same person may restore their eligibility while adding
+no new person to the vote.
+
+Three questions require different evidence. Did the indicated key
+sign the message? Which principal does the organization credit for
+that key? Which instants are plausible for the approval event? The
+study begins after signature verification and principal mapping.
+It addresses the count implied by a supplied model of time.
+
+Earlier work in this series asks when incomplete event counts
+suffice for an operational decision~\cite{paper18}. Here all the
+receipts are present. The missing information is the relationship
+between the corrections their clocks require. Even complete
+marginal bounds on each correction can leave that relationship
+undetermined.
+
+\paragraph{Two receipts suffice to see the distinction.}
+Two principals, A and B, approve with stamps of 100. A's credential
+is authorized on $[90,100)$, B's on $[100,110)$. An integer correction
+lies in $[-1,1]$. If both clocks have the same correction, precisely
+one principal qualifies. Neither is guaranteed by name. With
+independent corrections, one admissible history qualifies neither
+and another qualifies both. In both models the two individual
+correction intervals are identical.
+
+This example separates
+\[
+  \min_y \bigl|\{i:i\text{ qualifies at }y\}\bigr|
+  \quad\text{and}\quad
+  \bigl|\{i:i\text{ qualifies at every }y\}\bigr|.
+\]
+Some policies explicitly require the second expression, for instance
+when designated custodians must all participate. Our decision concerns
+the first. Treating these two policies as interchangeable changes
+the question a release board has authorized.
+
+\paragraph{What we compute.}
+We derive the full range endpoints for a distinct-principal quota,
+produce clock assignments attaining them, and identify the radii at
+which the answers can change. For an operator retaining only a
+compressed description of a low-count scenario, we then ask what
+that description can still establish. A sharp bound explains when
+it suffices to withhold unconditional approval and when the full
+report may still be needed.
+
+\section{A contract for interpreting the records}
+
+For one immutable change and one policy version, let $g=1,\ldots,m$
+index clock groups and $i$ index principals. A group means a set of
+records for which the same additive correction is justified throughout
+the batch. Each time is an integer tick. A receipt
+\[
+       (g,i,t,a,b),\qquad a<b,
+\]
+represents an already verified approval with local reading $t$ and
+effective authorization window $[a,b)$. The window comes from the
+trusted history of the role and key, intersected with any applicable
+change window. Multiple windows can be represented by several rows
+for the same evidence. The policy credits $i$ once if any of its
+receipts qualifies. The set of all represented principals is $I$,
+with $n=|I|$.
+
+A positive correction $y_g$ adds to the reading. Eligibility of a
+receipt is precisely
+\begin{equation}
+         a\le t+y_g<b
+         \quad\Longleftrightarrow\quad
+         a-t\le y_g\le b-t-1.                 \label{eq:window}
+\end{equation}
+The subtraction of one is specific to the integer, half-open convention.
+For example, the certificate validity period in RFC 5280 has inclusive
+endpoints~\cite{rfc5280}. Converting a real timestamp to this model
+requires checking the source convention and accounting for clock
+precision. Directly applying (\ref{eq:window}) to such a certificate's
+raw endpoints would change its meaning.
+
+\subsection{The set of possible histories}
+
+The anchor correction $x$ lies in $X=[A,B]$. Group $g$ has a local
+domain $D_g=[d_g,e_g]$. These and subsequent closed intervals
+contain integers. We study a residual allowance $r\ge 0$ in whole
+ticks and impose
+\begin{equation}
+ \mathcal H_r=\{(x,y): x\in X,\ y_g\in D_g,\ |y_g-x|\le r
+              \text{ for all }g\}.                         \label{eq:star}
+\end{equation}
+Conditional on $x$, the feasible offsets form a Cartesian product.
+This is a statement about permitted histories. It assigns no
+probabilities to events and needs no independence assumption about
+random sampling. At $r=0$ every correction is shared. For sufficiently
+large $r$ every vector of local corrections is possible. When
+$X=D_g=[-4,4]$ for every group, $r=4$ already suffices by taking
+$x=0$.
+
+Let $A_g(y_g)$ be the set of principals with an eligible receipt in
+group $g$. Define
+\[
+ C(y)=\left|\bigcup_{g=1}^m A_g(y_g)\right|,\qquad
+ L_r=\min_{\mathcal H_r} C(y),\qquad U_r=\max_{\mathcal H_r} C(y).
+\]
+If $\mathcal H_r$ is empty the model is inconsistent. We return that
+status separately. For a positive quota $q$ the remaining decisions
+are
+\[
+\begin{array}{lll}
+  L_r\ge q &\Rightarrow& \text{guaranteed},\\
+  U_r<q &\Rightarrow& \text{impossible},\\
+  L_r<q\le U_r &\Rightarrow& \text{unresolved}.
+\end{array}
+\]
+Both extreme counts are attained. The feasible set of counts need
+not contain every intermediate integer. Two principals sharing
+one clock and exactly the same eligibility interval can enter
+together, for instance.
+
+\subsection{Where the assumptions must come from}
+
+A signature on a local reading establishes what reading the signer
+recorded. Timestamping a digest can substantiate its prior existence.
+Neither fact by itself identifies the precise event time. RFC 3161
+describes how accuracy constrains a timestamping authority's time
+of issuance~\cite{rfc3161}. Bounding the originating event may
+also require an earlier observation, a bound on submission delay,
+and evidence tying that event to the signed content.
+
+The model assumes a separately justified clock calibration and a
+complete record set for the decision. A shared provider alone gives
+no bound on drift between two machines. A step adjustment, host
+restart or leap in a wall clock may force a split into more groups.
+If there are additional time constraints, dropping them enlarges the
+history set. A guaranteed or impossible verdict on the enlargement
+remains valid for any nonempty subset. Ambiguity may remain in the
+enlargement even when the original constraints settle the decision.
+Underestimating the set has the opposite risk and can make a
+guarantee unsound.
+
+\section{Exact counts from interval endpoints}
+
+For each group, split its domain at the internal cut points $a-t$
+and $b-t$ from (\ref{eq:window}), using $d_g$ and $e_g+1$ as
+outside cuts. Two successive cuts $u<v$ define the segment
+$[u,v-1]$. Every receipt in that group has constant eligibility
+there. If there are $N$ receipts in the entire input, the total
+number of segments $M$ is at most $2N+m$.
+
+\begin{lemma}[Anchor reduction]\label{lem:anchor}
+A segment $[\ell,h]$ can be chosen at anchor $x$ precisely when
+$x\in[\ell-r,h+r]$. Between successive anchor cuts drawn from
+$A,B+1$ and all internal $\ell-r,h+r+1$, the available segment
+lists are constant. The left endpoint of each resulting cell
+therefore suffices for both counts.
+\end{lemma}
+
+\begin{proof}
+The segment intersects $[x-r,x+r]$ exactly under the stated
+condition. For a feasible segment one can choose
+$y_g=\max(\ell,x-r)$. Each group can make this choice independently
+at the given anchor. Across an anchor cell the chosen integers may
+vary, but the attainable tuples of active sets are unchanged.
+A cell on which any group has no option contributes no histories.
+\end{proof}
+
+This reduces a potentially enormous time axis to at most $2M+1$
+cells. Direct enumeration of all combinations of segment choices
+within each cell could still be expensive. We next isolate the
+source of dependence that survives conditioning on $x$.
+
+\subsection{Names appearing in several groups}
+
+Let $S$ be the principals whose receipts appear in at least two
+groups. Write $s=|S|$. Every other principal belongs to exactly
+one group. At a given anchor, record each feasible group option
+as $(p,F)$ with $p=|A_g\setminus S|$ and $F=A_g\cap S$. Retain
+its segment for witness construction. The private identities
+contribute additively even when a person used several keys in one
+group. Shared identities contribute through a union.
+
+For $T\subseteq S$ define
+\[
+   f_g(T)=\min\{p:(p,F)\text{ is available in }g,\ F\subseteq T\}.
+\]
+The minimum over an empty list is $+\infty$.
+\begin{theorem}[Lower count]\label{th:low}
+At a feasible anchor the minimum distinct count is
+\[
+        L(x)=\min_{T\subseteq S}\left\{|T|+\sum_g f_g(T)\right\}.
+\]
+\end{theorem}
+\begin{proof}
+Take a tuple attaining the true minimum and let $T$ be its shared
+union. Each private count is at least the corresponding $f_g(T)$,
+so the formula is at most that minimum. Conversely choose a set
+$T$ with finite objective and local minimizers. Their shared union
+is contained in $T$. The tuple costs at most that objective.
+Minimizing proves equality.
+\end{proof}
+
+At a minimizing $T$ the returned tuple cannot leave any member of
+$T$ unused. If it did, its actual count would be smaller than the
+minimum. This yields a direct consistency test for the witness.
+
+\subsection{The opposite endpoint}
+
+For $T\subseteq S$ write
+\[
+   h_g(T)=\max\{p:(p,F)\text{ is available in }g,\ T\subseteq F\},
+\]
+with $-\infty$ for the empty choice. A shared name can have many
+eligible receipts. We explicitly assign each name we credit to
+one witnessing group. Put $D_0^*(\varnothing)=0$, with all other
+initial values $-\infty$, and compute
+\begin{equation}
+       D_g^*(T)=\max_{V\subseteq T}
+             \left\{D_{g-1}^*(T\setminus V)+h_g(V)\right\}.
+                                                        \label{eq:max}
+\end{equation}
+\begin{theorem}[Upper count]\label{th:high}
+At a feasible anchor the maximum distinct count is
+\[
+       U(x)=\max_{T\subseteq S}\{|T|+D_m^*(T)\}.
+\]
+\end{theorem}
+\begin{proof}
+Induction in (\ref{eq:max}) gives the best private total when
+the required shared names $T$ are distributed among the first
+$g$ groups with disjoint assignments and each assignment is
+satisfied. Additional names may occur. Each finite objective is
+therefore at most the count of some actual tuple. To prove the
+reverse inequality, choose a tuple attaining the true maximum.
+Assign every member of its shared union to one group crediting it.
+The recurrence allows that assignment with at least its private
+total, so the computed maximum is at least the true count.
+\end{proof}
+
+Taking the minimum of $L(x)$ and maximum of $U(x)$ over the
+representative anchors completes the calculation. The witnesses
+in the accompanying program are checked by reapplying the original
+receipt inequalities and deduplicating principal IDs.
+
+\paragraph{Cost.}
+For each anchor one can scan all local options against each of
+$2^s$ subsets. For each group the pairs $(T,V)$ with $V\subseteq T$
+number $3^s$, since a shared name is outside $T$, in $T\setminus V$
+or in $V$. The scalar arithmetic cost after segmentation is
+$O((2M+1)(M2^s+m3^s))$, counting bit masks as machine operations
+for small $s$. A lower-only calculation omits the last term. These
+bounds describe the value computation. Copying length-$g$ witness
+lists in the reference program adds a factor of at most $m$ to
+affected operations. Backpointers can avoid the copying. The
+reference tool caps $s$ at ten to keep the model explicit. It
+does not bound runtime for arbitrary input sizes.
+
+If $s=0$ both formulas reduce to a sum of local extrema. When many
+identities cross groups, the $3^s$ term can dominate. The recurrence
+is a max-sum subset convolution, a standard construction
+\cite{bjorklund}. The present decomposition uses the small set of
+cross-group identities as its index.
+
+\section{How much uncertainty can a decision tolerate?}
+
+Changing the maximum local deviation changes the set of possible
+approval counts. This section gives a finite list of candidate
+radii even when an individual domain spans trillions of ticks.
+
+\begin{theorem}[First feasible radius]\label{th:radius}
+For a tuple of chosen segments $[\ell_g,h_g]$, write
+$P=\max_g\ell_g$ and $Q=\min_g h_g$. Its first feasible radius is
+\[
+      \rho(P,Q)=\max\left(0,P-B,A-Q,
+                              \left\lceil (P-Q)/2\right\rceil\right).
+\]
+Every change in feasibility or in either extremum occurs at one of
+at most $M^2$ candidate radii obtained by pairing any segment start
+with any segment end.
+\end{theorem}
+\begin{proof}
+The possible anchors form the integer interval
+$[\max(A,P-r),\min(B,Q+r)]$. Nonemptiness requires
+$P-r\le B$, $Q+r\ge A$ and $P-r\le Q+r$, in addition to $A\le B$.
+Solving the three inequalities gives the stated maximum. The
+count of a segment tuple remains fixed as its anchor set grows.
+Both $P$ and $Q$ are individual segment endpoints.
+\end{proof}
+
+The full list may include combinations no tuple can realize.
+Extra radii have no effect on correctness. After feasibility begins,
+$L_r$ is nonincreasing and $U_r$ nondecreasing. A user interested
+only in the first loss of an existing guarantee can binary search
+the candidate radii. If the guarantee survives the largest candidate,
+it survives unrestricted local offsets. The supplied tool evaluates
+all candidate radii on request to expose both curves.
+
+\paragraph{Large-domain check.}
+Take 24 groups in 12 pairs, $X=D_g=[-10^{12},10^{12}]$. Each group
+has two always eligible private principals, one additional private
+principal and one shared principal. The last two qualify on
+$y_g\le0$ for the first group of each pair and on $y_g\ge1$ for
+the second. A pair shares one identity, cycling through four shared
+identities over the twelve pairs. With $r=0$ one group of each pair
+contributes its extra private principal and all four shared names
+appear. Thus $L_0=U_0=48+12+4=64$. At radius one and anchor zero
+every group can simultaneously choose either side of the boundary.
+The extrema become 48 and 76. The candidate list contains only 0
+and 1. A quota of 60 loses its guarantee after a single tick despite
+the huge absolute clock range. This constructed case separates the
+cost of enumerating raw ticks from the importance of a single
+authorization boundary.
+
+\section{A sharp bound from a retained report}\label{sec:bound}
+
+Suppose an audit team first considers unrestricted local offsets.
+A small count in that model may lead to a request for better clock
+evidence. Retaining all the approval rows makes a new calculation
+possible, but there may be a cheaper way to show that some proposed
+clock allowances still cannot guarantee the quota.
+
+Choose any vector $z$ of local offsets in the product of the $D_g$,
+perhaps a minimizer with unrestricted offsets. Let
+$K=\bigcup_g A_g(z_g)$ denote the principals credited there. For
+each $i\in I$, let $G_i$ be the set of groups containing any of its
+receipts. Retain $K$, the supports $G_i$, the clock domains, and a
+nonempty interval $E_g=[u_g,v_g]\subseteq D_g$ for each group with
+\begin{equation}
+          z_g\in E_g,\qquad A_g(y)\subseteq K
+                       \quad\text{for every }y\in E_g.      \label{eq:ex}
+\end{equation}
+One may retain the witness $z$ too. Singletons always work. To
+enlarge one, move left and right from $z_g$ until reaching a
+receipt for any principal outside $K$ that would become eligible.
+The resulting interval can cross several eligibility changes for
+members of $K$.
+
+Given a new radius $r$, first restrict the anchor to
+\[
+       X_r=X\cap\bigcap_g[d_g-r,e_g+r].
+\]
+If that set is empty the problem is inconsistent. For each
+$i\notin K$ define its interval of possible simultaneous exclusion
+by the report
+\[
+       J_i(r)=X_r\cap \bigcap_{g\in G_i}[u_g-r,v_g+r].
+\]
+Empty $J_i$ are allowed. Write
+\[
+        H_r=\max_{x\in X_r} \sum_{i\notin K}
+                            \mathbf{1}\{x\in J_i(r)\}.
+\]
+The value $H_r$ is ordinary interval depth. Add one at each nonempty
+interval's start, subtract one after its last tick and take the
+largest prefix sum. A sweep costs $O(n\log(n+1))$ after grouping
+the support data. Forming the intervals takes time linear in $m$
+and the number of support incidences.
+
+\begin{theorem}[Sharp report bound]\label{th:bound}
+Given a feasible anchor set and the retained evidence above, the
+guaranteed count obeys
+\[
+                        L_r\le n-H_r.
+\]
+This is the smallest universal upper bound based on that evidence
+alone in the class of finite receipt systems with arbitrary
+half-open authorization windows and unrestricted receipt
+multiplicity. One compatible system attains equality at every
+feasible radius simultaneously.
+\end{theorem}
+\begin{proof}
+Choose an anchor attaining $H_r$. For every group whose $E_g$
+intersects $[x-r,x+r]$, choose its local offset in that intersection.
+In every other group choose any feasible local offset. Each principal
+counted by $H_r$ has \emph{all} its receipt groups in the first
+category. The choices exclude all those principals by
+(\ref{eq:ex}). They simultaneously witness a count of at most
+$n-H_r$.
+
+To see sharpness, keep every member of $K$ eligible throughout each
+of its supporting groups. For $i\notin K$ make it eligible in each
+$g\in G_i$ exactly on $D_g\setminus E_g$. This requires at most
+two intervals per incidence. With stamp zero, a desired closed
+integer interval $[a,b]$ is realized by window $[a,b+1)$. If the
+complement is empty, retain the support with a receipt whose window
+lies wholly outside $D_g$. These choices preserve the supports,
+the report and the credited set at $z$. Every member of $K$
+is always present. An omitted principal can be absent at anchor
+$x$ only if all its offsets lie in the corresponding $E_g$, which
+requires $x\in J_i(r)$. Thus no history omits more than $H_r$
+principals. The same construction works for every $r$.
+\end{proof}
+
+\paragraph{Using the direction of the inequality correctly.}
+If $n-H_r<q$, some allowable history falls short. This is enough
+to withhold a guarantee. It does not imply $U_r<q$. If
+$n-H_r\ge q$, the report alone cannot rule out a guarantee, by
+sharpness. More detailed evidence may still do so. Widening a
+certified $E_g$ can only increase the depth and tighten the upper
+bound. The equality construction may require a different number
+of receipts or windows from a particular deployment. Fixing
+those counts or preserving the full key schedule adds information
+outside the theorem.
+
+\paragraph{Why the support intersection matters.}
+Suppose an excluded principal appears in groups 1 and 2, with
+$E_1=\{-2\}$ and $E_2=\{2\}$. At radius one each of these groups
+can separately exclude that person somewhere. No anchor reaches
+both intervals. Counting the principal as excluded whenever the
+anchor reaches either group would understate the possible guarantee.
+The union used to credit an identity turns into an intersection
+when certifying its absence.
+
+\section{A reproducible key rotation exercise}
+
+\subsection{Generating and verifying the receipts}
+
+We generated 192 distinct change identifiers, numbered 0 through
+191, under a single artificial policy. Each change uses 12 principal
+IDs and four clock groups indexed from zero. Group $g$ contains five
+receipts, in order, from
+\[
+             2g,\quad 2g,\quad 2g+1,\quad 8+g,\quad
+             8+((g+1)\bmod 4).
+\]
+The first two use the old and new credentials of the same principal.
+Principals 8 through 11 each appear in two groups. This layout tests
+duplicates within a group and across groups. Each epoch has its
+own key for each principal. The effective approval windows are
+$[90,100)$ for epoch zero and $[100,110)$ for epoch one.
+
+For change $c$, group $g$ and local slot $j$ the fixed input generator
+hashes the ASCII string formed by joining \texttt{fixture22}, $c$,
+$g$ and $j$ with slashes. It uses SHA-256 to produce reproducible test
+parameters. For $j\ge 2$ the low bit of the first byte selects the
+epoch. The next four bytes interpreted as an unsigned big-endian
+integer give, modulo nine and shifted by 96, the local stamp.
+This is a deterministic boundary exercise. The generated stamps
+and epochs do not represent measured clock errors or an estimate
+of how often a credential is used outside its intended window.
+
+The Python process creates the 12 old Ed25519 keys and signs the
+old receipts using PyCA cryptography. A Node.js process creates
+the 12 new keys and signs the new receipts. Public keys cross the
+process boundary as PEM-encoded SubjectPublicKeyInfo. Both processes
+verify \emph{every} signature on the same ASCII message. The
+message contains a fixed approval verb, the test policy label,
+the change ID, the global slot, group, principal, epoch and stamp,
+separated by vertical bars. Integer fields are unsigned decimal
+without leading padding. A failed check prevents writing a completed
+batch. The code uses the documented Ed25519 library
+interfaces~\cite{rfc8032,pyca,node}.
+
+\begin{table}[ht]
+\centering\small
+\caption{One complete local run. Every signature was verified by both interfaces.}
+\begin{tabular}{lrrr}
+\toprule
+Signing process & Signatures & Python checks passed & Node checks passed\\
+\midrule
+Python, epoch 0 & 1,930 & 1,930 & 1,930\\
+Node.js, epoch 1 & 1,910 & 1,910 & 1,910\\
+\midrule
+Total & 3,840 & 3,840 & 3,840\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We used Python 3.12.14 with cryptography 50.0.2 and Node.js 26.15.0
+reporting OpenSSL 4.1.1 on macOS. Two runs with fresh keys produced
+the same nonsecret observations. The analysis counts the 192 designs
+once. The APIs have overlapping cryptographic dependencies. Success
+on these messages establishes a limited compatibility result.
+
+The harness assigns all key mappings, clock groups and windows.
+A deployed system must authenticate those mappings independently
+of signer-supplied fields, bind a real change identifier to the
+exact content and enforce all additional business rules. The lab
+does not issue electronic timestamps or test an actual time service.
+All 7,680 verification operations in a run are real. Every clock
+correction considered below is modeled.
+
+\subsection{Exact results for five clock contracts}
+
+For all four groups take $D_g=X=[-4,4]$ and set $q=8$. Table~\ref{tab:main}
+shows what changes as the allowable deviation grows. An independent
+enumerator checks every one of the $9^4=6{,}561$ local vectors per
+change, trying all nine anchors for its smallest compatible radius.
+This gives 1,259,712 change-vector combinations. For each vector
+the enumerator directly evaluates the raw receipt inequalities.
+It never uses the segment partition or shared-name recurrence.
+
+\begin{table}[ht]
+\centering\small
+\caption{Quota of eight among twelve. Each row reuses the same 192
+changes. Means divide the exact column sums by 192.}
+\label{tab:main}
+\begin{tabular}{rrrrrr}
+\toprule
+$r$ & Guaranteed & Unresolved & Impossible & Mean $L_r$ & Mean $U_r$\\
+\midrule
+0 & 45 & 147 & 0 & 6.667 & 10.141\\
+1 & 20 & 172 & 0 & 5.932 & 10.557\\
+2 & 10 & 182 & 0 & 5.516 & 10.901\\
+3 & 5  & 187 & 0 & 5.219 & 11.135\\
+4 & 4  & 188 & 0 & 5.135 & 11.328\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The nominal reading $y_g=0$ for all groups passes 120 changes.
+Of those, 75 cannot be certified even at radius zero because the
+common correction remains unknown. The 45 guarantees at radius
+zero include 25 that disappear at radius one. Giving up all
+cross-group calibration removes 41 of the 45. These are differences
+between decisions on the same messages. They do not count mistaken
+decisions in a population with known true times.
+
+Conversely consider retaining only principals that always qualify
+in some single group over its entire local domain. Under unrestricted
+offsets these are exactly the individually certain principals. If
+a name can disappear in every group separately, the offsets making
+it disappear can be selected simultaneously for that one name.
+Across the changes this rule finds 549 certain principal occurrences
+and never reaches eight on a change. Yet four changes achieve a
+guaranteed quota of eight with unrestricted offsets. The identities
+making up the quota can vary.
+
+The count gap $L_0-L_4$ takes values 0 through 4 on respectively
+25, 71, 70, 21 and 5 changes. Even in a single key layout, a common
+correction can have no effect on the guaranteed count or can add
+four approvals. A uniform allowance for the number of repeated
+identities would miss that variation.
+
+\subsection{What a different quota would change}
+
+The absence of impossible verdicts at eight reflects the choice of
+threshold. We can reuse both extrema for every other quota without
+rerunning a single signature operation. Table~\ref{tab:q} reports a
+sensitivity analysis. For any column pair the remaining changes
+are unresolved. These are comparisons of hypothetical policies
+on fixed records. A policy fixed before the change governs any
+actual approval.
+
+\begin{table}[ht]
+\centering\small
+\caption{Guaranteed and impossible counts for seven hypothetical
+quotas. Each pair uses all 192 changes.}\label{tab:q}
+\begin{tabular}{r rr rr rr}
+\toprule
+&\multicolumn{2}{c}{$r=0$}&\multicolumn{2}{c}{$r=1$}&
+\multicolumn{2}{c}{$r=4$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$q$ & Guaranteed & Impossible & Guaranteed & Impossible & Guaranteed & Impossible\\
+\midrule
+6 & 163 & 0 & 129 & 0 & 72 & 0\\
+7 & 112 & 0 & 63 & 0 & 28 & 0\\
+8 & 45 & 0 & 20 & 0 & 4 & 0\\
+9 & 11 & 4 & 2 & 1 & 0 & 0\\
+10 & 0 & 41 & 0 & 19 & 0 & 2\\
+11 & 0 & 131 & 0 & 88 & 0 & 19\\
+12 & 0 & 181 & 0 & 169 & 0 & 108\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At a quota of nine all 192 changes are unresolved with independent
+corrections. A common correction settles 15 cases in two directions,
+eleven favorable and four unfavorable. At a quota of ten, the common
+correction settles 41, all unfavorable. Even perfect knowledge that
+the clocks move together cannot guarantee ten in any of these
+examples. Better relative calibration can reveal a need for new
+approvals before a team spends time refining absolute timestamps.
+
+\subsection{What the compressed report retains}
+
+For each change we used the unrestricted minimizing witness returned
+by the solver. Among equal lower counts it prefers the lowest
+representative anchor and then the lexicographically smallest offset
+vector among its candidate minimizers. The experiment compares
+singleton $E_g$ with the largest contiguous intervals containing
+those same witness coordinates and satisfying (\ref{eq:ex}).
+Table~\ref{tab:summary} counts both exact upper bounds on $L_r$
+and certificates of a shortfall in some feasible scenario.
+
+\begin{table}[ht]
+\centering\small
+\caption{Evidence retained across clock contracts. The final two
+columns count reports with $n-H_r<8$. The count $L_r<8$ is the
+denominator for comparing these two columns.}
+\label{tab:summary}
+\begin{tabular}{r rr r rr}
+\toprule
+&\multicolumn{2}{c}{Bound equals $L_r$}&&
+\multicolumn{2}{c}{Bound below quota}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}
+$r$ & Point & Interval & $L_r<8$ & Point & Interval\\
+\midrule
+0 & 13  & 33  & 147 & 16  & 49\\
+1 & 39  & 68  & 172 & 71  & 109\\
+2 & 71  & 114 & 182 & 121 & 154\\
+3 & 128 & 164 & 187 & 159 & 176\\
+4 & 192 & 192 & 188 & 188 & 188\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At radius one, recording a second endpoint in each group increases
+the number of demonstrable shortfalls from 71 to 109. The full
+calculation finds 172. This leaves 63 changes for which the
+interval evidence misses a shortfall. At radius four both reports
+recover the exact minimum on every example. This last equality is
+expected because the retained witness is feasible under that
+contract. We do not count the cost of first finding the unrestricted
+witness as a saving. The comparison concerns later queries when a
+different calibration is proposed. The support map, certified
+principal set and clock bounds are common costs in both summaries.
+
+\subsection{Change 56, from individual receipts to a decision}
+
+Change 56 is the first generated change that retains its guarantee
+at radius one and loses it at radius two. Table~\ref{tab:example}
+lists its entire projection in compact form. At zero correction,
+principal 0 has two verified receipts. Its old key is already outside
+the window and its new key is still outside the window. At correction
+$-2$ its old approval qualifies. At correction $+1$ its new approval
+qualifies. In either case it adds at most one to the distinct count.
+
+\begin{table}[ht]
+\centering\small
+\caption{Each entry gives principal, old (O) or new (N) epoch,
+and local stamp. Slots are in signed message order within each group.}
+\label{tab:example}
+\begin{tabular}{rccccc}
+\toprule
+Group & Slot 0 & Slot 1 & Slot 2 & Slot 3 & Slot 4\\
+\midrule
+0 & 0 O 101 & 0 N 99 & 1 O 97 & 8 O 99 & 9 N 98\\
+1 & 2 O 104 & 2 N 103 & 3 N 100 & 9 O 96 & 10 N 103\\
+2 & 4 O 96 & 4 N 96 & 5 O 102 & 10 O 100 & 11 N 102\\
+3 & 6 O 97 & 6 N 99 & 7 N 97 & 11 O 100 & 8 O 100\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under a common correction the nine counts, in ascending offset
+order, are $9,10,9,8,9,9,9,9,9$. The minimum stays at eight when
+each group is allowed one tick around an unknown anchor. At anchor
+$-3$, a minimizing vector $(-4,-4,-2,-4)$ credits the set
+$\{0,1,4,6,8,9,10,11\}$. With radius two, anchor $-2$ and vector
+$(-1,-4,0,-4)$ credit only $\{1,4,6,8,9,11\}$. The zero vector
+remains feasible, so the result is unresolved. The minima for
+radii zero through four are $8,8,6,6,5$ and the maxima are
+$10,10,11,11,11$.
+
+The unrestricted witness $(3,-4,0,0)$ credits $K=\{0,4,6,9,11\}$.
+Its four enlarged exclusion intervals are
+\[
+            [3,4],\quad [-4,-4],\quad [0,4],\quad [0,2].
+\]
+At radius one their depth calculation gives the bound eight.
+At radius two it gives seven. For example the anchor $-2$ reaches
+the last three intervals. With offsets in those intervals,
+principals 2, 3, 5, 7 and 10 are all excluded. This alone reduces
+the upper bound on the guaranteed count to seven, enough to rule
+out certainty of eight. The exact calculation obtains six by also
+losing a principal credited in the retained witness.
+
+\section{Independent checks and limits of inference}
+
+The standalone verifier regenerates the signed input parameters and
+checks the saved flags, identity coverage, order and number of rows.
+It computes all 960 change-radius outcomes by both the exact solver
+and full enumeration. Each returned witness must satisfy the clock
+bounds and reproduce the listed identities. The saved CSV records
+outcomes. Its contents cannot independently establish that a
+cryptographic operation ran. Running the separate local lab with
+fresh keys tests that part again.
+
+A second test family, with a fixed generator seed, constructs 300
+small models. It varies the number and sizes of clock domains,
+windows, local stamps, repeated identities and quotas. The
+enumerator tests six radii per model. Of the 1,800 model-radius
+pairs, 284 are inconsistent. The verifier checks each such case
+explicitly. It also checks that every transition in the extrema is
+in the candidate list of Theorem~\ref{th:radius}. For each model it
+uses a separately drawn offset vector to construct the two retained
+reports. It enumerates their saturating systems and checks equality
+with Theorem~\ref{th:bound} at all feasible radii. This gives a
+separate computational test of the bound's direction and sharpness.
+The oracle and solver share the Python interpreter and input model.
+A separate research group has yet to replicate the work.
+
+\subsection{Operational risks and measurements that could resolve them}
+
+\paragraph{Clock calibration.}
+For change 56 the difference between bounds of one and two ticks
+changes the decision. A system requiring a definite outcome needs
+evidence supporting the smaller bound for that particular batch.
+One could record signed calibration results bracketing the events,
+account for elapsed drift and document what happens on clock steps.
+A mean synchronization error cannot substitute for a hard upper
+bound in a worst-case theorem.
+
+\paragraph{Identity and key rotation.}
+A key identifier, operator account and authorized human can be
+different units of credit. Counting an old and new key twice can
+change a threshold. A policy that explicitly counts keys instead
+can use those keys as principal IDs, subject to that policy's
+semantics. Approval records also require an authenticated mapping
+to the correct role and effective key epoch. The time calculation
+cannot recover an absent mapping.
+
+\paragraph{Evidence retention.}
+When storage policy permits the support sets to be retained, a
+pair of endpoints per group can answer some future queries without
+the full incident history. Even support sets can disclose which
+staff participate in several release processes. Operators should
+evaluate that exposure and retention cost before adopting a summary.
+The study establishes a count bound. It gives no privacy guarantee
+for the record of who participated.
+
+\paragraph{Scope of the verdict.}
+A guaranteed count says the modeled quota holds. Required named
+signers, separation of duties, ordered approvals, revoked authority,
+freshness and conflicting decisions may impose additional conditions.
+An impossible count concerns the current record set. New receipts
+can change it. For an unresolved count, the low and high witnesses
+let an operator identify which group corrections to investigate.
+An inconsistent history calls for reconciliation of the time data.
+No branch of the research tool authorizes a deployment.
+
+\section{Relation to earlier work}
+
+Signature threshold and timeliness rules have established operational
+precedents. The Update Framework specifies key-based thresholds
+and distinct key handling~\cite{tuf}. Sigstore's bundle documentation
+describes timestamp evidence for short-lived signing credentials
+\cite{sigstore}. Those systems have their own trust models and
+normative procedures. Our generated role policy asks about distinct
+principals with a supplied set of possible historical corrections.
+We do not propose changing the verification rules of either system.
+
+Temporal constraint networks provide the general language of
+interval and difference constraints~\cite{dechter}. Work on
+imprecise timestamps~\cite{basin} and distributed timed
+monitoring~\cite{henry} already establishes the importance of
+quantifying over compatible histories. Our static approval count
+is a particular set-valued objective with shared identities. The
+conditional independence of feasible choices in (\ref{eq:star})
+is essential to the decomposition. General pairwise clock
+constraints could couple those choices even after fixing $x$.
+
+Two literature searches are documented in \texttt{PRIOR-WORK.md}.
+We regard endpoint sweeps, subset convolution and reasoning over
+uncertain time as established tools. The results offered for review
+are the paired distinct-count formulas, the radius calculation for
+the specified model and especially the sharp bound for retained
+exclusion intervals. The searches do not establish priority.
+
+A useful next experiment would collect calibration records from
+a consenting organization's staging workflow, preserve changes
+of time source and compare the modeled verdicts with a separately
+timestamped reference. A mathematical extension would allow each
+group a varying correction with a documented drift bound. A single
+local interval of offsets may then be insufficient to preserve
+eligibility for multiple events from that group.
+
+\paragraph{Reproducibility and status.}
+Run \texttt{python3 -B verify.py} in the paper directory for the
+offline evidence and mathematical checks. The protocols for fresh
+local testing and interpreting the command-line output are in
+\texttt{README.md}. This is an AI-assisted working paper pending
+author and independent review. ChatGPT assisted with the proofs,
+code, experiments, literature comparison and writing.
+
+\clearpage
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{paper18} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/74ebded4a494abfbba4c314541b08f58bf57b048/math-notes-review/18-delayed-counts/main.pdf}{When Is a Delayed Count Enough?}
+Working paper 18, 2026.
+\bibitem{rfc5280} D. Cooper et al.
+\href{https://www.rfc-editor.org/rfc/rfc5280.html}{Internet X.509 Public
+Key Infrastructure Certificate and Certificate Revocation List (CRL)
+Profile}. RFC 5280, Section 4.1.2.5, 2008.
+\bibitem{rfc3161} C. Adams, P. Cain, D. Pinkas and R. Zuccherato.
+\href{https://www.rfc-editor.org/rfc/rfc3161.html}{Internet X.509 Public
+Key Infrastructure Time-Stamp Protocol (TSP)}. RFC 3161,
+Sections 1 and 2.4.2, 2001.
+\bibitem{bjorklund} A. Bj\"orklund, T. Husfeldt, P. Kaski and M. Koivisto.
+\href{https://arxiv.org/abs/cs/0611101}{Fourier Meets M\"obius:
+Fast Subset Convolution}. arXiv:cs/0611101.
+\bibitem{rfc8032} S. Josefsson and I. Liusvaara.
+\href{https://www.rfc-editor.org/rfc/rfc8032.html}{Edwards-Curve Digital
+Signature Algorithm (EdDSA)}. RFC 8032, 2017.
+\bibitem{pyca} Python Cryptographic Authority.
+\href{https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/}{Ed25519 signing}. Python cryptography documentation.
+\bibitem{node} Node.js.
+\href{https://nodejs.org/api/crypto.html}{Crypto}.
+One-shot signing and verification interfaces.
+\bibitem{tuf} The Update Framework.
+\href{https://theupdateframework.github.io/specification/v1.0.37/}{The Update Framework Specification}, version 1.0.37.
+\bibitem{sigstore} Sigstore.
+\href{https://docs.sigstore.dev/about/bundle/}{Sigstore Bundle Format}.
+Version 0.3.2.
+\bibitem{dechter} R. Dechter, I. Meiri and J. Pearl.
+\href{https://doi.org/10.1016/0004-3702(91)90006-6}{Temporal constraint networks}.
+Artificial Intelligence 49, 61--95, 1991.
+\bibitem{basin} D. Basin, F. Klaedtke, S. Marinovic and E. Z\u alinescu.
+\href{https://people.inf.ethz.ch/basin/pubs/rv-imprecise14.pdf}{On Real-time Monitoring with Imprecise Timestamps}. 2014.
+\bibitem{henry} L. Henry, T. J\'eron, N. Markey and V. Roussanaly.
+\href{https://arxiv.org/abs/2410.00465}{Distributed Monitoring of Timed Properties}.
+arXiv:2410.00465, 2024.
+\end{thebibliography}
+\end{document}

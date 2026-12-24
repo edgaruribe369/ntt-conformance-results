@@ -1,0 +1,693 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Where Should a Verifier Cache Archive Hashes?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, archive receipts, cache placement, Merkle multiproofs, minimax},pdfsubject={Exact bandwidth guarantees for batches of signed archive records}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Caching proofs for signed archives}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries Where Should a Verifier\\[2pt]Cache Archive Hashes?\par}
+\vspace{6pt}
+{\large Exact bandwidth guarantees for batches of signed archive records\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 24 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/24-archive-proofs}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Archive-Proofs.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A verifier holds a signed archive root and can retain $m$ hashes of disjoint
+blocks covering the archive. A later request names $k$ distinct records.
+Where should the verifier place the blocks to minimize the largest possible
+number of additional hashes? Ordinary Merkle multiproof size bounds describe
+one layout. Here the layout is the decision variable.
+
+We represent the worst proof cost by a decreasing list of integer increments.
+At a fixed threshold, splitting a block saves exactly one unit of excess
+when the threshold lies between the heights of its two children. This
+identity gives an exact partition algorithm, including a separate limit on
+the cost of any single record. For $2^h$ records and $m=k=2^j$ with
+$1\le j<h$, the optimal worst cost is $m(h-j)-m/2+1$. Equal blocks cost
+$m(h-j)$. The unique layout optimal for single records therefore fails to
+minimize batch traffic whenever $j\ge2$.
+
+We sign a 441-entry public checksum manifest with a temporary test key.
+At 64 cache slots and 64 requested records, the optimized bound drops from
+174 to 144 helper hashes against a largest-block-first baseline. For all
+378 consecutive windows of the same size the largest count instead rises
+from four to nine. A separate verifier checks 3,591 proof batches. All
+costs exclude the records themselves. The results concern a fixed proof
+format and a stationary archive.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Authenticated storage, multiproofs, order statistics,
+integer optimization, bandwidth budgets.
+
+\section{An operational choice}
+
+An offline release verifier keeps a small authenticated summary of an artifact
+catalog. On reconnecting, it may receive a list of selected checksums and
+enough additional hashes to establish that they belong to the catalog.
+Assume the link permits 5,120 bytes of auxiliary digests. At 32 bytes per
+digest, a response requiring 161 of them cannot meet this allowance.
+The team must choose a cache layout before it knows the positions of the
+requested records. It may also have promised a cheap one-record lookup.
+
+For our public manifest, a simple way to use 64 slots gives a worst case of
+174 digests for a batch of 64. A different choice fits within 154 while
+retaining a four-digest guarantee for any individual lookup. Requiring
+three digests for singletons instead makes the batch allowance unattainable
+at that slot count. The difference between these two service promises is
+one hash, yet it determines whether this verifier can operate within both
+limits. Section~\ref{sec:manifest} develops the example and its caveats.
+
+The question follows Paper 20 in this series \cite{p20}. That paper chooses
+how to group counters in case an export is incomplete. Here we choose which
+hashes to keep before learning which records a reviewer will request. In both
+settings the choices are made in advance and the guarantee is uniform over a
+specified family. Records in the new study come from our public repository.
+The archive queries and test signatures were created for this study.
+
+\paragraph{Scope of the contribution.}
+Merkle multiproofs, verifier caches, equal-height caps and worst-case
+counts for an uncached perfect archive have extensive precedents
+\cite{ram,boyar,blog,cap,fast}. The question addressed here is narrower.
+The verifier may choose a complete partition of unequal depths, with
+exactly $m$ slots, to minimize the worst \emph{online} helper count, optionally
+subject to a second guarantee for singletons. We derive the split identity,
+the constrained algorithm and an exact separation between the two objectives.
+We make no claim to priority for existing cost bounds, or to an improvement
+in the underlying signature or hash algorithms. This working paper awaits
+author and independent review.
+
+\section{Contract and admissible partitions}\label{sec:contract}
+
+Number the records $0,\ldots,n-1$. A fixed binary decomposition of the
+interval $[0,n)$ splits every nonsingleton block into two nonempty adjacent
+subblocks. For the executable convention, split off the largest power of
+two strictly less than the current width as the left subblock. Width eight
+then splits as $4+4$, and width thirteen as $8+5$. The height $h(B)$ is
+zero for a singleton and one plus the greater child height otherwise.
+For this convention it equals $\lceil\log_2 |B|\rceil$. The first
+results apply to any fixed binary decomposition.
+
+A partition $C$ starts with the full block. Any step replaces a retained
+block by its two children. Its final $m$ blocks each contribute one cached
+digest. Store their widths or make them reproducible from a shared policy.
+The signed root and its verification key are common overhead. On installation,
+recombine the retained digests in the fixed order and compare to the
+authenticated root. A fresh root requires a fresh validation of the layout.
+The space metric counts the $m$ digests. It excludes the policy, the root
+receipt, local bookkeeping, and transient buffers.
+
+\paragraph{The response rule.}
+Take a set $S$ of $k$ distinct positions. For each retained block hit by
+$S$, recursively descend through the children hit by $S$. At every split
+where exactly one child is hit, supply the other child's digest. At a
+selected singleton supply the record. Recompute the retained digest for
+each hit block. Unhit retained blocks require nothing. Positions are known
+to both sides and determine the order in which helper digests are read.
+Write $c_C(S)$ for their number and set $c_C(\varnothing)=0$.
+This is the conventional compact authentication calculation within each
+block \cite{ram,eth}. In particular a cached singleton permits comparison
+with the locally computed digest of a record without any extra helper.
+
+\paragraph{Limits of the model.}
+A helper contributes one slot even if its bytes happen to match another
+digest. The verifier retains no previous query answers. The model excludes
+overlapping cache entries, downloading extra records in place of digests,
+compression, variable digest widths, and protocols allowing a different
+commitment. The word optimal always refers to this contract. An archive
+can be signed and still be stale or incomplete. Binding an expected version
+to local policy and obtaining the right verification key remain external
+obligations.
+
+\paragraph{Objectives.}
+Define
+\[
+ F_C(k)=\max_{|S|=k}c_C(S),\qquad
+ M(n,m,k,D)=\min_{\substack{|C|=m\\F_C(1)\le D}}F_C(k).
+\]
+A singleton needs exactly its depth within its retained block, so
+$F_C(1)=\max_{B\in C}h(B)$. Taking $D=h([0,n))$ removes the extra limit.
+For a contract covering all batches of size at most $k$, replace $F_C(k)$
+inside the minimum by $\max_{0\le i\le k} F_C(i)$. This distinction matters
+because $F_C(n)=0$. A service prepared to verify the complete archive
+may still exceed its budget when only half the records arrive.
+
+\section{An integer list for the worst request}\label{sec:list}
+
+For block $B$ let $I_B(q)$ be the greatest number of internal subblocks
+hit by $q$ selected records inside $B$, counting $B$ if it is nonsingleton
+and hit. Write $I_B(0)=0$. For a list $z$ let $P_k(z)$ denote the sum of
+its $k$ largest entries, with $P_0(z)=0$. All lists below retain repetitions.
+
+\begin{lemma}\label{lem:list}
+There is a nonincreasing integer list $d_B$ of length
+$|B|$ for which $I_B(q)=P_q(d_B)$. For a singleton the list is $(0)$.
+For children $A,E$, merge their sorted lists and increase the first entry
+by one. Its new value is $h(B)$. A single ordering of positions realizes
+all the maxima by taking successive prefixes.
+\end{lemma}
+\begin{proof}
+The singleton case is immediate. At a positive count $q$ the parent is
+hit once and we must maximize $I_A(i)+I_E(q-i)$ over feasible $i$.
+By induction these summands are prefix sums of nonincreasing lists.
+Selecting the $q$ largest entries in the merged list realizes the maximum,
+since ties can preserve each child's order. Increasing the first entry
+accounts for the parent for every $q>0$ simultaneously. The largest entry
+therefore follows the height recursion. Carry each selected position along
+with its entry to obtain the nested order.
+\end{proof}
+
+Let $z_B$ keep the first entry of $d_B$ and subtract one from every
+subsequent entry. For a partition let $z_C$ be the multiset union of the
+$z_B$. In particular the smallest possible entry is $-1$.
+
+\begin{theorem}\label{thm:profile}
+For all feasible $k$, $F_C(k)=P_k(z_C)$. A maximizing set can be read
+off while sorting the entries. All $k$ share a nested family of witnesses.
+\end{theorem}
+\begin{proof}
+Consider a block with $q>0$ selected leaves. Let $u$ be the number of
+hit splits with one hit child and $v$ the number with both children hit.
+Starting from one hit block, expanding those splits leaves $1+v=q$
+selected singletons. The number of helpers equals $u$, hence is the
+number of hit internal blocks minus $q-1$. Maximization yields
+$I_B(q)-q+1=P_q(z_B)$. This also gives the right prefix at zero by the
+empty-sum convention. The partition cost adds across blocks. Apply the
+same sorted merge argument once more, preserving order within every block.
+\end{proof}
+
+\paragraph{Example.}
+For a block of eight records the two lists are
+\[
+ d=(3,2,1,1,0,0,0,0),\qquad z=(3,1,0,0,-1,-1,-1,-1).
+\]
+Four blocks of two records each give $F_C(1)=1$ and $F_C(4)=4$.
+A partition of lengths $4,2,1,1$ gives $F_C(1)=2$ and $F_C(4)=3$.
+The latter is the better choice if the one-record limit permits two
+digests and four-record responses dominate the bandwidth reservation.
+No probability distribution is involved in this comparison.
+
+\section{Which splits buy bandwidth?}
+
+The order-statistic identity underlying our optimization is well known
+\cite{ot}. For an integer list $z$ with entries in $[-1,H]$, write
+$E_t(z)=\sum_{x\in z}(x-t)_+$, with $a_+=\max(a,0)$. Then
+\begin{equation}\label{eq:threshold}
+ P_k(z)=\min_{t\in\{-1,0,\ldots,H\}} \bigl(kt+E_t(z)\bigr).
+\end{equation}
+Indeed, for any selected $k$ entries the sum is bounded above by this
+expression. Taking $t$ equal to the $k$th largest entry gives equality.
+For the at-most-$k$ version, restrict to $t\ge0$. This replaces negative
+marginals by zero and takes precisely the profitable prefix, with zero
+increments immaterial.
+
+\begin{lemma}[Split identity]\label{lem:split}
+Suppose a retained block has child heights $a\ge b$. Replacing it by
+its children decreases $E_t$ by exactly
+\[
+                   \delta_t(a,b)=\ind\{b\le t\le a\}.
+\]
+\end{lemma}
+\begin{proof}
+In Lemma~\ref{lem:list} choose the child of height $a$ first, breaking
+ties if necessary. All but the two leading child entries contribute
+identically before and after the split. Their two distinguished values are
+$(a+1,b-1)$ before and $(a,b)$ after. The change in excess is therefore
+\[
+ (a+1-t)_+-(a-t)_+ -(b-t)_++(b-1-t)_+
+ =\ind\{t\le a\}-\ind\{t<b\}.
+\]
+Here integrality of $t$ is essential. The identity includes the case
+where one or both children are singletons.
+\end{proof}
+
+Splitting cannot worsen any worst batch count. A split can be useful for
+one threshold yet worthless for another. For instance, child heights
+$3,3$ save one unit at $t=3$ only. Heights $3,1$ save one at each of
+$1,2,3$. Thus ranking a split only by the width of its parent can overlook
+the actual source of a binding budget.
+
+\subsection{Optimization with a singleton guarantee}
+
+Write $H=h([0,n))$ and let $R_t(B,r,D)$ be the largest total split
+reward achievable inside block $B$ with exactly $r$ splits and terminal
+heights at most $D$. Set $R_t(B,0,D)=0$ if $h(B)\le D$. Infeasible
+entries have value $-\infty$. For $r>0$ a nonsingleton must split first.
+With children $A,E$ of heights $a,b$ in decreasing order, use
+\begin{equation}\label{eq:dp}
+ R_t(B,r,D)=\delta_t(a,b)+
+ \max_{i+j=r-1}\bigl(R_t(A,i,D)+R_t(E,j,D)\bigr).
+\end{equation}
+A singleton admits no positive split count. The maximization preserves an
+attaining allocation. This is an instance of a standard allocation
+recursion with precedence constraints \cite{jn}.
+
+\begin{theorem}\label{thm:opt}
+For any feasible $(n,m,k,D)$, with $B_0=[0,n)$,
+\[
+ M(n,m,k,D)=\min_{-1\le t\le H,\ t\in\mathbb Z}
+ \left[ kt+ E_t(z_{B_0})-R_t(B_0,m-1,D)\right].
+\]
+For at most $k$ requests use $0\le t\le H$ instead. The choices in
+\eqref{eq:dp} at a minimizing threshold recover an optimal layout.
+\end{theorem}
+\begin{proof}
+A partition of size $m$ is obtained by exactly $m-1$ splits. The split
+identity telescopes, so for fixed $t$ minimizing the remaining excess
+means maximizing the accumulated reward. Induction on $r$ proves
+\eqref{eq:dp}, since the two subproblems after the first split have
+independent choices subject to their total budget. We can exchange the two
+finite minima over admissible partitions and thresholds in
+\eqref{eq:threshold}. For an attaining pair, minimizing over thresholds again for that partition can only preserve the value. A strict improvement would contradict global minimality.
+\end{proof}
+
+For the executable decomposition, a width $w$ requires at least
+$\lceil w/2^D\rceil$ terminal blocks. This follows first by size,
+then by splitting until no block exceeds $2^D$. Every split at larger
+width separates a multiple of $2^D$ on the left. Additional splits can
+reach every larger slot count through $w$. The program uses this condition
+to prune impossible allocations. For general fixed decompositions,
+\eqref{eq:dp} handles feasibility directly. A simple implementation
+takes $O((H+2)nm^2)$ arithmetic operations and $O(nm)$ storage when it
+handles one threshold at a time and reruns the winner. The supplied
+program memoizes equal widths and retains multiple thresholds. The code
+uses exact integers, including when the hypothetical archive is too large
+to enumerate.
+
+\subsection{A second route to the optimum}
+
+For an independent calculation, find all $F_{\{B\}}(q)$ by enumerating
+how many selected records go to each child. Add one helper when exactly
+one child is hit. A terminal block at threshold $t$ then costs
+\[
+        L_t(B)=\max_{0\le q\le |B|}\{F_{\{B\}}(q)-qt\}.
+\]
+By Theorem~\ref{thm:profile}, this is its excess because the maximum takes all
+positive terms of the shifted prefix. Minimize the sum of these charges
+over partitions by a direct minimum-cost allocation with a height test
+at the terminal blocks. This algorithm needs neither the split identity
+nor marginal lists in its implementation. Its agreement with the first
+optimizer tests two distinct derivations of the block costs.
+
+\section{A formula for powers of two}\label{sec:perfect}
+
+Suppose $n=2^h$ with $0\le D\le h$. Every split at depth $d$ has equal
+child heights $h-1-d$. It pays only at $t=h-1-d$. Splitting all the way
+to singletons reduces every nonnegative-threshold excess to zero. Hence
+the starting excess at this threshold is $2^d$, the number of available
+splits at depth $d$. At $t=h$ it is zero and at $t=-1$ it is $n$, since
+the full list sums to zero.
+
+Put $f=h-D$. Feasibility requires $m\ge 2^f$. The first $f$ levels
+must be split, leaving $m-2^f$ further splits. To collect $p$ rewards at
+depth $d\ge f$, define
+\[
+       A_s(p)=\sum_{i=0}^{s}\left\lceil p/2^i\right\rceil,\qquad s=d-f .
+\]
+
+\begin{lemma}\label{lem:counts}
+The minimum further split count needed for $p$ freely placed splits at depth $d$ is $A_{d-f}(p)$, for
+$0\le p\le2^d$.
+\end{lemma}
+\begin{proof}
+Each split $i$ levels above the target depth can account for at most
+$2^i$ target splits. This gives every summand as a lower bound at its
+level. Choose the first $p$ target blocks from the left. All their
+required enclosing blocks meet the bounds simultaneously, since the
+blocks at every level are aligned with the left endpoint. Any unused
+budget can be spent on remaining splits. This preserves previously
+earned rewards.
+\end{proof}
+
+For $d<f$ set $p_d=2^d$. Otherwise put
+\[
+        p_d=\max\{p\le2^d:A_{d-f}(p)\le m-2^f,\ p\ge0,\ p\in\mathbb Z\}.
+\]
+Theorem~\ref{thm:opt} now gives the formula
+\begin{equation}\label{eq:closed}
+ M=\min\left\{kh,\ 2^h-k,\
+ \min_{0\le d<h}\bigl[k(h-1-d)+2^d-p_d\bigr]\right\}.
+\end{equation}
+For at most $k$ delete the term $2^h-k$. For $h=0$ take the inner
+minimum over an empty set as $+\infty$.
+
+\paragraph{Counting without enumerating records.}
+For $p>0$ put $x=p-1$, $y=\lfloor x/2^{s+1}\rfloor$, and let
+$\nu(x)$ count one bits. Then
+\[
+ A_s(p)=s+1+2x-\nu(x)-2y+\nu(y).
+\]
+To see this, sum $1+\lfloor x/2^i\rfloor$ from zero through $s$.
+The infinite sum of the floor terms equals $2x-\nu(x)$ by binary
+expansion. The omitted tail starts at $y$. The correction is necessary
+after several top levels are forced. At $n=8,D=1,m=7$, four pairs are
+already retained and three more splits cost exactly three. Dropping the tail
+would price those splits incorrectly. The verifier includes this regime.
+Binary search for each $p_d$ uses $O(h\log(m+1))$ integer evaluations in
+total, with operands of $O(h+1)$ bits.
+
+\begin{corollary}[An exact cost of balancing]\label{cor:gap}
+Let $m=k=2^j$ for $1\le j<h$ and allow $D=h$. Equal blocks cost $m(h-j)$
+in the worst case. The optimum is
+\[
+                  m(h-j)-m/2+1 .
+\]
+The same values hold for requests of at most $m$ records. For $j\ge2$ no
+layout simultaneously minimizes both the singleton and batch maxima.
+\end{corollary}
+\begin{proof}
+For equal blocks place one record in each. Every selected position can
+cost at most $h-j$ helpers, so the bound is attained. At depth $j$ the
+unconstrained count budget is $m-1$. For $j\ge2$ the above formula gives
+$A_j(m/2)=m$ and $A_j(m/2-1)=m-1$. At $j=1$ the affordable count at
+depth one is zero. Thus $p_j=m/2-1$ in both cases.
+
+Depths $d<j$ give at least $m(h-j)$ by the
+threshold term alone. At $d=j+r$ with $r\ge0$ the expression before
+subtracting $p_d$ is $m(h-j)+m(2^r-1-r)$, at least $m(h-j)$.
+The count $p_d$ cannot exceed $p_j$, since $A_d(m/2)$ only increases
+as $d$ grows. The two endpoints in \eqref{eq:closed} cannot improve the
+value either, using $2^{h-j}-1\ge h-j$. Depth $j$ attains the claimed
+bound. Finally a singleton limit of $h-j$ allows at most $2^{h-j}$
+positions per retained block. To cover all $2^h$ positions with $m$
+blocks each must have that exact width. Equal blocks are therefore
+forced by the best singleton guarantee.
+\end{proof}
+
+The saving grows linearly in $m$ for this family. Its fraction of the
+original helper budget equals $(1/2-1/m)/(h-j)$. For $2^{20}$ records
+and $m=k=256$, the count falls from 3,072 to 2,945, saving 4,064 bytes at
+32 bytes per helper. The relative reduction is only about $4.1\%$.
+At $2^9$ records with the same $m,k$ the count falls from 256 to 129.
+A percentage from one archive size is a poor guide to another.
+
+\section{A signed public manifest}\label{sec:manifest}
+
+We froze the public mathematics collection's \texttt{SHA256SUMS} at commit
+\texttt{74ebded4a494} \cite{manifest}. It contains 441 entries in a
+42,743-byte file. We used the bytes of each line without its line
+terminator as a record, retaining the original order. This is a real
+inventory of artifacts with distinct names and lengths. Its access
+patterns are controlled experiments. The receipt is a local test
+signature, with no claim that the repository owner signed this snapshot.
+The cost formulas depend on positions and the number of records. Actual
+bytes matter for the signature and the record comparisons.
+
+\paragraph{Cross-runtime test.}
+For a record $r$ hash the byte 0 followed by $r$. For a pair of children
+hash byte 1 followed by the two 32-byte child digests in order. We used
+SHA-256 and the split convention in Section~\ref{sec:contract}. The
+checkpoint contains the ASCII label \texttt{ArchiveLab-v1}, a null byte,
+the record count as an eight-byte unsigned big-endian integer, and the
+root. A fresh P-256 key signs that string with ECDSA and SHA-256 in
+Python. Python verifies the signature and sends only the public key,
+signature and fixture information to Node.js. Node checks the signature,
+rebuilds the root from each proposed cache, and consumes the helpers in
+left-to-right order for each request \cite{fips,pyca,node}.
+
+Node uses a moving pointer through the requested positions. Python uses
+binary search for the first selected position at or beyond a block.
+Node checks the request order, block alignment, digest lengths, complete
+consumption and equality of the reconstructed digests. The test driver
+provides the public file once so that the verifier can retrieve selected
+record bytes by index. It does not read unselected records to replace
+missing helpers. The byte counts describe the helper field of each
+proof, excluding test transport, record bytes, indices, installation
+and signature overhead. The lab is neither a network benchmark nor a
+production checkpoint format.
+
+\paragraph{Seven layouts.}
+The baseline called \emph{widest} repeatedly splits a largest available
+block, breaking ties to the left. On a non-power-of-two manifest this
+can differ from the layout of minimum average depth. We compare it with
+the root alone and five 64-slot optima for batches of 64, labeled by
+the singleton constraint $D$. Ties in the optimizer use the smallest
+threshold, then the greatest left split count at each decision.
+The column for $k=64$ in Table~\ref{tab:limits} is the optimization target.
+Other columns evaluate the same fixed layout.
+
+\begin{table}[ht]
+\centering
+\caption{Worst helper counts for the 441-record manifest. The last
+column converts the $k=64$ guarantee to bytes.}
+\label{tab:limits}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Layout & $k=1$ & 8 & 32 & 64 & 128 & 256 & Bytes at 64\\
+\midrule
+Root only & 9&46&120&175&221&185&5,600\\
+Widest & 3&24&96&174&220&185&5,568\\
+$D=3$ & 3&24&96&169&220&185&5,408\\
+$D=4$ & 4&32&109&154&218&185&4,928\\
+$D=5$ & 5&40&106&148&212&185&4,736\\
+$D=6$ & 6&42&105&146&210&185&4,672\\
+$D=7$ & 7&42&104&144&208&185&4,608\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{An auditable layout.}
+The $D=7$ solution stores sixty blocks of size two, two of size 128,
+one of size 64 and one singleton. In order there are 32 pairs, widths
+64, 128 and 128, then 28 pairs and the singleton. At threshold one the
+pairs and singleton contribute zero excess. The three large blocks
+contribute $16+32+32=80$. Adding $64$ gives an upper bound of 144.
+The nested order realizes it. The independent optimizer in
+Section~4 checks that no admissible 64-slot cover does better even when
+the height constraint is removed. In contrast, widest stores 47 blocks
+of size eight, 16 of size four and one singleton.
+
+\paragraph{A service decision.}
+At a cap of 160 helper digests the $D=4$ layout leaves only six digests
+of headroom in the worst case. A policy that also needs singleton proofs
+of three or fewer cannot meet this batch cap, since 169 is already the
+optimum. If 160 applies to the whole response, these comparisons must
+first deduct all fields other than helpers. The same deduction applies
+to link-layer framing. Six free digest slots represent only 192 bytes.
+
+\subsection{How much does the query pattern matter?}
+
+Consider uniform sampling without replacement of $k$ indices from $n$.
+Let $U(w)=\binom{n-w}{k}/\binom nk$ with zero numerator when $n-w<k$.
+A split with widths $a,b$ supplies a helper if exactly one side is unhit.
+The probability is $U(a)+U(b)-2U(a+b)$. Consequently
+\begin{equation}\label{eq:mean}
+ \mathbb E\,c_C(S)=\sum_{\text{splits inside retained blocks}}
+ \bigl[U(a)+U(b)-2U(a+b)\bigr].
+\end{equation}
+This is an expectation over positions without any assumptions about the
+bytes of the digests. Linearity suffices, since nearby splits need not be
+independent. We evaluate it as a rational number before rounding.
+
+We also test every contiguous width-64 window and 128 deterministic
+dispersed batches. For batch $j$ the latter sort all indices $i$ by the
+SHA-256 digest of the ASCII string \texttt{archive-lab:}$j$\texttt{:}$i$
+using unpadded decimal and take the first 64. This is a common
+reproducible workload across layouts, without any statistical assumption
+that these batches are independent. Table~\ref{tab:workload} compares
+the exact mean with recorded counts.
+
+\begin{table}[ht]
+\centering
+\caption{Digest counts for 64 records. Uniform is the exact finite-population
+mean rounded to two decimals. The other columns summarize proof runs.}
+\label{tab:workload}
+\begin{tabular}{lrrrrr}
+\toprule
+& Uniform & \multicolumn{2}{c}{378 windows} & \multicolumn{2}{c}{128 dispersed batches}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Layout & Mean & Mean & Max & Mean & Max\\
+\midrule
+Root only &139.73&8.50&11&139.65&152\\
+Widest &121.77&2.90&4&121.69&137\\
+$D=3$ &122.30&2.93&4&122.16&138\\
+$D=4$ &121.86&3.58&5&121.45&135\\
+$D=5$ &119.02&4.22&6&118.88&132\\
+$D=6$ &117.36&4.84&7&117.14&130\\
+$D=7$ &116.08&5.82&9&115.88&129\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For arbitrary 64-element requests, $D=7$ saves 960 bytes against widest
+in the worst case, or $17.24\%$ of that helper allowance. Against widest,
+the window mean rises by about 93 bytes and the maximum rises by 160.
+A contiguous request can fill many small blocks completely, paying little
+along its interior. The long blocks in the optimized layout can make its
+two boundaries more expensive. An operator who knows that the interface
+only accepts intervals should use the interval workload, and has no
+reason to reserve for arbitrary subsets on these figures alone.
+
+\subsection{Installation cost and the value of a stable root}
+
+Installing 64 cached digests takes 2,048 bytes before the layout
+description. Assume the signed checkpoint is already available. Under
+uniform 64-record queries, moving from root-only to $D=7$ saves about
+$139.7282-116.0768=23.6514$ digests per query. At that mean rate the
+installation cost is recovered after three queries at the same root.
+For the consecutive-window workload the saving is only about $2.68$
+digests, requiring 24 queries at the same mean rate. This calculation
+assumes that the distribution is stable and there is no incremental
+cache refresh. It does not promise that any particular prefix of requests
+will break even. A frequently replaced catalog may favor root-only service.
+
+The largest observed dispersed batch under $D=7$ required 129 digests.
+Provisioning from that observed maximum would leave a 15-digest gap
+against the proved requirement. Conversely, a uniform worst case can
+overstate ordinary traffic. Budgeting and forecasting are different
+uses of the same list of requests.
+
+\input{windows.tex}
+
+\section{Replication and checks}\label{sec:replicate}
+
+\paragraph{Finite enumeration.}
+The offline verifier generates every admissible partition and every
+subset of the records at each width from one to twelve. For each
+partition it counts helpers through a separate bit-mask recursion.
+Across 776,178 partition and subset pairs it checks maxima, all nested
+prefix witnesses and the exact means from \eqref{eq:mean}. It then
+compares 4,042 feasible constrained optima, including exact-size and
+up-to-size requests. These numbers count deterministic tests, with
+substantial shared structure.
+
+For perfect widths through 64, the constrained partition recurrence
+and \eqref{eq:closed} agree in 52,766 cases covering all feasible
+budgets, singleton limits and positive batch sizes in both modes.
+The digit formula is compared with explicit ceiling sums for every
+$p=0,\ldots,1024$ and every $s=0,\ldots,12$. Corollary~\ref{cor:gap}
+is checked independently against the formula through height 40.
+The direct terminal-charge calculation checks every positive query size
+for 441 records, 64 slots, both modes and all seven feasible singleton
+limits from three through nine.
+
+\paragraph{Evidence replay.}
+The signed test includes one maximizing batch per layout at each of
+$1,8,32,64,128,256,441$ records, plus the 378 windows and 128 dispersed
+batches. The total is $7(7+378+128)=3,591$ accepted batches containing
+233,198 requested records with repetition and 4,064,544 helper bytes.
+The final all-record case uses zero helpers in each layout. The lab
+records Python 3.12.14, cryptography 50.0.2 and Node.js 26.15.0.
+Fresh runs produce different keys and signatures. Only the checkpoint
+digest, versions and nonsecret counts are retained. Replaying counts
+cannot independently attest that a signature was checked. Use the live
+fixture to repeat those operations.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command from the paper directory & Result\\
+\midrule
+\texttt{python3 -B verify.py} & Offline mathematical checks and replay\\
+\texttt{python3 -B lab.py} & New signature and proof checks\\
+\texttt{python3 -B study.py} & Workload table and manifest root\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The command below produces an explicit partition and a worst request
+for the two service promises in the opening example.
+\begin{verbatim}
+python3 -B planner.py --records 441 --slots 64 --batch 64 --singleton 4
+\end{verbatim}
+The output gives interval lengths, a threshold and zero-based positions.
+With \texttt{--height 20} in place of the record count, omit the
+singleton limit or choose a feasible one. This mode reports the value
+without building the archive. The file \texttt{regimes.csv} shows every
+batch size for eight cache budgets. At 64 slots, optimizing for exactly
+441 records costs zero helpers, whereas a guarantee for any size up to
+441 costs 191. In general each row may use a different partition.
+
+\section{Relation to earlier work and practical limits}
+
+Ramabaja and Avdullahu \cite{ram} study compact proof representation.
+The Ethereum consensus specification \cite{eth} describes how to select
+the necessary auxiliary nodes. Boyar and coauthors \cite{boyar} bound
+the worst path size of a signed quote, including the effect of the
+positions quoted. An analysis of Merkle multiproofs \cite{blog} gives
+extremal and distributional calculations and treats a verifier-side cap.
+These precedents rule out treating our uncached worst case, or the
+observation that adjacent queries share evidence, as a new discovery.
+
+A conventional equal-depth cap \cite{cap} and a verifier cache in a
+mutable service such as FastVer \cite{fast} have different update and
+storage costs. Compact ranges \cite{ranges} provide a useful reference
+for representing aligned intervals. Our static cover must reconstruct
+one root, and the subsequent requests share no learned state. The
+positive-part identity \cite{ot} and allocation principle \cite{jn}
+are established optimization techniques. The proposed contribution is
+to identify their exact local charge for this cache problem and solve
+the resulting two-service tradeoff. Two literature passes are recorded
+in the accompanying research notes. They do not establish priority.
+
+\paragraph{Before adoption.}
+Measure how long each signed root survives, the number and geometry
+of requested records, and the bytes available after reserving all other
+fields. A cached digest cannot retrieve missing record contents. A
+successful inclusion check makes no claim about data confidentiality,
+completeness of the original inventory, release authorization, rollback
+prevention or an external freshness service. A deployment must also
+handle a lost cache and unavailable checkpoint. If the service can fall
+back to the root alone, reserve for that separate cost or explicitly
+defer a request. Planning for 144 digests and silently reverting to a
+175-digest protocol violates the stated bandwidth contract.
+
+\paragraph{Open problem.}
+The worst-case rule for at most $k$ treats all query sizes under a common
+allowance. Operational contracts often specify three or more separate
+allowances. The singleton constraint here becomes a local height test.
+Two larger batch constraints have no such simple local form. One can
+track a vector of threshold charges, but its nondominated set may grow.
+Determining which families admit a short exact description would extend
+this work beyond a singleton and one additional batch budget.
+
+\begin{thebibliography}{99}\small
+\bibitem{p20} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/20-interop-matrices}{Can a Missing Interoperability Report Be Recovered?} Working paper 20, 2026.
+\bibitem{p23} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/23-encrypted-ranges}{How Much Extra Data Must an Encrypted Range Read Fetch?} Working paper 23, 2026.
+\bibitem{ram} L. Ramabaja and A. Avdullahu. \href{https://arxiv.org/abs/2002.07648}{Compact Merkle Multiproofs}. arXiv:2002.07648, 2020.
+\bibitem{boyar} J. Boyar, S. Erfurth, K. S. Larsen and R. Niederhagen.
+\href{https://arxiv.org/abs/2212.10963}{Quotable Signatures for Authenticating Shared Quotes}. arXiv:2212.10963, 2022, Proposition 1.
+\bibitem{blog} Math \& Engineering. \href{https://xn--2-umb.com/25/merkle-multi-proof/}{Merkle Multi-Proofs}. Technical article, 16 October 2025.
+\bibitem{cap} \href{https://docs.rs/qp-plonky2-core/1.6.0/qp_plonky2_core/merkle_tree/index.html}{MerkleCap module documentation}. qp-plonky2-core 1.6.0.
+\bibitem{fast} \href{https://badrish.net/papers/fastver-sigmod2021.pdf}{FastVer: Making Data Integrity a Commodity}. ACM SIGMOD, 2021, Section 4.
+\bibitem{eth} Ethereum consensus specifications. \href{https://github.com/ethereum/consensus-specs/blob/master/ssz/merkle-proofs.md}{Merkle proof formats}. Section on multiproofs.
+\bibitem{ot} W. Ogryczak and A. Tamir. \href{https://doi.org/10.1016/S0020-0190(02)00370-8}{Minimizing the sum of the $k$ largest functions in linear time}. Information Processing Letters 85(3), 117--122, 2003.
+\bibitem{jn} D. S. Johnson and K. A. Niemi. \href{https://doi.org/10.1287/moor.8.1.1}{On Knapsacks, Partitions, and a New Dynamic Programming Technique for Trees}. Mathematics of Operations Research 8(1), 1983.
+\bibitem{manifest} E. Uribe. \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/74ebded4a494abfbba4c314541b08f58bf57b048/math-notes-review/SHA256SUMS}{Public mathematics manifest}. Snapshot of 23 December 2026.
+\bibitem{fips} NIST. \href{https://csrc.nist.gov/pubs/fips/186-5/final}{Digital Signature Standard}. FIPS 186-5, 2023.
+\bibitem{pyca} PyCA. \href{https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ec/}{Elliptic curve cryptography}. ECDSA interface.
+\bibitem{node} Node.js. \href{https://nodejs.org/api/crypto.html}{Crypto API}. Hash and signature verification interfaces.
+\bibitem{ranges} Transparency.dev. \href{https://github.com/transparency-dev/merkle/blob/main/docs/compact_ranges.md}{Compact ranges}. Merkle project documentation.
+\end{thebibliography}
+\end{document}

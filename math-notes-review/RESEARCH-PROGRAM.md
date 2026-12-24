@@ -10,7 +10,31 @@ A backup system might report 95% successful restores. The decision may require 9
 
 The program asks which information prevents that error and what it costs to retain. It covers number theory, matrix theory, operations research and defensive security testing. The immediate application is authorized recovery of encrypted records. None of the studies estimates the difficulty of breaking encryption.
 
-## Current study
+## Cryptography in running systems
+
+[Verify all four working papers offline](verify-crypto.py) · 50 pages · AI-assisted manuscripts pending author and independent review
+
+**[24 · Where Should a Verifier Cache Archive Hashes?](24-archive-proofs/main.pdf)** · [Lab and code](24-archive-proofs/) · [Prior work](24-archive-proofs/PRIOR-WORK.md)
+
+On a 441-entry public manifest, moving 64 cached hashes lowers the worst proof for 64 records from 174 to 144 helper hashes. For consecutive windows the maximum instead rises from four to nine.
+
+**[23 · How Much Extra Data Must an Encrypted Range Read Fetch?](23-encrypted-ranges/main.pdf)** · [Lab and code](23-encrypted-ranges/) · [Prior work](23-encrypted-ranges/PRIOR-WORK.md)
+
+A planner limits the excess input for every aligned read. At 16 chunks the selected layout saved 19.80% of input on repeated demand but cost 14.74% more when popular regions moved. The local lab checked 82,992 encrypted range reads.
+
+**[22 · How Many Approvals Survive Clock Uncertainty?](22-signed-approvals/main.pdf)** · [Lab and code](22-signed-approvals/) · [Prior work](22-signed-approvals/PRIOR-WORK.md)
+
+Python and Node.js each verified 3,840 synthetic signatures. Of 192 changes, 120 met the quota at nominal times, 45 were guaranteed under a common uncertain offset and four under independent offsets.
+
+**[21 · How Many Nonces Must a Restartable Writer Reserve?](21-nonce-reservations/main.pdf)** · [Lab and code](21-nonce-reservations/) · [Prior work](21-nonce-reservations/PRIOR-WORK.md)
+
+A fixed reservation plan matches the worst-case guarantee of an adaptive scheduler under the stated exit model. A local SQLite exercise checks 300 workers and 31,496 authenticated round trips.
+
+### The next replication
+
+Paper 23 gives the clearest test for a storage team. Use a fixed byte allowance and measure both repeated and shifted demand, comparing optimized chunks with equal chunks at more than one chunk count. Paper 24 asks the companion question for a signed manifest. Its workload calculation minimizes the cost of consecutive requests while reserving enough bandwidth for an arbitrary batch. In both studies the service limit and the workload must be specified separately.
+
+## Related work on interoperability matrices
 
 **[20 · Can a Missing Interoperability Report Be Recovered?](20-interop-matrices/main.pdf)** · [SQLite collector and code](20-interop-matrices/) · [Prior work](20-interop-matrices/PRIOR-WORK.md) · [Verify](verify-interop.py)
 
@@ -43,6 +67,10 @@ Paper 18 classifies binary-counter costs for two quota families and measures how
 | [18 · Delayed counts](18-delayed-counts/main.pdf) | Can the collector decide before full detail arrives? | The answer depends on the local rows still possible, the report arithmetic and the constraints linking workers. |
 | [19 · Repeated inspections](19-repeat-audits/main.pdf) | Does avoiding repeat checks make a clean report more informative? | The answer can reverse when failed identities change even if every archive count stays the same. |
 | [20 · Interoperability matrices](20-interop-matrices/main.pdf) | How many route totals can disappear? | Any three counters can disappear. With four losses, integer bounds and the assignment of counters to files can settle the result. |
+| [21 · nonce reservations](21-nonce-reservations/main.pdf) | What must be reserved before a restart? | Guaranteed progress changes the exact sequence budget. A fixed list matches an adaptive scheduler under the model. |
+| [22 · signed approvals](22-signed-approvals/main.pdf) | Do verified receipts establish an approval quota? | The answer can depend on which clocks share a correction, even with the same signed receipts. |
+| [23 · encrypted ranges](23-encrypted-ranges/main.pdf) | How much extra input must a reader authenticate? | Endpoint counts suffice for workload pricing. A separate bound covers every aligned range. |
+| [24 · archive proofs](24-archive-proofs/main.pdf) | Where should a verifier keep 64 hashes? | Unequal blocks reduce the worst batch cost but can raise the cost of single records and contiguous windows. |
 
 ### A common mathematical test
 

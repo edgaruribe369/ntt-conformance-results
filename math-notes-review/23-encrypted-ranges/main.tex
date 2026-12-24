@@ -1,0 +1,838 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Much Extra Data Must an Encrypted Range Read Fetch?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, authenticated range reads, storage, chunking, minimax optimization},pdfsubject={Sharp overhead limits and optimal variable chunk boundaries}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Encrypted range reads}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Information sufficiency under resource constraints \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries How Much Extra Data Must an\\[2pt]Encrypted Range Read Fetch?\par}
+\vspace{6pt}
+{\large Sharp overhead limits and optimal variable chunk boundaries\par}
+\vspace{9pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 23 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/23-encrypted-ranges}{Code, proofs and observations} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Encrypted-Ranges.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A reader authenticates every encrypted chunk touching a requested range.
+Small chunks reduce excess reads but consume more tags and authentication
+calls. With a fixed number of chunks, how much can a reader save by placing
+the boundaries near frequent requests, while guaranteeing a limit for every
+possible range?
+
+We give a sharp minimum for the worst excess when the alignment unit
+outweighs the variation in tag cost. In a second regime, where a unit
+costs as much as one tag, we derive an exact capacity formula.
+For arbitrary positive costs we reduce the all-range constraints to at most
+$kM$ vectors of length bounds for $k$ chunks of at most $M$ units.
+This permits an exact workload optimizer using only separate histograms
+of starts and ends. A second dynamic program checks its answers.
+
+In a local experiment on generated data, 82,992 range reads through
+AES-256-GCM returned the requested bytes exactly. For a 512 KiB file
+with 16 chunks, the sharp worst-case excess is 57,600 bytes.
+Allowing 73,872 bytes reduced aggregate input by 19.80\% on a new
+sample with the same demand pattern. Moving the frequent requests to
+other locations reversed the result to a 14.74\% increase. We quantify
+when the boundary change pays and how to test the assumption behind it.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Authenticated storage, range queries, minimax partitioning,
+interval intersections, read amplification.
+
+\section{Which promise should a storage team make?}
+
+Suppose an archive stores immutable encrypted snapshots. A recovery
+process needs a two-page index entry before it can choose the next
+part of a snapshot to read. Reading a whole file for each such request
+is expensive. Splitting it into independently authenticated chunks helps,
+but the location of an entry relative to a boundary changes the cost.
+
+A team may know the common offsets from yesterday's recoveries.
+It also needs a limit that holds for a request it has never seen.
+One concrete contract is that every aligned range will require at most
+its own size plus $B$ additional bytes of encrypted input. This is
+an additive transport budget. A single-page request and a request for
+most of the file have the same allowance. When a response must fit
+within a fixed buffer, the requested size still matters.
+
+The choice of layout involves three different resources. The number of
+chunks controls the number of tags stored and the size of a position
+index. A per-chunk limit controls the largest plaintext passed through
+one authentication operation. A charge against each range controls
+aggregate transfer across the operations needed for that range.
+An upper bound on one of these resources can be a poor proxy for the
+others.
+
+\paragraph{A concrete decision.}
+Consider a reader using 4 KiB pages and 16-byte tags. For an immutable
+file of 128 pages, a contract allowing 16 chunks and at most 57,600 extra
+bytes per range forces every chunk to have eight pages. This leaves no
+freedom to tune for popular offsets. With an extra 16,272 bytes of
+allowance the same reader can choose smaller chunks around popular
+offsets. The gain depends on whether those offsets remain popular.
+The sizes and their consequences will follow from the model, then
+from a full scan of aligned requests.
+
+\paragraph{Connection to information sufficiency.}
+The preceding studies in this series ask how much evidence a decision
+needs. Here the raw observations are pairs of access offsets. We show
+that the marginal distributions suffice to price every layout under an
+additive objective. They cannot in general reconstruct the largest
+observed excess. A deterministic bound over every possible range
+avoids the need to infer that tail from the trace.
+
+\paragraph{Scope.}
+This is a study of partitioning and transport cost with an authenticated
+read interface. The cryptographic operations are ordinary library calls.
+The model assumes a trusted, available layout for one immutable object
+version. No security proof for a new storage protocol or claim about
+the strength of an encryption algorithm is intended.
+
+\section{The cost of a request}
+
+Use zero-based indices. An object has $n$ cells of $p$ bytes each.
+Write $0=t_0<t_1<\cdots<t_k=n$ for the boundaries and
+$\ell_i=t_{i+1}-t_i$ for the lengths, $0\le i<k$. Every length is an
+integer in $[1,M]$. We assume $k\le n\le kM$. A nonempty request
+$[a,b)$ uses integer endpoints with $0\le a<b\le n$. The reader fetches
+and authenticates each intersecting record once. For a record of
+$\ell$ cells the charged input is $p\ell+h$ for a fixed positive $h$.
+We use integral $p,h$ in the implementation.
+
+The lab sets $h$ to the authentication tag length. Metadata are already
+available in memory. A model with a fixed additional byte cost per
+record can add that cost to $h$, provided it really is paid for each
+record on every access. A fixed cost per \emph{request} can instead be
+subtracted once from the allowance. A charge for a variable number of
+physical blocks after rounding, compression or cache hits needs a
+different model.
+
+Define $C(a,b)$ to be the sum of record charges and
+$D(a,b)=C(a,b)-p(b-a)$ to be the excess. We want
+\[
+  W(\ell)=\max_{0\le a<b\le n} D(a,b)\le B,\qquad
+  \min_{\ell}\sum_{[a,b)\in\mathcal Q} C(a,b),
+\]
+where $\mathcal Q$ is a multiset of representative requests. The
+constraint covers all aligned ranges regardless of their multiplicity
+or absence in $\mathcal Q$.
+
+\begin{lemma}[Exact endpoint cost]\label{lem:end}
+Set $u_i=p(\ell_i-1)$. The worst excess is
+\begin{equation}\label{eq:worst}
+ W(\ell)=h+\max\left\{\max_i u_i,\ 
+            \max_{i<j}\big(u_i+u_j+h(j-i)\big)\right\}.
+\end{equation}
+Ignore the second maximum for one chunk. For $k\ge 2$ the second
+maximum dominates.
+\end{lemma}
+
+\begin{proof}
+Inside one chunk, a one-cell request gives the greatest excess. If a
+request starts in chunk $i$ and finishes in $j>i$, all intervening
+payload is useful. The excess consists of two unused endpoints and
+$j-i+1$ tags. The last cell of $i$ through the first cell of $j$
+attains both endpoint maxima at once. Pairing a largest $u_i$ with any
+other chunk strictly improves the single-chunk maximum.
+\end{proof}
+
+The expression can be evaluated in one pass. At $j$, the largest
+earlier contribution is $\max_{i<j}(u_i-hi)$, to which we add
+$u_j+hj+h$. Test the pair before inserting $j$. This order matters,
+because counting the same large chunk twice can exclude a valid layout.
+
+\paragraph{An example.}
+With lengths $(2,2,3,3)$ and $(p,h)=(4096,16)$, the two largest
+chunks touch each other. The request $[6,8)$ reads six cells and two
+tags for two useful cells. Its excess is $4p+2h=16{,}416$.
+Moving those large chunks to opposite ends gives $4p+4h$ instead.
+The number of chunks, their maximum length and their multiset of sizes
+all remain unchanged.
+
+\section{Two sharp feasibility results}
+
+\subsection{When a cell costs more than the variation in tag count}
+
+In this regime a difference of one cell costs more than any difference
+in the number of tags touched. Minimizing the excess requires controlling
+the two largest lengths, then controlling where their sum occurs.
+
+\begin{theorem}[Sharp aligned minimum]\label{thm:min}
+Let $k\ge 2$, $p>(k-1)h$ and $n=kq+r$ with $0\le r<k$. Put
+\[
+ d_r=\begin{cases}
+ k-1 & r=0,\\
+ \lfloor k/2\rfloor & r=1,\\
+ r-1 & 2\le r<k.
+ \end{cases}
+\]
+Then among all admissible layouts,
+\[
+ \min W=p\big(2q-2+\min(r,2)\big)+h(1+d_r).
+\]
+Use equal lengths when $r=0$. For $r=1$, place the sole length $q+1$
+at a middle position. For $r\ge 2$, place $r$ lengths $q+1$ together
+and take all other lengths equal to $q$. When $r=0$ and $k\ge 3$,
+the equal layout is the unique minimizer.
+\end{theorem}
+
+\begin{proof}
+For two chunks the only pair has sum $n$ and distance one, which
+gives the formula immediately. Assume $k\ge 3$. By Lemma~\ref{lem:end}
+and the strict inequality on $p$, we must minimize the largest sum
+of two distinct lengths. Among ties we minimize the largest distance
+of a pair attaining that sum. The proposed layouts respect $M$ because
+$M\ge\lceil n/k\rceil$.
+
+Suppose the largest pair sum is at most $2q+s$ and the largest length is
+$q+t$. All other lengths are at most $q+s-t$, so
+\begin{equation}\label{eq:sum}
+ r\le(k-1)s-(k-2)t.
+\end{equation}
+For $r=0$, the average pair sum is $2q$. With $s=0$, \eqref{eq:sum}
+forces $t=0$, giving equality of all lengths.
+
+For $r>0$ we have $t\ge 1$. A bound $s=1$ forces $r\le1$, with
+equality requiring $t=1$ and every other length equal to $q$.
+The farthest distance from that one longer chunk is smallest in the
+middle and equals $\lfloor k/2\rfloor$.
+
+For $r\ge2$, the proposed layout reaches $s=2$. If $t=1$, at least
+$r$ chunks have length $q+1$. Their span is at least $r-1$.
+If $t\ge2$, \eqref{eq:sum} requires $r=2$ and $t=2$, with all other
+lengths $q$. The maximum pair distance is then at least one.
+The consecutive placement attains the lower bound in every case.
+\end{proof}
+
+For the 128-cell file, the minimum is $14(4096)+16(16)=57{,}600$.
+If the contract were 57,599 bytes, no training trace could rescue the
+design. A change to the chunk count, range contract or file organization
+would be required. The example also illustrates why minimizing average
+input first and checking the budget afterwards can miss a feasible plan.
+
+\subsection{A capacity bound and the equal-cost case}
+
+The preceding theorem requires a relatively coarse cell size. One can
+instead ask how many cells a given allowance can possibly support.
+Let $E=B-h$. Any feasible layout must have $E\ge (k-1)h$ by considering
+the first and last chunks.
+
+\begin{theorem}[An upper bound with an exact integer regime]\label{thm:cap}
+For $k\ge2$, every feasible layout obeys
+\begin{equation}\label{eq:capacity}
+ p(n-k)\ \le\ \frac{kE}{2}-h\left\lfloor\frac{k^2}{4}\right\rfloor.
+\end{equation}
+When $p=h$, write $e=\lfloor E/h\rfloor$. With no upper length cap
+and $e\ge k-1$, the largest feasible integer $n$ is exactly
+\[
+ n_{\max}=k+\left\lfloor \frac{ke}{2}\right\rfloor-
+                    \left\lfloor\frac{k^2}{4}\right\rfloor .
+\]
+Every integer from $k$ to $n_{\max}$ can be realized.
+\end{theorem}
+
+\begin{proof}
+For even $k=2m$ pair positions $i$ and $k-1-i$ for $0\le i<m$.
+Their distances add to $1+3+\cdots+(2m-1)=m^2$. Sum the inequalities
+$u_i+u_j\le E-h(j-i)$ for these pairs.
+
+For odd $k=2m+1$, pair the two extremes successively until three
+central positions remain. On those three positions add all three pair
+inequalities with weight $1/2$ each. Every position has total weight
+one in this sum. The three central distances contribute
+$(1+1+2)/2=2$, while the outer pairs contribute $4+6+\cdots+2m$
+(an empty sum for $m=1$). The total is $m(m+1)$.
+Since $\sum_i u_i=p(n-k)$, this proves \eqref{eq:capacity}.
+
+Suppose $p=h$. Divide by $h$ and round $E/h$ down to $e$ in every
+pair constraint, because the left sides in these units are integers.
+Applying the same bound and rounding the total down proves the claimed
+upper limit. For attainment, choose a point $z$ nearest to $(k-1)/2$
+with $z-e/2$ integral. Set
+\[
+ \ell_i=1+e/2-|i-z|,\qquad 0\le i<k.
+\]
+These are integers. When $e=k-1$, the midpoint is available. Otherwise
+$e\ge k$ permits a shift of at most half a position, so every length is
+at least one. The triangle inequality proves every pair constraint.
+For even $k$, $z$ lies between the two central positions and the
+absolute distances sum to $k^2/4$. For odd $k$ they sum to
+$\lfloor k^2/4\rfloor$ plus a half exactly when $e$ is odd. This gives
+the stated rounded value. Decreasing lengths greater than one preserves
+all constraints, proving the claim for smaller objects.
+\end{proof}
+
+The weighted pairs in the proof are a short certificate of
+infeasibility. They also identify the cost of having many distant tag
+positions. With $k=5$ and $e=7$ the capacity is $5+17-6=16$ cells.
+One choice is $(2,3,4,4,3)$, obtained at $z=2.5$. At $z=2$ a naive
+rounding down of each half-integral length yields only 14 cells.
+Rounding the common center once avoids losing two cells of capacity.
+An active maximum length can remove this construction. The next result
+handles that case exactly.
+
+\section{From paired restrictions to separate upper bounds}
+
+The objective can be expressed as a sum over chunks, but the universal
+constraint couples every pair of positions. We remove this coupling by
+listing a bounded family of upper limit vectors. For an integer vector
+$c$ define its box to contain all lengths $1\le\ell_i\le c_i$.
+Intersect each box with $\sum_i\ell_i=n$. The resulting sets may overlap.
+
+\begin{theorem}[Cover by length limits]\label{thm:boxes}
+For positive $p,h$, every feasible layout belongs to one of at most
+$kM$ boxes, and every length vector in those boxes satisfies the
+overhead and individual length limits. A list of boxes can be generated
+by the following two rules. Discard any candidate with some $c_j<1$
+or $\sum_j c_j<n$.
+
+For each $0\le i<k$ and $s\in\{0,p,\ldots,p(M-1)\}$ with $s\le E$,
+use exactly one of the following rules.
+\begin{enumerate}
+\item For $s\le E/2$, take $z=ih-E/2+s$ and
+\[
+ c_j=\min\left(M,1+\left\lfloor
+          \frac{E/2-|z-jh|}{p}\right\rfloor\right).
+\]
+\item For $s>E/2$, take $c_i=1+s/p$ and for $j\ne i$ set
+\[
+ c_j=\min\left(M,1+\left\lfloor
+          \frac{E-s-h|i-j|}{p}\right\rfloor\right).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Assume first that all $u_i\le E/2$. At position $i$, place a closed
+interval of radius $E/2-u_i$ centered at $ih$. Two intervals meet
+exactly when the corresponding pair inequality holds. Pairwise
+intersection on the real line guarantees a common point, since the
+greatest left endpoint cannot exceed any right endpoint. Choose this
+greatest left endpoint as $z$. It equals $ih-E/2+u_i$ for some $i$.
+Rule 1 with $s=u_i$ therefore covers the layout. Conversely, for any
+layout in such a box, all the intervals contain $z$, which proves all
+pair inequalities as well as the individual limits.
+
+At most one $u_i$ can exceed $E/2$. If it does, take $s=u_i$.
+Rule 2 then gives the exact upper bounds from pairing $i$ with all
+other positions. For two distinct remaining positions $j,l$,
+\[
+ u_j+u_l+h|j-l|
+ \le 2(E-s)-h\big(|i-j|+|i-l|-|j-l|\big)
+ \le 2(E-s)<E.
+\]
+Thus the remaining restrictions are automatic. Reducing the exceptional
+length preserves feasibility. Both rules also work with just one
+chunk, when the individual limit is the only test. The search has
+$k$ choices of position and at most $M$ choices of $s$ per position.
+\end{proof}
+
+\paragraph{Why the second rule matters.}
+For $p=h=1$, $k=3$, $E=6$ and $M=6$, the layout $(1,6,1)$ is feasible.
+Its excess vector is $(0,5,0)$ and either pair including the center
+costs six after removing the common tag. No interval of radius
+$3-5$ exists. Omitting Rule 2 would remove this feasible layout
+even though a balanced arrangement might store the same number of cells.
+An optimizer for a particular workload needs all feasible possibilities.
+
+\paragraph{Integer implementation.}
+The code doubles the center coordinate and compares $2s$ with $E$.
+It drops duplicate vectors and checks the endpoint cost of every
+retained vector. The bound of $kM$ concerns the number of candidate
+vectors before these reductions. Each vector takes $O(k)$ arithmetic
+operations to generate, so listing all candidates takes $O(k^2M)$
+operations before sorting. This is a finite optimization method on a
+chosen grid. A byte-by-byte grid over a large archive can be impractical.
+
+\section{What the trace needs to retain}
+
+\subsection{Two marginals price every candidate}
+
+Let $F(y)$ count requests with start strictly less than $y$, and
+$G(x)$ count requests with end at most $x$. For a possible chunk
+$[x,y)$, the number of intersecting requests is $F(y)-G(x)$.
+Indeed all requests ending by $x$ have started before $y$, and removing
+them from the latter set leaves exactly the intersections. This
+standard interval-counting argument also underlies Binary Interval
+Search \cite{bits}. It gives the contribution
+\begin{equation}\label{eq:cost}
+ L(x,y)=\big(p(y-x)+h\big)\big(F(y)-G(x)\big).
+\end{equation}
+Summing \eqref{eq:cost} over chunks counts every charge exactly once.
+The formula also works with nonnegative frequencies or fixed weights
+by accumulating their sums in $F$ and $G$.
+
+There is additional structure. For $a\le b<c\le d$ direct expansion gives
+\begin{align*}
+ &L(a,d)+L(b,c)-L(a,c)-L(b,d)\\
+ &\qquad=p\big((b-a)(F(d)-F(c))+(d-c)(G(b)-G(a))\big)\ \ge\ 0.
+\end{align*}
+Thus the unrestricted interval costs have the Monge inequality.
+We use simple loops so every transition can be checked directly.
+The inequality alone does not account for the paired restrictions on
+lengths, which are handled separately by Theorem~\ref{thm:boxes}.
+
+\paragraph{What marginals lose.}
+Take two equal chunks of two cells and compare the traces
+$\{[0,3),[1,4)\}$ and $\{[0,4),[1,3)\}$. Both have starts $0,1$ and
+ends $3,4$. All requests touch both chunks. The maximum observed
+excess for the first trace is $p+2h$ and for the second it is $2p+2h$.
+The sums agree. Thus an organization can compute the mean cost from
+two histograms, yet needs paired information to reproduce an empirical
+tail. Neither histogram should be treated as private by construction.
+Counts of popular offsets can themselves disclose usage patterns.
+
+\subsection{A finite optimizer and a second derivation}
+
+For a box $c$, let $A_j(y)$ be the minimum cost of partitioning the
+first $y$ cells into $j$ chunks satisfying the first $j$ limits.
+Set $A_0(0)=0$ and all other initial values to infinity. The recurrence is
+\[
+ A_{j+1}(y)=\min_{1\le y-x\le c_j,\ x\ge0}
+       \big\{A_j(x)+L(x,y)\big\}.
+\]
+Each feasible prefix has some last chunk $[x,y)$. Replacing the
+preceding prefix by a cheaper one with the same length respects the
+limits in this box. Induction therefore proves the recurrence.
+Taking the smallest $A_k(n)$ over the boxes is exact by
+Theorem~\ref{thm:boxes}. The code breaks ties in favor of the
+lexicographically smallest length tuple and skips prefixes which cannot
+reach $n$ with the remaining bounds.
+
+With $J$ retained boxes, the recurrence uses $O(JknM)$ scalar transitions
+after $O(n+|\mathcal Q|)$ work to prepare cumulative counts.
+The supplied program caches $O(nM)$ costs. It also stores and copies
+prefix tuples of up to $k$ integers for transparent tie handling, so
+actual time per transition can include a factor of $k$. Implementations
+that need only the cost can use two layers of $O(n)$ values.
+
+For an independent check we avoid boxes entirely. After $j$ chunks
+ending at $x$, retain the maximum
+$R=\max_{i<j}(u_i-hi)$, with an empty initial value. A new length
+$\ell$ gives $u=p(\ell-1)$. Test $u\le E$ and, when a previous chunk
+exists, $u+hj+R\le E$. Then update $R$ with $u-hj$. The tests enforce
+precisely the new inequalities from Lemma~\ref{lem:end}. Two prefixes
+with identical $(j,x,R)$ admit exactly the same continuations. Retaining
+only the cheapest one is therefore exact. This second program counts
+intersections directly from the paired requests, without using
+\eqref{eq:cost}. It also checks infeasibility one byte below the sharp
+minimum in the main experiment.
+
+\section{A local encrypted storage experiment}
+
+\subsection{Object, workloads and comparison groups}
+
+We used $n=128$, $p=4096$, $h=16$ and $M=16$. With $k=16$ this
+allows plaintext chunks of at most 64 KiB. We fit the boundaries
+once to a schedule of 1,200 requests. A second schedule used the same
+generator with a different seed. A third moved the frequent requests
+to two previously less popular regions. The optimizer had no access
+to either evaluation schedule.
+
+For every request, draw a uniform integer from zero to nine. Values
+zero through four select a uniform start in $[13,30)$ and values five
+through seven select $[81,87)$. In either case draw the length
+uniformly from the multiset $\{1,1,1,2,3\}$. The remaining two outcomes
+draw a length from $\{1,4,9,16,32\}$ with equal probabilities and
+choose a uniform start among all valid starts for that length. The
+shifted schedule replaces the two frequent start regions by $[46,63)$
+and $[101,107)$. The trace generator uses Python's \texttt{Random}
+with seeds 23, 24 and 25 respectively. It supplies no cryptographic
+material.
+
+For each of four budgets we optimized the fitting schedule. Three other
+designs divided the object into 8, 16 and 32 equal chunks. The tight
+optimum and the 16-chunk baseline coincide, but both were run on
+independently generated files. Varying the chunk count changes the
+storage and call budget. The 8- and 32-chunk comparisons show what
+that change can buy.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Design & Allowed $B$ & Boxes & Actual $W$ & Lengths in pages\\
+\midrule
+Tight & 57,600 & 1 & 57,600 & 16 copies of 8\\
+Middle & 73,872 & 59 & 73,872 & 9 6 5 6 6 9 10 10 10 10 4 4 10 10 10 9\\
+Relaxed & 90,256 & 129 & 90,224 & 13 4 4 5 5 11 11 10 10 8 3 4 10 10 10 10\\
+Free & none & 1 & 114,720 & 13 4 3 3 4 5 13 12 12 12 2 2 3 14 16 10\\
+\bottomrule
+\end{tabular}
+\caption{Exact optima with 16 chunks. The free design keeps the length
+cap but has no all-range restriction, so it needs just one unrestricted
+box. Boxes are counted after filtering and deduplication.}
+\label{tab:plans}
+\end{table}
+
+In the middle design the two four-page chunks cover $[81,89)$.
+They surround the second popular region. The larger neighboring chunks
+increase the cost of other requests. In the free design the longest
+chunk has 16 pages, yet its effect on the fitting schedule is small
+because it covers a less popular region.
+
+\subsection{What was measured}
+
+The lab used Python 3.12.14 and PyCA \texttt{cryptography} 50.0.2 on
+arm64 macOS 15.6. Each of the seven files had new random contents,
+a fresh AES-256-GCM key, and a random 16-byte object identifier. We
+sealed each chunk once, using its zero-based index encoded in twelve
+big-endian bytes as the nonce under that file's key. Additional
+authenticated data included the format label, object identifier,
+page size, page count, chunk count, complete ordered boundary list,
+chunk index and its two boundaries. The reader retained the expected
+manifest in memory. Each call to \texttt{AESGCM.encrypt} returned the
+ciphertext together with a 16-byte tag \cite{pyca}.
+
+The program wrote those records to a local temporary file. Each
+intersecting record was read with \texttt{os.pread}, then authenticated
+and decrypted with the expected metadata. It retained the requested
+slice only after each successful call and returned the combined
+result only upon success of all calls. It compared the complete result
+with the requested slice of the original file. A short read, failed
+operation or comparison mismatch stops the run.
+
+After the three schedules, the program read every one of
+$128(129)/2=8{,}256$ nonempty aligned ranges for each file. The scan
+checks the largest possible input excess by direct measurement. Its
+high proportion of long requests makes it a poor model of the
+fitting workload, which is why we separate it from the other results.
+
+There were 82,992 successful range comparisons and 420,324 authenticated
+record opens, with 13,299,138,112 input bytes and 10,661,625,856 useful
+bytes across all runs in this campaign. These counts include repeated
+reads of the same records. Input counts are lengths returned by the
+file interface. The operating system can cache file pages. We did
+not measure physical device traffic, processor cycles, remote charges
+or completion time.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Layout & Fit bytes & Repeat bytes & Shift bytes & Repeat opens & Scan $W$\\
+\midrule
+8 equal & 92,690,528 & 91,445,040 & 90,723,968 & 1,395 & 123,008\\
+16 equal & 53,634,624 & 53,044,512 & 52,683,888 & 1,618 & 57,600\\
+32 equal & 34,292,400 & 33,997,200 & 32,914,800 & 2,073 & 25,088\\
+\midrule
+Tight & 53,634,624 & 53,044,512 & 52,683,888 & 1,618 & 57,600\\
+Middle & 43,030,560 & 42,539,072 & 60,449,376 & 1,668 & 73,872\\
+Relaxed & 40,094,144 & 39,917,984 & 62,030,432 & 1,690 & 90,224\\
+Free & 38,759,632 & 39,210,640 & 76,648,864 & 1,769 & 114,720\\
+\bottomrule
+\end{tabular}
+\caption{Measured input bytes and record opens. Each demand column
+covers 1,200 range requests. Useful bytes were 19,976,192 for fit,
+19,296,256 for repeat, and 18,432,000 for shift, independent of layout.
+The last column is the largest measured excess in the exhaustive scan.}
+\label{tab:measure}
+\end{table}
+
+\subsection{Interpreting the reversal}
+
+Compared with 16 equal chunks, the middle plan saved 10,505,440 bytes
+on the repeat sample but spent 7,765,488 more on the shifted one.
+The free plan saved 26.08\% on repeat and spent 45.49\% more after
+the shift. This larger reversal illustrates why the worst-case promise
+may have practical value even when no individual request approaches
+the allowance during fitting. The largest fitted excess for the free
+plan was 90,144 bytes, understating its true maximum by 24,576 bytes.
+
+\begin{figure}[ht]
+\centering
+\setlength{\tabcolsep}{3pt}
+\definecolor{shiftcol}{HTML}{994729}
+\newcommand{\rbar}[1]{\textcolor{ink}{\rule{#1pt}{6pt}}}
+\newcommand{\sbar}[1]{\textcolor{shiftcol}{\rule{#1pt}{6pt}}}
+\begin{tabular}{@{}lr@{}c@{}ll@{}}
+\small & \multicolumn{1}{r}{\small More input} & & \multicolumn{1}{l}{\small Less input} &\\
+\small Middle & \sbar{44.22} & \rule{0.4pt}{9pt} & \rbar{59.40} & \small $-14.74\%$ / $+19.80\%$\\
+\small Relaxed & \sbar{53.22} & \rule{0.4pt}{9pt} & \rbar{74.25} & \small $-17.74\%$ / $+24.75\%$\\
+\small Free & \sbar{136.47} & \rule{0.4pt}{9pt} & \rbar{78.24} & \small $-45.49\%$ / $+26.08\%$\\
+\end{tabular}
+\caption{Percentage of input saved relative to 16 equal chunks. Left
+bars show shifted demand. Right bars show repeated demand. Each
+percentage uses the equal layout on that same trace as its denominator.}
+\end{figure}
+
+To check sensitivity to the sample draw we generated 32 further
+schedules per regime, each with 1,200 requests. Seeds 100 through 131
+used the original frequent regions. Seeds 200 through 231 used the
+shifted ones. These are simulations using the fixed layouts and the
+byte accounting model, separate from the file operations above.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrcrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Original regions}&&\multicolumn{3}{c}{Shifted regions}\\
+\cmidrule{2-4}\cmidrule{6-8}
+Layout& Minimum & Median & Maximum && Minimum & Median & Maximum\\
+\midrule
+Middle &17.16&20.71&22.76&&$-15.73$&$-13.77$&$-12.38$\\
+Relaxed &22.39&25.49&28.07&&$-19.50$&$-17.46$&$-15.26$\\
+Free &25.27&28.19&31.25&&$-48.39$&$-44.53$&$-40.30$\\
+\bottomrule
+\end{tabular}
+\caption{Percentage savings over the equal 16-chunk layout on 64
+additional synthetic schedules. Each row has 32 wins in the original
+regions and zero wins in the shifted regions.}
+\label{tab:extra}
+\end{table}
+
+This checks sensitivity to request sampling under two particular
+generators. It says little about the probability of encountering
+either generator in a deployment. The regions, frequencies and shift
+are deliberate choices. The results cannot be used as estimates of
+industry traffic.
+
+\section{How to use the result in a decision}
+
+\subsection{A threshold for workload drift}
+
+Suppose a planning window draws one of the two measured evaluation
+schedules with probability $\alpha$ for the shifted schedule. Consider
+only input bytes. The expected saving from the middle layout relative
+to 16 equal chunks is
+\[
+ (1-\alpha)\,10{,}505{,}440 - \alpha\,7{,}765{,}488.
+\]
+The resulting break-even fraction is $656590/1141933$, approximately
+57.50\%. The free design breaks even at $864617/2362428$, approximately
+36.60\%. These thresholds compare fixed candidates against one baseline
+in a two-scenario model. They do not prove which layout would be optimal
+for every mixture. For a specified mixture one can refit directly with
+weighted marginal counts.
+
+If the break-even threshold is unstable, keeping the equal layout may
+be sensible. The decision also depends on how many future reads remain
+before the archive is retired. If changing the layout requires $R$
+additional bytes of one-time transfer, the middle candidate must save
+at least $R$ over all future windows to justify that charge. A rewrite
+also requires safe version publication and key management, which this
+calculation does not price.
+
+\subsection{Why it can be worth changing the chunk count}
+
+The 32-chunk baseline consumed only 33,997,200 bytes on repeat, beating
+all 16-chunk plans in Table~\ref{tab:measure}. It stored 256 more tag
+bytes per file than the middle design and needed 405 more opens on
+that trace. If each call adds a further cost equal to $\lambda$ bytes,
+the additional 405 calls eliminate the 8,541,872-byte saving at
+$\lambda=8{,}541{,}872/405\approx21{,}091$ byte equivalents per call.
+Below that price, among these two alternatives and with no binding
+chunk-count cap, the equal 32-chunk layout costs less for repeat.
+The corresponding comparison can be recomputed on a target service
+using its own measured costs.
+
+This example cautions against adopting variable boundaries before
+measuring a simpler change to fixed record size. A fixed-size format
+can map offsets arithmetically. A variable layout needs a trusted
+index, whose fetch, validation and maintenance can erase the gains.
+The results are most directly relevant where an index already exists
+or where a fixed record count is an actual operational constraint.
+
+\subsection{A deployment checklist}
+
+First determine whether the service authenticates whole chunks and
+charges each touch separately. Measure whether aligned reads are the
+real interface. If arbitrary byte reads are rounded out to cells, one
+can apply the result to the expanded range and add at most $2(p-1)$
+bytes for the two partial cells. If reads coalesce or reuse decrypted
+records, replay that behavior before assigning the savings any value.
+
+Next choose the maximum plaintext per record, reserving space for
+ciphertext, output staging and library overhead separately. In this
+lab, the 64 KiB cap limits plaintext per operation. The process also
+stores a synthetic reference file, an index, a result buffer, temporary
+copies and possibly cached pages. A fixed total memory bound requires
+additional accounting.
+
+Finally keep version selection, object length and the expected layout
+under an appropriate trust policy. A successful range read says nothing
+about records it did not access. The application may separately need
+to establish freshness, availability of the remaining file, or
+completeness of a restore. A deployment must also assess whether the
+visible lengths disclose locations of frequent access. The experiment
+does not establish a policy for concealing those locations.
+
+\section{Relation to previous work}
+
+We made two searches using different descriptions of the problem.
+The first focused on segmentation and random access in authenticated
+storage. Tink gives a segmented streaming interface and a detailed
+AES-GCM-HKDF format \cite{tink}. The AWS Encryption SDK specifies
+framed data and additional authenticated data \cite{aws}. C2SP describes
+a fixed-chunk encryption format and random access \cite{c2sp}.
+Sullivan's Internet-Draft treats random-access authenticated encryption
+as a primitive \cite{sullivan}. CloudEFS studies encrypted file storage
+with chunk containers \cite{cloud}. These sources establish extensive
+precedent for independently processing records and binding metadata.
+The experiment here does not implement or alter any of these formats.
+
+The second search used the vocabulary of workload-aware chunking,
+interval counting, minimax segmentation and range overfetch. Otoo,
+Rotem and Seshadri optimize multidimensional chunk shapes with
+respect to a query workload \cite{otoo}. Manne and S{\o}revik
+study partitioning sequences to minimize the cost of the most expensive
+interval \cite{manne}. Layer and collaborators use separated endpoint
+lists to count intersections \cite{bits}. We do not claim the
+invention of endpoint counting, interval intersection, workload-aware
+chunking, or segmentation by dynamic programming.
+
+The results we propose for review are narrower. They are the sharp
+aligned and equal-cost formulas, the finite set of length bounds
+including the single exceptional coordinate, and their use to minimize
+representative total input under a universal bound on excess. Existing
+work under different terminology might imply some or all of these
+results. The two searches bound the claim we make here. They cannot
+establish priority. Search terms and comparison details are included
+in the accompanying \texttt{PRIOR-WORK.md}.
+
+\section{Reproduction and independent calculations}
+
+The directory contains a planning tool, the local file experiment,
+aggregated observations, a sensitivity study and a standard-library
+verifier. To reproduce the saved calculations use Python 3.11 or later
+with assertions enabled. Run the commands from this paper's directory.
+\begin{verbatim}
+python3 -B planner.py example.json
+python3 -B verify.py
+\end{verbatim}
+The example fits a ten-cell object into four chunks under a 16,416-byte
+allowance. It yields lengths $(2,2,3,3)$ and a total charge of 73,856
+bytes for seven requests. Infeasibility has a distinct exit code.
+For a fresh local campaign use a POSIX environment with the
+\texttt{cryptography} package and a new output directory.
+\begin{verbatim}
+python3 -B lab.py local-run
+python3 -B verify.py local-run
+\end{verbatim}
+
+The verifier checks the following claims by calculations that differ
+from the construction.
+\begin{itemize}
+\item For objects through nine cells it labels each cell by its chunk
+and sums charges over the distinct labels in a read. For three cost
+ratios and two choices of cap, counting a coincident cap once, this
+gives 2,055 layout and parameter combinations. It tests every attained
+worst-case cost and the integer immediately below it, plus the
+unconstrained case. All 1,066 optimization cases agree with enumeration,
+including lexicographic ties. Every one of 13,970 individual membership
+checks agrees with the union of boxes.
+\item A separate enumeration tests the sharp aligned minimum through
+15 cells over 32,767 ordered compositions, using $p=16$ and $h=1$.
+There are 225 parameter cases with the tightest possible length cap
+or a nonbinding cap. In the equal-cost regime direct bounded searches
+check 57 capacity instances with $2\le k\le7$ and $k-1\le e\le12$.
+\item The prefix maximum program independently reproduces all four
+optimal costs and the corresponding length vectors in the 128-cell
+study. Label-based accounting reproduces each of the 28 rows in
+the saved file experiment, including the full scan. The sensitivity
+program regenerates the 192 layout-by-schedule comparisons.
+\end{itemize}
+
+These checks support the arithmetic and reproducibility of the model.
+The offline verifier cannot prove that earlier library calls succeeded
+from a table of aggregate observations alone. Running the file
+experiment again supplies new direct evidence on the local software.
+The tests are internal replication using separate methods. Independent
+external review remains pending.
+
+\section{Conclusion}
+
+A bound on extra authenticated input can determine the layout before
+any trace is collected. When it leaves room for choice, separate
+endpoint counts suffice to optimize total input without giving up an
+all-range guarantee. In this experiment, the gain from changing the
+boundaries reversed when demand moved, and changing the chunk count
+could outperform the tuned layout. A useful next test would measure
+the actual cost of opening, indexing and fetching records on the
+target service across successive workload windows. Those measurements
+would establish whether the fixed-count optimization addresses the
+limiting resource in that service.
+
+\paragraph{Status.}
+Working paper for author and independent review. The lab used
+generated objects and locally generated schedules. No production
+data, remote storage accounts or live customer systems were used.
+
+\begin{thebibliography}{10}
+\small
+\bibitem{bits} R.~M. Layer, K. Skadron, G. Robins, I.~M. Hall and
+A.~R. Quinlan. \href{https://doi.org/10.1093/bioinformatics/bts652}
+{Binary Interval Search: a scalable algorithm for counting interval
+intersections}. \emph{Bioinformatics} 29(1), 1--7, 2013.
+
+\bibitem{pyca} Python Cryptographic Authority.
+\href{https://cryptography.io/en/latest/hazmat/primitives/aead/}
+{Authenticated encryption}. \texttt{AESGCM} API documentation.
+
+\bibitem{tink} Google Tink.
+\href{https://developers.google.com/tink/streaming-aead}
+{Streaming Authenticated Encryption with Associated Data} and
+\href{https://developers.google.com/tink/streaming-aead/aes_gcm_hkdf_streaming}
+{AES-GCM-HKDF Streaming AEAD}.
+
+\bibitem{aws} Amazon Web Services.
+\href{https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/message-format.html}
+{AWS Encryption SDK message format reference} and
+\href{https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/body-aad-reference.html}
+{Body additional authenticated data reference}.
+
+\bibitem{c2sp} Community Cryptography Specification Project.
+\href{https://c2sp.org/chunked-encryption}{Chunked encryption}.
+Development text consulted 23 December 2026.
+
+\bibitem{sullivan} N. Sullivan.
+\href{https://datatracker.ietf.org/doc/draft-sullivan-cfrg-raae/04/}
+{Random-Access Authenticated Encryption}.
+Internet-Draft, draft-sullivan-cfrg-raae-04, work in progress.
+
+\bibitem{cloud} C. Zeidler and M.~R. Asghar.
+\href{https://www.cs.auckland.ac.nz/~clemens/page/publications/Zeidler-2016-CloudEFS.pdf}
+{CloudEFS: Efficient and Secure File System for Cloud Storage}. 2016.
+
+\bibitem{otoo} E.~J. Otoo, D. Rotem and S. Seshadri.
+\href{https://doi.org/10.1145/1317331.1317337}
+{Optimal Chunking of Large Multidimensional Arrays for Data Warehousing}.
+DOLAP, 25--32, 2007.
+
+\bibitem{manne} F. Manne and T. S{\o}revik.
+\href{https://doi.org/10.1006/jagm.1995.1035}
+{Optimal Partitioning of Sequences}. \emph{Journal of Algorithms}
+19(2), 235--249, 1995.
+\end{thebibliography}
+\end{document}
