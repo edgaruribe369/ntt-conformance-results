@@ -1,0 +1,694 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.03in,headheight=15pt,headsep=16pt}
+\definecolor{ink}{HTML}{194E65}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={Beyond Pairing: Exact Triple Disclosure Plans for Post-Quantum CMS},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Post-quantum distribution on fixed trees}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Beyond Pairing\\[4pt]\large Exact Triple Disclosure Plans for Post-Quantum CMS}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+An operator distributing encrypted objects over a managed replication
+tree may permit at most two other recipient identifiers in an object's
+key records. Pairing compatible recipients saves bytes on shared
+routes, but cannot always achieve the best grouping under this
+disclosure limit. We give an exact dynamic program with three
+pending-fragment counts for homogeneous Cryptographic Message Syntax
+(CMS) groups of size at most three. Its objective accommodates exact
+encoded sizes, including length-boundary jumps. A general construction
+covers a fixed number of recipient types and permitted size compositions.
+
+We also prove a sharp bound on optimal triple savings relative to
+optimal pairs. At a measured ML-KEM-1024 encoding boundary, the ratio
+can slightly exceed two, despite the factor two guarantee for additive
+lengths. On 2,576 route replays using measured CMS sizes and nine
+historical network maps, triples improve the optimal pair solution in
+1,838 cases. At 63,000 payload bytes the median aggregate byte-hop
+reduction rises from 29.18\% to 37.97\% for ML-KEM-768 and from
+28.70\% to 37.14\% for ML-KEM-1024. Exact optimization is practical
+in these small-to-medium map instances. These are modeled gains, not
+measured network traffic. Shared key identifiers remain a policy cost,
+and separate delivery always remains feasible.
+\end{abstract}
+
+\section{Question and relationship to earlier work}
+A sender with an encrypted release notice may choose to replicate one
+whole object to several already authorized appliances on a common
+path. Each recipient then receives the other recipients' key records.
+On the common path, duplicating the ciphertext costs traffic. On a
+private tail, carrying extra key records costs traffic. With large
+post-quantum encapsulations, this tradeoff can change substantially
+with payload size. For ML-KEM in CMS, the algorithm and record
+conventions are specified in RFC 9936 \cite{kem}. RFC 9629 specifies
+KEMRecipientInfo, including binding through key derivation for the
+key-wrapping algorithm \cite{ori}. The earlier work \cite{base}
+measured actual serialized CMS views, optimized unrestricted pairing,
+and established a half-savings guarantee for additive record sizes.
+That study computed the optimal groups of up to four only on the
+two smallest network maps, by explicit subset enumeration.
+
+We ask two further questions. Can we optimize all groups up to three
+without enumerating every identity-level partition? Can we say exactly
+how much an optimal pair solution may miss when actual serialization is
+slightly nonlinear? These questions are distinct from whether the
+underlying cryptographic construction provides authentication or
+identifier privacy.
+
+\paragraph{Related optimization problems.}
+Fleet-size-and-mix vehicle routing, generalized capacitated tree
+routing and explicit-multicast subgrouping long predate CMS.
+A homogeneous instance with increasing group sizes has an equivalent
+fleet routing interpretation: a closed tour crosses each edge of its
+spanning subtree twice, and a vehicle type of capacity $k$ has
+distance price $F(k)/2$ for encoded length $F(k)$ \cite{fleet,xcast}.
+The equivalence uses a fixed tree and does not include actual
+transport scheduling or routing across a general graph. Savings
+partitions and maximum-weight matching are also established
+optimization techniques \cite{cw,hm}. Approximation schemes for
+capacitated vehicle routing on trees use information about current
+loads or counts of partial tours \cite{jay,mathieu}; fixed
+deployment concepts in cryptography are not needed to introduce
+that algorithmic idea. We use a count-vector method specialized to
+declared final encoded compositions, with exact integer costs and
+early closure credits. The contributions are the explicit recurrence
+and its application to this disclosure model, the exact-size matching
+bound, and measurements of where it changes the decision. We do not
+claim to have invented routing by load histograms or matching.
+Work on batched public-key encryption, including mmCipher
+\cite{mm}, changes the primitive. Here the sender's individual KEM
+records are unchanged. A separate-blob transport that distributes
+payload once and each key record only on its own path would have
+different costs and may already dominate whole-object grouping.
+
+\section{Scope, costs and permission model}
+Let $T=(V,E)$ be a fixed rooted tree with nonnegative edge weights
+$w_e$ and recipient leaves $U$ (zero-weight twigs may attach
+endpoints to internal vertices). Each recipient $i$ has path $P_i$
+from the root, length $l_i$. A group $G$ traverses its union of paths
+of length $L_G$. One immutable whole view of actual encoded size
+$F(G)>0$ traverses each used edge once. Different groups are charged
+independently. Let the standalone baseline be $B=\sum_{i\in U}
+F(\{i\})l_i$. A partition $\cal P$ achieves savings
+\[
+ S(\mathcal P)=B-\sum_{G\in\mathcal P}F(G)L_G.
+\]
+The empty grouping choice means all singleton views. We measure
+aggregate weighted bytes, called byte-hops for unit weights. We do
+not model packetization, authentication outside the common ciphertext,
+retry traffic, byte-level deduplication or physical link contention.
+
+The scope is an already authorized content population. The sender
+builds the views with the existing per-recipient wrapped key records
+and one authenticated ciphertext. The model requires one fresh content
+key and one encryption with a fresh nonce, then reuse of identical
+authenticated ciphertext bytes, never a second encryption under a
+repeated key and nonce. Sharing a record list reveals identifiers,
+and identical content links the views. The membership cap controls the
+number of other identifiers in one transmitted view. It does not bound
+their cumulative disclosure over multiple messages, implement
+revocation, or enforce content authorization against authorized peers.
+The plan cannot supply origin authentication. Signing outside the
+views or binding membership to an application transcript can change
+the model. The sender must verify the object protocol permits the
+chosen representation and that disclosure rules are independently
+satisfied. No change to ML-KEM parameter choices follows from the
+optimization.
+
+Our main homogeneous case defines $F(G)=f_{|G|}$ for $|G|\leq3$,
+with $0<f_1\le f_2\le f_3$. All groups up to three within a
+single permitted disclosure domain are allowed. Different domains
+may not mix and can be solved independently. We additionally allow
+a finite set of recipient types and group permissions that depend
+only on composition. Arbitrary identity-specific constraints,
+including intersecting privacy sets or per-pair prohibitions, need an
+explicit identity-aware solver. No group is made permissible by the
+math. If policy requires separate lists, set cap one.
+
+\section{A sharp exact-size matching bound}
+\label{sec:bound}
+Let $M$ be maximum total savings of a matching of profitable pairs,
+completed by singletons. Let $T_3$ be maximum savings among
+partitions into at most three members per group. For the homogeneous
+case put
+\[
+ a=2f_1-f_2,\quad b=3f_1-f_3,\quad
+ d=f_2-f_1,\quad v=f_3-f_1.
+\]
+If $a>0$ write $\alpha=b/a$.
+\begin{theorem}[Sharp bound for actual sizes]
+\label{th:alpha}
+Suppose $a>0$, $\alpha\ge1$, $0<f_1\le f_2\le f_3$ and
+$d(\alpha-1/2)\le v$. Assume every permissible triple has
+permissible pairs, and singletons are allowed. Then
+\[
+                 M\le T_3\le\alpha M.
+\]
+If an instance can contain three endpoints on one positive common
+trunk and three zero-weight terminal twigs, the factor $\alpha$
+is attained whenever that triple is permitted. With strictly
+positive twig weights it is approached as the trunk weight grows.
+\end{theorem}
+\begin{proof}
+For three leaves, relabel them so that 1 and 2 share the (possibly
+zero-length) deepest additional branch. Write $t$ for the common
+trunk, $u$ for the additional branch to 1 and 2, and $x,y,z$ for
+the three private tails. This representation includes a three-way
+fork by setting $u=0$. The pair savings are
+\begin{align*}
+ p_{12}&=a(t+u)-d(x+y),\\
+ p_{13}&=at-d(u+x+z),\\
+ p_{23}&=at-d(u+y+z).
+\end{align*}
+The triple's saving relative to three singleton views is
+\[
+ q=bt+(2f_1-f_3)u-v(x+y+z).
+\]
+Consider $W=(\alpha-1)p_{12}+(p_{13}+p_{23})/2$. Its trunk
+coefficient is $b$ and its additional-branch coefficient is
+$(\alpha-1)a-d=b-f_1=2f_1-f_3$. Its tail coefficients
+are $-d(\alpha-1/2)$ on $x,y$ and $-d$ on $z$.
+They are at least $-v$ by the hypotheses. Hence $q\le W$.
+The nonnegative weights sum to $\alpha$, so
+$q\le\alpha\max\{p_{12},p_{13},p_{23}\}$. If $q>0$ at
+least one profitable pair exists. Take a maximally saving pair
+from each profitable triple of an optimal cap-three partition.
+Keep its profitable pairs and leave other recipients single.
+These selected pairs form a permissible matching. Because
+$\alpha\ge1$, their joint savings are at least $T_3/\alpha$.
+Conversely a matching plus singletons is a cap-three partition.
+For sharpness put $u=x=y=z=0$ and $t>0$.
+The best pair saves $at$, the triple saves $bt$, so $T_3/M=b/a$.
+For positive fixed tails, let $t$ tend to infinity.
+\end{proof}
+
+The result provides a cheap certificate for any instance satisfying
+its price inequalities even with nontrivial pair permissions, provided
+every permitted triple's pairs are themselves permitted. The exact
+optimization below has a more restrictive, composition-based permission
+model. For affine sizes $f_k=A+kh$, the new factor reduces to two.
+Theorem~\ref{th:alpha} also identifies a case where repurposing the
+affine certificate for exact lengths fails.
+
+\subsection{Counterexample using the measured framing boundary}
+The inherited table from \cite{base} has $f_1=64805$, $f_2=66512$,
+$f_3=68216$ for ML-KEM-1024 at 63,000 payload bytes.
+The difference $2f_2-f_1-f_3=3$ comes from nested length fields.
+Theorem~\ref{th:alpha} gives
+\[
+ \alpha=\frac{126199}{63098}\approx 2.000047545.
+\]
+For a constructed tree with common trunk weight 1,200 and three
+unit tails, the best pair saves 75,714,186 weighted bytes
+and the triple saves 151,428,567. The triple exceeds twice the best
+pair by 195. The weights are mathematical test inputs rather
+than an observed route. The counterexample is about an
+optimization bound and reveals no cryptographic failure.
+It matters because using two as a certified bound can give a
+false statement of optimality even if the discrepancy is small.
+
+Both profiles across all ten measured payload lengths satisfy the
+hypotheses of Theorem~\ref{th:alpha}. Eighteen have exactly
+$\alpha=2$. At the other 63,000-byte profile, ML-KEM-768,
+$\alpha=126199/63100\approx1.999984152$. The direction depends
+on which length fields change. A feasible matching is still a safe
+choice, and one can compute $\alpha$ from three measured sizes
+without estimating an affine header or payload size.
+
+\section{Pending-fragment optimization}
+\label{sec:dp}
+A cap-three partition can be thought of as a set of groups with their
+final sizes declared before assigning leaves. For each group,
+consider the sets of its members under each edge. Let $k$ be its
+declared final size and $p$ the number under an edge. While this
+fragment has $p<k$, it is pending; once $p=k$, the entire group
+is complete. Across an edge of weight $w$, the saving attributable
+to that fragment is $w(pf_1-f_k)$. It uses one whole final-sized
+object and credits the singleton baseline for its $p$ members.
+At the vertex at which all $k$ members are first joined, with
+depth $D$ measured from the root, the remaining root-prefix saving
+is $D(kf_1-f_k)$. There is no need to track complete groups in
+later states if this credit is booked at completion. Singleton
+groups have zero saving and need no pending fragment.
+
+For a fixed cap $c$, the state consists of nonnegative integers
+$m_{k,p}$ for $2\le k\le c$ and $1\le p<k$. Its meaning is the
+number of unfinished groups with declared size $k$ and current
+occupancy $p$. A table entry is the maximum sum of booked savings
+over the processed subforest with these pending counts. Initially
+a leaf may be singleton or open a pending fragment $(k,1)$
+for any permitted size $k$. A leaf is allowed at most one such
+choice. At a vertex, combine child tables by taking vector sums of
+their states and max-plus convolution of values. This enumerates
+every combination of child fragment choices without committing to
+identities among fragments of equal declared size and occupancy.
+
+A local merge takes fragments $(k,p)$ and $(k,q)$ with $p+q\leq k$.
+If $p+q<k$ it removes both and creates $(k,p+q)$, with no
+local credit. If $p+q=k$ it removes both and books
+$D(kf_1-f_k)$. All merges terminate because the number of pending
+fragments strictly decreases. Process levels of total pending
+fragment count in descending order, retaining the largest table
+value of duplicate states. Charge each pending fragment
+$w(pf_1-f_k)$ on the incoming edge before passing the table
+upward. At the root require the all-zero pending vector.
+
+\begin{theorem}[Exactness of the pending-count DP]
+\label{th:dp}
+With nonnegative edge weights, any positive exact cardinality sizes,
+and all cardinality groups available within the cap, the recursion returns $T_c$,
+the true maximum savings for partitions into groups of size
+at most $c$ on the fixed tree.
+\end{theorem}
+\begin{proof}
+Every partition generates a feasible trace. Declare the final group
+size at each endpoint, join the partial fragments of each group at
+every common vertex, and book completion at the lowest common
+ancestor of all its members. On each edge carrying its object,
+the recursion then charges exactly one fragment of that group
+or a completed-group prefix credit. Its singleton baseline credits
+sum to the actual baseline. At the root the trace is complete.
+All of its pending count vectors occur in the recurrence.
+Therefore the returned value is at least the optimum.
+
+Conversely, assign concrete disjoint sets of endpoints to the
+fragment choices along a maximizing trace. Each merge unites
+disjoint sets of same declared final size. Any merging at a
+vertex of already distinct fragments under the same child is
+allowed in the recurrence. Such a delayed merge can cause an edge
+to pay for two copies of the same eventual group. It cannot
+cause an edge to pay for fewer than one copy whenever the group
+uses that edge. Completion credit precisely charges one object
+on each remaining ancestor edge and no unrelated edge. Every
+singleton credit is counted exactly once. Because every $f_k>0$
+and every edge weight $w\ge0$, charging extra copies cannot
+reduce the cost. Hence the booked savings cannot exceed actual
+savings of the completed partition. In particular omitting merges cannot
+inflate savings through duplicate baseline credits. At the root
+there are no incomplete groups and each endpoint belongs to
+exactly one group. The reconstructed partition has true savings
+at least the returned value. Its savings are bounded above by
+the optimum. Together with the first direction this proves
+equality, even when the implementation uses the relaxed
+same-child merging rule.
+\end{proof}
+
+\paragraph{Pruning by the unprocessed population.}
+When $m$ describes the state of a processed set of $s$ endpoints
+and the whole current domain has $N$ endpoints, it is sufficient
+to retain states satisfying
+\[
+                  \sum_{k,p}(k-p)m_{k,p}\le N-s.
+\]
+A true partition trace has at most the remaining population
+available for all distinct pending groups. The inequality can
+discard traces involving delayed merges of same-child fragments,
+but it does not discard the trace constructed in the first part of
+Theorem~\ref{th:dp}. The upper-bound argument in the second part
+still applies to retained traces. Thus the pruning is safe.
+At a multi-child vertex we may convolve one child at a time,
+perform local closure after each convolution, and test this
+inequality with the number processed so far. A true trace can
+perform local merges as soon as its fragments are present; hence
+the same proof applies to the staged variant. The later pending
+fragments have not yet incurred charges on the incoming edge.
+
+\paragraph{Splitting at the root.}
+If $f_k$ is nondecreasing, splitting any cross-root-branch group
+into its branch-specific subsets weakly lowers cost. The branch
+unions have disjoint edge sets, and each subset size is no
+larger than the original. All subsets remain feasible. A
+maximizer can consequently be chosen that never groups across
+the root branches. We use this property in the fast
+homogeneous implementation. Each branch has its own smaller
+population $N$ for pruning. At its top the pending vector must
+be zero; completion credit includes the edge from the root.
+This reasoning also holds for a fixed disclosure domain;
+different domains are solved separately from the same tree.
+
+\subsection{Three pending counts and batch computation}
+For cap three the only count coordinates are
+\[
+           (i,j,k)=(m_{2,1},m_{3,1},m_{3,2}).
+\]
+The local moves and the credit at depth $D$ are
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Transition & Added credit\\
+\midrule
+$(i,j,k)\to(i-2,j,k)$ & $D(2f_1-f_2)$\\
+$(i,j,k)\to(i,j-2,k+1)$ & $0$\\
+$(i,j,k)\to(i,j-1,k-1)$ & $D(3f_1-f_3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A move is allowed when no coordinate becomes negative. The
+incoming edge adds
+\[
+           w\{i(f_1-f_2)+j(f_1-f_3)+k(2f_1-f_3)\}.
+\]
+The outside-population pruning uses $i+2j+k\leq N-s$.
+Removing the triple coordinates gives the pair-only DP.
+For cap three there are at most $(N+1)^3$ states. A
+naive child convolution takes at most $O((N+1)^6)$ pairwise
+state combinations, while local closure has a constant number
+of moves per state. With bounded cap, the analogous state
+dimension is $c(c-1)/2$. This gives a polynomial-time bound
+for fixed cap, but does not imply the bound is practical for
+large cap or large recipient populations. It also does not
+establish a polynomial-time algorithm in the cap as part
+of the input.
+
+State feasibility and transitions depend on the tree and policy,
+not the exact group sizes. A table value may therefore be an
+array of eight scores corresponding to eight size profiles for the
+same tree. The add and max operations act coordinatewise. Each
+coordinate may come from a different maximizing trace. Never
+interpret the vector as one grouping optimal for all profiles.
+Our C++ code uses fixed-size 64-bit arrays and one shared traversal
+for eight profiles, with a simple packed integer key for the three
+counts. The supplied replay restricts the count base to at most
+201 and measured small integer sizes and unit weights. The
+Python reference uses unbounded integers. Both at-scale homogeneous
+implementations return objective values only. An application could
+store individual-coordinate backpointers; only the small mixed-type
+witness implementation below currently constructs and validates
+concrete group assignments.
+
+\section{Extending to mixed KEM profiles}
+For $r$ finite recipient types, let $a\in\mathbb{Z}_{\geq0}^r$
+be a nonzero declared group composition with $\|a\|_1\le c$.
+Let $\mathcal A$ contain the allowed compositions, including
+each singleton type $e_i$. Denote its actual size by $F(a)>0$.
+For a partial composition $0\ne p\le a$, $p\ne a$,
+track the count $m_{a,p}$. At type $i$ endpoints, initial
+fragments take $p=e_i\le a$. Merge two partial compositions
+$p,q$ of the same declared $a$ whenever $p+q\le a$.
+If equal, book
+\[
+ D\left(\sum_i a_i F(e_i)-F(a)\right);
+\]
+if strictly smaller, create the corresponding unfinished
+fragment. On an incoming edge of weight $w$ each pending
+fragment contributes $w(\sum_i p_i F(e_i)-F(a))$.
+Prune states if any coordinate of
+$\sum_{a,p}(a-p)m_{a,p}$ exceeds the corresponding unprocessed
+type population.
+
+\begin{corollary}
+The mixed type-count recursion with an all-zero root state
+returns exact optimal savings for partitions whose permissible
+compositions belong to $\mathcal A$. Its state dimension is
+\[
+ D_{\mathcal A}=\sum_{a\in\mathcal A}\left(\prod_i(a_i+1)-2\right)
+\]
+and its state-count bound is $(N+1)^{D_{\mathcal A}}$.
+\end{corollary}
+\begin{proof}
+The trace construction and accounting proof of
+Theorem~\ref{th:dp} use only the declared final object's
+positive size $F(a)>0$, nonnegative edge weights, a disjoint
+assignment of recipients, and exact singleton credits. Substitute typed occupancies for
+scalar occupancies. All merges preserve the declared
+composition and all completed groups therefore satisfy the
+permission set. The coordinatewise deficit inequality is
+necessary along the exact trace for each type independently.
+Thus the same two inequalities prove equality. A declared
+composition $a$ has $\prod_i(a_i+1)$ possible subvectors;
+excluding zero and completion leaves exactly the claimed slots.
+\end{proof}
+
+For two types and cap three with all compositions allowed,
+the dimension is 16. A fixed-type algorithm is polynomial
+in population for fixed cap and fixed type count, but the
+exponent can make it impractical. Our small reference
+solver records actual endpoint identities in each fragment and
+each completed group, retaining only the best trace per count
+vector. Equal-count fragments have interchangeable future
+labels when permissions depend only on composition. Witness
+groups are then checked directly against explicit subset
+enumeration. We do not assume that distinct KEM parameter
+levels provide the same protection or that all operators
+permit mixed-policy grouping. Disjoint domains can instead
+be optimized independently, and can use different caps and
+sizes.
+\section{Experiments and reproduction}
+\subsection{Inputs}
+The study reuses the published measured-size table and simplified
+map extracts from \cite{base}. The original measurement generated
+240 synthetic CMS AuthEnvelopedData objects with four recipients of
+each of ML-KEM-768 and ML-KEM-1024, checked 1,000 authorized
+recipient recoveries, and separately checked classical native CMS
+controls. Its test harness used a narrow encoder and reader
+rather than claiming native ML-KEM CMS interoperability.
+This paper performs no new cryptographic measurements.
+The table is linked to actual files and not inferred solely from
+nominal KEM ciphertext lengths. Independent profile tests exercise
+the 63,000-byte nested encoding boundary.
+
+The nine graphs (Abilene, Belnet, Cernet, Dfn, Esnet, Geant2012,
+Nsfnet, Rediris and Surfnet) are historical public Internet Topology
+Zoo extracts \cite{zoo}, with CC BY 4.0 attribution in the preceding
+artifact. They are a convenience sample. We retain every simplified
+undirected edge and numeric vertex in those published graph
+extracts. For each of their 322 possible roots, we generate a
+breadth-first tree in ascending numerical order and attach one
+synthetic unit endpoint edge per nonroot router. Every edge costs
+one byte-hop per byte. No actual subscriber set, group policy,
+traffic demand, or operator endorsement is inferred from the maps.
+We hold the route fixed across profiles. The 2,576 runs combine
+these root choices, two homogeneous KEM profiles and four payloads.
+All allowed groups have at most three recipients. The roots are
+weighted equally, which gives larger maps more influence on pooled
+medians. The observations are deterministic and correlated.
+We do not fit a statistical significance model.
+
+\subsection{Exact improvement over pair matching}
+\begin{table}[ht]
+\centering\small
+\caption{Primary root results for exact cap two and cap three. Percentages
+are relative to separate full views. Increment is the median of the
+paired percentage-point differences.}
+\begin{tabular}{rrrrrr}
+\toprule
+Payload bytes & KEM & Roots improved & Pair (\%) & Cap 3 (\%) & Increment (pp)\\
+\midrule
+512&768&0&0.00&0.00&0.00\\
+512&1024&0&0.00&0.00&0.00\\
+4096&768&286&15.69&17.07&1.34\\
+4096&1024&264&11.88&12.29&0.53\\
+16384&768&322&25.90&32.37&6.41\\
+16384&1024&322&24.36&29.70&5.46\\
+63000&768&322&29.18&37.97&8.71\\
+63000&1024&322&28.70&37.14&8.38\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The C++ batch solver and the Python reference independently execute
+the same recurrence and return exactly the same 2,576 integer
+objectives and state statistics. The pair-only recurrence agrees with
+all corresponding previously published exact matching values. The
+new cap-three result improves 1,838 rows, out of 2,576 total and
+2,060 rows with positive matching gains. At 512 bytes the medians
+continue to be zero under both caps, and no root benefits from
+allowing a third recipient. Some roots still have positive pair
+gains. At 63,000 bytes every root benefits from the increase in cap.
+Surfnet root 21 at ML-KEM-768 and 63,000 bytes has the largest
+observed improvement, 12.85 percentage points. Its separate cost
+is 25,794,325 byte-hops. Exact pairing saves 9,868,125 and
+allowing triples saves 13,183,469. The difference is 3,315,344
+modeled byte-hops. One cannot interpret this increment as a
+reduction at every bottleneck, a decrease in endpoint traffic, or
+a benefit on a network without replication. The additional
+identifier exposure must itself be independently allowed.
+
+An explicit sparse set-packing MILP forms every positive pair
+or triple column using path unions from a separately constructed
+tree. We solve 36 selected cases (first sorted root of each map,
+both profiles and two payloads). SciPy 1.17.0 and HiGHS request
+zero relative gap with a five-second per-instance solver cap.
+In the reference run 28 reach solver-optimal status and agree
+with the integer DP. Six more time out with feasible values
+and numerical bounds containing the DP answer. Two Esnet
+high-payload cases return no incumbent or useful bound within
+the cap. The empty matching is feasible in all cases. We do
+not count those eight timeouts as independent optimum checks.
+Timeout outcomes depend on machine and solver configuration.
+This experiment highlights the advantage of exploiting tree
+structure, but a universal performance comparison against
+MILP implementations is not implied.
+
+\subsection{Runtime and implementation checks}
+The compiled batch evaluator is tested against explicit subset
+enumeration on 500 new random trees and eight size profiles per
+tree, with all 4,000 optima matching. The Python optimized
+planner is tested on 2,000 random weighted trees with 1 to 11
+endpoints for caps two and three and two synthetic disjoint
+domains. All 8,000 value comparisons agree with explicit
+subset recurrence. The reference mixed-type solver passes
+500 additional random tests with capacities up to three,
+arbitrary positive exact sizes and missing compositions.
+The reconstructed witnesses match independent explicit optima.
+A weighted three-leaf boundary example from \cite{base}
+recovers the 42 weighted-byte gain missed by pair-only
+grouping even though some individual candidate pairs lose.
+The separate analytical bound test confirms the inequalities
+on 20 inherited homogeneous profile/payload combinations and on 6,120
+admissible generated price/weighted-triple samples. These
+tests do not replace the proofs.
+
+The largest retained closure table size over the topology
+replays is 2,586 states. The maximum recorded operations
+per eight-profile topology batch is 4,874,845. Operations
+count candidate state convolutions and processed closure
+states, not arithmetic instructions. Local elapsed times
+compare eight separate Python solves to one C++ batch with
+process launch included, using Python 3.12.16 and GCC
+14.2.0 with \texttt{-O3 -std=c++17}. Both return the same
+eight answers. Three sequential timings per case are
+summarized by their medians. The managed Linux environment
+reports an AMD EPYC 9V74 processor. Other research work ran
+on the environment, and no exclusive-core, fixed-frequency
+or thermal controls were established.
+\begin{table}[ht]
+\centering\small
+\caption{Local timings of eight profiles from the reference run. The
+comparison includes language, compilation, batching and process overhead.}
+\begin{tabular}{lrrrrr}
+\toprule
+Map&Root&Recipients&Python (s)&C++ (s)&Ratio\\
+\midrule
+Abilene&0&10&0.00337&0.00412&0.82\\
+Geant2012&0&39&0.09404&0.00570&16.50\\
+Esnet&0&67&0.22062&0.00974&22.66\\
+Esnet&35&67&20.21429&0.20626&98.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+The small map is a negative result: subprocess overhead
+exceeds the computational gain. The other cases demonstrate
+that all objectives can be solved jointly much faster in this
+implementation. The ratio is not an isolated estimate of
+batching alone, and a single environment cannot establish
+that it will hold on other hardware.
+
+\subsection{Mixed profile controls}
+For each map's first sorted root, take its eight recipients with
+smallest numeric IDs, assign alternating ML-KEM-768 and
+ML-KEM-1024 types and use the actual mixed profile sizes at
+4,096 and 63,000 payload bytes. These assignments are synthetic.
+All 18 runs check witnesses and independently enumerate the
+optimum. If both profile types belong to one disclosure policy
+and all compositions up to three are allowed, the mixed
+planner strictly improves on separately optimized profile
+subsets in 17 of 18 instances. For example, on Abilene with
+4,096-byte payloads, split profiles save 19,371 byte-hops
+and the mixed optimum saves 27,330. Geant2012 at the same
+payload has no positive savings under either choice.
+No type is changed and no policy permission is inferred.
+For a required separate-profile policy the split result is
+the applicable optimum. The mixed reference solver is not
+benchmarked for the full 67-recipient population, and its
+16-dimensional state space is a consequential limit.
+
+\section{Implications and remaining limits}
+The extra member per view can be worth more bandwidth on
+larger objects, but the increase also expands the list of
+identifiers disclosed to each recipient. Under a fixed cap and
+known tree, exact optimization gives a concrete comparison
+for permitted designs. For homogeneous triple-size plans,
+one can first evaluate $M$ and the sharp factor $\alpha$
+from actual encoded lengths. When all pair gains
+are zero under the theorem hypotheses, there cannot be a
+profitable triple. When pair gains are positive, the exact
+count-vector DP measures the further possible gain.
+When records have a different policy or representation,
+measure that representation before relying on either bound.
+A general per-identity policy can instead use the explicit
+subset solver, or a validated optimization formulation that
+contains exactly the permitted groups. The cap-three
+recurrence does not solve that unrestricted policy problem.
+
+The older paper's ideal split-transport comparison remains
+important. Replicating a whole envelope is often costly
+relative to replicating a bulk ciphertext once and serving
+separate small key-record objects. The decision here is
+conditional on whole immutable object replication.
+The 63,000-byte example spans multiple ordinary transport
+packets. We use total encoded object bytes rather than
+modeling those packets. Path weights, per-hop segmentation,
+retry rates, caching and subscriber churn can change the
+ranking. A measured implementation with the real authorized
+application, delivery trees and client behavior is a future
+operational study. We have not exercised live systems.
+
+\section{Reproducibility and attribution}
+The artifact directory includes code, reference outputs,
+source and bibliography. It uses the sibling public
+\texttt{tree-views} project data and measured table at the
+pinned commit cited below. Neither private keys nor new
+downloads are needed when both directories are present.
+The README gives commands for the standard-library Python
+planner, C++ batch version, independent solver,
+mixed witness tests and analytical bound checks.
+MIT applies to the original code only. The prior network
+extracts remain subject to the dataset attribution.
+This is a theoretical and offline experimental contribution,
+not a certification, threat analysis, or a new cryptographic
+primitive.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{base} E. Uribe. When Should ML-KEM Recipients Share a Delivery
+Tree? Working paper, 24 December 2026.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/90368125a3a14c8c19e7c29d10fe09ee0c396b18/tree-views}{Version-pinned artifact}.
+\bibitem{kem} RFC 9936. Use of ML-KEM in the Cryptographic Message
+Syntax (CMS), March 2026. \href{https://www.rfc-editor.org/rfc/rfc9936.html}{Standard}.
+\bibitem{ori} RFC 9629. Using Key Encapsulation Mechanism (KEM)
+Algorithms in the Cryptographic Message Syntax (CMS), 2024.
+\href{https://www.rfc-editor.org/rfc/rfc9629.html}{Standard}.
+\bibitem{fleet} S. Liu, W. Huang and H. Ma. An effective genetic
+algorithm for the fleet size and mix vehicle routing problems.
+Transportation Research E 45, 434--445, 2009.
+\doi{10.1016/j.tre.2008.10.003}.
+\bibitem{xcast} W.-K. Jia, G.-H. Liu and Y.-C. Chen. Topology-aware
+optimal subgrouping and subscheduling for generalized explicit
+multicasting on Internet. IEEE Systems Journal 11(4), 2325--2336,
+2017. \doi{10.1109/JSYST.2015.2430849}.
+\bibitem{cw} G. Clarke and J. W. Wright. Scheduling of vehicles
+from a central depot to a number of delivery points. Operations
+Research, 1964. \doi{10.1287/opre.12.4.568}.
+\bibitem{hm} R. Hassin and J. Monnot. The maximum saving partition
+problem. Operations Research Letters 33, 242--248, 2005.
+\doi{10.1016/j.orl.2004.07.007}.
+\bibitem{jay} A. Jayaprakash and M. R. Salavatipour. Approximation
+Schemes for Capacitated Vehicle Routing on Graphs of Bounded Treewidth,
+Bounded Doubling, or Highway Dimension. SODA 2022, 877--893.
+\doi{10.1137/1.9781611977073.37}.
+\bibitem{mathieu} C. Mathieu and H. Zhou. A PTAS for Capacitated
+Vehicle Routing on Trees. ICALP 2022.
+\doi{10.4230/LIPIcs.ICALP.2022.95}.
+\bibitem{mm} H. Wang et al. mmCipher: Batching Post-Quantum Public Key
+Encryption Made Bandwidth-Optimal. USENIX Security, 2026.
+\href{https://www.usenix.org/conference/usenixsecurity26/presentation/wang-hongxiao}{Paper}.
+\bibitem{zoo} S. Knight, H. X. Nguyen, N. Falkner, R. Bowden and
+M. Roughan. The Internet Topology Zoo. IEEE JSAC 29(9), 1765--1775,
+2011. \doi{10.1109/JSAC.2011.111002}.
+\href{https://github.com/mroughan/InternetTopologyZoo/tree/51118849b99534f01010d885d66321433a7eef9e/graphml}{Pinned graph source}, CC BY 4.0.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,480 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Post-quantum signing and evidence}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\rfc}[1]{\href{https://www.rfc-editor.org/rfc/rfc#1.html}{RFC #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\setlength{\emergencystretch}{2em}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+
+\hypersetup{pdftitle={How Many HSS Subtrees Must Survive?}}
+\title{\bfseries How Many HSS Subtrees Must Survive?\\[6pt]\large Least-majorized signing reserves for nested authority pools}
+\begin{document}
+\maketitle
+\begin{abstract}
+Stateful hash-based signature systems have finite signing budgets.
+A distributed HSS root can certify multiple subordinate trees in
+separate hardware modules, but each certification consumes a finite
+upper-level signing position. Independently reserving capacity for
+each authorized product can consume unnecessary positions.
+
+We prove that for laminar authority pools and a fixed number of
+possible module losses before service, a single integral allocation
+minimizes every prefix sum of the largest module allocations
+simultaneously. The proof combines capacitated Hall conditions with
+discrete water-filling under weak majorization. The recursive
+algorithm avoids enumeration of failure patterns and minimizes the
+total number of subordinate roots. A published release-asset
+inventory of 480 units supplies counts for a hypothetical 18-module
+system. With 32 positions per subtree and two possible module losses,
+the exact reserve is 21 subordinate roots versus 37 under separate
+per-class allocation. An offline reference implementation verifies
+70 HSS signatures and confirms transitions at 32 leaves.
+The outage, authorization and demand models are hypothetical.
+Neither the implementation nor this calculation is a hardware
+state-management certification.
+\end{abstract}
+
+\section{Why an upper-level budget matters}
+The HSS scheme in \rfc{8554} combines LMS trees. Each LMS
+signature consumes a distinct one-time position. A top-level LMS
+signature can authenticate a subordinate tree's public key, and
+the subordinate signs messages with its own positions \cite{lms}.
+NIST SP 800-208 discusses distributing the two levels across
+hardware cryptographic modules without exporting secrets \cite{nist}.
+September 2026 state-management guidance \rfc{10033}, Section 5.2,
+discusses the same architecture and its limitations \cite{state}.
+In particular, loss of the upper signing module makes already
+authorized subordinate trees a finite remaining resource.
+
+A root of height five has $2^5=32$ positions. Each fresh subordinate
+tree of height five grants at most another 32 message signatures.
+Authorizing an unnecessary tree consumes a root position even
+if that tree signs nothing. A shortage can leave an allocation
+unable to serve a required class after a device loss.
+
+The question is provisioning before a service period. A root
+authorizes fresh, independent subordinate trees. A permitted set
+of modules may fail before service starts. Surviving modules
+must have enough unused positions to complete every stipulated
+message. Assignment can depend on which devices failed. The
+planner never resets, duplicates, exports or repairs signing
+state. A root position that has already been used is unavailable
+regardless of the outcome of its provisioning attempt.
+
+\subsection{Relationship to established work}
+Distributed multi-trees, redundant public keys and state reservation
+are established designs in SP 800-208 and RFC 10033. RFC 9802
+specifies HSS and XMSS in Internet X.509 PKI \cite{x509}.
+RFC 9958 discusses the engineering choices for post-quantum
+signature schemes \cite{pqc}. This article adds a particular sizing
+result for nested policy scopes.
+
+Water-filling and least-majorized allocations are longstanding
+mathematical tools. Frank and Murota characterize balanced points
+for integral base-polyhedra \cite{frank}. Recent research on online
+divisible resources \cite{water} uses majorization for minimax
+guarantees. Our allocations have variable total, integer subtree
+units and constraints on the sum remaining after the largest $f$
+entries are removed from each scope. The contribution here is the
+constructive closure of this robust laminar system under least
+weak majorization. We do not assert priority for water-filling,
+hierarchical allocation or the general optimization problem.
+
+\section{Model and security constraints}
+There are $n$ subordinate devices, with $x_i\in\mathbb{Z}_{\ge0}$
+fresh subordinate trees assigned to device $i$. All subordinate
+trees have fixed height $h$, yielding $H=2^h$ usable message
+positions. A policy scope is a set of devices. The family of
+scopes is laminar: two are disjoint or one contains the other.
+Equivalently, scopes form a rooted tree with devices at leaves.
+Insert missing singleton scopes with zero local demand. The root
+includes all devices. A request at an internal node may be
+assigned anywhere below it. Let $d_v$ denote the messages
+restricted to scope $v$ but otherwise interchangeable among its
+devices. Define
+\[
+ D_v=d_v+\sum_{w\ {\rm child\ of}\ v}D_w,\quad
+ R_v=\lceil D_v/H\rceil,\quad n_v=|v|.
+\]
+Any set of at most $f$ devices may become unavailable before the
+period starts. Each message requires its own distinct unused
+position. Failed-device capacity is lost. We assume no recovery,
+transfers or new authorizations during service, and no within-period
+deadlines or throughput constraints.
+
+The hierarchy is an operational policy. An HSS signature by a
+subordinate tree may be cryptographically valid under the root
+regardless of which product was signed. The implementation must
+enforce an authorized module and scope before signing. Spare
+positions give no permission to sign otherwise unauthorized products.
+A scope of at most $f$ devices with positive demand cannot
+guarantee service.
+
+Write $s_k(x)$ for the sum of the $k$ largest entries, $s_0=0$.
+For length $n$ define $B_f(x)=s_n(x)-s_{\min(f,n)}(x)$, the
+sum remaining after removing the largest $\min(f,n)$ entries.
+\begin{theorem}[Exact robust capacity conditions]\label{th:hall}
+An allocation $x$ serves all permitted outages exactly when
+\[
+ B_f(x|_v)\ge R_v\quad\text{for every scope }v.
+\]
+\end{theorem}
+\begin{proof}
+For a fixed failed set, all messages in the subtree of $v$ have
+eligible surviving devices only in $v$. Their surviving capacity
+must be at least $D_v$. For sufficiency assign messages from the
+leaves upward. Once the children have fulfilled their demands,
+the total remaining capacity below $v$ is enough for its local
+demand. Every remaining position may serve any local message.
+This integral construction specializes capacitated Hall feasibility
+to nested scopes.
+
+Minimize the surviving sum in $v$ over failures. Deleting its
+largest $\min(f,n_v)$ allocations attains the worst case. Hence
+the inequality for each scope is $H B_f(x|_v)\ge D_v$, equivalent
+to the displayed integer inequality. Different scopes may have
+different worst outages, but the guarantee is for every failed
+set. The simultaneous inequalities are exact.
+\end{proof}
+
+A mixed-integer optimization can instantiate a constraint for
+each scope and each failed subset. If $f\le n_v$ this involves
+$\binom{n_v}{f}$ constraints at that scope. Balancing capacities
+plainly improves a single scope. The difficulty in avoiding such
+enumeration lies in preserving the guarantees of nested scopes.
+
+\section{A stronger optimality criterion}
+For equal-length vectors $x,y$ write $x\preceq_w y$ if
+$s_k(x)\le s_k(y)$ for every $k$. Equal totals are not required.
+An allocation least in this relation minimizes the total,
+the maximum individual reserve and the aggregate of the $k$
+largest allocations for every $k$.
+
+Let $W_t(x)$ be the result of raising the smallest entries of
+the integer vector $x$ one unit at a time until the total equals
+$t\ge s_n(x)$, using a fixed tie order. Equivalently find the
+largest integer $q$ with $\sum_i\max(x_i,q)\le t$.
+Raise entries below $q$ to $q$, then raise enough entries equal
+to $q$ by one. The sorted result is independent of tie choices.
+
+\begin{lemma}[Extension under weak majorization]\label{lem:water}
+If $x\preceq_w z$ and $t=s_n(z)$ then $W_t(x)\preceq_w z$.
+Furthermore $W_t(x)$ is nondecreasing coordinatewise in $t$
+with consistent tie choices.
+\end{lemma}
+\begin{proof}
+Fix the water level $q$ and let $p$ count original entries
+strictly above $q$. The largest $p$ components of $W_t(x)$ can
+be taken to be these unchanged components, even when raised ones
+tie them. Their sum is $s_p(x)$. For $k\le p$ the desired
+inequalities follow immediately.
+
+The remaining $m=n-p$ entries are balanced integers, each $q$
+or $q+1$. Write $B=s_p(x)$. For $k=p+j$ the top-$k$ sum is
+$B+\phi_{m,j}(t-B)$ where
+\[
+ \phi_{m,j}(v)=j\lfloor v/m\rfloor+\min(j,v\bmod m).
+\]
+This is the least top-$j$ sum of $m$ nonnegative integers of
+total $v$. Replacing two entries differing by at least two
+with entries one unit closer together cannot increase the sum
+of the largest $j$, and repetition terminates at a balanced
+vector. Let $B'=s_p(z)\ge B$. The tail of $z$ has sum $t-B'$,
+so its top-$j$ sum is at least $\phi_{m,j}(t-B')$.
+The integer function $u+\phi_{m,j}(t-u)$ is nondecreasing in
+$u$, since each decrease by one in the argument of $\phi$
+reduces $\phi$ by at most one. This proves the required inequality.
+If $p=n$ the first argument suffices. Successive unit increases
+prove the second assertion.
+\end{proof}
+\begin{lemma}[Disjoint concatenation]\label{lem:concat}
+If each $x^{(v)}\preceq_w y^{(v)}$, their concatenations satisfy
+the same relation.
+\end{lemma}
+\begin{proof}
+The top-$k$ sum of the concatenation is the maximum over
+distributions $k=\sum_v k_v$ of the sums of the top-$k_v$
+components. Every candidate for $x$ is bounded by the
+corresponding candidate for $y$.
+\end{proof}
+\begin{theorem}[Simultaneously least reserves]\label{th:least}
+Suppose no scope with $n_v\le f$ has $R_v>0$. The following
+recursive rule gives a feasible integer allocation least under
+weak majorization among all feasible allocations.
+
+At a leaf start with the zero vector of length one. At an
+internal node concatenate the vectors returned by its children
+to form $x$. Find the smallest $t\ge s_{n_v}(x)$ such that
+$B_f(W_t(x))\ge R_v$, and return $W_t(x)$.
+\end{theorem}
+\begin{proof}
+Increasing any entry preserves every previously met capacity
+inequality. If $n_v>f$, raising every entry to at least
+$\lceil R_v/(n_v-f)\rceil$ establishes the node constraint.
+If $n_v\le f$, the zero requirement is already met. Thus the
+procedure is well defined and returns a feasible vector.
+
+Induct on the scope tree. Let $z$ be any feasible allocation
+within the subtree rooted at $v$. At a leaf, initial $x=0$
+is no greater than $z$. Otherwise induction and
+Lemma~\ref{lem:concat} give $x\preceq_w z$.
+Let $T=s_{n_v}(z)$. Lemma~\ref{lem:water} gives
+$W_T(x)\preceq_w z$. Since the totals agree, subtracting
+the inequality for $s_{\min(f,n_v)}$ from them implies
+$B_f(W_T(x))\ge B_f(z)\ge R_v$. Therefore $T$ is eligible
+for the node procedure and $t\le T$. Coordinatewise monotonicity
+and transitivity imply $W_t(x)\preceq_w z$. This holds against
+every feasible $z$, completing the induction.
+\end{proof}
+
+\paragraph{Corollaries.}
+The returned allocation minimizes any fixed nonnegative
+weighted sum of ordered prefix sums. It also minimizes the sum
+of any common nondecreasing convex cost on module tree counts.
+Such an integer cost decomposes into a linear term with
+nonnegative slope and nonnegative multiples of $(x-a)_+$,
+and $\sum_i(x_i-a)_+=\max_k(s_k(x)-ka)$. This statement
+does not cover module-specific prices or heterogeneous tree
+capacities. The least labeled allocation need not be unique.
+
+For a flat scope with $n>f$, the minimum reserve is
+\[
+ R+f\lceil R/(n-f)\rceil.
+\]
+The largest of the smallest $n-f$ positions must be at least
+the ceiling. Assigning each of the $f$ larger positions that
+value and balancing the remaining $n-f$ to sum $R$ achieves
+the bound. A flat pool may be cheaper but replacing nested
+scopes with a flat pool allows extra signing authority.
+It is only a lower bound.
+
+\paragraph{Computation.}
+At each node binary search for the total between $s_{n_v}(x)$
+and $\sum_i\max(x_i,\lceil R_v/(n_v-f)\rceil)$,\allowbreak{} handling zero
+requirements separately. Adding trees never reduces $B_f$.
+Each candidate uses binary search on the water level and a
+sort for the top-$f$ entries. For an upper bound $U$ on totals,
+the algorithm uses
+\[O\left(\sum_v n_v(\log^2(U+2)+\log(U+2)\log(n_v+1))\right)\]
+arithmetic operations, with polynomial bit complexity. It avoids the
+combinatorial enumeration of failure sets.
+
+
+\section{Consequences and limits}
+Suppose a division has two product teams with two devices each,
+each requiring $H$ messages, plus $2H$ division-wide messages.
+One device may fail. Separate reservations require two trees per
+team and three for the division-wide demand, giving seven.
+The joint optimum is six. Starting with one tree on each device,
+raise two entries to two. Worst remaining allocation is
+$1+1+2=4$ trees, satisfying the total requirement, and each
+product team still has at least one tree after a loss.
+
+\paragraph{Nonlaminar control.}
+Checking each individual scope fails for overlapping scopes.
+Three devices $a,b,c$ have one position each. Two jobs may use
+$\{a,b\}$ and two jobs may use $\{b,c\}$. Each scope has two
+positions, yet the four jobs together have only three positions.
+General policy graphs require full capacitated Hall feasibility
+or flow separation. The recursive proof relies on nesting.
+
+\paragraph{Failure before service only.}
+The period starts with full allocations. The theorem does not
+certify an online policy which spends positions while outages
+arrive. An already partially spent tree contributes a different
+capacity, and two such trees cannot be rounded up to fresh units.
+Throughput, site-correlated failures beyond the declared allowance,
+root-module failure during provisioning, HSM-specific capacity
+limits, and policies requiring distinct independent approvers
+all exceed the model. The calculation is a separate planning
+step and cannot replace secure state management.
+
+\section{Local cryptographic control}
+We built the unmodified public Cisco \texttt{hash-sigs} demo
+at revision
+\texttt{77688282}\allowbreak\texttt{cbfc0070}\allowbreak\texttt{f5355efe}\allowbreak\texttt{ae8d2ea2}\allowbreak\texttt{f57b9168} \cite{cisco}
+with GCC and OpenSSL 3.5.10. Upstream software retains
+its own license. We use the demo with disposable synthetic
+keys. It is not an approved HSM and its demo entropy method is
+unsuitable for deployed credentials.
+
+A two-level height-five HSS fixture used SHA-256 LMOTS with
+$w=4$. The demo signed 70 distinct synthetic messages in one
+sequential invocation and verified each signature with its
+public key. The test wrapper parsed the public indices and
+verified the sequence of root and subordinate positions.
+The counts are 32, 32 and 6 under three root certifications.
+No private key is in the published artifact.
+
+RFC 8554's LMOTS SHA-256 $n=32,w=4$ uses $p=67$. A raw
+LMS signature occupies $4+4+32+67(32)+4+5(32)=2348$
+bytes. An embedded child public key occupies 56 bytes.
+A two-level signature has an additional four-byte count.
+The observed length of each signature is
+$4+2(2348)+56=4756$ bytes.
+This demonstrates the accounting and local size. It does
+not establish distributed hardware interoperability. Under
+this fixed profile raising the upper height from 5 to
+10 adds 160 authentication-path bytes to each raw signature.
+
+\section{Replay using public release-asset counts}
+On 24 December 2026 we collected the first 30 entries returned
+by the GitHub release-list endpoint for each repository, or fewer
+if fewer were returned. We retain only entries not marked
+draft or prerelease. Attached asset counts are public metadata,
+not counts of verified signatures or future signing demand.
+The artifact retains release IDs and links. No release files
+were downloaded and we do not claim the named projects use HSS.
+
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule
+Repository & Attached assets in sample\\
+\midrule
+zephyrproject-rtos/zephyr &11\\
+tianocore/edk2 &70\\
+FreeRTOS/FreeRTOS &12\\
+raspberrypi/firmware &20\\
+espressif/esp-idf &24\\
+openssl/openssl &100\\
+curl/curl &243\\
+\midrule
+Total &480\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+We map the five firmware projects to hypothetical scopes.
+Zephyr, FreeRTOS and ESP-IDF each have four devices below
+a 12-device division. EDK2 and Raspberry Pi each have three
+below a 6-device division. The 100 OpenSSL asset observations
+become division-wide demands in the first division and the
+243 curl observations become all-device demands. These are
+synthetic policy choices unrelated to the actual signing
+authority of those projects. Request one signature per asset,
+then multiply the counts together by 4, 16 and 64 in controls.
+
+Compare the exact nested optimum, separately allocated
+per-node reserves sized optimally for each local class, a
+uniform allocation giving every device the optimum's maximum
+individual allocation, and a flat scope with the same total
+demand. The uniform baseline is minimum among uniform
+allocations by Theorem~\ref{th:least}. Only the flat lower
+bound relaxes the declared policy.
+
+\begin{table}[ht]
+\centering\small
+\caption{Fresh root positions for height-five subordinate trees.
+Demand is modeled from 480 release assets.}
+\begin{tabular}{rrrrrr}
+\toprule
+Multiplier & Losses & Optimum & Per-class & Uniform & Flat\\
+\midrule
+1&0&15&19&18&15\\
+1&1&17&27&36&16\\
+1&2&21&37&54&17\\
+4&0&60&63&72&60\\
+4&1&65&77&90&64\\
+4&2&78&103&162&68\\
+16&0&240&241&252&240\\
+16&1&258&285&324&255\\
+16&2&310&381&630&270\\
+64&0&960&960&972&960\\
+64&1&1030&1130&1260&1017\\
+64&2&1240&1516&2520&1080\\
+\bottomrule
+\end{tabular}
+\end{table}
+In the two-loss case at multiplier one, the per-class method
+needs 37 positions while the nested optimum needs 21.
+The reduction is $16/37=43.24\%$. An assumed root with
+32 fresh positions can fit the exact allocation but cannot
+fit the separate one. In that example the latter needs
+a larger upper tree if no other approved provisioning option
+exists. If more than eleven root positions have already been
+spent, reserved or abandoned, the fresh-plan conclusion no
+longer follows.
+
+At larger multipliers, rounding overhead can be smaller.
+At multiplier 64 without losses both nested and per-class
+reserves use 960 positions. At the same multiplier with two
+losses the flat relaxation underestimates need by 160 upper
+positions. This is a cost of the model's authority constraints
+and does not justify removing them.
+
+For height-ten subordinate trees there are 1,024 positions
+per fresh tree. At multiplier one, two losses require 15
+subordinate trees in the nested plan versus 21 separate.
+At multiplier 64, one loss requires 33 versus 43, while
+the unauthorized flat calculation needs 32. Subordinate
+height also affects signature byte cost, key-generation work
+and state-management overhead. We infer no preferred
+cryptographic parameters from capacity alone.
+
+\section{Reproducibility and audit}
+The test code enumerates small laminar allocations and checks
+every ordered top-prefix sum. In 360 seeded trees, 251 are
+feasible and 109 have an inherently unsatisfiable scope.
+It checked 140,290 candidate allocation vectors and 34,907
+cases with explicit job-to-survivor assignment enumeration.
+The separate equal-total water-filling test checks 17,539
+weak-majorization extensions. Finite tests use small integer
+leaf capacities, including non-LMS capacities. A separate
+SciPy mixed-integer program enumerates all outage constraints
+and agrees on all 24 replay objectives. Its zero requested
+relative gap is a numerical cross-check of the proved integer
+algorithm.
+
+The code is in the
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/hss-reserve}{project directory}.
+The planner, test oracle and replay need Python 3.12 with
+assertions enabled. The optional numerical check uses NumPy
+and SciPy. The HSS control uses a separately acquired pinned
+upstream demo. The README supplies versions and commands.
+
+\paragraph{Conclusion.}
+Operators who have chosen HSS and can justify a fixed family
+of nested authority pools may size an upper root with a proof
+of optimal lower-tree allocation for a declared outage contract.
+The most important missing measurements are real authorized
+signing demand, already spent upper-level indices and
+time-dependent device availability. Until those inputs are
+available the numerical replay remains a planning example.
+
+\begin{thebibliography}{99}
+\bibitem{lms} D. McGrew, M. Curcio and S. Fluhrer. Leighton-Micali
+Hash-Based Signatures. \rfc{8554}, 2019, Sections 5--6.
+\bibitem{nist} D. Cooper et al. Recommendation for Stateful
+Hash-Based Signature Schemes. NIST SP 800-208, 2020,
+Sections 4 and 7. \doi{10.6028/NIST.SP.800-208}.
+\bibitem{state} Hash-Based Signatures: State and Backup Management.
+\rfc{10033}, September 2026, Section 5.2.
+\bibitem{x509} Use of the HSS and XMSS Hash-Based Signature
+Algorithms in Internet X.509 Public Key Infrastructure.
+\rfc{9802}, 2025.
+\bibitem{pqc} Post-Quantum Cryptography for Engineers.
+\rfc{9958}, 2026, Section 10.3.
+\bibitem{frank} A. Frank and K. Murota. Decreasing Minimization
+on M-convex Sets: Background and Structures. 2020.
+\href{https://arxiv.org/abs/2007.09616}{arXiv:2007.09616}.
+\bibitem{water} S. Banerjee, R. N. Deo-Campo Vuong and R. Kleinberg. Water-Filling is Universally Minimax Optimal.
+2026. \href{https://arxiv.org/abs/2603.26893}{arXiv:2603.26893}.
+\bibitem{cisco} Cisco Systems. \texttt{hash-sigs} implementation.
+\href{https://github.com/cisco/hash-sigs/tree/77688282cbfc0070f5355efeae8d2ea2f57b9168}{Pinned revision}.
+\bibitem{github} GitHub REST API, List releases.
+\href{https://docs.github.com/en/rest/releases/releases\#list-releases}{Endpoint documentation}.
+Retained requests and observations are listed in the data README.
+\end{thebibliography}
+\end{document}

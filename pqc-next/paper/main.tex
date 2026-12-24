@@ -1,0 +1,824 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.02in,headheight=15pt,headsep=17pt}
+\definecolor{ink}{HTML}{204C66}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={How Many Merkle Landmarks Must a Client Keep?},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Merkle Tree Certificate allocation}
+\fancyhead[R]{\small\color{ink}Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\opt}{\mathrm{OPT}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries How Many Merkle Landmarks\\Must a Client Keep?\\[5pt]
+\large Exact allocation under proof-depth, lifetime, and readiness limits}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Post-quantum certificate signatures are large. Merkle Tree Certificates (MTCs)
+can move repeated signature transmission into periodically distributed trusted
+subtree state. This creates a joint planning problem. A certification authority
+must bound the time until a new entry has a landmark, the number of active
+landmarks clients must retain, and the inclusion proof depth. We show that the
+two-subtree cover of the December 2026 MTC Internet-Draft has a simple exact
+maximum depth determined by one binary split. The predicate is hereditary
+under shortening the interval, even though a batch of a given length can have
+different depths at different log indices. These properties yield a sparse
+integer difference-constraint formulation with optimality and infeasibility
+certificates. The model permits finite-scenario robust calendars.
+
+We replay 112 published daily issuance counts with explicitly modeled
+intra-day arrivals and lifetimes. In a scaled scenario with ten-hour maximum
+allocation delay and a 22-hash proof budget, the best fixed cadence requires
+20 active landmarks and 337 allocations. An optimized irregular schedule needs
+16 and 240, respectively. A 34-edge negative cycle proves the 15-landmark cap
+infeasible. A local OpenSSL fixture verifies 258 raw ML-DSA signatures on
+synthetic subtree transcripts and 1,388 inclusion proofs. These are not
+production MTC measurements. The contribution concerns scheduling a published
+construction without relaxing expiry, revocation, or cosigner policy.
+\end{abstract}
+
+\section{Why landmark allocation matters}
+A directly signed certificate carries a digital signature. In the
+post-quantum setting that signature can require several kilobytes.
+The MTC work in progress in the IETF PLANTS group changes the representation
+of certificate authentication: the CA records certification statements
+in an append-only log. Cosigners certify log views, and an authenticating
+party supplies proof that its certificate is in a certified subtree
+\cite{mtc}. A standalone certificate includes the necessary cosignatures.
+A landmark-relative certificate can omit them when a relying party
+has already validated and retained the relevant landmark subtree roots.
+Cloudflare described implementing and trialing an MTC bootstrap CA
+in 2026 \cite{cloudflare}. The Chromium post-quantum authentication
+roadmap places these representations within a wider staged migration
+that includes negotiation of the supported signing and trust-anchor
+mechanisms \cite{chrome}.
+
+Replacing repeated signatures with hashes changes where costs arise.
+A CA has to allocate landmarks and clients have to retain trusted state
+for unexpired certificates. Section 6.4 of revision 09 of the MTC draft
+specifies an ordered landmark sequence and an expiry for each landmark.
+A more frequent allocation schedule can shorten the time until a
+certificate has a landmark-relative representation, while a more sparse
+schedule may reduce verifier state. A large interval between landmarks
+can also increase the number of sibling hashes needed in an inclusion
+proof. Section 6.4.2 recommends allocating at most once per fixed time
+interval and using a conservative expiry based on the CA's maximum
+certificate lifetime. It is already a credible engineering baseline.
+
+Here the question is a finite, auditable one. Given an ordered history or
+forecast of issuance times and expiry times, an allowed allocation calendar,
+a readiness bound, and a cap on active landmark count, can we certify
+whether every certificate can receive its landmark in time without
+exceeding a specified proof depth? If feasible, can we minimize the
+number of allocations? If infeasible, what compact calculation explains
+why the requested commitments cannot all be met?
+
+The study does not change how MTCs authenticate certificates. In
+particular, it does not recommend that clients trust a root without the
+required cosigner and consistency evidence. The IETF text is an active
+Internet-Draft dated 2 December 2026. Its semantics may change.
+All results refer to revision 09 \cite{mtc}.
+
+\subsection{Contribution and relationship to previous work}
+The optimization of consecutive-ones packing and covering constraints
+has established polynomial algorithms, including the shortest-path
+approaches of Hochbaum and Levin \cite{consec}. Difference constraints
+and negative-cycle detection are standard \cite{bellman}. Our
+contribution is identifying the specific interval property in the MTC
+geometry that makes the scheduling problem exactly reducible to that
+class. We do not claim to have originated these graph algorithms.
+The MTC draft itself describes the two-subtree interval cover and a
+convenient worst-case depth bound from the interval length. It also
+explains the fixed-cadence allocation tradeoff. We refine the length
+bound into a sharp maximum for each interval, show how the resulting
+admissibility condition remains hereditary, and combine it with
+readiness and active-state commitments. This produces optimality
+witnesses for irregular allocation schedules and robust variants.
+
+Existing work on certificate cache layouts and Merkle multiproofs
+often involves selecting cached hashes within an already fixed archive,
+or jointly answering multiple inclusion queries. In this study the
+log ordering and two-subtree cover are fixed by the proposed protocol.
+The decision is when to append a landmark. The expiry of that landmark
+applies to the entire prefix, including older entries.
+
+\section{The exact depth of the prescribed cover}
+\label{sec:depth}
+Leaf indices are zero-based integers. The log's Merkle Tree hash uses
+the prefix-recursive construction of Certificate Transparency
+\cite{ct}: a tree with $n>1$ leaves splits at the largest power of two
+strictly below $n$, and leaves have depth zero. The hash of an interior
+node is derived from its two children with domain separation.
+
+Consider the landmark interval $[s,e)$ between the previous landmark
+tree size $s$ and the next tree size $e$, with $s<e$. The draft covers this
+interval by two adjacent valid subtrees, the left one possibly covering
+extra preceding leaves. It allows the second to be empty for a
+singleton. For $e-s\ge2$, let $p$ be the largest bit position where
+the binary expansions of $s$ and $e-1$ differ, and let
+\[
+ m=2^p\left\lfloor\frac{e-1}{2^p}\right\rfloor.
+\]
+Then $s<m<e$. In the prescribed cover, $m$ is the split between
+the left and right subtree. The right subtree is $[m,e)$.
+The left is the least complete binary subtree ending at $m$
+that contains $s$.
+Define
+\[
+ H(s,e)=
+ \begin{cases}
+ 0,& e=s+1,\\
+ \left\lceil\log_2\max(m-s,e-m)\right\rceil,& e\ge s+2.
+ \end{cases}
+\]
+For integer $z\ge 1$, the integer $\lceil\log_2 z\rceil$ can be
+evaluated as the bit length of $z-1$. There is no floating-point
+threshold in the implementation.
+
+\begin{theorem}[Exact depth]
+$H(s,e)$ is exactly the greatest number of sibling hashes in an
+inclusion proof for any of the new entries $s,\ldots,e-1$ under
+the two-subtree construction of MTC draft-09.
+\end{theorem}
+\begin{proof}
+For a singleton the result is immediate. Otherwise the highest
+differing bit specifies the lowest common ancestor where the interval
+crosses between its children. Its right child begins at $m$.
+Since $m$ is a multiple of $2^p$ and $1\le m-s\le2^p$,
+a complete binary subtree of size
+$2^{\lceil\log_2(m-s)\rceil}$ ending at $m$ is aligned and contains
+$s$. No smaller complete subtree ending there contains $s$.
+It is the left subtree selected by Section 4.5.1. All leaves
+of this complete subtree have depth $\lceil\log_2(m-s)\rceil$,
+and the covered interval contains at least one.
+
+The right subtree contains $e-m$ leaves. The largest leaf depth
+in a prefix-recursive tree of $z$ leaves is $\lceil\log_2 z\rceil$.
+This follows by induction. If $z=1$, the depth is zero.
+If $z>1$, the left child is the complete tree of size
+$2^{\lceil\log_2 z\rceil-1}$, so its leaves attain the asserted
+depth in the whole tree. The right child is no larger than the left
+and induction bounds its depth from above. Every leaf in the right
+subtree lies in the new interval. Taking the larger of the two
+attained depths proves the result.
+\end{proof}
+
+\begin{lemma}[Hereditary depth]
+\label{lem:hereditary}
+If $[s',e')\subseteq[s,e)$ is nonempty, then
+$H(s',e')\le H(s,e)$.
+\end{lemma}
+\begin{proof}
+It suffices to show that increasing $e$ at fixed $s$ and decreasing
+$s$ at fixed $e$ cannot reduce the maximum depth.
+
+For fixed $s$, the highest differing bit can only increase as $e-1$
+moves to the right beyond its successive dyadic ranges. While that
+bit stays fixed, $m$ is fixed, and $e-m$ increases. When the bit
+increases, the new split $m'$ lies at or beyond the previous right
+endpoint $e$. Consequently $m'-s\ge e-s$, which dominates both
+old spans $m-s$ and $e-m$.
+
+For fixed $e$, moving $s$ to the left either holds $m$ fixed
+and increases $m-s$, or crosses a higher dyadic split. In the latter
+case the old interval lies entirely to the right of the new split
+$m'$, so $e-m'\ge e-s$, dominating both prior spans.
+A singleton has the least possible depth zero. Monotonicity in
+each operation implies the stated result.
+\end{proof}
+
+\paragraph{Why the length of an interval is not enough.}
+For a depth allowance $h$, put $B=2^h$. The exact predicate
+$H(s,e)\le h$ holds precisely when both spans are at most $B$
+(with the singleton convention). Thus the conservative
+$e-s\le B$ always suffices. The necessary $e-s\le2B$ does not
+generally suffice. For $h=2$, the interval $[0,8)$ has split $4$ and
+two spans of length $4$. Depth is two. The interval $[1,9)$
+has split $8$ and spans $7$ and $1$. Depth is three even though
+both intervals contain eight leaves. This is a planning distinction,
+not a weakness of the hash function.
+
+\begin{corollary}[Sharp saving from exact geometry]
+Suppose $N$ is a multiple of $2B$, all leaf indices begin at zero,
+one leaf arrives per epoch, every epoch is an allowed allocation
+time, the readiness allowance is at least $2B-1$, and no allocated
+landmark expires during the scheduling horizon.
+With exact depth budget $h$, the minimum number of landmarks is
+$N/(2B)$. Using the conservative count cap $B$ instead requires
+$N/B$.
+\end{corollary}
+\begin{proof}
+The necessary size bound $e-s\le2B$ gives the lower bound on
+allocations. Taking aligned consecutive blocks of length $2B$
+attains it because their two spans both have size $B$.
+The readiness condition covers all entries in each such block.
+The same argument with blocks of length $B$ gives the conservative
+optimum. All landmarks remain active, so the same factor of two
+holds for the peak active count.
+\end{proof}
+This tight example is deliberately favorable to alignment. It should
+not be substituted for measurements on variable issuance streams.
+
+\section{A finite allocation model}
+\label{sec:model}
+We consider a single new log with no existing active landmarks (landmark zero is inactive). In application the log must stay within the profile's tree-size limit, $2^{48}-1$ in draft-09; all replay counts do.
+Let distinct ordered arrival times $a_1<\cdots<a_q$ represent
+buckets of $c_i\ge1$ entries. Let $v_i>a_i$ be the largest
+notAfter value among the entries in bucket $i$. The cumulative
+log size is
+\[
+ C(t)=\sum_{i:a_i\le t}c_i.
+\]
+A candidate allocation at time $t$ uses the entire known log size
+$C(t)$. It must strictly increase the tree size from the previous
+selected allocation. We assume all arrivals at an equal time are
+visible before an allocation at that time. At deployment granularity,
+an operator can add a tighter list of allowed times or separately
+model the processing delay before a checkpoint is ready.
+
+The draft requires each landmark expiry to cover every entry
+in its prefix. The earliest expiry permitted by the stated rule for a particular
+candidate in our schedule (under this model of known notAfter values)
+is
+\[
+ E(t)=\max_{i:a_i\le t}v_i.
+\]
+It is nondecreasing. Choosing an expiry later than this cannot improve
+feasibility if every other cost and constraint stays fixed. We study
+also the fixed-lifetime rule $E(t)=t+L$, where $L$ is an upper
+bound on the certificate lifetime. This choice respects the prefix
+condition in the model because $a_i\le t$.
+
+Let $t_1<\cdots<t_n$ be the finite set of potential landmark times,
+none earlier than the first arrival. A selected time $t_j$ is active
+on the half-open interval $[t_j,E(t_j))$. This convention treats a
+landmark as expired exactly at its expiry boundary. A policy using
+a different timestamp granularity or inclusive endpoint needs to
+change the event comparisons accordingly.
+At every time require at most $K$ active landmarks. Require every
+entry to belong to its first covering landmark within time $W$ after
+issuance. This is the allocation waiting limit, separate from
+cosigner validation, client propagation and distribution delay.
+To make it a useful availability metric, applications must choose a
+bound below their certificate lifetime. Finally require every
+landmark interval to have depth at most $h$ or use a conservative
+maximum of $B$ new entries instead.
+
+A relying party can retain up to two SHA-256 subtree roots for every
+active landmark in the prescribed representation. Counting two
+32-byte slots per landmark gives an upper bound of $64K$ bytes
+of roots, excluding identifiers, expiry information, signatures,
+proofs, revocation state and implementation storage overhead. Our
+budget concerns landmark count. It does not assert a measured memory
+allocation.
+
+\section{Reduction to interval constraints}
+\label{sec:reduction}
+Let $x_j\in\{0,1\}$ denote selection of time $t_j$. Every
+constraint can be expressed as a bound on the sum of selections in
+a contiguous range of candidate positions. We list them in terms
+of sets of times, which become intervals on the sorted candidate list.
+
+\paragraph{Readiness.}
+For each arrival bucket, impose
+\[
+ \sum_{j:a_i\le t_j\le a_i+W} x_j \ge 1.
+\]
+A selected time in this range necessarily covers the bucket,
+and the first selected covering time is no later. Conversely no
+selection by the deadline violates its waiting commitment.
+
+\paragraph{Strictly increasing landmarks.}
+For each maximal block of candidate times with the identical value
+of $C(t_j)$, require its sum of selections to be at most one.
+The blocks are contiguous because the issuance prefix is nondecreasing.
+All candidates include some issued entry. Selecting times from distinct
+blocks in order gives strictly increasing landmark sizes.
+
+\paragraph{Active-state budget.}
+The active landmark count can increase only when a landmark is
+allocated. It is enough to impose a cap at every candidate time $t_r$.
+It is
+\[
+ \sum_{j\le r:\ E(t_j)>t_r} x_j \le K .
+\]
+Since $E(t_j)$ is nondecreasing in $j$, this range is a suffix
+of candidate positions $1,\ldots,r$. Empty ranges impose no
+restriction for $K\ge0$. A candidate's expiry may already have
+passed in a general mathematical instance, but real readiness
+requirements must account for expiry. The workload in Section
+\ref{sec:experiment} chooses $W$ well below the earliest certificate
+lifetime.
+
+\paragraph{Exact depth budget.}
+Write $P_i=\sum_{l\le i}c_l$, with $P_0=0$. For each bucket $i$,
+find the first bucket $j\ge i$ for which
+\[
+ H(P_{i-1},P_j)>h.
+\]
+By Lemma~\ref{lem:hereditary} this first bad endpoint can be found
+by binary search. If no such endpoint exists, this $i$ gives no
+constraint. Otherwise require
+\[
+ \sum_{r:a_i\le t_r<a_j} x_r\ge1. \tag{1}
+\]
+The strict upper endpoint is essential. Allocation at $a_j$ includes
+entries arriving then and does not separate them from bucket $i$.
+
+\begin{lemma}[Proof-bound equivalence]
+Under the readiness and increasing-tree-size rules, (1) for all
+bad endpoints is equivalent to requiring depth at most $h$
+for every landmark interval.
+\end{lemma}
+\begin{proof}
+If a schedule has a landmark interval of excessive depth, its first
+new entry is the first entry of some bucket $i$ (allocations never
+divide equal-time buckets). Its last bucket is $k\ge i$. Therefore
+the first bad endpoint $j$ exists with $j\le k$. There was no
+allocation between the first entry of bucket $i$ and the arrival
+of bucket $j$. This violates (1).
+
+Conversely, if a schedule violates (1), the entries in buckets
+$i$ through $j$ lie in one landmark interval. Readiness guarantees
+they are all eventually covered. This interval contains
+$[P_{i-1},P_j)$, whose depth exceeds $h$. Its own depth is
+at least as large by the hereditary lemma. Hence the schedule
+violates the depth budget.
+\end{proof}
+In particular, when $j=i$, (1) is impossible. The entries issued
+at one tied timestamp cannot all be covered at the requested depth
+unless their own interval fits.
+
+Exactly the same argument treats the conservative count cap.
+For each $i$ replace the first bad endpoint by the smallest $j$
+with $P_j-P_{i-1}>B$. A binary search on cumulative counts finds it.
+A bound on the number of entries is sufficient for the depth budget
+when $B=2^h$. It is a stronger restriction than necessary for this
+cover geometry.
+
+\paragraph{Equivalence of the complete system.}
+All constraints are necessary for the selected schedule. The
+preceding arguments also prove sufficiency: the selected times
+produce an increasing landmark sequence; all entries are included
+by the specified first-cover delay, each allocation's expiry is
+permitted, all intervals respect the chosen proof bound, and the
+state budget holds forever. No additional ordering assumption on
+the certificate expiries is needed, since the prefix maximum
+already enforces it.
+
+\section{An optimality certificate without integer search}
+\label{sec:graph}
+Set $y_0=0$ and $y_j=\sum_{r=1}^{j}x_r$. Every interval bound on
+candidate indices $l+1,\ldots,r$ is now a difference constraint:
+\[
+ \begin{array}{lr}
+ \sum_{j=l+1}^r x_j\le k
+   & y_r-y_l\le k,\\
+ \sum_{j=l+1}^r x_j\ge k
+   & y_l-y_r\le -k.
+ \end{array}
+\]
+Include $0\le y_j-y_{j-1}\le1$ for each candidate. A difference
+constraint $y_v-y_u\le b$ is a directed edge $u\to v$ of
+integer weight $b$. Empty required intervals become negative
+self-loops. All edge labels can retain their original policy semantics.
+
+\begin{theorem}[Feasibility and minimum number]
+\label{thm:optimal}
+The landmark planning problem is feasible if and only if its
+difference-constraint graph has no negative-weight directed cycle.
+In the feasible case, let $d(j)$ be the shortest-path distance
+from vertex $n$ to vertex $j$. Then
+\[
+ y_j=d(j)-d(0)
+\]
+defines an optimal integral landmark schedule, with exactly
+$-d(0)$ allocations.
+\end{theorem}
+\begin{proof}
+For any feasible schedule, summing inequalities around a directed
+cycle gives $0\le$ its total edge weight. A negative cycle is thus
+an explicit certificate of infeasibility.
+
+Every vertex is reachable from vertex $n$ via backward edges
+from the binary-increment constraints. If there is no negative
+cycle, all shortest-path distances are finite, integer, and obey
+$d(v)\le d(u)+b$ on every directed edge. Subtracting the common
+constant $d(0)$ preserves all edge inequalities and fixes $y_0=0$.
+The binary constraints and integrality force every increment
+$y_j-y_{j-1}$ to be either zero or one. The equivalence established
+above makes these increments a valid schedule.
+
+For any feasible schedule, summing edge inequalities along a
+shortest path from $n$ to $0$ gives
+$y_0-y_n\le d(0)$. Therefore $y_n\ge-d(0)$.
+But $d(n)=0$ when there is no negative cycle, so the constructed
+schedule attains equality. This proves optimality.
+\end{proof}
+
+The graph has $n+1$ vertices, and $O(n+q)$ edges (binary,
+same-size, waiting, state, and proof constraints).
+Building it costs $O((n+q)\log(n+q))$ with binary searches
+on ordered arrays. The standard Bellman--Ford relaxation with
+integer weights takes $O(n(n+q))$ time and $O(n+q)$ space.
+The supplied implementation uses early stopping on a pass with no
+updates. It produces either a potential vector or a list of edges
+forming a negative cycle. A separate shortest path of tight
+inequalities can certify minimum allocation count. Checking that
+path, and the validity of the schedule by direct replay, is simpler
+than rerunning the optimization.
+
+\subsection{A dual bound on active state}
+Only the edges for active state have weights depending on $K$.
+For a directed cycle $\gamma$, write its weight as
+$A_\gamma K+C_\gamma$, where $A_\gamma$ is the number of active
+state edges on it and $C_\gamma$ is independent of $K$. If there is
+a cycle with $A_\gamma=0$ and $C_\gamma<0$, no active budget is large
+enough. Otherwise feasibility at integer $K\ge0$ requires exactly
+\[
+ K\ge
+ \max\left\{0,\,
+ \max_{\gamma:A_\gamma>0}
+ \left\lceil\frac{-C_\gamma}{A_\gamma}\right\rceil
+ \right\}. \tag{2}
+\]
+The necessity and sufficiency follow directly from the negative
+cycle characterization. A maximum over the empty set contributes
+no bound. It suffices to consider simple directed cycles, since a
+negative closed walk contains a negative cycle. Equation (2) is an
+exact certificate, not a recommendation to enumerate cycles.
+
+A binary search over integer $K\in[0,n]$ finds its minimum.
+If that minimum is positive, the negative cycle at its predecessor
+certifies the lower bound. In the main replay below, a cycle
+consisting of two active-state edges and 32 unit-lower-bound
+edges has weight $2K-32$. It is negative at $K=15$ and zero at
+$K=16$. At the latter a valid schedule proves the exact state budget.
+Feasibility is also monotone in waiting allowance $W$ on a fixed
+candidate calendar and in depth $h$, so the same solve can be used
+to map those tradeoffs by integer binary search.
+
+\subsection{Small worked obstruction}
+Suppose one bucket of three entries arrives at each of times
+$0,1,2$. Every bucket must be covered at its arrival ($W=0$).
+All entries have lifetimes of at least seven time units and the entry count cap is four. A limit of
+$K=2$ active landmarks is infeasible. In our integer graph one
+cycle has three backward edges of weight $-1$ (two readiness
+requirements and one redundant proof-cap separation requirement)
+and a forward edge of weight $K$. Its weight is $K-3$.
+A schedule of three allocations witnesses that $K=3$ suffices.
+For a deployment, an obstruction of this form identifies which
+contract must change. Reducing cosigner verification or expiry
+checks is outside the model and would not resolve the scheduling
+incompatibility.
+
+\subsection{Common calendars under finite uncertainty}
+\label{sec:robust}
+Perfect knowledge of future log indices is unlikely in operation.
+Consider a finite set of complete hypothetical traces on the same
+candidate calendar. Each trace has its own counts and expiry
+values, and can have its own policy budgets if desired. We insist
+that a precommitted selected time actually be a valid landmark
+in every trace. In particular, it must not repeat a tree size in
+any of them. This is a conservative interpretation of common
+calendar selection. Optional trace-dependent skipping or relocation
+is a different adaptive model.
+
+\begin{theorem}[Exact common calendar]
+The common-calendar feasibility and minimum-allocation problem for
+a finite menu of traces is solved by taking the union of their
+difference-constraint graphs and applying Theorem~\ref{thm:optimal}.
+\end{theorem}
+\begin{proof}
+Each graph encodes exactly the necessary and sufficient constraints
+for its own trace on the same binary variables. Requiring all
+traces produces their intersection in the variable space,
+equivalently their union of inequalities. All inequalities remain
+integer differences in the common prefix variables. Applying the
+same graph theorem proves the result.
+\end{proof}
+
+The number of vertices is unchanged, and the edge count grows
+linearly in the number of supplied traces. Duplicate constraints
+can be removed. This does not certify traces outside the specified
+menu. In particular a pointwise maximum count trace need not be
+worst for exact depth: a preceding batch of one entry followed
+by eight gives the interval $[1,9)$ of depth three, while a
+larger preceding batch of eight followed by the same eight
+gives $[8,16)$ of depth two. Thus using only maximal issue counts
+can miss a less favorable alignment. Enumerating or deriving
+a valid envelope of possible depth constraints is essential
+for a genuinely robust policy.
+
+\section{Validation protocol}
+We separate exact combinatorial tests, cryptographic fixture
+measurements, and modeled workload results.
+
+\paragraph{Enumeration.}
+The solver and direct evaluator are compared with an independent
+subset oracle on 10,276 small finite scheduling instances using
+varying arrivals, counts, expiry values, calendars, and capacities.
+The oracle assigns each arrival to its earliest selected covering
+time, independently checks all active intervals, and enumerates
+all possible subsets in increasing cardinality. The solver found
+5,786 feasible and 4,490 infeasible cases, with exact agreement
+on feasibility and minimum allocation count. In the infeasible
+cases the code verifies that every returned cycle belongs to
+the graph and has negative weight.
+
+A separate recursive reference locates minimal subtrees within a
+prefix Merkle tree and counts actual path depth for every new leaf.
+It checks the closed-form formula on all 11,175 nonempty
+intervals with right endpoint at most 149, including the hereditary
+relations for deleting either endpoint. A further 1,000 random
+scheduling instances compare exact-depth planning to exhaustive
+subset enumeration with recursive proof-depth evaluation (590
+feasible, 410 infeasible). The common-calendar variant is checked
+against another 300 small two-trace subset-enumeration instances.
+
+\paragraph{Cryptographic fixture.}
+The local lab constructs synthetic opaque log records, not
+X.509 certificate objects. It uses SHA-256 Merkle hashing with
+the domain separation of RFC 9162 and the recursively derived
+two-subtree cover. Eight seeded miniature issuance histories are
+planned with a five-hash depth cap. Their 43 landmarks produce
+86 nonempty subtrees. The fixture signs each explicit, synthetic
+subtree transcript (including case identifier, bounds, and root)
+with fresh local keys for ML-DSA-44, ML-DSA-65, and ML-DSA-87.
+OpenSSL 3.5.10 signs and verifies all 258 raw signatures.
+An independently written path-direction recurrence verifies
+the 1,388 new-leaf inclusion proofs against those signed roots.
+Observed maximum proof depth for each interval agrees with the
+formula. Signature sizes are 2,420, 3,309 and 4,627 bytes respectively,
+as specified by FIPS 204 \cite{mldsa}. Temporary test keys are not
+retained on normal termination.
+
+This lab checks the mathematics on real hashes and actual
+post-quantum signature operations. It does not encode MTC
+standalone or landmark-relative certificates on the wire, exercise
+TLS negotiation or implement the trusted update protocol. The
+transcript is an explicitly synthetic domain. No certificate,
+cosigner, or client authentication outcome is asserted.
+
+\section{Historical-workload replay}
+\label{sec:experiment}
+The public Let's Encrypt web repository contains a series of
+daily historical certificate issuance counts \cite{historical}.
+We preserve the source file and its provenance in the artifact.
+We take the final 112 consecutive distinct dates, from
+30 July to 18 November 2018. Daily counts range from 678,501 to
+1,565,644, averaging 968,056. These observations predate MTC.
+They supply a variable workload shape, not evidence of current
+MTC traffic or MTC adoption.
+
+Each day is divided into twelve two-hour buckets, assigning
+integer counts as evenly as possible. We replay the historical
+counts at their original scale and at nine times their original
+scale (about 363,021 issuances per hour on average).
+The latter is motivated by the CA's public report of issuance
+exceeding 340,000 per hour in January 2025 \cite{rate};
+it is not a measurement of 2026 workload. All arrivals are
+visible at their bucket's beginning. All candidates are
+two-hour grid points up to the final readiness deadline.
+In the main cases the lifetime is 160 hours, corresponding to
+Let's Encrypt's short-lived certificate option \cite{short}.
+We separately model an abrupt transition from 64-day
+certificates issued in the first four days to 160-hour
+certificates thereafter. The longer value is motivated by
+the CA's published lifecycle announcement \cite{sixtyfour}.
+We do not infer those lifetimes or within-day arrival times
+from the data.
+
+\paragraph{Baseline and objectives.}
+For each scenario, we exhaustively evaluate every periodic
+integer-grid cadence $p=1,\ldots,W+1$ and phase
+$0,\ldots,p-1$. All buckets have positive issue counts and
+the horizon is much longer than $W$, so larger periods do not
+satisfy the readiness bound. Fixed schedules skip allocations
+with an unchanged prefix size. This is a precisely specified
+periodic implementation of the draft's advice, not the entire
+class of policies that may select different times inside each
+fixed interval. All methods are evaluated on
+the same arrivals, depth and waiting bounds. The best feasible
+schedule minimizes peak active state $K$, breaking ties by
+total landmarks $N$; mean delay breaks remaining ties for
+the baseline only. The exact solver searches $K$ by
+monotone bisection, then minimizes $N$ at the optimal $K$.
+Both methods are evaluated with exact prefix expiry;
+the best fixed schedule also is evaluated with conservative
+maximum-lifetime expiry, giving the same optimum values
+in the cases shown. There are no offline client refresh
+windows, CDN propagation costs, or issuance processing delays
+in this model. The exact optimizer has perfect hindsight
+within the specified trace.
+
+\begin{table}[ht]
+\centering\small
+\caption{Minimum peak active landmarks and secondary total allocations, $K/N$.
+Periodic methods use best cadence and phase on the same calendar.}
+\label{tab:results}
+\begin{tabular}{@{}r r r l r r r r@{}}
+\toprule
+Scale & $W$ & $h$ & Lifetime
+& Fixed count & Opt. count & Fixed depth & Opt. depth\\
+\midrule
+1 &22h&20&160h&10/168&8/117&8/123&7/113\\
+9 &10h&21&160h&80/1344&45/583&80/1344&33/465\\
+9 &10h&22&160h&27/448&20/260&20/337&16/240\\
+9 &22h&23&160h&12/192&9/125&9/150&8/118\\
+9 &10h&22&Mixed&256/448&151/260&192/337&139/240\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:results} separates two contributions:
+using the sharp depth formula instead of the sufficient count cap,
+and optimizing allocation times instead of retaining a periodic cadence.
+For the 22-hash, nine-times-scale, ten-hour scenario,
+the strongest fixed baseline uses the exact depth criterion
+and requires 20 active landmarks and 337 allocations. The
+optimized schedule uses 16 active landmarks and 240 allocations,
+reductions of 20\% and 28.8\% respectively. With two
+32-byte roots reserved per landmark, the peak root-slot
+budget falls from 1,280 to 1,024 bytes; the inclusion proof
+hashes require at most $22\times32=704$ bytes.
+Neither figure includes protocol metadata or measured memory.
+
+It is important that the irregular plan spends more of the
+permitted readiness budget: the mean waiting time increases
+from 3.0 to 4.61 hours, and the observed maximum from 6 to
+10 hours. The theorem ensures a bound, not optimal average
+latency. An operator wanting a lower actual delay must choose a
+tighter commitment or add a secondary objective. Holding the
+strongest baseline's cap at 20, the exact method still needs
+only 240 allocations. This confirms that the main result
+is not simply an exchange of fewer active landmarks for more
+allocations. At the tighter 21-hash budget, the best fixed
+cadence allocates every two hours; the optimal irregular
+plan uses 33 rather than 80 active landmarks and 465 rather
+than 1,344 allocations, but has maximum wait eight hours
+instead of zero. The mixed-lifetime experiment is a caution:
+old long-lived entries constrain the expiry of subsequent
+landmarks because new landmarks certify the full prefix.
+The optimum rises to 139 active landmarks even while the
+whole log continues to be populated with short-lived entries.
+
+\paragraph{Auditable optimality.}
+The central replay has a 34-edge negative cycle with
+two capacity edges, seven readiness edges and 25 exact-depth
+edges. Its weight is $2K-32$: negative at $K=15$,
+zero at $K=16$. This is a compact lower-bound witness for
+a 16-landmark state cap, not a comparison against a
+limited set of competitor schedules. The accompanying
+JSON records the cycle and a shortest path establishing
+the secondary minimum of 240 allocations. The checker
+reconstructs every constraint, confirms the witness edges
+are in the graph, checks the path weight and checks the
+selected times directly against the arrivals.
+
+\paragraph{Common calendar under multiple demand traces.}
+For scales eight, nine and ten of the same historical counts,
+with $W=10$ hours and $h=22$, the exact graph union proves
+that a common allocation schedule requires at least 18
+active landmarks. It finds 259 allocations at this cap.
+The certificate of infeasibility at cap 17 has weight $-1$
+and contains one capacity edge. Independent replay confirms
+maximum depth 22, maximum wait 10 hours and active count
+18 for every included trace. Mean waiting is 4.22 hours.
+This price of robustness is relative to the three modeled
+traces only; it is not a distribution-free traffic guarantee.
+Exact depth varies nonmonotonically with absolute indices,
+so simply planning against a maximum-rate trace does not
+establish common-calendar feasibility.
+
+\section{Applicability, limitations, and future work}
+For a CA adopting landmark-relative MTC authentication,
+the proposed formulation can be used to size root-slot
+budgets and choose an allocation calendar before operating
+a log, or to replay competing proposals on recorded issuance
+data. If contractual readiness, state and proof budgets prove
+incompatible, a cycle gives a concrete certificate of the
+incompatibility. This potentially aids cryptographic
+migration engineering without changing authenticated
+objects, construction parameters or the underlying
+post-quantum signature algorithms.
+
+Several assumptions matter for deployment. The finite new-log
+model does not include initial active state, arbitrary changes
+to issuance order, revocation logistics, cosigner availability,
+landmark publication delays, trusted subtree state distribution
+or client synchronization. Lifetime and demand projections
+must be chosen with adequate margin. A maximum-lifetime
+expiry policy may be easier to operate than exact expiry.
+Nothing here permits early landmark expiry, establishes
+proof of freshness, or deduces trust from the retention of
+roots alone. A single controller may use uncertainty-aware
+planning and reserve time for distribution, but the finite
+scenario theorem does not substitute for an online service
+guarantee. Evaluation on actual MTC traffic, full wire
+implementations, client storage and observed publication
+timing remains an important next step.
+
+The available literature establishes the cover and the general
+class of consecutive-interval optimization. We demonstrate
+their exact connection for the specific scheduling objective
+and draft revision, not publication priority over all work.
+The graph method is well known. Our primary result is a
+sharp protocol-specific feasibility reduction, with short
+certificates that permit a third party to verify an optimized
+calendar rather than trusting a heuristic.
+
+\section{Conclusion}
+Landmark-relative authentication changes the certificate
+migration problem from per-message signature costs to a
+joint state, proof, and readiness budget. Its exact geometry
+is simple enough to obtain a provably optimal finite calendar
+using integer difference constraints, including a finite menu
+of possible demand traces. Historical-count replay suggests that
+state and allocation reductions can be substantial at fixed
+proof and readiness limits, provided a CA accepts an irregular
+schedule and higher realized waiting time within those limits.
+Local ML-DSA and Merkle proof tests support the arithmetic but
+do not establish deployment readiness. The distinction is
+essential: optimization of a proposed cryptographic
+representation is not a new cryptographic security guarantee.
+
+\paragraph{Artifact.}
+The accompanying code uses only Python's standard library
+for optimization, exhaustive tests, witness checking and
+workload replay. The optional cryptographic fixture uses
+a local OpenSSL implementation providing ML-DSA. The
+historical source and exact script outputs are retained under
+their documented terms. The repository README records commands,
+versions, checksums and test scope.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{mtc}
+D. Benjamin, D. O'Brien, B. E. Westerbaan, L. Valenta,
+and F. Valsorda.
+\emph{Merkle Tree Certificates}.
+IETF Internet-Draft, draft-ietf-plants-merkle-tree-certs-09,
+2 December 2026. Work in progress.
+\url{https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-09}.
+
+\bibitem{cloudflare}
+Cloudflare. Building a post-quantum certificate authority with Merkle Tree Certificates,
+2026. \url{https://blog.cloudflare.com/pq-ca-with-mtcs}.
+
+\bibitem{chrome}
+Chromium. Post-quantum authentication roadmap.
+\url{https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/}.
+
+\bibitem{consec}
+D. S. Hochbaum and A. Levin.
+Optimizing over Consecutive 1's and Circular 1's Constraints.
+\emph{SIAM Journal on Optimization}, 2006.
+\url{https://doi.org/10.1137/040603048}.
+
+\bibitem{bellman}
+R. Bellman. On a routing problem.
+\emph{Quarterly of Applied Mathematics}, 16(1):87--90, 1958.
+
+\bibitem{ct}
+B. Laurie, E. Messeri, and R. Stradling.
+\emph{Certificate Transparency Version 2.0}. RFC 9162, 2021.
+\url{https://www.rfc-editor.org/rfc/rfc9162}.
+
+\bibitem{mldsa}
+National Institute of Standards and Technology.
+\emph{Module-Lattice-Based Digital Signature Standard}.
+FIPS 204, 2024.
+\url{https://doi.org/10.6028/NIST.FIPS.204}.
+
+\bibitem{historical}
+Internet Security Research Group. Historical daily Let's Encrypt
+certificate issuance statistics, \texttt{cert-daily-stats.tsv}.
+Pinned website revision \texttt{4f3700e8b4048fedaa8b82fd502b943240022f3b}.
+\url{https://github.com/letsencrypt/website/blob/4f3700e8b4048fedaa8b82fd502b943240022f3b/static/js/cert-daily-stats.tsv}.
+
+\bibitem{rate}
+Let's Encrypt. Scaling Our Rate Limits to Prepare for a Billion Active Certificates. 30 January 2025.
+\url{https://letsencrypt.org/2025/01/30/scaling-rate-limits}.
+
+\bibitem{short}
+Let's Encrypt. 6-day and IP Address Certificates are Generally Available.
+15 January 2026.
+\url{https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability}.
+
+\bibitem{sixtyfour}
+Let's Encrypt. 64-Day Certificate Lifetimes Coming Feb 2027.
+7 October 2026.
+\url{https://letsencrypt.org/2026/10/07/64-day-certs.html}.
+\end{thebibliography}
+\end{document}

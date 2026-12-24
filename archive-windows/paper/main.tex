@@ -1,0 +1,389 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Post-quantum signing and evidence}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\rfc}[1]{\href{https://www.rfc-editor.org/rfc/rfc#1.html}{RFC #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\setlength{\emergencystretch}{2em}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+
+\hypersetup{pdftitle={When Can Archival Timestamp Budgets Be Shared?}}
+\title{\bfseries When Can Archival Timestamp Budgets Be Shared?\\[6pt]\large Exact renewal calendars with two Merkle proof-depth limits}
+\begin{document}
+\maketitle
+\begin{abstract}
+Large post-quantum timestamp signatures motivate batching archive
+evidence, but readers may tolerate different authentication path
+lengths. Each batch must be renewed within the allowed window of
+every member. Using the Kraft inequality and interval Hall
+conditions, we reduce feasibility with two proof-depth budgets to
+integer difference constraints. The algorithm returns a feasible
+calendar or a negative cycle certifying impossibility. Checking
+total weighted demand in every interval can accept impossible
+calendars, even with two slots and three objects.
+
+A replay of 685 attached release-asset creation dates from four
+public repositories illustrates the tradeoff. With hypothetical
+proof limits of two and four hashes and seven-day slack, four
+signed roots per day suffice, compared with five for independently
+provisioned class capacity and sixteen for separate signatures.
+The local fixture verifies 159 ML-DSA-65 signed commitments and
+685 inclusion paths. Cryptographic measurements use synthetic
+messages only. The replay does not establish actual timestamp
+authority demand or long-term validation sufficiency.
+\end{abstract}
+
+\section{Preserving evidence while changing credentials}
+RFC 4998 specifies archive timestamps and renewal using hash
+trees \cite{ers}. A provider must know which algorithms require
+renewal and preserve necessary validation evidence. Renewing a
+timestamp and replacing a weakened hash tree are different
+operations. Renewal after evidence has ceased to be trustworthy
+cannot substitute for preservation before the relevant transition.
+A discussion at the IETF CFRG dated 23 December 2026 distinguishes
+signature-only timestamps from commitments binding signed content,
+signatures and their validation material \cite{cfrg}.
+This study addresses scheduling after archive policy has
+determined the evidence object and valid renewal window.
+It does not suggest that signing a digest can recover historical
+authenticity. Actual timestamp authorities must also provide
+trusted time and conform to their approved token protocol.
+
+Hash trees permit one timestamp to cover many objects.
+The number of signatures matters when the archive faces
+limits on available timestamping service. One verifier may
+retain only short membership proofs, while others tolerate
+longer paths. This creates a temporal and combinatorial
+tradeoff.
+
+\subsection{Position relative to prior work}
+RFC 4998, Sections 3 and 5, permits hash-tree grouping and
+collecting older timestamps into renewal trees. RFC 3161
+specifies timestamps over a message imprint \cite{tsa}.
+Merkle trees and Kraft's prefix inequality are established
+constructions \cite{cover}. Capacitated interval stabbing
+covers requests with allowable time intervals and finite
+per-slot capacity. Rawitz and Shahar \cite{stabbing} extend
+such methods to circular intervals. Unit-time parallel batch
+scheduling with unequal job sizes is also established
+\cite{batch}. Our contribution is a two-depth special case
+with exact integral difference constraints, including arbitrary
+interval windows, nonuniform slot capacities and infeasibility
+proofs. It does not introduce timestamp batching, prefix codes
+or the capacitated interval problem.
+
+\section{Model}
+Time has $T$ slots $0,\ldots,T-1$ and slot $t$ allows at most
+$c_t$ signed roots. Job $i$ has inclusive release slot $\ell_i$,
+deadline $r_i$ and maximum proof depth $d_i$. One job is
+one distinct evidence object with an already approved content
+and renewal window, assigned to one root within that window.
+We assume equal service units with completion within the
+slot, no dropping or deadline extension.
+
+A leaf at depth $d$ requires $d$ sibling hashes in its binary
+membership proof. Maximum depths take two values $d_L\le d_S$,
+where $L$ is stricter. Define $a=2^{d_L}$ and $b=2^{d_S-d_L}$.
+A complete tree has $a$ cells at depth $d_L$, each with
+$b$ potential leaves at depth $d_S$. A strict job occupies
+one cell, a flexible job one finer position. Actual proofs can
+be shorter by omitting unused branches and contracting unary
+nodes. No leaf order is prescribed. All jobs share an approved
+batching and disclosure domain.
+
+\begin{lemma}[Single-slot capacity]\label{lem:kraft}
+A slot with $c$ roots represents $l$ strict and $s$ flexible
+jobs exactly when $l+\lceil s/b\rceil\le ac$.
+\end{lemma}
+\begin{proof}
+By Kraft, a strict leaf occupies at least fraction $1/a$ of
+one tree's deepest positions and a flexible leaf at least
+$1/(ab)$. Sum across $c$ roots to obtain $bl+s\le abc$,
+equivalent because $l$ and $ac$ are integers.
+Conversely group flexible leaves into cells of at most $b$
+leaves, give each strict leaf one cell and assign cells in
+groups of at most $a$ to roots. Recursively halving $k$
+members yields a binary tree of depth at most
+$\lceil\log_2 k\rceil$ by induction. The resulting strict
+paths have depth at most $d_L$ and flexible ones at most $d_S$.
+\end{proof}
+
+The cap counts sibling hashes. Orientation bits, leaf identity,
+evidence wrappers, validation certificates and other fields
+need separate accounting. Our binary ordered tree is a local
+abstraction, not the precise reduced hash tree serialization
+of RFC 4998. Byte caps may be converted to sufficient depth
+caps only with the entire necessary encoding accounted for.
+
+
+\section{Exact temporal feasibility}
+For interval $I=[u,v]$ let $L(I)$ and $S(I)$ be strict and
+flexible counts whose \emph{whole} permitted windows lie
+inside $I$. Let $C(I)=\sum_{t\in I}c_t$. Reserve integer
+$x_t$ strict-depth cells for strict jobs, with
+$0\le x_t\le ac_t$. The remaining cells accept
+$b(ac_t-x_t)$ flexible jobs.
+
+\begin{lemma}[Interval capacity]\label{lem:hall}
+Unit jobs with contiguous windows fit integer slot capacities
+$q_t$ if and only if every interval contains capacity at least
+the number of jobs whose whole windows are inside it.
+\end{lemma}
+\begin{proof}
+Necessity is immediate. For sufficiency use capacitated
+bipartite Hall feasibility, obtained by copying each slot
+$q_t$ times. If some job subset has too little capacity
+in its union of possible slots, partition this union into
+maximal contiguous components. Every job's entire window
+lies in one component. At least one component has too little
+capacity for its subset of jobs, violating the interval
+condition. Conversely such an interval violates Hall.
+
+Earliest-deadline assignment also works. If a feasible
+schedule serves a later-deadline job in place of an available
+earlier-deadline job, exchange the assignments. The later
+job was already available, and the earlier job's planned
+slot is no later than its deadline and hence no later than
+the other job's deadline. If a usable slot is empty,
+advance that job. Repeated exchanges yield earliest-deadline
+assignment without changing feasibility.
+\end{proof}
+
+\begin{theorem}[Two-depth renewal feasibility]\label{th:calendar}
+A capacity calendar is feasible precisely when there exist
+integers $0\le x_t\le ac_t$ satisfying every interval inequality
+\[
+ L(I)\le\sum_{t\in I}x_t\le aC(I)-\lceil S(I)/b\rceil.
+\]
+Existence of such a vector is decidable in polynomial time.
+\end{theorem}
+\begin{proof}
+In a feasible schedule choose $x_t$ equal to actual strict
+counts in slot $t$. By Lemma~\ref{lem:kraft} the remaining
+positions suffice for flexible jobs. By Lemma~\ref{lem:hall}
+both interval inequalities follow.
+Conversely the interval lemma gives integral assignments
+to strict slot capacities $x_t$ and flexible capacities
+$b(ac_t-x_t)$. Fitted counts obey the single-slot lemma,
+so build the root trees there.
+
+Write $X_0=0$, $X_j=\sum_{t<j}x_t$. Each interval gives
+two ordinary difference constraints
+\[
+ X_u-X_{v+1}\le -L([u,v]),\qquad
+ X_{v+1}-X_u\le aC([u,v])-\lceil S([u,v])/b\rceil.
+\]
+Add $0\le X_{t+1}-X_t\le ac_t$. For each constraint
+$X_j-X_i\le w$ insert a directed edge $i\to j$ of weight $w$.
+A negative cycle contradicts feasibility by summing its
+constraints. In its absence integer shortest path distances
+from an extra source of zero-weight edges give feasible
+potentials. Subtract the value at vertex zero and take
+successive differences to get integer $x$.
+\end{proof}
+
+There are $T+1$ vertices and $O(T^2)$ edges. Counts can be
+formed by a suffix sum over release indices and a prefix sum
+over deadline indices in $O(T^2+N)$ work for $N$ jobs.
+Bellman--Ford takes $O(T^3)$ arithmetic operations, using
+integer weights of polynomial bit length. Deadline heaps
+construct both assignments in $O(T+N\log(N+1))$ work.
+The constructive proof then gives explicit root batches.
+
+\subsection{The gap in checking intervals separately}
+A plausible quick check would require for every $I$ that
+$L(I)+\lceil S(I)/b\rceil\le aC(I)$. This is necessary yet
+insufficient, even with correct rounding in every interval.
+
+Take two slots with one root each, $a=1$, $b=2$. One strict
+job can use either slot and one flexible job is fixed in
+each slot. Each singleton interval contains one flexible
+job and requires one root. The full interval contains one
+strict and two flexible jobs, requiring two roots by the
+quick check. Nevertheless both slots need their only root
+for flexible work. The prefix constraints include
+\[
+ X_1-X_0\le0,\quad X_2-X_1\le0,\quad X_0-X_2\le-1.
+\]
+The directed cycle has weight $-1$. Slack in flexible
+capacity cannot be pooled across time. In the two-slot
+example the minimum uniform peak is two, twice the one
+predicted by the quick check.
+
+For three or more depth classes the same reduction does not
+directly apply. Multiple cell reservations may interact.
+Nor does it cover a mandatory leaf ordering, retained
+partial trees, transfer delays, multi-stage renewal chains
+or distinct authorization domains.
+
+\section{Peak capacity and independent classes}
+For constant capacity $c$ over a fixed horizon feasibility
+is monotone. Binary search the smallest integer $c$ whose
+graph has no negative cycle. A schedule at $c$ and a cycle
+at $c-1$ certify optimal peak capacity. We do not minimize
+the total number of signed roots. Constructed schedules
+may have idle reserved positions and another assignment
+at the same peak may use fewer actual roots.
+
+If classes receive independent capacity, let their respective
+minimum peaks be $c_L,c_S$. Allocating $c_L+c_S$ roots every
+slot is sufficient. Joint optimization can reuse spare
+capacity and mix inside an approved domain.
+Conversely a joint calendar serves each individual class, so
+\[
+ \max(c_L,c_S)\le c_{\rm joint}\le c_L+c_S
+ \le 2\max(c_L,c_S).
+\]
+The factor two is sharp. With one slot, $a=b=2$, one strict
+job and two flexible jobs, the separate plans each need one
+root while the joint plan uses one total. Shared reservation
+is inappropriate if policy forbids joint operation.
+
+\section{Local cryptographic evidence}
+The Python fixture uses ML-DSA-65 \cite{mldsa} through cryptography 50.0.0.
+Each synthetic item has a unique identifier. SHA-384 hashes
+domain-separated leaves and internal nodes; ordered child
+directions are recorded in each proof. Each root is signed
+with a disposable private key over a statement containing
+the modeled slot and root. All returned signatures and
+membership paths are verified. These signed commitments do
+not establish trusted RFC 3161 time. A real timestamp
+needs an approved authority, token profile, time evidence
+and validation material. We make no claim of native ERS
+interoperability.
+
+
+\section{Replay of public release dates}
+The GitHub release-list endpoint supplied the first 30 release
+records for each of OpenSSL, curl, protocolbuffers and
+Git for Windows on 24 December 2026. We retain release entries
+marked neither draft nor prerelease, and attached asset
+creation dates. Select dates from 1 July through 23 December
+2026 inclusive. This convenience sample is not a full
+release-history census. Repository names, counts, dates and
+public release links are retained. Actual files were not
+downloaded and we make no claim they were timestamped.
+
+There are 685 date observations, 533 Git for Windows, 52
+OpenSSL, 75 protocolbuffers and 25 curl. Each becomes a
+hypothetical renewal job available on that UTC day. Git for
+Windows and OpenSSL observations receive the strict proof class,
+the others the flexible class. This mapping is unrelated to
+actual validation policies. Vary allowed delay between zero
+and seven days and the two maximum depths. Each calendar day
+is a slot and the horizon includes the maximum delay.
+
+\begin{table}[ht]
+\centering\small
+\caption{Selected replay results. Capacity unit is one signed root
+per day. Workloads and deadline/proof policies are modeled.}
+\begin{tabular}{rrrrrrr}
+\toprule
+$d_L$ & $d_S$ & $w_L$ & $w_S$ & $c_L+c_S$ & Joint & Separate objects\\
+\midrule
+0&2&0&0&134&128&128\\
+0&2&3&1&35&32&32\\
+0&2&7&7&17&16&16\\
+0&4&7&7&17&16&16\\
+1&3&0&0&67&64&128\\
+1&3&3&1&18&16&32\\
+1&3&7&7&9&8&16\\
+2&4&0&0&34&32&128\\
+2&4&3&1&9&8&32\\
+2&4&7&7&5&4&16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The strict class dominates the sampled bursts. With strict
+depth zero, flexible batching reduces peak compared with
+separate class capacity but reaches the same peak as signing
+each object separately. With strict depth two and seven days of
+slack the minimum joint peak is four rather than five,
+20\% below separate class reservation. Sixteen is the exact
+singleton peak. The four versus sixteen comparison changes the
+proof allowance, so is a comparison between service contracts.
+It must not be interpreted as a free improvement when the
+verifier cannot retain larger proofs.
+
+A negative cycle of integer weight $-5$ certifies that
+peak three fails in the last case. At peak four the local
+fixture builds 159 signed commitments covering all 685 jobs.
+All signatures verify and every path meets its declared
+depth limit. Observed maximum depths are two for strict and
+four for flexible. Raw ML-DSA-65 signatures occupy
+$159(3309)=526131$ bytes. Signing each object individually
+with the same scheme would use $685(3309)=2266665$ raw
+signature bytes. This accounting omits helper hashes carried
+to readers and full timestamp token metadata. Actual storage
+and service bandwidth are not established by the calculation.
+
+\section{Validation and reproduction}
+The separate oracle enumerates every permitted slot choice
+for up to six jobs and compares the mixed-size per-slot
+capacity with planner outcomes. Over 6,400 seeded cases
+it agrees on feasibility. For each feasible case produced
+batches preserve the job multiset, windows and cell
+constraints. For each infeasible case the test verifies
+continuity and negative weight of the cycle certificate.
+The two-slot control is also tested. The Merkle fixture
+checks generated membership paths against signed roots
+and the depth limits. No production credentials are used.
+
+The
+\href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/archive-windows}{project directory}
+contains code, proofs and public metadata. From that
+directory run \texttt{python -B test.py},
+\texttt{python -B replay.py} and \texttt{python -B fixture.py}
+with Python 3.12 and assertions enabled. The last command
+needs cryptography 50.0.0. Results, source URLs and date range
+are documented with the data. Only original code is under MIT.
+
+\paragraph{Practical conclusion.}
+The two-depth theorem certifies a timestamp service calendar
+that respects each declared window and proof budget.
+Its strongest distinction is between interval capacity
+statements that independently look sufficient and a single
+schedule satisfying all of them. Policy must first justify
+evidence contents, time source, windows and proof caps.
+If trusted time or necessary evidence is missing,
+optimizing root capacity does not repair the deficiency.
+Full profile validation, more depth budgets and rolling online
+calendars remain future work.
+
+\begin{thebibliography}{99}
+\bibitem{ers} T. Gondrom, R. Brandner and U. Pordesch.
+Evidence Record Syntax (ERS). \rfc{4998}, August 2007,
+Sections 3--5.
+\bibitem{cfrg} CFRG mailing list, thread Preparing for classical
+public-key security degradation: CFRG next steps, 23 December
+2026. \href{https://mailarchive.ietf.org/arch/msg/cfrg/sGKZ-xa5n8b8PLEnafjSSL19Gy8/}{Message archive}.
+\bibitem{tsa} C. Adams et al. Internet X.509 Public Key
+Infrastructure Time-Stamp Protocol (TSP). \rfc{3161}, 2001.
+\bibitem{cover} T. Cover and J. Thomas. Elements of Information
+Theory, second edition. Wiley, 2006. Chapter 5, Kraft inequality.
+\bibitem{stabbing} D. Rawitz and S. Shahar. Capacitated Arc
+Stabbing. Journal of Discrete Algorithms 17, 86--94, 2012.
+\doi{10.1016/j.jda.2012.09.001}.
+\bibitem{batch} R. Li, Z. Tan and Q. Zhu. Batch scheduling of nonidentical job sizes with
+minsum criteria. Journal of Combinatorial Optimization 42,
+543--564, 2021. \doi{10.1007/s10878-019-00419-9}.
+\bibitem{mldsa} NIST FIPS 204. Module-Lattice-Based Digital
+Signature Standard. 2024. \doi{10.6028/NIST.FIPS.204}.
+\bibitem{github} GitHub REST API, List releases.
+\href{https://docs.github.com/en/rest/releases/releases\#list-releases}{Endpoint documentation}.
+Release records and selection are documented with the data.
+\end{thebibliography}
+\end{document}
+

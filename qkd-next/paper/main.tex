@@ -1,0 +1,265 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,hyperref}
+\geometry{margin=1in}
+\hypersetup{hidelinks,pdftitle={Sparse Certificates for Two-Route Quantum Key Relay Under Receipt Uncertainty},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\setlength{\emergencystretch}{2em}
+\title{Sparse Certificates for Two-Route Quantum Key Relay Under Receipt Uncertainty}
+\author{Edgar Uribe}
+\date{24 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In trusted-relay quantum key distribution (QKD), a request can require matched expenditure at every link of an authorized path. Capacity decisions based on aggregate supply can therefore be unsafe even when every contiguous window passes a pooled inventory test. We establish exact feasibility of an integer, scenario-independent assignment across two preapproved routes, including shared links, by negative-cycle detection in a sparse difference-constraint graph. For $T$ demand slots, $S$ receipt histories and $L$ participating links the graph has $T+1+STL$ vertices and $2T+3STL$ edges. Feasible potentials certify a service plan; a negative cycle certifies infeasibility. This also yields cycle inequalities for the installed capacity region and an exact minimum common capacity increment, using certificate-directed jumps with a bounded bisection fallback. We prove that the pooled condition can underestimate one required link capacity by an unbounded factor and that fractional optimal capacity design does not generally imply an integral optimum. In 198 controlled replay models built from 341 published monthly average link key-rate observations, the exact common plan requires a median 31.45\% less uniform link capacity than pointwise pessimistic planning and 14.70\% less than the best constant split. All optimized cases agree with a separately implemented dense linear-programming reference; tiny integer instances are exhaustively enumerated. These are modeled storage requirements, not field measurements or cryptographic security guarantees. The contribution is a certificate algorithm for capacity planning within existing authorized routes, not a new QKD protocol.
+\end{abstract}
+
+\section{Motivation and scope}
+Quantum key relay requires accounting for the material on each hop, rather than a single fungible network-wide balance. ITU-T control and management guidance includes residual key-resource information and demand-aware routing \cite{y3804}; end-to-end quality-of-service allocation is also an explicit topic of recent recommendations \cite{y3823}. ETSI's QKD 020 key-management interoperability work \cite{etsi020} and an IETF framework proposal for segment-routed QKD relay \cite{srv6} indicate practical interest in independent orchestration.
+
+Here the operator has already approved exactly two simple paths between one endpoint pair. An exporter supplies aggregate, matched link-store counts, demand, and a finite set of complete receipt histories. The operator wishes to reserve enough storage to deliver a single precomputed schedule in every history. Higher capacity can mean more provisioned key-store storage, not necessarily higher key production. An infeasibility report should show which temporal link constraints prevent the operator's proposed service commitment.
+
+Three distinctions matter:
+\begin{enumerate}
+\item A shared link is debited once per request, not once per candidate path.
+\item A store can overflow after a receipt. Adding total receipts without enforcing a capacity at each time is insufficient.
+\item A separate schedule optimized after learning each full history need not admit a common schedule. A forecast that takes a minimum at each slot may instead be excessively pessimistic.
+\end{enumerate}
+The objective is a defensively conservative reservation decision, made without obtaining or moving actual key material. It applies only if ordinary protocol and authorization requirements continue to hold. This is neither an assessment of a production network nor an argument about the security of QKD primitives.
+
+\section{Model and index conventions}
+The demand slots are $t=1,\ldots,T$. Let $d_t\in\Z_{\ge0}$ be service demand, $l_t,u_t\in\Z_{\ge0}$ satisfy $0\le l_t\le u_t\le d_t$, and $x_t$ be the number of units assigned to path A. Path B is assigned $d_t-x_t$. Define
+\[
+D_t=\sum_{i=1}^{t}d_i,\qquad X_t=\sum_{i=1}^{t}x_i,\qquad D_0=X_0=0.
+\]
+Every participating link $e$ is of type A (used only by A), B (only by B), or C (common). Link capacity is $C_e\in\Z_{\ge0}$. Let $g_{es,t}\ge0$ be integer usable receipts after service $t$ and before service $t+1$ in scenario $s\in\{1,\ldots,S\}$. We write $R_{es,t}=\sum_{i=1}^{t-1}g_{es,i}$, so $R_{es,1}=0$. The link debit is
+\begin{equation}
+q_{e,t}=\begin{cases}x_t&e\text{ of type A},\\ d_t-x_t&e\text{ of type B},\\d_t&e\text{ of type C}.\end{cases}\label{eq:debit}
+\end{equation}
+For every scenario the initial store is full. Its opening stock $I_{es,t}$ cannot exceed $C_e$; it must cover $q_{e,t}$. The work-conserving physical inventory recurrence is
+\begin{equation}
+ I_{es,1}=C_e,\qquad I_{es,t+1}=\min\{C_e,I_{es,t}-q_{e,t}+g_{es,t}\}.\label{eq:stock}
+\end{equation}
+A schedule is feasible if $l_t\le x_t\le u_t$ and $q_{e,t}\le I_{es,t}$ everywhere. The same $x$ must be used for all scenarios. That is a static robust decision, stricter than an adaptive policy observing previous receipts, and different from scenario-specific advance information.
+
+We account in consistent matched units at both ends of each link. A request's debit at each hop is normalized to the same unit. A deployment would need to deduct key-management and authentication overhead, account for key identifier synchronization and any expiry separately, and choose a horizon for which the full initial inventory is defensible. There are no transfers across stores, new path authorization, unequal per-hop conversion, partial service, expiry or transmission delay in the model. Neither the scheme nor the scheduling decision permits re-use of key material.
+
+\section{Exact sparse representation}
+\begin{theorem}[Two-route reserve certificate]\label{thm:graph}
+The feasibility problem for fixed nonnegative integer capacities is equivalent to a graph with
+\[
+V=T+1+STL,\qquad E=2T+3STL
+\]
+vertices and directed edges. The graph is feasible if and only if it has no negative directed cycle. When feasible an integer split exists, and shortest-path potentials construct one.
+\end{theorem}
+\begin{proof}
+Treat $X_0,\ldots,X_T$ as graph variables with shift invariance, later normalizing $X_0=0$. Eligibility is
+\begin{equation}
+ X_t-X_{t-1}\le u_t,\qquad X_{t-1}-X_t\le -l_t.\label{eq:elig}
+\end{equation}
+Fix a scenario $s$ and link $e$; omit these subscripts from its receipts and discard variables. Let $W_t$ be the negative of total discarded supply prior to slot $t$ for A and C links; let $V_t'$ be the positive total discarded supply for a B link. (The prime distinguishes it from the graph size $V$.)
+A link of type A satisfies
+\begin{align}
+ W_t-X_{t-1}&\le -R_t,\label{eq:a1}\\
+ X_t-W_t&\le C_e+R_t,\label{eq:a2}\\
+ W_t-W_{t-1}&\le0\quad(t>1),\qquad X_0-W_1\le0.
+\end{align}
+Its opening stock, after normalization, is $C_e+R_t+W_t-X_{t-1}$. The first bound imposes the capacity, the second makes post-service stock nonnegative, the third requires nonnegative increments of discard. At $t=1$ the first bound under $R_1=0$ requires $W_1\le X_0$; the opposite initial inequality forces equality.
+
+For a B link the opening stock is $C_e+R_t-D_{t-1}+X_{t-1}-V_t'$ and the corresponding constraints are
+\begin{align}
+ X_{t-1}-V_t'&\le D_{t-1}-R_t,\\
+ V_t'-X_t&\le C_e+R_t-D_t,\\
+ V_{t-1}'-V_t'&\le0\quad(t>1),\qquad V_1'-X_0\le0.
+\end{align}
+The first bound at $t=1$ makes $X_0\le V_1'$; the initial edge again forces equality. For a common C link, opening stock is $C_e+R_t-D_{t-1}+W_t$ and constraints are
+\begin{align}
+ W_t-X_0&\le D_{t-1}-R_t,\\
+ X_0-W_t&\le C_e+R_t-D_t,\\
+ W_t-W_{t-1}&\le0\quad(t>1),\qquad X_0-W_1\le0.
+\end{align}
+These inequalities use one extra variable per link, scenario and slot. Any feasible physical inventory produces the specified cumulative discard variables. Conversely, a satisfying assignment gives a nonnegative feasible stock at most $C_e$ before service. Its nondecreasing accumulated discard is valid in the interval following each service: the next stock is the post-service stock plus receipts minus the discard increment, and is nonnegative. Discard of some already-held supply can be allowed in this constructed witness, but is never necessary. Indeed the physical stock under the greedy recurrence (\ref{eq:stock}) dominates any such constructed stock, inductively because $\min\{C_e,a-q+g\}$ is nondecreasing in $a$. Thus the same split remains feasible using only overflow discard.
+
+Every inequality $z_v-z_u\le w$ is an edge $u\to v$ of weight $w$. Per store and scenario, there are two bounds per slot, $T-1$ discard bounds, and one initial edge. This proves the graph sizes. A negative directed cycle is inconsistent by summing all its inequalities. Without negative cycles, shortest distances from a new source with zero-weight links to every vertex are finite, satisfy all edge inequalities, and are integers for integer input weights. Subtract the distance at $X_0$ from every potential. Differences $x_t=X_t-X_{t-1}$ are now integer, satisfy (\ref{eq:elig}), and give the feasible stock construction above.
+\end{proof}
+
+\paragraph{Certificate interpretation.}
+A positive certificate is a feasible split, straightforward to replay in every scenario. A negative certificate is a directed cycle with its edge labels and weights, auditable without solving the full graph. For example, one edge may encode the opening capacity of a link in scenario 1 while a later edge restricts the assigned service in scenario 2. The per-scenario discard variables may differ; the route decisions may not. An inconsistency in a common link needs no route decision at all.
+
+The transformation relies on a single signed scalar prefix difference; three independently selectable routes need not have that form. We give no general multi-route or adaptive-policy integrality assertion.
+
+\section{Contiguous intervals and a pooled counterexample}
+For an arbitrary fixed debit sequence $q_t\ge0$ at one store, define the depleted volume after service as $H_t=C-I_t+q_t$. Then
+\[
+H_1=q_1,\qquad H_t=q_t+\max(0,H_{t-1}-g_{t-1}).
+\]
+By induction, or expanding the recursion,
+\begin{equation}
+H_t=\max_{1\le a\le t}\left(\sum_{i=a}^{t}q_i-\sum_{i=a}^{t-1}g_i\right).\label{eq:lindley}
+\end{equation}
+Therefore capacity feasibility is equivalent to
+\begin{equation}
+\sum_{i=a}^{b}q_i\le C+\sum_{i=a}^{b-1}g_i\quad\text{for all }1\le a\le b\le T.\label{eq:interval}
+\end{equation}
+In our model these constraints produce a second equivalent, dense difference graph on only the service prefixes. The A bounds act on $X_b-X_{a-1}$; B bounds act on its negative after subtracting the corresponding total demand. The sparse extension in Theorem~\ref{thm:graph} replaces the $O(SLT^2)$ explicitly generated window constraints with $O(SLT)$ edges and vertices. Eliminating each link and scenario by taking the strongest bound per interval can also shrink the dense graph; sparsity does not imply faster computation at all sizes.
+
+\begin{proposition}[Pooled windows can be arbitrarily misleading]
+For every integer $k\ge2$, there exists an edge-disjoint two-route instance where capacities one on each link pass all pooled interval tests, but the actual minimum feasible capacity on link A is $k$ when link B remains at capacity one.
+\end{proposition}
+\begin{proof}
+Use $2k-1$ slots, each odd slot demanding two units and each even slot demanding zero. Link A has no receipts, and B has one unit arriving after each service other than the last. Each link starts full. Any interval of length $m$ containing $h\ge1$ odd slots has $m\ge2h-1$. Pooled supply capacity in the interval is $1+1+(m-1)=m+1\ge2h$, so every pooled test passes. Yet B can serve at most one unit in any active slot. A must serve at least one in each of the $k$ active slots, with no refills. It therefore needs $k$ units initially. This is sufficient by assigning one unit to each route at every active slot.
+\end{proof}
+With A capacity $k-1$, deleting any one active request batch restores feasibility. A preselected subset of at most a fixed number of active batches cannot expose the capacity violation for all $k$. This statement concerns pooling and the designated A reserve; it is not a lower bound on the uniform upgrade factor. The family was checked for $k=2,\ldots,40$.
+
+\section{Uncertainty, correlation and information}
+\begin{corollary}[Scenario decomposition and bounds]
+Let $B_{\rm common}$ denote an optimum common capacity increment; let $B_{\rm info}$ denote the maximum of the single-scenario optima; and let $B_{\rm min}$ be the optimum for the single synthetic scenario formed by pointwise minima of receipts. Then
+\[
+ B_{\rm info}\le B_{\rm common}\le B_{\rm min}.
+\]
+\end{corollary}
+\begin{proof}
+Any fixed plan that satisfies all scenarios satisfies each alone. The minimum receipt history is componentwise no larger than any original history. By monotonicity of (\ref{eq:stock}), a plan feasible for it is feasible for each original history.
+\end{proof}
+The second inequality may be strict because pointwise minima stitch together temporal values that never occurred together. The first inequality can be strict even without expiry or topology changes. Consider three service slots with demands $(0,1,2)$, two single-link paths, caps $(1,1)$ and two scenarios of after-slot receipts,
+\[
+\begin{array}{c|cc}
+ & A & B\\\hline
+s=1&(0,0)&(0,1)\\
+s=2&(0,1)&(0,0).
+\end{array}
+\]
+In the first scenario slot 2 must be served by B, and in the second it must be served by A, for both stores to retain one unit at slot 3. Each single-scenario plan exists, but no common static plan works. Increasing both caps by one suffices (serve slot 2 on A, slot 3 on B). In fact the two scenarios are indistinguishable at slot 2: an adaptive planner with only past receipts cannot do better for these original capacities either. We do not generalize that observation to adaptive optimality.
+
+There is a useful limitation on the role of correlation. For a given fixed split and independent link capacities, feasibility requires the link constraints separately for every scenario. Replacing the joint scenario set by the Cartesian product of complete per-link receipt histories leaves this feasible set unchanged: each original link history already imposed its separate condition, and new joint combinations impose no new link constraints. Thus correlation across links alone cannot improve the static robust optimum in this model. Temporal history within a link, however, matters because replacing entire histories by pointwise minima may add severe, artificial depletion windows. An adaptive planner or coupled capacity constraints could alter the role of cross-link information.
+
+\section{Exact capacity synthesis and integral plans}
+Suppose each link capacity is $C_e=b_e+\lambda$ with integer base $b_e\ge0$ and common increment $\lambda\in\Z_{\ge0}$. Only the debit edges depend on $\lambda$, each with coefficient one; all other coefficients are zero. For any directed cycle $c$ let its weight be $\beta_c+\alpha_c\lambda$ with $\alpha_c\in\Z_{\ge0}$. A capacity $\lambda=\sum_t d_t$ is always feasible: even without any refill, each link could meet every request, and $l_t\le u_t$ allows a split. Consequently, no cycle with $\alpha_c=0$ can have negative intercept.
+
+\begin{theorem}[Capacity threshold]
+The least common capacity increment is
+\[
+\lambda_* =\max\left(0,\max_{c:\alpha_c>0}\ceil{-\frac{\beta_c}{\alpha_c}}\right),
+\]
+with the empty maximum omitted. Only simple directed cycles are needed.
+\end{theorem}
+\begin{proof}
+A negative cycle is exactly an infeasibility certificate. Nonnegativity of a cycle with positive coefficient requires $\lambda\ge-\beta_c/\alpha_c$. Taking the maximum of these lower bounds and rounding up for integer $\lambda$ is necessary. The resulting increment satisfies all simple cycle bounds; any directed closed walk can be decomposed into simple cycles so it is also nonnegative. By Theorem~\ref{thm:graph} feasible integer potentials and a usable split exist.
+\end{proof}
+At $\lambda=0$, or another certified lower bound, find a negative cycle. Jump directly to $\ceil{-\beta_c/\alpha_c}$; the new bound is strictly larger than the current infeasible bound but no larger than $\lambda_*$. Stop when a feasible plan is found, otherwise use binary search within the remaining interval. A negative cycle at $\lambda_*-1$ plus the feasible split at $\lambda_*$ is a succinct certificate of minimality (only the latter is necessary when $\lambda_*=0$). This is an elementary parametric cycle-ratio formulation; related cycle-ratio methods have a long history \cite{megiddo}.
+
+\paragraph{General capacity vectors.}
+If each $C_e$ can be independently selected, write the cycle weight as $\beta_c+\sum_e a_{ce}C_e$ with $a_{ce}$ the count of debit edges for link $e$ in that cycle. The real feasible capacity set is a monotone polyhedron with inequalities
+\[
+ C_e\ge0,\qquad \sum_e a_{ce}C_e\ge-\beta_c.
+\]
+This follows from the same shortest-path equivalence for real weights. It supplies a polynomial separation oracle: detect a negative cycle at a candidate capacity and report its inequality. It does not make the variable-capacity design polyhedron integral.
+
+For example, let one scenario have $d=(1,2,2)$, A receipts $(2,0)$ and B receipts $(0,2)$. Capacities $C_A=1/2$, $C_B=2$ with $x=(1/2,1/2,0)$ are feasible in real units. Using the lack of B receipt between slots 1 and 2 gives $x_1+x_2\ge3-C_B$. Using the lack of A receipt between slots 2 and 3 gives $x_2+x_3\le C_A$. As also $x_1\le C_A$ and $x_3\ge2-C_B$, it follows that $C_A+C_B\ge5/2$. This lower bound is attained above. The integral optimum is three, attained by capacities $(1,2)$ and split $(1,1,0)$. Fixed integral capacity guarantees an integral schedule, but the two optimization problems differ.
+
+For positive per-link unit costs $w_e$, independently rounding up the entries of a real feasible capacity vector maintains feasibility by monotonicity; shortest-path integrality then gives an integer split. The objective increase is less than $\sum_e w_e$ because each entry increases by less than one. This gives an additive rounding bound, not a claim of multiplicative approximation or exact multi-dimensional integer optimization.
+
+\section{Algorithm and verification implementation}
+The release includes integer graph construction, queue-based edge relaxation and direct physical replay. The fast path uses a predecessor-depth alarm; it returns a negative cycle only after checking the cycle's edge continuity and strictly negative total weight. If the alarm cannot certify negativity, or the scan budget is exceeded, it falls back to standard Bellman--Ford relaxation. Shortest-distance feasibility is also checked before returning queue solutions. Use bounded certified jumps (24 in this implementation), followed if needed by bisection.
+
+With $n=V$ and $m=E$, worst-case work per feasibility call is $O(nm)$ and storage $O(n+m)$. This is an edge-relaxation bound, not bit complexity. The integer capacity search makes $O(1+\log(1+\sum_t d_t))$ feasibility calls with the bounded jump budget; exact arithmetic retains the bit-length dependence of the input and summed weights. Integer sizes in the supplied implementation use Python's arbitrary-precision integers. The model stores all scenarios explicitly; it is not a method for enumerating an exponentially large latent scenario tree.
+
+To challenge the optimizer independently, the test suite enumerates all integer splits for small cases and simulates the physical stores using a separate recurrence. It examines 7,344 exhaustive one-scenario cases, 2,304 exhaustive two-scenario cases (including minimum capacity and search comparisons), and 2,500 seeded varied cases with shared links, eligibility bounds, capacities and multiple histories. The analytical pooled and recourse counterexamples have their own executable checks.
+
+A second implementation uses (\ref{eq:interval}), not potential construction. It forms dense constraints by taking the minimum interval receipts over scenario/link histories for each route and uses a separate continuous LP solver. The real optimum is rounded up in the common-capacity dimension. Theorem~\ref{thm:graph} makes that ceiling exact for integer data; the reference uses floating-point arithmetic with a tolerance near integer optima and therefore complements, rather than replaces, exact cycle and replay checks. The scripts verify every main experiment against both algorithms.
+
+\section{Replay model grounded in published measurements}
+Chen et al. report a 31-month robustness test of a metropolitan QKD network covering December 2017 through June 2020 \cite{chen}. Their preprint Tables VII and VIII give monthly average key rates for 11 links. We transcribe 341 numeric observations and preserve source attribution. The input checksum and table provenance are supplied with the release.
+
+The rate values are measured by Chen et al.; the service traces here are not. We form hypothetical two-route networks from four distinct measured columns; the grouping has no asserted relation to physical field routing. We model one abstract receipt interval per monthly average, multiply the decimal rate by ten to obtain integral accounting units, and make no conversion to actual key bits, number of sessions or installed storage bytes. In particular, a monthly mean cannot justify a per-minute available-key promise. This is a replay driven by measured variation at artificial equal slots, not a reconstruction of contemporaneous stock balances.
+
+We test eleven cyclic consecutive quartets in the published column order, three possible pairings into two two-hop edge-disjoint paths, three load levels, and two service shapes. There are 33 route pair fixtures and 198 total cases. For each route compute the smaller of its two links' average modeled receipt rates. Add these two bottleneck averages, scale by $p\in\{0.8,1,1.2\}$ and floor to determine integer base demand $d$. The horizon contains 32 service slots and 31 receipts. The two shapes are constant demand $d$ per slot or alternating $2d,0$ starting with $2d$. Each has total demand $32d$. All four link stores have uniform capacity $B$, initially full. A phase uncertainty set contains the same 31-observation sequence cyclically shifted by zero, one or two slots for every link; the wrap and shifts are intentional hypothetical perturbations, not additional observed time histories.
+
+We compare four finite-horizon capacity prescriptions:
+\begin{description}
+\item[Informed lower bound ($B_{\rm info}$).] Largest separately optimized capacity across the three scenarios. It need not permit a single common schedule and is not a deployable baseline without knowledge.
+\item[Common plan ($B_*$).] The exact robust fixed split under the complete scenario set, with no eligibility restriction beyond integral total demand.
+\item[Pointwise-minimum plan ($B_{\min}$).] Exact optimal schedule for a pessimistic synthetic receipt history. This is a valid sufficient design for the scenario set but may over-provision.
+\item[Constant split ($B_{\rm const}$).] Best fixed integral allocation to A at every active request slot, robust over all scenarios. Inactive slots have zero service. Independently minimize the maximum of two monotone single-route reserve curves, one increasing and one decreasing with the split.
+\end{description}
+None of these comparators represents a deployed vendor scheduler; they isolate the value of temporal structure and scheduling flexibility rather than claiming to beat modern adaptive routing.
+
+\section{Results}
+\begin{table}[ht]
+\centering
+\caption{Median capacity per link in modeled integer units, 33 cases per row.}
+\begin{tabular}{lrrrrr}
+\toprule
+Load & Shape & $B_{\rm info}$ & $B_*$ & $B_{\min}$ & $B_{\rm const}$\\
+\midrule
+80\% & Constant &190&218&325&269\\
+80\% & Alternating &306&319&414&413\\
+100\% & Constant &445&445&848&616\\
+100\% & Alternating &595&617&964&755\\
+120\% & Constant &1000&1000&1645&1224\\
+120\% & Alternating &1148&1148&1726&1355\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[ht]
+\centering
+\caption{Median paired per-case reductions in uniform capacity relative to baseline (percent). These are not differences of medians in Table 1.}
+\begin{tabular}{lrrr}
+\toprule
+Load & Shape & vs. pointwise min & vs. constant split\\
+\midrule
+80\% & Constant &18.38&18.96\\
+80\% & Alternating &6.56&13.28\\
+100\% & Constant &48.94&25.23\\
+100\% & Alternating &35.15&20.03\\
+120\% & Constant &33.44&2.44\\
+120\% & Alternating &28.40&0.79\\
+\midrule
+All 198 & &31.45&14.70\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The common plan required strictly less capacity than the pointwise-minimum approach in 196 of 198 cases and less than the constant-split approach in 188 of 198. The largest reductions were respectively 65.51\% and 44.75\%. For the greatest pointwise-minimum benefit (zero-based quartet index 3, pairing index 0, constant 100\% load), $B_{\rm info}=164$, $B_*=169$, $B_{\min}=490$, $B_{\rm const}=289$. The scenario-informed lower bound was strictly smaller than the common-plan optimum in 114 cases.
+
+Differences across workloads are important: at high demand the constant split often approaches the common-plan design, with median paired differences of only 2.44\% (constant service) and 0.79\% (alternating). A flexible deterministic schedule is not universally worth adding operational complexity. There is no guarantee of a positive saving on other workloads or future field data.
+
+At $S=3,L=4,T=32$, the sparse formulation has 417 vertices and 1,216 edges. The uncompressed interval system has $12\cdot528=6,336$ link-scenario-window constraints plus 64 eligibility inequalities. After aggregating routes and scenario intervals, the dense reference uses only $2\cdot528$ route-window inequalities; it may be attractive for short horizons.
+
+Across the 198 common-plan searches, certificate-directed jumps and bisection returned identical capacities. The former used 1,496 solver calls and 49,030,996 edge scans, versus 2,853 calls and 51,828,844 scans for pure bisection. This is approximately 47.6\% fewer calls but only 5.4\% fewer scans. Some cases used more work with jumping; no wall-clock speed advantage is claimed. The independent dense LP results agree for all 198 common-plan, 198 pointwise-minimum, and 198 maxima of the 594 independently computed individual-scenario optima. Each common plan was also replayed against its physical recurrence and minimality witness.
+
+\section{Relation to prior research}
+QKD key-resource routing and service planning is an established area. Recent buffer-aware relay assistance optimizes quality of service under time-varying supply and protected floors \cite{lauterbach}; that adaptive problem differs from our finite static robust schedule. ITU-T recommendations address resource-aware routing and QoS \cite{y3804,y3823}, whereas ETSI interoperability and the IETF draft address interfaces and relay coordination \cite{etsi020,srv6}. Our method consumes aggregate inventory and route authorization as inputs; it neither replaces these frameworks nor assumes conformance merely from count feasibility. We have not benchmarked actual relay assistance implementations.
+
+The mathematics is related to static vs. adjustable robust optimization \cite{bertsimas,bental}, temporal difference constraints \cite{dechter}, and parametric cycle problems \cite{megiddo}. The graph feasibility theorem, shortest-path integrality, and generic cycle ratio principle are established results. The contribution here is their precise two-route QKD inventory reduction with per-history overflow accounting, exact certification of installed reserve, and explicit examples and replay comparisons. The author’s earlier reserve research treats parallel store selection, refill allocation, transitions, uncertainty in demand and expiry \cite{previous}; the present setting ties all link debits on each predefined route to the same request split, permits common links, and reserves across multiple complete receipt histories at fixed demand. No priority claim over all prior work is made; related inventory and network optimization models may admit equivalent representations.
+
+\section{Operational implications and limitations}
+An offline integration could obtain conservatively usable aggregate counts from authorized key management, propose two already-approved paths, and run this planner during a capacity or maintenance-window review. The certificate is valuable in audit: a verifier can replay feasible counts and independently check an infeasibility cycle without exporting secrets. If observed counts diverge from modeled receipts, the fixed guarantee no longer applies. The operator must retain admission control and never promise service or consume unavailable material. The initial-full assumption is also substantive; a storage enlargement will not immediately fill a store when production is slow.
+
+Practical research extensions include initial-inventory uncertainty, varying demand, age buckets and key expiry, encryption and authentication overhead, delay-aware relay scheduling, asymmetric endpoint synchronization, receding-horizon replanning and multiple authorized routes. For these extensions Theorem~\ref{thm:graph} must not be presumed to survive. Adaptive strategies may require a separate information-state model; many-route allocation may lose the signed scalar structure. Additional field datasets with timestamps, true key receipts, capacities and demand (all appropriately authorized and sanitized) would be necessary for quantitative deployment predictions.
+
+The 198 scenarios reuse the same measured columns across constructions and are not independent field observations; we give deterministic descriptive percentages, not statistical confidence intervals. Scaling modeled units does not estimate physical key-store cost. No new cryptographic protocol, security definition, hardness claim, privacy guarantee, or vulnerability finding is asserted.
+
+\section{Reproducibility}
+The companion source includes a checksum-verified numeric input table, explicit replay configuration, full per-case CSV, oracle results, test output and exact algorithm. The main tests and experiments need only Python 3's standard library; the dense check additionally uses SciPy and NumPy. The code uses no cryptographic secrets, external compute, or live network requests. See the project README for reproduction commands and licensing.
+
+\bibliographystyle{plain}
+\begin{thebibliography}{12}
+\bibitem{chen} T.-Y. Chen et al. Implementation of a 46-node quantum metropolitan area network. \emph{npj Quantum Information}, 7:134, 2021. \href{https://doi.org/10.1038/s41534-021-00474-3}{doi:10.1038/s41534-021-00474-3}. \href{https://arxiv.org/abs/2109.04736}{arXiv:2109.04736}, Tables VII--VIII.
+\bibitem{y3804} ITU-T. Quantum key distribution networks -- Control and management. Recommendation Y.3804, April 2025. \href{https://www.itu.int/epublications/publication/itu-t-y-3804-2025-04-quantum-key-distribution-networks-control-and-management}{Official recommendation}.
+\bibitem{y3823} ITU-T. Quantum key distribution networks -- Allocation of the end-to-end quality of service. Recommendation Y.3823, April 2026. \href{https://www.itu.int/epublications/en/publication/itu-t-y-3823-2026-04-quantum-key-distribution-networks-allocation-of-the-end-to-end-quality-of-service}{Official recommendation}.
+\bibitem{etsi020} ETSI. QKD 020 V1.1.1, 2026. Key management system interoperability; official work item 63115. \url{https://portal.etsi.org/webapp/WorkProgram/Report_WorkItem.asp?WKI_ID=63115}.
+\bibitem{srv6} IETF. SRv6 QKD relay framework. Internet-Draft draft-chen-qirg-srv6-qkd-relay-framework-00, 2026; work in progress. \url{https://datatracker.ietf.org/doc/draft-chen-qirg-srv6-qkd-relay-framework/}.
+\bibitem{lauterbach} Lauterbach, Mehic and Voznak. Buffer-aware relay assistance for QoS in trusted-relay QKD networks under time-varying key supply. \emph{Optical Switching and Networking}, 62:100878, 2026. \href{https://doi.org/10.1016/j.osn.2026.100878}{doi:10.1016/j.osn.2026.100878}.
+\bibitem{bertsimas} D. Bertsimas, D. B. Brown, and C. Caramanis. Theory and applications of robust optimization. \emph{SIAM Review}, 53(3):464--501, 2011. \href{https://doi.org/10.1137/080734510}{doi:10.1137/080734510}.
+\bibitem{bental} A. Ben-Tal, A. Goryashko, A. Guslitzer, and A. Nemirovski. Adjustable robust solutions of uncertain linear programs. \emph{Mathematical Programming}, 99:351--376, 2004. \href{https://doi.org/10.1007/s10107-003-0454-y}{doi:10.1007/s10107-003-0454-y}.
+\bibitem{dechter} R. Dechter, I. Meiri, and J. Pearl. Temporal constraint networks. \emph{Artificial Intelligence}, 49:61--95, 1991. \href{https://doi.org/10.1016/0004-3702(91)90006-6}{doi:10.1016/0004-3702(91)90006-6}.
+\bibitem{megiddo} N. Megiddo. Combinatorial optimization with rational objective functions. \emph{Mathematics of Operations Research}, 4(4):414--424, 1979. \url{https://theory.stanford.edu/~megiddo/pdf/rational.pdf}.
+\bibitem{previous} E. Uribe. Quantum key inventory and network transition studies, 2026. \url{https://github.com/edgaruribe369/ntt-conformance-results}.
+\end{thebibliography}
+\end{document}
