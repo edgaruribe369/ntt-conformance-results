@@ -1,8 +1,12 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 76 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 77 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
+
+**[20 · Can a Missing Interoperability Report Be Recovered?](math-notes-review/20-interop-matrices/main.pdf)** · [Code and evidence](math-notes-review/20-interop-matrices/) · [Prior work](math-notes-review/20-interop-matrices/PRIOR-WORK.md)
+
+A design with 28 counters recovers a five-by-five table after any three losses. When a whole batch disappears, regrouping raises the guaranteed test count per route from 13 to 243. The local lab checks 1,600 authenticated reads across five interfaces.
 
 **[19 · When Should a Restore Drill Revisit the Same Records?](math-notes-review/19-repeat-audits/main.pdf)** · [Diagnostic, schedule generator and observations](math-notes-review/19-repeat-audits/) · [Prior work](math-notes-review/19-repeat-audits/PRIOR-WORK.md)
 
@@ -28,7 +32,7 @@ Start with Paper 13 for encrypted storage infrastructure, Paper 12 for the linea
 
 The combined paper and two revisions examine storage recovery, approval availability and maintenance capacity. [Reproduce the studies](math-notes-review/verify-revisions.py) or see the [mathematics collection](math-notes-review/) for the prior-work comparisons, data and original checkpoint drafts.
 
-**[19 numbered papers, a synthesis and a companion](math-notes-review/)** · [The Cost of Retiring Encryption Keys on Time](math-notes-review/13-key-retirement/main.pdf) · [What Does a Clean Restore Drill Certify?](math-notes-review/14-restore-audits/main.pdf)
+**[20 numbered papers, a synthesis and a companion](math-notes-review/)** · [The Cost of Retiring Encryption Keys on Time](math-notes-review/13-key-retirement/main.pdf) · [What Does a Clean Restore Drill Certify?](math-notes-review/14-restore-audits/main.pdf)
 
 Paper 13 calculates how much maintenance an encrypted archive needs to retire keys on schedule despite service outages. Paper 14 asks how often a restore drill can report success when at least a specified number of backups would fail. See the [literature comparison](math-notes-review/PRIOR-WORK-7.md) and [screening of 222 notes](math-notes-review/screening-7.csv).
 
