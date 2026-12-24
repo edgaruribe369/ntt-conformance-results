@@ -2,7 +2,17 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop fourteen questions inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+This collection contains sixteen numbered working papers and a combined checkpoint study. The first questions were inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). The later studies develop questions raised by the earlier papers. Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+
+## Publication priorities
+
+[Read the three addenda and verification plan](PUBLICATION-PLAN.md) · [Run the new checks](verify-recovery.py)
+
+1. **Encryption infrastructure.** Start with [13 on key retirement](13-key-retirement/main.pdf), then [16 on standby contracts](16-recovery-capacity/main.pdf). The rate, price and reliability of standby delivery determine which plan is feasible.
+2. **Fundamental linear algebra.** Read [12 on quorum measurements](12-quorum-risk/main.pdf) alongside [15 on recovery timing](15-joint-telemetry/main.pdf). The key question is how many exact measurements are needed beyond a specified report.
+3. **Mathematical publication.** The [10–11 synthesis](10-11-checkpoint-recovery/main.pdf) is the main checkpoint manuscript. The addendum treats integer ties in the optimal write limit. Section 9 of Paper 15 adds random protected recovery time.
+
+The new papers use local measurements with synthetic inputs. No deployment, external replication or publication priority is claimed.
 
 ## Encrypted recovery and linear algebra
 
@@ -175,6 +185,18 @@ A drill on 80 units in ten archives can miss five failed units with worst-case p
 
 See [all profile checks](14-restore-audits/profiles.csv), [budget and reporting sensitivity](14-restore-audits/budget.csv) and [partial-pattern bounds](14-restore-audits/hierarchy.csv). The probabilities describe how often the specified drill would certify an inventory with at least five failed units. They do not give the probability that an inventory is healthy after a clean report.
 
+## 15. What Separate Timers Reveal About Encrypted Recovery
+
+[PDF, 19 pages](15-joint-telemetry/main.pdf) · [Code and data](15-joint-telemetry/) · [Prior research](15-joint-telemetry/REVIEW.md) · [Independent checks](15-joint-telemetry/AUDIT.md)
+
+A common phase partition lets multiple policies share a set of deadline readings. In one example changing the partition increases the required count from seven to 77. A separate study of 2,304 authenticated restores shows when one size bit per stage can certify a historical deadline target. The prospective checkpoint guarantee requires a conditional bound at every incident.
+
+## 16. How Fast Must Standby Service Arrive?
+
+[PDF, 22 pages](16-recovery-capacity/main.pdf) · [Code and data](16-recovery-capacity/) · [Prior research](16-recovery-capacity/PRIOR-WORK.md) · [Mixed purchases](16-recovery-capacity/mixed.py)
+
+The archive example needs 288 movable credits at 112 per date with same-day information, or 224 with one date of notice. Allowing fixed purchases alongside movable credits changes how much that notice is worth. The study includes 81,920 verified local synthetic envelope replacements and a counterexample with arbitrarily long required notice.
+
 ## Reading the numerical bounds
 
 The two integers labelled `upper_units` and `scale` in the slot study represent the per-rate upper bound $D_u$. The last column is the resulting integer lower bound on slots.
@@ -186,6 +208,7 @@ The entropy paper rounds the trace-distance thresholds to three significant digi
 Run the following from this directory with Python 3.11 or later, without optimization. Testing needs only the standard library.
 
 ```sh
+python3 -B verify-recovery.py  # addenda and papers 15 and 16
 python3 -B verify-revisions.py # combined 10–11 and revisions of 12 and 13
 python3 -B verify.py          # papers 1 and 2
 python3 -B verify-next.py     # papers 3 and 4
@@ -219,6 +242,9 @@ tectonic 11-critical-checkpoints/main.tex
 tectonic 12-quorum-risk/main.tex
 tectonic 13-key-retirement/main.tex
 tectonic 14-restore-audits/main.tex
+tectonic 10-11-checkpoint-recovery/main.tex
+tectonic 15-joint-telemetry/main.tex
+tectonic 16-recovery-capacity/main.tex
 ```
 
 [Checksums](SHA256SUMS) · [Initial literature comparison](PRIOR-WORK.md) · [Seven earlier working papers](../crypto-notes-review/README.md)

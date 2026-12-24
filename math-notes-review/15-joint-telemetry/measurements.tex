@@ -1,0 +1,249 @@
+\section{A local experiment with encrypted objects}\label{sec:bench}
+
+Suppose a restore monitor retains exact lists of key preparation and
+payload service times but drops the link between them. Can an operator
+still certify that at least 95 percent of the recorded requests met a
+specified deadline? We measured both stages on the same requests, then
+discarded selected fields in the analysis. This lets us compare a
+certificate with the actual joined result. All deadlines and miss
+counts in this section concern the measured trace only.
+
+\subsection{Objects, measurements and evaluation rule}
+
+We generated 96 random objects, 24 for each combination of two payload
+sizes (64 KiB and 1 MiB) and two part counts (1 and 16). Parts of each
+object had equal lengths. Each part had a fresh AES-256-GCM key and
+12-byte nonce. Associated data identified the trial format, object,
+size, part count and position. We used the PyCA library for authenticated
+encryption and AES key wrapping~\cite{obs-aead}. A single fresh 256-bit
+wrapping key remained in memory. Each object had one temporary file
+containing its concatenated ciphertexts and tags. An in-memory SQLite
+catalog held the wrapped keys, nonces and associated data. No key,
+plaintext or encrypted object is included in the published table.
+
+Each restore ran serially. The first stage $X$ retrieved the rows in
+part order, unwrapped every required key and initialized the authenticated
+cipher objects. The second stage $Y$ read the file, authenticated and
+opened the parts, and assembled the plaintext. The timer stopped before
+the extra byte comparison with the original. Authentication was
+inside the timer. Every measured restore passed both checks.
+The four columns for lookup, unwrap, read and open are differences
+between consecutive timestamps from the same monotonic clock
+\cite{obs-py}. Their sum in integer nanoseconds must equal the
+elapsed service time. No clock alignment between hosts is involved.
+
+The machine ran Darwin 24.6.0 on arm64, Python 3.12.14, SQLite 3.53.1
+and \texttt{cryptography} 50.0.2. We first used two warm-up passes,
+then measured 24 passes. Each pass visited every object once in a
+new shuffled order. Seed 20261223 controls only the visit order.
+The first four recorded passes provided 384 calibration times. For
+each $p$ in $\{50,75,90,95,99\}$, we took the time of rank
+$\lceil384p/100\rceil$ in the ascending calibration list as a
+deadline. The following 20 passes supplied the same 1,920 evaluation
+requests for every comparison. A time exactly equal to a deadline
+counts as on time.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Evaluation medians in microseconds for each group of 480
+restores. The last column uses the aligned sum for each restore.
+Component medians generally do not add to the median elapsed time.}
+\label{tab:obs-med}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Payload & Parts & Key preparation $X$ & Payload service $Y$ & Total\\\midrule
+64 KiB & 1  & 4.458 & 34.708 & 39.292\\
+64 KiB & 16 & 34.042 & 51.667 & 85.834\\
+1 MiB & 1  & 4.458 & 308.000 & 313.542\\
+1 MiB & 16 & 33.959 & 428.854 & 463.709\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:obs-med} shows why one might keep part counts.
+The median preparation time changes markedly with the number of
+parts at either size. Yet the more useful label for a particular
+deadline can be the payload size. What matters is which pairings
+could cross that deadline.
+
+\subsection{Five ways of losing alignment}
+
+We retain both lists of stage times in each stratum, without their
+pairing. A report can use one stratum, split by size, split by part
+count, split by both, or split by object identifier. Even the last
+report loses the correspondence across the twenty visits to an
+object. With exact lists, stratification adds labels to the two
+streams. It does not require retaining the visit links. Our intervals
+allow every permutation inside a stratum. They are sharp for those
+reports, without imposing extra constraints from a physical model
+of which timings could occur together.
+
+For a deadline $d$, a stratum of size $m$ can match its sorted
+lists in two ways to bound the misses. To maximize the number of
+on-time requests, try the largest remaining $X$ with the smallest
+remaining $Y$. If the sum exceeds $d$, that $X$ cannot succeed.
+Otherwise use the pair. In any optimal matching where both values
+already belong to successful pairs, the two displaced partners fit
+together because the other $X$ is no larger. Cases with at most one
+successful pair give the same exchange immediately. For maximum
+misses reverse the orders and require a strict excess. Complete
+either partial matching arbitrarily. Each stratum can attain its
+own extremum, so the endpoints add. The supplied checker also derives
+both endpoints from nested prefix counts.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Miss counts among 1,920 evaluation requests. Columns to
+the right of Observed show sharp endpoints after discarding the
+alignment within the stated labels. Times are in microseconds.}
+\label{tab:obs-range}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+$p$ & Deadline & Observed & No label & Size & Parts & Both & Object\\\midrule
+50 &174.708&967&961--979&961--977&963--975&963--974&963--970\\
+75 &410.541&432&348--547&348--519&420--520&420--487&421--467\\
+90 &496.792&160&117--223&117--203&155--222&155--200&155--186\\
+95 &570.500&65 &37--101&37--91&60--100&60--91&61--77\\
+99 &668.625&14 &5--26&5--23&11--26&11--23&11--17\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(400,136)
+\small
+\put(0,123){\makebox(74,10)[l]{\textbf{Label kept}}}
+\put(86,123){\makebox(240,10)[l]{\textbf{Possible miss counts}}}
+\put(337,123){\makebox(61,10)[r]{\textbf{Range}}}
+\color{ink!20}\linethickness{0.4pt}
+\put(86,18){\line(0,1){96}}
+\put(86,5){\makebox(0,8){\color{black}\footnotesize 30}}
+\put(133.25,18){\line(0,1){96}}
+\put(133.25,5){\makebox(0,8){\color{black}\footnotesize 45}}
+\put(180.5,18){\line(0,1){96}}
+\put(180.5,5){\makebox(0,8){\color{black}\footnotesize 60}}
+\put(227.75,18){\line(0,1){96}}
+\put(227.75,5){\makebox(0,8){\color{black}\footnotesize 75}}
+\put(275,18){\line(0,1){96}}
+\put(275,5){\makebox(0,8){\color{black}\footnotesize 90}}
+\put(322.25,18){\line(0,1){96}}
+\put(322.25,5){\makebox(0,8){\color{black}\footnotesize 105}}
+\color{orange!80!black}\linethickness{1.2pt}
+\put(293.9,18){\line(0,1){96}}
+\put(0,105){\makebox(75,0)[l]{\color{black}None}}
+\put(335,105){\makebox(63,0)[r]{\color{black}37--101}}
+\color{ink}\linethickness{2pt}
+\put(108.05,105){\line(1,0){201.6}}
+\put(108.05,105){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(309.65,105){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(196.25,105){\color{black}\makebox(0,0){\rule{4pt}{7pt}}}
+\put(0,86){\makebox(75,0)[l]{\color{black}Size}}
+\put(335,86){\makebox(63,0)[r]{\color{black}37--91}}
+\color{ink}\linethickness{2pt}
+\put(108.05,86){\line(1,0){170.1}}
+\put(108.05,86){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(278.15,86){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(196.25,86){\color{black}\makebox(0,0){\rule{4pt}{7pt}}}
+\put(0,67){\makebox(75,0)[l]{\color{black}Parts}}
+\put(335,67){\makebox(63,0)[r]{\color{black}60--100}}
+\color{ink}\linethickness{2pt}
+\put(180.5,67){\line(1,0){126}}
+\put(180.5,67){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(306.5,67){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(196.25,67){\color{black}\makebox(0,0){\rule{4pt}{7pt}}}
+\put(0,48){\makebox(75,0)[l]{\color{black}Size and parts}}
+\put(335,48){\makebox(63,0)[r]{\color{black}60--91}}
+\color{ink}\linethickness{2pt}
+\put(180.5,48){\line(1,0){97.64999999999999}}
+\put(180.5,48){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(278.15,48){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(196.25,48){\color{black}\makebox(0,0){\rule{4pt}{7pt}}}
+\put(0,29){\makebox(75,0)[l]{\color{black}Object}}
+\put(335,29){\makebox(63,0)[r]{\color{black}61--77}}
+\color{ink}\linethickness{2pt}
+\put(183.64999999999998,29){\line(1,0){50.4}}
+\put(183.64999999999998,29){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(234.04999999999998,29){\makebox(0,0){\rule{1pt}{7pt}}}
+\put(196.25,29){\color{black}\makebox(0,0){\rule{4pt}{7pt}}}
+\end{picture}
+\caption{The same 1,920 restores at a deadline of 570.5 microseconds.
+Black ticks inside the bars mark the 65 actual misses. The vertical line
+marks the permitted 96. A report certifies the historical target
+if its entire bar ends at or before the line.}
+\label{fig:report}
+\end{figure}
+
+At $570.500$ microseconds, a 95 percent criterion allows 96 misses.
+The 65 measured misses satisfy it (Figure~\ref{fig:report}). Without labels the worst
+compatible count is 101. Part count reduces this to 100, still
+inconclusive. A single size bit on each stage observation reduces
+it to 91, certifying the criterion even though the precise count
+is lost. At $496.792$ microseconds, the corresponding 90 percent
+criterion allows 192 misses. Even both class labels leave room for
+200. Grouping by object reduces the upper endpoint to 186.
+The value of a reporting field therefore changes with the decision.
+
+Pairing the unlabelled lists uniformly at random would give an
+expected 51.367 misses at $570.500$ microseconds, rounded to three
+decimals. This follows by counting all ordered pairs whose sum
+exceeds the deadline and dividing by 1,920. That computation
+answers a different question from counting actual misses or
+certifying an upper bound. In this case it understates the observed
+count and conceals the possibility of crossing the 96-miss limit.
+
+\subsection{Pricing lost alignment in units of time}
+
+Alternatively, fix a target $p$ and search for the smallest integer
+deadline that guarantees it for all pairings consistent with a
+report. The worst count is nonincreasing in the deadline, so binary
+search applies between zero and the sum of the two observed maxima.
+The checker verifies the resulting inequality and its failure one
+nanosecond earlier. We compute the aligned benchmark on the evaluation
+requests themselves. These are retrospective quantiles, distinct from
+the calibration deadlines used in Table~\ref{tab:obs-range}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Least deadline in microseconds certifying the specified
+fraction of the evaluation trace. Aligned gives the actual order
+statistic. Extra time reflects uncertainty in the report, with no
+change to the restores.}
+\label{tab:obs-price}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$p$ & Aligned & No label & Size & Parts & Both & Object\\\midrule
+50&226.208&287.042&277.917&249.459&244.125&231.916\\
+75&392.541&426.918&420.792&423.834&413.875&405.459\\
+90&482.625&510.708&501.250&510.708&500.751&492.959\\
+95&539.208&574.749&563.416&572.167&562.584&552.666\\
+99&650.208&692.125&680.000&692.125&680.000&652.958\\\bottomrule
+\end{tabular}
+\end{table}
+
+The 95 percent threshold needs an additional $35.541$ microseconds
+with no labels. Keeping size alone removes $11.333$ microseconds of
+that allowance. Adding part count on top of size removes only
+$0.832$ more. At the median, part count alone improves on size alone
+by $28.458$ microseconds. For an exploratory check we enumerated
+all seven nontrivial binary partitions of the four object classes,
+ignoring a swap of the two label names. Size ties for the best
+95 percent deadline. Isolating the single-part 1 MiB class instead
+gives the best median deadline of $244.667$ microseconds. The
+partition comparison used evaluation data and requires a new trace
+before treating a winning label as a design recommendation.
+
+\paragraph{Scope and reproduction.}
+The benchmark models an already authorized local operation. It does
+not contact a production key service, simulate a device outage, or
+time remote authorization. The files can be cached. Repeated visits
+share objects, hardware and software state, so the 1,920 requests
+are not independent service samples. Sharp report bounds do not
+give confidence intervals for a future workload. For an actual
+monitor, preserve a direct aligned miss count when only one fixed
+deadline matters. If retaining separate distributions for other
+uses, test proposed labels against the deadlines that would change
+an operational decision.
+
+Run \texttt{python3 -B observation\_check.py} beside
+\texttt{observations.csv} to audit the schedule, reconstruct every
+interval and check 2,220 small cases against explicit permutations.
+For new timings with the library installed, run
+\texttt{python3 -B measure.py fresh.csv} with an unused filename and
+then \texttt{python3 -B observation\_check.py fresh.csv}.

@@ -1,0 +1,1000 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={What Separate Timers Reveal About Encrypted Recovery},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, encrypted recovery, signed domination, telemetry, checkpointing},pdfsubject={Information, storage rank and checkpoint deadlines}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Separate timers and encrypted recovery}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\dd}{\delta}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\ang}{^{\circ}}
+\newcommand{\op}{\mathrm{opt}}
+\newcommand{\DF}{\mathcal D}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Applied mathematics \quad / \quad 23 December 2026}}\par
+\vspace{12pt}
+{\LARGE\bfseries What Separate Timers Reveal About\\[3pt]Encrypted Recovery\par}
+\vspace{7pt}
+{\large Information, storage rank and checkpoint deadlines\par}
+\vspace{10pt}
+{\large\href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 15 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/15-joint-telemetry}{Source, data and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Joint-Telemetry.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+A service may know how long each step of an authorized restore took
+and still be unable to verify its deadline target. We ask how many
+additional linear measurements recover several deadline distributions
+when all joint histograms omitting one timer are known. In a finite
+model with $b$ sequential phases, arbitrary dependence, and monotone
+completion rules within phases, we derive an exact rank formula.
+The unobserved part of each distribution is a scalar multiple of the
+same polynomial whenever the phase partition stays fixed. Reassigning
+requests to phases can increase the dimension sharply. We quantify
+the effect of missing and rounded measurements and show how a
+conditional recovery-time guarantee translates into a minimax
+checkpoint deadline. A separate experiment records 2,304 local
+authenticated restores. Among 1,920 evaluation requests, 65 miss
+one calibration deadline. Unlinked stage lists permit 37 to 101 misses.
+One size bit per stage observation lowers the upper endpoint to 91,
+enough to certify the historical 95 percent target. The measurement
+result concerns a finite trace and the scheduling guarantee requires
+an additional conditional service assumption.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Linear observability, reliability, signed
+domination, marginal distributions, storage availability, checkpointing.
+
+\section{A restore that has to finish on time}
+
+Consider an application preparing to retire an old wrapping key.
+A migration has already produced new envelopes. Before accepting the
+cutover, an operator exercises the supported recovery path, including
+authorized access to the new version, retrieval of the protected
+payload and authenticated opening. The operator needs to know whether
+the complete operation fits a reservation. A monitoring system may
+instead have kept one histogram for key service and a second one for
+payload service. The difference can make an acceptance decision
+impossible even with perfect clocks.
+
+\subsection{A decision before an estimate}
+
+Take the two key-service times $1,5$ and the two payload times $1,5$.
+With the slow calls paired, one of the totals $2,10$ misses a six-unit
+deadline. With the opposite pairing both totals are six. An operator
+who needs one fixed deadline can count late requests at the point
+where the complete duration is known. The cost of losing alignment
+becomes interesting when that counter was never retained or when
+the next question concerns a different approval or retrieval policy.
+
+We study three forms of this problem. First, with rich existing
+histograms, how many additional scalar readings suffice for all
+policies in a family? Second, with much less information, can a
+particular target still be decided? Third, what must be true for a
+report on restores to imply a bound on job completion? Each question
+has its own quantifiers. A universal measurement count is a
+worst-case design cost. A certificate on one observed sample can be
+cheaper. A statement about a future job also requires a law for the
+next restore conditional on the incident that triggered it.
+
+\subsection{Relation to the earlier studies}
+
+The earlier quorum paper \cite{twelve} determines which group-count
+statistics permit comparisons of placement rules. It takes a single
+deadline as given. Here each input is a time, even within the same
+role. We vary the deadline and allow a payload to finish as soon as
+the received storage rows span the required space. The checkpoint
+study \cite{flag} uses a deterministic bound for restore time. We
+give a stochastic extension in which interruption positions remain
+adversarial. The retirement study \cite{thirteen} concerns how much
+work must be completed before a version is withdrawn. Our measurements
+concern whether a supported restore is timely. A complete migration
+needs evidence for both questions.
+
+The shared motivation goes back to the finite constraint questions
+in Anthropic's Note 201 and the implementation boundary in Note 14
+\cite{anthropic}. No assertion in those notes supplies the timing
+model or the formulas here. The storage matrix acts on intact opaque
+bytes. All comparisons hold authorization fixed unless the alternative
+is an explicitly approved, separately specified policy.
+
+\subsection{Results and limits}
+
+Theorem~\ref{th:rank} gives a common space for the missing parts of
+the deadline curves, including arbitrary subsets of deadlines.
+Theorem~\ref{th:split} quantifies how freely changing the grouping of
+requests can destroy this saving. Theorem~\ref{th:noise} gives the
+cost of rounding, and Section~\ref{sec:bench} asks a less demanding
+question directly on a local trace. Theorem~\ref{th:game} converts a
+conditional latency envelope to a checkpoint admission rule. We make
+no assumption that a sample quantile is such an envelope.
+
+\section{What the operator sees}
+
+\subsection{The finite timing model}
+
+There are $d\ge2$ labeled inputs with times $x_i$ in the common
+integer unit, $0\le x_i\le n_i$ and $n_i\ge1$. Write
+$\Omega=\prod_i\{0,\ldots,n_i\}$ and $N=\sum_i n_i$.
+A probability law $p$ on $\Omega$ can also be an empirical histogram
+divided by its total mass. The baseline report consists of all $d$
+histograms obtained by dropping one coordinate at a time. It
+determines every lower-dimensional marginal by summation. For two
+inputs these are simply the two separate histograms. For four inputs
+they include all the triples, a considerably stronger assumption.
+
+A policy $\pi$ partitions the coordinates into $b$ nonempty blocks
+$B$. Within each block, all clocks start together. A fixed Boolean
+function $g_B$ of the set of completed inputs is increasing under
+inclusion, zero on the empty set and one on $B$. Define
+\[
+ T_B(x)=\min\{u:g_B(\{i\in B:x_i\le u\})=1\},\qquad
+ T_\pi(x)=\sum_B T_B(x).
+\]
+The blocks run in sequence. Their input times are durations from
+the block start. Dependence across or within blocks is unrestricted.
+The observable of interest is the cumulative distribution function
+(CDF) $F_\pi(t)=\Prob_p(T_\pi\le t)$, $0\le t<N$. The model has no extra
+waiting between phases. A fixed additional nonnegative
+delay can be subtracted from the queried deadline.
+
+\paragraph{A common input law.}
+This is a comparison on the same vector of potential durations.
+If a new policy changes the number of issued calls, queueing,
+cancellation behavior or the distribution of later service, passive
+logs under the first policy may fail to identify that vector. Our
+result can be used on controlled traces where all calls were observed,
+or on a stated planning distribution. A monitor that records only
+the first few arrivals needs an explicit censoring model.
+
+\paragraph{The unit of information.}
+One optional real linear counter returns $\sum_x a(x)p(x)$ with
+a fixed feature $a$. We count dimensions over the real numbers,
+without fixing the number of bits used for each reading. The design
+must work on the entire simplex of laws. A claim about a single
+finite database could otherwise be distorted by packing integer
+cell counts into a single exact number. Sections~\ref{sec:round}
+and \ref{sec:bench} treat finite precision and a specific observed
+sample separately.
+
+\subsection{The hidden subspace}
+
+Let $L$ be the linear operator that returns the baseline histograms
+on real signed arrays. A total mass row is in its row span. For
+a workload matrix $W$, whose rows here are deadline indicators,
+the least number of extra counters equals
+\begin{equation}\label{eq:linear}
+ \operatorname{rank}(W|_{\ker L})
+ =\operatorname{rank}\begin{pmatrix}L\\W\end{pmatrix}
+ -\operatorname{rank}L.
+\end{equation}
+This standard linear support condition appears in related query
+design problems \cite{li,twelve}. To see why an arbitrary decoder
+cannot do better, suppose some $v$ belongs to the kernel of the
+baseline and of the added counters but $Wv\ne0$. Around a strictly
+positive law $p_0$, both $p_0\pm\epsilon v$ are probability laws
+for sufficiently small $\epsilon>0$. They give identical reports
+and different answers. Conversely, retaining features representing
+a basis for the restricted rows suffices by linear combination.
+
+For a single coordinate let $e_j$ denote the unit mass at $j$.
+Set
+\[
+ D_{\bf j}=\bigotimes_{i=1}^d (e_{j_i}-e_{j_i+1}),
+ \qquad 0\le j_i<n_i .
+\]
+\begin{lemma}\label{lem:tensor}
+These arrays form a basis of $\ker L$. Consequently the baseline
+has rank $\prod_i(n_i+1)-\prod_i n_i$.
+\end{lemma}
+\begin{proof}
+In each coordinate, $e_0$ and the $n_i$ adjacent differences form
+a basis. Dropping that coordinate annihilates differences and sends
+$e_0$ to one. Among tensor basis terms with an $e_0$ there, the
+remaining factors are independent, so every one of their
+coefficients must vanish in a kernel element. Repeating for every
+coordinate proves both assertions.
+\end{proof}
+
+This is the coordinate-projection case of the familiar switching
+arrays in discrete tomography \cite{hajdu}. Much of the analysis
+depends on how a particular time map acts on this basis, rather
+than on the dimension of the original space.
+
+
+\section{Which deadline profiles share a measurement?}
+
+For a block $B$ write $m_B=\min_{i\in B} n_i$. Define
+\begin{equation}\label{eq:defs}
+ M=\sum_B m_B,\qquad R=M-b+1,\qquad
+ \mu(g_B)=\sum_{S\subseteq B}(-1)^{|B|-|S|}g_B(S),\qquad
+ \lambda_\pi=\prod_B\mu(g_B).
+\end{equation}
+The coefficient $\mu$ is the signed domination of a binary system,
+the highest-order coefficient in its multilinear representation
+\cite{huseby}. A zero coefficient can arise even when every input is
+relevant. Let $F_{\pi,v}$ denote the CDF computed by summing a signed
+array $v$ against deadline indicators.
+
+\begin{lemma}[One block]\label{lem:block}
+For the product of adjacent differences over $B$, the signed
+completion-time distribution vanishes unless every $j_i$ in that
+block equals a common $u$. In that case its mass polynomial is
+$\mu(g_B)z^u(1-z)$.
+\end{lemma}
+\begin{proof}
+At an integer deadline $t$, the two positions $j_i,j_i+1$ have the same
+arrival indicator unless $t=j_i$. If they agree, the two terms cancel
+in the signed sum. If every $j_i=t$, the earlier endpoints give
+exactly the set of available inputs, with sign $(-1)^{|B|-|S|}$.
+Thus the signed CDF takes value $\mu(g_B)$ at $u$ and zero elsewhere.
+Its first difference gives the two claimed masses.
+\end{proof}
+
+\begin{theorem}[Shared measurements across policies]\label{th:rank}
+Fix a block partition and any finite list of policies on it. For
+$v\in\ker L$ there is a polynomial $H_v$, independent of the gates,
+such that
+\begin{equation}\label{eq:profile}
+ \sum_{t=0}^{N-1} F_{\pi,v}(t)z^t
+     =\lambda_\pi(1-z)^{b-1}H_v(z),\qquad \deg H_v\le M-b .
+\end{equation}
+All real polynomials of degree at most $M-b$ occur. For any list of
+requested policy-deadline pairs, let $m$ count the distinct times in
+$0,\ldots,M-1$ requested under at least one policy with
+$\lambda_\pi\ne0$. The exact additional counter requirement is
+\[
+                              \min\{m,R\}.
+\]
+In particular, if one such policy exists, any $R$ distinct readings
+from that policy in the active time range recover every policy's
+entire CDF.
+\end{theorem}
+
+\begin{proof}
+On a tensor $D_{\bf j}$ the signed mass polynomial for the sum of
+durations is the product over blocks. This factorization holds
+for this signed tensor because the variables belong to disjoint
+blocks. It places no independence restriction on $p$. By
+Lemma~\ref{lem:block}, only indices constant in each block survive.
+Writing $u_B$ for each constant, the resulting product is
+$\lambda_\pi(1-z)^b z^{\sum_B u_B}$. Cumulation divides by $1-z$.
+The total signed mass vanishes, so the CDF polynomial terminates.
+Each $u_B$ ranges over $0,\ldots,m_B-1$. Every sum from zero through
+$M-b$ occurs, since the component ranges are consecutive integer
+intervals starting at zero. Summing the surviving monomials with
+the tensor coefficients proves \eqref{eq:profile} and surjectivity
+of $v\mapsto H_v$, even when all the gate products vanish.
+
+Let $a=(a_0,\ldots,a_{M-1})$ be the coefficients of the common
+polynomial $(1-z)^{b-1}H_v$. These coefficients are exactly the
+solutions of
+\begin{equation}\label{eq:mom}
+       \sum_{t=0}^{M-1} t^j a_t=0,\qquad 0\le j<b-1 ,
+\end{equation}
+with the zeroth power identically one. Indeed the root at one is
+equivalent to vanishing falling-factorial moments of these orders,
+and these span the ordinary powers. For $b=1$ there are no equations.
+On any $q$ columns the matrix of these moments has rank
+$\min(q,b-1)$ by the Vandermonde determinant. After prescribing
+zero on $m$ observed coordinates, the remaining nullity is
+$\max(0,M-m-b+1)$. Subtracting from $R$ gives the projection rank
+$\min(m,R)$. Repeated requests at one time are proportional on
+the kernel. Zero scalar products and times $t\ge M$ add nothing.
+Apply \eqref{eq:linear}.
+\end{proof}
+
+The threshold $M$ locates the end of the \emph{missing information}.
+A late CDF value can be strictly between zero and one and still be
+determined by the margins. In a block with two inputs bounded by
+2 and 12, waiting for both at time 5 needs only the second marginal.
+The shorter coordinate is guaranteed to have arrived.
+
+\subsection{An explicit decoder}
+
+For coordinate $i$ let $P_i$ replace its value by zero, summing
+all the masses at the same other coordinates. The $P_i$ commute
+and are idempotent. Construct
+\[
+ p^\circ=\left[I-\prod_{i=1}^d(I-P_i)\right]p
+  =\sum_{\emptyset\ne S\subseteq[d]}(-1)^{|S|+1}
+       \left(\prod_{i\in S}P_i\right)p .
+\]
+Every term uses a proper margin. Since $P_i(p-p^\circ)=0$ for each
+$i$, the residual belongs to $\ker L$. The array $p^\circ$ may
+contain negative cells. It provides a computable linear reference
+and must never be sampled as a law.
+
+For a reference policy $\pi$ of nonzero coefficient, compute
+$a_t=(F_{\pi,p}(t)-F_{\pi,p^\circ}(t))/\lambda_\pi$ at the retained
+times. Fill the remaining $b-1$ entries by \eqref{eq:mom}.
+The answer for a new policy $\sigma$ on the same partition is
+\begin{equation}\label{eq:reuse}
+ F_{\sigma,p}(t)=F_{\sigma,p^\circ}(t)+\lambda_\sigma a_t,
+ \qquad a_t=0\quad(t\ge M).
+\end{equation}
+No inversion of a high-dimensional probability table is needed once
+the signed reference has been evaluated. Materializing that reference
+can itself be expensive. The implementation uses sparse keys and
+$2^d-1$ nonempty anchoring sets. It is a finite reference algorithm,
+not a scalable recommendation for arbitrary $d$.
+
+
+\section{What the coefficient means for storage}
+
+\subsection{Approval gates and independent storage rows}
+
+For a $k$-of-$a$ rule the alternating binomial sum gives
+\[
+ \mu=\sum_{j=k}^a(-1)^{a-j}\binom aj
+       =(-1)^{a-k}\binom{a-1}{k-1}.
+\]
+The last equality follows by splitting each binomial coefficient
+with Pascal's identity and canceling neighboring terms. Larger
+absolute coefficients do not imply greater availability. They measure
+how much of a highest-order perturbation appears in the report.
+A zero example is the rule $(A\land B)\lor(B\land C)\lor(C\land D)$.
+Every variable can affect the answer. In inclusion-exclusion the
+intersection of the first and last terms cancels the triple
+intersection at degree four. Its completion CDF is determined by
+proper margins at every time.
+
+For storage, suppose an already authenticated encrypted object is
+treated as an opaque string encoded into pieces for availability.
+A storage matrix $G$ with $a$ labeled rows and $r$ independent
+columns allows reconstruction from $S$ when
+$\operatorname{rank}(G_S)=r$, assuming intact pieces, a known
+manifest and a supported decoder. It follows directly that
+\[
+ \mu(G)=\sum_{\operatorname{rank}(G_S)=r}(-1)^{a-|S|}.
+\]
+This is a familiar spanning-set coefficient. For example, writing
+$\rho(S)=\operatorname{rank}(G_S)$ in the rank expansion of the
+Tutte polynomial
+\[
+  T(x,y)=\sum_{S\subseteq[a]}(x-1)^{r-\rho(S)}
+                 (y-1)^{|S|-\rho(S)}
+\]
+gives $\mu(G)=(-1)^{a-r}T(1,0)$. This algebra concerns loss of
+stored pieces. It says nothing about computing an encryption key.
+The row space is that of an outer storage code.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Selected storage rules on three binary input blocks.
+An integer encodes a row by its binary digits. For example, 3
+means that the first two blocks are combined by XOR.}
+\label{tab:gates}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Rows & Rows stored & Required rank & $\mu$\\\midrule
+$1,2,4,7$ &4&3&$-3$\\
+$1,2,4,1,2,4$ &6&3&$-1$\\
+$1,2,4,3,5,6$ &6&3&$-6$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The four-row design is a three-of-four rule. The doubled basis has
+three independent groups in its Boolean formula, each an OR of
+two arrivals. Its top coefficient is $(-1)^3$. For the last design,
+of the twenty three-row subsets, four are dependent. No
+four-row subset lies in a binary plane of dimension two, since
+such a plane contains only three nonzero vectors. Thus
+$\mu=-16+15-6+1=-6$. The same number of rows and the same rank
+can yield a sixfold difference in the sensitivity of a CDF reading.
+
+\subsection{An example with two possible erasure layouts}
+
+Use the two six-row designs with identical labeled potential
+fetch times. A second phase has three inputs and needs two arrivals.
+The two full-policy coefficients are 2 and 12, respectively. If each
+of the nine coordinates takes values in $0,\ldots,4$, then $b=2$,
+$M=8$, and seven extra readings from either design identify both
+CDFs. A reading from the second design scales its own residual error
+by $1/6$ in the corresponding answer for the first. In the other
+direction the multiplier is six. The margin-derived parts in
+\eqref{eq:reuse} must still be evaluated separately.
+
+This nine-input example also explains a serious price of the
+hypothesis. Even after eliminating linear redundancies, the baseline
+has $5^9-4^9=1{,}690{,}981$ dimensions. If the operator wants just
+these two eight-entry distributions and has no other use for the
+margins, sixteen direct counters are far cheaper. The incremental
+formula is useful precisely where the earlier measurements are
+already available or serve other tasks. No collection of raw keys,
+payloads or secret shares is needed for any counter.
+
+
+\section{The cost of changing which requests run together}
+
+Holding the phase partition fixed allows policies with very different
+completion rules to share all their missing information. A scheduler
+may instead vary the grouping. Here is an exact cost for two phases.
+A partition is unordered since summation of fixed durations does not
+record which phase went first.
+
+\begin{theorem}[Changing the two phases]\label{th:split}
+Let all coordinate ceilings be $n\ge2$. Take $K\ge1$ distinct
+unordered bipartitions into nonempty blocks, retaining at least
+one policy with nonzero product on each. With the same proper margins,
+the minimum extra dimension for all the CDFs is
+\begin{equation}\label{eq:split}
+                          2+K(2n-3).
+\end{equation}
+Each additional split contributes $2n-3$ dimensions regardless of
+how unevenly the coordinates are divided.
+\end{theorem}
+\begin{proof}
+For a split $P=\{B,C\}$ use the adjacent-difference coordinates
+from Lemma~\ref{lem:tensor}. The coefficient at degree $s$ of $H_v$
+sums the coordinates whose indices take a common value $u$ on $B$
+and a common value $w$ on $C$, with $u+w=s$. Denote this row
+indicator by $A_{P,s}$. Multiplication by $1-z$ is injective on
+these polynomials, so the CDF rows span exactly the rows $A_{P,s}$
+for $0\le s\le 2n-2$. The two extreme rows select the constant
+index tuples zero and $n-1$ for every split.
+
+For $1\le s\le2n-3$ one can choose distinct $u,w$ in
+$\{0,\ldots,n-1\}$ of sum $s$. Use $0,s$ when $s<n$, and
+$s-n+1,n-1$ otherwise. The resulting index tuple takes exactly two
+values and determines its unordered split. It occurs in no other
+row of the entire list. In any linear dependence this private
+coordinate forces the row coefficient to vanish. Only the two
+extreme rows remain, and their supports are disjoint. Counting the
+independent rows proves the formula via \eqref{eq:linear}.
+\end{proof}
+
+The proof gives a direct design. For the first split collect any
+$2n-1$ of the $2n$ active CDF readings. Subtract the signed baseline
+and divide by the policy coefficient. The resulting polynomial
+divided by $1-z$ reveals the two common endpoint coordinates.
+For another split, readings at $1,\ldots,2n-3$ give consecutive
+differences of its $H_v$ coefficients, starting from the known
+zeroth one. The highest coefficient is already shared. This obtains
+the bound using actual deadline indicators. Errors can accumulate
+in the successive differences, so the dimension-optimal construction
+need not be attractive at limited precision.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Five timing coordinates and two phases, with all nontrivial
+splits available. A fixed split and fifteen splits have equal
+component coverage. The baseline rank includes total mass.}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+$n$ & Baseline rank & Hidden dimension & One split & All 15 splits\\\midrule
+2 &211&32&3&17\\
+3 &781&243&5&47\\
+4 &2,101&1,024&7&77\\
+5 &4,651&3,125&9&107\\\bottomrule
+\end{tabular}
+\end{table}
+
+The $n=1$ boundary is instructive. There is only one tensor
+contrast. All nonzero products share it, so the dimension equals
+one. The two endpoints in the proof coincide. More generally, when
+a service changes which operations are launched together, each
+timing distribution should be revalidated before invoking a
+common law. A storage read issued while another queue drains may
+experience a different distribution from a read issued beforehand.
+
+
+\section{Which readings should be left out?}\label{sec:round}
+
+Exact linear recovery is insensitive to the choice of the $R$
+active readings. Its numerical stability can vary by orders of
+magnitude. Keep the proper margins exact and normalize by a single
+nonzero reference coefficient. Let $U$ be the set of $b-1$ omitted
+indices, and $I=\{0,\ldots,M-1\}\setminus U$. For $u\in U$ put
+\[
+ \ell_u(t)=\prod_{v\in U\setminus\{u\}}\frac{t-v}{u-v}.
+\]
+Products over empty sets equal one.
+
+\begin{theorem}[Sharp small-error amplification]\label{th:noise}
+For the normalized residual in \eqref{eq:mom},
+\begin{equation}\label{eq:lag}
+ a_u=-\sum_{t\in I}\ell_u(t)a_t,\qquad
+ A(U)=\max\left\{1,\ \max_{u\in U}
+                       \sum_{t\in I}|\ell_u(t)|\right\}.
+\end{equation}
+Take $A=1$ if $U$ is empty. If the retained residual readings have
+absolute errors at most $\eta$, the largest reconstruction error
+is at most $A(U)\eta$. This factor is minimax sharp for sufficiently
+small positive $\eta$ around any strictly positive law, allowing
+arbitrary bounded errors, even with a nonlinear decoder. For errors
+of size $\epsilon$ in reference CDF units, multiply $\epsilon A(U)$
+by $|\lambda_\sigma/\lambda_\pi|$ to obtain the target CDF bound.
+\end{theorem}
+\begin{proof}
+For $b\ge2$, $\ell_u$ has degree at most $b-2$. The weighted sum
+of the residual against it is zero by \eqref{eq:mom}. Since its
+values on $U$ are the unit vector at $u$, this proves the formula.
+The infinity norm of the resulting linear map is its largest
+absolute row sum, including the identity on retained indices.
+
+For the lower bound take a sign vector on $I$ attaining the norm
+on one maximizing row. Theorem~\ref{th:rank} lifts this vector to
+a signed perturbation $v$ in $\ker L$, since projection to the $R$
+retained coordinates has full rank. For a positive center $p_0$,
+choose $0<\eta\le\min_{v(x)\ne0}p_0(x)/|v(x)|$. The two laws
+$p_0\pm\eta v$ can both report the center's retained readings
+within tolerance. They agree on every baseline observation and
+differ by $2\eta A(U)$ at the chosen coordinate. No answer can
+be closer than half this distance to both. Scaling gives the
+last assertion.
+\end{proof}
+
+The error model allows individually biased readings. Integer
+histogram rounding, internal consistency checks and correlated
+noise can reduce the attainable error. At a sparse empirical law
+the positivity argument may fail. The upper bound still holds
+with exact baseline data. If the margins are rounded there is an
+additional error in the signed reference. A small value of $A(U)$
+alone cannot certify that situation.
+
+
+\subsection{A lower bound and an exact choice for three phases}
+
+For $b\ge2$, $\sum_{u\in U}\ell_u(t)=1$. Summing absolute values
+over retained times and averaging over the omitted indices gives
+\begin{equation}\label{eq:floor}
+                  A(U)\ge\max\{1,(M-b+1)/(b-1)\}.
+\end{equation}
+For two phases every choice gives $M-1$. For three phases the
+omitted endpoints $\{0,M-1\}$ give nonnegative linear weights
+with equal sums, attaining $\max\{1,(M-2)/2\}$. If $M\ge4$ this
+is the unique optimum. Indeed, failing to omit either endpoint
+leaves a retained point outside the interval of interpolation,
+where the sum of absolute weights strictly exceeds one. For four
+or more phases each polynomial can change sign inside the omitted
+range. The same endpoint argument no longer solves the problem.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Exact enumeration of omission sets. Only one optimal choice
+is listed where reflection or ties permit more. Entries in the last
+two columns are multipliers of the normalized error.}
+\label{tab:round}
+\begin{tabular}{@{}rrrlrr@{}}\toprule
+$b$ & $M$ & Retain & Omit & Best & Worst\\\midrule
+2&12&11&0&11&11\\
+3&12&10&0, 11&5&65\\
+4&12&9&1, 5, 10&6&375\\
+4&24&21&2, 11, 21&$587/45$&3,773\\
+4&36&33&3, 17, 32&$2{,}113/105$&13,651\\
+5&24&20&1, 7, 16, 22&$3{,}943/405$&29,855\\\bottomrule
+\end{tabular}
+\end{table}
+
+At $b=4$ and $M=36$, a one-part-per-million absolute input error
+in the reference CDF can imply an upper allowance of $20.124$
+parts per million with an optimal design, versus $13{,}651$ with
+the least stable one. Both have the same rank. Retaining all
+36 original readings has multiplier one for their own values.
+Three saved counters may simply be a poor bargain.
+
+\input{measurements.tex}
+
+\section{Reconstructing deliberately withheld deadlines}
+
+The two-stage experiment used separate lists and exact nanoseconds.
+For a different test of Theorem~\ref{th:rank}, retain the four
+component durations from each evaluation row in the preceding study.
+Define $x_i$ by dividing each time by 25,000 nanoseconds and rounding
+down. These are four singleton phases with no parallelism. The
+observed ceilings are $(2,2,12,20)$, giving $M=36$ and $R=33$.
+The discretization and support are descriptive choices made on
+the evaluation trace. No claim is made that these ceilings will hold
+for the next sample.
+
+Among 1,920 evaluation rows, 172 different four-dimensional cells
+are occupied. Drop one coordinate at a time and retain all four
+triple histograms. Their occupied-cell counts are 166, 123, 45 and
+37 in order of deleted coordinate. Compute the signed reference
+from these alone. The reference differs from the direct CDF at
+21 of 36 indices, by at most 16 requests. It happens to agree with
+two of the three withheld answers, but there is no rule that tells
+the collector which two from the reference values alone.
+
+
+Use the best omissions from Table~\ref{tab:round}. We deliberately
+erase the readings at 3, 17 and 32, retaining all other indexed
+counts. The signed residual is recovered with \eqref{eq:lag}.
+For an independent route, the first three moments of the sum are
+known from triples, since every monomial of degree at most three
+uses at most three distinct variables. Writing $S=\sum_i x_i$,
+the identity
+\[
+ \sum_{t=0}^{M-1}\binom{t}{j}\Prob(S\le t)
+   =\binom{M}{j+1}-\E\binom{S}{j+1}
+\]
+follows by summing the binomial coefficients from $S$ to $M-1$.
+For $j=0,1,2$ this yields a three-by-three system for the omitted
+CDF values. Both calculations use integer counts before dividing
+by sample size.
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Index & Signed reference & Decoder & Moment system & Direct count\\\midrule
+3 &937&935&935&935\\
+17&1,724&1,724&1,724&1,724\\
+32&1,920&1,920&1,920&1,920\\\bottomrule
+\end{tabular}
+\end{center}
+
+The exact recovery is for the sum of the four rounded components.
+Let $\Delta=25$ microseconds and $Z$ be the raw time. Then
+$\Delta S\le Z<\Delta(S+4)$. Consequently
+\[
+ \#\{Z<\Delta(t+1)\}\ \le\ \#\{S\le t\}\
+                 \le\ \#\{Z<\Delta(t+4)\}.
+\]
+At $t=17$ these counts are 1,631, 1,724 and 1,802.
+The algebra is exact, while comparing the middle number directly
+to a raw-time service target can lead to a wrong decision. For a
+new deployment, preserve a high-resolution counter at each contractual
+deadline or explicitly allow the discretization uncertainty.
+
+\section{Pricing a recovery distribution in checkpoint time}\label{sec:pricing}
+
+\subsection{A bounded number of interruptions with random restore times}
+
+We use a single durable layout. Here $n\ge1$ is useful work,
+$c\ge1$ is the number of exposed slots per blocking checkpoint,
+$B$ is the attempt quota and $h$ bounds the number of interruptions.
+All are integers. Work starts from an available image. A successful
+terminal work slot ends the job. An interruption consumes the slot
+and rolls back to the last durable image, which survives the incident.
+An attempted write is charged at its start. Recovery occupies protected
+slots. Once it finishes, the controller may select a new segment.
+The time spent in recovery need not be constant.
+
+At a durable state a deterministic controller announces either a
+direct finish or a length $1\le k<n$ followed by a write, if a credit
+is available. The adversary sees that action before choosing whether
+and where to interrupt. Decisions may use all past delays, and the
+controller receives no other signal during a segment. One may
+continue the process conceptually past the deadline, since the event
+of interest is completion by that time.
+
+
+With restore time set to zero, write $W_h(n,B)$ for the minimum
+worst-case overhead. Set $W_0=0$ and $W_h(0,B)=0$. The two
+alternatives in the earlier paper \cite{flag} are
+\begin{align}
+ W_h(n,B)=\min\Big\{&n+W_{h-1}(n,B),\nonumber\\
+ &\min_{1\le k<n}\big\{c+\max[W_h(n-k,B-1),
+                       k+W_{h-1}(n,B-1)]\big\}\Big\}.
+                      \label{eq:game}
+\end{align}
+Omit the inner minimum when $B=0$ or $n=1$. A last-slot interruption
+in the proposed write costs both the maximum time and a credit.
+An earlier incident uses weakly fewer resources. A direct action can
+lose the entire job's remaining work on the last slot.
+
+At the $j$th incident, immediately before its delay $Y_j$ is
+drawn, assume a common lower CDF envelope $G$ on nonnegative
+integers. For every admissible history $\mathcal H_j$ up to that
+point, including the incident decision, require
+\begin{equation}\label{eq:envelope}
+             \Prob(Y_j\le t\mid\mathcal H_j)\ge G(t)
+                         \qquad\text{for every integer }t.
+\end{equation}
+We allow every such conditional law, including independent draws
+from $G$. The adversary cannot look ahead at a future delay before
+deciding whether to trigger it. Let $G^{*h}$ denote the CDF of the
+sum of $h$ independent draws with this CDF, with the empty sum zero.
+
+\begin{theorem}[Exact separation of replay and protected delay]\label{th:game}
+For positive work and a deadline $n+s$, the maximum guaranteed
+completion probability against the stated adversary and conditional
+delay class is
+\begin{equation}\label{eq:product}
+                G^{*h}\big(s-W_h(n,B)\big).
+\end{equation}
+The same deterministic policy attains the value for every
+deadline and every such envelope. At target probability
+$0<\alpha<1$ the minimum extra time is
+$W_h(n,B)+Q_\alpha(G^{*h})$, where $Q_\alpha$ is the first
+integer at which the CDF reaches $\alpha$.
+\end{theorem}
+\begin{proof}
+For sufficiency use the zero-delay minimizer, keeping its clock
+paused during protected recovery. Its non-recovery overhead is at
+most $W_h(n,B)$ along every history. Draw a sequence of independent
+uniforms and realize each successive conditional delay by its
+quantile at the next unused uniform. By \eqref{eq:envelope} this
+delay cannot exceed the quantile of $G$ at that same uniform.
+For fewer than $h$ incidents complete the dominating sequence
+with the unused draws. Its sum has CDF $G^{*h}$, and the actual
+total delay is no larger. This proves the lower bound.
+
+For necessity select independent delays of law $G$. We claim that
+for every policy the adversary can spend exactly $h$ interruptions
+and force non-recovery overhead at least $W_h(n,B)$, whatever
+the elapsed delays. Induct on $h+B$ with zero interruptions
+immediate. On a direct finish interrupt the last slot, then use
+the inductive strategy with one fewer incident. On a proposed
+save choose a maximizing branch of its entry in \eqref{eq:game}.
+If the save succeeds, the remaining work is positive and the
+credit count drops. If it fails on its last slot, the remaining
+work is unchanged and both counts drop. In either case the
+induction applies to the controller's actual continuation, even
+when the next action depends on the delay just observed. Each
+chosen entry is at least the minimum in \eqref{eq:game}. This
+uses only the visible action. Thus completing by the deadline
+requires that the $h$ sampled delays sum to at most $s-W_h(n,B)$.
+The two bounds agree.
+\end{proof}
+
+
+\subsection{A missing assumption can reverse the certificate}
+
+A marginal CDF is insufficient for \eqref{eq:envelope}. Suppose
+two restores both require the same hidden delay $Z$ taking values
+0 and 1 with equal probabilities. Both marginals are fair. With
+one slot available for total delay the independent calculation
+gives $3/4$, while the true chance is $1/2$. The first high delay
+makes the second high delay certain. Likewise, if the durable layout
+changes the restore distribution, a common conservative envelope
+still gives the lower bound, but the adversary may no longer be
+able to realize the same worst distribution at every state.
+The exact equality can then fail.
+
+A second issue is identifying $G$. If each incident law is compatible
+with a specified set of two-stage marginals, take the smallest
+pointwise CDF from the matching calculation. On a finite grid this
+nondecreasing vector is itself a CDF. Different entries may require
+different pairings. The pointwise envelope therefore defines a
+possibly larger conditional class than the fixed-marginal class.
+Equation~\eqref{eq:product} is exact for the larger class, and
+certifies a lower bound for the smaller class. When the only
+evidence is an unconditional sample, both uses are sensitivity
+calculations pending a conditional service contract.
+
+\subsection{A numerical admission decision}
+
+Take 400 useful slots, four exposed slots per write and eight
+attempts. Each slot is 25 microseconds. These are illustrative
+job parameters. For each restore, round the \emph{raw total}
+up to a whole slot. This differs from the component-wise rounding
+down in the reconstruction experiment. Define four candidate
+conditional envelopes from the empirical joined list and the three
+sets of unlinked reports described in Table~\ref{tab:price}.
+The timing data determine numerical scales. The assumption that an
+envelope is valid at every future incident is hypothetical.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Modeled reserve in slots at a 95 percent target. The last
+four columns include the deterministic replay cost. The three final
+columns use worst pointwise CDFs over pairings.}
+\label{tab:price}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Interruptions & Replay only & Joined & Unlabeled & Size labels & Object labels\\\midrule
+1 &64&86&87&87&87\\
+2 &125&163&166&165&164\\
+3 &196&248&252&251&249\\
+4 &282&347&353&351&348\\\bottomrule
+\end{tabular}
+\end{table}
+
+At two interruptions and 165 extra slots the protected delay
+allowance is 40 slots. The unlabelled envelope gives 0.946958
+and the size-labelled one 0.954471. Thus one label changes the
+modeled verdict at 95 percent. The joined empirical law under the
+same assumption gives 0.972385. By contrast, increasing the cap
+from eight to twelve cuts $W_2$ from 125 to 104. Losing alignment
+costs three slots for the 95 percent guarantee in the eight-attempt
+example. Buying four more writes changes the deterministic reserve
+by 21. A procurement decision should compare the prices of these
+two resources and check whether either intervention alters the
+delay law itself.
+
+\paragraph{What can actually be promised.}
+A retry during protected recovery, an outage that also removes the
+previous durable state, or a change of credentials that prevents
+legitimate access needs a different model. Authorization and data
+availability should be checked before applying a finite duration
+formula. A blocked restore belongs in the denominator of the audit.
+It cannot be reassigned the duration of a successful operation.
+
+
+\section{Comparison with prior work}
+
+\subsection{What can be learned from existing histograms?}
+
+The question of bounding a sum under fixed marginal laws goes back
+to Makarov \cite{makarov}. Zhang and Richardson \cite{zhang}
+distinguish pointwise bounds from their attainment for discontinuous
+distributions. Embrechts and Puccetti \cite{overlap} allow
+overlapping marginals. Our two-list matching calculation is a finite
+specialization. A different extremal pairing may be needed at each
+deadline. The local result of interest is which recorded field
+certifies a specified decision and how much time is lost if that
+field is deleted.
+
+Workload support by a measurement matrix, as in Li et al.~\cite{li},
+and the zero line-sum construction of Hajdu and Tijdeman
+\cite{hajdu} give the linear framework. Interpolation of the
+omitted readings is classical. A distinct question is what
+subspace remains after applying multiple block completion rules.
+Here the subspace depends on the smallest support in each block
+and the number of blocks. Even policies using different storage
+matrices can give proportional rows on the hidden subspace.
+
+\subsection{What changes when policies share timers?}
+
+Dukhovny and Marichal \cite{dukh} analyze the distributions of
+weighted lattice polynomials. Huseby \cite{huseby} treats signed
+domination and its extension to multistate systems. These results
+explain the common-deadline indicator and the highest-order
+coefficient. The matroid polynomial connection to linear codes is
+also well established \cite{barg}. Work on erasure-coded retrieval
+\cite{khan,uluyol} directly addresses recovery I/O and latency.
+Our rank count prices the information required to answer multiple
+queries after aggregation. It cannot by itself identify a superior
+storage system.
+
+We propose the common profile formula, the count under regrouping,
+and the explicit transfer of error across policies for review.
+The complete sum distribution in two dimensions is especially close
+to classical projection problems. The broader claim here concerns
+the rank for arbitrary selected deadlines across a family of
+monotone policies, including different partitions. A targeted
+literature search cannot exclude a prior formulation.
+
+\subsection{Timing and checkpointing}
+
+Shin, Lin and Lee \cite{shin} develop analytic models for real-time
+checkpointing. Zhang and Chakrabarty \cite{date} analyze bounded
+failures including failure during a write. Benoit et al.~\cite{benoit}
+study expected completed work with finite execution time. Conditional
+ambiguity sets in sequential decisions are central to robust dynamic
+programming \cite{iyengar}. Quantile domination is a standard tool.
+In Theorem~\ref{th:game} the extra step is the converse strategy
+forcing exactly $h$ incidents while simultaneously forcing the
+zero-delay replay cost. It permits separate optimization for replay
+and delay under the particular admission and information rules.
+Extensions to overlapping I/O and layout-dependent delay laws would
+require an additional argument.
+
+\section{Verification and use}
+
+The numerical study includes three different types of check.
+First, the direct finite matrices test the rank and row reconstruction
+without assuming the proposed identities. Second, an independent
+slot game tests the reduction from sequential decisions to a
+deterministic overhead and a convolution. Third, local measurements
+test the cost of discarding fields and the arithmetic of the
+reporting procedure. Only the third uses elapsed times.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Selected computational checks. Counts label finite inputs
+or comparisons. They are not independent statistical replications.}
+\begin{tabular}{@{}lr@{}}\toprule
+Calculation & Cases\\\midrule
+Single or pooled policy deadline subsets & 2,912\\
+Mixed policy requests &10,240\\
+Two-phase partition families &33,163\\
+Rounding designs compared by two methods &24,283\\
+Small permutations checked against matching &2,220\\
+Slot-game values compared with the convolution &4,176\\
+Admission comparisons using recorded timing scales &48\\\bottomrule
+\end{tabular}
+\end{table}
+
+The slot calculation retains volatile work, the write countdown,
+the remaining attempts and actual wall time. At each exposed slot
+it evaluates a failure and a successful continuation explicitly.
+The checks use positive work through six slots, zero to three
+interruptions, zero to three attempts, write lengths one and two,
+and three laws on small integer delays. It prices a failed write
+only once. A second implementation counts the empirical convolution
+coefficients by multiplying integers with a base large enough to
+prevent carries. All comparisons use integer or rational arithmetic.
+
+\paragraph{Reproduction.}
+Run from the accompanying directory with Python 3.11 or later
+and assertions enabled. Keep the earlier
+\texttt{11-critical-checkpoints} directory alongside it for the
+deterministic baseline. The offline checks use the standard library.
+\begin{verbatim}
+python3 -B observation_check.py
+python3 -B profiles.py
+python3 -B budget.py
+python3 -B audit.py
+\end{verbatim}
+The repository includes the original timings and output tables.
+Rebuilding the manuscript requires the included measurement and
+bibliography files. The two review records distinguish finite
+verification from proof assessment.
+
+\section{Conclusion}
+
+A useful monitoring design depends on the decision it must support.
+For one known deadline, retain a direct counter at the authorized
+end of the restore. For a historical report with missing links,
+compute attainable upper and lower counts before adding assumptions.
+For a family of policies on a common partition, subtract the
+information already carried by the margins. The residual then has
+an exact dimension, a decoder and a measurable sensitivity to error.
+Changing the phase partition can incur a new cost even when the set
+of requests is unchanged.
+
+To turn a report into a resource guarantee, document the incident
+history against which timing is bounded. The protected delay quantile
+can be added to the deterministic replay cost under that contract.
+Without it the same computation is useful for sensitivity analysis,
+but it cannot establish a service promise.
+
+\paragraph{Status and disclosure.}
+This is an AI-assisted working paper pending author and independent
+external review. ChatGPT assisted with derivations, drafting,
+implementation, measurements and separate reviews. No original
+research priority, operational guarantee or change in cryptographic
+security strength is claimed.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{twelve} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/ffe641d5b2f9016165bb62c82028a5335cad060e/math-notes-review/12-quorum-risk/main.pdf}{How Much Failure Telemetry Does a Quorum Need?} Working paper 12, rev. 2026.
+\bibitem{flag} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/ffe641d5b2f9016165bb62c82028a5335cad060e/math-notes-review/10-11-checkpoint-recovery/main.pdf}{Adaptive Checkpointing Under Write Budgets}. Combined working papers 10--11, 2026.
+\bibitem{thirteen} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/ffe641d5b2f9016165bb62c82028a5335cad060e/math-notes-review/13-key-retirement/main.pdf}{The Cost of Retiring Encryption Keys on Time}. Working paper 13, rev. 2026.
+\bibitem{anthropic} Anthropic.
+\href{https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes}{Crypto notes}. Original release, notes 14 and 201.
+\bibitem{li} C. Li, G. Miklau, M. Hay, A. McGregor and V. Rastogi.
+\href{https://doi.org/10.1007/s00778-015-0398-x}{The matrix mechanism}. VLDB Journal, 2015.
+\bibitem{hajdu} L. Hajdu and R. Tijdeman.
+\href{https://math.unideb.hu/sites/default/files/inline-files/disctom8.pdf}{Algebraic aspects of discrete tomography}. J. Reine Angew. Math., 2001.
+\bibitem{huseby} A. B. Huseby.
+\href{https://arxiv.org/abs/2502.17737}{Domination and multistate systems}. arXiv:2502.17737.
+\bibitem{dukh} A. Dukhovny and J.-L. Marichal.
+\href{https://arxiv.org/abs/0712.0707}{System reliability and weighted lattice polynomials}. arXiv:0712.0707.
+\bibitem{barg} A. Barg.
+\href{https://www.terpconnect.umd.edu/~abarg/reprints/matroid-reliability.pdf}{On some polynomials related to weight enumerators of linear codes}. SIAM J. Discrete Math., 2002.
+\bibitem{khan} O. Khan et al.
+\href{https://web.eecs.utk.edu/~jplank/plank/papers/FAST-2012.pdf}{Rethinking erasure codes for cloud file systems}. USENIX FAST, 2012.
+\bibitem{uluyol} M. Uluyol et al.
+\href{https://www.usenix.org/conference/nsdi20/presentation/uluyol}{Near-optimal latency versus cost tradeoffs in geo-distributed storage}. USENIX NSDI, 2020.
+\bibitem{makarov} G. D. Makarov.
+\href{https://doi.org/10.1137/1126086}{Estimates for the distribution function of a sum of two random variables when the marginal distributions are fixed}. Theory Probab. Appl., 1982.
+\bibitem{zhang} Z. Zhang and T. S. Richardson.
+\href{https://arxiv.org/abs/2405.08806}{Bounds on the distribution of a sum of two random variables}. arXiv:2405.08806, rev. 2025.
+\bibitem{overlap} P. Embrechts and G. Puccetti.
+\href{https://doi.org/10.1016/j.jmva.2009.07.004}{Bounds for the sum of dependent risks having overlapping marginals}. J. Multivariate Anal., 2010.
+\bibitem{shin} K. G. Shin, T.-H. Lin and Y.-H. Lee.
+\href{https://rtcl.eecs.umich.edu/rtclweb/assets/publications/1987/shin1987optimal.pdf}{Optimal checkpointing of real-time tasks}. IEEE Trans. Comput., 1987.
+\bibitem{date} Y. Zhang and K. Chakrabarty.
+\href{https://doi.org/10.1109/DATE.2004.1269050}{Task feasibility analysis and dynamic voltage scaling in fault-tolerant real-time embedded systems}. DATE, 2004.
+\bibitem{benoit} A. Benoit et al.
+\href{https://conferences.computer.org/sc-wpub/pdfs/SC-W2024-6oZmigAQfgJ1GhPL0yE3pS/555400a508/555400a508.pdf}{Checkpointing strategies for a fixed-length execution}. SC Workshops, 2024.
+\bibitem{iyengar} G. Iyengar.
+\href{https://doi.org/10.1287/moor.1040.0129}{Robust dynamic programming}. Math. Oper. Res., 2005.
+\input{measurement-bib.tex}
+\end{thebibliography}
+\end{document}

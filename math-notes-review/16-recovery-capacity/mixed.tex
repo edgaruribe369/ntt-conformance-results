@@ -1,0 +1,156 @@
+\section{When to buy fixed and movable service together}\label{sec:mix}
+
+A different contract allows the archive to buy both kinds of
+protection. One fixed position costs one unit. It is reserved for
+a specified date and survives the ordinary outage. One movable
+credit costs $\lambda\ge1$ units up front, whether used or left
+idle. Only the movable service is subject to the rate $p$. All
+prices here are illustrations. The preceding value functions apply
+to the movable service alone.
+
+\subsection{A reduction to one order statistic}
+
+Consider $m$ disjoint consecutive blocks of length $L$. Ordinary
+capacity is constant within each block, with $c_i$ positions per
+date in block $i$. Its $(L-1)c_i+a_i$ jobs can use any date in
+that block and no other, where $0\le a_i\le c_i$. All counts are
+integers. At most one ordinary date can be lost across the entire
+calendar. The loss, or its absence, is revealed $w$ dates ahead.
+The final date of a block can first be confirmed with
+$\min(L,w+1)$ dates of service still available inside it.
+Define
+\[
+ k=p\min(L,w+1),\qquad F(q)=\sum_i (a_i-q)_+.
+\]
+
+\begin{theorem}[Joint purchase with one loss]\label{th:mix}
+The least total price over all fixed calendars, pool sizes and
+causal calling policies equals
+\begin{equation}\label{eq:mix}
+ \min_{q\in\{0,\ldots,k\}} \{F(q)+\lambda q\}.
+\end{equation}
+Let $a_{(1)}\ge\cdots\ge a_{(m)}$ be the ordered deficits, extended
+by zeros. A smallest optimal pool is
+$q_*=\min(k,a_{(\lfloor\lambda\rfloor+1)})$.
+It suffices to place $(a_i-q_*)_+$ fixed positions on the last date
+of each block. If $\lambda>1$, no optimal pool needs or can profitably
+include more than $k$ credits.
+\end{theorem}
+
+\begin{proof}
+For any candidate $q\le k$ use that fixed calendar. At the start
+of the last $\min(L,w+1)$ dates all losses in the block are known.
+If it is the affected block, call $\min(q,a_i)$ positions over
+these dates. Only one block needs them. The service totals cover
+the jobs and the common window permits any work-conserving
+assignment. This proves the upper bound.
+
+For the reverse inequality let $f_i$ be the total fixed purchase
+in a block and $B$ the size of the movable pool. Set
+$x_i=(a_i-f_i)_+$. A loss of the last date in block $i$ forces
+at least $x_i$ movable calls there, so $x_i\le B$. For $B\le k$
+this already gives the lower bound $F(B)+\lambda B$.
+
+Suppose $B>k$. Each earlier block $j$ on a clear history must use
+at least $(x_j-k)_+$ calls before the status of its final date
+is known. Otherwise the remaining rate would be insufficient on
+the indistinguishable history losing that date. If the entire
+block is visible at its start, this lower bound is zero by
+feasibility. Take the last index $i$ with $x_i>k$, if one exists,
+and lose its final date. The forced earlier calls still occur
+because the observations before each earlier final-date disclosure
+are unchanged. The calls for block $i$ cost at least $x_i$ in
+addition. Hence
+\[
+  \sum_j(x_j-k)_+\le B-k .
+\]
+With no such index the same inequality is immediate. Splitting
+$x_j$ at $k$, and using $x_j\le a_j$, now gives
+\[
+ \sum_j f_j+\lambda B
+ \ \ge\ F(k)+\lambda k+(\lambda-1)(B-k).
+\]
+This proves the reduction, including the strict penalty for
+oversizing at a premium. Increasing $q$ by one changes the objective
+by $\lambda-\#\{i:a_i>q\}$. Stopping at the first nonnegative
+difference, or at $k$, gives the stated order statistic.
+\end{proof}
+
+A capacity planner might expect the pooled volume to reflect the
+largest shortage. In this model the marginal purchase replaces
+one fixed position in \emph{each} block still short. At a premium
+between two and three, a unit is useful at the margin only while
+it can replace at least three fixed positions. The rate can stop
+that substitution earlier. The proof uses the final possible loss
+to price all necessary earlier commitments together.
+
+\subsection{The two crossing windows in the archive}
+
+The example of Section~\ref{sec:case} includes extra jobs crossing
+block boundaries. Removing them gives the theorem's lower bound
+with $a=(128,160,224,96)$ and $L=2$. Here the construction still
+works with those jobs restored. In every intact pair serve the
+local jobs on the first date as far as possible and finish on
+the second, leaving at least $256-a_i$ positions there. Put the
+64 crossing jobs on date 2 and the 96 crossing jobs on date 8
+whenever the corresponding pair survives. If either pair loses
+a date, put its displaced group on date 4. Only one group can
+be displaced, and that pair then has 96 spare positions. If the
+second pair suffers the loss, neither displacement is needed.
+These assignments are certificates on complete calendars. The
+actual service selection can run earliest deadlines without
+anticipating the loss, by Lemma~\ref{lem:edf}.
+
+At $\lambda=5/2$, write $q=\min(128,p\min(2,w+1))$. Then the
+minimum price in this augmented example is
+\[
+ C=\begin{cases}
+ 608-3q/2,&0\le q\le96,\\
+ 512-q/2,&96\le q\le128 .
+ \end{cases}
+\]
+\begin{table}[htbp]
+\centering\small
+\caption{Optimal mixed purchases for the archive. All prices are
+in units of a fixed position. Notice refers to ordinary outages.}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Rate & Dates of notice & Fixed positions & Movable credits & Price\\\midrule
+0&0&608&0&608\\
+64&0&352&64&512\\
+64&1&128&128&448\\
+96&0&224&96&464\\
+112&0&176&112&456\\
+112&1&128&128&448\\
+128&0&128&128&448\\\bottomrule
+\end{tabular}
+\end{table}
+
+The movable-only contract needs a rate of 160 to attain its
+lowest same-day bill of $224(5/2)=560$. Buying both types brings
+the minimum to 448 even at rate 128. One date of notice attains
+that price at rate 64, where even an unlimited movable pool alone
+is infeasible. At rate 112 the extra notice saves only eight price
+units under the mixed contract, compared with $64(5/2)=160$
+under a movable-only contract. A valuation of advance information
+therefore depends on the other instruments available for purchase.
+
+These results require separately deliverable fixed positions.
+If a provider counts fixed and movable work against the same
+rate, adding the two capacities is unjustified. Multiple losses
+also invalidate the argument that only one block draws on the
+pool. For unrelated crossing windows the block theorem gives
+only a lower bound until a separate completion argument is available.
+
+\paragraph{Checks and precedent.}
+The accompanying \texttt{mixed.py} tries all fixed quantities up to
+each local deficit and solves an explicit sequential game on small
+blocks. In 8,424 price comparisons it checks both the value and
+the smallest optimal pool, including integral price ties.
+It also replays all nine archive calendars at rates 0 through 224
+and preview zero or one, checking every deadline in 4,050 cases.
+Investment in dedicated and flexible resources has a long history
+\cite{invest}. Backup supply and the value of disruption information
+also have direct precedents \cite{backup}. The more specific
+claim in Theorem~\ref{th:mix} is the truncation at a disclosure
+limit under a pathwise guarantee. The scalar order statistic after
+that reduction follows from a discrete marginal cost calculation.

@@ -1,0 +1,1277 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Fast Must Standby Service Arrive?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, key lifecycle management, causal scheduling, integer optimization, advance information},pdfsubject={Delivery limits and advance notice for encrypted archive recovery}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape How fast must standby service arrive?}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\PP}{\mathcal P}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Systems reliability \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries How Fast Must Standby Service Arrive?\par}
+\vspace{7pt}
+{\large Delivery limits and advance notice for encrypted archive recovery\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 16 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/16-recovery-capacity}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Recovery-Capacity.bib}{BibTeX}}
+\end{center}
+
+\begin{abstract}
+An archive must replace each expiring key envelope during a declared
+window. Ordinary capacity can disappear on a bounded number of
+dates. A separate protected service offers a pool of credits subject to
+a delivery ceiling. What rate makes the pool sufficient? We express
+every causal decision as a difference of integer potentials and give a
+forward recursion attaining the least possible cumulative consumption
+at every observation history. For a uniform rate the optimum is a
+maximum of affine functions with integer slopes on its feasible domain.
+With no preview a second recursion computes the worst history in
+polynomial time. The price of late disclosure can be arbitrarily large
+even with one outage, positive service on every nominal date and
+two-date windows for every record. In an explicit family of $m$ blocks
+of length $d$, rate $p\ge1$ and $w$ dates of reliable preview, the exact
+pool is $d+(m-1)[d-(w+1)p]_+$. In an eight-date example, a pool of
+224 suffices at rate 160 but rate 112 requires 288. One date of reliable
+preview closes this gap. With a second, fixed-date service, a truncated
+order statistic prices the optimal mix for disjoint equal-length
+windows under one loss. A fresh local experiment completes and
+verifies 81,920 synthetic rewraps. We use the timings to test a
+conversion from measured work to service slots and identify where
+that conversion can reverse a modeled decision.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Causal scheduling, interval demand, robust optimization,
+encrypted backups, capacity procurement, information constraints.
+
+\section{The missing number in a standby contract}
+
+Suppose an operations team has bought 224 extra service positions to
+retire a set of wrapping keys before their scheduled end of use. It
+can spend those positions at any point in a maintenance campaign.
+A supplier now specifies that it will deliver at most 112 positions on
+any one date. Every record is eligible on at least two dates. Even
+the largest individual shortage of 224 can be split across a pair of
+dates. Is the contract enough?
+
+In Section~\ref{sec:case} it is insufficient. An operator able to
+see one date ahead can make it work. With only today's capacity
+disclosed, the team needs another 64 credits or an increase in the
+delivery ceiling. Both conclusions hold for the same record inventory,
+the same outage allowance and the same service calendar.
+The operator must sometimes spend credits on healthy dates because
+the next opportunity to respond would come too late.
+
+This distinction arises in an envelope-encrypted archive when an
+application has established a real deadline to replace a particular
+dependency. A new primary key does not by itself migrate historical
+records. AWS documents the effect of KMS rotation on existing data
+keys and encrypted data \cite{aws}. Vault documents a rewrap service
+for supported ciphertexts \cite{vault}. The existence of a supported
+operation establishes neither a minimum completion rate nor the
+availability of a secondary path during a disruption. For example,
+AWS publishes request quotas and describes shared throttling limits
+\cite{quota}. A quota is an upper bound on requests. An operator needs
+a justified lower bound on usable completions to support the scheduling
+promise studied here.
+
+Our earlier paper \cite{prior} treated the one-time migration problem
+with unrestricted delivery from a movable pool. It also treated an
+extreme contract in which a record has only one early activation
+opportunity. This paper fills in a different regime. The operator may
+request help on \emph{every} date, while the number delivered on
+that date is limited. Ordinary and protected capacity can both be
+positive throughout. The optimal policy depends on the rate limit
+even when the number of purchased credits is large.
+
+\subsection{Contributions and a reading guide}
+
+The central calculation takes a future interval constraint and
+deducts all the protected work that could still be bought after today.
+What remains is compulsory by today. Maximizing over futures gives
+a lower bound. The question is whether the lower bounds on different
+dates can be realized together by one schedule using only information
+then available. Theorem~\ref{th:projection} proves they can. It also
+gives the schedule. The argument permits a finite set of arbitrary
+ordinary service paths with a known disclosure rule.
+
+A second question is how to compare service offers without enumerating
+all those paths. For a cap on the total number of lost dates, the
+forward recursion has a further simplification. Section~\ref{sec:compressed}
+retains only the number of losses in a prefix when computing a worst
+bill without preview. The maximizing history can be reconstructed
+and then checked directly. Preview and delivery limits enter through
+separate terms. Section~\ref{sec:linear} explains the convex rate
+curve and gives an inverse formula for the rate needed at a stated
+budget.
+
+Theorem~\ref{th:short} gives a family in which the minimum useful
+preview for attaining the full-information price is unbounded
+even though every individual record has just two eligible dates.
+The mechanism is a succession of overlapping obligations. The same
+formula quantifies how much additional throughput can substitute
+for earlier information.
+
+Section~\ref{sec:mix} adds separately protected, date-specific
+purchases. For disjoint windows an order statistic determines how
+much movable capacity to buy after accounting for advance notice.
+We prove the rule still applies to two extra crossing windows in
+the archive example. Sections~\ref{sec:case}--\ref{sec:trial} are for readers
+testing a procurement decision. We report separately which
+observations come from a machine and which deadlines and service
+counts are chosen for the study.
+
+\section{Service model and permitted information}\label{sec:model}
+
+There are $T\ge1$ dates. Each of $N$ distinct jobs has a release
+$r_j$ and an inclusive deadline $d_j$, with $1\le r_j\le d_j\le T$.
+Each requires one position on a date in $[r_j,d_j]$. Eligibility is
+unbroken within the window. A job may be a record or an indivisible
+lot whose cost is known to fit one position. Completion means that
+the replacement and the stipulated verification are finished. Work
+outside the window receives no credit. Jobs and their windows are
+known at the outset.
+
+Let $s_t$ be the ordinary positions usable on date $t$. A protected
+provider can additionally deliver $y_t$ positions, where
+\[
+ 0\le y_t\le p_t,\qquad \sum_{t=1}^T y_t\le B .
+\]
+All counts are nonnegative integers. The deterministic rate limit
+$p_t$ is also a guarantee of availability for quantities through that
+limit when enough credits remain. One credit is charged per protected
+position called. We allow a called position to go unused. We will
+see that the optimal policy needs no such waste. The two pools
+perform the same work, with the same qualification and verification
+requirements. Ordinary positions are used first. Neither type of
+position can be saved for a later date. Unspent credits persist to
+the end of the contract.
+
+\paragraph{Information.}
+Each complete history $\omega$ specifies ordinary capacities and
+announcements. A finite set $\Omega$ of permitted histories is known.
+The operator remembers all past disclosures, including today's usable
+ordinary service, before deciding $y_t$ and the jobs assigned. Histories
+are indistinguishable at date $t$ if they agree on all disclosures
+through that decision. Let $v_t(\omega)$ be the class of such histories,
+called a node, with the date included in its identity. Use a single
+root $o$ before disclosure. Every node has a unique parent at the
+previous date. The histories through a node $v$ are denoted $\Omega_v$.
+We use this representation even if some histories have equal capacity
+vectors but different announcements.
+
+Actions must agree at each node. A feasible policy completes every
+job on every permitted history. A randomized policy subject to a hard
+guarantee cannot improve the minimum worst charge here. If it succeeds
+with probability one on every history, the finite intersection of
+the success events has probability one and fixing one such random
+seed gives a deterministic policy with the same guarantee.
+
+\paragraph{Outage contract.}
+For explicit prices use nominal capacities $c_t$ and an integer
+$f\in[0,T]$. A set $Z$ of at most $f$ dates has $s_t=0$ and other
+dates have $s_t=c_t$. This is one allowance for the entire horizon.
+A date with $c_t=0$ may still carry an observed outage flag.
+At date $t$ the operator learns the flags through
+$u_t=\min(t+w,T)$ with $w\ge0$. These disclosures cannot be revoked.
+The least pool valid for all $Z$ is $V_w(p)$, suppressing $c$, $f$
+and the inventory. Here $p$ may denote a vector or the same rate
+on all dates. Write $V_w=+\infty$ for infeasibility. Increasing the
+rate or the amount of reliable preview cannot increase this price.
+One can ignore both extra service and extra information.
+
+\paragraph{What a unit means.}
+The one-time model presumes each completed job remains covered to the
+end of this campaign. An indefinite protection requirement would
+introduce new obligations. Each lot must have a common window, and
+a position must suffice for every lot admitted to that class. An
+hour of speculative work without a validated completion is outside
+the counted service. An application may require multiple verification
+stages or approvals. They must either fit inside the slot guarantee or
+be scheduled in a richer model.
+
+\section{Ordinary and protected positions on one history}
+
+For an interval $[a,b]$ set
+\begin{equation}\label{eq:demand}
+ D(a,b)=\#\{j:r_j\ge a,\ d_j\le b\},\quad
+ s(a,b)=\sum_{t=a}^b s_t,\quad p(a,b)=\sum_{t=a}^b p_t .
+\end{equation}
+An empty sum is zero. Use the same notation for $c$ and $y$.
+Only jobs whose entire window lies in the interval contribute to
+$D$. They alone force service within that interval independently
+of all other assignments.
+
+\begin{lemma}[Interval feasibility]\label{lem:edf}
+For fixed available positions $z_t$, a complete assignment exists
+exactly when $D(a,b)\le z(a,b)$ for all intervals. Processing released
+unfinished jobs by earliest deadline, with fixed tie breaking,
+then succeeds without knowing future $z_t$.
+\end{lemma}
+\begin{proof}
+Necessity follows by counting. Suppose the stated rule first misses
+an obligation due by $b$. Focus on jobs with deadline at most $b$.
+Let $a-1$ be the last date before $b$ ending with none of these
+released jobs pending, using date zero if necessary. On every date
+from $a$ through $b$ at least one such job remains after service.
+Consequently all available positions on those dates are used for
+these jobs. All the jobs served in this interval among them, and
+the missed job, were released at or after $a$. Thus
+$D(a,b)>z(a,b)$, a contradiction.
+\end{proof}
+
+It follows that a finite budget can work only if the following
+test holds on every path,
+\begin{equation}\label{eq:rate}
+       D(a,b)\le s(a,b)+p(a,b),\qquad 1\le a\le b\le T.
+\end{equation}
+This is also sufficient for some budget. Call the entire rate on
+all dates and apply the lemma. An allowance of $N$ always suffices
+in the feasible case, since one can drop unused calls as decisions
+are made. A smaller pool requires a more careful policy.
+
+Let $H_g(a,b)$ sum the largest $\min(g,b-a+1)$ values of $c_t$
+on $[a,b]$, assigning zero to empty intervals. Under the outage
+contract the worst ordinary capacity on each interval is
+$c(a,b)-H_f(a,b)$. Thus the least feasible constant rate is
+\begin{equation}\label{eq:floor}
+ p_{\min}=\max_{a\le b}
+ \left\lceil\frac{\pos{D(a,b)-c(a,b)+H_f(a,b)}}{b-a+1}\right\rceil .
+\end{equation}
+The outage set attaining the bound need not be the same across
+intervals. If the test fails at one interval, a single history
+already refutes the contract. This rate threshold is independent
+of preview. The total pool required at that rate can depend strongly
+on preview.
+
+\subsection{The benchmark with full disclosure}\label{sec:full}
+
+For one path let $M(s)$ be the largest number of jobs that can be
+assigned using ordinary service alone. A complete schedule needs at
+least $N-M(s)$ protected positions. It may look as though the local
+cap creates a premium even for a scheduler given the full history.
+The following elementary matching observation rules that out.
+
+\begin{lemma}[Full information]\label{lem:full}
+If \eqref{eq:rate} holds, the minimum number of protected calls on a
+known history equals $N-M(s)$. In particular, under the outage contract
+$V_T(p)=\max_Z (N-M(s^Z))$ throughout the feasible rate domain.
+\end{lemma}
+\begin{proof}
+Represent each position separately. Begin with an assignment of
+$M(s)$ ordinary positions. Add all protected positions as available
+but unused. By Lemma~\ref{lem:edf}, some assignment covers all jobs.
+If the current assignment is short of that size, comparison with a
+complete assignment supplies an alternating augmenting path starting at
+an unmatched job and ending at an unused position. Indeed, in the
+union after deleting shared edges, components alternate between the
+two assignments. Some component has one more edge of the complete
+assignment. Switching along it increases the number served and keeps
+all previously occupied positions occupied. Iterate until all jobs
+are covered. More than $M(s)$ ordinary positions would contradict
+the definition of $M(s)$. The final assignment therefore uses
+exactly $N-M(s)$ protected positions.
+\end{proof}
+
+A full-information schedule can solve each history separately.
+Without advance disclosure, a decision now must remain consistent
+with several possible completions. The remaining sections quantify
+the extra cost of this consistency.
+
+\section{A causal policy with simultaneous prefix optimality}
+\label{sec:projection}
+
+For a node $v$ at date $t$, write $v[j]$ for the ancestor at date
+$j\le t$, with $v[0]=o$. Let $Y_v$ denote cumulative protected calls
+through the decision at $v$. The increment $Y_v-Y_{v[t-1]}$ is the
+current request. The complete system consists of
+\begin{align}
+ Y_o&=0,\qquad 0\le Y_v-Y_{v[t-1]}\le p_t, \label{eq:local}\\
+ Y_v-Y_{v[a-1]}&\ge D(a,t)-s(a,t),\qquad 1\le a\le t.
+ \label{eq:interval}
+\end{align}
+Past ordinary service is known, so the right side is the same for
+every history passing through $v$. Add $Y_v\le B$ at depth $T$
+when testing a budget. Every feasible policy gives a solution by
+Lemma~\ref{lem:edf}. Conversely, integer increments that satisfy the
+system give a causal policy by the same lemma. A job assignment made
+using a common tie rule depends only on the observations and calls
+so far.
+
+\subsection{The matrix behind the policy}
+
+After fixing the root, each row of the coefficient matrix contains
+at most one $+1$ and at most one $-1$. Every square submatrix has
+determinant in $\{0,1,-1\}$. To see this, expand on any row with at
+most one nonzero entry and induct on the order. If every row
+has two entries, the all-ones vector is in the nullspace. Thus this
+matrix is totally unimodular. At a vertex, an independent square
+set of tight rows determines the solution and has determinant
+$\pm1$. Integer right sides imply integer solutions there. A real
+feasibility calculation for a fixed integer budget is sufficient
+since the root and finite rate bounds give a bounded polytope.
+
+This familiar fact already appears in related form for the recurring
+model of \cite{prior}. Here the variables count protected calls and
+the interval right sides vary by observation path. There is a second
+advantage to the cumulative variables. We can eliminate the backward
+inequalities from a forward computation without listing separate
+values for the overdue jobs, the active jobs or the remaining budget.
+
+\subsection{Projecting the unobserved part of an interval}
+
+For each node $v$ at time $t$, start $a\le t$ and end $b\ge t$,
+define the amount
+\begin{equation}\label{eq:project}
+ Q_v(a,t,b)=D(a,b)-\min_{\omega\in\Omega_v}s^\omega(a,b)-p(t+1,b).
+\end{equation}
+This is a lower bound on calls in $[a,t]$, even if the operator
+can use every protected position after $t$. The minimizer of ordinary
+supply may depend on the interval and the node. It may differ from
+the future actually observed on a replay. No negative amount creates
+a refund.
+
+\begin{theorem}[Least cumulative commitments]\label{th:projection}
+Suppose \eqref{eq:rate} holds on every permitted path. In order of
+increasing time set $L_o=0$ and
+\begin{equation}\label{eq:projection}
+ L_v=\max\left\{L_{v[t-1]},\
+   \max_{1\le a\le t\le b\le T}
+        \{L_{v[a-1]}+Q_v(a,t,b)\}\right\}.
+\end{equation}
+Then $L$ satisfies \eqref{eq:local}--\eqref{eq:interval} and
+$L_v\le Y_v$ at every node for every feasible policy $Y$. The
+optimum pool is $\max_{v:\,\mathrm{depth}(v)=T}L_v$.
+\end{theorem}
+\begin{proof}
+Fix a feasible policy. At any possible descendant at time $b$,
+\eqref{eq:interval} applied there and the rate limits after $t$
+imply
+\[
+ Y_v-Y_{v[a-1]}\ge D(a,b)-s^\omega(a,b)-p(t+1,b).
+\]
+Maximize the right side over compatible histories. These inequalities,
+together with monotonicity, prove $Y_v\ge L_v$ by induction.
+
+For existence, the recursion is nondecreasing along paths.
+Taking $b=t$ establishes \eqref{eq:interval}. Only the upper
+increment bound needs proof. Consider a candidate with $a=t$.
+On every compatible history, \eqref{eq:rate} on $[t,b]$ gives
+$Q_v(t,t,b)\le p_t$. For $a<t$ put $u=v[t-1]$.
+Every continuation through $v$ was possible at $u$. Hence
+\[
+ Q_v(a,t,b)\le Q_u(a,t-1,b)+p_t .
+\]
+The right side adds $p_t$ because the earlier projection had to
+deduct today as future protected capacity. Both candidates share
+the ancestor at $a-1$. Therefore
+$L_{v[a-1]}+Q_v(a,t,b)\le L_u+p_t$. This proves
+\eqref{eq:local}. Every operation preserves integrality. The
+pointwise lower bound and the feasible construction prove the claim.
+\end{proof}
+
+The proof explains why calls needed against incompatible outcomes
+can add up before the operator sees any failure. Earlier decisions
+already paid to cover possibilities that have since disappeared.
+Later decisions must account for the possibilities that remain.
+The same loss allowance can force actions at several points on a
+healthy path even though it cannot be spent by the environment more
+than once.
+
+\begin{corollary}[No excess calls]\label{cor:idle}
+When the policy of Theorem~\ref{th:projection} assigns jobs by
+earliest deadline and takes ordinary positions first, no protected
+position is called and left idle.
+\end{corollary}
+\begin{proof}
+An idle position at a node could be canceled in that node's decision.
+Keep all later assignments and the later increments unchanged on
+every descendant history. All jobs still finish and the cumulative
+calls at that node decrease. This contradicts the least-value claim.
+\end{proof}
+
+The policy minimizes the total on each path among policies feasible
+on \emph{all} histories. It consequently minimizes the expected
+number of calls under any distribution supported on these histories.
+It does not in general minimize a time-varying dollar price. If an
+early call is cheap and later ones expensive, a larger early
+commitment may reduce expense. Nor does it optimize a contract
+charging the maximum number of simultaneous personnel independently
+of the number of calls.
+
+\subsection{A formula for outage disclosures}
+
+Let $u=\min(T,t+w)$, $z=\min(b,u)$, and $g=f-|Z\cap[1,u]|$.
+Then the minimum ordinary supply in \eqref{eq:project} is exactly
+\begin{equation}\label{eq:future}
+ s(a,z)+c(z+1,b)-H_g(u+1,b).
+\end{equation}
+The first part is observed. The second is nominal service over
+the unobserved tail. All future losses can be placed at the largest
+unannounced capacities within that tail. When $b\le u$, both tail
+terms vanish. A known loss before $a$ can reduce the remaining
+outage allowance and increase guaranteed supply when $b>u$.
+The implementation recomputes $g$ from all announcements made
+through date $u$.
+
+The path computation has at most $T(T+1)(T+2)/6$ triples $a,t,b$.
+Interval demands, prefix sums and tables of largest sums allow
+constant-time evaluation per triple. No forecasted probabilities
+are inputs. An operator may also implement \eqref{eq:projection}
+online, storing the cumulative values on its one path and calculating
+only the candidates at today's date. Determining the pool to buy
+before any disclosure involves an additional maximization over
+histories.
+
+\section{Computing the worst bill without enumerating histories}
+\label{sec:compressed}
+
+Assume $w=0$. Let $A(t,\ell)$ be the maximum of the least cumulative
+value after $t$ dates over prefixes with exactly $\ell$ losses.
+Only $0\le\ell\le\min(t,f)$ are legal and $A(0,0)=0$. Even when
+$c_t=0$, a flagged loss uses one unit of the allowance. This
+convention makes every legal state reachable.
+
+For a start $a\le t$ define
+\begin{equation}\label{eq:base}
+ R(a,t,\ell)=\max_{t\le b\le T}
+ \{D(a,b)-c(a,b)-p(t+1,b)+H_{f-\ell}(t+1,b)\}.
+\end{equation}
+This term prices a possible future extension of $[a,t]$. Its loss
+allowance is the one still unspent after the current observation.
+The loss dates within $[a,t]$ have already been observed. Their
+effect is computed separately.
+
+\begin{theorem}[Compressed maximization]\label{th:fast}
+On the feasible domain, $A(t,\ell)$ is the maximum of the following
+two lists after omitting illegal indices:
+\begin{align}
+ & A(t-1,\ell-j),\qquad j\in\{0,1\}, \label{eq:advance}\\
+ & A(a-1,\ell-k)+H_k(a,t)+R(a,t,\ell),
+       \qquad 1\le a\le t, \label{eq:use}\\
+ & \hspace{18mm}\max(0,\ell-a+1)\le k\le\min(\ell,t-a+1).\nonumber
+\end{align}
+The answer is $V_0(p)=\max_\ell A(T,\ell)$. One can reconstruct
+a maximizing history. With explicit interval tables this takes
+$O(T^3(f+1)+T^2(f+1)^2+N)$ arithmetic operations and
+$O(T^2(f+1)+N)$ storage, including the input jobs.
+\end{theorem}
+\begin{proof}
+A maximum over prefixes of the parent term of
+\eqref{eq:projection} gives \eqref{eq:advance}. Choose any
+candidate start $a$ and fix $k$ losses in $[a,t]$. The suffix
+condition in \eqref{eq:future} now depends on the realized losses
+only through $\ell$. Lost ordinary supply in $[a,t]$ contributes at
+most $H_k(a,t)$. Finally the ancestor value is at most
+$A(a-1,\ell-k)$. Maximizing over $b$ gives \eqref{eq:use} as an
+upper bound on this candidate.
+
+To attain the bound take a prefix realizing $A(a-1,\ell-k)$.
+Its decisions cannot depend on later losses because $w=0$. Append
+the $k$ largest nominal capacities in $[a,t]$ as loss dates, with
+ties resolved in date order, and keep the other dates healthy.
+The resulting prefix has exactly $\ell$ losses and can be completed.
+Its projection includes the maximizing candidate from
+\eqref{eq:base}. The continuation used to justify this projection
+need never be realized. The parent case is attained by appending
+a single flag. Backtracking the choices gives a complete maximizing
+history.
+
+Accumulate counts by release date as each deadline is reached and
+sum backwards to form all $D(a,b)$ in $O(T^2+N)$ operations.
+For each right endpoint, extend the interval to the left while
+maintaining the $f$ largest entries by insertion into a sorted list.
+Store prefix sums of that list. This supplies all $H_k$ within
+$O(T^2(f+1))$ operations and storage. Evaluating \eqref{eq:base}
+over all states and starts costs $O(T^3(f+1))$. The additional
+maximization over $k$ costs $O(T^2(f+1)^2)$. Maxima and predecessor
+choices use $O(T(f+1))$ additional entries. These are counts of
+integer operations, without assigning unit time to arbitrarily
+long input numbers in a bit-complexity model.
+\end{proof}
+
+The compression concerns the maximization over feasible prefixes.
+It does not say that $\ell$ alone determines an optimal action on
+a running calendar. The action uses the previously realized values
+$L_{v[a-1]}$ and the observed service in each interval. Two histories
+with the same $\ell$ can prescribe different calls. Likewise the
+concatenation argument would fail if an earlier decision had already
+seen some of the appended flags. For positive preview the software
+uses the general recursion and explicit histories. This is a real
+scaling limit of that implementation.
+
+\subsection{What to keep as a certificate}
+
+For a realized prefix achieving the last maximum, retain the
+predecessor in \eqref{eq:projection}, the interval and the future
+loss dates justifying its value. Iterate from the predecessor until
+the root. If a parent alone supplies a value it contributes nothing.
+Each retained interval supplies a lower bound on calls in the part
+through its decision date. Those paid parts are disjoint. Different
+hypothetical extensions need not agree, but they must each agree
+with the disclosures at their own decision. A lower-bound witness
+can therefore be inspected using a single actual history plus one
+compatible continuation per term. The recursion gives the matching
+upper bound over all histories.
+
+\section{The rate and pool frontier}\label{sec:linear}
+
+An operator may receive quotes for combinations of guaranteed rate
+and total credits. We now hold the observation rule fixed and vary
+the rate. A chain on history $\omega$ consists of triples
+$(a_i,t_i,b_i)$ with $a_i\le t_i\le b_i$ and
+$t_i<a_{i+1}$. Each triple is justified at its own node
+$v_{t_i}(\omega)$. The sets $[a_i,t_i]$ are disjoint. The extensions
+$(t_i,b_i]$ may overlap each other or the paid part of a later
+triple. Include the empty chain. For a chain $C$ define
+\begin{align}
+ I_C &=\sum_i\left(D(a_i,b_i)
+       -\min_{\eta\in\Omega_{v_{t_i}(\omega)}}s^\eta(a_i,b_i)\right),
+       \label{eq:intercept}\\
+ K_C &=\sum_i(b_i-t_i).\label{eq:slope}
+\end{align}
+The intercept is a sum over projected shortages. $K_C$ counts
+future opportunities deducted in these projections, including
+multiplicity. An overlap in extensions is intentional.
+
+\begin{theorem}[Price curve and inverse]\label{th:curve}
+For a feasible constant integer rate $p$,
+\begin{equation}\label{eq:curve}
+                  V_w(p)=\max_C (I_C-pK_C),
+\end{equation}
+where the maximum ranges over histories and chains on them.
+Consequently $V_w(p)-V_w(p+1)$ is nonnegative and nonincreasing
+in $p$, throughout its finite domain. Let
+$B_\infty=\max_{C:K_C=0}I_C$. A budget $B<B_\infty$ never suffices.
+Otherwise the least sufficient integer rate is
+\begin{equation}\label{eq:inverse}
+ p(B)=\max\left\{p_{\min},
+       \max_{C:K_C>0}\left\lceil\frac{I_C-B}{K_C}\right\rceil\right\},
+\end{equation}
+omitting the inner maximum when empty. Under the outage contract
+$B_\infty=V_T(p_{\min})$ for every preview length.
+\end{theorem}
+\begin{proof}
+Expand \eqref{eq:projection} backwards on a fixed path. A parent term
+skips a date. An interval term contributes its projected shortage
+and returns to $a-1$. These are exactly the legal chains. For a
+constant rate each deduction equals $p(b_i-t_i)$. Maximizing over
+the terminal nodes gives \eqref{eq:curve}.
+
+The upper envelope of the displayed lines for real arguments is
+convex and nonincreasing since $K_C\ge0$. Restrict it to integers
+and use the midpoint inequality at three consecutive rates.
+The inequalities $I_C-pK_C\le B$ give the claimed inverse after
+adding \eqref{eq:floor}. This argument does not interpret a
+fractional rate as permission to complete a fraction of a record.
+
+For the final equality, chains with $K_C=0$ use only intervals
+ending on the decision date. Their values depend only on the
+realized path, since all ordinary positions through that date
+are observed. They therefore give the same maximum for any preview.
+At $p=N$ every positive-length extension gives a nonpositive
+term, since $D\le N$. A maximizing chain can drop all such terms.
+The claim now follows by applying Lemma~\ref{lem:full} with full
+preview at $p=N$ and $p=p_{\min}$.
+\end{proof}
+
+In particular, at any feasible rate with full disclosure the
+maximum cost is already the unrestricted delivery cost. A ceiling
+that increases the total purchase above this level is charging for
+decisions made under partial information. Service speed and credible
+notice can then be alternative ways to meet a budget. If a quote
+charges $a$ units of money per unit of daily rate and $b>0$ per
+credit, the increment in total price at rate $p$ is
+\[
+            a-b\big(V_w(p)-V_w(p+1)\big).
+\]
+The first rate at which this is nonnegative minimizes the quote,
+allowing ties and stopping at the contractual ceiling if necessary.
+Changing daily rates independently gives instead the maximum of the
+affine forms $I_C-\sum_i p(t_i+1,b_i)$. The price effect of an
+extra unit on a particular date can differ from its effect on an
+adjacent date. The uniform-rate criterion need not apply to such
+a quote.
+
+\subsection{One large loss and the mistake of counting it once}
+
+A chain with positive $K_C$ can be forced by a single potential
+future loss used as justification in more than one decision. Each
+term is valid only conditional on the information then available.
+A calculation that picks one worst complete calendar and optimizes
+all service on it with hindsight always gives the benchmark of
+Lemma~\ref{lem:full}. It cannot in general yield the causal price.
+The next result makes this separation exact without long job windows.
+
+\section{Two-date windows can require arbitrarily long preview}
+\label{sec:pairs}
+
+Take integers $m\ge1$, $d\ge2$. Repeat the following $d$-date block
+$m$ times, with no job crossing a block boundary. In local coordinates
+set
+\begin{equation}\label{eq:block}
+ c_1=1,\qquad c_i=i-1\ (2\le i<d),\qquad c_d=d .
+\end{equation}
+For each $i=1,\ldots,d-1$ put $c_{i+1}$ jobs on the window
+$[i,i+1]$. Put one additional job on $[1,2]$. Every job has exactly
+two eligible dates. All nominal capacities are positive. On a healthy
+block, assign the additional job to date one and every other job to
+the last date of its window. This uses all ordinary positions exactly.
+
+The entire $md$-date contract allows just one lost ordinary date.
+The same integer rate $p$ is available on every date, including
+the lost date. A preview of $w$ announces the status of date $h$
+before the decision on date $h-w$, if that is within the horizon.
+
+\begin{theorem}[Short-window family]\label{th:short}
+The minimum feasible rate is one. For $p\ge1$ the exact pool is
+\begin{equation}\label{eq:blockprice}
+      V_w(p)=d+(m-1)\pos{d-(w+1)p}.
+\end{equation}
+For $m>1$, achieving the full-information price $d$ requires and
+suffices that $w\ge\lceil d/p\rceil-1$.
+\end{theorem}
+\begin{proof}
+Write $x=\pos{d-(w+1)p}$. Consider a history losing only the final
+date of the last block. That block loses $d$ positions and must
+replace at least $d$ because it had no surplus. This proves
+infeasibility at rate zero. In each preceding block the operator
+has seen no loss. Until the last $w+1$ dates of that block, the
+history is indistinguishable from a history losing that block's own
+final date. In the latter case at most $(w+1)p$ positions can be
+supplied in the remaining dates. Therefore at least $x$ positions
+must have been called in each preceding block. When $w+1\ge d$
+this assertion simply says $x=0$. The blocks are disjoint and
+there is no interblock eligibility. This proves the lower bound.
+
+For the upper bound, while no loss has been disclosed, prepare to
+call one protected position on each of the $x$ dates ending on
+local date $d-w-1$. If $x=0$ there are no such calls. For $x>0$
+the first such date is $d-w-x\ge1$. A fully healthy block can
+always use its ordinary schedule, with these calls counted against
+the pool. Once a loss is announced, omit all further preparations
+outside the affected block.
+
+Suppose the lost date in that block is $h$. Put $u=\max(1,h-w)$,
+and let $e$ be the number of preparatory calls in the affected
+block strictly before $u$. If the loss was announced in an earlier
+block, $e=0$. Otherwise the scheduled dates give
+\[
+       e=\max(0,x+h-d).
+\]
+Indeed the preparatory dates end at $d-w-1$, and the dates strictly
+before $u$ end at $h-w-1$ when $u>1$. In all cases $e\le h-1$
+and $e\le c_h$. The number of positions callable from $u$ through
+$h$ is $p\min(h,w+1)$. Since $p\ge1$ and $c_h\le h$, we have
+\[
+                 e+p\min(h,w+1)\ \ge\ h\ \ge\ c_h.
+\]
+For $h\le w+1$ the inequality follows immediately. Otherwise use
+$e\ge \max(0,h-(w+1)p)$. Call exactly $c_h-e$ more positions as
+late as possible in $[u,h]$, never exceeding rate $p$. The total
+in the affected block is $c_h\le d$.
+
+It remains to prove that these calls can actually be assigned.
+Let $z_i$ be the cumulative protected positions in this block
+through local date $i\le h$. Before $u$ at most one was called
+per date, so $z_i\le i$. For $u\le i<h$ the latest placement gives
+$z_i=\max(e,c_h-p(h-i))\le i$. Also $z_h=c_h$.
+If $h=1$, replace the single lost position immediately. For $h>1$,
+start from the healthy assignment and, for each $i<h$, move
+$z_i$ jobs from date $i+1$ to $i$ using their window $[i,i+1]$.
+There are at least $i$ such jobs. On date $i<h$ the net increase
+is $z_i-z_{i-1}$ with $z_0=0$. On date $h$, exactly
+$c_h-z_{h-1}$ jobs remain to occupy the final protected calls.
+Later dates do not change.
+
+This gives a feasible assignment for every actual service profile.
+It is used only as a certificate. The operating policy always uses
+earliest deadlines in the positions already available, by
+Lemma~\ref{lem:edf}. Thus it need never revise a past assignment
+when an outage becomes known. The preparations are causal, the
+affected block uses at most $d$ credits and all others use at most
+$x$ each. A completely clear calendar costs at most $mx$, which
+also meets the stated bound.
+\end{proof}
+
+The construction uses the extra position at date one to move a job
+off date two, freeing a position there for a job from date three.
+Repeated shifts across adjacent windows can transmit a late shortage
+through an entire block. A monitor looking only at the largest
+individual window misses the length of this sequence. The need for
+notice arises despite the right to call protected capacity on every
+date. It does not depend on a single early activation option.
+
+\begin{corollary}[Two consequences]\label{cor:gap}
+For fixed $w$ and $p\ge1$, the ratio $V_w(p)/V_T(p)$ is unbounded
+over inventories with only two-date windows and a single allowed
+outage. With $p=1$ and $m=2$, there are instances in which attaining
+the full-information price requires $d-1$ dates of reliable advance
+notice for arbitrarily large $d$.
+\end{corollary}
+\begin{proof}
+For the first assertion choose $d>(w+1)p$ and increase $m$.
+The ratio is $1+(m-1)(1-(w+1)p/d)$. For the second apply
+\eqref{eq:blockprice} with $p=1$ and let $d$ grow.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\caption{Credits required in three blocks of eight dates, one outage.
+Every job has a two-date window. With one protected position per
+date the last reduction comes at seven dates of preview.}
+\begin{tabular}{rrrrrrrrr}\toprule
+ &\multicolumn{8}{c}{Reliable advance notice $w$}\\
+\cmidrule(lr){2-9}
+Rate &0&1&2&3&4&5&6&7\\\midrule
+1&22&20&18&16&14&12&10&8\\
+2&20&16&12&8&8&8&8&8\\
+3&18&12&8&8&8&8&8&8\\
+4&16&8&8&8&8&8&8&8\\
+8&8&8&8&8&8&8&8&8\\\bottomrule
+\end{tabular}
+\end{table}
+
+The two unbounded statements use different parameters. The first
+allows the number of blocks to grow at a fixed choice of their
+length. The second grows nominal capacities and the number of jobs
+per block. Neither is a bound for a fleet with fixed horizon and
+fixed capacity. A common multiplier on all job counts, ordinary
+capacities and rates simply scales the value by the same multiplier,
+as is immediate from \eqref{eq:projection}.
+
+\section{An offer for 1,792 envelope replacements}\label{sec:case}
+
+We return to the one-time inventory of \cite{prior}, now with
+limited delivery. The eight dates each have 256 ordinary positions.
+The permitted outage removes one entire date of ordinary service.
+The six groups have the following inclusive windows.
+\[
+\begin{array}{c|rrrrrr}
+ [r,d]&[1,2]&[3,4]&[5,6]&[7,8]&[2,5]&[4,8]\\\hline
+ \text{records}&384&416&480&352&64&96
+\end{array}
+\]
+These are design inputs. The inventory does not belong to a customer
+or a key service. The example allows comparison with the earlier
+unrestricted result while changing a single contract term.
+
+The window $[5,6]$ requires 480 positions and may lose 256 of
+its ordinary 512. It needs 224 additional positions across just two
+dates. Thus $p\ge112$ and $B\ge224$. The other three disjoint
+pairs need 128, 160 and 96 protected positions respectively
+when a loss occurs within them. The additional 160 records in the
+overlapping windows prevent the inventory from being simply four
+independent pairs.
+
+\begin{theorem}[Price of delivery on the eight dates]\label{th:case}
+The least feasible rate is $112$. For every integer $p\ge112$,
+\[
+ V_0(p)=224+\pos{160-p}+\pos{128-p},\qquad V_1(p)=224 .
+\]
+\end{theorem}
+\begin{proof}
+On a history losing date five, at least $[128-p]_+$ positions must
+already be called on date one in case date two fails. At least
+$[160-p]_+$ must be called on date three in case date four fails.
+These two hypothetical outages are consistent with the observations
+when each call is made. The actual loss forces 224 more positions
+in $[5,6]$. This proves the lower bound for $w=0$.
+
+For a finite upper certificate, number the four disjoint pairs
+by $j$ and put $g=(128,160,224,96)$. With no preview, while no
+earlier pair has lost service, put $e_j=[g_j-p]_+$ positions
+on the first date of pair $j$, whether that first date fails or not.
+On the second date put $g_j-e_j$ if either date of the pair fails,
+and zero otherwise. After a loss in a completed pair make no further
+calls. With one date of preview the same rule need only act in
+the affected pair. All calls respect the limit because $g_j\le2p$.
+
+For a pair with a loss, the ordinary and protected positions sum
+to exactly its own restricted demand. Each intact pair, using only
+ordinary positions, has spare service of $128,96,32,160$
+respectively. To serve the overlapping
+jobs, use 64 positions in the second pair for $[2,5]$ if intact,
+or on date two of the first pair otherwise. Use 96 positions
+of the fourth pair for $[4,8]$ if intact, or on date four of the
+second pair otherwise. In this last case both overlapping groups
+may compete for the second pair. Move the 64 shorter-window jobs
+to date two of the intact first pair. A pair's own jobs can use
+either date, so these assignments are feasible. Earliest deadlines
+therefore work causally on the called capacities.
+
+The cost of a loss in pair $j$ is $g_j+\sum_{i<j}e_i$.
+The no-loss cost is $\sum_i e_i$. For $p\ge112$, the third
+pair gives a maximum. In particular the last pair cannot exceed it
+because $96+e_3\le208$. This proves the formulas and feasibility
+at the rate floor.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\input{frontier.tex}
+\caption{Guaranteed credits as a function of delivery rate.
+One date of reliable preview saves 64 credits at rate 112 and
+none at rate 160. Lines connect integer rates.}
+\label{fig:frontier}
+\end{figure}
+
+
+\subsection{Where the extra credits go}
+
+Consider a calendar with no loss. At the rate floor, the least
+policy calls 16 on date one, 48 on date three and 112 on date five.
+These 176 calls are all made to preserve options. If the fifth
+date instead fails, a further 112 are needed on date six. By contrast
+a known loss on date one costs just 128 across the first two dates,
+after which the outage allowance is exhausted. The most expensive
+history with one outage does not have to be the earliest one.
+
+\begin{table}[ht]
+\centering\small
+\caption{Total protected calls by pair containing the single outage.
+The last column uses preview. Each of the first three observes only
+service through the current date.}
+\begin{tabular}{lrrrr}\toprule
+Loss location & $p=112$ & $p=128$ & $p=160$ & $p=112$, $w=1$\\\midrule
+None &176&128&64&0\\
+First pair &128&128&128&128\\
+Second pair &176&160&160&160\\
+Third pair &288&256&224&224\\
+Fourth pair &272&224&160&96\\\bottomrule
+\end{tabular}
+\end{table}
+
+At rate 160, call volume on a clear calendar can still be positive
+even though the \emph{worst} total has reached the full-information
+price. A reduction in the worst provision and a reduction in
+realized usage are separate objectives. For a team charged per
+actual call, preview can remain valuable even on the flat part
+of Figure~\ref{fig:frontier}. Pricing that benefit requires a
+probability model or an explicit set of alternative histories.
+
+\subsection{Rate, quota or earlier confirmation?}
+
+For $112\le p<128$, one additional unit of daily rate saves two
+credits from the guaranteed total. From 128 through 159 it saves
+one. Thereafter it saves none. If $a/b$ in the linear quote lies
+strictly between one and two, the best no-preview rate is 128.
+A switch to one date of guaranteed preview then permits rate 112
+and cuts the required pool from 256 to 224. With both prices
+unchanged and no setup cost, the break-even cost of notice in
+that comparison is $16a+32b$. This is a contract calculation.
+The result would change if notification, usage and capacity were
+priced jointly or activation required irreversible staffing.
+
+\subsection{More outages on a longer calendar}
+
+The software also repeats the eight dates with independent record
+groups and a single global loss allowance. A separate copy of
+each group begins in each repetition. There is no carryover of
+records and no renewal requirement across repetitions. The word
+independent here describes the absence of shared jobs. There is
+no probability assumption on the outages.
+
+\begin{table}[ht]
+\centering\small
+\caption{Selected no-preview pool sizes. The history count includes
+all flag sets of size at most $f$. Every row has minimum feasible
+rate 240.}
+\begin{tabular}{rrrrrl}\toprule
+$T$&$f$&Histories&$p=240$&$p=256$&Witness at 240\\\midrule
+8&2&37&480&480&5, 6\\
+8&3&93&656&640&3, 5, 6\\
+8&4&163&896&896&3, 4, 5, 6\\
+32&3&5,489&720&704&5, 13, 14\\
+64&5&8,303,633&1,200&1,184&5, 6, 13, 21, 22\\
+96&6&991,641,865&1,440&1,440&5, 6, 13, 14, 21, 22\\\bottomrule
+\end{tabular}
+\end{table}
+
+For two or more losses, both dates of the third pair can disappear.
+The resulting 480 positions force $p\ge240$. The full interval
+test verifies this is sufficient in these rows. At eight dates
+the difference between rates 240 and 256 is zero, then 16, then
+zero as $f$ increases. More uncertainty raises required reserves
+weakly, but the value of extra throughput need not rise with it.
+The final row represents nearly a billion admissible histories.
+The compressed solver visits prefix counts and interval endpoints.
+The number in the history column counts the set represented by
+the model, not the number of traces independently executed.
+
+\input{mixed.tex}
+
+\section{How many verified lots can a service window hold?}
+\label{sec:trial}
+
+A reservation may be quoted as time on a maintenance worker rather
+than as a number of completed jobs. Converting from one unit to the
+other can dominate the pricing difference. We ran a local timing
+experiment to make this conversion testable. It deliberately covers
+a small transaction boundary. It is neither a cloud service benchmark
+nor a demonstration that a particular production recovery plan works.
+
+\subsection{What was executed}
+
+The original fixture in \cite{prior} used 40 blocks of four
+transaction sizes, 256 records in each measurement. Among its
+160 observations we use the 40 with one batch of 256. The median
+of migration plus reopened restore for that group was 2.905 ms
+to three decimals. The original timing excluded part of the
+connection setup. We compare the tempting projection
+$\lfloor H/\mathrm{median}\rfloor$ at an allowance $H$ with the
+number of lots actually completed in a second, differently timed
+experiment. The comparison tests transfer between measurement
+protocols. It cannot isolate any individual cause of a difference.
+
+The new experiment uses forty fresh SQLite databases after one discarded
+warm-up database. Each contains eight lots of 256 records. Setup creates
+one random 4 KiB payload and one independent disposable data key for
+each record. It protects the payload with the library AES-GCM interface
+using its record number as associated data, and wraps the data key
+under a disposable source key. The library implements AES key wrap
+and authenticated encryption \cite{kw,pyca,aead}. There is a fresh
+destination wrapping key per database. The experiment runs only on
+synthetic inputs. It exports elapsed times and counts. No key material,
+payload, ciphertext or record identifier is included in the data files.
+
+The timer starts after the database has been populated and closed.
+Each lot opens the database, requests the rollback journal and full
+synchronization, and begins an immediate transaction. The program
+loads exactly the expected number of old-version envelopes. It unwraps
+and rewraps them, checks the number of rows updated under the old
+version condition, commits, then closes. A new connection reads the
+destination envelopes and unchanged payloads. The program checks
+every payload by authenticated decryption with the recovered key
+and byte equality against the original. It requires 256 successful
+checks and closes the connection before recording completion.
+The next lot follows on the same clock. The timer includes connection
+and configuration work on both phases, along with the small Python
+loop overhead between lots. The recorded prefix time is the actual
+elapsed time through a given lot.
+
+The host was arm64 Darwin 24.6.0 with Python 3.12.14, SQLite 3.53.1
+and \texttt{cryptography} 50.0.2. All 320 timed lots, or 81,920
+records, completed and passed the comparison. This establishes
+correctness of the recorded round trips for this fixture. The source
+key remained available in the process for other lots. The restore code
+uses the destination key. These checks cannot establish secure erasure
+of old material, survival through a machine failure, completeness of
+a production archive or uninterrupted availability of a key service.
+
+\begin{figure}[ht]
+\centering\input{timing.tex}
+\caption{Observed elapsed time through successive lots on one host.
+Each column contains forty blocks with small horizontal offsets in
+run order. The horizontal line is an illustrative 15 ms cutoff.}
+\label{fig:trial}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\caption{Elapsed milliseconds from the start of the timed phase.
+P95 is order statistic 38 of 40. A maximum is the largest observation
+on this host, without a future-time guarantee.}
+\begin{tabular}{rrrrr}\toprule
+Lots & Minimum & Median & P95 & Maximum\\\midrule
+1&2.791&3.137&3.291&3.503\\
+2&5.419&6.061&6.316&6.624\\
+3&8.001&8.925&9.246&9.544\\
+4&10.505&11.821&12.175&12.493\\
+5&13.168&14.613&15.033&15.305\\
+6&15.724&17.386&17.901&18.193\\
+7&18.436&20.229&20.845&21.221\\
+8&20.990&22.948&23.740&24.059\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{An explicit change in the decision}
+
+To keep experimental units separate, divide every count in the
+eight-date example by 32, including ordinary capacity. Interpret
+\emph{one new unit} as a lot of 256 records. The new hypothetical
+campaign has 56 lots, equivalent to 14,336 records, and eight ordinary
+lots per date. This is a different campaign with the same proportions.
+We use the measured lot times only for the standby worker.
+There is no empirical claim about the nominal worker or the outage
+process. Theorem~\ref{th:case} and its construction in these units
+give the following decision thresholds for integer lots:
+\begin{itemize}
+\item Fewer than four protected lots per date make the guarantee
+impossible, regardless of total credits.
+\item At four lots per date, eight total credits are needed without
+preview. One date of reliable preview reduces that to seven.
+\item At five or more lots per date, seven total credits suffice
+with or without advance disclosure.
+\end{itemize}
+The lower bound is the shortage of seven lots in one pair divided
+across two dates. The pricing terms on the first two pairs become
+$[4-p]_+$ and $[5-p]_+$. This rescaling can also be checked directly
+by applying the recursion to the integer lot counts.
+
+\begin{table}[ht]
+\centering\small
+\caption{Conversion of an illustrative time budget to protected lots.
+Projection uses the earlier isolated median. Counts at right refer
+to the 40 new blocks, with the same block contributing to every row.}
+\begin{tabular}{rrrrrrr}\toprule
+Budget (ms)&Projection&Min&Median&Max&At least 4&At least 5\\\midrule
+10&3&3&3&3&0&0\\
+11&3&3&3&4&4&0\\
+12&4&3&4&4&31&0\\
+13&4&4&4&4&40&0\\
+14&4&4&4&5&40&8\\
+15&5&4&5&5&40&37\\
+16&5&5&5&6&40&40\\
+18&6&5&6&6&40&40\\\bottomrule
+\end{tabular}
+\end{table}
+
+At 12 ms the projection suggests a feasible service rate. Nine
+of forty measured prefixes fail even to reach that rate. At 15 ms
+the isolated projection and the new median both indicate five
+lots, suggesting the seven-credit offer is enough without preview.
+Three measured prefixes complete only four. Reducing the assumed
+common rate from five to four changes the required no-preview pool
+from seven to eight. This is a sensitivity calculation. It does
+not imply that one slower date in a particular eight-date history
+would cause a missed renewal. Time-varying rates can be checked
+directly with the vector version of \eqref{eq:projection}.
+
+At 16 ms every recorded prefix includes five completed lots.
+It would be unsafe to use that fact alone as a deterministic service
+guarantee. The blocks share one machine, cache, workload, filesystem
+and implementation. The selected budgets illustrate observed
+crossings and were chosen after seeing the measurements. No
+independence assumption or out-of-sample error estimate is used.
+A production test must include supported access approvals, contention,
+queueing, service quotas, retries and a reason the alternate worker
+remains available during a loss. If both workers depend on the same
+unavailable resource, the protected service assumption must change.
+
+\section{Verification and reproduction}\label{sec:checks}
+
+The software checks the results in three ways. First, a small
+decision game enumerates labeled jobs, available actions and all
+future flag histories grouped by disclosure. It knows nothing
+about interval demand, projection, monotone potentials or earliest
+deadline scheduling. At each node it enumerates every eligible
+subset fitting the ordinary and protected service. For a subset
+of size $k$, the protected cost is $\max(0,k-s_t)$. Any larger
+payment is dominated. It minimizes this quantity plus the worst
+remaining cost among future disclosure groups. Expiration of an
+unfinished job is infeasibility. This game and the interval
+recursion agree in 12,816 settings, including 7,055 feasible ones.
+
+Second, the program writes every cumulative difference inequality
+on the full observation tree for 650 seeded inventories and three
+preview settings each. It initializes all lower bounds to zero
+and repeatedly propagates every inequality, including the backward
+ones for the delivery ceiling. An implied positive root or a
+positive cycle signals infeasibility. With integer weights, removing
+nonpositive cycles leaves a maximizing simple path, so the node count
+bounds the necessary passes. This check takes no conditional largest
+sums. Of 1,950 systems, 621 were feasible. All 24,387 path-prefix
+values checked in the feasible systems agreed. Shared nodes can be
+counted more than once. The check separately fills the slots on
+each history using labeled deadlines and tests that no protected
+call is idle.
+
+Third, the short-window law was tested at 498 combinations of
+block count, length, preview and rate. The scale and price studies
+also compare full enumeration, compression and the closed price
+where applicable. Tests of finite instances can expose arithmetic
+and specification errors. They do not replace a proof of a general
+theorem or establish a reliable physical rate.
+
+\paragraph{Offline commands.}
+From the paper directory, with Python 3.11 or later in ordinary
+mode and the sibling Paper 13 directory present, run
+\begin{verbatim}
+python3 -B audit.py
+python3 -B delivery.py --check
+python3 -B study.py --check
+python3 -B reserve.py
+python3 -B mixed.py
+\end{verbatim}
+No external package is needed for these checks. The study verifies
+the digest of the earlier measurement file and rebuilds five
+tables and two vector drawings in memory. To obtain a separate
+timing sample with the optional PyCA dependency installed, run
+\texttt{python3 -B delivery.py --run new.csv} with an unused output
+name. This command uses a temporary local database and does not
+contact an external service. Check that file with
+\texttt{python3 -B delivery.py --check new.csv}. New elapsed times
+will generally differ. To rebuild the PDF, run
+\texttt{tectonic -X compile main.tex}.
+
+\section{Relationship to prior work}
+
+This investigation starts from the distinction between an individual
+key operation and a complete lifecycle. The original Note 14
+\cite{note} concerns formal specifications. Our timing and scheduling
+claims are separate from those results. Paper 13 \cite{prior}
+supplied the application model, the mixed inventory and the unlimited
+same-date pool. Its recurring-cohort difference constraints concerned
+total renewals. Its example with one early option per block showed
+the value of a forecast when that option disappears. The present
+model permits calls on every date and separates protected consumption
+from ordinary work.
+
+\paragraph{First comparison.}
+Interval feasibility, capacity deficits and temporal inequalities
+have extensive precedent. Bansal and Pruhs \cite{bp} use interval
+constraints in scheduling. Mo, Chen and Qiu \cite{mo} study
+supplementary purchases for multiple arrivals and deadlines.
+Their adequacy gap concerns a given supply profile. Our
+Lemma~\ref{lem:full} has the same basic character for unit jobs.
+Dechter, Meiri and Pearl \cite{temporal} give a general framework
+for difference constraints. Cui et al.~\cite{cui} study temporal
+bounds with dynamic control under uncertainty. The determinant
+argument and the use of histories shared by indistinguishable
+decisions are standard tools. Our projection exploits the special
+form of each interval demand and the upper limits on future calls.
+The largest-sum terms use the familiar budget-of-uncertainty
+principle of Bertsimas and Sim \cite{budget}.
+
+\paragraph{Second comparison.}
+Li et al.~\cite{li} explicitly price causal versus oracle dispatch,
+including energy and cloud applications. Their framework considers
+procuring resources from a forward market to cover uncertain demand
+signals. Here job windows are known, supply is uncertain, and a
+secondary resource has both a total budget and a local rate.
+Zhao, Lin and Chen \cite{zhao} study partial future information
+for minimizing peak demand with uncertain job arrivals. We instead
+fix the delivery ceiling and minimize total calls against disclosed
+interruptions. We do not claim to introduce the price of causality,
+lookahead scheduling, interval matching, or the use of a maximum
+of affine functions in sensitivity analysis.
+
+The results most directly open to comparison are the explicit
+prefix projection and compressed history maximization, and the
+two-date construction with its exact product threshold for rate
+and preview. Neither search pass established historical priority.
+More general results on adjustable optimization or scheduling
+with uncertain supply may imply some of these conclusions. The
+accompanying comparison record identifies the sources and search
+boundaries.
+
+\section{Limits and implementation decisions}
+
+The model deliberately assumes a complete inventory and a known
+deadline for each record. A missed historical dependency or an
+immutable backup whose envelope cannot be separately changed requires
+a different plan. A timely call is of no value if it produces a
+replacement that the approved recovery software cannot use. An
+actual migration plan should identify the last supported restore
+path, verify the destination through that path and retain an
+authorized rollback procedure while unresolved work remains.
+
+An ordinary outage in the explicit contract removes service on a
+whole date. Real failures can instead suppress both services, persist
+through adjacent dates or become visible only after irreversible
+work. The general projection still covers correlated ordinary
+calendars with known disclosure histories and deterministic protected
+rates. It does not assume away a provider's inability to fulfill a
+protected call. One must establish that ability separately. If
+service is learned only after committing, substituting the
+same-date model can overstate the value of the pool.
+
+The price counts interchangeable positions. It does not cover
+nonunit jobs that cannot be divided into safe service units, jobs
+with holes in eligibility, approval chains requiring multiple
+sequential opportunities, or a capacity charge depending on how
+many earlier calls were made. Nor is the distinction between a
+hard guarantee and an empirical estimate removable by choosing
+a finer time grid. A finer grid calls for correspondingly finer
+measurements and an account of partial work.
+
+\section{Conclusion}
+
+A movable reserve has two economically different quantities. The
+total determines how much can be spent, and the delivery rate
+determines how much must be spent before uncertainty clears.
+The cumulative schedule identifies a compulsory amount at each
+decision and provides a witness for the resulting price. With
+two-date windows a long sequence of overlapping obligations can
+still make reliable advance notice valuable over many dates.
+For the worked inventory the operator can close the same gap
+with more throughput, more credits or earlier confirmation. Which
+choice is justified depends on the service that can actually be
+delivered and verified, including during the outage it is meant
+to cover.
+
+\paragraph{Status and disclosure.}
+AI-assisted working paper pending author and external review.
+ChatGPT assisted with prior-work searches, derivations, implementation,
+measurements and writing. The independent computational routes use
+different formulations within this study. There has been no
+independent laboratory replication or formal proof certification.
+All inventories are synthetic. The results concern availability
+and scheduling and do not evaluate cryptographic strength.
+
+\clearpage
+\begin{thebibliography}{99}\small
+\bibitem{aws} Amazon Web Services.
+\href{https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html}{Rotate AWS KMS keys}.
+AWS KMS Developer Guide.
+\bibitem{vault} HashiCorp.
+\href{https://developer.hashicorp.com/vault/tutorials/encryption-as-a-service/eaas-transit-rewrap}{Re-wrapping data after encryption key rotation}.
+Vault tutorial.
+\bibitem{quota} Amazon Web Services.
+\href{https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html}{Request quotas}.
+AWS KMS Developer Guide.
+\bibitem{prior} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/071020f8a1286f1b528141f732a38a585a9107b5/math-notes-review/13-key-retirement/main.pdf}{The Cost of Retiring Encryption Keys on Time}.
+Working paper 13, revised edition, 2026, Sections 11--12.
+\bibitem{kw} NIST.
+\href{https://doi.org/10.6028/NIST.SP.800-38F}{Recommendation for Block Cipher Modes of Operation: Methods for Key Wrapping}.
+SP 800-38F, 2012.
+\bibitem{pyca} PyCA. \href{https://cryptography.io/en/latest/hazmat/primitives/keywrap/}{Key wrapping}. Library reference.
+\bibitem{aead} PyCA. \href{https://cryptography.io/en/latest/hazmat/primitives/aead/}{Authenticated encryption}. Library reference.
+\bibitem{note} Claude, Anthropic.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/README.md}{Cryptographic standards in Lean, clause by clause}.
+Original Note 14, revision \texttt{a9d52cd}.
+\bibitem{bp} N. Bansal and K. Pruhs.
+\href{https://www.columbia.edu/~cs2035/courses/ieor8100.F16/bp.pdf}{The Geometry of Scheduling}.
+SIAM Journal on Computing 43(5), 1684--1698, 2014.
+\bibitem{mo} Y. Mo, W. Chen and L. Qiu.
+\href{https://eeqiu.people.ust.hk/wp-content/uploads/2021/09/Differentiated-Energy-Services-Multiple.pdf}{Differentiated Energy Services: Multiple Arrival Times and Multiple Deadlines}.
+IFAC-PapersOnLine, 2017.
+\bibitem{temporal} R. Dechter, I. Meiri and J. Pearl.
+\href{https://doi.org/10.1016/0004-3702(91)90006-6}{Temporal Constraint Networks}.
+Artificial Intelligence 49, 61--95, 1991.
+\bibitem{cui} J. Cui, P. Yu, C. Fang, P. Haslum and B. C. Williams.
+\href{https://cdn.aaai.org/ojs/13723/13723-40-17241-1-2-20201228.pdf}{Optimising Bounds in Simple Temporal Networks with Uncertainty under Dynamic Controllability Constraints}. Proceedings of AAAI.
+\bibitem{budget} D. Bertsimas and M. Sim.
+\href{https://doi.org/10.1287/opre.1030.0065}{The Price of Robustness}.
+Operations Research 52(1), 35--53, 2004.
+\bibitem{li} S. Li, A. Shetty, K. Poolla and P. Varaiya.
+\href{https://arxiv.org/abs/1906.02907}{Optimal Resource Procurement and the Price of Causality}.
+arXiv:1906.02907.
+\bibitem{zhao} S. Zhao, X. Lin and M. Chen.
+\href{https://staff.ie.cuhk.edu.hk/~xjlin/paper/tcns17-peak-tech.pdf}{Online Scheduling of Deferrable Jobs: Value of Partial Future Information for Peak Minimization}. Technical report.
+\bibitem{invest} J. A. Van Mieghem.
+\href{https://www.kellogg.northwestern.edu/academics-research/research/detail/1998/investment-strategies-for-flexible-resources/}{Investment strategies for flexible resources}.
+Management Science, 1998.
+\bibitem{backup} S. Saghafian and M. P. Van Oyen.
+\href{https://doi.org/10.1080/0740817X.2012.654846}{The value of flexible backup suppliers and disruption risk information}.
+IIE Transactions, 2012.
+\end{thebibliography}
+\end{document}
