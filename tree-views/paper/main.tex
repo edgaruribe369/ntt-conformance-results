@@ -1,0 +1,599 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.07in,headheight=15pt,headsep=16pt}
+\definecolor{ink}{HTML}{194E65}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={When Should ML-KEM Recipients Share a Delivery Tree?},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}ML-KEM delivery on fixed trees}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\newcommand{\rfc}[1]{\href{https://www.rfc-editor.org/rfc/rfc#1.html}{RFC #1}}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\sumg}{\sum_{i\in G}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries When Should ML-KEM Recipients\\Share a Delivery Tree?\\[6pt]
+\large Pair savings, metadata limits and the cost of exact CMS encoding}
+\author{Edgar Uribe}
+\date{24 December 2026 \quad $\cdot$ \quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+An encrypted multicast view carries every selected recipient's key record all the
+way to each destination. On a common trunk this avoids repeating the payload.
+On a private tail it transports records the recipient does not need.
+We ask whether checking pairs suffices to decide when to leave every
+recipient alone. On a fixed tree with additive record lengths and
+subset-closed permissions the answer is yes. We prove a stronger statement.
+Every group in a maximally split optimum is a clique of profitable pairs.
+A matching captures at least half of optimal savings, a tight guarantee even
+for three destinations. A small encoding correction can destroy the clique
+rule while preserving the singleton decision. We give a quantitative
+sufficient condition for that separation.
+
+We measure 240 locally constructed CMS objects and check 1,000 recipient
+recoveries. We model delivery on nine historical network maps.
+At 128 payload bytes, pairing saves nothing in any of 322 primary root
+choices for either tested ML-KEM profile. At 4,096 bytes the median modeled
+reduction from pairing is 15.69\% for ML-KEM-768 and 11.88\% for
+ML-KEM-1024. These are reductions in aggregate byte-hops under ideal
+replication. Endpoints receive more bytes when paired, and can see another
+key identifier. Neither operational savings nor anonymity follows.
+\end{abstract}
+
+\section{The delivery decision}
+Consider a signed release notice inside an encrypted package, sent to
+already authorized appliances over a managed replication overlay.
+A small notice and a large release can have identical recipient lists.
+Should the sender assemble one view per appliance, or allow two or more
+appliances to receive identical bytes? If even one other key identifier
+is sensitive, the appropriate choice is a separate view. If disclosure
+within a particular set is permissible, there is still a question about
+the distribution path.
+
+In March 2026, \rfc{9936} specified ML-KEM in the Cryptographic Message
+Syntax (CMS) \cite{kem}. In our profile an individual record occupies
+1,224 or 1,704 bytes. With a 4,096-byte payload and the smaller record,
+the one- and two-recipient objects are 5,421 and 6,645 bytes. On each shared
+hop the pair saves $2(5421)-6645=4197$ bytes. On each exclusive hop it
+costs $6645-5421=1224$ extra. A common hop followed by three exclusive
+hops in total saves 525 byte-hops. Four exclusive hops turn the result
+into a loss of 699. Merely counting recipients misses the change of sign.
+
+\subsection{Position relative to earlier work}
+Pair savings in distribution go back at least to Clarke and Wright
+\cite{cw}. Matching has been used to choose route fusions in mixed
+fleets \cite{dv}. Hassin and Monnot \cite{hm} already analyze maximum
+weight two-packing for saving partitions, including half guarantees for
+specific cost functions. Our cost can be superadditive on disjoint
+destinations. The work here is to prove the path inequality needed by
+the matching argument for this cost and to identify which implications
+survive serialization.
+
+For equal records and nondecreasing view size $F(k)$, the optimization
+without additional permissions is a special case of fleet size and mix
+routing with distance prices \cite{fleet}. Put a depot at the root and
+offer unlimited vehicles of capacity $k$ at $F(k)/2$ per distance unit,
+with no fixed charge. A closed tree tour for a group crosses each required
+edge twice or more by the cut property, and a depth-first traversal attains
+twice its union length. The smallest sufficient vehicle attains our cost.
+Topology-aware subgrouping with explicit destination headers is also
+well established in Xcast research \cite{xcast}. We make no claim to
+have introduced the partition problem, matching algorithm or idea of
+splitting a recipient list.
+
+Wang et al.\ \cite{mm} study batched post-quantum encryption at the
+primitive level. Here the individual records are ordinary independent
+encapsulations. MLS allows grouping Welcome recipients \cite{mls}, and
+email guidance discusses separate encrypted copies for blind recipients
+\cite{mail}. Neither protocol is the application we simulate. A sender
+able to distribute an encrypted blob once and deliver small individual
+key packages separately should evaluate that design before optimizing
+whole objects. We quantify this alternative below.
+
+\section{Objects, permissions and costs}
+Let $P_i$ be the path from a common root to recipient $i$ in a fixed
+finite tree with nonnegative edge weights. Put recipients at leaves,
+adding zero-length twigs where necessary. Write
+\[
+ L_G=w\!\left(\bigcup_{i\in G}P_i\right),\qquad
+ l_i=w(P_i),\qquad d_{ij}=w(P_i\cap P_j).
+\]
+Every nonempty permissible group $G$ has one immutable encoded view of
+size $F_G$. Each used edge carries one complete copy for that group.
+Different groups are charged independently, even on coincident edges.
+A partition $\mathcal P$ costs $\sum_{G\in\mathcal P} F_G L_G$.
+The family of allowed groups contains every singleton and is closed under
+taking nonempty subsets. This permits a maximum size $b$, a size ceiling
+when encoding is monotone, and rules against particular disclosures.
+There is no limit on the number of separate transmissions. A limit on
+how many objects may be generated would invalidate our splitting argument.
+
+Denote savings relative to separate objects by
+\[
+ S(G)=\sumg F_{\{i\}}l_i-F_GL_G,\qquad
+ p_{ij}=S(\{i,j\}),\qquad \opt=\max_{\mathcal P}\sum_{G\in\mathcal P} S(G).
+\]
+The maximum is nonnegative. A pair is profitable only if its gain is
+strictly positive. We charge for object bytes, excluding transport
+headers, retries, compression, caching across views and
+signing costs outside the common payload. A weighted edge can price one
+byte on that link. With unit weights the unit is one byte-hop. Total
+byte-hops are neither throughput nor a bound on a particular bottleneck.
+
+\paragraph{Trust and disclosure.}
+The sender operates inside one content authorization domain. It creates
+one fresh content key and performs one authenticated encryption, then
+packages the same ciphertext and tag with different subsets of the
+authorized key records. This is an originator-side representation choice.
+A view contains at most $b-1$ other identifiers per endpoint, but repeated
+deliveries can reveal many more. Identical ciphertext links the views.
+All recipients still have the same content key. Reducing visible records
+does not revoke access, enforce a recipient list, authenticate a sender,
+or give distinct cryptographic trust domains. Sign the content separately
+when origin authentication is required. Exclude outer signatures over the
+envelope and any binding to the full recipient set unless the enclosing
+protocol is separately designed and costed for each view. Never re-encrypt
+under a repeated key and nonce. Never relax an authorization rule for
+traffic savings.
+
+\section{What pairs certify on a tree}
+Suppose $F_G=A+H_G$, with $H_G=\sumg h_i$, $A>0$, $h_i>0$.
+Here $A$ includes the payload and all common framing. Then
+\begin{equation}\label{eq:pair}
+p_{ij}=A d_{ij}-h_i(l_j-d_{ij})-h_j(l_i-d_{ij}).
+\end{equation}
+For $d_{ij}>0$ the threshold for $A$ is the sum of the last two costs
+divided by $d_{ij}$. There is no gain when the overlap is zero.
+
+\begin{theorem}[Pair exclusion]\label{th:clique}
+Among optimal partitions choose one with as many groups as possible.
+Every two members of each nonsingleton group form a profitable pair.
+Consequently, separate delivery is optimal exactly when no allowed pair
+is profitable.
+\end{theorem}
+\begin{proof}
+Fix $i,j\in G$ and let $v$ be their lowest common ancestor. Let $X$
+contain every member of $G$ below the child of $v$ leading to $i$,
+and put $Y=G\setminus X$. The union paths of $X,Y$ intersect in precisely
+the path to $v$. In particular, members of $Y$ outside the subtree of $v$
+cannot extend this intersection. With $d=d_{ij}$, savings from merging
+$X,Y$ equal
+\[
+ A d-H_X(L_Y-d)-H_Y(L_X-d)\le p_{ij}.
+\]
+Both pieces are feasible. A nonpositive right side would permit a cheaper
+partition or a cost tie with more groups, a contradiction. Conversely
+one profitable feasible pair and the remaining singletons beat separate
+delivery.
+\end{proof}
+
+On any remaining set $R$ take its first member $i$ and minimize
+$F_GL_G+D(R\setminus G)$ over permissible cliques $G\subseteq R$
+containing $i$, with $D(\varnothing)=0$. Induction on $|R|$ proves
+exactness by the theorem applied to each restricted instance. Without
+pruning, this recurrence works for arbitrary costs. Even a complete
+profit graph can arise, so the reduction does not imply polynomial
+complexity.
+
+\begin{theorem}[A sharp savings guarantee]\label{th:half}
+For an optimal weight matching of allowed pairs with unmatched vertices
+permitted, let $M$ be its total gain. Then $M\le\opt\le 2M$.
+\end{theorem}
+\begin{proof}
+Order the members of one group by a depth-first traversal and let $E_G$
+denote consecutive pairs. Every tree edge serves a contiguous block
+of this order. An edge used by $m$ members appears in exactly $m-1$
+consecutive intersections. Thus
+\[
+ R_G=\sumg l_i-L_G=\sum_{ij\in E_G}d_{ij}.
+\]
+For a fixed $i$, its two neighbors' paths outside $P_i$ are disjoint.
+An edge used by both would also serve $i$ by contiguity. A missing
+neighbor contributes zero. Hence the total length charged to $h_i$
+in the tail penalties in (\ref{eq:pair}) is at most $L_G-l_i$.
+It follows that
+\[
+ S(G)=A R_G-\sumg h_i(L_G-l_i)\ \le\ \sum_{ij\in E_G}p_{ij}.
+\]
+Alternate the edges of each such path in an optimal partition between
+two matchings. Dropping negative pairs cannot reduce their sum.
+Both matchings are feasible by heredity and each is bounded by $M$.
+A matching completed by singletons is a partition, proving the other
+inequality. With three leaves, common trunk length $T$, equal unit tails
+and common record length $h$, the pair gains are $AT-2h$ and the triple
+gain is $2AT-6h$. As $T$ grows the ratio approaches one half.
+\end{proof}
+
+\paragraph{Why routes matter.}
+For arbitrary sets of paid resources take
+$\{a,b\},\{b,c\},\{a,c\}$ with unit costs, $A=3$ and $h_i=2$.
+Singletons cost 30 in total, a pair with the remaining singleton costs
+31 and a triple costs 27. This nonlaminar example is outside the tree
+model. Do not apply the certificate to a collection of unrelated
+overlaps, or assume that a different tree chosen for each group has
+the fixed-tree property.
+
+\subsection{Matching values without a general graph solver}
+For homogeneous records let $f_1,f_2$ be the exact encoded sizes. Set
+$u=f_2-f_1$ and $a=2f_1-f_2$. A pair earns $a$ per shared hop and pays
+$u$ per exclusive hop. This formula holds even for nonlinear framing.
+With every pair allowed, a tree recursion computes $M$ directly.
+
+Mark each endpoint either inactive or pending. An endpoint starts with
+value zero and pays $u$ for each edge traversed while pending. A vertex
+combines independent child tables by max-plus convolution over pending
+counts, adding its own optional local endpoint via a unit twig in our
+experiments. At depth $d$ one may turn two pending endpoints into a
+pair for credit $ad$. For a table $T$, update
+$T[k]\gets\max\{T[k],T[k+2]+ad\}$ in descending $k$ before charging
+the outgoing edge. Return the root's zero-pending value.
+
+\begin{proposition}
+The recursion computes the exact maximum pair savings when $f_2>0$.
+\end{proposition}
+\begin{proof}
+Pairing at each true lowest common ancestor realizes any matching
+with its exact gain. Conversely trace the choices of any table solution,
+assigning arbitrary pending identities at each pairing. An assigned pair
+may have been closed above its actual common ancestor. Moving that
+pairing down to the true ancestor gains $(a+2u)=f_2$ per unit moved
+and does not change the endpoints of any other pair. The resulting
+matching is at least as good. Thus neither optimum exceeds the other.
+\end{proof}
+With one endpoint per nonroot network vertex, cross products of child
+population counts sum to at most the number of endpoint pairs, each
+charged at one fork. Linear table overhead per merge and the descending
+passes together cost at most quadratic time in the vertex count.
+The implementation returns values only. A deployment would retain
+argmax choices or use an explicit matching solver subject to permissions.
+
+\section{When the encoded length changes}
+Distinguished Encoding Rules (DER) encode lengths inside the object.
+A container with 65,536 content bytes takes an extra length byte
+compared with 65,535. Nested containers can cross at different times.
+Suppose $F_G=A+H_G+\delta_G$, with $\delta_{\{i\}}=0$,
+$\delta_G\ge0$ and $\delta_{\{i,j\}}\le\rho<A$ for every allowed pair.
+No monotonicity of the correction is needed for the next test. Write
+$m=\min_i h_i$, $B=\max_i h_i$ and $r=(B+\rho)/(A-\rho)$.
+
+\begin{theorem}[Robust decision about separate views]\label{th:robust}
+If $4\rho(1+r)^2\le m$, then all singletons are optimal if and only if
+no allowed pair has positive \emph{actual} gain.
+\end{theorem}
+\begin{proof}
+Only sufficiency needs proof. Work within a permissible group of at
+least three members. Write $L=L_G$ and $R=R_G$. For any pair put
+$x=l_i-d_{ij}$, $y=l_j-d_{ij}$. Its nonpositive gain implies
+\[
+ A d_{ij}\le h_i y+h_j x+\rho(d_{ij}+x+y),
+ \qquad d_{ij}\le r(x+y).
+\]
+Because $L\ge d_{ij}+x+y$, the two deficits satisfy
+$(L-l_i)+(L-l_j)\ge L-d_{ij}\ge L/(1+r)$.
+In a depth-first order the sum of consecutive $x+y$ is
+$2L-l_{\rm first}-l_{\rm last}$ by the intersection identity.
+Thus $R\le2rL$. The unused length in the tail charges of
+Theorem~\ref{th:half}, summed without the $h_i$ weights, equals
+\[
+ \sumg(L-l_i)-(2L-l_{\rm first}-l_{\rm last})
+ =Q:=\sum_{i\ {\rm interior}}(L-l_i).
+\]
+For four or more members use any two interior indices to bound $Q$.
+For three, at least two leaves can occupy the middle position by
+reordering children at forks. In a two-leaf branch either of its members
+can be placed in the middle, and at a three-way fork any member can.
+Choose the larger of two attainable deficits. In all cases
+$Q\ge L/[2(1+r)]$. Summing the pair inequalities and using the
+unused length now gives
+\[
+ S(G)\le A R-\sumg h_i(L-l_i)
+ \le \rho(R+2L)-mQ\le0.
+\]
+This handles each larger group. Singletons and pairs already obey
+the desired conclusion.
+\end{proof}
+
+\paragraph{Safe pruning with bounded framing.}
+When $\delta$ is inclusion-monotone and bounded above by $D$, a
+conservative replacement for the clique test uses
+$(A+D)d_{ij}>h_i(l_j-d_{ij})+h_j(l_i-d_{ij})$.
+Indeed, for the split in Theorem~\ref{th:clique} the shared coefficient
+$F_X+F_Y-F_G$ is at most $A+D$ and the two exclusive penalties per
+unit $F_G-F_X,F_G-F_Y$ are at least $H_Y,H_X$. This is a necessary
+condition for co-membership in a maximally split optimum. It may keep
+more pairs than are ultimately useful.
+
+\subsection{A measured size boundary and a modeled reversal}
+At 63,000 payload bytes, the measured ML-KEM-1024 sizes for one, two and
+three recipients are 64,805, 66,512 and 68,216 bytes. With $A=63101$
+and $h=1704$, the pair and triple each need three additional bytes.
+The sufficient condition in Theorem~\ref{th:robust} holds even with
+$m=1224$, $B=1704$ and $\rho=3$ for our mixed sizes up to four.
+It would nevertheless be incorrect to delete each unprofitable pair.
+
+Take a common trunk of weight 33. Destination 1 has a unit tail.
+Destinations 2 and 3 share another 1,218 units before each takes a unit
+tail. These are constructed prices, not an observed route. The five
+partition costs by direct multiplication are
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Groups & Computation & Cost\\
+\midrule
+$1|2|3$ & $64805(34+1252+1252)$ & 164,475,090\\
+$12|3$ or $13|2$ & $66512(1253)+64805(1252)$ & 164,475,396\\
+$1|23$ & $64805(34)+66512(1253)$ & 85,542,906\\
+$123$ & $68216(1254)$ & 85,542,864\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pairing 1 with either peer in isolation loses 306. Joining it to
+the already formed pair saves 42. A rule that rejects groups containing
+any losing pair discards the unique optimum. This narrow margin is
+a counterexample to a mathematical shortcut, not a claim of a material
+operational loss.
+
+\section{Local measurement protocol}
+The test fixture uses CMS AuthEnvelopedData with no originatorInfo,
+authenticated attributes or unauthenticated attributes. The content
+type is data. Associated data is empty under this profile
+\cite{auth,gcm}. A random 32-byte content key encrypts a synthetic payload
+once via AES-256-GCM with a 12-byte nonce and an explicitly encoded
+16-byte tag length. The 16-byte tag occupies the MAC field. A record
+uses OtherRecipientInfo containing KEMRecipientInfo version zero, an
+out-of-band synthetic 20-byte identifier, ML-KEM-768 or ML-KEM-1024,
+HKDF with SHA-256, no explicit salt in the generator, no user keying material, 32-byte derived
+key and AES-256 key wrap \cite{kem,ori}. The derivation context is
+the DER sequence of the wrap identifier and integer 32. We sort the
+complete recipient encodings in each SET OF. The common authenticated
+content and tag are copied without additional encryption.
+
+\paragraph{Independent size calculation.}
+For length $x$ define $t(x)=1+\lambda(x)+x$ where $\lambda(x)=1$
+for $x<128$, otherwise $1+$ the number of base-256 digits of $x$.
+All tags here use one byte. For encapsulation length $c$ the inner
+KEM sequence has contents
+$3+22+13+t(c)+15+3+13+42$. The resulting record is
+$t(13+t(111+t(c)))$ since the outer tag is implicit.
+For payload $n$ and total record length $H$, let
+\[
+ E=t(11+32+t(n)),\quad
+ V=t(3+t(H)+E+18),\quad F=t(13+t(V)).
+\]
+Here $E$ includes the encrypted bytes and GCM parameters. $V$ wraps
+the version, recipient set, encrypted content information and tag.
+The last expression includes the explicit wrapper and ContentInfo.
+These equations predict every measured size.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Payload & $F_{768}(1)$ & $F_{768}(2)$ & $F_{1024}(1)$ & $F_{1024}(2)$\\
+\midrule
+32 & 1,353 & 2,577 & 1,833 & 3,537\\
+512 & 1,837 & 3,061 & 2,317 & 4,021\\
+4,096 & 5,421 & 6,645 & 5,901 & 7,605\\
+63,000 & 64,325 & 65,550 & 64,805 & 66,512\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each of ten payload lengths we generate four local key pairs per
+profile. For every nonempty $(u,v)\in\{0,\ldots,4\}^2$ take the first
+$u$ and $v$ records respectively. This covers compositions rather than
+all identity combinations. There are 24 objects and 100 recipient
+appearances per length. A second reader checks tag structure, algorithms,
+consistent record encodings, invariant ciphertext and MAC, and generic
+OpenSSL CMS parse and re-encoding. It uses OpenSSL command-line
+decapsulation for each appearance, derives and unwraps the key and checks
+authenticated plaintext equality. Two local runs with fresh keys agreed
+on the size table and counts.
+
+\paragraph{Limits of implementation evidence.}
+OpenSSL 3.5.10 native CMS encryption in our CLI control returned
+\emph{operation not supported for this keytype} for the three ML-KEM
+variants. Our measured objects therefore use a narrow experimental
+encoder and reader with Python cryptography 50.0.0 and separate CLI
+decapsulation. The paths share library lineage and the Python symmetric
+primitives. This does not establish native ML-KEM CMS interoperability.
+A classical control generated native AES-GCM CMS objects for three RSA
+or three P-256 recipients and checked all seven nonempty views at six
+lengths, with 144 successful native decryptions across 84 views.
+The synthetic reader lacks certificate discovery and the second recipient
+identifier form. Python objects do not guarantee the required key
+erasure. The harness is unsuitable for production credentials and is
+not a conformance implementation.
+
+\section{Route replay on public maps}
+We selected nine historical Internet Topology Zoo maps \cite{zoo} as a
+convenience sample, retaining the numerical vertex IDs, discarding
+self-loops and collapsing parallel links to simple undirected edges.
+The artifacts retain hashes of the pinned GraphML inputs. Treat each
+map as a graph shape only. Even external interconnect vertices become
+possible sites in this experiment. No claim about current topology,
+installed routing, customer populations or multicast support is intended.
+
+Every vertex in turn becomes a root. Build a breadth-first tree with
+neighbors visited in ascending numeric order. Add one synthetic unit
+access edge to a recipient at each nonroot vertex. All other edges also
+have unit weight. Repeat in descending order for sensitivity. For each
+of the 322 roots, two tie orders, two homogeneous profiles and ten
+payloads, compute separate cost and optimal pair savings.
+One order gives the primary analysis. The other is a paired sensitivity
+test. These 12,880 deterministic cases are not independent observations.
+Larger maps contribute more roots to pooled medians.
+
+\begin{table}[ht]
+\centering\small
+\caption{Primary roots with positive pair savings out of 322, and median
+percentage reduction from separate full views, including zero gains.}
+\begin{tabular}{r r r r r}
+\toprule
+&\multicolumn{2}{c}{ML-KEM-768}&\multicolumn{2}{c}{ML-KEM-1024}\\
+Payload bytes & Positive & Median (\%) & Positive & Median (\%)\\
+\midrule
+32 &0&0&0&0\\
+128 &0&0&0&0\\
+512 &118&0&11&0\\
+1,024 &230&1.21&165&0.07\\
+2,048 &321&7.59&298&3.81\\
+4,096 &322&15.69&321&11.88\\
+16,384 &322&25.90&322&24.36\\
+60,000 &322&29.12&322&28.62\\
+63,000 &322&29.18&322&28.70\\
+65,536 &322&29.23&322&28.77\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The difference at 512 bytes shows why the median alone can conceal
+useful decisions. Both medians are zero, yet one profile has a profitable
+pair in 118 root choices and the other in just 11. Absolute opportunities
+are small there. The maximum reductions are 2.34\% and 0.35\%.
+At 4,096 bytes, changing only the route tie order changes the gain
+fraction by up to 4.185 percentage points for the smaller record and
+3.006 for the larger. This is a reason to measure the replication tree
+before acting on the table. It is not a reason to change a required
+security parameter.
+
+\begin{table}[ht]
+\centering\small
+\caption{Map-level variation. Modeled percentage reduction for optimal
+pairing with a 4,096-byte payload and ML-KEM-768, primary route order.
+Edges count simple map links before the access edges.}
+\begin{tabular}{lrrrrr}
+\toprule
+Map & Roots & Edges & Min & Median & Max\\
+\midrule
+Abilene&11&14&6.45&10.56&16.45\\
+Belnet&22&26&10.38&16.73&21.81\\
+Cernet&41&58&3.88&9.38&14.33\\
+Dfn&58&87&5.45&12.34&19.24\\
+Esnet&68&79&11.67&17.83&24.02\\
+Geant2012&40&61&10.11&16.20&21.77\\
+Nsfnet&13&15&3.52&10.62&15.86\\
+Rediris&19&31&1.13&6.99&12.37\\
+Surfnet&50&68&14.02&19.71&25.83\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How much does the pair restriction cost?}
+On Abilene and Nsfnet, with 10 and 12 recipients respectively,
+the unrestricted subset recurrence computes the optimum under a
+four-member cap for all 480 primary profile and payload cases.
+It also reproduces the two-member optimum. Where lengths are affine
+through four, the implementation checks the clique filter and
+Theorem~\ref{th:half}. In particular we do not assume affine framing
+at 63,000 bytes. All capacity-four results use exact measured lengths.
+
+At 4,096 bytes all 24 primary roots on those two maps have positive
+capacity-four savings in both profiles. The median fraction of those
+savings attained by pairing is 98.30\% for ML-KEM-768 and 100\% for
+ML-KEM-1024. At 65,536 bytes it falls to 69.41\% and 70.61\%.
+The lowest observed fraction across positive capacity-four cases is
+$510448/808058=63.17\%$ at Abilene root 5 with ML-KEM-768 and 65,536
+bytes. This is an observed minimum in a small sample. The theorem's
+half guarantee is for additive costs. We do not extrapolate the
+capacity-four measurements to larger networks.
+
+\paragraph{An alternative architecture.}
+With additive lengths and an ideal split transport, carry the common
+$A$ bytes once per edge of the full tree and each $h_i$ only on $P_i$.
+Its cost $A L_{\rm all}+\sum_i h_i l_i$ lower bounds every whole-view
+partition since $\sum_G L_G\ge L_{\rm all}$ and $L_G\ge l_i$ for $i\in G$.
+For the 4,096-byte ML-KEM-768 experiment this would yield a median
+42.23\% reduction over separate full views, compared with 15.69\%
+for pairs. This is a zero-overhead accounting limit. It assumes the
+common and individual bytes can be routed independently and reassembled
+for free. It omits references, binding, reliability and access control.
+It is neither a measured CMS mode nor evidence of an achievable gain.
+Where a network already deduplicates payloads the comparison with
+repeated full objects may substantially overstate the value of pairing.
+
+\section{Checks, scope and replication}
+The independent small-instance enumerator tested 115,727 partitions
+across 224 synthetic affine cases with unequal record lengths, randomized
+trees and size caps. It checked all maximizing-group-count optima for
+the clique property. Separate enumeration of 100 weighted cases at
+each of 60,000 and 63,000 payload bytes found 67 and 55 singleton
+optima respectively. In all 200 cases, testing for a profitable
+pair classified the singleton decision correctly. The measured
+length equations and the inequalities of Theorem~\ref{th:robust}
+are checked independently of the route optimizer. These tests
+are controls on the implementations. The proofs carry the general
+claims.
+
+An independent path calculation checks source hashes and distances,
+reconstructs paths by following a shortest continuation with the
+specified tie order, and verifies all 12,880 separate baselines.
+An integer program selects profitable subsets with one at-most-one
+constraint per endpoint. For the first, middle and last root in sorted order on each map under both orders and profiles at all payloads, plus every primary capacity-four case, it agrees on 1,440 pair optima and 480 capacity-four optima. The subset
+recurrence uses integers. The independent program uses a numerical
+solver with zero requested relative gap, so agreement is a cross-check
+rather than a proof of solver exactness.
+
+\paragraph{Reproduction.}
+The \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/tree-views}{project directory}
+contains the source, measured sizes, synthetic checks, simple graph
+extracts with attribution, and row-level output. Run \texttt{lengths.py},
+\texttt{clique\_check.py}, \texttt{boundary.py} and \texttt{study.py}
+using Python with assertions enabled. \texttt{report.py} summarizes
+\texttt{runs.csv}. The optional cryptographic generator and independent
+solver need additional local dependencies listed in the project guide.
+No stored private keys are required.
+
+\paragraph{Decision rule.}
+First check that the sender controls the views and disclosure is allowed.
+Then verify whether there is actual shared transport. With independent
+unicast, shared-hop credit is zero and strictly larger records only cost
+more. On a fixed tree, measure actual singleton and pair sizes. If the
+robust condition holds and no allowed pair saves, stop. Otherwise a
+matching is a feasible conservative choice. Use the stronger exclusion
+rule only for verified additive sizes, or use the bounded correction.
+Before deploying, measure real access-link limits, packetization, loss,
+subscriber churn and the feasibility of separate key delivery. The most
+important uncertainty in the replay is the assumption of whole-object
+replication at every branch.
+
+\begin{thebibliography}{99}
+\bibitem{kem} \rfc{9936}. Use of ML-KEM in the Cryptographic Message
+Syntax (CMS). March 2026, Sections 2--4 and Appendix C.
+\bibitem{cw} G. Clarke and J. W. Wright. Scheduling of vehicles from a
+central depot to a number of delivery points. Operations Research,
+1964. \doi{10.1287/opre.12.4.568}.
+\bibitem{dv} M. Desrochers and T. W. Verhoog. A new heuristic for the
+fleet size and mix vehicle routing problem. Computers and Operations
+Research, 1991. \doi{10.1016/0305-0548(91)90028-P}.
+\bibitem{hm} R. Hassin and J. Monnot. The maximum saving partition
+problem. Operations Research Letters 33, 242--248, 2005.
+\doi{10.1016/j.orl.2004.07.007}.
+\bibitem{fleet} S. Liu, W. Huang and H. Ma. An effective genetic
+algorithm for the fleet size and mix vehicle routing problems.
+Transportation Research E 45, 434--445, 2009. \doi{10.1016/j.tre.2008.10.003}.
+\bibitem{xcast} W.-K. Jia, G.-H. Liu and Y.-C. Chen. Topology-aware optimal subgrouping
+and subscheduling for generalized explicit multicasting on Internet.
+IEEE Systems Journal 11(4), 2325--2336, 2017. \doi{10.1109/JSYST.2015.2430849}.
+\bibitem{mm} H. Wang et al. \href{https://www.usenix.org/conference/usenixsecurity26/presentation/wang-hongxiao}{mmCipher: Batching Post-Quantum Public Key Encryption Made Bandwidth-Optimal}. USENIX Security, 2026.
+\bibitem{mls} \rfc{9420}. The Messaging Layer Security (MLS) Protocol.
+Section 12.4.3.1, 2023.
+\bibitem{mail} \rfc{9787}. Guidance on End-to-End Email Security.
+Section 9.4, 2025.
+\bibitem{auth} \rfc{5083}. Cryptographic Message Syntax (CMS)
+Authenticated-Enveloped-Data Content Type. Section 2, 2007.
+\bibitem{gcm} \rfc{5084}. Using AES-CCM and AES-GCM Authenticated
+Encryption in the Cryptographic Message Syntax (CMS). Section 3.2, 2007.
+\bibitem{ori} \rfc{9629}. Using Key Encapsulation Mechanism (KEM)
+Algorithms in the Cryptographic Message Syntax (CMS). Sections 2--5, 2024.
+\bibitem{zoo} S. Knight, H. X. Nguyen, N. Falkner, R. Bowden and
+M. Roughan. The Internet Topology Zoo. IEEE JSAC 29(9), 1765--1775,
+2011. \doi{10.1109/JSAC.2011.111002}.
+\href{https://github.com/mroughan/InternetTopologyZoo/tree/51118849b99534f01010d885d66321433a7eef9e/graphml}{Pinned GraphML source}, CC BY 4.0.
+\end{thebibliography}
+\end{document}
