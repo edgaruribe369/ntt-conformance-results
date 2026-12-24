@@ -1,0 +1,317 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{margin=1.04in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={Choosing Hybrid TLS Key Shares Under QUIC Retry},pdfauthor={Edgar Uribe}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hybrid TLS over QUIC}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\git}[2]{\href{https://github.com/edgaruribe369/ntt-conformance-results/#1}{#2}}
+\linespread{1.09}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\sffamily WORKING PAPER \quad / \quad 23 DECEMBER 2026}\\[15pt]
+{\LARGE\bfseries Choosing Hybrid TLS Key Shares\\[4pt]Under QUIC Retry\par}\vspace{8pt}
+{\large Edgar Uribe}\\[6pt]
+{\small\git{tree/main/flight-audit}{Measurements and offline tests} \quad
+\git{blob/main/papers/cite/Flight-Audit.bib}{Bib\TeX}}
+\end{center}
+\begin{abstract}
+A client that sends all three hybrid key shares from RFC 10024 can avoid a second TLS ClientHello. What does that cost when the server also uses QUIC Retry? We measure 1,596 configurations in OpenSSL 3.5.10. A 4,389-byte ClientHello fits in four datagrams both times. One additional byte requires a fifth datagram only on the second transmission. Adding two traditional groups to the supported list without sending their shares moves this boundary from 28 to 16 bytes of server name.
+
+We use the observed cost table to solve a decision problem. A client has no prediction of which one of three groups a server accepts. It limits the probability of a TLS HelloRetryRequest both overall and within each size class. We prove that using the size class to select a randomized offer saves at most a quarter of a client datagram per connection against the best common distribution. In a scenario weighted by 17,301 registered domain names, the saving falls from 260 to 68 bytes as the class limit tightens. We give an optimal policy, a matching bound and exact linear programming checks. Neither the weights nor the byte savings estimate Internet traffic or latency.
+\end{abstract}
+
+\section{Two decisions hidden in one handshake}
+A client can support a group without computing and sending a share for it. A server that needs such a share can request a changed ClientHello. QUIC can independently require the client to send the original ClientHello again with a transport token. These two events have different causes and costs.
+
+This paper asks when tailoring the \emph{offer} to its serialized size is worth the complexity. The cost is client UDP payload through the last ClientHello. The constraint concerns extra TLS exchanges. An operator who values every avoided exchange above any byte saving can simply require zero such exchanges within the model.
+
+\newpage
+\section{What is already known}
+RFC 9000 \S17.2.5.3 explicitly anticipates that a token can require additional Initial packets \cite{quic}. A client processes at most one QUIC Retry per attempt, preserves its cryptographic handshake bytes, and includes the returned token in subsequent Initial packets. Multiple Retry responses can arrive. A second TLS ClientHello following a HelloRetryRequest (HRR) instead advances the CRYPTO stream offset \cite{quictls,tls}. A validated address also changes server amplification accounting. Extra datagrams here do not imply a server stall.
+
+\paragraph{Measurement work.}
+Nawrocki et al.\ study client datagram sizes, padding and server certificate transfer \cite{naw}. Rive Tolokoum et al.\ model transport thresholds for post-quantum handshakes \cite{rive}. Rahul et al.\ compare client key exchange strategies, certificate configurations and handshake performance. Their \S III.C explicitly excludes QUIC Retry and address tokens \cite{rahul}. This matters because adding bytes to the first flight can increase a server's pre-validation allowance, while adding bytes to the repeat can push a client into another datagram after it has already sent the original.
+
+\paragraph{Choice of groups.}
+RFC 10024 specifies the three hybrid groups \cite{hybrid}. The IETF key share prediction proposal uses DNS information to help clients choose shares \cite{dns}. Our model addresses a client without reliable preference information. A related accounting note \cite{account} compares the first two TLS messages. Here we measure actual QUIC datagrams and the cost of a changed message if the first offer misses.
+
+\paragraph{Scope of the contribution.}
+We link a pair of experimentally identified size thresholds to an explicit allocation problem. Its solution separates three effects that a single average hides: a cost shared by every offer, a cost paid only on the largest offer in one class, and the cost of concentrating HRR probability on that class. We make no priority claim for packet thresholds, randomized allocation or linear programming. The two recent performance studies cited above are preprints.
+
+\newpage
+\section{Offline measurement design}
+We built a QUIC v1 client and listener with the OpenSSL 3.5.10 library on Debian 13, amd64 \cite{ossl}. Two datagram BIO pairs preserve message boundaries. The driver drains each client burst before delivering server feedback, then drains the server burst. Both endpoints finish the handshake. We require peer certificate and hostname verification on the client, and compare the reported negotiated group to the server configuration. The local Ed25519 certificate is trusted only by the test client. Authentication remains classical.
+
+\begin{center}
+\small
+\begin{tabular}{llrr}
+\toprule
+Bit & Group & Share & Entry incl.\ framing\\
+\midrule
+0 & X25519MLKEM768 & 1,216 & 1,220\\
+1 & SecP256r1MLKEM768 & 1,249 & 1,253\\
+2 & SecP384r1MLKEM1024 & 1,665 & 1,669\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first column indexes the mask in the data. Each entry adds a two-byte group identifier and two-byte vector length. Group order stays fixed. We take every nonempty subset of shares and cross it with three servers, each accepting a different single hybrid group. We configure OpenSSL's starred group syntax for the shares actually offered \cite{lists}.
+
+\paragraph{Two lists.}
+List H advertises the three hybrids only. List M appends X25519 and P-256 without offering their shares. M is a compatibility experiment. A client constrained to hybrid key agreement cannot generally advertise classical alternatives and assume they will never be selected. Our server configurations exclude that possibility. The experiments do not establish general deployment compliance for either restricted list.
+
+\paragraph{Sweep.}
+The server name indication (SNI) contains a label of repeated letters followed by \texttt{.test}. We vary total name length from 6 through 43 ASCII bytes. ALPN is \texttt{h3}. Connections start fresh without resumption. Each sweep has $2\cdot38\cdot7\cdot3=1{,}596$ cells. Two complete sweeps with fresh credentials produced identical tables of sizes and counts, with every group check passing. Matching these tables says nothing about equality of ciphertexts or elapsed time.
+
+\newpage
+\section{Where one byte costs a datagram}
+Let $n$ be the SNI name length, $m$ the indicator for M, $S$ the offered subset and $e_i$ the entry sizes above. Including the four-byte TLS handshake header, every measured first ClientHello has length
+\begin{equation}
+ x=220+n+12m+\sum_{i\in S}e_i . \label{eq:size}
+\end{equation}
+The constant and 12-byte shift are empirical residuals. Two additional group identifiers alone account for only four bytes. The OpenSSL source predicts the remaining eight: M activates the EC point formats extension with four header bytes, one vector length and three formats \cite{source}. This explanation comes from code inspection. We measured whole-message sizes. The full offer has $x=4362+n+12m$.
+
+\paragraph{Transport accounting.}
+For the observed 1,200-byte client Initial datagrams, the long header through both connection IDs uses 15 bytes. The destination ID is eight bytes and the source ID is empty. The token length field uses one byte for either observed token size $t\in\{0,60\}$. The packet length uses two bytes, the packet number four and the tag sixteen. The remaining $1162-t$ bytes carry frames. At offset zero, a full CRYPTO fragment needs one frame type byte, one offset byte and two length bytes. Later full fragments need two offset bytes. These widths follow from the QUIC variable-length encoding in the observed range \cite{quic,source}.
+
+\begin{theorem}[Capacity for the original message]
+For one greedy CRYPTO frame per packet, only padding beside it, and the framing above, the maximum payload through $j$ full packets and the count for $x$ bytes are
+\[
+ C_t(j)=1+j(1157-t),\qquad
+ N_t(x)=\left\lceil\frac{x-1}{1157-t}\right\rceil
+\]
+for $1\le j\le5$ and the first-message sizes in this study.
+\end{theorem}
+\begin{proof}
+The first fragment holds $1158-t$. Subsequent offsets exceed 63 and remain below 16,384, giving capacity $1157-t$ each. A shorter final fragment can use a shorter length field only below 64 bytes, which cannot increase the maximum. Summing and choosing the least adequate $j$ proves both claims.
+\end{proof}
+
+\newpage
+\section{A check at the byte boundary}
+The listener emitted a 91-byte Retry per original datagram in this delivery schedule. Each consists of 15 header bytes, 60 token bytes and a 16-byte integrity tag. The client acted on a single Retry. We observed one repeated burst. We do not multiply the repeated ClientHello by the number of Retry responses.
+
+\begin{center}\small
+\begin{tabular}{rrrrl}
+\toprule
+H name & M name & $x$ & Before / after & Repeated CRYPTO payloads\\
+\midrule
+26 & 14 & 4,388 & 4 / 4 & 1098, 1097, 1097, 1096\\
+27 & 15 & 4,389 & 4 / 4 & 1098, 1097, 1097, 1097\\
+28 & 16 & 4,390 & 4 / 5 & 1098, 1097, 1097, 1097, 1\\
+29 & 17 & 4,391 & 4 / 5 & 1098, 1097, 1097, 1097, 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column gives the packing calculation. We separately checked it for H using the sender's frame logs and a parser for visible Initial header fields. At 4,390 bytes the last packet has a 78-byte header through the packet length, four packet-number bytes, a 16-byte tag, four bytes of frame fields, one byte of data and 1,097 bytes of padding. Four datagrams still suffice for the original transmission because $C_0(4)=4629$.
+
+\paragraph{Independent instrumentation.}
+An additional driver uses a wildcard certificate and 63 names of length 14 through 76 for each of two configurations. Alongside H with all three shares, the second offers SecP384r1MLKEM1024, P-521, P-384 and X25519. Its two-to-three transition occurs at 2,196 bytes on repeat, after $C_{60}(2)=2195$. Its original count stays at two across that transition. Two runs of these 126 controls yielded the same size records. The check pairs qlog frames with the sender's Initial headers and verifies contiguous offsets, fragment lengths and padding. It shares OpenSSL with the main experiment. It is an independent accounting check within one stack.
+
+\paragraph{Limit.}
+The capacity calculation starts at offset zero. After HRR, the next message can share space with acknowledgments and begins at a different offset. We measure that cost directly.
+
+\newpage
+\section{Reducing 1,596 cells to a decision table}
+A size class is \emph{long} if offering all three shares would make $x>4389$ and \emph{short} otherwise. This classification uses the hypothetical full offer even when a smaller subset is sent. Let $d$ indicate the long class. Let $k=|S|$ and let $H$ indicate that the required group is absent. We observe HRR exactly on those misses. The changed ClientHello matches the size of a single-share offer for the requested group and occupies two additional client datagrams. The reported total stops before the final ServerHello, excluding client acknowledgments sent after that response.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Offer & Original & Repeat & Total if hit & Total if miss\\
+\midrule
+Any singleton & 2 & 2 & 4 & 6\\
+Any pair & 3 & 3 & 6 & 8\\
+Triple, short & 4 & 4 & 8 & ---\\
+Triple, long & 4 & 5 & 9 & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exact observed table therefore has the representation
+\begin{equation}
+ D=2+2k+d\,\mathbf{1}_{k=3}+2H. \label{eq:table}
+\end{equation}
+All counted datagrams carry 1,200 UDP payload bytes each. We exclude server traffic including the HRR and Retry responses. Total network load, CPU, retransmission delays and application completion require separate objectives.
+
+\paragraph{The decision.}
+Let the population weights of the two classes be $1-q,q$. Before drawing an offer the client knows its class. For each class the server may require any one of the three hybrid groups. This requirement can depend on class and the client's policy, but is fixed before the client draws its private random choice. Equivalently, optimize against the worst of nine pairs of required groups. No server observes a draw and then chooses the least convenient group.
+
+For every such assignment we require an expected HRR rate at most $b$ overall and at most $a$ in each class, where $0\le b\le a\le2/3$. We minimize worst-case mean $D$. These are probability limits, not quotas for individual finite traces.
+
+\newpage
+\section{The optimum with a per-class limit}
+Write $z_+=\max(0,z)$. A common policy uses the same distribution over subsets for both classes. A conditional policy may use two distributions.
+
+\begin{theorem}[Rate-constrained offer choice]\label{thm:policy}
+Under \eqref{eq:table}, the minimum worst-case expected counts for conditional and common policies are respectively
+\begin{align}
+ V &=8-4b+\max\{0,q-3b,q(1-3a)\},\label{eq:v}\\
+ W &=8-4b+q(1-3b)_+.\label{eq:w}
+\end{align}
+The values hold even if the distribution of required groups can differ arbitrarily by class, provided the draw remains independent of that requirement given class.
+\end{theorem}
+\begin{proof}
+First consider one class with an arbitrary distribution of offers. Its three group miss probabilities sum to $3-\mathbb{E}k$. The largest is at least their average $r=1-\mathbb{E}k/3$. Randomly permuting the labels of every selected subset equalizes the three misses to $r$, preserving the distribution of $k$. The only term depending on group identity is the positive miss cost. Since a worst assignment can take a largest miss independently in each class, this operation cannot increase either worst cost or either rate constraint. The same permutation averaging is possible for a common policy.
+
+Under this symmetry the mean cost in a class is
+\[
+  8-4r+d\,\Pr(k=3).
+\]
+Indeed $\mathbb{E}k=3-3r$ and the expected HRR term is $2r$. Since $\mathbf{1}_{k<3}\le3-k$, we have $\Pr(k=3)\ge(1-3r)_+$. For $0\le r\le1/3$, choose a uniform pair with probability $3r$ and all three otherwise. For $1/3\le r\le2/3$, choose a uniform singleton with probability $3r-1$ and a uniform pair otherwise. Both constructions attain the bound and give miss probability $r$ for each group.
+
+The resulting class cost is strictly decreasing in $r$. Thus the overall budget can be filled. If its weighted use is below $b$, a positive-weight class has rate below $a$ and can increase it until a limit binds. Repeat if necessary.
+\renewcommand{\qedsymbol}{}\end{proof}
+
+\newpage
+\noindent\emph{Proof of Theorem~\ref{thm:policy}, continued.}
+Let $r_L,r_S$ denote the long and short rates. At equality $qr_L+(1-q)r_S=b$ the objective reduces to
+\[
+ 8-4b+q(1-3r_L)_+.
+\]
+For $0<q<1$ take
+\begin{equation}
+ r_L=\min(a,b/q),\qquad r_S=(b-qr_L)/(1-q). \label{eq:alloc}
+\end{equation}
+This maximizes $r_L$. The other rate is nonnegative and at most $b$ since $r_L\ge b$. Substitution proves \eqref{eq:v}. If $q$ is zero or one use $b$ in the sole populated class. For a common policy both rates equal $b$ and the same minimum full-offer probability is attainable in both, giving \eqref{eq:w}. A random assignment independent of the client draw is a mixture of pure assignments and cannot increase the worst case. \hfill$\square$
+
+\begin{theorem}[A sharp limit on the benefit of size]
+The reduction in the optimum worst-case mean is
+\[
+ W-V=\max\{0,\min[q(1-3b),\,3b(1-q),\,3q(a-b)]\}
+ \ \le\ \tfrac14.
+\]
+The upper bound is attained at $q=1/2$, $b=1/6$, $a\ge1/3$.
+\end{theorem}
+\begin{proof}
+For $b\ge1/3$ both residuals vanish. Otherwise subtract each of the three terms inside the maximum in \eqref{eq:v} from $q(1-3b)$. This yields the displayed minimum. With $u=3b$, its first two terms are $q(1-u)$ and $u(1-q)$. One increases in $q$ and the other decreases. Their minimum is bounded by their common value at $q=u$, namely $u(1-u)\le1/4$. At the claimed point the third term is at least $1/4$.
+\end{proof}
+
+Thus 300 bytes is a hard ceiling on the mean gain from conditioning under this table. It is not a ceiling on the saving for an individual connection. When $a=b$, a common policy is already optimal. Concentrating extra exchanges in one class is the entire source of the benefit.
+
+\newpage
+\section{Which names cross the boundary?}
+We use CISA's registration file for the .gov zone at the revision of 23 December 2026 \cite{gov}. We take the ASCII length of the domain name in each row, including dots, without adding a subdomain or a trailing root dot. All 17,301 names are distinct after lowercasing. They span 6--43 bytes. The published data are the length histogram and source checksum. We never resolve or contact the names. Each name receives equal weight and is represented by the local test name of equal length.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Full offer & First long name & Long names & Fraction\\
+\midrule
+H, hybrids only & 28 & 211 & 1.22\%\\
+M, two further groups listed & 16 & 9,798 & 56.63\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+This is a reweighting of measured cells. It says nothing about which domains support QUIC, how traffic is distributed, or which names a browser sends. The same comparison on a particular deployment should use its own name-length or serialized-length histogram. Changing an extension, ECH configuration or token format may require measuring the table again.
+
+\paragraph{Why the shift is large.}
+Precisely 9,587 names fall in $16\le n\le27$. In this interval the original transmission remains four datagrams for both lists. M requires one more on repeat. Under the full offer the difference in the weighted means is therefore $1200(9587/17301)$, approximately 665 bytes of client UDP payload per modeled connection. This comparison changes the supported list and its interoperability properties. It is separate from the optimization, which holds that list fixed.
+
+\paragraph{A useful measurement.}
+At these settings the sufficient statistic for the optimization is just the fraction of full ClientHellos above 4,389 bytes. Operators could compute it from a counter for the hypothetical full size before sampling any offers. A counter for the actual size after sampling can understate that fraction, especially if a client deliberately avoids large offers on long names. Counts alone cannot verify the model assumptions about group choice or the shape of the cost table.
+
+\newpage
+\section{What a rate budget buys}
+The table uses equations \eqref{eq:v}--\eqref{eq:alloc}. Both policies have the same bound on mean HRR probability. The comparison isolates the effect of using the size class. The final column reports the long-class HRR probability for the conditional construction. We round after computing with exact fractions.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+List & $b$ & $a$ & Common & Conditional & Bytes saved & $r_L$\\
+\midrule
+H & $1/6$ & $1/3$ & 7.3394 & 7.3333 & 7.3 & 33.33\%\\
+M & $1/6$ & $1/3$ & 7.6165 & 7.3997 & 260.2 & 29.43\%\\
+M & $1/6$ & $1/5$ & 7.6165 & 7.5599 & 68.0 & 20.00\%\\
+M & $1/6$ & $1/6$ & 7.6165 & 7.6165 & 0.0 & 16.67\%\\
+M & $1/20$ & $1/3$ & 8.2814 & 8.2163 & 78.1 & 8.83\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{One policy in detail.}
+For the second row the common client sends all three shares half the time and a uniformly chosen pair otherwise. The conditional client sends all three for every short name. For a long name it sends a uniformly chosen pair with probability $1/(2q)$, about 88.29\%, and all three otherwise. A given required group is absent from one of the three pairs. Thus long names bear all HRRs even though the overall rate is unchanged. A client concerned with this disparity can impose the tighter third-row cap. Then the short rate is 12.31\%.
+
+\paragraph{An independent optimization check.}
+We solved the unsymmetrized problem over the seven subset choices and all nine assignments. A rational simplex implementation checks a primal point and a dual bound of equal value in each case. For all multiples of $1/12$ in the feasible $(q,a,b)$ region, 585 parameter triples give 1,170 programs, counting both policies. Both formulas agree everywhere tested. Separate checks cover the registry examples. The grid checks the implementation. The proof covers parameters between its points.
+
+\newpage
+\section{Sensitivity to token format}
+If the token uses $t$ bytes, its length field costs an additional byte at $t=64$. With unchanged IDs, packet size, packet number width and greedy packing, the four-datagram limit for $0\le t\le256$ is
+\[
+ C_t(4)=1+4(1157-t-\mathbf 1_{t\ge64}).
+\]
+The proof repeats the frame calculation, since the full fragment lengths and subsequent offsets stay within the same two-byte widths. Moving from 63 to 64 bytes removes eight bytes from the four-datagram capacity.
+
+\begin{center}\small
+\begin{tabular}{rrrrl}
+\toprule
+Token & Capacity & H above & M above & Basis for $t$\\
+\midrule
+60 & 4,389 & 211 & 9,798 & OpenSSL observation\\
+61 & 4,385 & 999 & 14,897 & IPv4 example\\
+63 & 4,377 & 9,798 & 17,301 & Sensitivity\\
+64 & 4,369 & 16,977 & 17,301 & Sensitivity\\
+73 & 4,333 & 17,301 & 17,301 & IPv6 example\\
+\bottomrule
+\end{tabular}
+\end{center}
+The middle columns count registry lengths above capacity, with multiplicity. Only the first row uses the measured token. For the address examples we read the token constructor in aioquic 1.7.0 \cite{aio}. Two assumed eight-byte IDs, three one-byte prefixes, an eight-byte timestamp, a twelve-byte nonce and a sixteen-byte authentication tag contribute 55 bytes. Address and port add six or eighteen. These are source-derived inputs to a fixed framing calculation. We did not run that implementation or measure either IP path.
+
+\paragraph{When the theorem stops applying.}
+The sensitivity table concerns the full offer only. Even if every full offer exceeds capacity, substituting a new $q$ into the optimization is justified only after checking smaller offers and HRR. For example, at $t=256$ the three-packet capacity would be $1+3(900)=2701$. At $n=6$ in H, the first two groups together require 2,699 bytes, while the first and third require 3,115. At equal cardinality the costs now differ. Symmetry in group labels is lost.
+
+\newpage
+\section{How to reuse the result}
+The small optimization works without the cardinality formula when new measurements are available. For class $i$, group $g$ and nonempty subset $S$, let $d_{igS}$ and $h_{igS}$ be the measured count and HRR indicator. Use class weights $w_i$ summing to one. For each class choose probabilities $p_{iS}$ on the seven offers and two auxiliary upper bounds $u_i,v_i$. Solve
+\begin{align*}
+ \min\quad &\sum_i w_i u_i\\
+ \text{subject to}\quad
+ &\sum_S p_{iS}d_{igS}\le u_i,\qquad
+ \sum_S p_{iS}h_{igS}\le v_i &&\text{for all }i,g,\\
+ &v_i\le a,\qquad\sum_iw_i v_i\le b,\\
+ &\sum_S p_{iS}=1,\qquad p_{iS}\ge0.
+\end{align*}
+The worst assignment can maximize each class separately. Hence the weighted sum of its class maxima equals the maximum of its weighted sum. The same identity applies to the HRR constraint, whose worst assignment may be different. Setting each auxiliary variable to its corresponding maximum proves exactness in both directions. Equating $p_{iS}$ across classes gives the common comparator. The supplied verifier instead enumerates all nine assignments for the two-class table.
+
+\paragraph{Interpretation and limits.}
+The theorem benchmarks the value of one extra input to a policy under uncertainty about group acceptance. Servers with several acceptable groups, clients with cached information, an empty first share list, alternative TLS extensions, different packet schedules and failed negotiations all change the decision. A failed negotiation cannot be scored as a cheap success. A usable policy must first enforce its required security and interoperability constraints.
+
+A byte budget and an HRR limit answer different questions. In the measured table a singleton miss and a successful pair both cost six client datagrams. Only the former needs the additional TLS exchange. For a service with strict delay requirements, measured completion times under representative conditions must guide the rate limit. The repeatable result here is the count difference and the bounded value of conditioning on size.
+
+\newpage
+\section*{Reproduction and sources}
+\small
+The project directory contains the two C drivers, Python scripts, recorded size tables, histogram and offline tests. Run \texttt{python3 audit.py} to check the measurement identities and registry scenarios, \texttt{python3 verify.py} for exact optimization, and \texttt{bash reproduce.sh} for fresh local handshakes. The README specifies dependencies and input hashes. No network service or external keys are needed.
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{quic} J. Iyengar and M. Thomson, eds. \href{https://www.rfc-editor.org/rfc/rfc9000.html}{QUIC: A UDP-Based Multiplexed and Secure Transport}. RFC 9000, 2021. Sections 8, 14, 16, 17.2 and 19.6.
+\bibitem{quictls} M. Thomson and S. Turner. \href{https://www.rfc-editor.org/rfc/rfc9001.html}{Using TLS to Secure QUIC}. RFC 9001, 2021. Sections 4.3 and 4.7.
+\bibitem{tls} E. Rescorla. \href{https://www.rfc-editor.org/rfc/rfc9846.html}{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 9846, 2026.
+\bibitem{naw} M. Nawrocki et al. \href{https://doi.org/10.1145/3555050.3569123}{On the Interplay between TLS Certificates and QUIC Performance}. CoNEXT, 2022.
+\bibitem{rive} D. Rive Tolokoum, Y. B. Mbezoa and H. Tal\'e Kalachi. \href{https://arxiv.org/abs/2612.12600}{Predicting transport-induced latency thresholds in post-quantum TLS 1.3 and QUIC handshakes}. arXiv:2612.12600, 2026.
+\bibitem{rahul} Rahul, M. K. Hanawal, S. G. Kulkarni and K. Tirumaleswar Reddy. \href{https://arxiv.org/abs/2612.10400}{PQC Migration: End-to-End Performance Profiling of Quantum Cryptographic Algorithms in QUIC}. arXiv:2612.10400, 2026.
+\bibitem{hybrid} K. Kwiatkowski et al. \href{https://www.rfc-editor.org/rfc/rfc10024.html}{Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3}. RFC 10024, 2026. Section 4.1.
+\bibitem{dns} D. Benjamin. \href{https://datatracker.ietf.org/doc/html/draft-ietf-tls-key-share-prediction-05}{TLS Key Share Prediction}. Internet-Draft 05, October 2026. Work in progress.
+\bibitem{account} E. Uribe. \git{blob/d0def5e8e96fdfaad2d6a4514c670af7773bb18f/crypto-notes-review/01-transport/main.pdf}{Accounting for the First Two TLS 1.3 Messages with Hybrid Key Agreement}. Working paper, 2026.
+\bibitem{ossl} OpenSSL Project. \href{https://docs.openssl.org/3.5/man3/BIO_s_dgram_pair/}{Datagram BIO pairs} and \href{https://docs.openssl.org/3.5/man3/SSL_new_listener/}{QUIC listeners}. OpenSSL 3.5 manuals.
+\bibitem{lists} OpenSSL Project. \href{https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/}{Group lists and predicted key shares}. OpenSSL 3.5 manuals.
+\bibitem{source} OpenSSL Project. OpenSSL 3.5.10 source, \href{https://github.com/openssl/openssl/blob/openssl-3.5.10/ssl/quic/quic_txp.c}{packetization} and \href{https://github.com/openssl/openssl/blob/openssl-3.5.10/ssl/quic/quic_channel.c}{Retry handling}, \href{https://github.com/openssl/openssl/blob/openssl-3.5.10/ssl/statem/extensions_clnt.c}{client extensions} and \href{https://github.com/openssl/openssl/blob/openssl-3.5.10/ssl/t1_lib.c}{group checks and default formats}.
+\bibitem{gov} CISA. \href{https://github.com/cisagov/dotgov-data/blob/5317b45cf28b4d3727f705910264526316f9cfe4/current-full.csv}{Full .gov registration list}, revision 5317b45, 23 December 2026. CC0 1.0.
+\bibitem{aio} aioquic contributors. \href{https://github.com/aiortc/aioquic/blob/1.7.0/src/aioquic/quic/retry.py}{Retry token constructor}, version 1.7.0, file \texttt{quic/retry.py}.
+\end{thebibliography}
+\end{document}
