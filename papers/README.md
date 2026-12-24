@@ -4,6 +4,10 @@
 
 Each title opens a specific version of the PDF. For revised quantum networking papers the main entry cites version 2. The v1 links preserve the original studies. The tables include working papers, field studies, a companion brief and a guided lesson. Several papers use the same experiments. The page count includes the companion material.
 
+### New preprint
+
+- [Which Clients Can Finish a Root Rotation?](../root-windows/paper/Root-Windows.pdf) · 24 December 2026 · [Source and tests](../root-windows/) · [BibTeX](cite/Root-Windows.bib) · [RIS](cite/Root-Windows.ris)
+
 ### Where to begin
 
 * **For certificate operators** · [The Cost of Moving One Renewal Window](https://github.com/edgaruribe369/ntt-conformance-results/blob/7cca802be20090f491a820d2a89a04591b6d773a/renewal-recourse/Renewal-Recourse.pdf) asks when a single change forces a fleet to move other reservations. Sections 9–11 give worked examples and Sections 15–17 show why the timing relationship between groups matters. [Run the checks](../renewal-recourse/).

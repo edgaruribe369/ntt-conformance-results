@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Which Clients Can Finish a Root Rotation?\\
+\large Scheduling Sequential Trust Updates Across Interrupted Contacts}
+\author{Edgar Uribe}
+\hypersetup{pdftitle={Which Clients Can Finish a Root Rotation?},pdfauthor={Edgar Uribe}}
+\date{December 24, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Update Framework requires a client to verify consecutive root versions. If the client persists each verified root, it can resume after interruption. We compute the oldest client version guaranteed to reach a specified root by a deadline under byte limits, file count limits and a budget for missed or degraded contact windows. The recurrence supplies an explicit failure schedule for uncertified clients. In a replay of the 85,500-byte public Sigstore classical chain, six modeled windows leave at least 91,000 bytes after any single outage. A client starting at version 1 can still fail to reach version 16. Swapping the last two windows makes the chain reachable after every single outage. For a signed Ed25519 to ML-DSA-65 fixture, only one of 16 monotone chains withstands a modeled outage. It costs 5,540 additional bytes over a chain with the same peak file size. We give an exact test for when one proposed chain supersedes another across all modeled calendars and a sharp worst-case capacity bound for equal windows.
+\end{abstract}
+
+\section{A migration decision that needs the calendar}
+A team planning a new root can know the size of every signed file and the last root stored by each client. It may know that devices will have a few short opportunities to fetch metadata. Surplus capacity in a window cannot complete a different root in a later window when partial files are discarded. The sequence of available contacts matters because the client can verify only the next version.
+
+We compute the earliest version a device must have installed to guarantee that it can reach the named target. The calculation uses version numbers and resource estimates. It runs offline with no signing secrets and makes no changes to the verifier. A failure witness can be tested with the same calendar in a local replay. Before issuance, a publisher can also use the result to choose between alternative, fully authorized staging plans.
+
+\section{Protocol and evidence boundary}
+The TUF specification requires an adjacent root version and verification against the old and new authorization thresholds. The client persists the verified version and attempts the next. Root expiry is checked against the fixed refresh start time after the root loop in the specification \cite{tuf}. Pinned Python and Go updaters set per-file and rotation limits and persist verified roots during processing \cite{py,go}. Transport errors may abort before the expiry check. TAP 21 supplies the ML-DSA signing format used in the fixture \cite{tap}.
+
+A contact window here is an externally modeled opportunity for one root-loading attempt. Its payload budget is the portion available for complete root files after provisioning for other bytes and costs, including protocol overhead and failed transfers. Every root through the named target is assumed available in every surviving window. Each attempted next root must already be acceptable to that client under its existing verification policy. We assume durable storage of each fully verified root, with no retained partial file. The last root index records progress along that exact authorized history. It does not represent target-update completion or attack resistance.
+
+Version progress and freshness require separate checks. Reaching a named root makes its expiry known. A completed target refresh also depends on time, timestamp, snapshot and target checks. Expiry can be nonmonotone across versions. An interrupted attempt can persist intermediate roots without reaching the end of root processing. A calendar should apply its actual client's rules for transport errors, local persistence and byte accounting. The experiments below use file lengths, with no traffic or latency observations.
+
+\section{One contact window}
+Number the files from 1 to $n$. State $v\in\{0,\dots,n\}$ is the last persisted index, with 0 the initial trusted version. Write $s_i>0$ for file sizes and $P_i=\sum_{j=1}^{i}s_j$ with $P_0=0$. A window mode $w$ has integer budget $B_w$ bytes, $C_w$ rotations and a per-file cap $L_w$. Its feasible new endpoints $u\ge v$ satisfy
+\[
+ u-v\le C_w,\qquad P_u-P_v\le B_w,\qquad s_i\le L_w\quad(v<i\le u).
+\]
+Let $F_w(v)$ be the largest such $u$. The empty suffix is always feasible. For $v'\ge v$, either $v'>F_w(v)$ or the suffix from $v'+1$ to $F_w(v)$ obeys every bound that was met starting at $v$. Thus $F_w$ is nondecreasing. By induction, for any realized sequence of modes, always installing the longest feasible prefix dominates every rule that sometimes stops earlier. This greedy policy needs only the current mode and persisted version.
+
+\begin{lemma}
+For target $r$, let $a_w(r)$ be the last index $i\le r$ with $s_i>L_w$, or 0 if none. Define
+\[
+ H_w(r)=\max\left\{a_w(r),\ r-C_w,\ \min\{v:P_v\ge P_r-B_w\}\right\}.
+\]
+Then $F_w(v)\ge r$ exactly when $v\ge H_w(r)$.
+\end{lemma}
+\begin{proof}
+For $v<r$, reaching $r$ is equivalent to fitting the file segment from $v+1$ through $r$. The three lower bounds express the file, rotation and combined byte limits respectively. For $v\ge r$ the target has been reached and every lower bound is at most $r$. Each preimage is therefore a final interval of indices.
+\end{proof}
+
+\section{The oldest guaranteed starting version}
+For window $t$, let $\mathcal W_t$ be its possible modes. Mode $w$ consumes $d_w\ge0$ units of a disruption budget. Every window has a zero-cost mode. A missed window may have zero bytes and rotations with cost 1. A partially available window may have an intermediate cost. These costs specify the permitted scenarios and carry no probability interpretation.
+
+\begin{theorem}
+Let there be $m$ windows and target $r$. Set $R_{m+1}(b)=r$ for all remaining budgets $b\ge0$. The set of starting indices from which the target is reachable by the end for every admissible realization of windows $t$ through $m$ is precisely the interval from $R_t(b)$ through $n$, where
+\[
+ R_t(b)=\max_{w\in\mathcal W_t,\ d_w\le b}
+ H_w\bigl(R_{t+1}(b-d_w)\bigr).
+\]
+For any lower starting index, an admissible failing realization can be constructed without simulating all histories.
+\end{theorem}
+\begin{proof}
+At $t=m+1$, reaching $r$ just means the current index is at least $r$. Inductively, if the next mode is $w$, the greedy policy is successful for all admissible continuations exactly when its endpoint is at least $R_{t+1}(b-d_w)$. The lemma gives a lower bound on the current version for this particular mode. Intersecting the final intervals over eligible modes takes their largest lower bound. Since greedy dominates all advance policies pathwise, an index below this bound cannot be certified by another schedule of stops.
+
+For a witness, start below $R_t(b)$ and choose a mode whose inverse condition is violated. Advance greedily in that mode, deduct its cost, and repeat. There is an eligible violated condition at each step because the new endpoint is below the next threshold. The endpoint after the final step is below $r$. The witness is also a failing sequence for every legal advance policy.
+\end{proof}
+
+Given maximum budget $D$ and at most $J$ modes per window, the recurrence takes $O(m(D+1)J\log(n+1))$ time after building prefix sums and lists of oversized files by threshold. Each threshold's list takes $O(n)$ time to construct. Two rows suffice to return the oldest starting index. Retaining all rows costs $O(m(D+1))$ space and supports a failing scenario in a single forward pass. This is a count-based dynamic program, with cost depending on the numerical budget. A weighted scenario model with very large $D$ can be expensive.
+
+\section{Which proposed chain can be discarded?}
+Given two proposed chains $A$ and $B$, suppose both start at the same trusted policy state and both deliver the same intended final policy. Here completion compares full chains of positive file lengths. Each contact has arbitrary nonnegative byte and file limits. Rotation limits are either nonbinding everywhere, or also arbitrary. Let the individual lengths of $B$ in order be $b_1,\dots,b_k$.
+
+\begin{theorem}
+Every successful calendar for $B$ is also successful for $A$ exactly when $A$ fits the $k$ windows with total and per-file caps $(b_i,b_i)$ in that order. If calendars may use binding rotation limits, give each of these test windows a count cap of one. If calendars have no binding count limit, leave test counts unrestricted.
+\end{theorem}
+\begin{proof}
+Necessity follows because $B$ succeeds on that particular calendar. For sufficiency, a successful execution for $B$ partitions its ordered files into consecutive blocks, one per actual window and possibly empty. Keep a successful partition of $A$ from the test calendar, with one piece per file of $B$. In each actual window, concatenate the pieces corresponding to the files of $B$ it carried. Their total bytes are at most the bytes carried for $B$. Each file in each piece is no larger than the file of $B$ it replaces, so the actual per-file cap holds. With count limits, each piece contains at most one file, so the actual count bound also holds. The concatenation is a legal partition of $A$. The argument applies to any surviving subsequence of actual windows. A run on the individual sizes therefore certifies pruning $B$ in the stated class of calendars.
+\end{proof}
+A pass with one file per window is a sufficient test for restricted operational classes too. Necessity uses the assumption that all test windows are in the class under consideration. Comparison by total bytes and maximum file size alone omits the order and indivisibility that the proof uses. Test results apply to the competing plans from their common start. They do not justify substituting an already issued trust history for a client pinned to it.
+
+\section{A sharp limit for equal surviving windows}
+Suppose $m\ge1$ windows survive, with equal capacity $B$ and nonbinding rotation and per-file caps. Let $S=\sum_i s_i>0$ and $L=\max_i s_i$. An aggregate calculation gives the necessary bound $M=\max(L,S/m)$. Let $B^*$ be the least integer capacity sufficient for the ordered files.
+
+\begin{theorem}
+For odd $m=2h-1$, $B^*\le\max(L,\lfloor S/h\rfloor)$ and $B^*/M\le 2m/(m+1)$. For even $m=2h$, $B^*\le\max(L,\lfloor(S+L)/(h+1)\rfloor)$ and $B^*/M\le2(m+1)/(m+2)$. The ratios are attained for each $m$.
+\end{theorem}
+\begin{proof}
+For any integer $B\ge L$, an unsuccessful greedy run yields at least $m+1$ nonempty bins if continued. Let $x_i$ be the load of bin $i$. Each pair $x_i+x_{i+1}$ is at least $B+1$ because the first file of bin $i+1$ could not fit in bin $i$. For odd $m$, pair the first $m+1$ loads consecutively, giving $S\ge h(B+1)$. For even $m$, pair loads 2 through $m+1$. The first bin has load at least $B+1-L$, so $S\ge(h+1)(B+1)-L$. The stated integer capacities violate the corresponding necessary failure condition, so each suffices. Dividing by $M$ and using $S\le m M$ and $L\le M$ proves the ratio bounds.
+
+For odd $m$, $m+1$ unit files force at least one adjacent pair into the same bin. They have $B^*=2$ and $M=(m+1)/m$. For even $m$, take $m+1$ files alternating $m,m+2,m,\ldots,m+2,m$. They sum to $m(m+2)$ and each adjacent pair costs $2m+2$. Again one pair must share a bin and one pair suffices. This gives $M=m+2$ and $B^*=2m+2$.
+\end{proof}
+The count of surviving windows is sufficient in this equal-window specialization. With heterogeneous windows, a count alone cannot identify which capacities survive or their order.
+
+\section{Public archive replay}
+We pinned and verified the Sigstore classical production and staging archives \cite{prod,staging}. We use the original signed file bytes and verify adjacent threshold links. Verification is relative to the pinned initial record. Neither replay measures network delivery. The modeled windows use 32 rotations and a 512,000-byte per-file limit, neither binding in these examples.
+
+The production suffix from root 1 through root 16 totals 85,500 bytes. Consider the windows $(16,18,21,12,24,27)$ in decimal kilobytes and allow at most one missed contact. Removing the largest still leaves 91,000 bytes and reaches root 16. Removing the third contact leaves 97,000 bytes and reaches only 15. The backward certificate requires a client to start at root 3 or later. Swapping the final two windows restores the guarantee from root 1. The individual outage endpoints are shown in Table~\ref{tab:outages}.
+
+\begin{table}[h]
+\centering
+\caption{Final root version with exactly one modeled window missing. The absolute order of the first four windows is identical.}
+\label{tab:outages}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Last two windows (kB) & 1 & 2 & 3 & 4 & 5 & 6 & Earliest start \\
+\midrule
+24, 27 & 15 & 15 & 15 & 16 & 16 & 16 & 3 \\
+27, 24 & 16 & 16 & 16 & 16 & 16 & 16 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the same archive, eleven identical surviving windows need 11,120 payload bytes each. At 11,119 bytes the client falls short. The simple bound $\max(6911,85500/11)$ is about 7,773 bytes per window, so the exact minimum is about 43.1\% higher. For four 7,000-byte and four 17,000-byte windows, only 29 of 70 distinct orders finish. Eleven end at root 14 and 30 at root 15.
+
+As a separate historical sequence, the classical staging suffix has 57,233 bytes. In all 252 orders of five 5,300-byte windows and five 8,500-byte windows, 48 finish, 165 end at root 15, 37 at 14 and two at 13. At the fixed reference 2026-12-24 00:00 UTC, roots 15 and 16 have unexpired root metadata, giving 213 expiry-eligible endpoints. The root-phase model reaches the named root in only 48 of those orders. In this archive root 2 expires in 2028, while root 7 expired in 2024. Version advancement alone cannot certify expiry.
+
+A separately pinned Sigstore v2 staging bootstrap contains an ML-DSA-44 TAP 21 signature and is 10,229 bytes \cite{pqstage}. Its signature verifies locally. It is a single root file, so we use it as a format and size check. Sigstore describes a separate post-quantum deployment \cite{sigstore}. Neither classical archive represents an in-place post-quantum production migration.
+
+\section{An authorized staging plan that peak and total bytes would discard}
+The earlier rotation study measured signed Ed25519 to ML-DSA-65 root records with five interchangeable root-key positions and a threshold of three \cite{rotation}. A state $j$ means that $j$ positions have migrated in a fixed order. For each increasing pair $(i,j)$ the fixture produces the minimum-size transition under its fixed serialization and ordinary old and new thresholds. The consecutive actual version numbers are kept at three decimal digits. Key states in this experiment are labels for the construction, not actual root version numbers. Each chain is an alternative pre-issuance plan.
+
+The modeled capacities are $(6000,17700,36100,6000,17700,36100)$ bytes. We allow one missing window. Of all 16 subsets of the four possible intermediate states, only $0\to1\to3\to5$ works in every surviving calendar. The individual sizes are 5,754, 17,662 and 36,060 bytes. The minimum-size chain at a per-file cap of 36,060 bytes is $0\to3\to5$ with files of 17,876 and 36,060 bytes. Missing either 36,100-byte window leaves this two-file chain incomplete. None of the two 17,700-byte contacts can fetch its initial 17,876-byte file. When both long windows survive, the chain can spend one on each file.
+
+Table~\ref{tab:stages} lists both chains and the direct rotation. The winning chain uses 59,476 bytes, 5,540 more than the two-file chain with the same peak. Expanding the encoding or adding signatures without changing the key stages cannot improve transport feasibility under the model. Additional signatures may be required for an authorization rule outside this experiment. We make no claim that the displayed chain dominates alternative key orders, signature policies, transports, or serialization choices.
+
+\begin{table}[h]
+\centering
+\caption{Three signed fixture stage plans under the same modeled calendar. Every feasible witness follows the usual consecutive versions and thresholds.}
+\label{tab:stages}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Migrated key positions & Largest file & Total bytes & All single outages \\
+\midrule
+$0\to5$ & 36,702 & 36,702 & No \\
+$0\to3\to5$ & 36,060 & 53,936 & No \\
+$0\to1\to3\to5$ & 36,060 & 59,476 & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The exact all-calendar test finds that the two staged plans are incomparable even without rotation caps. The three-file chain cannot finish on the two-file chain's individual cap sequence $(17876,36060)$, and the two-file chain cannot finish on $(5754,17662,36060)$. This demonstrates why a nondominated list using only file peak and total bytes can omit the only feasible plan.
+
+\section{What this adds to existing work}
+The TUF specification, its implementations and Uptane offline guidance determine verification and transfer requirements \cite{tuf,py,go,uptane}. The TUF state-machine model of Romansky, Mazzuchi and Sarkani measures costs across update roles and algorithm choices \cite{romansky}. The prior byte-cost study considers choosing signature stages under a per-file bound \cite{rotation}. The question here is whether an ordered sequence of byte and file-count opportunities permits the same verified history after interruptions. Treating discrete payloads rather than fluid service has established connections to packetized network calculus \cite{netcal}. Here the output is an exact minimum persisted root version and a failure trace, with an explicit robust comparison rule for alternative staging plans before their roots are issued. The fixed-count contiguous partition problem underlies the equal-window case. We use a sharp bound for comparison to the average and largest-file sizing rules.
+
+\section{Operating and reproducing the check}
+The inputs an operator needs are the intended published root sequence, the client profiles it supports, each profile's oldest persisted version and realistic per-opportunity resource bounds. A conservative window budget should account for retry policy and work that does not become persisted root bytes. Choose disruption modes whose combinations are meaningful for the environment. Correlation can be handled only if represented in the permitted scenarios. The simple additive budget alone can overstate or understate the scenarios observed in a deployment.
+
+The analysis reports the cutting version for each calendar and remaining interruption budget. If a cohort falls below that version, the offline replay offers a concrete window realization to test. Reordering contacts or tailoring them for the earliest persisted version can help in a fleet that controls the contact schedule. Before publishing a rotation, evaluate a staged plan against the calendars the fleet actually needs. Test implementation-specific persistence and freshness separately, and preserve prior-root history for clients still pinned to the previous policy.
+
+The artifact includes the pinned file-size records, source and verification instructions. The main Python checker compares 29,431 certificates on 1,200 multistate calendars to an oracle enumerating outage modes and legal stops. Independent code compares 16,577 forward witnesses and 16,577 inverse certificates on 3,000 profiles with additional availability bounds. The uniform-capacity bound is checked against 112,305 exact contiguous-cut instances and twelve sharpness examples. An independent test generates 33,241 calendars from feasible all-calendar comparisons. These counts describe reproducibility checks, with the proofs supplying the general statements. Preselected illustrative schedules establish possibilities and counterexamples. They do not estimate prevalence in an operating fleet.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
