@@ -4,7 +4,7 @@
 \geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
 \definecolor{ink}{HTML}{214C64}
 \usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
-\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Much Failure Telemetry Does a Quorum Need?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quorum availability, finite moment problem, monitoring},pdfsubject={Sharp finite-fleet bounds and the design of local moment counters}}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={How Much Failure Telemetry Does a Quorum Need?},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, quorum availability, finite moment problem, monitoring},pdfsubject={Finite-fleet bounds and the rank of recovery telemetry}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\itshape Failure telemetry for finite quorums}
 \fancyhead[R]{\small Edgar Uribe}
@@ -32,34 +32,30 @@
 \vspace{13pt}
 {\LARGE\bfseries How Much Failure Telemetry Does a Quorum Need?\par}
 \vspace{7pt}
-{\large Sharp finite-fleet bounds and the design of local moment counters\par}
+{\large Finite-fleet bounds and the rank of recovery telemetry\par}
 \vspace{11pt}
 {\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
 \vspace{3pt}
-{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/12-quorum-risk}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quorum-Risk.bib}{BibTeX}}
+{\small Working paper 12 $\cdot$ Revised edition $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/12-quorum-risk}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Quorum-Risk.bib}{BibTeX}}
 \end{center}
 
 \begin{abstract}
-A fleet monitor can count failed sites and simultaneous failed pairs
-exactly while leaving even the direction of a replication decision
-unresolved. For 24 sites with one percent marginal failure and pairwise
-independence, the probability of losing a uniformly placed seven-member
-majority ranges from zero to 214.04 parts per million. Independent
-failures give 0.342 parts per million. We derive a sharp first-order
-expansion as the fleet grows with panel size fixed. We study which counters would
-narrow this gap before the raw history is discarded. In each interval of
-the failure count we retain the mass, the sum and optionally the sum of
-pair counts. We characterize the largest possible disagreement between
-compatible histories at a specified fleet mean by a finite concave
-envelope. Its initial slope reduces the design problem, simultaneously
-for several read or write thresholds, to an exact partition recurrence.
-Eight counters in this class limit the width for majorities of three,
-five and seven to 595 parts per million at a mean of 0.24 failed sites.
-Twenty-one suffice for ten parts per million. The restriction on counters
-matters. Directly accumulating a fixed query can be far cheaper.
-We evaluate the bounds on 491 groups of public cloud impact records,
-treating regional mentions as stress scenarios. Missing location
-information can dominate the entire gain from better aggregation.
+A monitor that counts unavailable sites and pairs exactly can still
+leave the direction of a replication decision unresolved. On 24 sites
+with one percent marginal failure and pairwise independence, the loss
+of a uniformly placed seven-member majority ranges from zero to 214.04
+parts per million. We derive a sharp first-order expansion as the fleet
+grows and an exact partition rule for low-order counters at small means.
+For placements across distinct pools we determine the number of extra
+linear counters needed beyond all proper marginal histograms and the
+total histogram. Three pools of eight require 19 additional counters
+to recover all 67 majority allocations of sizes three, five and seven.
+Two six-window histories agree on the baseline reports and reverse
+the preferred five-member allocation. A particular history can require
+less information. On 28,800 public network timings a single two-pool
+histogram certifies the direction of that comparison at four modeled
+deadlines. The trace measures network delay. The approval outcomes
+are counterfactual.
 \end{abstract}
 
 \noindent\textbf{Keywords}\quad finite exchangeability, quorum availability,
@@ -138,6 +134,10 @@ At low means the change is a simple division by the mean of each
 witness. This makes an exact variable-degree partition algorithm
 possible. Finally we identify a parity effect for exact recovery and
 test what survives erasures and a change of placement.
+Section~\ref{sec:rank} replaces the scalar model by a grid and derives
+an exact dimension formula for placement-sensitive telemetry.
+Section~\ref{sec:seattle} tests whether a smaller reporting contract
+suffices for a decision on measured network data.
 
 \section{From failed sets to a scalar payoff}
 
@@ -1354,6 +1354,343 @@ measurement problem. A mismatch at the second, with exact counters
 and the same weights, diagnoses a calculation or data defect. The third
 stage answers a different temporal question and requires its own model.
 
+\section{What an approval monitor can recover from aggregate data}
+\label{sec:rank}
+
+An encrypted archive may require several authorized approvals before
+a recovery operation can proceed. A documented example of an approval
+workflow is AWS CloudHSM, where quorum-controlled key operations
+require other users to approve a token~\cite{hsm}. We study a separate
+design question. Suppose an organization already permits several
+ways to place its approval services across distinct pools. Which
+summaries would allow a later comparison of their availability?
+Every candidate must independently meet the authorization policy.
+Changing who can approve a request, weakening a threshold and bypassing
+a missing approval are outside this model.
+
+Scalar failure counts discard pool identity. We now allow the
+collector to retain detailed information about every proper subset
+of the pools. This substantial increase still leaves a calculable gap.
+The key distinction is between recovering every policy exactly for
+every possible law and deciding a particular comparison on one history.
+
+\subsection{A rank test and a certificate for uncertain readings}
+
+Let $\Omega$ be a finite set of count vectors, $p$ a column of
+probabilities on it and $M$ a real matrix of retained features, one
+row per feature. The report is $Mp$. For example, a marginal histogram
+consists of rows that indicate a given combination of counts.
+Let the rows of $W$ be desired payoffs. We know total mass separately
+and write $M_+=\left[\begin{smallmatrix}\mathbf 1^\top\\M\end{smallmatrix}\right]$.
+A counter means the expectation of a fixed real feature, available
+exactly unless specified. This contract excludes encoding a bounded
+history into the digits of a single integer.
+
+\begin{lemma}[Observation rank and width]\label{lem:rank}
+The least number of extra linear counters required to return $Wp$
+for every probability law is
+\[
+  \operatorname{rank}\begin{pmatrix}M_+\\W\end{pmatrix}
+   -\operatorname{rank}M_+ .
+\]
+For a single payoff column $w$, suppose the reported feature means have
+entrywise errors at most $\epsilon_i\ge0$. The largest width over
+reports between two compatible expected payoffs is
+\begin{equation}
+ \min_{\lambda}\left\{
+ \operatorname{osc}(w-M^\top\lambda)
+       +2\sum_i \epsilon_i|\lambda_i|\right\},
+ \qquad \operatorname{osc}(z)=\max_j z_j-\min_j z_j .
+ \label{eq:osc}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Any missing row direction has a separating vector $v$ in the kernel
+of $M_+$ on which some payoff is nonzero. Perturb a strictly positive
+probability vector by $\pm t v$ for sufficiently small $t>0$. Both laws
+are feasible with the same report, so even a nonlinear decoder cannot
+succeed. Conversely, extending a basis with rows from the workload
+achieves the stated dimension.
+
+Two laws $p,q$ share a possible report exactly when
+$|M(p-q)|\le 2\epsilon$ coordinatewise. The midpoint report works.
+Maximize $w^\top(p-q)$ over this polytope. Dualizing the two signs
+of each measurement constraint with nonnegative multipliers gives
+their difference $\lambda$ and penalty $2\epsilon^\top|\lambda|$
+after removing common parts. The independent maxima over the two
+probability simplices yield the largest and the negative smallest
+entries of the residual. Finite linear programming duality applies
+because the primal is feasible and bounded.
+\end{proof}
+
+This is a finite version of familiar linear-query and optimal recovery
+arguments~\cite{matrix,or}. An implementer can certify an error bound
+with any choice of $\lambda$ by returning its linear prediction plus
+the midpoint of the residual range. Half the displayed objective
+bounds the absolute error. Exact row recovery can amplify rounding,
+even when the residual vanishes.
+
+\subsection{The dimension missing from all proper margins}
+
+Consider $d\ge2$ disjoint pools of sizes $n_1,\ldots,n_d\ge1$.
+Let $x_i$ count unavailable members of pool $i$, $N=\sum_i n_i$ and
+$X=\sum_i x_i$. The grid is $\Omega=\prod_i\{0,\ldots,n_i\}$.
+Retain the joint histogram for every set of $d-1$ coordinates and the
+histogram of $X$. Histograms all use the same aligned observations
+and weights. We impose no independence across pools.
+
+For each size $s$ in a set $\mathcal S\subseteq\{d,\ldots,N\}$ choose
+one failure threshold $h_s\in\{1,\ldots,s\}$. A placement $\rho$
+selects $\rho_i\le n_i$ members uniformly without replacement in each
+pool, independently across pools, with $\sum_i\rho_i=s$. Conditional
+on $x$, its loss $F_\rho(x)$ is the probability of selecting at least
+$h_s$ unavailable members. This covers a randomized choice independent
+of availability or a fixed placement when the joint law is invariant under independent
+permutations within each pool. Symmetry of each marginal alone does
+not suffice. The coefficients of
+\[
+ \prod_{i=1}^d \left(
+ \sum_{j=0}^{\rho_i}
+ \frac{\binom{x_i}{j}\binom{n_i-x_i}{\rho_i-j}}{\binom{n_i}{\rho_i}}
+ z^j\right)
+\]
+give the conditional law. Sum the coefficients of powers $h_s$ and
+higher. Here the observed pools describe operational roles or locations.
+Their counts do not describe the distribution of cryptographic secrets.
+
+\begin{theorem}[Cost of retaining all placements]\label{thm:allocation}
+Put $m_s=[z^s]\prod_i(z+\cdots+z^{n_i})$, the number of feasible
+allocations using every pool. With the proper margins and total
+histogram above, exactly
+\begin{equation}
+                \sum_{s\in\mathcal S}(m_s-1)
+                \label{eq:extra}
+\end{equation}
+additional linear counters suffice and are necessary to recover
+$\E F_\rho$ for every listed size and allocation and every joint law.
+At each size one may omit any one all-positive allocation and count the
+other all-positive payoffs directly. Without the total histogram the
+minimum becomes $\sum_s m_s$.
+\end{theorem}
+
+\begin{proof}
+Use the tensor basis $B_j(x)=\prod_i\binom{x_i}{j_i}$,
+$0\le j_i\le n_i$. Ordering by total degree yields a triangular
+evaluation matrix with diagonal one. The proper margins span precisely
+the basis vectors with some $j_i=0$. Work modulo this space.
+The total histogram adds one direction at every degree $t=d,\ldots,N$,
+since
+\[
+ \binom{X}{t}=\sum_{|j|=t} B_j(x).
+\]
+Modulo proper margins these are disjoint nonempty sums over positive
+indices. For $t<d$ the sums vanish in the quotient.
+
+Binomial inversion of the threshold indicator gives
+\[
+ F_\rho(x)=
+ \sum_{\substack{0\le j_i\le\rho_i\\ |j|\ge h_s}}
+ (-1)^{|j|-h_s}\binom{|j|-1}{h_s-1}
+ B_j(x)\prod_i\frac{\binom{\rho_i}{j_i}}{\binom{n_i}{j_i}} .
+\]
+Indeed the binomial moment of order $t$ of the number selected and
+unavailable counts all unavailable $t$-subsets, weighted by the chance
+of inclusion. Splitting that subset across pools gives the product.
+The sole degree-$s$ term of $F_\rho$ has index $\rho$ with nonzero
+coefficient. Policies omitting any pool already lie in the proper
+margins. Therefore the positive allocations are independent modulo
+those margins by inspecting the largest degree used.
+
+With total counts included, drop one positive allocation at each size.
+In any proposed dependence modulo the total rows and proper margins,
+inspect the largest remaining degree. Higher total rows cannot occur,
+since their positive supports have no counterpart. The absent index
+forces the coefficient of the total row at this degree to vanish.
+Every retained payoff of this degree must then also have zero
+coefficient. Descending proves independence. To recover a dropped
+allocation use uniform sampling of $s$ from all sites, conditioning
+on the allocation,
+\begin{equation}
+ f_{s,s-h_s+1}(X)=\sum_{|\rho|=s}
+ \omega_\rho F_\rho(x),\qquad
+ \omega_\rho=\frac{\prod_i\binom{n_i}{\rho_i}}{\binom Ns}>0 .
+ \label{eq:omit}
+\end{equation}
+All terms except the dropped one are observed in expectation.
+Lemma~\ref{lem:rank} proves optimality.
+\end{proof}
+
+The total histogram can be replaced for this purpose by the pooled
+payoff counter on the left of \eqref{eq:omit} for each size. A richer
+workload with several thresholds at the same size needs a fresh rank
+calculation. The lower bound concerns all probability laws, not just
+histories of a fixed finite length.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Three pools of eight members, one majority threshold per size.
+Proper margins span 217 rows, the total raises this to 239, and the
+complete workload raises it to 258 out of 729 possible dimensions.}
+\label{tab:rank}
+\begin{tabular}{rrrrr}
+\toprule
+Size & All allocations & All-positive & Extra with total & Preferred omission\\
+\midrule
+3 & 10 & 1 & 0 & $(1,1,1)$\\
+5 & 21 & 6 & 5 & $(2,2,1)$\\
+7 & 36 & 15 & 14 & $(3,2,2)$\\
+\midrule
+Total & 67 & 22 & 19 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 19 counters in Table~\ref{tab:rank} are incremental. A new
+collector targeting only these 67 queries could simply use 67 payoff
+counters and a denominator. The proper margins are an expensive
+starting point if nobody needs them for other purposes. Where they
+already exist, a convenient integer update for a retained payoff is
+the number of failing panels among $\prod_i\binom{n_i}{\rho_i}$
+candidate panels. Accumulate that numerator over aligned windows and
+divide by this constant times the number of windows. Omitting an
+allocation with largest $\omega_\rho$ minimizes amplification of error
+in the pooled payoff when all other inputs are exact. The last column
+gives one maximizer per row.
+
+\subsection{A sharp precision requirement for three approvals}
+
+For $\rho=(1,1,1)$ let $u_i=x_i/8-1/2$. Formula~\eqref{eq:spread}
+becomes
+\[
+ F_{111}=\tfrac12+\tfrac12(u_1+u_2+u_3)-2u_1u_2u_3 .
+\]
+With exact pair histograms, but only a pooled triple loss reported
+within $\epsilon$ instead of the full total histogram, the worst
+width for $\E F_{111}$ is
+\begin{equation}
+ \min\{1/2,\ 2\epsilon/\omega_{111}\},\qquad
+ \omega_{111}=512/2024=64/253 .
+ \label{eq:half}
+\end{equation}
+The product lies in $[-1/8,1/8]$, giving the first bound.
+Equation~\eqref{eq:omit} gives the second. For sharpness put equal
+mass on the four corners $x_i\in\{0,8\}$ with an even number of
+eights, and compare the uniform law on the four odd corners. All
+pair margins agree. The losses are $3/4$ and $1/4$ and the pooled
+gap is $\omega_{111}/2$. Mixing both laws toward their midpoint by
+the same amount realizes every smaller gap. Thus an error allowance of
+ten parts per million on the pooled mean can leave 79.0625 parts per
+million of width for the spread policy. A direct spread counter with
+the same precision leaves at most twenty. This comparison assumes exact
+pair histograms throughout.
+
+\subsection{A six-window reversal even with the total histogram}
+
+Let $A=(3,1,1)$ and $B=(1,3,1)$ with majority thresholds. Take the
+six equally weighted windows
+\[
+ (2,0,0),\ (0,2,8),\ (0,8,0),\ (8,0,8),\ (8,2,0),\ (2,8,8).
+\]
+In a second history interchange the first two coordinates in every
+window. Each pair histogram and the total histogram agree between
+histories, as can be checked by projection. Direct evaluation gives
+\[
+\begin{array}{c|rrr}
+ & \E F_A & \E F_B & \E(F_A-F_B)\\ \hline
+\text{first} &37/84&31/84&1/14\\
+\text{second}&31/84&37/84&-1/14
+\end{array}
+\]
+An analyst with the baseline data alone must return the same answer on
+both. Mixing either history with the same mass at the all-live vector
+moves the example to arbitrarily small positive mean while preserving
+opposite signs. If only this comparison matters, a signed difference
+counter suffices.
+
+\section{Can the sign be certified on measured network data?}
+\label{sec:seattle}
+
+We use a separate source to measure the network component of a
+hypothetical approval deadline. Zhu et al.~\cite{zhu} report directed
+round-trip times (RTTs) among 99 Seattle nodes over three hours in
+2014. Each of 688 frames covers about 15.7 seconds. We split the
+frame index into sixteen equal blocks of 43 and take the middle
+frame of each, $22+43j$ for $0\le j<16$. From each frame we take
+clients 25--99 and destinations 1--24, numbering from one.
+These disjoint roles give $16\cdot75=1200$ client-frame observations
+and 28,800 directed timings. Destinations are grouped by list index
+into three consecutive pools of eight. The labels carry no asserted
+geographic, administrative or independence meaning.
+
+A destination counts as late when its reported RTT strictly exceeds
+a chosen budget. Each client-frame receives equal weight. We evaluate
+every panel analytically within the frame. This is a counterfactual
+replay using coarsely aligned readings. The trace does not observe
+simultaneous approvals, service processing, key operations, retries
+or authentication time. A fast return does not establish that an
+authorized operation would succeed. We treat the 140 off-diagonal
+zeros literally and repeat the calculation flagging all of them late.
+The two conventions are sensitivity cases. Neither estimates missing
+values from context.
+
+\begin{table}[htbp]
+\centering\small
+\caption{A network deadline applied to measured RTTs. The middle
+columns are modeled majority-miss percentages. The last two columns
+use percentage points. The final interval uses only the joint histogram
+of the first two pools and is sharp for that reporting contract.}
+\label{tab:seattle}
+\begin{tabular}{rrrrrr}
+\toprule
+Budget (ms) & Late RTTs & $A$ & $B$ & $A-B$ & First two pools only\\
+\midrule
+200 & 15,983 & 54.00 & 60.55 & $-6.55$ & $[-9.73,-3.97]$\\
+300 & 12,143 & 32.15 & 39.58 & $-7.44$ & $[-12.29,-4.07]$\\
+400 & 9,623 & 19.54 & 25.24 & $-5.70$ & $[-11.47,-2.43]$\\
+500 & 4,573 & 2.73 & 4.72 & $-1.99$ & $[-8.46,-0.38]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To establish the last column write $D(a,b,c)=F_A-F_B$ at counts
+$(a,b,c)$. Both placements draw one member from pool three, so
+$D$ is affine in $c$. If $\pi_{ab}$ is the observed first-two-pool
+histogram normalized to unit mass, the sharp upper endpoint is
+\[
+ U=\sum_{a,b}\pi_{ab}\max\{D(a,b,0),D(a,b,8)\}.
+\]
+Take the minimum instead for the lower endpoint. Each endpoint is
+attainable by independently assigning the optimizing third count at
+each observed pair. This also works at the original integer history
+length since no observed cell must be split. Adding other margins
+could tighten this interval.
+
+At 300 ms, even the worst completion of the third pool leaves
+$A$ ahead by more than four percentage points on this sample.
+The direct signed difference is $-5331/71680$. Within the sixteen
+frames, averaging over clients, it ranges from $-16.74$ to $-2.94$
+percentage points. Counting zeros as late shifts the aggregate gap
+to $-7.14$ points and the upper endpoint to $-3.79$ points.
+At 500 ms the latter convention leaves only $0.28$ points of
+certified separation. Rounding the last interval to whole percentage points would conceal
+how little slack remains there.
+Repeated observations on the same network share clients and paths.
+We use no independent-sample significance tests or extrapolation to
+a contemporary service.
+
+The apparent conflict with the six-window reversal has a practical
+resolution. A sign on particular data can be easier to identify than
+an exact value on all data. First retain the two counts jointly and
+test whether the conditional interval excludes zero. If this decision
+must always be recoverable, keep the signed numerator as well.
+For an actual recovery service, repeat the test on synchronized,
+policy-authorized health probes including service time, and compare
+the inferred probabilities with a separate log of approval deadlines
+and their outcomes. A fixed roster needs its own measurements unless
+the within-pool symmetry assumption is justified. Preserve only the
+health and timing information needed for the study.
+
 \section{Prior work and contribution boundary}
 
 The first literature pass focused on event-count probabilities and
@@ -1383,6 +1720,20 @@ construction has a substantial dynamic programming literature, including
 Guha, Koudas and Shim~\cite{guha}. The last-interval recurrence is a
 standard design technique.
 
+For the placement extension we compared two further bodies of work.
+Li et al.~\cite{matrix} express supported query workloads by linear
+combinations of strategy rows. Ettehad and Foucart~\cite{or} study
+optimal recovery with bounded observation errors. Fixed marginal
+tables and their compatible histories are central in algebraic
+statistics~\cite{tables}. The survival signature of Coolen and
+Coolen-Maturi~\cite{ss} separates system structure from counts by
+component type. Quoracle~\cite{quoracle} optimizes quorum strategies
+for metrics including latency. Theorem~\ref{thm:allocation} specializes
+these perspectives to a different output, the dimension still needed
+to evaluate every allowed allocation after proper margins and a total
+are observed. We have no general novelty claim for row-space tests,
+optimal recovery or count-based reliability.
+
 The narrower contribution studied here is the combination of a fixed
 common mean, a finite list of realizable local witnesses, the resulting
 initial slope, and its use as a design loss for a family of quorum
@@ -1407,6 +1758,7 @@ replication and a local TeX installation for the final document.
 python3 -B -m unittest -q test_risk
 python3 -B study.py --check
 python3 -B extension.py --check
+python3 -B observability.py --check
 tectonic --only-cached main.tex
 \end{verbatim}
 The last invocation assumes the required TeX files are already cached.
@@ -1423,13 +1775,45 @@ Use the fractions in the artifact for operational threshold comparisons.
 
 The included \texttt{footprint.csv} has 103 distinct combinations of
 year, three stratum counts and a blank indicator, each with its group
-multiplicity. These rows suffice to replicate all empirical calculations.
+multiplicity. These rows suffice to replicate Section~\ref{sec:trace}.
 An optional independent extraction path in \texttt{source.py} uses
 PyArrow to check the pinned upstream Parquet file against its recorded
 digest and reconstruct the aggregate. It requires access to the
 upstream file. The ordinary replication uses the released aggregate and
 makes no network requests. The public data reflect reporting decisions,
 grouping conventions and coverage limitations of the archive.
+
+The independent implementation in \texttt{observability.py} imports no
+other project module. It checks all 2,300 three-point support candidates
+for the 24-site example using quadratic interpolation, verifies the
+finite histories and tests ranks on four grids by modular elimination
+of integer panel counts. A nonzero minor modulo a prime proves a real
+lower bound. The exact row identities supply the upper bound.
+The script also rebuilds \texttt{placements.csv} from the released
+\texttt{seattle.csv} and optionally verifies the sixteen source
+matrices by digest before comparing the derived data.
+
+Two additional checks use different algorithms from the study.
+First, inversion of factorial moments recovers the losses in all
+99 population rows. Expanding the independent polynomial around $p$
+gives the witness coefficient without evaluating derivatives.
+Second, fix a candidate slope $R$ and use Theorem~\ref{thm:weighted}
+with $t=R/2$. To fit a local quadratic $b+\ell x+c x^2$, eliminate
+the intercept by requiring the intervals of permissible intercepts
+to intersect. For every pair $i<j$ in the range this is
+\[
+\left|\ell+c(i+j)-\frac{f(j)-f(i)}{j-i}\right|
+  \le t\,\frac{i+j}{j-i}.
+\]
+Eliminating $\ell$ in the same way leaves ordinary interval bounds
+on $c$. For a linear fit set $c=0$. For a strict slope comparison
+use strict pair inequalities, since at least one node is positive
+and the equality at zero remains exact. A shortest path over feasible
+ranges counts the minimum number of counters at this tolerance.
+The eight-counter optimum passes at $R=13/5244$ and fails under
+strict comparison. At $\mu=0.24$, ten parts per million require 21
+counters in this class. These finite checks do not prove the general
+asymptotic or rank theorems.
 
 \section{Conclusion}
 
@@ -1447,6 +1831,13 @@ counts equally. A missing denominator or a placement policy that depends
 on geography can overwhelm either improvement. In those cases the
 highest-value measurement may be a surviving total or a set of stratum
 counts.
+
+For policies spanning several pools, first decide whether the
+requirement is to recover all values or to choose between two
+placements. In the first case the dimension formula gives an exact
+budget above existing histograms. In the second case the two-pool
+certificate in Table~\ref{tab:seattle} may suffice, with a signed
+query counter available when the certificate is inconclusive.
 
 \paragraph{Status and disclosure.}
 Working paper pending author and independent review. ChatGPT assisted
@@ -1513,6 +1904,44 @@ histogram construction problems}. Author manuscript.
 @Large Research.
 \href{https://github.com/atlarge-research/cloud-uptime-archive/blob/ba6cfa042e36215b412a092d4f23227de11ce918/traces/cloud_README.md}{Cloud Uptime Archive, public cloud incident and impact documentation}.
 Revision \texttt{ba6cfa0}, file \texttt{traces/cloud\_impacts.parquet}.
+
+\bibitem{hsm}
+Amazon Web Services.
+\href{https://docs.aws.amazon.com/cloudhsm/latest/userguide/key-quorum-auth-chsm-cli-crypto-user.html}{Key management and usage with quorum authentication enabled
+for AWS CloudHSM using CloudHSM CLI}. Operational context.
+
+\bibitem{matrix}
+C. Li, G. Miklau, M. Hay, A. McGregor and V. Rastogi.
+\href{https://doi.org/10.1007/s00778-015-0398-x}{The matrix mechanism:
+optimizing linear counting queries under differential privacy}.
+\emph{The VLDB Journal}, 2015, Section 4.
+
+\bibitem{or}
+M. Ettehad and S. Foucart.
+\href{https://doi.org/10.1137/20M1328476}{Instances of Computational
+Optimal Recovery: Dealing with Observation Errors}. 2021.
+
+\bibitem{tables}
+A. Dobra, S. E. Fienberg, A. Rinaldo, A. Slavkovic and Y. Zhou.
+\href{https://sites.stat.washington.edu/adobra/Files/Papers/IMA_final_27_03-revised.pdf}{Algebraic statistics and contingency table problems:
+log-linear models, likelihood estimation, and disclosure limitation}.
+
+\bibitem{ss}
+F. P. A. Coolen and T. Coolen-Maturi.
+\href{https://maths.dur.ac.uk/stats/people/fc/Coolen-DepCos12-preprint-online.pdf}{Generalizing
+the signature to systems with multiple types of components}. 2012.
+
+\bibitem{quoracle}
+M. Whittaker, A. Charapko, J. M. Hellerstein, H. Howard and I. Stoica.
+\href{https://mwhittaker.github.io/publications/quoracle.pdf}{Read-Write
+Quorum Systems Made Practical}. 2021.
+
+\bibitem{zhu}
+R. Zhu, B. Liu, D. Niu, Z. Li and H. V. Zhao.
+\href{https://rzhu3.github.io/publications/ton16-rzhu.pdf}{Network
+latency estimation for personal devices: A matrix completion approach}.
+\emph{IEEE/ACM Transactions on Networking} 25, 724--737, 2017.
+\href{https://github.com/uofa-rzhu3/NetLatency-Data/tree/a5845579654bf3b7f191d2697c0de24ec485b8e9/Seattle}{Seattle matrices}, revision \texttt{a584557}.
 
 \bibitem{paper10}
 E. Uribe.

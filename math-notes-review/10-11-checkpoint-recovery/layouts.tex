@@ -1,0 +1,254 @@
+\section{Encrypted checkpoints with a choice of storage layout}\label{sec:layout}
+
+A training service can write a smaller image with parity or pay for
+extra copies so a reader can fetch a complete set without reconstruction.
+A write consumes the cost of the proposed image. If it fails, the
+reader must open the \emph{previous} one. This distinction matters
+even when every choice protects against the same missing pieces.
+We first examine a binary storage matrix, then derive a real matrix
+of service costs that determines an optimal sequence of layouts
+under one interruption and a bound on restore times.
+
+\subsection{When is an image usable?}
+
+Store an authenticated encrypted string as $d$ equal binary blocks,
+with lengths and padding described in trusted metadata. Row $a$ of
+a matrix $G$ describes the XOR of blocks at positions marked by ones.
+At each bit position the stored vector is $Gx$ over $\mathbb F_2$.
+The storage layer treats the encrypted string as opaque. Let $A(t)$ be
+the set of rows delivered intact by time $t$ under specified delivery
+times. If a further $f$ rows can be absent, the earliest guaranteed
+reconstruction time for arbitrary blocks is
+\begin{equation}\label{eq:ready}
+ T_f=\inf\left\{t:\min_{0\ne z\in\mathbb F_2^d}
+        \operatorname{wt}(G_{A(t)}z)>f\right\},
+\end{equation}
+with infinity assigned to an empty set. Indeed, deleting at most $f$
+rows destroys full column rank precisely when it can remove every
+nonzero entry of $G_{A(t)}z$ for some nonzero $z$. This applies the
+usual erasure criterion at each time. Enumerating $2^d-1$ vectors is
+intended for small stripes. Direct elimination on a specified surviving
+set avoids that enumeration.
+
+For example, let $G$ have rows $e_1,e_2,e_3,e_1,e_2,e_3$ arriving
+at times $1,2,9,3,4,10$. Four rows have arrived by time 4 but their
+rank is two. With no further loss the image is ready at 9. With one
+it is ready at 10. For the four rows $e_1,e_2,e_3,(1,1,1)$ arriving
+at $1,2,9,3$, these times are 3 and 9. Neither calculation measures
+decryption.
+
+If the authorized key service and metadata become available at
+times $K$ and $M$ in parallel with the fetch, and a fixed allowance
+$v$ covers subsequent decoding, authentication and initialization,
+use $r=\max(T_f,K,M)+v$. Take the largest such value over the
+admitted joint scenarios. If key release starts only after
+reconstruction, add the serialized delay. A retired dependency with
+no supported replacement invalidates a finite restore bound regardless
+of the delivered rank. An access denial, authentication failure or
+stale manifest needs a separate recovery contract. The calculation
+concerns availability of intact bytes and implies no change to encryption.
+
+\subsection{The last committed layout is a state variable}
+
+Let $j$ range over $J$ layouts available at every save. Their integral
+write and restore times are $c_j\ge1$, $r_j\ge0$. Only the last
+committed layout $i$ affects restart. All layouts give equivalent
+useful progress. Write $W^i_h(n,b)$ for the reserve starting from a
+durable image of type $i$. Boundary values remain zero for $n=0$
+or $h=0$.
+
+\begin{theorem}[Layout changes]\label{th:switch}
+For $n,h>0$ minimize over the direct action
+$n+r_i+W^i_{h-1}(n,b)$ and, when $b>0$, the actions
+\begin{equation}\label{eq:switch}
+ c_j+\max\{W^j_h(n-k,b-1),\ k+r_i+W^i_{h-1}(n,b-1)\},
+ \qquad 1\le k<n.
+\end{equation}
+This gives $W^i_h(n,b)$ exactly. All positive layers through $h,b$
+can be evaluated in $O(J^2nhb)$ integer operations with $O(Jnh)$
+working storage. For $r_i\le r_\ell$,
+\[
+ 0\le W^\ell_h(n,b)-W^i_h(n,b)\le h(r_\ell-r_i).
+\]
+\end{theorem}
+\begin{proof}
+Success transfers control to $j$. An interruption on the last write
+slot charges that write and restores from $i$, leaving the same
+durable work as any earlier interruption. This gives
+\eqref{eq:switch} by the induction used in \eqref{eq:dp}.
+A shorter job can follow a longer one until completing its own
+work. Thus for each initial layout the value is nondecreasing
+in $n$. For a fixed pair $i,j$ and remaining work $u=n-k$,
+replace $A(u)$ in \eqref{eq:cross} by $W^j_h(u,b-1)$ and the
+crossing target by $n+r_i+W^i_{h-1}(n,b-1)$. Both monotonicities
+remain valid. One pointer per pair and interruption level gives
+the stated cost. Finally, before the first successful save,
+simulating any policy from the other layout changes only the delay
+on at most $h$ restarts. After that save the states have identical
+layout. Mimic the policy in each direction on its original virtual clock.
+\end{proof}
+
+A layout with both weakly greater write and restore costs can be
+omitted as a destination if a dominating choice remains available.
+Its restore cost still matters if it already holds the initial image.
+
+\subsection{A rank-two cost matrix for one interruption}
+
+Hold the extra time $s$ fixed as useful work varies. Define
+\[
+ L_w=\min_j(wc_j+r_j),\quad
+ H_m=(m+1)s-r_i-\sum_{w=2}^{m+1} L_w,\qquad 0\le m\le b .
+\]
+\begin{theorem}[Capacity with bounded restore spread]\label{th:ranktwo}
+The greatest positive workload that can be guaranteed against one
+interruption, or zero if none exists, is at most
+$\max(0,\max_{0\le m\le b}H_m)$. Equality holds whenever
+\begin{equation}\label{eq:spread}
+ \max_j r_j-\min_j r_j\ \le\ \min_j c_j ,
+\end{equation}
+including the initial layout in the menu. Choose the smallest maximizing
+$m$. If capacity is positive, choose a minimizing layout at weights
+$m+1,m,\ldots,2$, in that order, on the path without interruptions.
+After any interruption finish directly.
+\end{theorem}
+\begin{proof}
+Let that path use $m$ saves, of layouts $j_1,\ldots,j_m$, with
+$j_0=i$ and $C_p=\sum_{a=1}^p c_{j_a}$. Failing at the last exposed
+slot of segment $p$ forces the useful lengths to satisfy
+\[
+ k_p\le s-C_p-r_{j_{p-1}}\quad(1\le p\le m),\qquad
+ k_{m+1}\le s-C_m-r_{j_m}.
+\]
+These bounds also suffice when the lengths are positive. After the
+interruption no more saves are necessary. Summing charges write $p$
+exactly $m+2-p$ times and its restore once. Minimizing the resulting
+sum independently at every position proves the upper bound.
+
+For $m=0$ direct completion gives the result. Otherwise minimality
+of the maximizing index gives $s>L_{m+1}$ because
+$H_m-H_{m-1}=s-L_{m+1}$. Write $j(w)$ for a minimizer. Then
+$L_u-L_{u-1}\ge c_{j(u)}$ for $u\ge3$ by trying $j(u)$ at weight
+$u-1$. The writes before weight $w$ cost at most $L_{m+1}-L_w$ by
+telescoping. The corresponding segment upper bound is thus at least
+\[
+ 1+L_w-c_{j(w)}-r_{\rm prev}
+ =1+(w-1)c_{j(w)}+r_{j(w)}-r_{\rm prev}\ \ge1
+\]
+by \eqref{eq:spread}. The tail has room for at least $1+c_{j(2)}$
+slots by the same calculation. Set every length equal to its upper
+bound. The sum is $H_m$ and the path is feasible.
+\end{proof}
+
+The real cost matrix $D_{wj}=wc_j+r_j$ factors as
+$[\mathbf w\ \mathbf 1][\mathbf c\ \mathbf r]^\top$ and has rank
+at most two. With decreasing row weights and increasing column costs
+$c_j$ it is Monge. The mixed difference is
+$(w-w')(c_j-c_{j'})\le0$ when the first row and column precede the
+second. Thus leftmost minimizing columns cannot move left, by applying
+the inequality to any supposed reversal. Earlier saves may favor
+cheaper writes, later ones faster restores. Since $L_w$ increases,
+the optimal count stops before the first nonpositive increment
+$s-L_w$. The implementation uses an $O(bJ)$ scan. The structure and
+search theory of Monge matrices are classical \cite{monge}. The
+additional step here is feasibility of all the individual positive
+lengths after minimizing the sum.
+
+\paragraph{Why the spread matters.}
+Take $(c,r)=(1,20),(10,0)$, start from the second layout, and set
+$b=2$, $s=24$. The relaxed capacities for $m=0,1,2$ are $24,28,29$.
+At $m=2$ the unique minimizing sequence uses the first layout then
+the second. The bound for the second segment is $24-11-20=-7$.
+No other sequence attains 29. With one save in the second layout,
+two segments of 14 are feasible. Hence the exact answer is 28.
+The general recursion remains valid outside \eqref{eq:spread}.
+
+\section{Measuring encrypted save and restore}\label{sec:bench}
+
+\subsection{Protocol and measured times}
+We ran 72 paired trials after six warm-up pairs on a single arm64
+host running Darwin 24.6.0, Python 3.12.14 and
+\texttt{cryptography} 50.0.2. Each pair used the same random
+786,416-byte input across layouts. Every trial used a fresh
+in-memory AES-256-GCM key and 12-byte nonce, fixed associated data,
+and the library API \cite{aead}. Generation was outside the timer.
+The result including the tag occupied three blocks of
+256 KiB. Layout C wrote two copies of the three blocks. Layout X
+wrote three plus their XOR. All files were on the same filesystem,
+each opened exclusively, written, flushed, synchronized with
+\texttt{fsync} and closed. The save timer includes authenticated
+encryption, coding and file operations. The order alternated by pair.
+
+The reader skipped one original block, cycling through the three
+positions, read exactly three files and reconstructed the byte
+string before authenticated decryption. A separate equality check
+verified all 144 recoveries. The restore timer includes reading,
+joining, decoding where necessary and authenticated opening. The
+key and nonce were in memory. There was no remote key call,
+durable manifest transaction, actual device outage or process crash.
+These are immediate reads with possible cache hits. A file sync on
+one machine cannot establish end-to-end crash durability.
+No payloads, keys, paths or host identifiers are retained in the data.
+
+\begin{table}[ht]
+\centering\small
+\caption{Elapsed milliseconds. Each row summarizes 72 measurements.
+P95 is order statistic 69. A maximum here is only a sample maximum.}
+\begin{tabular}{llrrr}\toprule
+Layout & Operation & Median & P95 & Maximum\\\midrule
+C & Save &1.5224&4.3984&7.7590\\
+X & Save &1.8494&4.3463&6.0893\\
+C & Restore &0.3730&0.5195&0.6654\\
+X & Restore &1.1061&1.3499&1.4532\\\bottomrule
+\end{tabular}
+\end{table}
+
+The smaller layout writes one third fewer bytes. Its median save
+was slower in this implementation. The median coding and splitting
+step took 0.766 ms for X and 0.030 ms for C. The XOR path converts
+blocks to Python integers. These costs could change with vectorized
+coding or different storage.
+
+\subsection{What would make a layout change worthwhile?}
+
+Use 0.1 ms slots, 1,000 useful slots and an initial C image. Round
+each measured marginal duration upward to slots. Add an assumed $a$
+slots per written row for extra serialized service. The addition
+is varied, with no claim that it was observed. For medians
+$c_C=16+6a$, $c_X=19+4a$, $r_C=4$, $r_X=12$.
+Every policy permits adaptive work segmentation. In the two
+restricted columns the destination stays fixed for every save.
+
+\begin{table}[ht]
+\centering\small
+\caption{Modeled extra slots for a 100 ms job. The last three columns
+use the same initial image. A lower number is better.}
+\begin{tabular}{lrrrrrr}\toprule
+Input & $a$ & $h$ & $b$ & C only & X only & Choice\\\midrule
+Median &0&2&8&359&392&359\\
+Median &2&2&8&436&444&436\\
+Median &3&1&6&278&274&273\\
+Median &3&3&8&672&672&669\\
+Median &5&2&8&550&521&521\\
+P95 &0&2&8&542&556&542\\
+Maximum &0&2&8&732&657&657\\\bottomrule
+\end{tabular}
+\end{table}
+
+At $a=3$, $h=1$, $b=6$, the matrix costs are $34w+4$ and $31w+12$.
+They cross at $w=8/3$. Use X for five saves and C for the last,
+then finish. At $s=273$ the certificate gives useful lengths
+$(238,199,168,137,106,72,80)$, summing to exactly 1,000. One fewer
+slack slot cannot suffice. At this deadline the mixed plan succeeds
+where neither single destination does. The advantage over the better
+of the two is just 0.1 ms. In the 180 specified scenarios, only eight
+show strict improvement. The $a=3$ sensitivity point was added after
+examining the other four prices to study the crossover. This grid is
+a designed comparison with no frequency interpretation.
+
+For an operator, the larger choice in this study is the timing
+assumption. Even the preferred single destination reverses between
+the median and maximum rows at $a=0$. Before adding switching logic,
+measure completed recovery including authorization and validation.
+Exercise a supported restore of a retained image under the proposed
+key lifecycle policy. Recompute $r$ when that path changes. Measuring
+the encryption call alone would omit most of the observed time.

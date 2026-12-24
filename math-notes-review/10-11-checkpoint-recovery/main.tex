@@ -1,0 +1,2490 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
+\definecolor{ink}{HTML}{214C64}
+\usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={Adaptive Checkpointing Under Write Budgets},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, checkpointing, minimax scheduling, fault tolerance, scaling limits},pdfsubject={Recovery guarantees, deadline probabilities and encrypted storage}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Adaptive checkpointing under write budgets}
+\fancyhead[R]{\small Edgar Uribe}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.17}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ph}{\varphi}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\setcounter{tocdepth}{1}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\color{ink}\textsc{Operations research \quad / \quad 23 December 2026}}\par
+\vspace{13pt}
+{\LARGE\bfseries Adaptive Checkpointing Under Write Budgets\par}
+\vspace{7pt}
+{\large Recovery guarantees, deadline probabilities and encrypted storage\par}
+\vspace{11pt}
+{\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
+\vspace{3pt}
+{\small Working paper 10--11 $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/10-11-checkpoint-recovery}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Adaptive-Checkpoints.bib}{BibTeX}}
+\end{center}
+
+
+
+\begin{abstract}
+How many checkpoint attempts should a service buy if an interrupted
+write still consumes a credit? We optimize three contracts for a job
+with a known horizon. For a fixed interruption count, the least
+recovery reserve has a scaling limit when the quota grows like the
+square root of the work-to-write ratio. We prove finite error bounds
+and derive a contact exponent of $(5+\sqrt5)/2$ for two interruptions.
+An inverse algorithm maximizes guaranteed work. In one modeled
+three-hour job, the same extra credit buys 260 seconds at fixed slack
+and 17 at fixed total time. For encrypted images we separate the time
+to obtain a full-rank set of storage rows from the time to regain
+authorized use. A matrix of rank at most two gives an exact choice
+of layouts under one interruption and a bound on the spread of
+restore costs. We test it on 42,000 finite cases and report 144 local
+encrypted round trips. For probabilistic deadlines, a joint exchange
+inequality reduces the fixed-plan search and a feedback policy admits
+a hard interruption guarantee. Public storage summaries and local
+timings provide cost scales. Deployment guarantees require separate
+bounds on the full recovery path.
+\end{abstract}
+\noindent\textbf{Keywords.} Fault tolerance, dynamic programming,
+minimax scheduling, linear storage codes, deadline reliability.
+
+\medskip\noindent
+\textbf{Scope.} This paper consolidates the two checkpoint manuscripts
+\cite{ten,eleven}. The inverse integer solver, layout theorems and
+encrypted measurements extend those drafts. For the limiting
+law see Theorem~\ref{th:main}. For a scheduler with a fixed reservation
+start with Section~\ref{sec:inverse-discrete}. For encrypted recovery
+see Sections~\ref{sec:layout}--\ref{sec:bench}. For the probability
+objective see Section~\ref{sec:prob}.
+\clearpage
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\section{The value of an additional write}
+
+Consider a training job at the end of a reservation. It needs three
+hours of useful computation and has 21 minutes left over for
+checkpointing, lost work and restart. It may be interrupted twice.
+The storage controller grants a fixed number of opportunities to
+start a checkpoint. One operational question is whether to ask for
+another opportunity. Another is whether any number of opportunities
+could make the job fit. They call for different calculations.
+
+For one set of costs studied here, the 29th opportunity changes a
+rejection into an admission. The 59th saves zero seconds, and the
+60th saves one. At 60 the controller can match the exact unrestricted
+value. A plan fixed before the job starts misses the deadline even
+with unlimited attempts if it must keep retrying its prescribed
+writes. The distinction comes from what the controller learns after
+an interruption. Once both have occurred, it can run to completion
+without another save.
+
+Our first model appeared in \cite{ten}.
+The motivating observation in Anthropic's Note 162 \cite{note} is
+that a computation can sometimes be recovered from less retained
+information by replaying work. The note concerns a simulation of
+random-access computation. We use the replay idea only. Here a
+checkpoint contains the entire state needed to restart, its write
+length is exogenous, and each start uses one unit of an operational
+quota. The simulation exponent in the note has no role in the theorems below.
+
+\subsection{What was missing}
+
+Write $n$ for useful time, $c$ for a blocking write, $r$ for protected
+restart time, $h$ for the maximum number of interruptions and $b$
+for the write quota. Paper 10 established a finite recursion for the
+least required slack $W_h(n,b)$. If $b$ tends to infinity more slowly
+than $\sqrt{n/c}$ for fixed $h,c,r$, its leading term is $hn/b$.
+With unrestricted writes the leading term is $\beta_h\sqrt{cn}$,
+with the constants defined below. The error estimate for the scarce
+regime grows with $b$. At $b$ proportional to $\sqrt{n/c}$ that
+error is of the same order as the quantity of interest. Equating
+the two leading terms would predict the wrong threshold.
+
+Our object is the cost curve at that missing scale. Set
+\begin{equation}\label{eq:units}
+ X=n/c,\qquad B=\sqrt X,\qquad
+ \alpha=b/B,\qquad
+ \beta_0=0,\qquad
+ \beta_h=\frac{\beta_{h-1}+\sqrt{\beta_{h-1}^2+8}}2.
+\end{equation}
+Thus $B$ is dimensionless. The characteristic time for the reserve is
+$cB=\sqrt{cn}$. A job with $n=10800$ and $c=12$ has $B=30$ and
+$cB=360$ seconds.
+
+\begin{theorem}[Critical write budget]\label{th:main}
+For fixed $h\ge1$ there is a continuous, locally Lipschitz function
+$\ph_h$ on $(0,\infty)$ such that, uniformly for $b/B$ in any
+compact interval $I\subset(0,\infty)$ as $X\to\infty$,
+\begin{equation}\label{eq:result}
+ W_h(n,b)=hr+\sqrt{cn}\,\ph_h(b/B)+O_{h,I}(c).
+\end{equation}
+It is strictly decreasing up to $\beta_h$ and constant thereafter.
+Its outer pieces are
+\begin{equation}\label{eq:outer}
+ \ph_h(\alpha)=
+ \begin{cases}
+ h/\alpha+h\alpha/(h+1), &0<\alpha\le\sqrt2,\\
+ \beta_h, &\alpha\ge\beta_h .
+ \end{cases}
+\end{equation}
+The construction in Section~\ref{sec:character} specifies every
+intermediate value. There is a constant $D_h>0$ for which
+\begin{equation}\label{eq:contact}
+ \ph_h(\alpha)-\beta_h\sim D_h(\beta_h-\alpha)^{\nu_h},
+ \qquad \nu_h=1+\beta_h^2/2,\qquad \alpha\uparrow\beta_h .
+\end{equation}
+\end{theorem}
+
+We first construct a continuous capacity indexed by both reserve and
+quota. We then compare it directly to the discrete problem, retaining
+the effect of an incomplete write. Finally we solve the differential
+equation on the last interval. The finite comparison yields computable
+bounds on the curve even when an analytic expression is inconvenient.
+
+\begin{figure}[ht]
+\centering\input{../11-critical-checkpoints/limit.tex}
+\caption{Two permitted interruptions. Each ordinate omits the additive
+restart time. The fixed list continues to retry its prescribed
+writes. It reaches its own minimum earlier and at a higher cost.
+The adaptive curve continues to improve up to $\beta_2\simeq2.28825$.
+Its final approach is difficult to distinguish from a horizontal
+line at this scale.}
+\label{fig:limit}
+\end{figure}
+
+A deadline is a statement about a level, whereas the value of one
+more opportunity is a difference. Differencing two expressions
+with $O(c)$ errors cannot resolve a change smaller than one write
+duration. We therefore provide a separate exact algorithm and an
+admission tool for finite decisions. Saturation in
+Theorem~\ref{th:main} refers to the limiting coefficient.
+It does not specify the first integer quota with exactly zero loss.
+
+\subsection{Three distinct contracts}
+
+Under a probability contract, the objective is the chance of finishing
+the whole job. A partial result at expiration has zero payoff. Under
+a pathwise contract, the job must finish for every possible placement
+of up to a specified number of interruptions. A third contract
+imposes that guarantee and maximizes the probability of finishing
+over all histories, including those with more interruptions.
+Each contract requires stating what may be revised.
+
+A fixed schedule commits to a list of work segments. A failed segment
+must be repeated intact. If the next required write is unavailable,
+the fixed contract fails. An adaptive schedule revises the remaining
+plan after any interruption or successful save. This difference
+matters for interpreting the comparisons. A system that ordinarily
+retries a fixed list but skips saves when the budget is low already
+uses feedback. To isolate the effect of an inflexible retry limit,
+we also evaluate a fixed plan with unlimited retries of failed writes while
+still limiting its number of planned saves.
+
+The separate results support decisions at different stages.
+The exchange theorem gives an exact fixed benchmark. The feedback
+recursion gives a policy and a lower guarantee when the hazard is
+known only through a conditional upper bound. The worst-case
+constant measures the value of changing course after the first few
+interruptions without assigning any probability to their positions.
+
+\section{Model and exact recursion}\label{sec:model}
+
+\subsection{The contract}
+
+All durations count integer slots. A state starts at durable progress
+with $n$ slots of useful work remaining. The controller may finish
+directly or run $k$ useful slots, $1\le k<n$, and then request a
+synchronous write of length $c\ge1$. A completed write makes all
+$k$ units durable. An attempt is charged at the start of a write.
+A failed write cannot destroy the previous durable state. The
+initial state is recoverable without using the quota.
+
+An interruption can occur on the last slot of any exposed operation,
+just before it would commit. A computation failure consumes no new
+write credit. A write failure consumes its credit even at the first
+slot. After an interruption, the work since the last durable state
+must be redone. There are $r\ge0$ protected recovery slots, during
+which no interruption can occur. The same recovery cost applies at
+the initial state. Interruptions in distinct attempts may be
+arbitrarily dependent. A history contains at most $h$ interruptions,
+with no lower bound on time between them.
+
+There is no overlap between useful work, saving and recovery. A
+successful final work slot completes the job immediately. Thus a
+final checkpoint would be redundant. Any idle time can be deleted
+because exposure is counted in active slots and the adversary has
+a count budget. A policy observes its remaining quota, durable
+progress and interruptions already experienced. We require completion
+on every allowed history. A probability guarantee or an objective
+averaged over random policies would give a different problem.
+
+\subsection{An exact reduction}\label{sec:bellman}
+
+Let $W_h(n,b)$ denote the minimum additional time beyond $n$ on all
+such histories. Use $W_0(n,b)=W_h(0,b)=0$. For $n,h>0$ the recursion
+from \cite{ten} is
+\begin{align}
+ W_h(n,b)=\min\Big\{&n+r+W_{h-1}(n,b),\nonumber\\
+ &\min_{1\le k<n}\{c+\max[W_h(n-k,b-1),
+                   k+r+W_{h-1}(n,b-1)]\}\Big\}.
+ \label{eq:dp}
+\end{align}
+Omit the second alternative for $b=0$ or $n=1$. A failure on the
+final write slot spends the most time and the most credits among
+failures of the first segment. Every earlier failure can use the
+same continuation and leave any surplus unspent. A success advances
+the durable state and spends $c$ units of slack. A decision to
+finish directly has a worst failure at its last slot. The displayed
+alternatives include all three outcomes, and each is attainable by
+a permitted history. Induct on $h+b$. In particular
+$W_h(n,0)=h(n+r)$ for positive work.
+
+For positive $n$ define the normalized reserve $V_h$ by
+\begin{equation}\label{eq:normalized}
+ W_h(n,b)=hr+cV_h(X,b),\qquad \Delta=1/c,\quad X\in\Delta\mathbb N.
+\end{equation}
+Every alternative in \eqref{eq:dp} contains exactly $hr$ after
+induction, including a success which keeps $h$ unchanged. Thus
+$V_h$ is independent of $r$. Put $V_h(0,b)=0$ separately. In the
+new units $V_0=0$, $V_h(X,0)=hX$ and the alternatives are
+\begin{equation}\label{eq:normdp}
+ X+V_{h-1}(X,b),\qquad
+ 1+\max\{V_h(X-k,b-1),\, k+V_{h-1}(X,b-1)\},
+\end{equation}
+where $k$ here ranges over positive grid points below $X$. We return to ordinary slots for the next two bounds.
+
+The reserve is nonincreasing in $b$, since extra credits can be
+left unused. It is nondecreasing in work on the grid. One proof
+uses induction in \eqref{eq:normdp}. On a shorter job every retained
+first action has both continuation values weakly reduced. If a
+planned first segment would cover the entire shorter job, finish
+directly. Its failure cost is at most the original failure branch,
+since the write need no longer be attempted. These comparisons
+also prove monotonicity for the unrestricted problem by minimizing
+over all caps.
+
+\section{The leading constant for adaptive replay}
+
+Let $W_h(n)$ denote the uncapped version of the reserve. A budget
+of $n-1+h$ suffices because each successful save advances by at
+least one useful slot and each failed save consumes one failure.
+The recursion for $W_h(n)$ follows by dropping $b$ from
+\eqref{eq:dp}. The next result quantifies
+the value of feedback even when admission is plentiful.
+
+\begin{theorem}[Finite enclosure]\label{th:beta}
+Let $\beta_0=0$ and
+\[
+ \beta_h=\tfrac12\big(\beta_{h-1}+\sqrt{\beta_{h-1}^2+8}\big)
+ \quad(h\ge1).
+\]
+For every $n\ge1$,
+\begin{equation}\label{eq:asym}
+ \beta_h\sqrt{cn}-\tfrac12 hc
+ \ \le\ W_h(n)\ \le\ \beta_h\sqrt{cn}+h(c+r+1).
+\end{equation}
+In particular, for fixed $h,c,r$ the leading constant is $\beta_h$.
+\end{theorem}
+
+\begin{proof}
+The case $h=0$ is immediate. Use induction first on $h$ and then
+on $n$. In this proof only, write $B=\beta_h$, $A=\beta_{h-1}$ and
+$x=(B-A)\sqrt{cn}=2\sqrt{cn}/B$. Thus $B\ge\sqrt 2$.
+For the upper bound try $k=\lceil x\rceil$. If $k\ge n$, attempting
+to finish costs at most
+\[
+ n+r+A\sqrt{cn}+(h-1)(c+r+1)
+ \le B\sqrt{cn}+h(c+r+1)
+\]
+because $n\le x+1$. Otherwise choose a first save after $k$.
+The failure branch meets the same upper bound since $k\le x+1$.
+On success,
+\[
+ B\sqrt c(\sqrt n-\sqrt{n-k})
+ =\frac{B\sqrt c\,k}{\sqrt n+\sqrt{n-k}}\ge c .
+\]
+Hence the leading term falls enough to absorb the successful
+write cost, while the inductive additive allowance for $h$ survives.
+
+For the lower bound consider trying to finish. The inequality
+$n-x\ge-c/B^2$ follows on completing a square. The failure branch
+and induction at $h-1$ give at least the lower bound because
+$c/B^2\le c/2$. For a proposed save with $k\ge x-c/B^2$, its
+failure branch also suffices. In the remaining case
+$k<x-c/B^2$, take the success branch. If $n<c/B^2$ then the
+save cost $c$ alone exceeds $B\sqrt{cn}$. Otherwise
+\[
+ n-k>\left(\sqrt n-\sqrt c/B\right)^2,\qquad
+ c+B\sqrt{c(n-k)}\ge B\sqrt{cn}.
+\]
+Applying induction to $W_h(n-k)$ finishes the lower bound.
+\end{proof}
+
+The proof exhibits a usable first-order rule. In a fresh state with
+$n$ work and $h$ failures still possible, target a first useful
+length of $\lceil 2\sqrt{cn}/\beta_h\rceil$, clipped to $n$.
+After a successful save recalculate with less work. After a failure
+recalculate with one less possible failure. Once $h=0$, finish
+without saving. The proof of the upper bound applies to this rule
+itself. A token cap may prevent the choice, in which case the
+finite reserve recurrence is needed.
+
+\subsection{What changes when the write budget is scarce?}
+
+The square-root law can give the wrong order of magnitude with a
+fixed token cap. For integers $h,b\ge0$ let
+\[
+ Z_{h,b}=[x^h]e^x(1+x)^b=
+ \sum_{j=0}^{\min(h,b)}\frac{\binom bj}{(h-j)!},
+ \qquad
+ \rho_{h,b}=\frac{Z_{h-1,b}}{Z_{h,b}},
+\]
+with $Z_{-1,b}=0$. The coefficient ratio determines the leading
+fraction of useful work that must be reserved as extra time.
+
+\begin{theorem}[Finite-cap enclosure]\label{th:capped}
+For every $n\ge1$,
+\begin{equation}\label{eq:capped}
+ 0\le W_h(n,b)-\rho_{h,b}n\le (h+b)(h+c+r+1).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The base values are $\rho_{0,b}=0$ and $\rho_{h,0}=h$. The
+coefficient identity $Z_{h,b}=Z_{h,b-1}+Z_{h-1,b-1}$ gives,
+for $h,b\ge1$,
+\[
+ A=\rho_{h,b-1},\quad D=\rho_{h-1,b-1},\qquad
+ \rho_{h,b}=\frac{A(1+D)}{1+A}.
+\]
+First verify $0\le\rho_{h,b}-\rho_{h-1,b}\le1$ by induction on
+$b$. The lower inequality follows because the displayed function
+increases in both arguments. For $h=1$ the upper inequality follows
+from $\rho_{1,b}=1/(b+1)$. For $h\ge2$ put $E=\rho_{h-2,b-1}$.
+The difference is
+\[
+ 1+\frac{D(D-E)}{1+D}-\frac{1+D}{1+A}
+ \ \le\ 1+\frac D{1+D}-\frac{1+D}{2+D}\ \le\ 1,
+\]
+using $A\le D+1$ and $D\le E+1$. In particular $0\le D\le A\le h$.
+
+Now induct on $h+b$. For $h=0$ the result is exact. At $b=0$ the
+reserve is $h(n+r)$, within the enclosure. For positive $h,b$ the
+finish branch is bounded below by $(1+\rho_{h-1,b})n\ge\rho_{h,b}n$.
+The save branch with $t=k/n$ is bounded below by
+\[
+ n\max\{A(1-t),t+D\}.
+\]
+Its continuous minimum occurs at $t_*=(A-D)/(1+A)\in[0,1]$ and
+equals $\rho_{h,b}n$. This proves the lower bound.
+
+For $n=1$ the reserve is $h(1+r)$, within the stated upper bound.
+For $n\ge2$ choose an integer $1\le k<n$ within one of $nt_*$.
+The rounded maximum increases by at most $h$. The inductive
+allowance of either child is at most $(h+b-1)(h+c+r+1)$.
+Adding $c+r$ and the rounding cost proves~\eqref{eq:capped}.
+\end{proof}
+
+For example, with two possible failures and one token the coefficient
+is $4/3$. The remaining reserve can exceed all the useful work even
+when feedback is optimal. Two tokens lower the coefficient to $6/7$.
+At a fixed positive cap and fixed $h>0$ the reserve grows linearly
+with work. The leading term is insensitive to any fixed durations
+of saving and restoring, because the worst charge comes from
+replaying a positive fraction of a long job.
+
+\begin{corollary}[Two budget regimes]\label{cor:regime}
+Hold $h\ge1,c,r$ fixed as $n$ grows. For $b\to\infty$ with
+$b=o(\sqrt n)$,
+\[
+ W_h(n,b)\sim hn/b.
+\]
+For $b\ge h+\lfloor\beta_h\sqrt{n/c}\rfloor$ the two bounds of
+Theorem~\ref{th:beta} apply unchanged to $W_h(n,b)$.
+\end{corollary}
+\begin{proof}
+For fixed $h$, $Z_{h,b}=b^h/h!+O_h(b^{h-1})$, giving
+$\rho_{h,b}=h/b+O_h(b^{-2})$. The additive allowance
+in~\eqref{eq:capped} is $O_{h,c,r}(b+1)$, negligible compared with
+$n/b$ in the first regime. For the second, each successful save
+of the constructive rule in Theorem~\ref{th:beta} decreases the
+square root of remaining work by at least $\sqrt c/\beta_h$,
+since the residual failure count never exceeds $h$. A failed
+attempt restores the same remaining work. Thus at most
+$\lfloor\beta_h\sqrt{n/c}\rfloor$ successful saves and $h$ failed
+writes suffice. The unrestricted lower bound continues to hold.
+\end{proof}
+
+Consequently a service that holds per-job write admission fixed as
+jobs grow cannot assume the square-root reserve law will survive.
+
+We now pass from these two outer regimes to the critical one.
+Resume the normalization $B=\sqrt{n/c}$ and use grid units for $k$
+until the end of Section~\ref{sec:premium}. The lower half of
+Theorem~\ref{th:beta} at $r=0$, and monotonicity in the quota,
+give the following bound even after subtracting restart time.
+\begin{lemma}\label{lem:floor}
+For all $b$ and $X>0$, $V_h(X,b)\ge\beta_h\sqrt X-h/2$.
+\end{lemma}
+\section{Constructing the continuous reserve}\label{sec:character}
+
+\subsection{Why work with capacity}
+
+A successful save reduces both reserve and budget by one in the
+normalized problem. If we reverse that move, both quantities grow
+at the same speed. Their difference $d$ remains constant. A failed
+save limits how much work we could have added in this reversed
+step. The limit is determined by the reserve at one fewer
+interruption, evaluated at the \emph{full} work target because the
+attempted save did not commit.
+
+That observation suggests a differential equation for the amount
+of work protected along a line of constant $d$. It does not yet
+justify replacing a discrete step by a derivative. We use the
+equation to define a comparison function and subsequently prove
+finite inequalities. In particular the construction never assumes
+convergence or differentiability of interpolated integer policies.
+
+Use $t>0$ for a continuous budget, $s\ge0$ for reserve and $X\ge0$
+for continuous work. Set $F_0(X,t)=0$. For $h\ge1$ and $d\ge0$ let
+$K_h(t,d)$ start at zero and obey
+\begin{equation}\label{eq:ode}
+ \partial_t K_h(t,d)=t+d-F_{h-1}(K_h(t,d),t),\qquad K_h(0,d)=0.
+\end{equation}
+The equation is required only for $t>0$. Define a capacity $C_h$
+and its inverse in reserve by
+\begin{align}
+ C_h(t,s)&=
+ \begin{cases}
+ s^2/\beta_h^2,&s\le t,\\
+ K_h(t,s-t),&s>t,
+ \end{cases} \label{eq:cap}\\
+ F_h(X,t)&=\inf\{s\ge0:C_h(t,s)\ge X\},\qquad
+ \ph_h(\alpha)=F_h(1,\alpha). \label{eq:inverse}
+\end{align}
+For $s\le t$ the definition allows unused budget. At the join the
+two expressions must agree. The following construction proves this
+and also settles uniqueness at the singular initial point.
+
+\begin{lemma}[Characteristics and inverse]\label{lem:character}
+For each $h\ge1$, \eqref{eq:ode} has a unique continuous nonnegative
+solution, continuously differentiable for $t>0$. It is strictly
+increasing in $t$ and in $d$ for $t>0$. With
+$H_h=h/2-1/(h+1)$ its two explicit cases are
+\begin{align}
+ K_h(t,0)&=t^2/\beta_h^2,\label{eq:d0}\\
+ K_h(t,d)&=td/h+t^2/[h(h+1)]\quad\text{if }d/t\ge H_h.
+ \label{eq:large}
+\end{align}
+For fixed $t>0$, $C_h(t,\cdot)$ is continuous and strictly increasing
+from zero to infinity. Its inverse is locally Lipschitz in $(X,t)$
+for $X,t>0$, increases strictly with work and decreases strictly
+with budget until $t=\beta_h\sqrt X$, after which it is constant.
+For every $a>0$,
+\begin{equation}\label{eq:hom}
+ K_h(at,ad)=a^2K_h(t,d),\qquad
+ F_h(a^2X,at)=aF_h(X,t).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Induct on $h$. At level one $K_1=td+t^2/2$, and inversion gives
+$F_1(X,t)=X/t+t/2$ for $X\ge t^2/2$ and $\sqrt{2X}$ below.
+All assertions follow directly. At a general level use the
+previous assertions and the identity
+$\beta_h(\beta_h-\beta_{h-1})=2$.
+
+\emph{Starting the solution.} For $d=0$ the proposed solution
+lies in the previous constant-budget region, since
+$\beta_{h-1}\sqrt{K_h}\le t$. Its derivative agrees with
+\eqref{eq:ode}. For $d>0$ the expression in \eqref{eq:large}
+is at least $t^2/2$ exactly when $d/t\ge H_h$. By inversion of the
+previous large-work branch on this interval,
+\[
+ F_{h-1}(X,t)=(h-1)X/t+(h-1)t/h,\qquad X\ge t^2/2 .
+\]
+Substitution gives the derivative $d/h+2t/[h(h+1)]$ as required.
+For $h\ge2$ this starts the solution on a nonempty interval extending
+to $t=d/H_h$. At that point work and time are positive. Ordinary
+local existence and uniqueness apply thereafter since the inverse
+at the preceding level is locally Lipschitz.
+
+\emph{Continuation.} For the same $d$, the initial expression is
+strictly smaller than $K_{h-1}(t,d)$ for small positive $t$.
+This follows from the leading term $td/h$ for $d>0$, and from
+$\beta_h>\beta_{h-1}$ for $d=0$. At a first contact, the derivative
+of $K_h$ would be zero by inversion while the derivative of
+$K_{h-1}$ is positive. This contradicts a first contact from
+below. Consequently
+\[
+ 0<\partial_tK_h(t,d)\le t+d .
+\]
+This keeps the solution within a positive compact work interval
+on any finite continuation interval starting at positive time.
+It extends globally. If two solutions share the origin, their
+squared difference has nonpositive derivative on $t>0$ by
+monotonicity of $F_{h-1}$ in work. Continuity at zero proves
+uniqueness without an assumption on a derivative there.
+
+\emph{Dependence on the offset.} For $d_2>d_1\ge0$ let
+$E(t)=K_h(t,d_2)-K_h(t,d_1)$ and $\delta=d_2-d_1$.
+The explicit starts give $E(t)>0$ for small positive time. At a
+first equality its derivative would be $\delta>0$, so the strict
+order persists. Subtraction gives $E'\le\delta$ and hence
+$E(t)\le t\delta$. This proves continuity even at $d_1=0$.
+The explicit formula at large $d$ gives unbounded growth.
+Together with \eqref{eq:d0} this proves all claims about
+$C_h(t,\cdot)$. Scaling a solution and using the preceding level's
+homogeneity proves \eqref{eq:hom} by uniqueness.
+
+\emph{Budget monotonicity.} Fix $s>0$ and $0<t<t+e\le s$. Write
+$d=s-t-e$. Compare $U(v)=K_h(v+e,d)$ and
+$L(v)=K_h(v,d+e)$ on $0\le v\le t$. Initially $U(0)>L(0)$.
+The forcing term $v+e+d$ is common. At equal work the upper
+trajectory pays the previous reserve at the larger budget $v+e$,
+so its derivative is weakly larger. More precisely, on any closed
+positive-time interval near a proposed first contact,
+$U'-L'\ge-M(U-L)$ before contact for a local Lipschitz bound $M$.
+Integration preserves strict positivity. Thus
+$C_h(t+e,s)>C_h(t,s)$ up to $t+e=s$, followed by constancy.
+Inverting gives strict decrease of $F_h(X,t)$ below
+$\beta_h\sqrt X$ and equality to $\beta_h\sqrt X$ at and above it.
+
+\emph{Regularity of the inverse.} At $t=1$ and bounded offsets,
+the two trajectories defining $E$ stay in a positive compact
+work interval on $[1/2,1]$. If $M$ bounds the local work Lipschitz
+constants there, then $E'\ge\delta-ME$. Integration gives
+$E(1)\ge \delta\,\exp(-M/2)/2$. The inverse is therefore locally
+Lipschitz in positive work on the large-reserve side of the join.
+It is a square root on the other side, and the two pieces meet.
+Finally $F_h(X,t)=tF_h(X/t^2,1)$ transfers this conclusion to both
+arguments. Inversion of \eqref{eq:large} yields
+\begin{equation}\label{eq:work}
+ F_h(X,t)=hX/t+ht/(h+1),\qquad X\ge t^2/2.
+\end{equation}
+This also supplies the large-work formula used at the next level.
+\end{proof}
+
+In particular $F_h(X,t)=\sqrt X\,\ph_h(t/\sqrt X)$. Put $X=1$
+in \eqref{eq:work} and in the constant region of the inverse.
+This gives \eqref{eq:outer} before any discretization argument.
+The common endpoint $\sqrt2$ of the first piece has a concrete
+meaning. On that piece the lower-level problem after a failed write
+is itself in its large-work regime. Once it leaves that regime,
+the current level must account for the shape of the preceding curve.
+
+\subsection{How much can one reversed step add?}
+
+An integer controller must choose a segment small enough to survive
+a failed start and large enough to leave a feasible continuation
+on success. We need an estimate on the work between two adjacent
+points of a characteristic. In the remainder of this section let
+$K(t)=K_h(t,d)$ and $g(t)=K'(t)$ with $d\ge0$ fixed.
+
+\begin{lemma}\label{lem:step}
+For $t>0$, $tg(t)\le2K(t)$. For $t\ge1$,
+\begin{equation}\label{eq:step}
+ K(t)-K(t-1)\le g(t)+H_h/2 .
+\end{equation}
+For $t>1$ and $X\ge K(t)$ there is a complementary inequality
+\begin{equation}\label{eq:otherstep}
+ K(t)-K(t-1)\ge t+d-1-F_{h-1}(X,t-1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $0<u<t$, scaling and monotonicity in $d$ give
+$K(u)\ge (u/t)^2 K(t)$. Taking a left derivative gives the first
+claim. Homogeneity and work monotonicity of the preceding level
+then give
+\[
+ F_{h-1}(K(u),u)\ge (u/t)F_{h-1}(K(t),t),
+ \qquad
+ g(u)\le (u/t)g(t)+(1-u/t)d .
+\]
+For $d/t\le H_h$, integrate over $[t-1,t]$ and use $g(t)\ge0$.
+If $d/t>H_h$, the whole interval is already covered by
+\eqref{eq:large} and its derivative is increasing, so no additive
+error is needed. For the other direction use $K(u)\le X$ and
+$u\ge t-1$ in \eqref{eq:ode}. The previous reserve cannot exceed
+$F_{h-1}(X,t-1)$ on this interval. Integrating proves the claim.
+\end{proof}
+
+\section{A finite comparison on the work grid}\label{sec:bridge}
+
+We now turn the characteristic into upper and lower bounds on an
+integer policy. Let $a_0=A_0=0$ and for $h\ge1$ set
+\begin{equation}\label{eq:errors}
+ a_h=h+1,\qquad A_h=A_{h-1}+1+\Delta+H_h/2.
+\end{equation}
+These constants are deliberately loose. The shifts inside $F_h$
+matter at small quotas. In particular, replacing $b-h$ by $b$
+in the upper bound would require additional justification.
+
+\begin{theorem}[Shifted bounds]\label{th:bridge}
+For $X>0$ on the work grid and all $b\ge0$,
+\begin{equation}\label{eq:lower}
+ F_h(X,b+1)-a_h\le V_h(X,b).
+\end{equation}
+For $b>h$,
+\begin{equation}\label{eq:upper}
+ V_h(X,b)\le F_h(X,b-h)+A_h .
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof of the lower bound]
+Use induction on $h+b$. Level zero is immediate. For $b=0$ choose
+$t=1$ and $d=hX+h$. Then $d\ge H_h$ and
+$K_h(1,d)\ge X$ by \eqref{eq:large}. Thus
+$F_h(X,1)\le hX+h+1=V_h(X,0)+a_h$.
+
+For $b\ge1$ put $t=b+1$, $s=V_h(X,b)+a_h$. By
+Lemma~\ref{lem:floor}, $s\ge\beta_h\sqrt X$. If $s\le t$, then
+$X\le C_h(t,s)$ already. Otherwise fix $d=s-t$ and suppose to the
+contrary that $X>K_h(t,d)=K(t)$. Consider an optimal first action.
+
+If it finishes directly, induction at $h-1,b$ and $a_h\ge a_{h-1}$
+give
+\[
+ X\le s-F_{h-1}(X,t)\le g(t)\le 2K(t)/t\le K(t),
+\]
+since $t\ge2$. This contradicts the supposition. If it saves after
+$k$, the success inequality and induction at $h,b-1$ imply
+$F_h(X-k,t-1)\le s-1$. Equivalently $X-k\le K(t-1)$.
+The failure inequality and induction at $h-1,b-1$ give
+\[
+ k\le s-1-F_{h-1}(X,t-1)\le K(t)-K(t-1),
+\]
+where the last step is \eqref{eq:otherstep}. Adding the two
+inequalities again contradicts $X>K(t)$. This proves
+\eqref{eq:lower} in both cases.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound]
+Again use induction on $h+b$ with level zero exact. Put $m=b-h\ge1$,
+$s=F_h(X,m)$, $t=\min(s,m)$ and $d=s-t$. Then
+$X=K_h(t,d)=K(t)$, including when some budget is unused. For a
+failure without spending a write the next effective budget is
+$m+1$. For a failure during a write it is $m$. Both are at least
+$t$. By induction, either failure continuation at unchanged work
+costs at most $F_{h-1}(X,t)+A_{h-1}$.
+
+If $t<1$, then $t=s$, $X=t^2/\beta_h^2\le1/2$ and
+$F_{h-1}(X,t)\le s$ by \eqref{eq:ode}. Finishing directly has
+cost at most $s+1/2+A_{h-1}$. If $t\ge1$, choose the positive
+grid point
+\begin{equation}\label{eq:round}
+ k=\Delta\left\lceil\frac{K(t)-K(t-1)}{\Delta}\right\rceil .
+\end{equation}
+Strict increase of $K$ ensures positivity. By Lemma~\ref{lem:step},
+\[
+ k\le g(t)+H_h/2+\Delta=s-F_{h-1}(X,t)+H_h/2+\Delta .
+\]
+If $k\ge X$, finish directly and use this bound on $X$. This
+includes $t=1$, since $K(0)=0$. In the remaining case $t>1$,
+$m\ge2$ and the segment is a valid save. Its failure cost is
+bounded by
+\[
+ 1+k+F_{h-1}(X,t)+A_{h-1}\le s+A_h.
+\]
+On success $X-k\le K(t-1)$ and $m-1\ge t-1$. The remaining
+continuous reserve is at most $s-1$ by \eqref{eq:cap}, so induction
+at $h,b-1$ bounds the total cost by $1+(s-1)+A_h$. The same
+additive constant survives every success, however many occur.
+Only a decrease of the interruption level requires a new error
+allowance.
+\end{proof}
+
+Observe the direction of rounding in \eqref{eq:round}. The chosen
+first segment rounds up, so the amount of work left after success
+rounds down. Rounding a continuous capacity upward and admitting that
+much useful work could authorize an infeasible state. The theorem is
+stated in reserve units at an existing work grid point to avoid
+that ambiguity.
+
+\subsection{Consequences of the comparison}
+
+Let $I$ be a compact positive interval and let $L$ bound the Lipschitz
+constant of $\ph_h$ on a slightly larger compact interval. For
+$B$ large enough both $(b+1)/B$ and $(b-h)/B$ lie in that larger
+interval whenever $b/B\in I$. The comparison yields the explicit
+form
+\[
+ -L-a_h\le V_h(X,b)-B\ph_h(b/B)\le hL+A_h .
+\]
+Since $\Delta\le1$, this proves \eqref{eq:result}. For a fixed
+$\alpha>0$ with $b=\lfloor\alpha B\rfloor$, replacing $b/B$ by
+$\alpha$ incurs at most one more Lipschitz constant in normalized
+units. For general sequences $b/B\to\alpha$, only the limiting
+coefficient follows without a rate of convergence.
+
+There is also a useful reversal. For a positive integer $t$,
+\begin{equation}\label{eq:bracket}
+ V_h(X,t+h)-A_h\le F_h(X,t)\le V_h(X,t-1)+a_h .
+\end{equation}
+Thus one can bracket a continuous answer by solving two integer
+problems. For $c=1$, $X=L_0^2$ and $t=\alpha L_0$ integral,
+divide by $L_0$ to enclose $\ph_h(\alpha)$. The two integer
+solutions and both error constants are rational. No numerical
+solution of the singular differential equation is needed.
+
+\section{The last writes before saturation}\label{sec:premium}
+
+\subsection{Solving the last interval}
+
+Fix $h\ge1$ and abbreviate $P=\beta_h$, $Q=\beta_{h-1}$,
+$\gamma=P^2/2$, $\nu=1+\gamma$. For a positive offset $d$,
+follow $K=K_h(t,d)$. The ratio
+\[
+ \lambda(t)=\frac{t}{\sqrt K}
+          =\frac{1}{\sqrt{K_h(1,d/t)}}
+\]
+increases continuously and strictly from zero to $P$ by
+Lemma~\ref{lem:character}. Thus it parametrizes the whole
+decreasing part of the curve, with
+\[
+ S=\ph_h(\lambda(t))=\frac{t+d}{\sqrt K}.
+\]
+In particular $S>P$ at finite $t$. As soon as $\lambda(t)\ge Q$,
+the previous level is on its plateau and \eqref{eq:ode} becomes
+$K'=t+d-Q\sqrt K$. For $h=1$ this identity holds throughout.
+
+Set $u=t+d$ and $y=P\sqrt K/u=P/S$. Then $0<y<1$, and direct
+differentiation using $PQ=P^2-2$ gives
+\begin{equation}\label{eq:y}
+ \frac{\dd y}{\dd\log u}=\frac{(1-y)(y+\gamma)}{y}.
+\end{equation}
+Taking a logarithmic derivative shows that
+$(1-y)(y+\gamma)^\gamma u^{1+\gamma}$ is constant along the
+remaining trajectory. Homogeneity makes it a positive constant
+times $d^{1+\gamma}$. Convert back using
+$d/\sqrt K=S-\lambda$ to obtain
+\begin{equation}\label{eq:implicit}
+ (S-P)(P+\gamma S)^\gamma=J_h(S-\lambda)^{1+\gamma},
+ \qquad Q\le\lambda<P,\quad\lambda>0 .
+\end{equation}
+For $h\ge2$, set $S_0=\ph_h(Q)$ and evaluate at the left endpoint,
+\begin{equation}\label{eq:constant}
+ J_h=\frac{(S_0-P)(P+\gamma S_0)^\gamma}{(S_0-Q)^{1+\gamma}}.
+\end{equation}
+For $h=1$, substitution of $S=1/\lambda+\lambda/2$ gives $J_1=1$.
+
+Equation~\eqref{eq:implicit} defines the relevant root without
+choosing among extraneous continuations. For $h\ge2$ restrict to
+$P\le S\le S_0$. Along the characteristic, $S$ decreases strictly
+from $S_0$ to $P$ on this interval. Each such $S$ determines a single
+$\lambda$ by taking the positive root of the right side for
+$S-\lambda$. Every $S$ in the interval occurs, so the inverse on
+this interval is unique. For fixed $\lambda$ the left side minus
+the right side is nonpositive at $P$ and nonnegative at $S_0$.
+Bisection therefore suffices. For $h=2$ the matching point is
+$Q=\sqrt2$, $S_0=5\sqrt2/3$ by \eqref{eq:outer}. This solves the
+entire remaining interval with a single scalar equation.
+
+\subsection{Contact order and resource savings}
+
+Let $\lambda\uparrow P$. The inverse is continuous, so $S\to P$.
+Equation~\eqref{eq:implicit} implies
+$S-P=O((S-\lambda)^{1+\gamma})=o(S-\lambda)$, whence
+$S-\lambda\sim P-\lambda$. This proves \eqref{eq:contact} with
+\begin{equation}\label{eq:D}
+ D_h=\frac{J_h}{[P(1+\gamma)]^\gamma}>0
+\end{equation}
+and completes Theorem~\ref{th:main}. In particular,
+$D_1=1/(2\sqrt2)$ and $D_2\simeq0.09004$.
+For two interruptions $P^2=3+\sqrt5$ and $\nu=(5+\sqrt5)/2$.
+The nonintegral exponent arises from the linear behavior of
+\eqref{eq:y} at $y=1$. It is not a regression coefficient.
+
+\begin{corollary}[How far below the limiting threshold?]\label{cor:loss}
+Let $W_h(n,\infty)$ be the minimum reserve without a quota and
+$u_B=\beta_h B-b>0$ with $u_B=o(B)$. For $B\to\infty$ and fixed
+$h$,
+\begin{equation}\label{eq:premium}
+ \frac{W_h(n,b)-W_h(n,\infty)}{c}
+  =D_h\frac{u_B^{\nu_h}}{B^{\nu_h-1}}(1+o(1))+O_h(1).
+\end{equation}
+Thus removing $O(X^{\eta_h})$ credits from the limiting threshold
+costs at most a bounded number of write durations, where
+$\eta_h=(\nu_h-1)/(2\nu_h)$. If $u_B/X^{\eta_h}\to\infty$ and
+$u_B=o(B)$ the normalized excess diverges and the first term gives
+its asymptotic equivalent.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:floor} holds for every cap. Apply the upper comparison
+at $b=\lceil\beta_h B\rceil+h$ to bound the unrestricted value from
+above. Hence it is $\beta_h B+O_h(1)$ after normalization and
+removal of $hr$. Apply \eqref{eq:result} on a fixed neighborhood
+of $\beta_h$ and then \eqref{eq:contact} at $\lambda=b/B$. Finally
+$B=\sqrt X$ gives the stated exponent.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\caption{Leading thresholds, order of contact and exponent for a bounded
+loss of time. The fixed column is its minimum reserve coefficient,
+not the number of writes at which that minimum is reached.}
+\label{tab:coeff}
+\begin{tabular}{rrrrr}\toprule
+$h$ & $\beta_h$ & $\nu_h$ & $\eta_h$ & Fixed $2\sqrt h$\\\midrule
+1&1.41421&2.00000&0.25000&2.00000\\
+2&2.28825&3.61803&0.36180&2.82843\\
+3&2.96319&5.39026&0.40724&3.46410\\
+4&3.52980&7.22974&0.43084&4.00000\\
+5&4.02651&9.10638&0.44509&4.47214\\
+6&4.47358&11.00644&0.45457&4.89898\\\bottomrule
+\end{tabular}
+\end{table}
+
+The statement concerns loss relative to the unrestricted optimum.
+It leaves open the exact width of the set where the difference is
+identically zero on the integer grid. For example, at two failures
+and $B=30$, $\beta_2B$ is about 68.65. The example below reaches
+exact equality at 60. Neither 69 nor the asymptotic loss formula
+alone would certify 60. An implementation can certify it by comparing
+the capped value to a separate unrestricted recurrence.
+
+\subsection{A check that is sensitive to the exponent}
+
+For a distance $z$ below saturation let
+$R_h(z)=[\ph_h(\beta_h-z)-\beta_h]/z^{\nu_h}$.
+If the proposed exponent were off by $\epsilon$, this ratio would
+carry an extra factor $z^{\pm\epsilon}$. Table~\ref{tab:ratio}
+shows the approach to the constants in \eqref{eq:D}. This is a
+numerical consistency check on the analytic curve, independent
+of the grid comparison. Near the plateau floating-point subtraction
+destroys relative precision, so using arbitrarily small values of
+$z$ would degrade the check.
+
+\begin{table}[ht]
+\centering\small
+\caption{Excess reserve coefficient and scaled ratio. The last
+displayed excess is already below $10^{-8}$.}
+\label{tab:ratio}
+\begin{tabular}{rrrrr}\toprule
+$z$ & Excess, $h=1$ & $R_1$ & Excess, $h=2$ & $R_2$\\\midrule
+$1/2$ & $1.36730\cdot10^{-1}$ &0.54692&$7.70118\cdot10^{-3}$&0.09456\\
+$1/4$ & $2.68422\cdot10^{-2}$ &0.42947&$6.02189\cdot10^{-4}$&0.09078\\
+$1/8$ & $6.05990\cdot10^{-3}$ &0.38783&$4.87110\cdot10^{-5}$&0.09016\\
+$1/32$& $3.53069\cdot10^{-4}$ &0.36154&$3.22682\cdot10^{-7}$&0.09004\\
+$1/128$& $2.16991\cdot10^{-5}$&0.35552&$2.14036\cdot10^{-9}$&0.09004\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What the ability to replan buys}\label{sec:fixed}
+
+\subsection{A fixed list that must be completed}
+
+Return to integer slots. A list with $m$ successful saves has $m$
+saved segments and one unsaved tail, each with positive useful
+length. After any rollback it retries the same segment and retains
+the rest of the list, even when no interruption can occur again.
+For $m>0$ it requires $m+h\le b$, since the adversary can interrupt
+the first save on its final slot $h$ times. For $m=0$ it needs no
+credits. For a fixed list the maximum time lost per interruption
+is the longest exposure, including the write if any. The adversary
+can reach that segment and fail it repeatedly.
+
+The smallest achievable maximum exposure is
+\begin{equation}\label{eq:list}
+ L_0=n,\qquad L_m=\max\left\{c+1,
+       \left\lceil\frac{n+mc}{m+1}\right\rceil\right\},\qquad
+       1\le m<n .
+\end{equation}
+A saved segment takes at least $c+1$ slots and the average gives
+the other lower bound. Conversely a limit $L_m$ permits $L_m-c$
+useful slots in each saved segment and $L_m$ in the tail. These
+capacities are positive and sum to at least $n$, so an integer
+allocation exists. It follows as in \cite{ten} that the fixed
+optimum is $\min_m[mc+h(L_m+r)]$ over the admissible counts.
+
+\begin{lemma}\label{lem:fixed}
+For $h\ge1$ fixed, $B\to\infty$ and $b/B\to\alpha>0$, the fixed reserve less
+$hr$, divided by $\sqrt{cn}$, tends to
+\[
+ \psi_h(\alpha)=x+h/x,\qquad x=\min\{\alpha,\sqrt h\}.
+\]
+\end{lemma}
+\begin{proof}
+For $m/B\to x>0$, \eqref{eq:list} gives $L_m/(cB)\to1/x$.
+If $m/B\to0$, the average bound forces a divergent ratio.
+Every positive $x\le\alpha$ can be approached with $m+h\le b$
+by clipping an integer approximation and using $n=cB^2$.
+The limiting minimum is therefore that of $x+h/x$ on this
+interval, attained at $\min(\alpha,\sqrt h)$.
+\end{proof}
+
+Where both first branches apply, the difference in coefficients
+is exactly $\alpha/(h+1)$. At $h=2$ and $\alpha=1$, the fixed
+coefficient is 3 and the adaptive one is $8/3$. At
+$\alpha=\sqrt2$ the fixed list reaches its minimum, while the
+adaptive coefficient still has about $0.069$ to lose. At large
+quotas the limiting reduction relative to the fixed minimum is
+$1-\beta_2/(2\sqrt2)\simeq19.10\%$ of reserve excluding recovery.
+The corresponding fraction of \emph{total} time tends to zero for
+fixed $c,r,h$ and growing $n$. A meaningful application has a
+binding deadline or a priced quota.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Interruptions & $\beta_h$ & $2\sqrt h$ & Slack reduction in limit\\
+\midrule
+1 & 1.41421 & 2.00000 & 29.29\%\\
+2 & 2.28825 & 2.82843 & 19.10\%\\
+3 & 2.96319 & 3.46410 & 14.46\%\\
+4 & 3.52980 & 4.00000 & 11.76\%\\
+5 & 4.02651 & 4.47214 & 9.96\%\\
+100 & 19.82626 & 20.00000 & 0.87\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The constants themselves admit an expansion. Squaring the recurrence
+in the form $\beta_{j-1}=\beta_j-2/\beta_j$ yields
+\[
+ \beta_h^2=4h-\sum_{j=1}^h\frac4{\beta_j^2}.
+\]
+Each increment is at least two and at most four, so
+$2j\le\beta_j^2\le4j$. Substitution first gives
+$\beta_j^2=4j+O(\log(j+1))$ and then
+$4/\beta_j^2=1/j+O(\log(j+1)/j^2)$. Consequently
+\[
+ \beta_h^2=4h-\log h+O(1),\qquad
+ 1-\frac{\beta_h}{2\sqrt h}=\frac{\log h}{8h}+O(1/h).
+\]
+This compares the large-$n$ coefficients as $h$ grows. It does
+not exchange the two limits. The additive terms
+in~\eqref{eq:asym} can dominate the difference of leading terms
+when $h$ grows quickly with $n$.
+\subsection{One interruption as a calibration}
+
+For one interruption the controller can drop all future saves
+immediately after it happens. Suppose the branch without failures
+plans $m$ saves. At slack $s$ the $i$th saved segment has at most
+$s-r-ic$ units of useful work, and the tail at most $s-r-mc$.
+Each upper bound follows by interrupting the last exposed slot of
+that segment. If all are positive, they are simultaneously
+achievable by completing directly after a rollback. Summation gives
+\[
+ C_m(s)=(m+1)(s-r)-c\left[\frac{m(m+1)}{2}+m\right].
+\]
+For $m+1\le n$ require $C_m(s)\ge n$ and $s\ge r+mc+1$.
+These formulas from Paper 10 provide an independent integer oracle.
+On putting $m/B\to x$, the scaled reserve $(s-r)/\sqrt{cn}$ is at least
+$\max\{1/x+x/2,x\}$, with equality in the limit at fixed $x>0$.
+Minimizing up to $\alpha$ gives precisely \eqref{eq:outer} for
+$h=1$. This case also illustrates why equal inter-save distances
+can be inefficient. On the branch with no interruptions, later
+segments have fewer available slack slots because earlier writes
+have already been paid for.
+
+\section{An exact finite solver}\label{sec:solver}
+
+\subsection{Eliminating the scan over first actions}
+
+In original slots define $U_h(i,b)=W_h(i,b)-hr$ for positive work
+$i$ and set $U_h(0,b)=0$. For a fixed $(h,b)$ with $h,b>0$,
+suppose the preceding credit layer is available. Let
+\[
+ A(j)=U_h(j,b-1),\qquad D(i)=U_{h-1}(i,b-1),\qquad z_i=i+D(i).
+\]
+At work $i$, indexing a save by the remaining work $j=i-k$ gives
+\begin{equation}\label{eq:cross}
+ c+\min_{1\le j<i}\max\{A(j),z_i-j\}.
+\end{equation}
+The first function of $j$ is nondecreasing, the second strictly
+decreasing. Before the crossing $j+A(j)\ge z_i$ first holds, the
+maximum decreases. From that crossing it is nondecreasing. Thus
+examining the first crossing and its preceding legal index suffices
+to minimize the value. If the crossing is outside the interval,
+the rightmost legal index suffices. For $i=1$ there is no save.
+
+More precisely, only these candidates need to be \emph{examined}.
+An interval of identical values of $A$ can contain other minimizers.
+The terminal alternative is $i+U_{h-1}(i,b)$, already computed in
+the current credit layer. The threshold $z_i$ increases with $i$.
+A pointer initialized to 1 can only move right as $i$ runs from
+2 to $n$. If a crossing does not yet exist, the pointer stops at
+$i$, which becomes legal on the next iteration. There are at most
+$n-1$ increments per row.
+
+\begin{theorem}[Frontier cost]\label{th:cost}
+For positive $n,h,b$ the full set of optimal reserves at job length
+$n$, interruption levels through $h$ and caps through $b$ can be
+streamed in $O(nhb)$ integer operations using $O(nh)$ working
+storage. First optimal actions can be emitted at the same cost.
+An unrestricted reserve takes $O(nh)$ operations and $O(n)$
+working storage.
+\end{theorem}
+\begin{proof}
+Initialize the zero-cap layer by $U_f(i,0)=fi$ and the zero-fault
+row to zero. For successive credit layers fill fault rows in
+increasing order, applying the preceding crossing argument. Two
+layers suffice. Without a cap the $A$ array is the row currently
+being computed, and $D$ is the preceding fault row. Only entries
+with $j<i$ are read, so the same argument works from left to right.
+The unit of complexity is an arithmetic operation on integer slot
+counts. The no-save option bounds each stored reserve by $hn$.
+\end{proof}
+
+The working storage excludes outputs. A full table of actions for
+every future state would take space proportional to $nhb$.
+The supplied command-line tool instead recomputes an action from
+a new state. The slot count may be large when a system uses fine
+time resolution. Even the improved algorithm is polynomial in
+that count, not in its bit length. For a batch of identical jobs a
+precomputed table may be justified. For one job a coarser grid with
+conservative rounding of costs can be cheaper.
+
+\subsection{What an acceptance means}
+
+Let $s$ be remaining time less remaining useful work, in original
+slots. Admit when $s\ge W_h(n,b)$. For a first action $k<n$ the
+updates after a committed save and the latest possible write failure
+are respectively
+\[
+ (n-k,h,b-1,s-c),\qquad(n,h-1,b-1,s-k-c-r),
+\]
+with $c,r$ held fixed. For a failure after $j\le k$ compute slots
+the new state is $(n,h-1,b,s-j-r)$. A partially written checkpoint
+uses a credit but the time actually spent replaces $k+c$ in the
+second formula. The recurrence ensures feasibility after each
+outcome. Iteration terminates because either work or the number of
+interruptions decreases. A first action without a continuation
+policy is insufficient for the guarantee.
+
+\subsection{Independent verification}
+
+Two forms of the solver would be weak evidence if they shared the
+same mistake about the last slot. The independent oracle in
+\texttt{audit.py} advances a single exposed slot at a time, tracking
+volatile work and a separate writing countdown. It can choose
+between continuing and starting a write at every admissible
+boundary. The environment can interrupt each slot. A failed write
+has already paid its credit. This oracle directly minimizes elapsed
+time, including successful work, while the main solver optimizes
+additional time with restart removed.
+
+The tests also enumerate paths of finite policies, compare fixed
+lists with explicit compositions, use the one-interruption capacity
+formula and evaluate the differential equation in a separate
+two-interruption calculation. Across 384 small policy cases the
+path enumeration covers 57,650 histories. Multiple histories can
+visit the same state. The count measures coverage of a finite
+test domain, with no claim about the probability of any path.
+The worked admission and both of its tight continuations are
+regression tests in \texttt{test\_plan.py}.
+
+
+\input{dual.tex}
+\input{layouts.tex}
+\section{From a reserve to a probability}
+The storage menu is now fixed to a single layout again. A service can
+give a hard promise only for a specified interruption count. To price
+the chance of finishing outside that promise, we need a second model.
+Use $s$ for the deadline less useful work, with $n+s$ total slots.
+For the stochastic calculations take failure probability $p$ independently
+in each active slot and set $q=1-p$, with $0<p<1$. We explicitly
+relax independence in the feedback result. The exchange theorem
+also permits independent identically distributed nonnegative integer
+recovery delays with probability generating function $R(z)$. The
+delay law is independent of all active-slot outcomes.
+
+\paragraph{Static representation.}
+Let $k_1,\ldots,k_{m+1}$ be positive useful lengths totaling $n$.
+Each of the first $m$ segments ends with a save. For the final segment
+$c_{m+1}=0$, and otherwise $c_i=c$. Let $\ell_i=k_i+c_i$ be
+the exposed lengths. Each failure forces the job to restart its
+current segment at the beginning. We can first run the plan without
+a token limit, recording its total wall time $T$, number of write
+attempts $A$ and interruption count $J$. Then
+\[
+ \PP(T\le n+s,\ A\le b)
+\]
+is exactly the success probability of the constrained fixed plan.
+Stopping at the first unavailable token can remove no successful
+history. This identity avoids conditioning on inspections of the
+failure process.
+
+\paragraph{Computational convention.}
+The storage budget counts requests. It is appropriate when the
+unit charged by the system is an attempt or a reserved transfer.
+A byte cap, a maximum number of images retained, and a limit on
+simultaneous writes by several jobs are other constraints. Replacing
+one with another can invalidate the reported scheduling choice.
+
+\section{Exchange at every deadline and budget}
+
+For this section let $c_i$ be arbitrary nonnegative integers specific
+to the different segments. A positive $c_i$ charges one token on
+entry to its save. We move useful work while keeping those save
+durations fixed. A shift can simultaneously make the useful lengths
+and the exposed lengths more equal. This pair of comparisons is what
+allows an ordering of three resources.
+
+\begin{theorem}[Joint exchange]\label{th:exchange}
+Suppose $a$ and $b$ index two segments. Transfer $d\ge1$ useful
+slots from $a$ to $b$ with
+\begin{equation}\label{eq:transfer}
+ k_a-d\ge k_b,\qquad \ell_a-d\ge\ell_b .
+\end{equation}
+The probability $\PP(T\le t,A\le j,J\le f)$ weakly increases
+for every triple of nonnegative integer limits $t,j,f$.
+\end{theorem}
+
+We need a coefficient comparison, since an inequality of generating
+functions evaluated at real points alone would not prove the theorem.
+Let $z,v,u$ mark time, attempts and interruptions respectively.
+Write
+\[
+ x=qz,\qquad \alpha=puzR(z),\qquad C=1-x-\alpha,\qquad
+ B_i=(1-v)x^{k_i}+v x^{\ell_i}.
+\]
+A failed attempt contributes
+\[
+ \alpha\left(\sum_{a=0}^{k_i-1}x^a+
+               v\sum_{a=k_i}^{\ell_i-1}x^a\right).
+\]
+The coefficient of $x^a$ represents a failure after $a$ successful
+slots, with $v$ present precisely if writing has begun. For $c_i=0$
+the second sum is empty. Set
+\[
+ A_i=1-\alpha\left(\sum_{a=0}^{k_i-1}x^a+
+                    v\sum_{a=k_i}^{\ell_i-1}x^a\right)
+     =\frac{C+\alpha B_i}{1-x}.
+\]
+The notation $A_i$ here denotes a denominator, while unindexed $A$
+denotes the random attempt count. The joint generating function is
+\begin{equation}\label{eq:transform}
+ G(z,v,u)=x^{\sum_i\ell_i}v^{\#\{i:c_i>0\}}\prod_i A_i^{-1}.
+\end{equation}
+Indeed, the final successful try of each segment contributes its
+exposed length and any mandatory token. Independent failed tries
+form a geometric series. In particular each $A_i^{-1}$ has
+nonnegative coefficients. Reordering whole segments, with their
+save requirements attached, does not affect this law.
+
+\begin{proof}[Proof of Theorem~\ref{th:exchange}]
+A prime indicates the new plan. The successful numerator of
+\eqref{eq:transform} is unchanged. The product $B_a B_b$ is also
+unchanged because the two factors acquire opposite shifts in their
+powers of $x$. Expanding gives
+\[
+ A_a A_b-A'_a A'_b
+ =\frac{C\alpha(1-x^d)}{(1-x)^2}
+   \big[(1-v)(x^{k_b}-x^{k_a-d})+
+             v(x^{\ell_b}-x^{\ell_a-d})\big].
+\]
+In $G'-G$ the right hand side is multiplied by the common numerator,
+the four inverse denominators of the pair and the unchanged inverse
+denominators of the other segments. All have nonnegative coefficients.
+For cumulative probabilities we divide the difference by
+$(1-z)(1-v)(1-u)$. The following factors each have nonnegative
+coefficients:
+\[
+ \frac{1-x^d}{1-x},\quad
+ \frac{x^{k_b}-x^{k_a-d}}{1-x}
+ +\frac{v}{1-v}\frac{x^{\ell_b}-x^{\ell_a-d}}{1-x},
+ \quad \frac{C}{(1-z)(1-u)}.
+\]
+The middle assertion follows from~\eqref{eq:transfer}. For the
+last one, use
+\[
+ \frac{C}{(1-z)(1-u)}
+ =\frac{1}{1-u}+pz\left[\frac{1}{1-z}
+          +\frac{u}{1-u}\frac{1-R(z)}{1-z}\right].
+\]
+The coefficients of $(1-R(z))/(1-z)$ are recovery tail probabilities.
+This proves the required sign for every cumulative coefficient.
+\end{proof}
+
+The result applies to simultaneous upper limits. It does not imply
+an ordering conditional on an exact number of interruptions, or a
+single coupling that decreases every coordinate on every history.
+Taking the interruption limit to infinity gives the two-resource
+claim used for the scheduler.
+
+\subsection{A short list in place of all compositions}
+
+\begin{corollary}\label{cor:tail}
+For fixed $m\ge1$ identical saves, it suffices to choose a final
+useful length $f$. The $m$ saved useful lengths are the two nearest
+integers to $(n-f)/m$ bracketing that number, with their counts
+determined by the sum. If $a$ and $b$ are their minimum and maximum,
+it suffices to retain tails satisfying
+\begin{equation}\label{eq:short}
+ b\le f+1,\qquad f\le a+c+1 .
+\end{equation}
+There are at most $c+2$ possible integer tails for each count.
+\end{corollary}
+
+\begin{proof}
+A difference of at least two between two saved useful lengths
+permits a unit transfer. A saved length exceeding $f+1$ permits a
+transfer to the final segment. A final length exceeding the shortest
+saved exposed length by more than one permits the reverse transfer.
+Each move weakly improves all cumulative probabilities by the theorem
+and strictly decreases the sum of squares of useful lengths. Thus the
+process stops with the stated properties. They imply
+\[
+ \frac{n-m}{m+1}\le f\le\frac{n+m(c+1)}{m+1}.
+\]
+The interval has length $m(c+2)/(m+1)<c+2$, giving the
+bound $c+2$ on the number of integers.
+\end{proof}
+
+For $m=0$ only the final segment exists. Otherwise $m\le
+\min(n-1,b,\lfloor s/c\rfloor)$ under an attempt cap $b$. With $n=90$,
+$c=2$ and at most eight planned saves, there are $78{,}140{,}695{,}261$
+ordered compositions. The short list retains 25 before filtering by
+deadline. One list serves all budgets and all independent recovery
+laws. Selection \emph{within} the list still depends on the contract.
+
+\subsection{Why a single balanced tail can fail}
+
+Take $n=4,c=2,r=0,p=1/5$ and one planned save. For a deadline of
+nine slots, the following probabilities are computed by the exact
+recursion in Section~\ref{sec:prob}.
+\begin{center}
+\begin{tabular}{@{}ccrr@{}}
+\toprule
+Useful lengths & Exposed lengths & One attempt & Two attempts\\
+\midrule
+$1,3$ & $3,3$ & .507511 & .608174\\
+$2,2$ & $4,2$ & .541065 & .574620\\
+$3,1$ & $5,1$ & .507511 & .507511\\
+\bottomrule
+\end{tabular}
+\end{center}
+With one token the first failed save precludes completion. At two
+tokens a retry may fit. Equal exposed times win in the latter
+comparison, while equal useful times win in the former. The two
+conditions in~\eqref{eq:transfer} prevent exchanging one of the
+first two schedules into the other. The theorem leaves exactly the
+ambiguity the example requires.
+
+\subsection{Continuous active time}
+
+The exchange is not an artifact of a slot grid. Suppose interruptions
+are a homogeneous Poisson process of rate $\lambda>0$ in active
+time. Independent identically distributed
+recovery durations have Laplace transform $D(t)$ and are
+independent of that process and one another. The useful and save
+durations are nonnegative real numbers with each useful duration
+positive. There is no exposure during recovery.
+
+\begin{corollary}
+The conclusion of Theorem~\ref{th:exchange} holds with a positive
+real transfer $d$ and every real deadline in this continuous model.
+\end{corollary}
+\begin{proof}
+For a Laplace variable $t>0$ put $w=t+\lambda$,
+$\alpha=\lambda uD(t)$, $C=w-\alpha$, and replace $x^y$ by
+$e^{-wy}$. Integration against the failure density gives
+$A_i=(C+\alpha B_i)/w$. Each inverse denominator is again a sum of
+transforms of nonnegative measures, now indexed by the integer
+marks $v,u$. The pair difference has the same form with $w^2$ for
+$(1-x)^2$. Cumulative time corresponds to division by $t$.
+The two interval factors are positive transforms because
+\[
+ \frac{e^{-wa}-e^{-wb}}{w}=\int_a^b e^{-ty}e^{-\lambda y}\,dy,
+ \qquad 0\le a\le b .
+\]
+For the remaining factor use
+\[
+ \frac{C}{t(1-u)}=
+ \frac{1}{1-u}+\lambda\left(\frac1t+
+                  \frac{u}{1-u}\frac{1-D(t)}{t}\right).
+\]
+The constant term in $t$ represents mass at zero, while
+$(1-D(t))/t$ is the transform of the recovery survival function.
+Products preserve the positive-measure representation by
+convolution. For each pair of marks, uniqueness of Laplace
+transforms identifies the resulting positive measure with the
+difference of cumulative time functions times Lebesgue measure.
+The difference is nonnegative almost everywhere and hence everywhere
+by right continuity.
+\end{proof}
+
+The calculation holds even if the mean recovery time is infinite.
+In continuous time with fixed count, equal saved useful lengths can
+be obtained by successive transfers to their common average. The
+tail must still be optimized. In contrast, all subsequent numerical
+results use the slot model, in which the end of a slot is charged
+even when it fails.
+
+\section{Exact optimization for a finite reservation}\label{sec:prob}
+
+\subsection{A fixed list}
+
+Let $k_i,\ell_i$ be as above with one unsaved tail and $m$ saved
+segments. Subtract the planned work and save time $n+mc$ from the
+deadline and subtract the planned $m$ tokens from the cap. Denote
+the remaining allowances by $a$ for time and $j$ for retries.
+Let $H_i(a,j)$ be the probability of completing the suffix starting
+at segment $i$ under those excess allowances. Negative allowances
+give zero. After the final segment the value is one when the
+allowances are nonnegative. First-step analysis gives
+\begin{equation}\label{eq:fixed}
+ H_i(a,j)=q^{\ell_i}H_{i+1}(a,j)
+ +\sum_{d=1}^{\ell_i}p q^{d-1}
+    H_i(a-d-r,j-\mathbf 1_{\{d>k_i\}}).
+\end{equation}
+For unlimited retries drop the last coordinate. Failure in slot
+$d$ consumes $d+r$ excess slots, even if it was the last slot
+of a write. Success advances to a suffix whose baseline time
+already excludes this segment. A backward sweep over segments
+and a forward sweep over $a$ solve the equations. We maximize
+$H_1(s-mc,b-m)$ over the candidates of Corollary~\ref{cor:tail}.
+A randomized choice made before the run cannot improve a maximum
+of success probabilities.
+
+\subsection{The decision at a restart}
+
+Let $F(n,s,b)$ be the optimal success probability starting at a
+durable state with $n$ useful slots remaining and $n+s$ wall slots.
+Take $F(0,s,b)=1$ for nonnegative allowances and $F=0$ if either
+allowance is negative. For the rest of this section recovery is the
+fixed $r$. At a fresh decision the job may aim for the finish or
+choose $1\le k<n$ useful slots before saving. For a fixed state set
+\[
+ U_i(a)=\sum_{d=1}^{a}p q^{d-1}F(n,s-d-r,b-i),
+ \qquad i\in\{0,1\}.
+\]
+Only terms with $d\le s-r$ can contribute. The completion action
+has value $D_n=q^n+U_0(n)$. The save actions have values
+\begin{equation}\label{eq:adaptive}
+ D_k=q^{k+c}F(n-k,s-c,b-1)+U_0(k)+U_1(k+c)-U_1(k).
+\end{equation}
+They are admitted for $b\ge1,s\ge c$. In particular, a failure
+after $k+1$ slots costs one attempt even though there is no durable
+progress. A successful save consumes $c$ slack while advancing by
+$k$ useful slots.
+
+\begin{theorem}[Feedback optimum]\label{th:feedback}
+For $n>0$ and nonnegative allowances, $F(n,s,b)=\max_k D_k$.
+It suffices to replan at fresh starts. A policy that randomizes or
+uses the entire past cannot improve on this value under independent
+failures.
+\end{theorem}
+\begin{proof}
+On a path without interruptions, a deterministic policy has a
+well-defined first save position, or finishes without saving.
+There is no information arriving within this path except survival.
+After any failure the current progress vanishes, and after any
+successful save all completed work is durable. In both cases the
+future distribution depends only on the fresh state. Conditioning
+on the first failure slot, or on success of the intended segment,
+gives the displayed formulas by induction on remaining time. A
+write with $s<c$ cannot succeed and complete the job. If it fails,
+the time and tokens remaining are no better than those from
+proceeding without that attempted save under the same interruption
+history up to that point. Thus such a write need not be considered.
+Randomized choices average conditional values and cannot improve
+the maximum.
+\end{proof}
+
+The last omission can also be seen by coupling with uninterrupted
+computation until either failure or the finish. If a failure would
+occur during a doomed save after the other process has finished,
+the computation has already won. Otherwise both processes restart
+from the same image, and the computation retains the extra token.
+This argument uses identical hazards on save and compute slots.
+
+\paragraph{Complexity.}
+Computing both prefix arrays at each state costs $O(n+c)$ arithmetic
+operations. All actions are then evaluated in constant work each.
+For maximum work $N$, slack $S$, and cap $B$, the number of arithmetic
+operations is $O((B+1)(S+1)N(N+c))$. The full policy table uses
+$O((B+1)(S+1)N)$ entries. Integer bit cost grows with the deadline.
+We retain the policy so it can be replayed on a different failure
+law without quietly reoptimizing it.
+
+\subsection{Integer arithmetic as a certificate of comparison}
+
+Let $p=P/Q$ and $U=Q-P$. Multiply $F(n,s,b)$ by $Q^{n+s}$.
+An interrupted transition on slot $d$ now has integer multiplier
+$P U^{d-1}Q^r$ on the scaled child. A successful save contributes
+$U^{k+c}$ times the scaled child and an uninterrupted finish
+contributes $U^n Q^s$. The factor $Q^s$ accounts for unused time.
+It cannot be dropped when comparing the finish against a save.
+Equation~\eqref{eq:fixed} similarly uses scale $Q^{a+\sum_{j\ge
+i}\ell_j}$ and terminal value $Q^a$. All comparisons, reported ties,
+and first qualifying deadlines in the slot study are decided by
+integers. Decimal probabilities are for display.
+
+The reference code inspects the finish first and then candidate
+lengths in increasing order, retaining the first maximum. A
+different tie rule may change the number of save attempts, even
+when the primary probability stays the same. A mean token count
+reported below describes this particular optimum.
+
+\section{A hazard ceiling that tolerates dependence}
+
+An interruption rate estimated from a long trace does not rule
+out a period with high conditional risk. There is, however, a
+precise interpretation under which the independent-hazard policy
+is robust. At each exposed slot, after all decisions leading into
+the slot and the full observed history, permit any failure
+probability in $[0,p]$. The choice may depend on the job's actions.
+Recovery and save durations are as before. Assume the controller
+receives no additional predictive signal.
+
+\begin{theorem}[Conditional upper bound]\label{th:robust}
+A policy optimal at independent hazard $p$ by
+Theorem~\ref{th:feedback} attains at least $F(n,s,b)$ under every
+such history-dependent failure law. It is minimax over this class.
+\end{theorem}
+\begin{proof}
+Temporarily allow the controller to discard all unsaved progress
+between any two slots, including during a write. A token already
+spent stays spent. Discarding returns to the current durable state
+without an extra delay. At a fresh state this option cannot raise
+the independent-hazard optimum. Indeed, along a path of successes
+the next event is a durable save, completion, or a planned discard.
+For the first two events the original action representation applies.
+If the next event is a planned discard, every outcome of the attempt
+including an earlier interruption leaves the same durable work
+requirement with weakly less time and no more tokens. By induction
+the continuation values there are ordinary optima and at most
+the original fresh-state optimum. Monotonicity in time and tokens
+holds because any policy can simply ignore extra resources. A
+zero-time discard at a fresh state does nothing and is omitted.
+
+Fix an original maximizing policy. Each interior state reached while
+executing its first segment on successive successful slots has
+positive probability under the independent law. Conditional
+continuation there must also be optimal in the enlarged model.
+A strict improvement would increase the fresh-state value. In
+particular, at any exposed slot the independent continuation value
+$V_+$ after success is at least the continuation value $V_-$ after
+failure. If success leaves volatile progress, discarding it can
+recreate the failed state with at least as much time and the same
+remaining tokens. This also holds inside a write. If success
+commits the save, the new state has less work and the same token
+balance as after failure. To justify the work comparison, a fresh
+job with less work can follow the longer job's policy and finish
+as soon as its own target is reached. If success finishes the job
+then $V_+=1$.
+
+Induction on remaining slots now proves the lower bound for the
+original policy without any voluntary discards. Each conditional
+continuation under the alternative law is at least its independent
+value. At actual conditional hazard $p'\le p$ the value is at least
+\[
+ (1-p')V_++p'V_-\ \ge\ (1-p)V_++pV_-.
+\]
+The independent law with hazard exactly $p$ belongs to the class,
+so no policy can guarantee more.
+\end{proof}
+
+The result permits dependence induced by congestion, job history or
+hidden states only when the conditional ceiling survives that
+conditioning. A low marginal rate alone has no such implication.
+This distinction is material in the sensitivity study. Also,
+a system with interruptions during recovery, partial writes that
+can corrupt the preceding image, or observable changes in hardware
+availability needs additional states.
+
+\section{Probability optimization with a hard guarantee}
+
+A computing service might promise to absorb any one interruption
+and still give a probability estimate when two or more occur.
+A pure worst-case schedule has no preference among plans with
+the same reserve. Conversely, a high probability alone does not
+certify protection against a late interruption.
+
+Write $P_h(n,s,b)$ for the best probability among policies that
+must finish after any $h$ or fewer interruptions, with $P_0=F$.
+Here $P_0$ requires completion on the path with no interruptions.
+Every chosen action of Theorem~\ref{th:feedback} is feasible along
+that path since it spends at most the available slack and advances
+by at least one useful slot. A state with $s<W_h(n,b)$ is infeasible
+and carries no probability value.
+
+\begin{corollary}[Guarded optimization]\label{cor:guard}
+At each feasible state with $h>0$ retain the finish action when
+the first entry of \eqref{eq:dp} is at most $s$. Retain each save action when
+its own cost in~\eqref{eq:dp} is at most $s$. Evaluate these actions
+as in~\eqref{eq:adaptive}, with $P_h$ on success and $P_{h-1}$
+after interruption. This gives $P_h$ exactly.
+\end{corollary}
+\begin{proof}
+Equation~\eqref{eq:dp} identifies the actions for which every
+required continuation is feasible. After a failure the number still
+to be protected against decreases by one. After a successful save
+it is unchanged. Each feasible branch can use its own probability
+optimizer because no probability mass or future write tokens need
+to be transferred across mutually exclusive histories. Backward
+induction gives the stated maximum.
+\end{proof}
+
+An infeasible child must be excluded, even if its occurrence has
+tiny probability. Assigning that child success probability zero
+while retaining the parent would relax the hard guarantee. This
+distinction is tested by a separate recursion that progresses a
+single slot at a time and explicitly marks infeasible outcomes.
+
+
+\section{Probability and reserve on two time grids}
+We separate two experiments. The first, in two-minute slots,
+compares policies under a specific hazard and varies the assumptions.
+The second, in seconds, asks whether an integer quota buys a
+deterministic reserve. Their three-hour useful durations coincide.
+Different costs and objectives preclude direct comparison of their
+reserves.
+
+
+\subsection{What the source data support}
+
+The Llama 3 training report~\cite{llama}, Section 3.3.4, describes
+466 interruptions in 54 days during 405B pretraining. Of these,
+47 were planned and 419 were unexpected. The latter count divided
+by elapsed time gives $419/(54\cdot24)\simeq0.3233$ events per
+hour, or an interval of about 186 minutes. This is an aggregate
+elapsed-time statistic. It does not identify exposure in active
+compute slots, the fraction that required rollback, or any
+conditional upper bound. Planned maintenance should be scheduled
+explicitly when its time is known.
+
+Lao et al.~\cite{train} report a mean restart time of 6.47 minutes
+for an 8,192-GPU production job in their Table 1. A Google Cloud
+engineering report~\cite{cloud} describes a multi-tier system
+with save duration below five minutes at scale. These are different
+systems. They supply orders of magnitude for a scenario study.
+The latter design can use overlapping and replicated storage, which
+our blocking save model does not represent. No cited team reports
+the hypothetical combination of parameters used below.
+
+\begin{table}[ht]
+\centering\small
+\caption{Scenario choices. The right column describes how each
+quantity enters the calculation.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Input & Value & Interpretation\\
+\midrule
+Slot & 2 minutes & Discrete unit of exposure\\
+Useful work $n$ & 90 & 180 useful minutes\\
+Hazard $p$ & $1/96$ & 192 active minutes per interruption in mean\\
+Save $c$ & 2 & Four minutes of blocking service\\
+Recovery $r$ & 3 & Six minutes beyond the failed slot\\
+Attempt cap $b$ & 0 to 8 & Admitted requests, including failures\\
+Slack $s$ & 0 to 60 & Reservation from 180 to 300 minutes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $p=1/96$ the expected number of interruptions in 90 exposed
+slots, if all are executed, is $90/96=0.9375$. The probability of
+finishing in 180 minutes is $(95/96)^{90}=0.389685$ to six decimals.
+A single successful save already consumes four extra minutes.
+No deployment inference follows from choosing this convenient
+rational hazard near an elapsed-time scale.
+
+\subsection{Benchmarks and interpretation}
+
+For an exposed length $\ell$, the expected active time until
+$\ell$ successive successes is $(q^{-\ell}-1)/p$. One can derive
+this by summing the mean duration $\sum_{j=0}^{\ell-1}q^j$ of a
+single try and dividing by its success probability $q^\ell$.
+The mean number of failed tries is $q^{-\ell}-1$. Thus the
+unlimited-retry mean wall time of a fixed list is
+\begin{equation}
+ \E T=(p^{-1}+r)\sum_i(q^{-\ell_i}-1).
+\end{equation}
+An exact minimization across counts gives useful lengths
+$(17,17,18,18,20)$ as one optimum, with mean $112.7772$ slots
+or $225.55$ minutes. We evaluate that particular schedule against
+the finite attempt cap and deadline. Its uncapped mean is used
+for design only. Equal means can give different finite-cap
+probabilities.
+
+\begin{figure}[ht]
+\centering\input{../10-replay-budgets/frontier.tex}
+\caption{Finishing probability versus extra minutes beyond the
+three hours of useful work, with eight write attempts. The mean
+plan needs at least sixteen extra minutes even without failures.
+The fixed and adaptive curves optimize separately at each deadline.
+Lines join adjacent two-minute calculations.}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\caption{Completion probabilities at eight attempts. Free retries
+removes the token charge for a failed save on a fixed list. The
+number of planned saves remains at most eight. The last column
+is the mean number of requests actually issued by the adaptive
+policy up to completion or detected infeasibility.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Minutes & Mean plan & Fixed & Free retries & Adaptive & Attempts\\
+\midrule
+216 & .48847 & .50341 & .50341 & .58574 & 4.30\\
+226 & .59023 & .59023 & .59023 & .74252 & 4.56\\
+228 & .61173 & .61173 & .61173 & .75069 & 4.71\\
+240 & .74898 & .75856 & .75856 & .82296 & 6.36\\
+252 & .81908 & .83338 & .83338 & .89648 & 7.16\\
+264 & .87568 & .90389 & .90389 & .94091 & 7.55\\
+270 & .89935 & .92757 & .92998 & .95532 & 7.70\\
+300 & .96630 & .98289 & .98743 & .99085 & 7.96\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 228 minutes the adaptive plan has a 13.90 percentage point
+advantage over the optimal fixed schedule. Even unlimited failed
+write retries do not close this gap. The relative decrease in
+miss probability is about $35.8\%$. Across the entire 549-cell
+grid the largest absolute advantage is 15.23 percentage points
+at 226 minutes and eight attempts. That larger gain still leaves
+the adaptive chance below three quarters. A procurement decision
+must use the achieved level as well as the improvement.
+
+\subsection{Reading a policy after an interruption}
+
+At 228 minutes and eight attempts, both the optimum without a
+hard guarantee and a one-interruption-protected optimum admit the
+no-failure path $(18,16,14,12,10,8,6,6)$. The optimized controller
+does not insist on this list after a failure. Starting with 24
+slack slots, an interruption in the first computation at slot $d$
+leaves $21-d$ slots of slack and all eight tokens. The first move
+after restart depends on that residual allowance.
+
+\begin{center}
+\begin{tabular}{@{}rrl@{}}
+\toprule
+Failure slot & Residual slack & Subsequent work lengths absent further failure\\
+\midrule
+1 & 20 & $15,13,11,9,7,5,3,27$\\
+4 & 17 & $12,10,8,6,4,50$\\
+10 & 11 & $6,4,80$\\
+14 & 7 & $90$\\
+18 & 3 & $90$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the final two rows the controller tries to finish directly.
+Failure on the last slot of the first save instead leaves just
+one slack slot and seven attempts. A new save cannot fit despite
+the seven remaining opportunities. A count of tokens alone would
+give a misleading signal about what to do.
+
+\subsection{How many minutes should be reserved?}
+
+We invert the success probabilities on the two-minute grid using
+integer comparisons. A dash means the target was not reached by
+300 minutes. It gives no claim of impossibility with a longer
+window.
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Cap & Target & Fixed & Free retries & Adaptive\\
+\midrule
+3 & 75\% & 246 & 244 & 240\\
+3 & 90\% & 298 & 280 & 278\\
+5 & 75\% & 242 & 240 & 230\\
+5 & 90\% & 272 & 266 & 260\\
+5 & 95\% & 290 & 284 & 278\\
+8 & 75\% & 240 & 240 & 228\\
+8 & 90\% & 264 & 264 & 254\\
+8 & 95\% & 280 & 278 & 268\\
+8 & 99\% & --- & --- & 300\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At a $95\%$ target and cap eight, feedback reduces the modeled
+reservation by twelve minutes. For a hypothetical job that occupies
+8,192 devices throughout its reservation this would release
+$8192(12/60)=1{,}638.4$ device-hours of reserved capacity. This
+is a unit conversion. Realized savings could be smaller if placement
+or queue constraints prevent backfilling, or absent if the two
+schedules are assigned the same billing increment. The model does
+not measure hardware throughput, cost, power consumption or the value
+of a failed allocation.
+
+\section{When a hard guarantee changes the choice}
+
+The reserve calculation gives a second interpretation of the same
+device window. The entries below are \emph{slack slots} beyond the
+90 useful slots. Each slot is two minutes. Here the hazard rate is
+irrelevant, since the placement of each permitted interruption may
+be chosen after seeing the plan.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{One failure}&\multicolumn{2}{c}{Two failures}
+&\multicolumn{2}{c}{Three failures}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Cap & Fixed & Adaptive & Fixed & Adaptive & Fixed & Adaptive\\
+\midrule
+0&93&93&186&186&279&279\\
+1&93&50&186&128&279&214\\
+2&51&37&186&88&279&159\\
+3&39&30&100&68&279&119\\
+4&33&27&74&57&149&96\\
+6&30&24&54&46&87&72\\
+8&30&23&48&42&70&62\\
+12&30&23&46&40&60&55\\
+16&30&23&46&40&59&54\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For one failure, a single allowed attempt cuts the adaptive reserve
+by 43 slots. A fixed plan cannot make any use of that token while
+maintaining the guarantee. A failure in the only save would leave
+no way to complete its required retry. For two failures, increasing
+the cap from eight to sixteen cuts the adaptive reserve by only
+two slots. The marginal value of write admission depends on the
+service promise and on how the software handles a failed save.
+
+\begin{figure}[ht]
+\centering\input{../10-replay-budgets/reserve.tex}
+\caption{Extra slots required to survive every placement of two
+interruptions. Admission is measured by attempted writes, successful
+or otherwise. Lines connect integer caps.}
+\end{figure}
+
+At 228 minutes and eight attempts the controller can promise one
+interruption but cannot promise two. At 264 minutes, which gives 42
+slots of slack, two are possible under feedback. The best fixed
+plan requires 48 slots, or 276 minutes. A statement of at least
+$90\%$ success would obscure this difference, since both probability
+optima exceed $90\%$ at 264 minutes.
+
+\subsection{Cost of protecting a named number of events}
+
+There are 249 feasible combinations of slack and cap for one-event
+protection among the 549 modeled configurations. In all 249 the
+best protected probability equals the unconstrained optimum exactly.
+Thus an optimal protected policy exists at each feasible point.
+The calculation does not establish that every optimizer has this
+property or that it holds for other parameters.
+
+For two-event protection there are 66 feasible configurations, 44
+with exact ties. The largest penalty is 0.0549 percentage points,
+at 57 slots of slack and four attempts. There the unrestricted
+optimum is $0.9604723$, with no-failure path
+$(19,19,18,16,18)$. An optimal two-event policy uses
+$(20,20,18,11,21)$ and reaches $0.9599232$. A service requiring
+both $96\%$ success and survival of two failures cannot accept this
+294-minute configuration. The unrestricted probability alone would
+give the opposite decision.
+
+This small difference is not evidence that a hard constraint is
+always inexpensive. The infeasible configurations are absent from
+the penalty comparison. They are exactly the cases in which a
+stronger contract cannot be honored with the available resources.
+
+\section{Which modeling errors can reverse a decision?}
+
+\subsection{Freeze the controller before changing the hazard}
+
+We first hold every decision of the nominal adaptive table fixed
+and change the independent hazard used to evaluate it. This
+experiment asks what would happen if a deployed controller were
+left in place. The calculations count attempted writes up to
+completion or the first moment at which too little time is left.
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{228 minutes}&\multicolumn{2}{c}{270 minutes}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Hazard & Success & Attempts & Success & Attempts\\
+\midrule
+$1/192$&.91656&5.68&.99347&7.93\\
+$1/128$&.83797&5.16&.97947&7.84\\
+$1/96$ &.75069&4.71&.95532&7.70\\
+$1/80$ &.67952&4.39&.92845&7.57\\
+$1/64$ &.57615&3.97&.87655&7.32\\
+$1/48$ &.42352&3.40&.76647&6.85\\
+$1/32$ &.20991&2.60&.51593&5.78\\
+$1/16$ &.01734&1.45&.07835&3.24\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The decline in requests as failure risk rises could look like
+reduced storage demand. It coincides with lost output. Jobs can
+fail before reaching a save or abandon further saves as the window
+shrinks. A dashboard that tracks write pressure without tracking
+completion can misclassify this pattern.
+
+For a concrete distinction between a mean rate and a conditional
+ceiling, draw an unobserved environment once per reservation. Give
+the next potential active slots independent failure probability
+$1/192$ with probability $2/3$, and $1/48$ with probability $1/3$.
+Each prescribed potential active slot has marginal failure probability
+$1/96$. The actual number of active slots can depend on the environment.
+At 270 minutes the success probability of the frozen policy is
+\[
+ \frac23(0.99346598)+\frac13(0.76646641)=0.91779946
+ \quad\text{to displayed precision}.
+\]
+This misses a $95\%$ target that the independent model passes.
+An observed interruption makes the high-hazard environment more
+likely. The conditional ceiling in Theorem~\ref{th:robust} fails.
+A covariance estimate or a pooled rate across runs is not a
+substitute for that hypothesis.
+
+\subsection{Reoptimize after changing blocking service times}
+
+The next experiment allows the scheduler to know the new timing
+parameters and optimize again. At fixed hazard $1/96$ and cap
+eight, these are best achievable probabilities within each policy
+class.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\multicolumn{2}{c}{Minutes}&\multicolumn{2}{c}{228-minute job}
+&\multicolumn{2}{c}{270-minute job}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Save & Recovery & Fixed & Adaptive & Fixed & Adaptive\\
+\midrule
+2 & 6 & .78331 & .83440 & .97580 & .98458\\
+4 & 6 & .61173 & .75069 & .92757 & .95532\\
+6 & 6 & .54054 & .64275 & .85109 & .91224\\
+4 & 0 & .71295 & .83083 & .97407 & .98813\\
+4 & 8 & .58568 & .73548 & .90756 & .94019\\
+4 & 12 & .54460 & .66444 & .85942 & .90788\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The baseline 228-minute optimum exceeds $75\%$ by only 0.0693
+percentage points. Even changing the recovery time from six to
+eight minutes reverses acceptance. Reducing the modeled save from
+four to two minutes raises the fixed probability above the baseline
+adaptive probability. A team comparing controller work with an I/O
+investment should price both alternatives. A faster storage service
+can also change the failure process, so the last comparison holds
+only at the stated hazard.
+
+\section{Computational evidence for the curve}\label{sec:numerics}
+
+\subsection{Rational bounds and analytic checks}
+
+We set $c=1$, $n=L^2$, $L\in\{16,32,64,128\}$, $h=1,\ldots,4$
+and use 29 values $\alpha=j/8$ from $1/2$ to 4. This produces
+464 rows. The two endpoints in \eqref{eq:bracket} are evaluated
+using exact integers and rational error constants. We round the
+lower endpoint down and the upper endpoint up to integer millionths
+in \texttt{enclosures.csv}. The analytic column is available on all
+of the first two curves and on the two outer pieces at higher
+levels. All 348 such evaluations land in the calculated intervals
+up to numerical comparison tolerance. The 116 remaining rows
+contain bounds only. A blank numerical field means the code has
+not supplied an analytic value.
+
+\begin{table}[ht]
+\centering\small
+\caption{A fixed point on the two-interruption curve at
+$\alpha=1.75$. The analytic coefficient is about 2.298405.
+The residual is $V_2(L^2,b)-L\ph_2(1.75)$, in write units.}
+\label{tab:conv}
+\begin{tabular}{rrrrrr}\toprule
+$L$&$b$& $V_2$ & Lower & Upper & Residual\\\midrule
+16&28 &39 &2.166666&2.625000&2.226\\
+32&56 &76 &2.239583&2.468750&2.451\\
+64&112 &149 &2.260416&2.375000&1.902\\
+128&224 &296 &2.278645&2.343750&1.804\\\bottomrule
+\end{tabular}
+\end{table}
+
+The interval in Table~\ref{tab:conv} narrows by a factor of about
+seven when $L$ increases by a factor of eight. The residual itself
+need not be monotone. Across the analytic subset at $L=128$ the
+residual ranges from $-2.0$ to $35.8$ write durations. A bounded
+error can still matter operationally, especially near the smallest
+scaled quotas where the first branch has a large derivative.
+The finite solver is the final arbiter of feasibility.
+
+\begin{table}[ht]
+\centering\small
+\caption{Higher interruption counts at $L=128$. Here only the
+integer comparison is evaluated. The last column reports the
+fixed-list limiting coefficient for the same scaled quota.}
+\label{tab:bounds}
+\begin{tabular}{rrrrrr}\toprule
+$h$&$\alpha$& $V_h$ & Lower & Upper & $\psi_h$\\\midrule
+3&1.50&404&3.094075&3.195313&3.50000\\
+3&2.00&385&2.953450&3.039063&3.46410\\
+3&2.50&383&2.937825&3.023438&3.46410\\
+4&1.50&502&3.813606&3.968750&4.16667\\
+4&2.00&465&3.547981&3.679688&4.00000\\
+4&2.50&458&3.493294&3.617188&4.00000\\
+4&3.00&457&3.493294&3.609375&4.00000\\\bottomrule
+\end{tabular}
+\end{table}
+
+Some comparisons already separate policies. With $h=4$ and
+$\alpha=2$, the upper endpoint 3.679688 is below the fixed limit
+4, while the lower endpoint 3.547981 exceeds the adaptive plateau
+3.529798. Thus at this budget the limiting adaptive reserve is
+strictly between the two benchmarks, with a quantitative separation.
+At $\alpha=3$ the interval contains the plateau. Strictness
+there follows from the characteristic proof, not from the finite
+table. Intersecting any reported interval with $[\beta_h,\infty)$
+is valid and often sharpens its lower edge.
+
+\section{A three-hour reservation with measured storage times}\label{sec:case}
+
+\subsection{Inputs and what they measure}
+
+We use the public MLPerf Storage v3.0 results for four Azure
+Managed Lustre checkpoint configurations \cite{ml,azure}. Each
+contributes one save summary and one load summary. The repository
+snapshot, per-file Git identifiers, paths and selected numeric
+fields are recorded in \texttt{inputs.json}. The benchmark
+documentation describes checkpoint operations and the associated
+storage workload \cite{storage}. These runs supply scales for our
+costs. They contain no observation of this scheduling policy, no
+distribution of interruptions and no estimate of restart queueing
+for the proposed job.
+
+\begin{table}[ht]
+\centering\small
+\caption{Published measurement inputs. Durations are in seconds.
+Size is displayed in GiB following the vendor's convention.
+The source key is \texttt{checkpoint\_size\_GB}. The last label
+is the repository's \texttt{llama3-1t} configuration.}
+\label{tab:profiles}
+\begin{tabular}{lrrrrr}\toprule
+Profile & Result suffix & Size & Save mean & Save SD & Load mean\\\midrule
+8B   &0032&104.70&7.859&0.282&7.099\\
+70B  &0031&911.21&8.647&0.297&7.381\\
+405B &0036&5292.25&11.757&1.501&12.395\\
+1T   &0035&15426.59&24.631&4.074&32.267\\\bottomrule
+\end{tabular}
+\end{table}
+
+Use a one-second slot. The mean scenario takes the ceiling of
+mean save time for $c$. For recovery set $r=120+\lceil\text{mean
+load time}\rceil$. The two minutes represent an assumed protected
+delay for bringing the job back into service. All scenarios assume
+a restart from the initial state costs the same as a restart from
+a checkpoint. The useful duration $n=10800$, interruption counts
+$h=1,2,3$, budgets $0\le b\le100$ and reserves 1260 and 1380
+seconds are design inputs chosen for this study.
+
+Two additional scenarios set $c$ to the ceiling of the mean plus
+two reported standard deviations, or the ceiling of twice the mean,
+leaving $r$ fixed. The first perturbation uses a measured scale of
+variation. It has no assigned percentile. A sample standard
+deviation and a rounded-up mean give no deterministic bound on the
+next operation. Multiplying a mean by two is a stress test with no
+claim to capture the worst observed or future slowdown. The study
+contains $4\cdot3\cdot3\cdot101=3636$ exact scheduling cases.
+
+\subsection{A quota cannot always buy feasibility}
+
+\begin{table}[ht]
+\centering\small
+\caption{Two interruptions, nominal costs. Columns headed by a
+credit count give exact adaptive slack in seconds. $b_*$ is the
+first cap attaining the separately computed unrestricted value.
+The final column gives the best fixed reserve without a cap.}
+\label{tab:nominal}
+\begin{tabular}{lrrrrrrrrr}\toprule
+Profile &$c$&$r$&16&24&32&40& Unrestricted &$b_*$&Fixed\\\midrule
+8B   &8&128&1697&1294&1112&1020&940&71&1096\\
+70B  &9&128&1709&1311&1135&1048&982&68&1147\\
+405B &12&133&1755&1373&1213&1142&1106&60&1296\\
+1T   &25&153&1949&1637&1546&1529&1527&44&1800\\\bottomrule
+\end{tabular}
+\end{table}
+
+The unrestricted column is the first calculation worth making
+when a reservation is nearly full. At the 1T scale a 21-minute
+reserve misses by at least 267 seconds, regardless of the quota.
+At 405B it exceeds the unrestricted minimum by 154 seconds, so a
+quota search is worthwhile. The smallest usable quota is 29.
+Buying all 60 attempts that would attain the minimum would more
+than double the requested count. If the objective is simply to
+meet the modeled deadline those extra 31 permissions have no
+admission value, though they could increase slack against
+unmodeled delay.
+
+For the fixed comparator the unrestricted search can be stopped
+once $mc$ alone exceeds the best available reserve. In all four
+nominal rows the values obtained by $b=100$ are unrestricted.
+For example, for 405B, $m=41$ saves imply
+$L_m=\lceil11292/42\rceil=269$ and
+$41\cdot12+2(269+133)=1296$. Minimizing over $m$ in
+\eqref{eq:list} leaves the same value. The fixed plan is therefore
+36 seconds short of the 21-minute target even with free access to
+additional admissions. This conclusion depends on the requirement
+to keep the fixed list after rollback.
+
+\begin{figure}[ht]
+\centering\input{../11-critical-checkpoints/scenario.tex}
+\caption{The 405B nominal case, two interruptions. The adaptive
+reserve first falls below the 1,260-second line at cap 29. The
+fixed curve never crosses. Line segments join integer observations.
+The small steps near the adaptive minimum are resolved in
+Table~\ref{tab:margin}.}
+\label{fig:case}
+\end{figure}
+
+\subsection{Tracing one decision}\label{sec:trace}
+
+At cap 29 the exact reserve is 1258 seconds. The leading term of
+\eqref{eq:result}, including recovery, is
+\[
+ 266+360\left[\frac{2}{29/30}+\frac{2(29/30)}3\right]
+ \simeq1242.83 .
+\]
+It would overstate the available margin by about 15 seconds.
+The integer optimum starts with 428 useful seconds and a 12-second
+save. If it commits, there are 10372 seconds of work, 28 attempts,
+two possible interruptions and 1248 seconds of remaining slack.
+The new minimum is 1246, and one optimal next segment is 424
+seconds. If the write fails on its last slot, there are still
+10800 seconds of work. The remaining slack is
+$1260-428-12-133=687$ seconds. There is one remaining interruption
+and 28 attempts, giving a minimum of 685 and a first segment of
+540 seconds. Both branches preserve the original two-second margin.
+
+If the failure happens instead at the last compute slot before the
+request, 29 attempts remain and slack is 699. The new reserve is
+679. The extra 18 seconds of margin relative to a last-write failure
+come from avoiding the write cost and retaining a permission.
+A monitor counting only successfully committed files would
+conflate these cases. Their different continuation values are the
+reason for the pathwise definition of the quota.
+
+\begin{table}[ht]
+\centering\small
+\caption{A one-credit difference is not a reliable stopping test.
+Gain is the decrease in adaptive reserve from the preceding cap.
+A negative margin means that some admissible history misses the
+21-minute target. All time columns are seconds.}
+\label{tab:margin}
+\begin{tabular}{rrrrr}\toprule
+Cap & Adaptive & Fixed & Gain & Margin\\\midrule
+23&1404&1524&34&$-144$\\
+24&1373&1494&31&$-113$\\
+28&1277&1402&20&$-17$\\
+29&1258&1386&19&2\\
+30&1241&1370&17&19\\
+32&1213&1346&13&47\\
+40&1142&1300&6&118\\
+48&1115&1296&2&145\\
+56&1107&1296&1&153\\
+59&1107&1296&0&153\\
+60&1106&1296&1&154\\
+61&1106&1296&0&154\\\bottomrule
+\end{tabular}
+\end{table}
+
+A two-second margin would be a fragile basis for operational
+permission. Even with fixed save time, an additional two seconds
+\emph{per recovery} raises the reserve by four seconds and loses
+feasibility at 29. At 30 the same perturbation leaves 15 seconds.
+When a scheduler can obtain permissions in advance, a useful
+quantity is the largest restart delay consistent with the target.
+For $h>0$ it is exactly
+\[
+ r_{\max}=\left\lfloor\frac{s-U_h(n,b)}h\right\rfloor ,
+\]
+provided $s\ge U_h(n,b)$. At caps 29 and 30 this gives 134 and
+142 seconds respectively. A change in write cost instead requires
+recomputing the policy.
+
+\subsection{Sensitivity to write duration and fault count}
+
+\begin{table}[ht]
+\centering\small
+\caption{Minimum attempts required at each deadline under two
+interruptions. The dash denotes infeasibility even with unlimited
+attempts, checked against the uncapped recurrence. The final column
+gives the minimum possible seconds of slack under that scenario.}
+\label{tab:stress}
+\begin{tabular}{llrrrr}\toprule
+Profile & Save assumption & $c$ & 21 min & 23 min & Minimum\\\midrule
+8B & Mean &8&26&22&940\\
+   & Mean $+2$ SD &9&26&22&982\\
+   & Twice mean &16&37&27&1228\\\midrule
+70B & Mean &9&26&22&982\\
+    & Mean $+2$ SD &10&27&23&1022\\
+    & Twice mean &18&---&29&1289\\\midrule
+405B & Mean &12&29&24&1106\\
+     & Mean $+2$ SD &15&35&26&1207\\
+     & Twice mean &24&---&---&1462\\\midrule
+1T & Mean &25&---&---&1527\\
+   & Mean $+2$ SD &33&---&---&1714\\
+   & Twice mean &50&---&---&2050\\\bottomrule
+\end{tabular}
+\end{table}
+
+The thresholds in Table~\ref{tab:stress} separate two operational
+questions. With 405B and a three-second increase in save duration,
+six additional permissions suffice at 21 minutes. At twice the
+reported mean no quota works even at 23 minutes. The useful intervention
+then has to alter a time cost, the reservation, the useful workload
+or the promised number of recoveries. A decision based only on
+average storage throughput would miss the change in feasibility.
+
+For the same nominal 405B costs, changing $h$ from one to two to
+three changes the unrestricted reserve from 648 to 1106 to 1493
+seconds. At a fixed 24 attempts the corresponding values are 721,
+1373 and 2037. The third interruption costs an additional 387 seconds
+without a cap but 664 seconds with that quota. Using a fixed
+restart surcharge per extra interruption misses the extra pressure
+on the remaining writes. In particular a job admitted for two
+failures should be reconsidered if the service contract changes
+to three.
+
+\subsection{What is being purchased}
+
+For a full image of about 5292 GiB, multiplying 29 by the image
+size gives about 150 TiB of logical data under a convention that
+charges every request as a full write. The 60-credit comparison
+is about 310 TiB. These are reservation envelopes only. An actual
+attempt may stop early, a storage stack may deduplicate blocks,
+and a service can bill replicated bytes or operations under entirely
+different rules. A credit is also distinct from the number of
+simultaneously occupied checkpoint slots. Two alternating slots
+can issue many writes. The code reports the simple product so that
+the accounting assumption is visible.
+
+If a system can guarantee per-operation upper bounds rather than
+means, executing a policy computed at those upper bounds gives a
+conservative time guarantee under the same interruption model.
+One proof couples each shorter successful or failed operation to
+its budgeted counterpart and carries unused time forward. A
+checkpoint that can be declared successful before durability or
+a shared service that queues a write for an unbounded time breaks
+that coupling. So does a restart that is itself interruptible under
+a different accounting rule.
+
+\section{Prior work and the scope of the claim}\label{sec:prior}
+
+\subsection{First comparison with fault-tolerant scheduling}
+
+Periodic checkpoint spacing on a square-root scale predates this
+study. Bettati, Bowen and Chung \cite{bettati} analyze bounded
+faults in imprecise computation. Zhang, Chakrabarty and Swaminathan
+\cite{iccad} derive a tradeoff between checkpointing and recovery
+for embedded tasks. Zhang and Chakrabarty \cite{date04} include
+failures during checkpointing. In their equal useful interval
+calculation the time for $m$ saves and $h$ failures contains the
+terms $mc+h(c+r)+hn/(m+1)$ beyond useful work in our notation.
+Optimizing over a real number of saves gives the familiar
+$\sqrt{hn/c}-1$. The fixed scaling comparison in
+Lemma~\ref{lem:fixed} is a consequence of that tradeoff once a
+cap is imposed, with a small correction for the exposed tail.
+
+Adaptation also has precedents. Zhang and Chakrabarty \cite{date03}
+update the remaining fault count at rollback. Melhem, Moss\'e and
+Elnozahy \cite{melhem} equalize deadline constraints in the presence
+of variable execution speed. Their analysis already gives decreasing
+segments in relevant cases. Our fixed-list comparison isolates
+the price of a literal commitment to future saves. It gives no
+ranking against all feedback policies in those papers.
+
+\subsection{Second comparison with other uses of a checkpoint budget}
+
+The word budget denotes different resources in adjacent work.
+Bringmann and coauthors \cite{online} study a bound on simultaneously
+retained checkpoints for an online horizon. Stumm and Walther
+\cite{adjoint} study planned recomputation for adjoints. Discarding
+a snapshot can restore a storage slot but cannot undo an attempted
+write in the present model. Bruno and Coffman \cite{bruno} optimize
+a probability of finishing with two processors subject to failures.
+A count of interruptions appears in that problem, but a probability
+criterion and a pathwise reserve order policies differently.
+
+\subsection{Expected work and deadline reliability}
+
+Work on checkpoint placement has long distinguished performance
+criteria~\cite{krishna}. Bougeret et al.~\cite{bou} prove periodic
+optimality for expected execution time under exponential failures
+in their setting. Ryu and Park~\cite{ryu} analyze deadline reliability
+with online fault detection and equidistant checkpoints. Bettati,
+Bowen and Chung~\cite{bettati} allocate recovery time to tolerate
+a fixed number of failures in a real-time model. These results
+motivate the three baselines in the probability study.
+
+Benoit et al.~\cite{benoit} study a reservation of fixed length.
+They develop both scheduling heuristics and a discretized dynamic
+program for maximizing expected completed work. Their objective
+can reward a large partial result, while the indicator of finishing
+a specified target has a discontinuity there. Our model also
+counts save attempts lost to failures during the write itself.
+
+
+\subsection{What the present combination adds}
+Benoit et al.~\cite{multi} study multiple checkpoint levels with
+distinct costs and failure types. Khan et al.~\cite{khan} study
+recovery I/O for erasure-coded storage. We adopt neither a new
+storage code nor a new encryption algorithm. The layout calculation
+asks how the write cost paid now and the restore cost of a prior
+commit jointly determine feasibility under an attempt cap.
+The rank bound in Theorem~\ref{th:ranktwo} follows from separability.
+Its scheduling content is that independently chosen column minima
+can all be realized by positive integer segments and that their sum
+can otherwise overstate feasibility. The reserve-indexed solver also
+gives a second computational route to the critical comparisons.
+
+The earlier drafts \cite{ten,eleven} supply the probability ordering,
+the critical curve and the one-layout work-indexed method.
+Our two literature passes did not establish priority for any result.
+The review record identifies close comparisons and the assumptions
+that differ.
+\section{Limits and next experiments}
+
+Three features of a deployment can change the optimal action.
+First, the value of durable progress may change when writes are
+incremental. The cost of a save could depend on the useful interval
+since the last commit, and the restoration time could depend on
+the length of a chain of deltas. In that case subtracting $hr$
+and using the same failure continuation at every work level would
+require a new state description.
+
+Second, the workload may lose an unpredictable amount of useful
+time even on a successful segment. Work measured in training
+steps need not have fixed duration in seconds. A service can
+calibrate a conservative time grid with instrumented segment and
+barrier times. That calibration should include concurrent writes,
+checkpoint validation and restart initialization. The public
+storage summaries only exercise the storage part of that chain.
+
+Third, the count $h$ must come from a service objective. A scheduler
+can evaluate several values, but a worst-case bound conditional on
+$h$ says nothing about how often that condition will hold. A rare
+shared outage can violate several modeling assumptions at once.
+A useful field test would record request starts, durable completions,
+partial attempts, initialization time, preemptions and final useful
+work on the same clock. Replay held-out event histories against
+the fixed and adaptive schedules under a common interruption rule,
+and separately measure whether the assumed component bounds held.
+Such an evaluation would distinguish a failure of the policy logic
+from a failure of its timing contract.
+
+For the mathematical model, an open finite question is to determine
+a closed formula for the first cap at which the optimum is attained exactly, including
+the effect of integer ties. Corollary~\ref{cor:loss} controls bounded
+loss at a growing distance below the limiting threshold. Resolving
+exact equality would need finer information than the comparison's
+constant error. Another question is the behavior when the interruption
+count grows with work. Both error allowances and the plateau move
+with $h$, so the fixed-$h$ proof does not justify such an extrapolation.
+
+
+\section{Conclusion}
+The deadline, the unit charged for a write and the identity of the
+last durable image determine three distinct parts of an admission
+decision. For a single layout, the critical curve estimates how
+a growing quota substitutes for extra time. Use an exact integer
+sweep for small decisions, especially on the flat part of the curve.
+The inverse sweep shows why fixing additional time and fixing wall
+time can give different answers about one extra credit. A probability
+objective can then be imposed on the feasible policy set.
+
+For encrypted images the design decision begins with a supported,
+authorized restore. Certify the storage rank under the expected
+erasures, account for key and manifest readiness, and time the
+entire transaction. Where one interruption is promised, the
+two-column factorization gives a short certificate under the spread
+condition. Else retain the previous layout as a state. The measured
+example gives little reason to switch layouts for small margins until
+the timing assumptions themselves are well supported.
+\clearpage
+\appendix
+\section{Reproduction and units}
+
+The sibling directory \texttt{11-critical-checkpoints} contains \texttt{checkpoint.py}, the streaming
+integer solver, \texttt{plan.py}, a state-specific command-line tool,
+and \texttt{study.py}, which regenerates the two vector figures and
+four CSV files. Use Python 3.11 or later in normal mode, from the
+sibling directory. No network access or external numerical package
+is required for these commands.
+\begin{verbatim}
+python3 -B audit.py
+python3 -B test_plan.py
+python3 -B study.py --check
+python3 -B plan.py 10800 12 2 29 133 1260
+\end{verbatim}
+The six positional arguments are useful slots, save length, maximum
+remaining interruptions, available starts, recovery duration and
+slack beyond useful work. The field \texttt{first\_feasible\_cap}
+is null when the supplied budget is insufficient. The fields for
+success and latest failure give inputs for a continuation calculation
+when relevant. The solver makes no requests to a job scheduler.
+
+In \texttt{enclosures.csv} the scaled budget is \texttt{alpha}.
+Divide the two integer endpoint columns by one million to compare
+them with the analytic coefficient. The residual is in normalized
+write durations. In \texttt{scenarios.csv} the reserves and gains
+are in seconds, including protected recovery where appropriate.
+The last column multiplies image size by the quota. It is independent
+of the number of successful writes on a realized trajectory. The
+input measurements and a script to compare them with the eight
+original summaries are included separately. Refer to the directory
+guide for the exact revision.
+
+\paragraph{Probability and layout checks.}
+From the sibling directory \texttt{10-replay-budgets}, run
+\texttt{python3 -B audit.py} and \texttt{python3 -B study.py --check}.
+Return to
+\texttt{10-11-checkpoint-recovery} for the following.
+\begin{verbatim}
+python3 -B independent.py
+python3 -B layouts.py --check
+\end{verbatim}
+The second command checks the row-arrival criterion against explicit
+erasure enumeration in 2,430 cases, the layout solver against
+3,456 games of individual slots, and both sides of 42,000 one-fault
+capacity thresholds. It regenerates 180 comparisons using the
+original nanosecond observations. To collect a separate sample in an
+environment with \texttt{cryptography}, run
+\texttt{python3 -B measure.py fresh.csv}. The file must be new.
+Exact timing replication is not expected.
+\paragraph{Earlier probability checks.}
+A slot-level recursion retains volatile progress and partially
+completed saves, allowing the next decision after each successful
+compute slot. It checks the segment recursion, a worst conditional
+hazard chosen separately at every slot, and the feasibility flags
+for protected schedules. An exhaustive test over all $2^{11}$
+binary weather sequences for each composition of four work slots
+checks the write charge and completion boundary without a renewal
+formula. The weather slots during recovery are ignored. A separate
+forward calculation uses random recovery times of zero and two
+slots, unequal save lengths and explicit interruption counts to
+check the three-coordinate exchange inequality on a finite grid.
+
+Other checks enumerate small compositions, compare the first-order
+enclosure to exact finite reserves, and derive the one-interruption
+reserve from the capacity formula independently. The probability
+script follows the saved controller under its own nominal law at
+all 549 grid points and checks exact agreement with the maximizing
+recursion. These checks address implementation error. They cannot
+validate a physical hazard model or replace proof review.
+
+\paragraph{Status and attribution.}
+This is an AI-assisted working paper pending author and external
+review. ChatGPT assisted with literature review, derivations, code
+and drafting. A separate AI review and separately implemented
+calculations are described in \texttt{AUDIT.md}. They do not
+constitute formal proof certification or independent human peer
+review. The local measurements are distinct from the published
+storage summaries. No training cluster or remote key service
+was instrumented.
+\begin{thebibliography}{99}\small
+\bibitem{note} Claude, Anthropic.
+\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000162-ram-time-in-less-space/README.md}{Random-access time $t$ fits in space about $t^{2/3}$}.
+Note 162, revision \texttt{a9d52cd}.
+
+\bibitem{ten} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/3bc87d80741e404b0f57c840172667799e7039c0/math-notes-review/10-replay-budgets/main.pdf}{Checkpointing Under Deadlines and Write Budgets}.
+Mathematics working paper 10, 2026, Sections 6--7.
+
+
+\bibitem{eleven} E. Uribe.
+\href{https://github.com/edgaruribe369/ntt-conformance-results/blob/a19e0b6026988c8b85bcf8bbaaf47c3a41e18946/math-notes-review/11-critical-checkpoints/main.pdf}{The Critical Write Budget for Checkpoint Recovery}.
+Mathematics working paper 11, 2026.
+\bibitem{krishna} C. M. Krishna, K. G. Shin and Y.-H. Lee.
+\href{https://rtcl.eecs.umich.edu/rtclweb/assets/publications/1984/commacm84-krishna.pdf}{Optimization criteria for checkpoint placement}.
+\emph{Communications of the ACM}, 1984.
+
+\bibitem{bou} M. Bougeret, H. Casanova, M. Rabie, Y. Robert and
+F. Vivien. \href{https://www.lirmm.fr/~bougeret/publis/sc2011.pdf}{Checkpointing strategies for parallel jobs}.
+SC, 2011.
+
+\bibitem{ryu} S.-M. Ryu and D.-J. Park.
+\href{https://opendl.ifip-tc6.org/db/conf/euc/euc2005/RyuP05.pdf}{Checkpointing for the reliability of real-time systems with on-line fault detection}.
+EUC, 2005.
+
+\bibitem{bettati} R. Bettati, N. S. Bowen and J.-Y. Chung.
+\href{https://people.engr.tamu.edu/bettati/Papers/rtss92.pdf}{Checkpointing imprecise computation}.
+IEEE Workshop on Imprecise and Approximate Computation, 1992,
+45--49.
+
+\bibitem{benoit} A. Benoit, L. Perotin, Y. Robert and F. Vivien.
+\href{https://conferences.computer.org/sc-wpub/pdfs/SC-W2024-6oZmigAQfgJ1GhPL0yE3pS/555400a508/555400a508.pdf}{Checkpointing strategies for a fixed-length execution}.
+SC Workshops, 2024.
+
+\bibitem{llama} A. Dubey et al.
+\href{https://arxiv.org/abs/2407.21783}{The Llama 3 herd of models}.
+2024, Section 3.3.4 and Table 5.
+
+\bibitem{train} C. Lao et al.
+\href{https://www.usenix.org/conference/osdi26/presentation/lao}{TrainMover: An interruption-resilient runtime for ML training}.
+USENIX OSDI, 2026, Table 1.
+
+\bibitem{cloud} Google Cloud.
+\href{https://cloud.google.com/blog/products/ai-machine-learning/using-multi-tier-checkpointing-for-large-ai-training-jobs}{Using multi-tier checkpointing for large AI training jobs}.
+Engineering report, 16 June 2025.
+\bibitem{iccad} Y. Zhang, K. Chakrabarty and V. Swaminathan.
+\href{https://cecs.uci.edu/~papers/compendium94-03/papers/2003/iccad03/pdffiles/03c_4.pdf}{Energy-Aware Fault Tolerance in Fixed-Priority Real-Time Embedded Systems}.
+ICCAD, 2003.
+
+\bibitem{date04} Y. Zhang and K. Chakrabarty.
+\href{https://doi.org/10.1109/DATE.2004.1269050}{Task Feasibility Analysis and Dynamic Voltage Scaling in Fault-Tolerant Real-Time Embedded Systems}.
+DATE, 2004.
+
+\bibitem{date03} Y. Zhang and K. Chakrabarty.
+\href{https://doi.org/10.1109/DATE.2003.1253723}{Energy-Aware Adaptive Checkpointing in Embedded Real-Time Systems}.
+DATE, 2003.
+
+\bibitem{melhem} R. Melhem, D. Moss\'e and E. Elnozahy.
+\href{https://doi.org/10.1109/TC.2004.1261830}{The Interplay of Power Management and Fault Recovery in Real-Time Systems}.
+IEEE Transactions on Computers 53(2), 217--231, 2004.
+
+\bibitem{online} K. Bringmann et al.
+\href{https://arxiv.org/abs/1302.4216}{Online Checkpointing with Improved Worst-Case Guarantees}.
+arXiv:1302.4216, 2013.
+
+\bibitem{adjoint} P. Stumm and A. Walther.
+\href{https://doi.org/10.1137/080742439}{New Algorithms for Optimal Online Checkpointing}.
+SIAM Journal on Scientific Computing, 2010.
+
+\bibitem{bruno} J. Bruno and E. G. Coffman, Jr.
+\href{https://www.ee.columbia.edu/~egc/webpapers/optimal.pdf}{Optimal Fault-Tolerant Computing on Two Parallel Processors}.
+Manuscript dated 10 October 1994.
+
+\bibitem{ml} MLCommons.
+\href{https://github.com/mlcommons/storage_results_v3.0/tree/802035fe65807570121b78b2ced45582326bb63d/closed/Azure/results}{MLPerf Storage v3.0, closed Azure checkpointing results}.
+Public summaries, revision \texttt{802035f}.
+
+\bibitem{azure} Microsoft Learn.
+\href{https://learn.microsoft.com/en-us/azure/azure-managed-lustre/mlperf-storage-v3-results}{Azure Managed Lustre MLPerf Storage v3.0 results}.
+Vendor description of checkpoint workloads and measurements.
+
+\bibitem{storage} MLCommons.
+\href{https://mlcommons.org/2025/08/storage-2-checkpointing/}{MLPerf Storage 2.0 checkpointing overview}.
+2025. Background on the benchmark workload.
+
+\bibitem{multi} A. Benoit, A. Cavelan, V. Le F\`evre, Y. Robert and H. Sun.
+\href{https://icl.utk.edu/files/publications/2017/icl-utk-956-2017.pdf}{Towards Optimal Multi-Level Checkpointing}. Inria RR-8930, 2016.
+
+\bibitem{khan} O. Khan, R. Burns, J. S. Plank, W. Pierce and C. Huang.
+\href{https://web.eecs.utk.edu/~jplank/plank/papers/FAST-2012.pdf}{Rethinking Erasure Codes for Cloud File Systems}. FAST, 2012.
+
+\bibitem{monge} J. Erickson. \href{https://jeffe.cs.illinois.edu/teaching/comptop/2020/notes/15-shortest-paths.html}{Shortest paths}. Computational Topology lecture notes, section on Monge arrays, 2020.
+
+\bibitem{aead} PyCA. \href{https://cryptography.io/en/latest/hazmat/primitives/aead/}{Authenticated encryption}. AESGCM interface, online documentation.
+\end{thebibliography}
+\end{document}

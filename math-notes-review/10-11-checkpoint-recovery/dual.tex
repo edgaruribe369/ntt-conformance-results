@@ -1,0 +1,136 @@
+\section{How much work fits in the reservation?}\label{sec:inverse-discrete}
+
+A scheduler might offer each job twenty-one minutes of extra time
+and ask for the largest useful target compatible with that offer.
+A different question arises when the entire reservation is fixed.
+Both admit an exact inverse computation that avoids tabulating the
+work horizon.
+
+\subsection{An integer capacity indexed by slack}
+
+Write $v$ for the extra slots left after subtracting $hr$. For
+$v\ge0$ define
+\[
+ \mathcal N_{h,b}(v)=\sup\big(\{0\}\cup
+  \{n\in\mathbb N_{>0}: W_h(n,b)\le hr+v\}\big).
+\]
+At $h=0$ this is $+\infty$. For positive $h$ it is finite.
+Indeed, on a path with no interruptions there are at most $b+1$
+useful segments. Interrupting the last exposed slot of any one of
+them forces replay of that segment. The adversary can still arrange
+the other $h-1$ restorations by interrupting the remaining work.
+Thus each useful segment has length at most $v$ and
+$\mathcal N_{h,b}(v)\le(b+1)v$. An actual allowance below $hr$
+cannot protect positive work. At zero credits
+$\mathcal N_{h,0}(v)=\lfloor v/h\rfloor$ for $h>0$.
+
+For a nondecreasing row $G$ on the nonnegative integers define
+\begin{equation}\label{eq:dual-split}
+ \mathcal M(G;z,m)=\max_{0\le u\le m}\min\{z-u,G(u)\},
+ \qquad 0\le m\le z.
+\end{equation}
+All indices and finite values here are integers. The split $u$
+sets aside slack for the continuation after a failure.
+
+\begin{theorem}[Inverse reserve recursion]\label{th:dual-sweep}
+For $h,b\ge1$ put $x=v-c$. Then
+\begin{align}
+ D &=\mathcal M(\mathcal N_{h-1,b};v,v),\nonumber\\
+ E &=
+ \begin{cases}
+  \mathcal M(\mathcal N_{h-1,b-1};x+\mathcal N_{h,b-1}(x),x-1),
+       & x\ge1,\\
+  0, & x<1,
+ \end{cases}\nonumber\\
+ \mathcal N_{h,b}(v)&=\max\{D,E\}.\label{eq:dual-rec}
+\end{align}
+Through net slack $V$, fault count $h$ and credit count $b$, these
+values can be streamed in $O((V+1)h(b+1))$ integer operations and
+$O((V+1)h)$ working storage for $h\ge1$.
+\end{theorem}
+
+\begin{proof}
+Feasibility is downward closed in work by the work monotonicity
+in Section~\ref{sec:bellman}. If the controller first tries to
+finish, a failure on the last slot requires $n$ units of replay
+and leaves the entire target at level $h-1$. Hence
+$n\le v-u$ and $n\le\mathcal N_{h-1,b}(u)$ for some $0\le u\le v$.
+This is precisely the direct capacity $D$.
+
+For a first save, both outcomes pay $c$ and spend one credit.
+Set $k=x-u$ for the useful length before the save. A failure on
+the last write slot requires $k$ slots of replay and leaves $u$
+for the full job at level $h-1$. A successful save leaves $x$
+for the shortened job at level $h$. Consequently
+\[
+ n\le\min\{x-u+\mathcal N_{h,b-1}(x),\ \mathcal N_{h-1,b-1}(u)\},
+ \qquad 0\le u\le x-1.
+\]
+For $n>k$ these conditions suffice by~\eqref{eq:dp}. If $n\le k$,
+attempting to finish directly works with the same $u$ because
+$n+u\le x\le v$ and the controller retains one more credit.
+Thus the unfiltered maximum $E$ is valid inside $\max\{D,E\}$
+even when no nonempty suffix remains. No save is feasible for $x<1$.
+
+For~\eqref{eq:dual-split} take the first $u\le m$ with
+$u+G(u)\ge z$. If none exists, $G(m)$ is optimal. Otherwise
+$z-u$ is optimal. To its right the first argument cannot improve.
+To its left every value is at most $G(u-1)\le z-u$ when $u>0$,
+using integrality. Both $z$ and $m$ in each sweep are
+nondecreasing in $v$. Each crossing pointer therefore advances at
+most $V+1$ times across a row, including the position just beyond
+the last legal index. Fill interruption levels in increasing order
+within each credit layer and keep just two layers. The resulting
+cost counts arithmetic operations. A long row still incurs a cost
+proportional to its numerical length.
+\end{proof}
+
+For an absolute reservation $T$ let $L=T-hr\ge0$.
+An allocation of $u$ net slack leaves at most $L-u$ useful
+slots. The greatest target is
+$\mathcal M(\mathcal N_{h,b};L,L)$. Start the inverse sweep at
+$V=1$ and double until $V+\mathcal N_{h,b}(V)\ge L$, clipping at
+$L$ and returning zero immediately when $L=0$. If the first
+crossing is $u_*$, the sum of all row lengths at a given level and
+cap is $O(1+u_*)$ by geometric growth. In the critical regime
+with fixed $h\ge1,c,r$ and $b$ proportional to $\sqrt T$, the
+required slack is $O(\sqrt T)$ by applying Theorem~\ref{th:main}
+at work $T$ and using monotonicity for smaller jobs. The inverse
+sweep therefore uses $O(T)$ arithmetic operations for this query.
+The work-indexed sweep to $T$ and the same credit cap uses
+$O(T^{3/2})$. These are bounds for the two stated algorithms.
+
+\subsection{An admission decision in both units}
+
+Consider the modeled 405B costs in Section~\ref{sec:case}, with
+$c=12$, $r=133$ and two interruptions. The entries below are
+maximum useful seconds. The first three rows permit total elapsed
+time to grow with the workload. The last row holds total time fixed.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Allowance & 28 attempts & 29 attempts & 30 attempts & 60 attempts\\\midrule
+1,257 extra seconds &10,532&10,791&11,041&14,946\\
+1,258 extra seconds &10,542&10,801&11,052&14,978\\
+1,260 extra seconds &10,570&10,830&11,082&15,036\\
+12,060 total seconds &10,784&10,801&10,817&10,948\\\bottomrule
+\end{tabular}
+\end{center}
+The 29th credit buys 260 useful seconds under the fixed-slack
+contract and only 17 under the total-time contract. A target of
+10,800 seconds crosses the admission threshold in both cases.
+The first two rows separately certify its exact minimum slack at
+29 credits. The calculation maximizes a guaranteed target.
+Expected-work criteria can also value partial completion, as in
+\cite{benoit,bou}. These calculations do not predict the additional
+training throughput of a production cluster.
+
+The accompanying \texttt{independent.py} imports neither earlier
+solver. Its inverse sweep checks both sides of 1,392 integer
+minima in the 464 curve enclosures and checks 7,272 binary
+decisions from 3,636 scenarios at two allowances. A second calculation
+works backwards across volatile progress, counting accepted words
+of slot outcomes. It recovers all 549 adaptive and 315 guarded
+probability numerators on the reported grid. The audit record
+describes numerical checks of the characteristic and the limits of
+these comparisons.
+

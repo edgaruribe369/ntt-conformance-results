@@ -4,7 +4,7 @@
 \geometry{left=1.04in,right=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=16pt,footskip=27pt}
 \definecolor{ink}{HTML}{214C64}
 \usepackage[unicode,hidelinks,bookmarksopen=true]{hyperref}
-\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={The Cost of Retiring Encryption Keys on Time},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, key lifecycle management, robust scheduling, encrypted archives, advance information},pdfsubject={Exact work bounds for recoverable archives under uncertain service}}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,pdftitle={The Cost of Retiring Encryption Keys on Time},pdfauthor={Edgar Uribe},pdfkeywords={Edgar Uribe, key lifecycle management, robust scheduling, encrypted archives, integer optimization},pdfsubject={Recurring renewals and exact capacity certificates for mixed deadlines}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\itshape The cost of retiring encryption keys on time}
 \fancyhead[R]{\small Edgar Uribe}
@@ -28,11 +28,11 @@
 \vspace{13pt}
 {\LARGE\bfseries The Cost of Retiring Encryption Keys on Time\par}
 \vspace{7pt}
-{\large Exact work bounds for recoverable archives under uncertain service\par}
+{\large Recurring renewals and exact capacity certificates for mixed deadlines\par}
 \vspace{11pt}
 {\large \href{https://github.com/edgaruribe369}{Edgar Uribe}\par}
 \vspace{3pt}
-{\small Working paper $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/13-key-retirement}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Key-Retirement.bib}{BibTeX}}
+{\small Working paper 13 $\cdot$ Revised edition $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/tree/main/math-notes-review/13-key-retirement}{Code and tests} $\cdot$ \href{https://github.com/edgaruribe369/ntt-conformance-results/blob/main/papers/cite/Key-Retirement.bib}{BibTeX}}
 \end{center}
 
 
@@ -55,11 +55,18 @@ A finite computation shows when that threshold still leaves a
 positive bill. On a calendar with 250 scheduled service days,
 two additional shifts suffice for a modeled 480,000-record cohort
 that fails the original contract despite ample annual capacity.
-The tests use integer service counts and require no key material.
+A difference-constraint formulation verifies causal decisions on
+finite disclosure trees. For a separate one-time migration with
+mixed deadlines, we prove exact prices for prebooked and movable
+protected service. A 1,792-record example needs 608 fixed positions
+or 224 movable credits. We also measure 40,960 local envelope
+replacements and authenticated restores. The results identify
+verification as a material part of the service cost and leave the
+guaranteed production rate an open measurement question.
 \end{abstract}
 
 \noindent\textbf{Keywords.} Key lifecycle management, recoverability,
-robust scheduling, advance information, finite-horizon optimization.
+robust scheduling, total unimodularity, advance information.
 
 \section{Rotation, retirement and the work between them}
 
@@ -132,7 +139,9 @@ capacity and a separate total-work constraint. In particular, a
 failed attempt can use real resources without contributing any
 of the work counted here.
 
-The paper makes four claims under the model below.
+We distinguish recurring renewals from a one-time migration.
+The first four results address recurring service. The final
+comparison concerns the purchase of standby service.
 \begin{enumerate}
 \item A single rolling capacity test is necessary and sufficient
 for robust coverage. It gives a local certificate for a bad plan.
@@ -146,6 +155,9 @@ threshold that depends on utilization.
 \item A finite dynamic program computes the cost of a specified
 notice contract. A separate planning calculation finds the minimum
 added service needed to repair a broad class of calendars.
+\item For different fixed deadlines, we give exact certificates
+for two standby contracts. The ratio of their capacity costs
+can grow without bound even with one allowed outage.
 \end{enumerate}
 
 Parts of this argument use classical interval covering, repeated
@@ -1301,6 +1313,446 @@ periods and by withholding credit for unverifiable commits. The
 appropriate loss model must come from a documented service
 assumption or an explicit planning exercise.
 
+\section{Integer certificates for uncertain service}\label{sec:matrix}
+
+Two operators can agree on the number of visits an archive
+requires and disagree on how much standby capacity to buy. The
+difference may be contractual. A technician booked for Tuesday
+may be unavailable on Friday. A pool of service credits can move
+between days if the service accepts requests on the same date.
+Both arrangements are useful only if they still work during the
+specified outages. We first isolate where integrality comes from
+in the recurring model. Then we compare these contracts for a
+single migration with different deadlines.
+
+\subsection{A second derivation of the least recurring policy}
+
+Suppose a finite set of service calendars is given. Histories may
+include correlated losses, partial reductions or a known shutdown.
+The operator remembers all disclosures. Every decision uses the
+information available immediately before that decision, including
+the current usable capacity. Represent equal observation histories
+by a common node, with root $o$ immediately before any information
+arrives. All nodes in a path represent successive dates, and paths
+split when the operator can distinguish them. At a node $v$ write
+$p(v)$ for the parent and $p^L(v)$ for its ancestor $L$ dates earlier,
+when defined. Write $b_v$ for observable capacity. Let $x_v$ be total
+completed renewals through this decision.
+
+\begin{theorem}[Integral information constraints]\label{th:matrix}
+For the synchronized cohort with a finite disclosure tree and
+nonnegative integer capacities $b_v$,
+a causal policy exists precisely when the following real-valued
+system is feasible.
+\begin{equation}\label{eq:matrix}
+\begin{split}
+ x_o&=0,\qquad 0\le x_v-x_{p(v)}\le \min(N,b_v),\\
+ x_v-x_{p^L(v)}&\ge N \qquad\text{at depths at least } L .
+\end{split}
+\end{equation}
+For integer capacities every vertex is integral. When feasible,
+the system has a simultaneous least solution. It yields a causal
+policy minimizing cumulative work at every observation node.
+\end{theorem}
+
+\begin{proof}
+Any feasible policy gives these inequalities by counting. Conversely,
+an integer solution specifies a legal batch at each node. Continue
+the cyclic assignment of Lemma~\ref{lem:cyclic} from the index
+$x_{p(v)}$ modulo $N$. Two paths with the same observations
+prescribe identical assignments until they split. Each mandatory
+window covers the cohort.
+
+After fixing the root, each constraint row has at most one $+1$
+and at most one $-1$. In any square submatrix a row with fewer
+than two entries permits determinant expansion along that row.
+If every row has both entries, the vector of ones is in the
+null space. Induction gives determinants in $\{0,\pm1\}$. A
+nonsingular square basis therefore has integral inverse by
+cofactor expansion. This proves integrality of every vertex.
+
+For existence of a simultaneous minimum, write each constraint as
+$x_v\ge x_u+h_{uv}$, including the reversed upper bounds.
+Summation around a closed walk rules out strictly positive total
+weight if the system is feasible. Conversely, without a positive
+closed walk the maximum path weight $d_v$ from $o$ to $v$ is
+finite, since repetitions can be removed without decreasing weight.
+Every node is reachable through its ordinary zero-weight forward
+steps. Appending one edge gives $d_v\ge d_u+h_{uv}$, and $d_o=0$.
+Summing along any path shows that every feasible $x$ dominates
+$d$. The integer weights make this least solution integral.
+\end{proof}
+
+This is a difference-constraint argument in the tradition of
+simple temporal networks \cite{temporal}. It supplies a second
+implementation of Theorem~\ref{th:prefix} without residual capacity
+formulas. Its cost depends on the number of disclosure nodes,
+which can grow exponentially. The compact recurrence is preferable
+for a long contract with the original loss model. For a small
+operator-supplied scenario set, \eqref{eq:matrix} has another use.
+An infeasibility certificate consists of constraints whose sum
+would require zero to be strictly positive. Any assurance remains
+limited to the calendars included in the scenario set.
+
+\subsection{A retirement with mixed deadlines}
+
+Consider a different lifecycle decision. Each record needs one
+replacement within its own inclusive window $[r_j,d_j]$.
+The first date may reflect approval of the destination version,
+the last a previously agreed end of access to the old protector.
+After replacement the destination covers the rest of the contract.
+There is no decision-dependent renewal deadline. This distinction
+avoids the repeated-service obstruction in Section~\ref{sec:limits}.
+
+Every record has unit cost and can use any service position within
+its window. For an interval $I\subseteq[1,T]$ write
+\[
+ D(I)=\#\{j:[r_j,d_j]\subseteq I\},\qquad
+ c(I)=\sum_{t\in I}c_t,\qquad
+ q_h(I)=[D(I)-c(I)+H_h(I)]_+ ,
+\]
+where $H_h(I)$ adds the largest $\min(h,|I|)$ nominal capacities
+in $I$. As before, up to $f$ dates can lose their ordinary service
+across the contract. A \emph{protected} position remains usable
+on a lost date through a separately justified service arrangement.
+We charge one unit per position, with no local upper bound on
+protected purchases. Two prices matter.
+\begin{itemize}
+\item $F_f$ buys a calendar of protected capacity before any
+disclosures. Each position can serve only its designated date,
+even if unused.
+\item $E_f$ buys a pool of credits. The operator can spend any
+remaining credits on the current date after ordinary capacity is
+known, with no setup delay or future information.
+\end{itemize}
+These are prices for guaranteeing completion, in units of
+capacity. They do not count ordinary operations or monetary charges.
+
+\begin{lemma}[Unserved records on one calendar]\label{lem:miss}
+For realized capacities $s_t$, the minimum number left unserved
+equals
+\[
+  \max_{\mathcal P}\sum_{I\in\mathcal P}[D(I)-s(I)]_+ ,
+  \qquad s(I)=\sum_{t\in I}s_t ,
+\]
+where $\mathcal P$ ranges over pairwise disjoint intervals, including
+the empty family. Serving available records by earliest deadline
+attains the minimum.
+\end{lemma}
+\begin{proof}
+Disjoint intervals cannot share a record whose entire window lies
+inside either of them, so the displayed sum is a lower bound.
+To see equality, connect a source to each record by a unit arc,
+each record to every eligible date by arcs larger than the entire
+inventory, and each date to a sink by capacity $s_t$. Integral
+maximum flow counts the largest number of completed records.
+For a fixed set $U$ of dates on the source side, an optimal cut
+puts exactly those records with windows inside $U$ on that side.
+Subtracting the cut from the inventory gives the count of such
+records minus $s(U)$. Every interval inside $U$ lies entirely
+within one of its contiguous components. Maximizing over $U$ and
+discarding negative components gives the stated upper bound on
+the number missed by an optimal schedule. This proves equality.
+
+For the scheduling rule, order the realized service positions
+chronologically. Consider an optimum matching the rule up to
+the first discrepancy. If the chosen earliest-deadline record
+occurs later, move it forward and place the displaced record,
+if any, in that later position. The displaced record is already
+available and has no earlier deadline. If the chosen record is
+absent, replacing the current assignment preserves cardinality,
+or improves it if the position was idle. If the rule has no
+available record, the agreeing prefix forces both schedules to
+idle. Iteration proves the claim without any forecast.
+\end{proof}
+
+\begin{theorem}[Fixed dates and movable credits]\label{th:prices}
+In the one-time model,
+\begin{align}
+ F_f&=\max_{\mathcal P}\sum_{I\in\mathcal P}q_f(I),\label{eq:fixed}\\
+ E_f&=\max_{\mathcal P,\ \sum_{I\in\mathcal P}h_I\le f}
+             \sum_{I\in\mathcal P}q_{h_I}(I),\label{eq:elastic}
+\end{align}
+where $h_I$ are nonnegative integers. The second price remains exact
+even if all future losses are revealed at the outset.
+\end{theorem}
+\begin{proof}
+Write $y_t$ for prebooked positions. By Lemma~\ref{lem:miss},
+absence of misses on every calendar is equivalent to
+\[
+              \sum_{t\in I}y_t\ge q_f(I)\quad\text{for every }I .
+\]
+Each interval independently constrains a purchase made before
+disclosure. The maximum loss used to justify one constraint need
+not coincide with the loss used to justify another. Disjoint
+intervals therefore give the lower bound \eqref{eq:fixed}.
+Set $P_0=0$ and compute
+\[
+ P_b=\max\left(P_{b-1},
+             \max_{a\le b}\{P_{a-1}+q_f([a,b])\}\right).
+\]
+Taking $y_b=P_b-P_{b-1}$ satisfies all inequalities. Tracing
+the maximizing predecessors backwards produces disjoint intervals
+of total value $P_T$. Thus the purchase and lower bound agree.
+
+For movable credits, fix an actual calendar. Spend ordinary
+positions by earliest deadline. At the end of each date use
+protected credits only for records expiring that date which
+remain unserved. Such records would disappear from consideration
+tomorrow even without the extra positions. The ordinary assignment
+is unchanged, and the total credits spent equal precisely the
+minimum number otherwise missed. Fewer credits cannot suffice
+even with complete foreknowledge, since deleting the protected
+assignments from any successful plan leaves a legal ordinary
+assignment.
+
+Now maximize the formula in Lemma~\ref{lem:miss} over actual
+outages. Both maximizations are finite and may be interchanged.
+For a fixed disjoint family, assign $h_I$ losses to interval $I$.
+Removing its largest capacities attains its worst deficit, and
+disjointness permits all these removals together whenever their
+counts sum to at most $f$. This yields \eqref{eq:elastic}.
+\end{proof}
+
+The difference between the two formulas is the location of the
+loss budget. A calendar purchaser must prepare \emph{each}
+bottleneck for $f$ losses. A pool purchaser pays for losses
+consistent with \emph{one} history. If a maximizing family for
+$F_f$ has $m$ positive terms, then
+\[
+                        E_f\le F_f\le m E_f .
+\]
+Indeed, any one term can be purchased with the full loss
+allowance in \eqref{eq:elastic}. The factor is sharp. For $f\ge1$
+give each of $m$ consecutive, disjoint blocks of length $f$ one
+record restricted to that block. Give every date one ordinary
+position. Each block can lose all service, so every block needs
+one fixed position. At most one block can lose all service on a
+single history, and one flexible credit suffices. Thus no constant
+factor independent of the number of blocks applies even when
+$f=1$.
+
+\subsection{When notice regains value}
+
+The previous theorem needs same-date delivery without a local cap.
+Suppose instead that reserve activation is available once per
+migration window, at its start. We can quantify what is lost
+when operations staff must decide early.
+
+\begin{corollary}[Restricted reserve dates]\label{th:restricted}
+Take $m$ disjoint consecutive blocks, each of $d+1$ dates with
+$d\ge1$. Each block has one new record, released at its start and
+due at its end. Its only ordinary service is one position on the
+last date. Its only protected option is one position on the first
+date, charged to a movable pool if exercised. For $1\le f\le m$,
+the minimum pool size sufficient under $w$ dates of reliable preview is
+\[
+             C_w=\begin{cases}m,&w<d,\\ f,&w\ge d.\end{cases}
+\]
+\end{corollary}
+\begin{proof}
+On a path with no losses, at the first date of every block the
+entire loss budget is available. If $w<d$ the operator cannot
+distinguish this path from one losing that block's only ordinary
+position. Every such decision therefore spends one credit. Buying
+$m$ credits always suffices. With $w\ge d$ the operator knows
+whether to exercise the option. Exactly $f$ may be needed, and
+a history losing $f$ last dates forces all of them.
+\end{proof}
+
+This gives a practical test of the procurement language.
+A pooled allowance alone cannot justify \eqref{eq:elastic}.
+An activation deadline can make a clean calendar the most
+expensive history, just as in the recurring model. The sharp
+factor $m/f$ here concerns a specific set of service dates.
+It is independent of any improvement to the encryption routine.
+
+\subsection{What changes the matrix}
+
+In the fixed problem, let $A_{I,t}=\mathbf 1\{t\in I\}$.
+The covering program and its dual are
+\[
+ \min_{y\ge0}\{\mathbf1^\top y:Ay\ge q_f\},
+ \qquad
+ \max_{z\ge0}\{q_f^\top z:A^\top z\le\mathbf1\}.
+\]
+Rows of $A$ consist of consecutive ones. In any square submatrix
+take successive column differences from right to left, leaving
+the first column alone. This determinant-preserving transformation
+gives at most one $+1$ and one $-1$ per row. The minor argument
+in Theorem~\ref{th:matrix} now applies. The integral pair just
+constructed gives a direct certificate of strong duality for
+these data. The same matrix also permits nonnegative unequal
+booking prices and integer upper bounds without losing integral
+vertices, although the disjoint-interval formula for unit prices
+then need not apply.
+
+If purchased positions vanish on the same dates as ordinary
+positions, that argument may fail. Take one job on dates 1 to 3,
+one permitted outage, and nominal ordinary capacity zero. In this
+variant an outage can remove the purchased capacity on \emph{any}
+one date. The effective constraints become
+\[
+ \begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix} y
+ \ \ge\ \begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+The determinant is 2. Half a position each day attains the
+linear relaxation's lower bound $3/2$ by summing the rows.
+An integer solution costs 2. A different queue sharing the same
+permission check or unavailable key service is not evidence of
+a protected position. Treating it as protected can invalidate
+both the guarantee and the LP rounding argument.
+
+\subsection{A worked decision with overlapping windows}
+
+A synthetic batch contains 1,792 records over eight epochs with
+256 ordinary positions per epoch. The release and due dates
+and counts are
+\[
+\begin{array}{c|rrrrrr}
+ [r,d]&[1,2]&[3,4]&[5,6]&[7,8]&[2,5]&[4,8]\\\hline
+ n_{\rm batch}&384&416&480&352&64&96 .
+\end{array}
+\]
+With one outage, remaining ordinary capacity is exactly the batch
+size. Even so, losing date 6 leaves only 256 positions for the
+480 records in $[5,6]$. At least 224 protected positions are
+needed on this history. This is also the exact pool size over
+all histories. A fixed calendar must buy 128, 160, 224 and 96
+positions for the four disjoint pairs respectively. Booking each
+volume on the last date of its pair covers all obligations,
+including the two overlapping windows. Thus the fixed calendar
+costs 608 positions. Equal unit prices imply a saving of 384
+positions. If flexible service costs more per unit, the financial
+break-even multiplier is $608/224=19/7$ before overheads.
+
+\begin{table}[htbp]\centering\small
+\caption{Capacity purchases for the same inventory. Each loss
+removes one whole date of ordinary service. Witnesses show dates
+on which the required flexible service reaches its maximum.}
+\begin{tabular}{rrrrl}\toprule
+Loss limit & Fixed & Flexible & Difference & Example lost dates\\\midrule
+0&0&0&0&None\\
+1&608&224&384&6\\
+2&1,632&480&1,152&5, 6\\
+3&1,632&640&992&3, 4, 6\\
+4&1,632&896&736&3, 4, 5, 6\\\bottomrule
+\end{tabular}
+\end{table}
+
+To compute the pool price, keep a prefix optimum $U_{b,g}$ on
+dates through $b$ with $g$ losses still allowed in that whole
+prefix. Set $U_{0,g}=0$. The last chosen interval either ends
+before $b$ or has form $[a,b]$. Therefore
+\[
+ U_{b,g}=\max\left(U_{b-1,g},
+   \max_{\substack{1\le a\le b\\0\le h\le g}}
+   \{U_{a-1,g-h}+q_h([a,b])\}\right).
+\]
+The implementation accumulates released counts by deadline,
+then sweeps $a$ backwards while maintaining the largest capacities.
+For $J$ input triples and $f\le T$, this uses
+$O(J+T^2(f+1)^2)$ arithmetic and comparison operations and
+$O(J+T(f+1))$ storage, including predecessors. The counts need
+not be expanded to individual records. Backtracking gives the
+losses, interval lower bounds and fixed calendar in the table.
+
+\section{From an encryption operation to a counted commit}\label{sec:trial}
+
+\subsection{What can be timed directly}
+
+A quota counts a particular API operation. An operator needs to
+know how many records a restore can actually use. AWS KMS
+documents an internal re-encryption operation for supported
+ciphertexts and distinguishes incompatible client library formats
+\cite{reencrypt}. Vault's Kubernetes integration distinguishes a
+wrapping-key change from migrating earlier records
+\cite{vault}. These differences matter when defining a job.
+A destination version can be ready while some backups cannot
+yet use it. An unsupported ciphertext format does not become
+eligible merely because a quota was increased.
+
+We measured the application side in a deliberately local experiment.
+Each trial started with a fresh temporary SQLite database containing
+256 independent random 4\,KiB payloads, encrypted individually
+with AES-GCM under fresh 256-bit data keys and 96-bit random
+nonces. The record index was authenticated as associated data.
+A separate catalog contained each data key wrapped by AES-KW
+under a common 256-bit trial key. The experiment used library
+implementations \cite{wrap,library}, with new material for each
+trial and no user data. No keys or ciphertexts appear in the dataset.
+
+The first timed phase opened an immediate transaction for each
+batch, read version-one rows, unwrapped and rewrapped their data
+keys under the destination key, updated each row conditional on
+its original version, and committed. The payload table was
+unchanged. The connection used a rollback journal in DELETE mode
+with synchronous set to FULL. After closing that connection, the
+second clock covered a fresh database connection, selecting all
+version-two rows, unwrapping with the destination key only,
+authenticating each payload and comparing its plaintext with the
+fixture, then closing the reader. We excluded initial generation,
+initial connection teardown, and final file cleanup. Combined
+time is the sum of the two timed phases.
+
+\begin{table}[htbp]\centering\small
+\caption{Local observations in milliseconds per 256 records.
+A row summarizes 40 trials. Combined medians are taken after
+adding phases within trials. The final column counts sums at
+most 25\,ms, an illustrative threshold.}\label{tab:local}
+\begin{tabular}{rrrrrrr}\toprule
+Batch & Commits & Migration & Restore & Combined & Range & Within\\
+& & median & median & median & & 25\,ms\\\midrule
+1&256&66.156&1.712&68.351&58.663--215.740&0/40\\
+16&16&6.246&1.653&7.926&6.168--38.368&39/40\\
+64&4&2.719&1.760&4.729&3.415--26.271&38/40\\
+256&1&1.222&1.666&2.905&2.608--8.597&40/40\\\bottomrule
+\end{tabular}
+\end{table}
+
+After one discarded warm-up block, each of 40 blocks ran the
+four sizes once in shuffled order on one Darwin arm64 host with
+Python 3.12.14, SQLite 3.53.1 and \texttt{cryptography} 50.0.2.
+All 40,960 measured record migrations passed the reopened restore.
+Within all 40 blocks the largest batch completed the two phases
+faster than the single-record batch. The median within-block
+time ratio was 23.827. At batch size 256 the median restore
+phase exceeded the median migration phase. Optimizing rewrapping
+alone would overlook the larger measured component at that size.
+
+\begin{figure}[htbp]\centering
+\input{local_trial.tex}
+\caption{All 160 measured trials. Within each group the 40 dots
+run in block order from left to right. The line marks an
+illustrative time allowance. Large individual delays remain
+visible even when most blocks fit comfortably.}
+\end{figure}
+
+\subsection{A decision the measurements permit}
+
+If one defined an epoch as a 25\,ms local exercise, batching 256
+would be a candidate for a larger trial. Batch 64 had a faster
+median than batch 16 but missed that threshold more often in
+these observations. Neither ranking estimates a production tail
+probability. Blocks shared a host, storage caches, software stack
+and background load. No independence assumption, hardware
+isolation or power-loss test was used. In particular 40 successes
+do not justify the guaranteed 256 positions per epoch in the
+preceding example. A failed or delayed transaction can remove
+the entire batch from that epoch.
+
+For an operational decision, measure the slowest supported restore
+path as well as the ordinary write path. Record committed and
+independently verified counts against the applicable version in
+each service interval. Test a restore from an older snapshot and
+establish which catalog that restore reads. Document whether
+protected service shares any prerequisite with ordinary service.
+If it requires advance booking, price the fixed calendar. If only
+part of the pool can arrive on short notice, neither extreme alone
+specifies the exact cost. Keep unverified migrations outstanding
+and escalate an uncovered deadline to the key owner. The model
+provides no authorization for key destruction.
+
 \section{Prior work and claim boundaries}\label{sec:prior}
 
 \subsection{Key management, storage and recovery}
@@ -1359,6 +1811,25 @@ They cannot establish priority. In particular, standard results
 on interval demands and multi-stage optimization may yield
 alternative derivations.
 
+\subsection{Mixed deadlines and information constraints}
+
+A further two-pass review compared current encryption lifecycle
+operations \cite{reencrypt,vault,library} with work on temporal
+constraints, unit-time scheduling, and the value of adaptive
+purchases. Dechter, Meiri and Pearl \cite{temporal} give the
+difference-constraint framework. Dekel and Sahni \cite{unit}
+describe interval eligibility and its use for scheduling.
+Bertsimas and Goyal \cite{adapt} analyze the relative value
+of fixed and adaptable decisions under uncertainty. The
+consecutive-ones argument, earliest-deadline assignment and
+static versus adaptive distinction are established mathematics.
+The proposed contribution is their combination in an exact pair
+of service prices with a causal spending rule under one global
+outage budget. The sharp example belongs to the particular
+assumptions on delivery and loss, and makes no claim of general
+priority. The two reviews and the closest comparisons are recorded
+in \texttt{PRIOR-REVISION.md}.
+
 \section{Verification and reproduction}
 
 The reference implementation accepts integer capacities. It runs
@@ -1378,6 +1849,18 @@ interval length. Separate enumeration checks 2,683 bounded
 augmentation cases. These finite counts describe computational
 coverage. The general statements depend on the proofs.
 
+A second implementation in \texttt{check\_revision.py} constructs
+all shared observation nodes explicitly and relaxes their difference
+constraints. It compares 4,374 five-date systems, of which 1,833
+are feasible, including 31,360 individual prefix totals. For
+9,072 mixed systems on three dates with at most three individual
+records it enumerates all assignments and candidate fixed
+allocations up to the inventory size. Assigning every job to
+protected service shows this ceiling suffices. The tests compare
+29,400 system-history pairs and all 15,503 nonempty square minors
+of the five-date interval matrix. The counts measure agreement
+between calculations, without constituting an external proof audit.
+
 \begin{table}[htbp]
 \centering\small
 \caption{Reproducible exhibits, excluding header rows. A blank
@@ -1390,24 +1873,32 @@ File & Rows & Contents\\\midrule
 \texttt{work.csv}&480&Calendar decisions, 445 feasible\\
 \texttt{staffing.csv}&16&Minimum extra service and dates\\
 \texttt{audit-scale.csv}&7&Single-snapshot audit thresholds\\
-\texttt{plans.csv}&730&Two complete daily plans\\\bottomrule
+\texttt{plans.csv}&730&Two complete daily plans\\
+\texttt{local\_trial.csv}&160&Measured migration and restore trials\\\bottomrule
 \end{tabular}
 \end{table}
 
 From the paper directory use Python 3.11 or later in normal mode.
-The first three commands use only the standard library. The last
+The Python commands below use only the standard library. The last
 requires the TeX resources used for typesetting.
 \begin{verbatim}
 python3 -B audit.py
 python3 -B study.py --check
 python3 -B snapshot.py --check
+python3 -B check_revision.py
+python3 -B local_trial.py --check
+python3 -B reserves.py
 tectonic main.tex
 \end{verbatim}
-The reproduction code regenerates all numerical files and the
-two vector plots in memory, comparing them to the recorded bytes.
+The reproduction code regenerates the modeled tables and the
+two calendar plots in memory, comparing them to the recorded bytes.
 The public input dates and quota constants are listed in
-\texttt{inputs.json} with source URLs. The remaining inputs are
-explicit scenarios. No deployment telemetry was collected.
+\texttt{inputs.json} with source URLs. For the timing CSV, the check validates recorded counts,
+order and platform consistency. It reconstructs the trial plot and recomputes descriptive summaries.
+To repeat the experiment with the optional library installed,
+run \texttt{python3 -B local\_trial.py --run} and redirect stdout
+to a fresh file. Pass that file after \texttt{--check} for a new
+summary. New timings will vary. No deployment telemetry was collected.
 
 To reproduce the case where three epochs of notice cost more than
 full disclosure, the following statements print the certificate
@@ -1438,6 +1929,15 @@ results separate three decisions often combined in one renewal
 estimate. An operator can test whether the calendar is adequate,
 whether a guaranteed notice period is worth purchasing, and which
 additional service positions close a specific deficit.
+
+For a mixed one-time migration the most consequential question
+may be when standby commitments become binding. In the worked
+example one loss changes a 224-credit mobile budget into a
+608-position date-specific purchase. The difference disappears
+from a calculation that checks total capacity alone. The
+determinant example identifies a separate contract term that
+changes the optimization problem itself. Confirm that a protected
+position remains usable during the outages it is meant to cover.
 
 Before applying the calculation, the operator must establish that
 each counted commit really changes the restore dependency and
@@ -1547,5 +2047,26 @@ arXiv:2103.16425, 2021.
 \bibitem{inventory} M. Jak\v{s}i\v{c} and B. Rusjan.
 \href{https://doi.org/10.15458/2335-4216.1273}{The value of sharing advance capacity information under zero-full supply capacity availability}.
 2009.
+\bibitem{temporal} R. Dechter, I. Meiri and J. Pearl.
+\href{https://doi.org/10.1016/0004-3702(91)90006-6}{Temporal constraint networks}.
+\emph{Artificial Intelligence} 49, 61--95, 1991.
+\bibitem{unit} E. Dekel and S. Sahni.
+\href{https://www.cise.ufl.edu/~sahni/papers/convexBipartite.pdf}{A parallel matching algorithm for convex bipartite graphs and applications to scheduling}.
+\emph{Journal of Parallel and Distributed Computing} 1, 185--205, 1984.
+\bibitem{adapt} D. Bertsimas and V. Goyal.
+\href{https://doi.org/10.1287/moor.1090.0440}{On the power of robust solutions in two-stage stochastic and adaptive optimization problems}.
+\emph{Mathematics of Operations Research} 35, 284--305, 2010.
+\bibitem{reencrypt} Amazon Web Services.
+\href{https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html}{ReEncrypt}.
+AWS KMS API Reference.
+\bibitem{vault} HashiCorp.
+\href{https://developer.hashicorp.com/vault/docs/deploy/kubernetes/kms/rotate-kek}{Rotate Vault Kubernetes Key Management KEK}.
+Vault operations documentation.
+\bibitem{wrap} NIST.
+\href{https://doi.org/10.6028/NIST.SP.800-38F}{Recommendation for Block Cipher Modes of Operation. Methods for Key Wrapping}.
+SP 800-38F, 2012.
+\bibitem{library} Python Cryptographic Authority.
+\href{https://cryptography.io/en/latest/hazmat/primitives/keywrap/}{Key wrapping}.
+\texttt{cryptography} library documentation.
 \end{thebibliography}
 \end{document}

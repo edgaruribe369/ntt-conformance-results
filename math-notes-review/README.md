@@ -2,7 +2,21 @@
 
 Edgar Uribe · 23 December 2026 · Pending author and independent review
 
-These papers develop fourteen questions inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. None reports a new hardware experiment.
+These papers develop fourteen questions inspired by [Anthropic's original release](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9). Each starts with a mathematical problem, proves a result under stated assumptions and tests where that result would matter in a practical decision. The studies distinguish model calculations from reanalysis of published data. The consolidated checkpoint and revised retirement papers add local measurements with synthetic inputs. The revised quorum study reanalyzes public network timings.
+
+## Encrypted recovery and linear algebra
+
+| Decision | Working paper | New evidence and method |
+|---|---|---|
+| Can the job finish after an interrupted write? | [10–11 · Adaptive Checkpointing Under Write Budgets](10-11-checkpoint-recovery/main.pdf) · 45 pages | An inverse scheduler and a rank-two layout calculation. [144 encrypted round trips](10-11-checkpoint-recovery/local.csv) and [audit](10-11-checkpoint-recovery/AUDIT.md). |
+| Can existing monitoring compare approval placements? | [12 · How Much Failure Telemetry Does a Quorum Need?](12-quorum-risk/main.pdf) · 28 pages | A dimension formula for additional measurements. [Network timings and code](12-quorum-risk/) separate the cost of learning all 67 policies from deciding a single comparison. |
+| Can old keys leave service on time? | [13 · The Cost of Retiring Encryption Keys on Time](13-key-retirement/main.pdf) · 31 pages | Integer capacity certificates compare fixed and movable support. [Local timings](13-key-retirement/local_trial.csv) include post-migration recovery. |
+
+For a restore decision, establish that every retained image has a supported replacement key path. Check which approved services can respond by the deadline. Then time the complete recovery, including data reconstruction, authorization and validation. None of these calculations estimates the security strength of an encryption algorithm.
+
+Use the combined study for new citations. The original 10 and 11 remain below as historical working papers and supply the reproducible baseline. The two-pass revision notes cover [checkpointing](10-11-checkpoint-recovery/PRIOR-REVISION.md), [quorum measurements](12-quorum-risk/PRIOR-REVISION.md) and [retirement](13-key-retirement/PRIOR-REVISION.md). The studies are AI-assisted and await external review. Run all relevant offline checks with `python3 -B verify-revisions.py`.
+
+## Original note selection
 
 Start with [the cost of retiring encryption keys](13-key-retirement/main.pdf) and [the evidence from a clean restore drill](14-restore-audits/main.pdf). The [two-pass prior-work comparison](PRIOR-WORK-7.md) explains which ideas have precedents. The [222-note register](screening-7.csv) records how the sources were screened.
 
@@ -115,6 +129,8 @@ On 297 handwritten-digit queries, one label-grouped adaptive setting used **75.3
 
 ## 10. Checkpointing Under Deadlines and Write Budgets
 
+Original version · [Combined paper](10-11-checkpoint-recovery/main.pdf)
+
 [PDF, 21 pages](10-replay-budgets/main.pdf) · [LaTeX](10-replay-budgets/main.tex) · [Code and tables](10-replay-budgets) · [Note 162](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000162-ram-time-in-less-space/README.md)
 
 How often should a training job save its state when even a failed save consumes one of a limited number of write requests? The paper derives a balancing result for fixed plans, an optimal policy that adapts after an interruption, and a reserve calculation for any specified number of failures. With a fixed positive interruption budget and fixed save and restore costs, a fixed write cap forces the reserve to grow linearly with work. Sufficient write capacity permits square-root growth.
@@ -127,6 +143,8 @@ In a scenario with 180 useful minutes, eight admitted writes and a 228-minute re
 
 ## 11. The Critical Write Budget for Checkpoint Recovery
 
+Original version · [Combined paper](10-11-checkpoint-recovery/main.pdf)
+
 [PDF, 21 pages](11-critical-checkpoints/main.pdf) · [LaTeX](11-critical-checkpoints/main.tex) · [Solver and tests](11-critical-checkpoints) · [Note 162](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000162-ram-time-in-less-space/README.md)
 
 Paper 10 left open how the extra time needed for recovery changes when the write quota grows with the square root of the work-to-save ratio. The new paper proves a finite error bound and a power law for the last writes before saturation. With two interruptions the exponent is $(5+\sqrt5)/2$.
@@ -135,7 +153,7 @@ In a three-hour scenario informed by public storage timings, 28 write attempts m
 
 ## 12. How Much Failure Telemetry Does a Quorum Need?
 
-[PDF, 23 pages](12-quorum-risk/main.pdf) · [LaTeX](12-quorum-risk/main.tex) · [Code and tests](12-quorum-risk) · [Note 201](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000201-delsarte-lp-limit/README.md)
+[PDF, 28 pages](12-quorum-risk/main.pdf) · [LaTeX](12-quorum-risk/main.tex) · [Code and tests](12-quorum-risk) · [Note 201](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000201-delsarte-lp-limit/README.md)
 
 A 24-site model with 1% marginal failure and pairwise independence allows a seven-member majority to fail between zero and 214.04 times per million on average. Full independence gives 0.342. With identical measured pair statistics, moving from three replicas to seven can either help or hurt. The paper derives the full range of disagreement at a fixed mean and optimizes which local counters to retain.
 
@@ -143,7 +161,7 @@ The [population-size study](12-quorum-risk/extension.csv) shows how the worst ca
 
 ## 13. The Cost of Retiring Encryption Keys on Time
 
-[PDF, 23 pages](13-key-retirement/main.pdf) · [LaTeX](13-key-retirement/main.tex) · [Solver and tests](13-key-retirement) · [Note 14](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/README.md)
+[PDF, 31 pages](13-key-retirement/main.pdf) · [LaTeX](13-key-retirement/main.tex) · [Solver and tests](13-key-retirement) · [Note 14](https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/README.md)
 
 Even a year without outages can require the most maintenance work when a finite loss allowance must remain available. The paper proves the least work required at every time, derives the price of reliable advance notice and shows how to repair an infeasible calendar.
 
@@ -168,6 +186,7 @@ The entropy paper rounds the trace-distance thresholds to three significant digi
 Run the following from this directory with Python 3.11 or later, without optimization. Testing needs only the standard library.
 
 ```sh
+python3 -B verify-revisions.py # combined 10–11 and revisions of 12 and 13
 python3 -B verify.py          # papers 1 and 2
 python3 -B verify-next.py     # papers 3 and 4
 python3 -B verify-third.py    # papers 5 and 6
@@ -177,7 +196,7 @@ python3 -B verify-sixth.py    # papers 11 and 12
 python3 -B verify-seventh.py  # papers 13 and 14
 ```
 
-To rebuild the PDFs with Tectonic, keep each main source beside its figures. Rebuilding a PDF may change its byte hash.
+To rebuild the PDFs with Tectonic, keep the directory structure. The combined study also reads figures from the original 10 and 11 directories. Rebuilding a PDF may change its byte hash.
 
 ```sh
 python3 -B figures.py
