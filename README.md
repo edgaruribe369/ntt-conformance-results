@@ -1,10 +1,14 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 62 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 64 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
 
 ## Mathematics working papers
 
-**[8 working papers](math-notes-review/)** · [The Exact Cost of Reading a Finite Majority](math-notes-review/07-sequential-majority/main.pdf) · [Robust Angle Design for Cascaded Polarizers](math-notes-review/08-polarizer-stacks/main.pdf)
+**[10 working papers](math-notes-review/)** · [Exact Decisions from Partially Read Attention Blocks](math-notes-review/09-certified-attention/main.pdf) · [Checkpointing Under Deadlines and Write Budgets](math-notes-review/10-replay-budgets/main.pdf)
+
+The papers inspired by Notes 140 and 162 ask when a classifier can decide without reading every attention score and how often a job should save its state when failed writes also count against a budget. See the [literature comparison](math-notes-review/PRIOR-WORK-5.md) and [screening of 222 notes](math-notes-review/screening-5.csv).
+
+[The Exact Cost of Reading a Finite Majority](math-notes-review/07-sequential-majority/main.pdf) · [Robust Angle Design for Cascaded Polarizers](math-notes-review/08-polarizer-stacks/main.pdf)
 
 The papers inspired by Notes 151 and 191 ask when a partial vote can stand in for a full majority and how to align a stack of polarizers when the mounting errors may be correlated. See the [literature comparison](math-notes-review/PRIOR-WORK-4.md) and [screening of 222 notes](math-notes-review/screening-4.csv).
 
