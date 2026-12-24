@@ -1,6 +1,10 @@
 # Post-quantum cryptography and model deployment
 
-[Edgar Uribe](https://github.com/edgaruribe369) · [All 85 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+[Edgar Uribe](https://github.com/edgaruribe369) · [All 86 PDFs and citations](papers/) · [Release announcement](papers/ANNOUNCEMENT.md) · [All citations](research.bib) · [Study archive](studies/)
+
+## Hybrid TLS over QUIC
+
+[Choosing Hybrid TLS Key Shares Under QUIC Retry](flight-audit/Flight-Audit.pdf) · A sweep of 1,596 OpenSSL configurations found a boundary at 4,390 ClientHello bytes. This size took four datagrams before Retry and five on repeat. Under the measured cost table, tailoring hybrid offers to size saves at most 300 client bytes on average over the best common policy. [Run the offline tests](flight-audit/) · [Cite the paper](papers/cite/Flight-Audit.bib)
 
 ## Mathematics working papers
 
