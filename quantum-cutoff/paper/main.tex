@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={The Last Privacy Reversal in Repeated Qubit Measurements},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}[1]{\left\|#1\right\|_{\Z}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{The Last Privacy Reversal in Repeated Qubit Measurements}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine when two labelled qubit measurements stop exchanging order in half diamond distance to the nearest constant channel. Their mean squared measurement radii coincide. The replacement may correlate all outputs. For amplitude $x$ tending to zero, the last adjacent reversal occurs at $(u_*+o(1))/x^2$, where $u_*\approx2.19373$. The total number of strict reversals is $(C+o(1))/x^2$ with an explicit integral for $C$, numerically about $1.047$. A conditional binomial expansion retains a lattice correction after optimizing the common test size. Fluctuations in the active measurement count smooth one arithmetic phase while the other retains its parity dependence. Equidistribution counts switches on the resulting scale. A separate relative tail comparison excludes later returns even when the two overlaps are exponentially small. Integer interval calculations certify two changes of rank around one million blocks at $x=10^{-3}$. These are results for ideal channels, with absolute gaps near $10^{-7}$ in that example.
+\end{abstract}
+
+\section{Which comparison survives repetition?}
+A device reports a label $a\in\{1,2\}$ and a sign $b'\in\{-1,1\}$. Its effects on a qubit are
+\[
+ M_{a,b'}=\tfrac14(I+b'r_a\sigma_a),
+\]
+where $\sigma_a$ is a traceless Hermitian unitary. The label is fair and independent of the input. Compare the following radius pairs for $0<x\le1/3$,
+\[
+ P=(2x,0),\qquad Q=(\sqrt2x,\sqrt2x).
+\]
+Thus $P$ concentrates the dependence on one label, while $Q$ spreads it equally. Each has mean squared radius $2x^2$. These channels also arise on the discarded pair in a seven-qubit memory \cite{uribe,parity}. No particular encoding is needed for the results here.
+
+For a channel $M$ write
+\[
+ D_n(M)=\min_\omega\tfrac12\|M^{\otimes n}-[\rho\mapsto(\tr\rho)\omega]\|_\diamond,\qquad
+ \Delta_n=D_n(P)-D_n(Q).
+\]
+The diamond norm allows entangled inputs and an external reference. Uses are parallel, without feedback. The state $\omega$ can correlate the $n$ outputs. Smaller distance means a better input-independent approximation. Each distance separately is nondecreasing, since one can fix an extra input and discard the extra output. The ranking can nevertheless change.
+
+For fixed $x$ count the positive integers $n$ with $\Delta_n\Delta_{n+1}<0$. Write $R(x)$ for their number and $L(x)$ for the largest such $n$, with zero for an empty set and infinity for an unbounded set. A tie does not count as a strict change.
+
+\begin{theorem}\label{th:main}
+For $Z$ standard normal and $\dd{t}=\dist(t,\Z)$ let $c_*$ be the unique positive solution of
+\[
+ c_*^2/4+\E\dd{c_* Z/4}^2=5/8,\qquad u_*=c_*^2 .
+\]
+Then
+\[
+ \lim_{x\downarrow0}x^2 L(x)=u_*,\qquad
+ \lim_{x\downarrow0}x^2 R(x)=\int_0^{u_*}\rho(\sqrt u)\,du .
+\]
+Here $\rho$ is the explicit phase area in \eqref{eq:area}. Numerically $c_*\approx1.481124$, $u_*\approx2.193728$, and the integral is approximately $1.047$.
+\end{theorem}
+
+The last index is measured at the left endpoint of the changing pair. This theorem gives a scale and leading coefficient. Rounding $u_*/x^2$ need not locate the final change at any specified $x$.
+
+\paragraph{Relation to prior work.}
+Tensor-product ranking reversals for fixed state pairs appear in \cite{aud,maziero}. The finite channel reduction and an eventual rate comparison for this family are in \cite{uribe}. The corresponding classical rate-zero exponent has a general precedent \cite{by}. Earlier work \cite{parity} gives an initial parity law and counts changes through $x^{-\beta}$ for $1<\beta<4/3$. In that range $nx^2$ vanishes. Here the main contribution to the count comes from $nx^2$ of order one. Pointwise eventual ordering at each $x$ cannot exclude much later changes uniformly as $x$ decreases.
+
+Hipp \cite[especially Example 1]{hipp} obtained oscillatory order-$n^{-1}$ power corrections for randomized lattice tests at contiguous alternatives. Related precedents include lattice continuity corrections \cite{km}, exact binomial variation \cite{aj}, Gaussian trade-off bounds for composed binary tests \cite{drs}, and signed root approximations for binomial tails \cite{zs}. Recent channel simulation work \cite{lungu} studies codebook size at fixed error. The single-row expansion below is a specialization of classical methods. We give its proof for uniformity in the test size. The questions addressed here concern the \emph{optimized common} test size across random row lengths, the asymptotic count over all block lengths and the exclusion of returns after the arithmetic oscillations become small.
+
+\section{A common size for all label strings}
+We recall the reduction of \cite{uribe}. Let $p(a,y)=(1+y r_a)/4$ for $y=\pm1$. Within each label string $A$, order the joint masses $p^{\otimes n}(A,Y)$ in decreasing order $p_{A,j}$, $1\le j\le d=2^n$. For $U_d$ uniform on the sign strings,
+\begin{equation}\label{eq:list}
+ D_n(M)=\min_{\nu}\TV(p^{\otimes n},\nu\times U_d)
+ =\max_{0\le h\le d}\left[\sum_A\sum_{j=1}^h p_{A,j}-h/d\right].
+\end{equation}
+Here $\nu$ is an arbitrary law on label strings and $h$ is integral.
+
+\begin{proof}
+Dephase the replacement, preserving actual outputs and contracting trace distance. With replacement masses $q_{A,B}$ and product effects $M_{A,B}$ the maximally entangled input gives the lower bound
+$(2d)^{-1}\sum_{A,B}\|M_{A,B}-q_{A,B}I\|_1$.
+All effects in a row have the same spectrum, permuted by sign flips. Convex averaging at fixed row mass $\nu_A$ minimizes this bound at $q_{A,B}=\nu_A/d$, giving the variation objective.
+
+For these masses the sum over $B$ of $|M_{A,B}-q_{A,B}I|$ is scalar since every vector in the common product eigenbasis sees the entire spectrum. For a pure probe with coefficient matrix $V$, $\tr V^\dagger V=1$, each difference block is $V(M_{A,B}-q_{A,B}I)^{\mathsf T}V^\dagger$. The inequality $\|VHV^\dagger\|_1\le\tr V|H|V^\dagger$ follows from the positive and negative parts of Hermitian $H$. Summing yields the Bell value as an upper bound. Purification covers mixed probes, in agreement with \cite{jp}.
+
+Taking the top $h$ positions in every row gives an event with the displayed excess for any $\nu$. Conversely at an interior maximizing $h$ the adjacent increments give
+$\sum_A p_{A,h+1}\le1/d\le\sum_A p_{A,h}$.
+Interpolate within those intervals to choose $\nu_A/d$ with sum $1/d$. The total positive excess now equals the list expression. An interior maximizer exists even if all ranks tie.
+\end{proof}
+
+Linearly interpolate in the selected fraction $q=h/d$. This operation allows fractional boundary atoms without changing the maximum. All row objectives are concave and all breakpoints lie on the same grid. In $P$ the number $K$ of active signs is binomial $(n,1/2)$ and their bias is $2x$. In $Q$ every row uses $n$ signs of bias $\sqrt2x$. At a fixed $q$ a row selects its largest sign sums up to fair probability $q$. The objective is the biased probability of selection minus $q$, averaged over rows. Maximization comes \emph{after} averaging. In particular the ordering of the logical axes within a row plays no role.
+
+\section{A randomized binomial power expansion}
+Write $F$ for standard normal survival and $\phi$ for its density. For $k$ signs of mean $a/\sqrt k$, write $B_k(z,a)$ for the probability of selecting the upper scores with fair probability $F(z)$, randomized at the boundary. Put $d_k(v)=\dist(v,k+2\Z)$.
+\begin{lemma}\label{lem:row}
+Uniformly on compact sets of $z,a$ with $a\ge0$,
+\begin{align*}
+ B_k(z,a)=F(z-a)+\frac{a\phi(z-a)}{k}
+ \left[\frac{-3-z^2-az+3a^2}{12}+\frac12 d_k(z\sqrt k)^2\right]+o(k^{-1}).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+The standardized sign sum has mesh $h=2/\sqrt k$. Put $H_1(t)=t$, $H_2(t)=t^2-1$, $H_3(t)=t^3-3t$, $H_4(t)=t^4-6t^2+3$. At mesh point $t$ its fair mass is
+\[
+ h\phi(t)\left[1-H_4(t)/(12k)+O((1+|t|^8)/k^2)\right]
+\]
+for $|t|\le\sqrt{40\log k}$, by Stirling's expansion of the two factorials at $(k\pm t\sqrt k)/2$. Indeed the exponential term contributes $-t^4/(12k)$, the prefactor $t^2/(2k)$ and the factorial remainder $-1/(4k)$. The biased to fair log likelihood is
+\[
+ at-a^2/2+(a^3t/3-a^4/4)/k+O((1+|t|)/k^2).
+\]
+Thus the correction multiplying $h\phi(t-a)/k$ is $-H_4(t)/12+a^3t/3-a^4/4$. The omitted tails are $o(k^{-1})$ uniformly by the sub-Gaussian bound $2\exp(-(\sqrt{40\log k}-|a|)^2/2)$ for these bounded independent signs. The normal polynomial tails obey the same required order.
+
+At boundary point $y$ let $\lambda$ of the atom be selected and set $\tau=\lambda-1/2$, $w=y-\tau h$. The boundary stays bounded for compact $z$ by the fair variance bound. For a smooth Gaussian density $f$ the sum over the lattice strictly above $y$, plus the fractional atom, is
+\[
+ \int_y^\infty f+\tau h f(y)-h^2 f'(y)/12+O(h^3)
+ =\int_w^\infty f+h^2(\tau^2/2-1/12)f'(w)+O(h^3)
+\]
+by Euler--Maclaurin, with uniform remainder from integrable derivatives. Applying this to the leading density and integrating the correction gives
+\[
+ F(w-a)+G_a(w)/k+h^2(\tau^2/2-1/12)\phi'(w-a)+o(k^{-1}),
+\]
+where, setting $v=w-a$,
+\[
+ G_a(w)=-\phi(v)[H_3(v)+4aH_2(v)+6a^2H_1(v)]/12 .
+\]
+This follows by expanding $H_4(v+a)$, cancelling the linear and constant terms from the likelihood correction, then integrating using $(\phi H_j)'=-\phi H_{j+1}$.
+
+At $a=0$ the same expression equals $F(z)$, giving $w=z+O(1/k)$. Eliminate $w-z$ using this fair constraint. The smooth correction becomes $G_a(z)-\phi(z-a)G_0(z)/\phi(z)$, and the derivative term uses $\phi'(z-a)-\phi(z-a)\phi'(z)/\phi(z)=a\phi(z-a)$. Since $y\sqrt k\in k+2\Z$ and $|\tau|\le1/2$, we have $4\tau^2=d_k(z\sqrt k)^2+O(k^{-1/2})$, even next to a boundary change. Substitution proves the formula.
+\end{proof}
+
+\section{The optimized comparison at fixed accumulated strength}
+Set
+\[
+ c=x\sqrt n,\quad b=\sqrt2 c,\quad s=b/2,\quad
+ A=nx/2-1/2,\quad B=nx/(2\sqrt2),\quad
+ \delta_n=\tfrac12\mathbf1_{2\mid n}.
+\]
+For real $a$ define the periodic functions
+\[
+ W_c(a)=\E\dd{a+cZ/4}^2,\qquad
+ U_c(a)=\max_{y\in\R}\{W_c(y)-(y-a)^2\},
+\]
+where $Z$ is standard normal. In particular $0\le W_c\le U_c\le1/4$. The maximizer lies within $1/2$ of $a$.
+
+\begin{theorem}\label{th:central}
+Uniformly for $c$ in compact subsets of $(0,\infty)$,
+\begin{equation}\label{eq:gap}
+ \frac{n\Delta_n}{b\phi(s)}
+ =-\frac58+\frac{c^2}{4}+U_c(A)+2\dd{B-\delta_n}^2+o(1).
+\end{equation}
+Both distances are $1-2F(s)+O(n^{-1})$.
+\end{theorem}
+\begin{proof}
+Parametrize the fair fraction by $q=F(z)$ and define $f(z,a)=F(z-a)-F(z)$. Its maximum in $z$ for $a=b$ is unique at $s$ and $f_{zz}(s,b)=-b\phi(s)$. For $Q$, Lemma~\ref{lem:row} applies with $k=n,a=b$. For $P$, put $T=(2K-n)/\sqrt n$ and $a_K=b\sqrt{2K/n}$. Outside $|T|\le\sqrt{12\log n}$ the contribution to the objective is $O(n^{-6})$ by the fair sign bound. On the retained rows the lemma is uniform. The expansion
+\[
+ a_K=b\left(1+\frac{T}{2\sqrt n}-\frac{T^2}{8n}
+                +O(|T|^3/n^{3/2})\right)
+\]
+gives $\E f(z,a_K)=f(z,b)+O(n^{-1})$ uniformly on compact $z$ ranges, since $\E T=0$, $\E T^2=1$ and the third absolute moments are bounded. At $K=0$ use row advantage zero.
+
+In either problem concavity in $q$ localizes the maximizer to a compact $z$ range. Indeed the values at $s-1,s+1$ are both uniformly below the value at $s$ for large $n$. Uniform $O(1/n)$ proximity to $f$ there and its strictly quadratic maximum then force $z=s+u/\sqrt n$ with bounded $u$. We can enlarge this fixed bound at will.
+
+Subtract $f(s,b)$ and scale by $n/(b\phi(s))$. Put $H=-1/4+3b^2/16$, the smooth coefficient of the row formula at $s,b$. The perpendicular objective becomes
+\[
+ H+\tfrac12[d_n(s\sqrt n+u)^2-u^2]+o(1).
+\]
+On each nearest-lattice interval the bracket is affine in $u$. Its maximum is $1-\dist(s\sqrt n,n+1+2\Z)^2$, attained at a nearest midpoint between lattice points. Thus the optimized scaled value is $H+1/2-2\dd{B-\delta_n}^2+o(1)$.
+
+For $P$ the smooth row correction tends to $2H$, since $n/K\to2$ on the retained rows. Taylor expansion of the leading term in $z,a$ adds
+\[
+ -u^2/2-1/8-b^2/16+o(1).
+\]
+Here $f_a(s,b)=\phi(s)$, $f_{aa}(s,b)=-s\phi(s)$, and the mixed term vanishes to this order by centering. The remaining lattice term is
+\[
+ \E\,d_K\left(nx/2+u/\sqrt2+cT/4\right)^2+o(1),
+\]
+by expanding $z\sqrt K$ and using the uniform Lipschitz bound for squared distance. The pair $(T,K\bmod2)$ converges to a standard normal and an independent fair bit. To see this, omit the last Bernoulli trial in $T$, changing it by at most $1/\sqrt n$ when that trial is centered. The parity is now conditionally fair given the first $n-1$ trials. Apply the central limit theorem. This averaging is uniform in the phase modulo two, bounded $u$ and compact $c$, by a finite net on bounded $T$ and the uniform tail bound. The identity
+\[
+ \tfrac12(d_0(v)^2+d_1(v)^2)=1/4+\dd{v-1/2}^2
+\]
+now gives $1/4+W_c(A+u/\sqrt2)$. Optimizing in $u$ absorbs the curvature term into $U_c(A)$. Subtracting the optimized perpendicular value yields \eqref{eq:gap}.
+\end{proof}
+
+The random active count has two effects. Its parity averages two offset grids. Its fluctuations have order $\sqrt n$, just large enough to smooth the surviving grid by a Gaussian of standard deviation $c/4$. Ignoring either effect changes the lower envelope that determines the cutoff.
+
+\section{The lower envelope and the phase area}
+For $c>0$ put $\sigma=c/4$, and let $\phi_\sigma$ denote the centered normal density of standard deviation $\sigma$. Two equivalent expressions are
+\begin{align}
+ W_c(a)&=\frac1{12}+\sum_{j\ge1}
+ \frac{(-1)^j}{\pi^2j^2}\exp(-\pi^2c^2j^2/8)\cos(2\pi ja),\label{eq:fourier}\\
+ W_c''(a)&=2-2\sum_{j\in\Z}\phi_\sigma(a-j-1/2).\label{eq:second}
+\end{align}
+For the first, integrate the Fourier coefficients of $a^2$ on $[-1/2,1/2]$ twice by parts and convolve with the Gaussian. For the second, the derivative of the periodic square has slope two and downward jumps of size two at half integers. Convolution gives the displayed ordinary derivative.
+
+Thus $W_c(y)-(y-a)^2$ is strictly concave in $y$. At $a=0$ its unique maximum is at $y=0$ by reflection. The continuous optimizer solves $a=y-W_c'(y)/2$, a strictly increasing change of variable advancing by one each period. These facts also imply continuity of $U_c$ for positive $c$.
+
+\begin{lemma}\label{lem:crit}
+The equation in Theorem~\ref{th:main} has one positive root, lying in $(1,2)$. For every $c>c_*$ the profile on the right of \eqref{eq:gap} before the remainder is strictly positive at every phase. For each $0<c<c_*$ some open set of phases gives opposite strict signs for the two parities.
+\end{lemma}
+\begin{proof}
+For $c\le1$, $W_c(0)\le c^2/16$, so the sum in the equation is below $5/8$. For $c\ge1$ write $d=\pi^2c^2/8$. In \eqref{eq:fourier}, the first harmonic of $W_c(a)-W_c(0)$ dominates all others because
+\[
+ 1-\cos(j\theta)\le j^2(1-\cos\theta),\qquad
+ \sum_{j\ge2}\exp(-d(j^2-1))
+ \le\frac{\exp(-3d)}{1-\exp(-3d)}<1 .
+\]
+Hence $W_c$ has minimum at zero and so does $U_c$, with the same value. Moreover $W_c(0)$ increases for $c\ge1$ by the alternating series for its derivative, whose first term is positive. At $c=2$ the quadratic term alone exceeds $5/8$. This proves uniqueness and positivity above the root.
+
+Write $g_c(a)=5/8-c^2/4-U_c(a)$. Below the root $g_c(0)>0$. At $a=1/2$ we have
+\[
+ U_c(1/2)\ge W_c(1/2)\ge1/4-(c/4)\sqrt{2/\pi},
+\]
+since $\dd{1/2+t}^2\ge1/4-|t|$. Thus $g_c(1/2)<1/2$ by completing the square in $c$. By continuity there is an open interval with $0<g_c(a)<1/2$. At $B=0$ one parity has last term zero and the other $1/2$, proving the sign assertion.
+\end{proof}
+
+For uniform phases $a,B$ modulo one let $\rho(c)$ be the probability that the two parity profiles have opposite strict signs. With
+\[
+ v_c(a)=\sqrt{\max(0,\min(1/2,g_c(a)))/2}
+\]
+we have
+\begin{equation}\label{eq:area}
+ \rho(c)=4\int_0^1\min\{v_c(a),1/2-v_c(a)\}\,da .
+\end{equation}
+Indeed $\dd{B}$ is uniform on $[0,1/2]$ with density two. The two distances are $\dd{B}$ and $1/2-\dd{B}$, and they must straddle the threshold. Outside the active range of $g_c$ the formula is zero. Each parity's zero set has area zero by taking sections at fixed $a$. Thus $\rho$ is continuous for $c>0$ and strictly positive below $c_*$ by Lemma~\ref{lem:crit}.
+
+\input{area}
+
+As $c\downarrow0$, $W_c(a)\to\dd{a}^2$ uniformly by Lipschitz continuity. Maximizing the resulting piecewise affine difference gives $U_0(a)=1/4-\dd{a-1/2}^2$. In \eqref{eq:gap} the limiting profile therefore reduces to the earlier two-period expression \cite{parity}. Substituting in \eqref{eq:area} gives $\rho(0+)=1/\sqrt2-(3\sqrt2/8)\ln 3$. The two limits concern different length ranges.
+
+\input{tail}
+
+\section{Counting all reversals}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Fix $0<l<h<\infty$. On $l\le nx^2\le h$, the phases $A,B$ converge in empirical distribution to uniform area on the torus, jointly with uniform $u=nx^2$ on $[l,h]$. Indeed for integer mode $(j,k)\ne(0,0)$ the frequency $\lambda=j/2+k/(2\sqrt2)$ is nonzero. The geometric sum on any fixed subinterval of positive length, normalized by its number of indices $M$, is bounded by $2/(M|1-\exp(2\pi i x\lambda)|)=O(x)$ since $M$ has order $x^{-2}$. Approximate continuous functions of the phases by trigonometric polynomials \cite{weyl} and continuous dependence on $u$ by step functions. The same convergence holds for indicator functions whose boundaries have measure zero by continuous approximation.
+
+Adjacent indices exchange parity but move the phases by $O(x)$ and $u$ by $x^2$. On this compact range, away from arbitrarily small neighborhoods of the zero sets, Theorem~\ref{th:central} therefore equates an actual strict reversal with opposite profile signs at the same point. The two zero sets have volume zero by slicing. Taking neighborhoods to zero gives
+\[
+ \lim_{x\downarrow0}x^2\#\{n:l\le nx^2\le h,\ \Delta_n\Delta_{n+1}<0\}
+ =\int_l^h\rho(\sqrt u)\,du .
+\]
+No independence of parity and the phases is required.
+
+For every $\varepsilon>0$ there is eventually no nonpositive gap with $nx^2\ge u_*+\varepsilon$. Otherwise a sequence of counterexamples admits either a bounded subsequence of $nx^2$, contradicting the compact expansion and strict lower envelope, or a subsequence tending to infinity, contradicting Theorem~\ref{th:tail}. Conversely every fixed positive-length interval immediately below $u_*$ contains a reversal for small enough $x$, by positivity of the integral. This proves the last-index limit. To count all changes take $h>u_*$ and let $l\downarrow0$ since the omitted initial count times $x^2$ is at most $l+x^2$.
+\end{proof}
+
+\section{Worked example and reproducibility}
+\paragraph{Two certified changes of order.}
+Fix $x=1/1000$ across all three lengths in Table~\ref{tab:cert}. Here $nx^2$ is close to one. The common leading distance is near $1-2F(1/\sqrt2)\approx0.520500$. At $n=10^6$, $A=499.5$ and $B\approx353.55339$. In \eqref{eq:gap} the final term is small for even parity and large for odd parity. The integer calculation below verifies both changes without relying on a finite-$n$ bound for the asymptotic remainder.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rccc}
+\toprule
+$n$ & $D_n(P)$ & $D_n(Q)$ & enclosure for $n\Delta_n$\\
+\midrule
+999,999 & .520499818 & .520499757 & $[.06035593,.06035594]$\\
+1,000,000 & .520500037 & .520500150 & $[-.11259498,-.11259497]$\\
+1,000,001 & .520500257 & .520500197 & $[.05980129,.05980130]$\\
+\bottomrule
+\end{tabular}
+\caption{Distances rounded for display. Bounds in the last column are rounded out from integer intervals, independently of the displayed distances.}\label{tab:cert}
+\end{table}
+
+\paragraph{Certificate construction.}
+The program \texttt{million.py} uses integers with denominator $2^{256}$ and rounds division outwards. For any binomial law in the calculation it starts with unit relative weight at a mode and uses adjacent probability ratios in both directions. At length $k$ it retains a radius $6(\lfloor\sqrt k\rfloor+1)+1$ around the mode. The mode differs from the mean by at most one, so the excluded probability is at most $2e^{-72}<2^{-71}$ by the bounded-sum inequality. Normalization multiplies the ratios to the retained sum by an unknown retained probability in $[1-2^{-71},1]$.
+
+For $Q$ the minority probability is $(1000-\sqrt2)/2000$. Replacing $\sqrt2$ by its lower dyadic approximation at 160 bits costs at most $n/(2000\cdot 2^{160})$ in variation by coupling each trial. Sum positive excesses of biased over fair binomial atoms \cite{aj}, allowing omitted mass and the coupling error. This directly encloses $D_n(Q)$.
+
+For $P$ the active minority probability is $499/1000$. In each retained row find the fair quantile $j$ of a proposed common fraction $q$, counting minority signs from zero. Let $F_j,B_j$ denote the fair and biased cumulative probabilities through $j$ and let $L_j$ be the biased to fair atom ratio. The row value and slope are
+\[
+ B_j+(q-F_j)L_j-q,\qquad L_j-1 .
+\]
+The fair quantile rises by zero or one when one trial is added. Given the previous cumulative probability $G$ through $j$ and mass $a_j$ there, the new cumulative probabilities through $j$ and $j+1$ after increasing the trial count to $k$ are respectively
+\[
+ G-p a_j,\qquad G+p(k-1-j)a_j/(j+1),
+\]
+by Pascal's identity, with $p$ the minority probability. Adjacent masses follow from the binomial coefficients. The code verifies strict quantile containment at every step and uses the same ranks for the biased row.
+
+Two dyadic fractions approximately $10^{-11}$ either side of a numerical guess give strictly positive and negative slopes of the retained objective, respectively. Concavity bounds the retained maximum below by the left value and above by its tangent evaluated at the right endpoint. Omitted rows contribute between zero and their probability, because the top fraction has at least its fair mass. These checks certify the intervals even if the guesses were inaccurate. The script needs only the Python standard library. A separate floating-point recurrence in \texttt{central.py} agreed within $5\times10^{-12}$ for both distances at all three lengths.
+
+\paragraph{Computing the count coefficient.}
+Numerical values of $u_*$ and of the integral are approximations. The defining equation and integral are the exact results. The first ten terms of \eqref{eq:fourier} suffice for the reported precision near the root, since the omitted absolute tail for $c\ge1$ is bounded by $\sum_{j\ge11} e^{-j\pi^2(11)/8}/\pi^2$. For integration, the change of variable $a=y-W'_c(y)/2$ has derivative $\sum_j\phi_\sigma(y-j-1/2)$ by \eqref{eq:second}. Uniform $a$ therefore corresponds to $y=1/2+\sigma Z$ modulo one, and $U_c(a)=W_c(y)-W_c'(y)^2/4$.
+
+For $|y|\le1/2$ the numerical code evaluates the wrapped square using
+\[
+ \dd{v}^2=v^2-2\sum_{j\ge0}(|v|-j-1/2)_+ .
+\]
+With $v=y+\sigma Z$, each side of a hinge contributes $\sigma\phi(d/\sigma)-dF(d/\sigma)$, where $d=j+1/2\pm y$. We use five levels on each side and integrate the normal variable through nine standard deviations. Midpoint integration in $c$ with weight $2c$ and twice as many inner nodes gave
+\[
+ \begin{array}{c|rrr}
+ \text{outer nodes}&256&512&1024\\ \hline
+ \text{integral}&1.0468943&1.0468105&1.0468154
+ \end{array}
+\]
+as a convergence check. A different calculation on a $1024$ by $1024$ phase grid maximizes the Fourier expression directly over 1024 candidate positions for each first phase. The ten tested positive $c$ values in \texttt{check.py} gave phase areas differing from the change-of-variable method by less than $0.0002$. These comparisons do not certify a numerical quadrature error bound.
+
+\paragraph{Physical interpretation.}
+At one million blocks the absolute difference is about $1.13\times10^{-7}$. For fixed label weights and radius errors at most $\eta$ in each experiment, \eqref{eq:list} bounds the change in each distance by $n\eta/2$ via telescoping products. A sufficient tolerance for the sign at this length is therefore $\eta=10^{-13}$. This conservative bound illustrates why a mathematical ordering can be difficult to verify experimentally. Both distances are substantial despite the tiny difference. The calculation assumes ideal independent channel uses, and supplies no guarantee about correlated device errors, adaptive access or a particular physical memory.
+
+The result leaves open a quantitative error term for the last-index limit. Near the cutoff the admissible set of phases shrinks. Locating its final visit at finite $x$ would require a finer approximation and a return-time estimate for the underlying rotation.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

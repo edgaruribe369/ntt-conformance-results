@@ -1,0 +1,92 @@
+\section{Uniform exclusion of late returns}\label{sec:tail}
+
+Compact asymptotics leave a quantifier gap. For each small $x$, there might be another interval of reversals far beyond the scale $nx^2=O(1)$. We close this gap by constructing one common list whose sum of errors is strictly below the optimal perpendicular sum. In this section $x\downarrow0$ and $nx^2\to\infty$ jointly. In particular, $nx^4$ can tend to zero. Keeping relative errors of order $x^2$ is essential.
+
+Write $F$ for the standard normal survival function, $\phi$ for its density, and
+\[
+ I_a(v)=\frac{1+v}{2}\log\frac{1+v}{1+a}
+       +\frac{1-v}{2}\log\frac{1-v}{1-a}
+       =I_0(v)-v\operatorname{atanh}a-\tfrac12\log(1-a^2).
+\]
+All logarithms here are natural. A sign of mean $a$ has probability $(1+a)/2$ of being positive.
+
+\begin{lemma}\label{lem:root}
+Let $V$ be the mean of $k$ independent signs of mean $a$, plus independent uniform noise on $[-1/k,1/k]$. Suppose $k\asymp n$, $a,m=O(x)$, $|m-a|\asymp x$. The probability of the tail of $V$ beyond $m$ away from $a$ is
+\[
+ F\left(\sqrt{2kI_a(m)}\right)\exp(O(x^2)).
+\]
+The original unsmoothed mass of the cell containing $m$ is at most $O(x)$ times this tail. Constants are uniform given fixed comparison constants in the assumptions.
+\end{lemma}
+
+\begin{proof}
+Reflection permits $m>a$. Fix a small positive constant $\delta$. Beyond $\delta$ the probability is exponentially small in $k$ by the exponential moment bound, and $F(\sqrt{2kI_a(m)})=\exp(-o(k))$ by normal tail bounds. Up to $\delta$, introduce
+\[
+ g(v)=\frac{\sqrt k}{\sqrt{2\pi(1-v^2)}}\exp(-k I_a(v)).
+\]
+By Stirling's formula the probability of a complete cell of width $2/k$ centered at the lattice value $v$ is $(2/k)g(v)(1+O(1/k))$. Throughout the central region,
+\[
+ |g'|/g=O(1+k|v-a|),\qquad
+ |g''|/g=O(k+k^2(v-a)^2).
+\]
+Thus $g$ is within a bounded factor of its central value on each cell. The midpoint rule on complete cells gives a relative error $O(k^{-1}+(v-a)^2)$ when replacing the step density integral by the smooth integral. A cutoff at $\delta$ can be moved to a cell endpoint at exponentially small cost.
+
+For $v\ge m$ put $u=\sqrt{2I_a(v)}$. Since $I_a(a)=I'_a(a)=0$ and $I''_a(v)=(1-v^2)^{-1}$, integration gives $u=(v-a)(1+O(v^2+a^2))$ and $du/dv=1+O(v^2+a^2)$. The smooth integral therefore has density $\sqrt k\,\phi(\sqrt k\,u)(1+O(a^2+u^2))$ in $u$. The relative error from the change of variable and from all complete cells is $O(x^2+1/k)$ by the normal conditional second moment
+\[
+ \frac{\int_z^\infty t^2\phi(t)\,dt}{F(z)}
+ =1+z\frac{\phi(z)}{F(z)}\le 2+z^2 .
+\]
+Here $z=\sqrt{2kI_a(m)}$ and $z\le\phi(z)/F(z)\le z+1/z$ for $z>0$ by integration by parts. The omitted large-$u$ contributions are exponentially small.
+
+The boundary cell at $m$ has mass $O(g(m)/k)=O(x F(z))$ by these same bounds. Even on a partial cell the first derivative estimate gives a relative error $O(x+1/k)$ by comparing the step density with $g$. Hence the total boundary cost is $O(x^2 F(z))$. Finally $1/k=o(x^2)$, proving the lemma.
+\end{proof}
+
+\begin{theorem}\label{th:tail}
+Along every sequence with $x\downarrow0$ and $nx^2\to\infty$,
+$D_n(P)>D_n(Q)$ eventually.
+\end{theorem}
+
+\begin{proof}
+Put $s=x\sqrt{n/2}$ and $a=\sqrt2x$. The perpendicular experiment has one row type. Its optimal list contains the positive likelihood excess, with threshold
+\[
+ m_Q=-\frac{\log(1-a^2)}{2\operatorname{atanh}a},\qquad
+ w=\sqrt{2nI_0(m_Q)}=\sqrt{2nI_a(m_Q)}
+   =s(1+3x^2/8+O(x^4)).
+\]
+Here $m_Q=a/2+a^3/12+O(a^5)$ and $\sqrt{2I_0(v)}=v+v^3/12+O(v^5)$ for positive $v$. In a row, one minus list advantage is the sum of the fair selection probability and the biased rejection probability. Applying Lemma~\ref{lem:root} to both gives
+\[
+ 1-D_n(Q)=2F(w)\exp(O(x^2)).
+\]
+In fact smoothing at $m_Q$ randomizes selection of at most one atom. Its fair probability is $O(xF(w))$ and the likelihood there differs from one by $O(x)$ because the log likelihood has slope $n\operatorname{atanh}a$ in the sample mean. Thus removing the smoothing changes the sum by only $O(x^2F(w))$.
+
+For the parallel experiment, write $K\sim\operatorname{Bin}(n,1/2)$ for the active count, $Y=(2K-n)/n$. Fix a small constant $\rho>0$. On a row with $Y=y$ and $|y|\le\rho$, choose the positive solution $m$ of $\sqrt{2K I_0(m)}=w$. Smoothed selection above $m$ is a randomized top list. Its fair probability is at most $F(w)\exp(Cx^2)$ with one constant $C$ for all these rows. Use this upper bound as the common fraction in every row, increasing the selected fraction where necessary. This cannot increase biased rejection on the indicated rows. Fractional lists are permitted by linear interpolation. On the exceptional rows bound rejection by one. Their total probability is at most $2\exp(-n\rho^2/2)$ by the fair sign exponential moment bound.
+
+Let $z=\sqrt{2K I_{2x}(m)}$. Taylor expansion uniformly near $(y,x)=(0,0)$ gives
+\begin{align*}
+ m&=x\left(1-y/2+7x^2/24+O(y^2+x^4)\right),\\
+ z&=w+s\left(y+3x^2/4+O(y^2+x^4)\right).
+\end{align*}
+Indeed, $w/\sqrt K=x(1+y)^{-1/2}(1+3x^2/8+O(x^4))$. Inverting the fair root gives the first expansion. For the second use
+\[
+ 2I_{2x}(m)=(2x-m)^2+m^4/6-16mx^3/3+8x^4+O(x^6).
+\]
+The quartic terms have sum $17x^4/6$ at $m=x$, and $2x-m\asymp x$ for $\rho$ sufficiently small. Mixed terms of order $|y|x^2$ in the relative expansions are absorbed by $O(y^2+x^4)$.
+
+Set $L=s\phi(w)/F(w)$. By the tail bounds in Lemma~\ref{lem:root}, the ratio $\phi/F$ is increasing (differentiate it), so $\log F$ is concave. The biased rejection from Lemma~\ref{lem:root} is at most
+\[
+ F(w)\exp\left(Cx^2-Ly-\tfrac34Lx^2+CL(y^2+x^4)\right),
+\]
+enlarging $C$ if needed. For any real $u$, $\mathbb E\exp(uY)\le\exp(u^2/(2n))$ since $\cosh t\le \exp(t^2/2)$. Introduce an independent standard normal $G$, express $\exp(CLY^2)$ as the conditional mean of $\exp(\sqrt{2CL}\,GY)$, and integrate the resulting Gaussian square. This gives
+\[
+ \mathbb E\exp(-LY+CLY^2)
+ \le(1-2CL/n)^{-1/2}
+     \exp\left(\frac{L^2}{2n(1-2CL/n)}\right).
+\]
+Since $L=nx^2/2+O(nx^4+1)$, the denominator is positive for large $n$. The common-list bound is therefore
+\[
+ \frac{1-D_n(P)}{F(w)}
+ \le \exp(Cx^2)
+     +\exp\left(-nx^4/4+O(nx^6+x^2)\right)
+     +O(\exp(-n\rho^2/4)).
+\]
+Here the exponent $-nx^4/4$ comes from $-3Lx^2/4+L^2/(2n)$. If $nx^4\le1$, the saving in the second term is at least a fixed positive multiple of $nx^4$, which dominates $x^2$ and the exponentially small error. If $nx^4>1$ the saving is bounded away from zero. Either case gives a strict upper bound below $(1-D_n(Q))/F(w)=2+O(x^2)$ for all sufficiently large indices.
+\end{proof}
