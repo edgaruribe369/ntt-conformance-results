@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,color}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={When Two Qubits Disappear: Loss Geometry in Seven-Qubit Spin-Flip Codes}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\avg}{\mathbb E}
+\title{When Two Qubits Disappear\\[2pt]\large Loss Geometry in Seven-Qubit Spin-Flip Codes}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[2pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two quantum memories can tie after every single erasure yet differ when a particular pair of sites is lost. For seven-qubit spin-flip encodings with two-uniform logical zero we bound pair recovery by the sum of the individual leakage strengths. For the codes attaining the earlier single-loss tradeoff, we derive the exact pair fidelity from the relative phase of two transition amplitudes. We classify connected loss graphs on which a Hamming-supported seed attains every pair ceiling. A tree with parts of size two and five cannot do so, even though a path can. For a phased Hamming family the placement problem reduces to 35 cuts. On a modeled line the optimal arrangement raises conditional entanglement fidelity from 0.92782 to 0.93301 compared with grouped placement. A shifted loss distribution reverses the effect. We supply a decoder test and an offline tool for evaluating a layout on separate pair counts.
+\end{abstract}
+
+\section{Why a second loss changes the question}
+Suppose a memory holds one logical qubit in seven locations. Each loss leaves a reliable flag. A lab has fixed a family of states because it needs a prescribed mean purity on triples and optimal recovery from any single loss \cite{spin}. Can it rearrange those states to protect against loss of two neighbors, without changing either requirement?
+
+At the working point studied in Section~\ref{practice}, single-loss entanglement fidelity is 0.96771 at \emph{every} site. The seven values alone say nothing about which neighboring pair to protect. What matters is whether the lost sites reveal information about the same or different logical observables. For the proposed arrangement, every neighboring pair reveals information about perpendicular axes. In this model that is the least damaging geometry at fixed equal leakage.
+
+If the only requirement is recovery after one or two flagged losses, a distance-three code already suffices \cite{steane}. Our zero-leakage example also recovers perfectly. Nonzero leakage is relevant under an additional state constraint, or when auditing a fixed memory. The results isolate one channel effect. They make no claim of lower circuit cost or better fault-tolerant performance.
+
+\paragraph{Relation to prior work.}
+Physical loss flags have been used in trapped ions \cite{stricker} and in logical decoding of metastable neutral atoms \cite{zhang}. Correlation-aware surface-code decoding under delayed loss is studied in \cite{perrin}. Interleaving and noise-adaptive mapping predate this work \cite{kawabata,murali}. We assume ideal storage followed by a known partial trace, with no unreported change to the remaining systems. We use the time-reversal selection rule \cite{kt}, complementary-channel reasoning \cite{beny} and the polar correction bound of Gregoratti and Werner \cite{gw}. The results here are a two-site bound and equality test, a reduction to phases, and the restrictions finite binary geometry imposes on placement. We derive them below.
+
+\section{Model and a bound for arbitrary two-uniform seeds}
+Let $T=(iY)^{\otimes 7}K$, with $K$ computational conjugation. Encode the logical basis as $\psi,T\psi$ for a unit seed $\psi$. Antiunitarity and $T^2=-I$ give orthogonality. Assume all two-qubit marginals of $\psi$ equal $I/4$. Let $\pi_3$ be the average of $\tr(\rho_S^2)$ for its 35 three-site reductions. Write
+\[
+ a_{ik}=\langle\psi|\sigma_{ik}|T\psi\rangle,\quad
+ p_i=\sum_{k=1}^3|a_{ik}|^2,\qquad g(x)=\frac{1+\sqrt{1-x}}{2}
+\]
+where $\sigma_{ik}$ denotes $X,Y,Z$ on site $i$. The 21 vectors $\sigma_{ik}\psi$ are orthonormal by two-uniformity. Thus $\sum p_i\le1$. We recall from \cite{spin} that $\sum p_i=(42-280\pi_3)/4$ and repeat the short derivation. If $A_j$ is the sum of squared expectations of unsigned Pauli words of weight $j$, then $A_0=1$, $A_1=A_2=0$, and
+\[
+ \sum_{|S|=k}\tr(\rho_S^2)=2^{-k}\sum_{j\le k}\binom{7-j}{k-j}A_j .
+\]
+This counts Pauli supports. Equal purities on complementary sets give $A_3=280\pi_3-35$ and successively $A_4,\ldots,A_7=35-2A_3,42,28+2A_3,22-A_3$, respectively. Under $T$ the weight-$j$ terms change by $(-1)^j$ and conjugation summed over the 21 single-site Paulis multiplies by $21-4j$ since $2j$ anticommute. Taking overlap with the seed yields $\sum p_i=2^{-7}\sum_j(-1)^j(21-4j)A_j=(7-A_3)/4$.
+
+Let $F_{ij}$ be the largest overlap with a normalized Bell state after encoding one half, tracing out $i,j$ and applying an arbitrary channel to the five survivors to return one qubit. The locations are known, their lost values are not. All fidelities are squared. Input-independent distributions of locations are considered.
+
+\begin{theorem}\label{bound}
+Set $m=p_i+p_j$ and $C=(a_i\cdot\sigma)\otimes I+I\otimes(a_j\cdot\sigma)$. Then
+\[
+ F_{ij}\le g(m),\qquad
+ F_{ij}=g(m)\quad\Longleftrightarrow\quad C^\dagger C=mI_4 .
+\]
+If both strengths are positive, equality requires and suffices that each vector is a real direction times a complex scalar and the two scalar phases differ by $\pi/2$ modulo $\pi$.
+\end{theorem}
+\begin{proof}
+An even-weight Pauli $P$ commutes with $T$. The bilinear pairing $\langle x|Ty\rangle$ (conjugate-linear in each variable) is skew since $T^2=-I$. Taking $x=\psi,y=P\psi$ and using Hermiticity gives $\langle\psi|P|T\psi\rangle=0$. Both logical columns have maximally mixed pair reductions. Pauli expansion therefore gives the joint state of reference and lost sites
+\[
+ \rho=\frac{I+X}{8},\qquad X=\begin{pmatrix}0&C^\dagger\\ C&0\end{pmatrix}.
+\]
+The eigenvalues of $X$ are $\pm s_k$, with $s_k$ the four singular values of $C$. Positivity gives $s_k\le1$ and Pauli orthogonality gives $\sum s_k^2/4=m$.
+
+Dilate any decoder to an isometry on the survivors. The purified output $\Omega$ still reduces to $\rho$ on reference and lost sites. Project the returned qubit and reference onto the target Bell state, obtaining after normalization a vector $\Gamma$ whose marginal there (reference and lost sites) is $\tau=I_2/2\otimes\eta$ for some state $\eta$. The squared inner product is the achieved fidelity. A zero projection needs no bound. For $0<t<1$ use $H=I+tX$ on reference and lost sites. Cauchy--Schwarz on $H^{-1/2}\Omega,H^{1/2}\Gamma$ gives
+\[
+ |\langle\Omega|\Gamma\rangle|^2
+ \le \tr(\rho H^{-1})\tr(\tau H)
+ =\frac14\sum_k\frac{1-ts_k^2}{1-t^2s_k^2}
+ \le\frac{1-tm}{1-t^2m}.
+\]
+Here $\tr(\tau H)=1$ by the off-diagonal blocks. The last function of $m$ has second derivative $-2t^3(1-t)/(1-t^2m)^3$. Taking $t=1/(1+\sqrt{1-m})$ gives $g(m)$, using a limit for $m=1$. Strict concavity forces constant squared singular values for interior equality. At either endpoint they are already constant.
+
+Expansion gives single-site coefficients $i\overline a_i\times a_i$ and $i\overline a_j\times a_j$ in $C^\dagger C$, and two-site coefficients $2\Re(\bar a_{ik}a_{j\ell})$. Their vanishing gives exactly the phase condition, since each real and imaginary part must be collinear. If one vector vanishes, only the real-direction condition on the other remains. The decoder constructed next gives sufficiency including these cases.
+\end{proof}
+
+\section{Exact recovery and phase geometry}
+Suppose both transition vectors are real directions times scalars, allowing zeros. By local choice of axes write their only nonzero coordinates along $Z$, with values $c_i,c_j$. This is possible independently on every site with that property. Local special unitaries commute with $iYK$. For the four lost computational outcomes $b=(b_i,b_j)$ let $K_b$ be the corresponding slice of the encoding isometry.
+\begin{theorem}\label{phase}
+The exact optimum is
+\begin{equation}\label{formula}
+ F_{ij}=\frac12+\frac{\sqrt{1-|c_i+c_j|^2}+\sqrt{1-|c_i-c_j|^2}}4 .
+\end{equation}
+It also equals the optimal worst purified-input fidelity. The minimum half diamond error is $1-F_{ij}$.
+\end{theorem}
+\begin{proof}
+In these axes $C$ is diagonal. The lost channel has no off-diagonal outputs, equivalently $K_b^\dagger K_d=0$ for $b\ne d$. The effects $G_b=K_b^\dagger K_b$ have diagonal entries $1/4$, upper off-diagonal entry $[(-1)^{b_i}c_i+(-1)^{b_j}c_j]/4$ and its conjugate below. Their eigenvalues are $(1\pm |(-1)^{b_i}c_i+(-1)^{b_j}c_j|)/4$.
+
+Write $K_b=U_b\sqrt{G_b}$ using the polar partial isometry. Its output ranges for different $b$ are orthogonal, so the recovery can apply Kraus operators $U_b^\dagger$ and prepare any fixed state on the unused subspace. The logical Kraus operators are $\sqrt{G_b}$. No inspection of the lost systems is needed.
+
+For completeness, let $R_d$ be arbitrary decoder Kraus operators. Its Bell overlap equals $\sum_{b,d}|\tr R_dK_b|^2/4$. In an eigenbasis of $G_b$, each vector $(\langle k|R_d U_b|k\rangle)_d$ has norm at most one by trace preservation. The triangle inequality gives an upper bound $\sum_b(\tr\sqrt{G_b})^2/4$ as in \cite{gw}. Polar recovery attains it. Substitution yields \eqref{formula}, including $g(m)$ when the two moduli coincide. This completes Theorem~\ref{bound}.
+
+Pair the complementary outcomes $b,\bar b$. The positive roots have form $uI\pm vD$ with the same traceless Hermitian unitary $D$ for that pair. Summation cancels the cross terms. The decoded map is therefore a mixture of identity and traceless unitaries, with identity mass $F_{ij}$. Every purified input retains at least this overlap, and the Bell input attains it. Convexity bounds half diamond error above by $1-F_{ij}$ and the Bell projector bounds it below for every decoder.
+\end{proof}
+
+\paragraph{Which seeds does this cover?}
+The same slice proof for a single erased site gives $g(p_i)$ for a real direction times a phase. Conversely the one-site version of the weighted Cauchy bound uses $C=a_i\cdot\sigma$ and two singular values. It gives at most $g(p_i)$, with equality requiring precisely that direction condition. Thus attaining $g(p)$ on average at $p=\sum_i p_i/7$ forces all strengths equal by strict concavity, and all directions as above. Call these seeds \emph{balanced} here. For them the pair ceiling is $g(2p)$. At $p>0$, simultaneous equality on a connected graph forces two perpendicular phase lines alternating along edges. An odd cycle forbids it.
+
+Even without balance, a graph with uniform weighted degree and total edge probability one has mean edge sum $2\sum p_i/7$. Jensen gives average fidelity at most $g(2p)$, strictly below this ceiling for $p>0$. Indeed equality would require every positive edge sum to be $2p$. A positive regular weighted graph on seven vertices has an odd cycle, since a bipartition with equal weighted degrees would have equal part sizes. Along the cycle all strengths must be $p$, making perpendicular alternation impossible.
+
+\section{Which loss graphs can a Hamming support protect?}
+Label seven coordinates by nonzero $j\in\FF^3$. The binary Hamming support consists of the 16 words $x_j=u\cdot j+b$ for $u\in\FF^3,b\in\FF$. Its minimum distance is three, since nonconstant affine functions have weight four on eight points before puncturing. Complementation toggles $b$. For arbitrary complex amplitudes on this support, two-uniformity amounts to uniform pair probabilities. The off-diagonal pair entries already vanish by distance.
+
+\begin{theorem}\label{class}
+Let a connected simple graph on seven sites specify the possible double losses. For a prescribed positive balanced strength $p$, some permutation of a Hamming-supported two-uniform encoding attains $g(2p)$ on every edge exactly in the following cases.
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Graph type & Permitted positive $p$\\
+\midrule
+Bipartite, parts $1+6$ & $p\le1/20$\\
+Bipartite, parts $2+5$ & none\\
+Bipartite, parts $3+4$ & $p\le1/8$\\
+Contains an odd cycle & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}
+Every single sign and pair product has zero mean. They are exactly the characters $(j,1)$ and $(j,0)$ for nonzero $j$ on the label space. Fourier inversion leaves probabilities $(1+(-1)^b\delta)/16$ with $|\delta|\le1$. Complementary products have constant modulus. Since $T$ conjugates complementary amplitudes with parity sign, $c_j=\langle\psi|Z_j|T\psi\rangle$ equals $\sqrt{1-\delta^2}$ times the normalized Walsh coefficient of eight unit phases $w_u$ at $j$. Here $w_u$ is the conjugate of the product of the two amplitude phases. All such lists can be chosen. Other transition axes vanish by distance.
+
+Assume the graph is bipartite, since otherwise the phase condition fails. Rotate phases globally and divide all Walsh coefficients by the common nonconstant modulus. The scaled list has $D=a+ib$ at zero (here $b$ denotes a real number), and seven entries $z_j$ equal to $\pm1$ on the smaller part of size $n$ and $\pm i$ elsewhere. The unnormalized Walsh transform has constant squared modulus $N=7+a^2+b^2$, by inversion and Parseval. In particular
+\[
+ p=(1-\delta^2)/N,\qquad
+ (a+x_u)^2+(b+y_u)^2=N,\quad
+ x_u+iy_u=\sum_{j\ne0}(-1)^{u\cdot j}z_j.
+\]
+
+For a nonzero shift $h$, flatness forces zero autocorrelation by character orthogonality. Pairing the eight entries across $h$ gives four real inner products summing to zero. The pair with zero contributes $\pm a$ or $\pm b$, and each other pair contributes zero across classes or $\pm1$ within a class. When $h$ is real, the number of mixed pairs has the parity of $n-1$, so the number of same-class pairs among the last three has the parity of $n$. When $h$ is imaginary the parity is reversed. Thus for odd $n$, $|a|\in\{1,3\}$ and $|b|\in\{0,2\}$. For even $n$ the roles reverse. Consequently $N\in\{8,12,16,20\}$, and 12 is not a sum of two integer squares.
+
+For $n=2$, $x_u$ takes all three values $0,\pm2$ by independence of the two characters. If $a=0$ or $\pm2$, the absolute values of $a+x_u$ include both 0 and 2. Neither 8 nor 16 nor 20 admits both as coordinate magnitudes. For $n=1$, $x_u=\pm1$. When $|a|=1$ this again fails. When $|a|=3$ the magnitudes 2 and 4 force $N=20$. For $n=3$ the bound $N\ge8$ suffices.
+
+For a star swap classes. Take $D=2-3i$ and $z=(1,-1,1,-1,1,-1,-i)$ in binary label order $1,\ldots,7$. The first six form a nontrivial character up to sign with two entries omitted. Explicitly their signed sum is $1-8\,{\bf1}_{u=1}-(-1)^{u\cdot7}$, since their signs are $-(-1)^{1\cdot j}$ and the omitted positions are $0,7$ with signs $-1,+1$. The imaginary contribution is $-i(-1)^{u\cdot7}$. This gives squared modulus 20 for each $u$. Divide the transform by $\sqrt{20}$ to obtain $w$ and choose $\delta=\sqrt{1-20p}$.
+
+For $3+4$ take $w_u=i^{\wt(u)}$. Its normalized Walsh sums are
+\[
+ \frac18\prod_{k=1}^3(1+(-1)^{j_k}i)
+ =\frac1{\sqrt8}\exp\big(i(3-2\wt(j))\pi/4\big).
+\]
+The nonzero indices split by weight parity into perpendicular classes of four and three. Take $\delta=\sqrt{1-8p}$. Permutation assigns the classes to the required sites. This completes the classification.
+\end{proof}
+
+\paragraph{A support-independent obstruction on a line.}
+One might hope to keep alternating axes even at the endpoint $p=1/7$ by changing the support. For any balanced two-uniform seed, align local axes to $Z$ by special unitaries. If all six edges of a path attain their ceiling, the coefficients $c_j$ lie on alternating phase lines. Choose unit $d_j$ with $d_jc_j=\sqrt p$ and set $L=\sum d_j Z_j$. Writing $L(x)$ for its diagonal values gives
+\[
+ 7\sqrt p=|\langle\psi|L|T\psi\rangle|
+ \le\sum_x |L(x)|\,|\psi_x\psi_{\bar x}|
+ \le \avg_\psi |L(x)| ,
+\]
+by arithmetic-geometric mean and $|L(x)|=|L(\bar x)|$. Here $\avg_\psi$ uses the computational probabilities. Up to rotation $|L(x)|^2=U+V$ where $U$ squares a sum of four signs and $V$ squares a sum of three. Thus $U\in\{0,4,16\}$, $V\in\{1,9\}$, and two-uniformity gives means 4 and 3. Put $r=(\sqrt{17}-\sqrt5)/12$. On these six points,
+\[
+ \sqrt{U+V}\le \sqrt5+r(U-4)+(V-1)(3-\sqrt5+4r)/8.
+\]
+For $V=1$ this is equality at 4 and 16 and dominates at 0. For $V=9$ use $r\ge(\sqrt{13}-3)/4$ and concavity starting at 4. Averaging forces
+\[
+ p\le\left(\frac{2\sqrt5/3+\sqrt{17}/12+3/4}{7}\right)^2
+ \simeq0.136299<1/7 .
+\]
+We do not claim sharpness. Between $1/8$ and this bound, non-Hamming supports remain an open design problem.
+
+\section{From counts to a placement}\label{practice}
+Use the $3+4$ construction. Let $q_{ij}$ be physical pair probabilities conditional on exactly two flagged losses, with $\sum_{i<j}q_{ij}=1$. For the set $A$ of four physical sites assigned odd-weight code labels put $w(A)=\sum_{|A\cap\{i,j\}|=1}q_{ij}$. By \eqref{formula} the expected fidelity is
+\[
+ S+(B-S)w(A),\qquad S=\frac{3+\sqrt{1-4p}}4,\quad B=g(2p).
+\]
+Thus all $7!$ assignments reduce to $\binom74=35$ choices, a fixed-size weighted cut problem. The tool uses integer event counts, keeping the lexicographically first maximum. For uniform random placement each edge crosses with probability $2(4/7)(3/6)=4/7$. If losses are uniform over all 21 pairs, every placement has this same value. No layout can help then.
+
+\begin{figure}[ht]
+\centering
+\definecolor{teal}{rgb}{0.03,0.38,0.39}
+\definecolor{rust}{rgb}{0.67,0.25,0.06}
+\setlength{\unitlength}{1pt}
+\begin{picture}(400,80)
+\put(0,65){\small Grouped}
+\put(0,33){\small Alternating}
+\multiput(85,68)(38,0){6}{\line(1,0){38}}
+\multiput(85,36)(38,0){6}{\line(1,0){38}}
+\newcommand{\site}[4]{\put(#1,#2){\color{#3}\circle*{20}}\put(#1,#2){\makebox(0,0){\color{white}\small\bfseries #4}}}
+\site{85}{68}{teal}{0}\site{123}{68}{teal}{1}\site{161}{68}{teal}{3}\site{199}{68}{teal}{6}
+\site{237}{68}{rust}{2}\site{275}{68}{rust}{4}\site{313}{68}{rust}{5}
+\site{85}{36}{teal}{0}\site{123}{36}{rust}{2}\site{161}{36}{teal}{1}\site{199}{36}{rust}{4}
+\site{237}{36}{teal}{3}\site{275}{36}{rust}{5}\site{313}{36}{teal}{6}
+\put(339,65){\small $1/6$ cross}
+\put(339,33){\small $6/6$ cross}
+\put(85,4){\small Physical sites run from left to right.}
+\end{picture}
+\caption{The same encoded state in two physical orders. Numbers denote zero-based code bits, so the Walsh label of bit $k$ is $k+1$. Colors denote perpendicular phase classes. The modeled double loss samples one adjacent edge uniformly.}
+\end{figure}
+
+\paragraph{Worked example.}
+Take $p=1/8$, hence $\pi_3=11/80$. With the six edges equally likely, grouping gives $w=1/6$ while alternation gives $w=1$. Both have the same single-loss fidelity $g(1/8)=0.96770717$. The conditional two-loss predictions are
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule
+Physical pair distribution & Grouped & Alternating\\\midrule
+Uniform adjacent edges & 0.92781603 & 0.93301270\\
+Uniform all pairs & 0.93034013 & 0.93034013\\
+Shifted six pairs & 0.93301270 & 0.92781603\\\bottomrule
+\end{tabular}
+\end{center}
+The shifted example weights $(0,4),(1,5),(2,6),(0,6),(3,5),(1,4)$ equally. The layout chosen for the line now loses. These are deterministic stress cases, not observed counts. If exactly two flagged losses occur in 1\% of cycles, all other channels are unchanged, and the line model holds, the expected gain across all cycles is only $0.01(B-S)5/6\simeq0.00005197$. An extra average routing or control cost exceeding this fidelity difference erases the advantage. This is a break-even calculation under additive accounting.
+
+\section{A laboratory test and reproducibility}
+\paragraph{Physical motivation.}
+Zhang et al.\ report detecting $38(6)\%$ of their amplitude-robust controlled-$Z$ gate error as mid-circuit erasure in a metastable atomic platform \cite{zhang}. This is a fraction of gate error, not the probability of a double loss. Their logical experiment used a different code. Perrin et al.\ model correlated losses following interactions in a surface code \cite{perrin}. Neither provides a validation of the phase or placement predictions here. The offline examples use no hardware-derived loss rates.
+
+\paragraph{Suggested experiment.}
+First prepare the encoded half of a Bell pair with a retained reference. Randomly choose a pair independently of the input, discard it, and send only its locations to the recovery. The discarded values must remain inaccessible to the decoder. Test all 21 pairs and keep the no-loss and seven single-loss controls. For each recovered state measure the correlators $XX,YY,ZZ$ on reference and output on separate trials. The target projector is $(I+XX-YY+ZZ)/4$, giving a direct estimate of the overlap. A second control uses $p=0$ with the same ideal erasure procedure, for which \eqref{formula} predicts unity. Compare grouped and alternating layouts in randomized order with matched state preparation and no postselection on the recovered bit.
+
+Separately collect device flags, including timestamps, unflagged shots and all higher-loss events. A pair count means exactly those two sites flagged in a specified window, not every two-element subset of a larger event. Estimate the assignment using one calibration period. Freeze it before evaluating a later period. Remapping may itself change the physical loss law, in which case a replay on a common table cannot predict the change. Use a randomized comparison of the actual layouts. Missed flags, false flags, state-dependent loss, errors propagated before detection and damage to neighbors require a channel model beyond partial trace. The general decoder in this paper is a mathematical isometry on five survivors. No low-depth synthesis is assumed available.
+
+\paragraph{Sampling uncertainty.}
+For a fixed trained layout and grouped baseline, one independent held-out event contributes $D=(B-S)({\bf1}_{\rm chosen\ cross}-{\bf1}_{\rm grouped\ cross})$. For $n$ independent identically distributed pair events from a stationary distribution, the two-sided 95\% Hoeffding half-width is $(B-S)\sqrt{2\log(40)/n}$ \cite{hoeffding}. This follows from the range length $2(B-S)$ and centers on the empirical mean gain. The optional interval concerns pair frequencies only. It excludes hardware fidelity uncertainty and selection on evaluation data. Do not apply this interval to serially correlated records or the deterministic examples.
+
+\paragraph{Reproduction.}
+Run \texttt{sh test.sh} with Python 3.10 or later and NumPy. The reference environment used Python 3.12.16 and NumPy 2.3.5. The accompanying code includes the earlier seed routines \cite{spin}. In \texttt{independent.py}, grid points $p=j/784$ cover the earlier single-phase construction ($j=0,\ldots,49$), the block construction ($49,\ldots,112$), and the phased construction above ($0,\ldots,98$). All 213 seeds are tested at every pair. A direct singular-value decomposition constructs the polar decoder and checks trace preservation and Bell overlap. Across the 4,473 comparisons the largest absolute discrepancy with \eqref{formula} was below $2\times10^{-15}$ in the reference run. The tolerance is $10^{-12}$.
+
+The script \texttt{classes.py} checks all $128(7+21+35)=8064$ signed assignments. Given the integer vectors $x,y$ in Theorem~\ref{class}, solve $2ax+2by=7-x^2-y^2$ by projection using their orthogonality, then verify all eight equations in rational arithmetic. Counts at $n=1,2,3$ are respectively 224, 0 and 560, before quotienting by symmetry. The script \texttt{validate.py} also checks explicit star witnesses, 96 synthetic channel blocks, all 99 phased seeds for marginal constraints, path placement against exhaustive permutations and negative input cases. These tests supplement the analytic proofs.
+
+\paragraph{What remains open.}
+The classification concerns the Hamming support, and the layout tool implements its $3+4$ phase choice. The best attainable pair fidelities on frustrated graphs, and the cost of compiling the decoder with realistic gates, remain unresolved. In a memory built solely to withstand erasures, the first comparison should be with exact correction, before optimizing a constrained family.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
