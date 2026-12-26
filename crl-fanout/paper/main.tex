@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[left=1in,right=1in,top=.95in,bottom=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Which Revocation Updates Should Survive?\\\large Choosing Delta CRLs Under Cache Loss and Post-Quantum Signing Costs}
+\author{Edgar Uribe}
+\date{December 25, 2026}
+\hypersetup{pdftitle={Which Revocation Updates Should Survive? Choosing Delta CRLs Under Cache Loss and Post-Quantum Signing Costs},pdfauthor={Edgar Uribe}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A managed issuer can distribute the same current certificate status as a complete list and several signed updates for different cache ages. We ask which updates to prepare when some clients lose their caches and one update may be unavailable. Nested eligibility makes the worst cache loss independent of the menu. For ordered object sizes, the remaining loss is a maximum over triples of adjacent choices. An exact dynamic program yields a tradeoff between ordinary cost and cost after one loss. A second algorithm handles unordered lengths. We measured 3,276 locally signed objects using date counts from three historical certificate revocation lists. Across 72 paired scenarios, planning for the missing object reduced worst-case modeled cost in 68 relative to a plan ignoring variant loss, by up to 15.33 percent. Against the best one-step repair of that plan the median reduction was 0.53 percent and the maximum was 1.42 percent. Increasing the weight of failure can move the optimal variant count from three to four, back to three, then to four again. A common additional signature cost has a different, monotone effect. The experiment measures signed lengths and models delivery. It assumes an always-available current complete list.
+\end{abstract}
+
+\section{A distribution decision during signature migration}
+Consider a managed fleet that checks revocation at a common update time. Some devices have recent complete certificate revocation lists (CRLs), others have older ones, and some have lost all cached state. A small delta tied to a recent base saves bytes for the first group. A larger delta tied to an older base may serve both groups with caches. Each variant costs bytes to place on distribution servers. A single unavailable variant can move many clients to a larger object at once.
+
+A key change creates a separate boundary. An old classical list cannot simply become a base for a new ML-DSA delta signed under a different key. We compare self-contained, same-key histories on either side of migration. The modeled savings begin after compatible complete bases have been distributed. If none of the old caches qualifies, a fresh complete download is the relevant baseline.
+
+Cooper studied sliding-window delta CRLs and optimal base age for reducing peak distribution load \cite{cooper}. We fix the publication time and select simultaneous delta variants referencing previously published bases. Reassignment after disruption is a central issue in reliable facility location \cite{reliable}. Our setting has nested eligibility, uncapacitated service and a mandatory fallback. Ordered path optimization has extensive prior work, including constrained-length paths in Monge graphs \cite{path}. Here removing one object couples both neighbors of a choice. Our results concern that coupling, a tradeoff calculation and its consequences under measured signature costs. We make no claim of priority for delta distribution, dynamic programming or parametric optimization.
+
+\subsection{Profile and boundaries}
+RFC 5280 specifies a critical delta indicator and requires publication of its referenced complete base \cite{pkix}. For this study all CRLs in a history have the same issuer, scope, authority key identifier and signing key, with issuing distribution point absent. A current delta with base $j$ and number $N$ can be combined with a qualifying cached complete list numbered $i$ where $j\le i<N$. Our examples keep all cached bases within their update periods. The current variants and complete list have identical \texttt{thisUpdate}, number and resulting status. A hold entered after the base and subsequently released can require \texttt{removeFromCRL} even though a comparison of the two endpoint lists alone would miss the change.
+
+Simultaneous publication and client discovery of multiple bases are assumptions of a managed distribution service. Clients learn available variants and their sizes before choosing one. An application must distinguish the base numbers even though the current number is shared. We assume a separate authenticated catalogue or equivalent managed configuration. Neither a default client selection rule nor a new protocol is specified here. Public TLS baseline requirements have their own CRL profile, including strictly increasing numbering \cite{br}. This is not a Web PKI deployment recommendation.
+
+Clients require a valid current status result throughout. They must perform applicable path, signature, key-usage, freshness, scope and combination checks. RFC 10007 clarifies the issuer certificate checks, including the requirement for a v3 issuer certificate to have a key usage extension with \texttt{cRLSign} asserted \cite{clarify}. The experiment uses direct public keys for signature verification. It does not validate a certificate path, discover endpoints or test a relying party's automatic choice among deltas.
+
+\section{One epoch with two types of missing state}
+All lengths are positive integers. Counts, $B$ and $k$ are nonnegative integers. Let $F$ be the current complete object's byte length. Number $n$ candidate bases in ascending order, using zero-based indices. The delta at index $i$ has length $d_i$ with $0<d_i<F$. Cohort $i$ includes $w_i$ clients eligible for exactly the prefix through $i$. Let $W=\sum_i w_i$. Permanently ineligible clients add a constant and are omitted. A menu $S$ contains at most $k$ distinct variants. The full list is always available. Each client downloads the smallest usable current object, paying $F$ if it has no suitable cache or variant.
+
+Charge $\lambda\ge0$ byte-equivalents for each byte of each published delta, even if later unavailable. For example, $\lambda=16$ can describe placing sixteen copies when each such byte carries the same accounting weight as a client download. The common publication cost of the complete list cancels and is excluded even from percentage denominators. The reference cost is $WF$. The budget $B$ allows up to $B$ individual cache losses. Additionally, at most one logical delta may be absent everywhere. This is a variant-level availability event, not an assumption that one replica failing removes all copies. There is no retry cost because availability is learned before transfer.
+
+\begin{lemma}
+For every menu and every available subset, removing caches from the newest $\min(B,W)$ clients maximizes aggregate download bytes. A single truncation suffices even when the missing variant is chosen jointly with the lost caches.
+\end{lemma}
+\begin{proof}
+A client with a newer complete base has every option of an older one. Its saving against a full download is thus no smaller. Erasing a cache removes only that client's saving. Exchanging an older erased client with any newer intact one cannot decrease cost. The same order works for every available subset, regardless of object sizes.
+\end{proof}
+
+Let $P_i=\min\{\sum_{h<i}w_h,\max(0,W-B)\}$ for $i=0,\ldots,n$. These are cumulative surviving counts. Clients removed by truncation still pay for the full list in the baseline. With all selected variants available, call net savings after truncation $G$. Write $M$ for the largest additional download cost of one missing variant. We maximize
+\[
+                  G-\rho M,\qquad 0\le\rho\le1 .
+\]
+The nominal setting $\rho=0$ already protects against cache loss. At $\rho=1$ this is the guaranteed saving against both disruptions. Intermediate values price exposure to the worst single variant loss. They are not measured probabilities.
+
+\section{A local expression for a fleet-wide loss}
+First suppose $d_i$ is nonincreasing. Set $s_i=F-d_i$, add a left sentinel $s_{-1}=0$, and use $n$ as a terminal index. For each $i\in S$ write $h,i,j$ for its preceding, current and following positions in the sorted menu including sentinels.
+\begin{theorem}
+With empty maximum defined as zero,
+\[
+ G=\sum_{i\in S}\big[s_i(P_j-P_i)-\lambda d_i\big],\qquad
+ M=\max_{i\in S}(s_i-s_h)(P_j-P_i).
+\]
+\end{theorem}
+\begin{proof}
+Assign ties to the newest applicable selected base. The clients assigned to $i$ have indices from $i$ through $j-1$. Each saves $s_i$. If $i$ disappears, precisely this block needs reassignment, and $h$ is its best remaining option, with the sentinel representing full download. The additional cost is the stated product. Taking the maximum allows any one global absence. The cache lemma applies simultaneously to each case.
+\end{proof}
+
+This product explains why two close bases can be valuable. If removing a large older delta would leave many clients without a substitute, a nearby second choice shortens the affected interval. Conversely, selecting only the smallest deltas can leave an early block of clients paying for the complete list.
+
+\subsection{An exact algorithm with a damage limit}
+Fix a nonnegative integer limit $T$ on $M$. For $t$ choices let $A_t(h,i)$ be the best score with last choices $h,i$, crediting service strictly before cohort $i$ and charging publication through $i$. All completed blocks must meet the limit. Initialize $A_1(-1,i)=-\lambda d_i$. To append $j>i$, compute
+\[
+ A_{t+1}(i,j)=s_i(P_j-P_i)-\lambda d_j+
+ \max_{\substack{h<i\\(s_i-s_h)(P_j-P_i)\le T}} A_t(h,i).
+\]
+For $j=n$ close the path without charging or counting a new object. Impossible states have value $-\infty$. Compare all closures through $k$ choices with the empty menu of value zero.
+
+\begin{proof}[Correctness and cost]
+The appended index fixes the entire previously uncredited block, including its only loss term. No future index changes that block. Conversely every admissible menu has exactly such a last transition. Induction proves the recurrence. For fixed $i$, admissible $h$ form a suffix since $s_h$ increases weakly. As $j$ runs downward the suffix only grows. A pointer over the predecessor list updates its maximum once per admitted predecessor. There are $O(kn^2)$ arithmetic operations per limit, with $O(n^2)$ score memory or $O(kn^2)$ space including traceback. The supplied solver uses integer prices and exact integer arithmetic.
+\end{proof}
+
+Start with $T=FP_n$. If the maximizing path at this limit has actual damage $m$, then any path with damage in $[m,T]$ has no larger $G$ and no smaller damage. Record the path, lower the limit to $m-1$ and repeat until $m=0$. This retains a representative of every nondominated coordinate pair after discarding dominated ties. For a single objective one may stop as soon as the best remaining $G$ cannot beat the incumbent. Each nonzero limit reduction uses a damage value from a triple. There are $O(n^3)$ possible values, giving an $O(kn^5)$ worst-case arithmetic bound for the complete search. The number of iterations is independent of the numerical byte range. No near-linear scaling claim is intended.
+
+\subsection{An independent algorithm for arbitrary size order}
+A one-byte increase in a base number's encoding can violate size order. To check the ordered solver independently we also scan cohorts in ascending order without requiring monotone lengths. Retain the two smallest selected prices $u,v$ with multiplicity, filling absent positions with $F$. Break ties in favor of the earlier object. Keep three cumulative net savings: $G$ with all objects available, $J$ if the current cheapest object is absent and $H$ for the worst other absence including none. Initially $u=v=F$ and all scores are zero.
+
+When selecting a new object cheaper than $u$, set $(J,H)\leftarrow(G,\min(H,J))$ using old values and set $(u,v)\leftarrow(d,u)$. Otherwise replace $v$ by $\min(v,d)$. Subtract $\lambda d$ from all scores on selection. After selecting or skipping, add $(P_{i+1}-P_i)(F-u)$ to $G,H$ and $(P_{i+1}-P_i)(F-v)$ to $J$.
+
+\begin{proof}
+A new cheapest object's absence cannot affect earlier cohorts. Every old absence now belongs to the other category. An object that does not take first place affects only the backup price for this and later clients, since its own absence changes no earlier payment. Any absence other than the leader's leaves the leader available to this cohort. These facts prove the update by induction. States at equal depth, count and two prices with all three scores no better can be dropped, since applying any common suffix preserves the inequalities. The maximum terminal $\min(J,H)$ is the robust optimum. The frontier need not be small. The independent implementation uses one client per base and limits its input range to the verification grid.
+\end{proof}
+
+\section{Two different effects of cost}
+\begin{theorem}
+As $\rho$ increases, optimal damage cannot increase. If all full and delta lengths instead increase by the same $c$, at fixed $\rho$ and $\lambda>0$ the optimal number of variants cannot increase with $c$.
+\end{theorem}
+\begin{proof}
+For two weights $\rho_1<\rho_2$, add the two optimality inequalities comparing the respective solutions. This gives $(\rho_2-\rho_1)(M_1-M_2)\ge0$. A common length increase leaves every per-client saving and every loss difference unchanged. Only publication cost changes, by $\lambda c|S|$. Applying the same argument with slope $-\lambda |S|$ proves the second claim.
+\end{proof}
+If $\lambda=0$, a common overhead does not affect relative choices, even though total delivery bytes rise. The comparison assumes the same admissible bases and clients. Real key rollover can invalidate those assumptions. For fixed count $t$ the best score under uniform overhead is its original intercept minus $\lambda ct$, so at most $k+1$ lines suffice. In contrast, increasing $\rho$ can change the optimal count in either direction, as the measurements below illustrate.
+
+\section{From archival dates to signed objects}
+\subsection{Which observations are real?}
+We used one historical DER fixture from Bouncy Castle and two from ZCrypto \cite{bc,zmap}. For each entry we subtracted its UTC calendar date of revocation from the list's UTC calendar date of issue. Table~\ref{dates} reports the population before and after restricting ages to 0 through 179 days. We pooled ages 136 through 179 at CRL number 120 and assigned each remaining age $a$ to number $256-a$. Two parsers agreed on all $3\cdot137=411$ aggregate counts. The accompanying provenance file pins source revisions, paths and file digests.
+
+\begin{table}[ht]
+\centering
+\caption{Archived counts. The initial column is part of retained.}
+\label{dates}
+\begin{tabular}{lrrrr}
+\toprule
+Fixture & Issue date & Entries & Retained & Initial\\
+\midrule
+Thawte & 2007-11-27 & 1,573 & 657 & 245\\
+InCommon & 2018-08-20 & 20,685 & 6,032 & 1,335\\
+Symantec & 2018-07-31 & 29,408 & 6,843 & 1,583\\
+\midrule
+Total &&51,666&13,532&3,163\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A snapshot can omit expired or released entries. The final day can be incomplete. The counts describe dates among retained records, not a complete historical arrival process. We neither authenticated historical issuers nor inferred how they served clients. Only the counts enter the experiment. In particular there is no observed demand, outage process or fleet cache history.
+
+\subsection{Signing and combination}
+For each schedule and algorithm, a fresh key signed 137 complete CRLs numbered 120 through 256 and 136 current deltas numbered 256, one for each earlier base. We used Ed25519 and ML-DSA-44, -65 and -87, with the latter identifiers specified by RFC 9881 \cite{mldsa}. Each step lasts a simulated minute from midnight UTC on January 1, 2026. Each next update is 24 hours after issuance. Synthetic 16-byte positive serials are revoked permanently with reason \texttt{cessationOfOperation}. Two extra serials enter hold at 150 and 220, with releases at 170 and 240. A delta covers each permanent change after its base, plus each release after that base, including transient holds. The issuer common name is Offline CRL Lab. The authority identifier uses the first 20 bytes of SHA-256 of the encoded public key information.
+
+For each of $3\cdot4\cdot273=3{,}276$ signed lists, OpenSSL 3.5.10 parsed and verified the signature and reproduced its DER bytes. We compared decoded status maps after applying each delta to every eligible earlier complete list against the current complete map. This checks $12\cdot136\cdot137/2=111{,}792$ combinations, including caches newer than a delta's named base. A second signing pass streamed only public keys and signed lists into a separate parser using Python cryptography 50.0.0 with OpenSSL 4.0.1. It checked the signatures over the parsed signed bytes and the archived lengths. These builds share an implementation family. Independent length accounting and a replay of changes between consecutive complete states matched all rows. The procedure checks status and reason codes, without asserting complete PKIX processing.
+
+\subsection{Two encoding effects}
+Each modeled entry occupies 49 bytes. Raw signatures occupy 64, 2,420, 3,309 and 4,627 bytes respectively. Including algorithm identifiers and DER length fields, the shifts relative to Ed25519 for the current full list and every eighth base starting at 120 were 2,370, 3,259 and 4,577 bytes. Extending to every base introduces exceptions. For InCommon, bases 221 and 255 add one further byte for all three ML-DSA parameter sets and 222 does so for ML-DSA-87. For Symantec, 234 adds one further byte for ML-DSA-87. A constant offset should be checked on the actual candidate set.
+
+The second effect concerns ordering within an algorithm. At Thawte bases 126, 127 and 128, all three ML-DSA-65 deltas have 400 records. The lengths are 23,078, 23,078 and 23,079. Encoding the positive integer 128 requires a leading zero octet. This is the sole upward step in that series, and the same reversal appears for each of the other algorithms on this schedule.
+
+\begin{lemma}
+With at most one missing object, a candidate with two distinct earlier alternatives of no greater length may be dropped without changing the optimal value for any $\rho\in[0,1]$.
+\end{lemma}
+\begin{proof}
+If a menu uses the candidate and omits one of the alternatives, substitute that alternative. Pair loss of the substitute with loss of the original and pair every other loss with itself. Eligibility can only grow, and publication and download costs cannot rise in any paired outcome. If both alternatives are present, at least one survives every loss, so simple deletion suffices. Both $G$ and $G-M$ are no worse. Their convex combination proves the assertion.
+\end{proof}
+
+We drop base 128 only in the ordered dense Thawte calculation and assign its client to cohort 127, which now has identical eligibility. The independent unordered calculation retains every candidate. One earlier substitute alone would not justify this reduction. For $F=10$, two deltas of size four, weights $(0,5)$, $\lambda=1$, $B=0$ and $k=2$, the pair guarantees $5(10-4)-8=22$. Either singleton guarantees $-4$ and the empty menu gives zero.
+
+\section{How much does replanning buy?}
+We placed one modeled client at each complete number 120 through 255. The main grid uses 17 candidates at intervals of eight, so each cohort has eight clients. We allowed six variants, $B\in\{0,34\}$ and $\lambda\in\{1,4,16\}$. The three schedules and four signature algorithms yield 72 matched scenarios. The nominal optimum maximizes $G$, and the robust optimum maximizes $R=G-M$. Both see the same cache loss. For comparator $C$ and robust optimum $S^*$ we report
+\[
+  100\frac{R(S^*)-R(C)}{WF-R(C)} .
+\]
+This is a percentage of the comparator's worst-case modeled cost. Nonnegative improvement follows by optimization. The quantities of interest are its magnitude, the frequency of strict improvement and the cost of a simpler alternative.
+
+\begin{table}[ht]
+\centering
+\caption{Reduction in worst-case modeled cost across the same 72 pairs.}
+\label{baselines}
+\begin{tabular}{lrrr}
+\toprule
+Comparator & Strict improvements & Median & Maximum\\
+\midrule
+Nominal plan & 68 & 3.38\% & 15.33\%\\
+Best one-edit repair or empty & 57 & 0.53\% & 1.42\%\\
+Best at nominal count or empty & 36 & 0.16\% & 9.81\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The one-edit comparator keeps the nominal menu, adds or removes one object, or exchanges one object for another, choosing the highest $R$ within the cap. The fixed-count comparator can move every base but retains the original count. Both can also choose the complete-only policy. Neither comparator includes the other in general. No nominal optimum was tied on this grid. In eight scenarios the nominal plan after a loss cost more than complete-only service. The largest improvement over a single edit occurred for Thawte with Ed25519, $B=0$ and $\lambda=16$. It saved 43,392 of 3,060,824 byte-equivalents. A team with a good nominal plan should evaluate the one-edit alternative before investing in full replanning.
+
+\subsection{A worked decision with ML-DSA-65}
+For Symantec with $B=34$ and $\lambda=16$, $F=338{,}773$ and $WF=46{,}073{,}128$. The nominal plan publishes base 152 alone at 188,947 bytes. Seventy clients remain eligible after cache loss. Their combined saving of 10,487,820 less publication leaves $G=7{,}464{,}668$. Losing this object wipes out all download savings while leaving its 3,023,152 placement charge.
+
+Adding base 160 at 174,443 bytes leaves eight clients assigned to 152 and 62 assigned to 160. Loss of 152 costs $8(338{,}773-188{,}947)=1{,}198{,}608$. Loss of 160 costs $62(188{,}947-174{,}443)=899{,}248$. Thus $G=5{,}572{,}828$ and $R=4{,}374{,}220$. Worst-case cost falls from 49,096,280 to 41,698,908, a 15.07 percent reduction. This example requires only one edit. In return the issuer gives up 1,891,840 in ordinary net savings. Among 20 nondominated coordinate pairs, five maximize the weighted objective somewhere on $[0,1]$. The singleton first ties another plan at $\rho=156413/2956910$, far below the weight at which the robust pair becomes optimal.
+
+\subsection{Finer base choices}
+We repeated the comparison for ML-DSA-65 with all 136 candidates. Robust optimization strictly improved on the chosen nominal menu under loss for all 18 pairs. The maximum was 15.425 percent, for the worked schedule and prices above. Its nominal base moved to 153 and its robust pair to 160 and 161. The robust score rose to 4,577,782. Thus greater base precision can favor nearly adjacent alternatives. These are additional design points on the same three schedules, not independent field observations.
+
+\section{Why a single count rule fails}
+Under a common overhead the robust Thawte optimum at $B=0$ and $\lambda=16$ follows the upper envelope
+\[
+ \max\{1{,}388{,}560-80c,\quad 1{,}371{,}696-64c,\quad
+             1{,}301{,}496-48c\}
+\]
+for $0\le c\le4{,}577$. The slopes correspond to five, four and three objects. The breakpoints are 1,054 and 4,387.5 bytes. The measured algorithms in order select five, four, four and three variants. Across all $3\cdot2\cdot3\cdot2=36$ combinations of schedule, cache budget, price and endpoint objective, five changed optimal count between algorithms. Actual lengths are enough to compute these thresholds for a fixed placement price.
+
+By contrast, pricing loss changes which adjacent blocks matter. For InCommon with ML-DSA-87, $B=0$ and $\lambda=16$, exhaustive scoring gives 30 nondominated pairs and seven that maximize $G-\rho M$ for some $\rho$ in the unit interval. Table~\ref{switch} gives four successive choices. Damage declines while count alternates. A larger loss penalty need not imply a larger number of signed objects.
+
+\begin{table}[ht]
+\centering
+\caption{Interior points on the InCommon tradeoff. Each row is optimal at the displayed weight.}
+\label{switch}
+\begin{tabular}{rlrrr}
+\toprule
+$\rho$ & Selected bases & Count & $G$ & $M$\\
+\midrule
+0.50 &160, 184, 232 &3 &12,613,632&3,357,096\\
+0.60 &144, 168, 208, 240 &4 &12,025,776&2,329,272\\
+0.65 &160, 176, 232 &3 &11,969,576&2,238,064\\
+0.80 &160, 168, 216, 232 &4 &11,218,928&1,152,480\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The switches follow from equating adjacent lines. For example the second and third lines intersect at $56{,}200/91{,}208=7{,}025/11{,}401$. The checks compare each line with every competing coordinate pair using rational arithmetic. A choice of $\rho$ needs an explicit operational preference. The breakpoints provide no estimate of outage frequency.
+
+\section{Validation and applicability}
+The direct small-instance checker evaluated 934 instances and 5,710,504 combinations of menu, object loss and individual cache losses, plus separate boundary cases. On the measured coarse grid, another implementation enumerated all $\sum_{t=0}^6\binom{17}{t}=21{,}778$ menus per schedule and algorithm. It evaluated client eligibility explicitly and compared all 144 endpoint optima and comparator scores. A separate C++ scan checked all 36 dense endpoint values without assuming ordered lengths. Its own tests used 1,000 small synthetic instances. These are software consistency checks. Agreement within a model cannot establish that its assumptions hold in a network.
+
+A managed operator could first measure a histogram of usable complete versions after key rollover, then repeat the calculation with its own signed object lengths, placement prices and loss budget. If no compatible caches remain, every $P_i$ is zero and the empty menu is optimal. If a client cannot use a particular variant for reasons other than age, the eligibility order must be checked again. If all variants share a failure domain with the complete list, the guaranteed service premise fails.
+
+The study excludes catalogue traffic, signing time, retries, compression, changes across epochs, multiple simultaneous variant outages, key compromises and correlated loss of the complete fallback. It gives no estimates of latency, security strength or operating savings in production. A useful next measurement would record aggregate cache ages and transfers during an authorized managed rollover, then score plans on subsequent epochs without retuning. The one-edit comparator is the appropriate low-cost benchmark for that test.
+
+\paragraph{Reproduction.}
+The project directory \texttt{crl-fanout} contains all count schedules, measured lengths, programs, machine-readable results, digests and build instructions. Run \texttt{bash test.sh} for offline checks on archived measurements. Set \texttt{SIGN=1} and \texttt{DENSE=1} for fresh signatures and dense optimization. The optional input directory enables another extraction from the three pinned DER files. No signing keys are retained.
+
+\clearpage
+\begingroup
+\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
