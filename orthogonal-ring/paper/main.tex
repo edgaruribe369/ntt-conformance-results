@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,color,pict2e}
+\definecolor{ink}{rgb}{.03,.26,.43}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Local Orthogonality Bounds Coherence Recovery on Qubit Graphs},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{Tr}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Local Orthogonality Bounds Coherence Recovery on Qubit Graphs}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A logical qubit is stored on several qubits and a known pair survives.
+The decoder must return one reference codeword exactly. We bound
+the recovered off-diagonal amplitude when the reference is a
+superposition of two product strings. If the strings are orthogonal
+at a single site and this site belongs to no triangle of the
+survivor graph, every signal and decoder obeys the product-reference
+bound, for arbitrary pair probabilities and arbitrary overlaps at
+the other sites. The proof bounds the support projections by exploiting which
+coordinates the neighbors can share. An explicit decoder shows
+that the graph condition is necessary for a universal bound. For odd
+rings with both zero and positive overlaps we give a strict,
+quantitative gap under uniform loss and obtain an example with
+all overlaps positive. At the fully orthogonal boundary an explicit
+nonuniform decoder beats the uniform-phase construction for a
+balanced reference on every odd ring.
+\end{abstract}
+
+\section{Recovery with a two-product reference}
+Take $n\ge5$ qubits and a simple graph on them. A pair $e$ survives
+with probability $p_e$, where $e$ runs over the edges and the law
+is independent of the logical input. The decoder knows $e$ and is
+trace preserving. For a unit reference $u$ and an orthogonal unit
+signal $v$, it must output $|0\rangle$ exactly on the reference.
+Let $P_e$ be the support projection of the reference marginal on
+$e$, $Q_e=I-P_e$, and $X_e=\tr_{e^c}|u\rangle\langle v|$.
+The largest modulus of the decoded $01$ entry for the input
+matrix unit is $\eta_e=\|X_e Q_e\|_1$ \cite{correlated}.
+The decoder isometry maps $P_e$ into output zero tensored with
+its environment. Aligning the right singular vectors in the
+output one sector attains the trace norm.
+
+Write $H_p(u)=\max_{v\perp u,\ \|v\|=1}\sum_e p_e\eta_e$.
+By trace norm duality,
+\begin{equation}\label{eq:dual}
+ H_p(u)=\max_{A_e=Q_eA_eP_e,\ \|A_e\|\le1}
+ \left\|\sum_e p_e E_e\right\|,\qquad E_e=(A_e\otimes I)u .
+\end{equation}
+All $E_e$ are orthogonal to $u$. When the local support and
+complement both have dimension two, choose $A_e$ unitary
+between them by completing a polar map for a fixed signal.
+This choice gives $\|E_e\|=1$.
+If $P_e^{\rm out}$ projects onto the exterior reference support, then
+\begin{equation}\label{eq:V}
+ E_e\in V_e=\operatorname{ran}(Q_e\otimes P_e^{\rm out}).
+\end{equation}
+Use $\Pi_e$ for the projection onto $V_e$.
+
+For a product reference the exact maximum is
+\begin{equation}\label{eq:vac}
+ M(p)=\max_{\pi_j\ge0,\ \sum_j\pi_j=1}
+          \sum_{e=\{i,j\}}p_e\sqrt{\pi_i+\pi_j}.
+\end{equation}
+Put the product in its local vacuum basis. The contributing
+coordinates of $v$ for $e$ are single excitations at its endpoints
+and a double excitation on $e$. Assign the squared modulus of
+each double coefficient to either endpoint. This can only
+increase each pair's contributing weight. Any unused probability
+can also be assigned to a site. Single excitations with squared
+amplitudes $\pi$ achieve the resulting bound.
+
+We study $u=\alpha A+\beta B$, where $A=\bigotimes_j |a_j\rangle$
+and $B=\bigotimes_j |b_j\rangle$ are products of unit vectors
+and $c_j=\langle a_j|b_j\rangle\in[0,1)$.
+Local phases can make the overlaps nonnegative, with their
+product phase absorbed into $\beta$. All local lines are distinct.
+Assume both coefficients are nonzero unless specified, so
+the pair and exterior supports are the spans of the two
+restrictions of $A,B$.
+
+\paragraph{Related results.}
+The GHZ and W classifications and the local cosines of
+two-product states are established \cite{chen,turgut}.
+Turgut, G\"ul and Pak analyze transformations under local
+operations and classical communication, including the
+zero-overlap case. Here the receiver operates jointly on a
+surviving pair. Exact heralded recovery concerns the probabilities
+of a flag certifying perfect recovery \cite{alhejji,tripodo}.
+Our decoder always returns a qubit and the figure of merit is
+one amplitude. The graph bound and support-space formulation
+for this amplitude come from \cite{correlated,five}. On five
+qubits with uniform cyclic pairs, the rank restriction in
+\cite{five} requires every neighboring marginal of an improving
+reference to have rank two. It leaves two-product states and
+single-excitation limits. Translation-symmetric references obey
+the product bound by \cite{phase}. This paper treats asymmetric
+two-product references and extends the bound beyond the cycle.
+
+\input{topology}
+\input{graph}
+\input{gap}
+\input{cat}
+\input{checks}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
