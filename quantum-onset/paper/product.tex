@@ -1,0 +1,155 @@
+\section{A sharp slope with product probes}\label{sec:product}
+Here every branch has output dimension $d$. With product probes
+the input may have any finite dimension for our upper bounds.
+For matching examples we use input dimension $d$. Write
+$W^{\rm prod}_d(\epsilon)$ for the largest possible gain, taking a
+supremum over finite flag laws and channels with these equal input
+and output dimensions. For $d\ge3$ set
+\[
+ r=d-1,\qquad
+ A_d=1-\frac1d-\frac1{2r},\qquad
+ B_d=\frac1d-\frac1{2r}.
+\]
+\begin{theorem}[Product slope and finite deficit]\label{th:product}
+For $d\ge3$ and $0\le\epsilon\le1$,
+\[
+ W^{\rm prod}_d(\epsilon)
+ \le A_d\epsilon-\tfrac23B_d\epsilon^{3/2}.
+\]
+For $0<\epsilon\le 1/(100r)$,
+\[
+ W^{\rm prod}_d(\epsilon)\ \ge\
+ A_d\epsilon-\frac{\epsilon}{2r}
+ \sqrt{\frac{\epsilon(2r-1-r^2\epsilon)}{1-\epsilon}} .
+\]
+Consequently the right derivative at zero is exactly $A_d$ and
+the shortfall from its tangent is of order $\epsilon^{3/2}$ for
+each fixed $d$. The lower bound uses two flags and a measurement
+of the input in a fixed basis. It applies unchanged at every
+entanglement cap.
+\end{theorem}
+
+\paragraph{Dimension two.}
+For a qubit input the product gain is identically zero, even for
+larger output dimensions. Indeed $\rho$ and $I-\rho$ are both
+states and the corresponding outputs have the common midpoint
+$\mathcal M(I/2)$. This matched replacement has error equal to half
+the largest separation of such pairs. No source can improve it by
+the triangle inequality. A separable reference yields the same
+answer by convexity. For dimension one the problem is trivial.
+
+\subsection{The marginal cost of changing one weight}
+Use only product probes. For a fixed law $q$ let $D(q)$ be the
+minimum over replacement states. For a pure signal input $x$ put
+$\sigma_{ix}=\Phi_i(|x\rangle\langle x|)$. The tester chooses $x$
+and a collection of effects $0\le E_{ix}\le I$, one per flag.
+Allow a finite mixture of such choices with weights $\pi_x$, where
+an input may occur several times with different effects. Put
+\[
+ H_i=\sum_x\pi_x E_{ix},\qquad \lambda_i=\lambda_{\max}(H_i).
+\]
+Then
+\[
+ D(q)=\max_{\pi,x,E}
+ \left\{\sum_{i,x}p_i\pi_x\operatorname{Tr}(E_{ix}\sigma_{ix})
+       -\sum_i q_i\lambda_i\right\}.
+\]
+Indeed the two complete outputs have equal trace, so the payoff
+before minimization is the difference of their probabilities of
+acceptance. Maximizing over effects gives half the trace norm.
+The convex hull of the testers' payoff coefficients is compact in
+a finite-dimensional real vector space and every point is a finite
+mixture by Carath\'eodory's theorem. The replacement states also
+form a compact convex set. Finite-dimensional bilinear minimax
+now gives the expression, since each source can choose a top
+eigenstate of $H_i$.
+
+Take an optimal tester mixture and an optimal list $\omega_i$
+of replacement states for the same strictly positive $q$. These form
+a saddle point. Thus each $\omega_i$ is supported in the top
+eigenspace of $H_i$ and, at every positive-weight choice, each
+$E_{ix}$ maximizes the positive excess of
+$p_i\sigma_{ix}-q_i\omega_i$. In particular if $q_i<p_i$, that
+matrix has positive trace. The effect equals the identity on
+at least one direction, giving $\lambda_i\ge1/d$ by averaging
+traces. For a recipient, the next lemma controls the complementary
+effect even when the replacement is singular.
+
+\begin{lemma}[A support overlap]\label{lem:overlap}
+For states $\omega,\sigma$, let $P$ project onto the support of
+$\omega$. If $0<u<1$ and $J$ is the strict positive projection of
+$B=\omega-(1-u)\sigma$, then
+\[
+ \operatorname{Tr}(PJ)\ge f(u),\qquad
+ f(u)=\frac{1+\sqrt{u(2-u)}}{2}.
+\]
+\end{lemma}
+\begin{proof}
+Suppose $\operatorname{Tr}(PJ)<1$. Diagonalize $JPJ$ on the range
+of $J$, with orthonormal eigenvectors $h_j$ and eigenvalues
+$a_j$. All $a_j$ lie strictly between zero and one, since $B$ is
+nonpositive on the kernel of $P$. Define
+\[
+ k_j=\frac{Ph_j-a_jh_j}{\sqrt{a_j(1-a_j)}},\qquad
+ w_j=\langle Ph_j,\omega Ph_j\rangle/a_j.
+\]
+The $k_j$ are orthonormal in the kernel of $J$, and the
+$Ph_j/\sqrt{a_j}$ are orthonormal, so $\sum_j w_j\le1$.
+On the ordered pair $(h_j,k_j)$ the compressions of $B$ and
+$\omega$ are
+\[
+ \begin{pmatrix}x_j&0\\0&-y_j\end{pmatrix},\qquad
+ w_j\begin{pmatrix}
+ a_j&\sqrt{a_j(1-a_j)}\\
+ \sqrt{a_j(1-a_j)}&1-a_j
+ \end{pmatrix},
+\]
+where $x_j>0$, $y_j\ge0$. This uses $Pk_j=\sqrt{(1-a_j)/a_j}\,Ph_j$.
+All omitted diagonal entries of $B$ are nonpositive. Hence
+$\sum_j(x_j-y_j)\ge u$ and some $\delta=(x_j-y_j)/w_j\ge u$.
+Suppress its subscript and put $s=(x+y)/w$. The first diagonal
+entry of $\omega-B$ gives $\delta\le x/w\le a\le1$.
+Nonnegativity of the determinant of the same compression gives
+\[
+ a\ge\frac{x+xy/w}{x+y}
+ =\frac12+\frac14\left(s+\frac{\delta(2-\delta)}s\right)
+ \ge f(\delta)\ge f(u).
+\]
+The sum of the $a_j$ dominates this entry.
+\end{proof}
+
+For a recipient put $u_i=(q_i-p_i)/q_i$. The complement
+$I-E_{ix}$ dominates the strict positive projection in the lemma.
+Write $P_i$ for the support projection of $\omega_i$.
+Since $P_i(I-H_i)=(1-\lambda_i)P_i$, we obtain
+\[
+ 1-\lambda_i\ge
+ \min\{1/d,f(u_i)/r\}
+ \ \ge\ \frac1{2r}+B_d\sqrt{u_i}.
+\]
+Indeed, for full support the complementary effect has trace at
+least one, and otherwise the rank is at most $r$. The final
+inequality uses $B_d\le1/(2r)$.
+
+\paragraph{Proof of the upper bound in Theorem~\ref{th:product}.}
+Take any law $q$ at variation $e>0$ from $p$ and follow
+$q(t)=p+t(q-p)$, $0<t<1$. Write $\delta_i=q_i-p_i$.
+The dual formula expresses $D(q(t))$ as a maximum of affine
+functions with bounded slopes, so it is Lipschitz on $[0,1]$.
+At any differentiability point its derivative is
+$-\sum_i\delta_i\lambda_i$ for an optimal tester there, since that
+affine function agrees at the point and lies below everywhere.
+Applying the bounds above gives
+\[
+ -\frac{d}{dt}D(q(t))
+ \le A_d e - B_d \sum_{\delta_i>0}
+ \delta_i\sqrt{\frac{t\delta_i}{q_i(t)}}
+ \le A_d e-B_d\sqrt t\,e^{3/2}.
+\]
+For the last step, use Jensen's inequality with weights $q_i(t)$
+and function $z^{3/2}$ at $z=(\delta_i)_+/q_i(t)$. Integration
+and continuity at both endpoints give the claim since
+$A_d e-\tfrac23 B_d e^{3/2}$ is nondecreasing on $[0,1]$.
+This argument avoids imposing a rank condition at a zero difference
+or a zero simulated weight.
+

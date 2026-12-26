@@ -1,0 +1,75 @@
+\section{A derivative from product tests}\label{sec:response}
+Which tests can detect the first change as the cap leaves zero? Fix $2\le k\le d$. Treat $k=1$ by setting the response below to zero and omitting the tail optimization.
+A test record consists of a unit vector $x\in\mathbb C^d$, effects $0\le T_i\le I$ on the output and a unit vector
+\[
+ Y=\sum_{j=1}^{k-1}y_j\otimes |j\rangle,\qquad
+ y_j\perp x,\quad \sum_j\|y_j\|^2=1 .
+\]
+The same $x,Y$ serve every flag. Define a row of blocks and a scalar by
+\[
+ C_i=[\Phi_i(|x\rangle\langle y_1|),\ldots,
+       \Phi_i(|x\rangle\langle y_{k-1}|)],\qquad
+ L=\sum_i p_i\|\sqrt{T_i-T_i^2}\ C_i\|_1 .
+\]
+For an ensemble $\mu$ of records define $\ell(\mu)=\mathbb E_\mu L$,
+$\lambda_i=\lambda_{\max}(\mathbb E_\mu T_i)$, and
+\[
+ B_\epsilon(\mu)=\mathbb E_\mu\sum_i p_i
+  \tr[T_i\Phi_i(|x\rangle\langle x|)]
+   -\max_{q\in\mathcal Q_\epsilon}\sum_i q_i\lambda_i .
+\]
+Let $\mathcal A_\epsilon=\arg\max_\mu B_\epsilon(\mu)$.
+Only the means of the effects, one actual score and one response enter these expressions. Thus for $n$ flags we can use the compact convex hull of these moments, realized with at most $nd^2+3$ records by Carath\'eodory's theorem.
+
+\begin{theorem}[Response of the simulation error]\label{th:deriv}
+For $0\le c\le1$,
+\[
+ \left|D(c,\epsilon)-
+ \max_\mu\{B_\epsilon(\mu)+c\ell(\mu)\}\right|\le c^2,
+ \qquad 0\le L\le\tfrac12 .
+\]
+For fixed $\epsilon$ the right derivative in $c$ at zero is
+$\max_{\mathcal A_\epsilon}\ell$. For fixed $t\ge0$,
+\[
+ \lim_{c\downarrow0}\frac{D(c,tc)-D(0,0)}c
+ =\max_{\mu\in\mathcal A_0}
+ \left\{\ell(\mu)-t(\max_i\lambda_i-\min_i\lambda_i)\right\}.
+\]
+\end{theorem}
+\begin{proof}
+For each flag the tester may use an effect $E$ on the joint output and reference. Fix its upper block $E_{00}=T$ corresponding to reference state $|0\rangle$. With $S=\sqrt{T-T^2}$, the possible lower left blocks are exactly $US$, for contractions $U$ from output to the remaining blocks. Indeed $E^2\le E$ gives $E_{10}^\dagger E_{10}\le S^2$, so $Sx\mapsto E_{10}x$ is a well-defined contraction on the range, extendible by zero. Conversely
+\[
+ \begin{pmatrix}T&S\\ S&I-T\end{pmatrix}
+\]
+is a projection. Multiplying on the left by $\operatorname{diag}(I,U)$ and on the right by its adjoint gives a valid effect. Trace norm duality therefore gives
+$\max_E\operatorname{Re}\tr(E_{10}C)=\|SC\|_1$. Also $\|S\|_{\rm op}\le1/2$ and $\|C_i\|_1\le1$ since the row is the image of $|x,0\rangle\langle Y|$ under a channel, with zero blocks deleted. Trace norm contraction here holds for general matrices by duality with the unital completely positive adjoint, a compression of an ampliation.
+
+In a reference basis chosen by the tester any pure probe has the form
+\[
+ |\psi\rangle=\sqrt{1-s}\,|x,0\rangle+\sqrt{s}\,Y
+\]
+with $1-s$ its largest Schmidt probability. If the tail marginal has purity $P_Y$, then
+\[
+ C_I^2=4s(1-s)+2s^2(1-P_Y),\qquad
+ s\le 1-\tr(\rho_R^2)\le c^2/2 .
+\]
+The bound on $s$ uses the largest eigenvalue being at least the purity. The replacement has no cross block since $\langle x,y_j\rangle=0$. The actual cross contribution, summed with weights $p_i$, is at most $2\sqrt{s(1-s)}L\le cL$. The diagonal contribution differs from the product score by at most $2s$, since each difference of acceptance probabilities lies in $[-1,1]$. Conversely take $s=c^2/4$, always feasible, and the maximizing extensions just constructed. The missing cross contribution is $c(1-\sqrt{1-c^2/4})L\le c^3/8$. Together with $2s=c^2/2$ this proves both estimates uniformly in the source.
+
+Represent a source by positive matrices $Q_i=q_i\omega_i$ with trace vector in $\mathcal Q_\epsilon$. This is a compact convex set. Maximize the approximate payoff over the moment hull and interchange its maximum with the source minimum by bilinear minimax \cite{sion}. For each $q$ the source maximizes $\sum_i\tr(Q_i\mathbb E T_i)$ by top eigenstates. Maximizing this expression over $q$ proves the first assertion.
+
+For continuous $B,H$ on a compact set the right derivative at zero of $\max(B+cH)$ is $\max_{\arg\max B}H$. Using any optimizer at zero gives the lower bound. Along any sequence tending to zero a convergent subsequence of optimizers limits to a maximizer of $B$, giving the upper bound. This is the elementary envelope argument of \cite{danskin}. Apply it first at fixed $\epsilon$. For $tc\le\min_i p_i$ the source can move $tc$ directly from a least to a greatest $\lambda_i$, so $B_{tc}=B_0-tc(\max_i\lambda_i-\min_i\lambda_i)$, also valid if all values coincide. This proves the last claim.
+\end{proof}
+
+\paragraph{How to read the derivative.}
+At a fixed budget the derivative of $G(c,\epsilon)$ is the difference of the responses at zero budget and at $\epsilon$. A positive response of $D$ requires a product-optimal ensemble with a nonprojective effect in a direction coupled to the tail. For any optimal product source, each positive-weight record in such an ensemble is a best response to it. On the positive and negative spaces of $p_i\Phi_i(|x\rangle\langle x|)-Q_i$, the effect is respectively identity and zero, by spectral maximization. Its fractional eigenvalues can occur only in the kernel. Thus invertibility of all such differences at the active inputs of one optimal source suffices for zero derivative. The theorem gives a quadratic remainder for the perturbed optimization. Restricting to the optimal face at zero in general gives only a first-order formula.
+
+\paragraph{Computing the tail at a fixed record.}
+In a basis $e_a$ of $x^\perp$ put $M_{ia}=\Phi_i(|x\rangle\langle e_a|)$ and $R=\sum_j y_j y_j^\dagger$. Then
+$C_i C_i^\dagger=\sum_{a,b}R_{ba}M_{ia}M_{ib}^\dagger$.
+For $k=d$ the maximum of $L$ at fixed $x,T_i$ is the semidefinite program
+\[
+ \max\ \sum_i p_i\operatorname{Re}\tr Z_i,\qquad
+ \begin{pmatrix} S_i C_i C_i^\dagger S_i& Z_i\\ Z_i^\dagger&I\end{pmatrix}\succeq0,
+ \quad R\succeq0,\quad\tr R=1,\quad S_i=\sqrt{T_i-T_i^2}.
+\]
+Indeed the Schur complement bounds $Z_i Z_i^\dagger$ by the top block. Eigenvalue monotonicity bounds the real trace by the trace of its positive square root, attained by that root. Factoring $R$ recovers the tail. Smaller references impose the additional rank bound $\operatorname{rank}R\le k-1$. This local optimization still leaves the product ensemble to be chosen.

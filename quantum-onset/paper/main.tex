@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\definecolor{ink}{rgb}{.01,.23,.4}
+\definecolor{oxide}{rgb}{.68,.22,.045}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={When Weak Entanglement Changes Flagged Channel Simulation},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{When Weak Entanglement Changes\\ Flagged Channel Simulation}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+A quantum device reports a random path and an output state. How much closer can a source that ignores the input get by adjusting the path probabilities? Let $\epsilon$ bound that adjustment in total variation and $c$ bound the initial pure-state I-concurrence. For qubit channels we obtain the sharp asymptotic coefficient $1/4+\min(\epsilon,1/2)/8$ multiplying $c^2$ in the largest gain for fixed $\epsilon>0$. From dimension three onward, the largest additional gain above the same device's product baseline has order $\min(c,\epsilon)$. We give a derivative formula in terms of optimal product tests, a two-path family with explicit dependence on reference dimension, and a finite qutrit certificate. Even the product baseline exhibits a quantum effect. At output dimension $d\ge3$ the optimal initial slope in $\epsilon$ is $1-1/d-1/[2(d-1)]$, strictly above the commuting-output slope. We prove a deficit of order $\epsilon^{3/2}$ from this tangent. All examples and checks are one-use calculations.
+\end{abstract}
+
+\section{What changes with a third level?}
+A signal goes through a randomly chosen channel. The path label is available at the output. To quantify residual input dependence, compare the result with the best source that ignores the signal altogether. Two ways to run this comparison differ in a single rule. The source can be required to reproduce the true path probabilities, or it can be allowed a small discrepancy. Call the reduction in worst-case error from relaxing that rule the \emph{gain}.
+
+For a qubit with an unentangled test input, the gain is always zero. A third level introduces two separate effects. First, even product inputs can give a positive gain. Second, on a device chosen to have zero product gain, a weakly entangled probe can still produce a gain proportional to its concurrence. The distinction matters if a test is intended to isolate the role of entanglement.
+
+\subsection{Model and notation}
+For input and output dimension $d$ and a finite positive law $p$ define
+\[
+ \mathcal M(X)=\bigoplus_i p_i\Phi_i(X),\qquad
+ \mathcal R_Q(X)=(\tr X)\bigoplus_i Q_i,\qquad
+ Q_i=q_i\omega_i .
+\]
+The $\Phi_i$ are completely positive trace-preserving maps, $\omega_i$ are states, and $q$ lies in the set $\mathcal Q_\epsilon$ of laws with $\TV(p,q)=\frac12\sum_i|p_i-q_i|\le\epsilon\le1$. The source fixes all $Q_i$ before the probe is selected. One signal is prepared before the flag is revealed. A noiseless reference of dimension $1\le k\le d$ is retained. The tester may measure the joint output conditioned on the flag.
+
+For a pure input $\rho$ on signal and reference use the unscaled I-concurrence $C_I(\rho)=\sqrt{2(1-\tr\rho_R^2)}$ \cite{rungta}, with $\rho_R$ the reference marginal. For two qubits this is ordinary pure-state concurrence. We consider $0\le c\le1$ to study the weak regime, even when larger values are possible. Define
+\[
+ \begin{split}
+ D(c,\epsilon)&=\min_{Q}\max_{\rho\ {\rm pure},\ C_I(\rho)\le c}
+ \tfrac12\|[(\mathcal M-\mathcal R_Q)\otimes\operatorname{id}_k](\rho)\|_1,\\
+ G(c,\epsilon)&=D(c,0)-D(c,\epsilon).
+ \end{split}
+\]
+The device and $k$ are suppressed when fixed. The norm is the trace norm. Half the norm of a traceless Hermitian matrix equals the sum of its positive eigenvalues and equals the maximum acceptance difference of a binary test \cite{watrous}. This permits different effects on the output flags, always using one common probe. Compactness guarantees the extrema. Mixing allowed probes cannot improve the tester's maximum. A budget on average entanglement across labeled preparations would give a different problem.
+
+\subsection{Context and contributions}
+Piani and Watrous \cite{piani} show the usefulness of entanglement in suitably chosen discrimination games. Puzzuoli and Watrous \cite[Secs.~3--4]{ancilla} use a classical record of a subsystem and Werner--Holevo channels to study reference dimension in the discrimination of two prescribed maps. Manna \cite{manna} analyzes pure probe spectra for noisy channel discrimination. Cooney, Mosonyi and Wilde \cite{cooney} treat discrimination against replacement channels in an asymptotic setting. Bai and Luo \cite[Lemma~3]{bai} identify the optimal center $\Phi(I/2)$ for one qubit channel in diamond distance. Here one alternative is a family of sources. Our two budgets constrain different sides of a one-use experiment, and the center must be chosen before the signal.
+
+Orthogonally covariant channels have a substantial literature \cite{mendl,mich,roof3,roof}. Roofeh and Karimipour \cite{roof3} already identify a circular qutrit state in output entropy optimization. Recent work of Bhalerao, Bhatia and Leditzky \cite{brauer} studies output norms, entropy and capacities for this family. We use the symmetry to compute a response to a change in the simulated law. Our construction uses an existing channel.
+
+Earlier calculations \cite{flags,concurrence} give the cyclic classical example, a qubit order bound and a three-branch lower construction. Section~\ref{sec:response} derives the first variation for general channels. Section~\ref{sec:linear} gives a uniform approximation with a reference-size threshold. Section~\ref{sec:sharpqubit} determines the sharp qubit coefficient by four common tilts and a four-branch construction. Section~\ref{sec:product} resolves the initial slope of the product baseline using support geometry. The proofs and computations below address this specific model without a claim of historical priority.
+
+\input{response}
+\input{linear}
+\input{sharp}
+\input{product}
+\input{simplex}
+\input{checks}
+\clearpage
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

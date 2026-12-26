@@ -1,0 +1,126 @@
+\section{Linear response from three levels onward}\label{sec:linear}
+Consider two flags, $A$ of probability $p\in(0,1)$ and $B$ of probability $b=1-p$. Their channels are
+\[
+ \Phi_A(X)=\frac{(\tr X)I+X-X^{\mathsf T}}{d},
+ \qquad \Phi_B(X)=X .
+\]
+Branch $A$ is a known noisy Werner--Holevo channel \cite{mich,roof3,roof}. It mixes the identity with weight $1/d$ and the channel $X\mapsto((\tr X)I-X^{\mathsf T})/(d-1)$. Explicit Kraus matrices are $I/\sqrt d$ and $(|i\rangle\langle j|-|j\rangle\langle i|)/\sqrt d$ for $i<j$, as direct summation verifies. Both branches commute with real orthogonal conjugation. For fixed simulated probabilities, conjugating all replacement states by the same signed permutation leaves the maximum unchanged by changing the input basis. Averaging over the group gives $I/d$ in each branch and cannot increase the maximum. We may therefore fix those conditional states.
+
+Write $e=q_A-p$ for the signed transfer from $B$ to $A$. For a product input $x$ put $u=\sqrt{1-|x^{\mathsf T}x|^2}$. The matrix $|x\rangle\langle x|-|\bar x\rangle\langle\bar x|$ has two possible nonzero eigenvalues $\pm u$, by its rank, trace and squared Hilbert--Schmidt norm. For $0\le e\le\min(p,b)$ the sum of positive excesses is
+\[
+ \frac{(pu-e)_++b(d-1)+e}{d}.
+\]
+It is maximized at $x=(|1\rangle+\mathrm i|2\rangle)/\sqrt2$, for which $u=1$. For any feasible signed transfer, testing the $x$ direction on both branches gives at least
+$D_*=[p+b(d-1)]/d$. Hence $D(0,\epsilon)=D_*$ for every budget, and $G(0,\epsilon)=0$.
+
+\begin{theorem}[A uniform crossover]\label{th:cross}
+Let $d\ge3$, $2\le k\le d$, $m=\min(d-2,k-1)$, and define
+\[
+ R(c,e)=\frac{\sqrt{m^2e^2+mp^2c^2}-me}{2d},\quad
+ e_0=\min(p,b)/4,\qquad K=\frac{16p/d+2b+1}{2}.
+\]
+For $0\le c,\epsilon\le1$ one has
+\[
+ D_*+R(c,\epsilon)-c^2\le D(c,\epsilon)
+ \le D_*+R(c,\min\{\epsilon,e_0\})+Kc^2 .
+\]
+In particular, uniformly over the budget for fixed $d,p,k$,
+\[
+ G(c,\epsilon)
+ =\frac{p\sqrt m\,c+m\epsilon-\sqrt{m^2\epsilon^2+mp^2c^2}}{2d}
+   +O_{d,p}(c^2).
+\]
+For every fixed $\epsilon>0$ the right derivative of $G$ in $c$ at zero is $p\sqrt m/(2d)$.
+\end{theorem}
+
+\subsection{Proof of Theorem~\ref{th:cross}}
+Write $P(H)=\tr H_+$. The sum of $P$ over the flags equals the distance since the complete difference is traceless. Use the reference basis from Section~\ref{sec:response} and write $a=1-s$. With $\rho$ the probe and $\Gamma$ transposition on its signal factor, the two differences are
+\[
+ H_A=[p(\rho-\rho^\Gamma)-e I\otimes\rho_R]/d,\qquad
+ H_B=b\rho-(b-e)I/d\otimes\rho_R .
+\]
+
+\paragraph{Lower bound.}
+Take $s=c^2/4$, the circular $x$ above, and $y_j=|j+2\rangle/\sqrt m$ for $1\le j\le m$, all remaining $y_j=0$. The probe is feasible by the concurrence identity. On $|x,0\rangle$ in each branch the sum of the two expectations is $aD_*$. In $A$, additionally use the $m$ disjoint planes spanned by $|j+2,0\rangle$ and $|\bar x,j\rangle$. Ignoring the bottom diagonal block, these give identical compressions
+\[
+ d^{-1}\begin{pmatrix}-ae&-p\sqrt{as/m}\\-p\sqrt{as/m}&0\end{pmatrix}.
+\]
+Use their positive projections. Restoring the bottom block can cost at most $(p+e)s\le s$, since the actual bottom block is positive and the source has this bottom trace. The extra score before that cost is
+\[
+ \frac{\sqrt{m^2a^2e^2+4mp^2as}-mae}{2d}
+ \ \ge\ aR(c,\epsilon).
+\]
+It decreases with $e$, and $4as=ac^2\ge a^2c^2$. Thus $D\ge a(D_*+R)-s$, sufficient since $D_*\le1$ and $R(c,\epsilon)\le1/2$. This tests all feasible laws including transfers in the opposite direction.
+
+\paragraph{A block estimate.}
+If $J$ is Hermitian with $|J|\ge gI$, $g>0$, then
+\[
+ P\begin{pmatrix}J&C\\C^\dagger&F\end{pmatrix}
+ \le P(J)+P(F)+\|C\|_{\rm F}^2/g .
+\]
+Indeed for an effect with diagonal blocks $T,V$ and upper off-diagonal block $Z$, the cost $P(J)-\tr TJ$ is at least
+$g[\tr P_+(I-T)+\tr P_-T]$ with $P_\pm$ the sign projections of $J$. The bracket dominates $\tr(T-T^2)$ since $T-T^2\le I-T,T$. The effect squared is bounded by the effect, so $\|Z\|_{\rm F}^2\le\tr(T-T^2)$. Maximizing $2\|C\|_{\rm F}\|Z\|_{\rm F}-g\|Z\|_{\rm F}^2$ proves the estimate. If $C$ has range in the positive space, only its positive spectral gap is needed, using $P_+Z$ in this argument.
+
+\paragraph{Upper bound.}
+Choose $e=\min(\epsilon,e_0)$ and any allowed probe. Set the bottom diagonal blocks in both flags to zero. Adding them back costs at most $s$ in total positive excess, since they are bounded above by the actual bottom outputs. In branch $B$ the cross block has range in $x$ and Frobenius norm $b\sqrt{as}$. The top positive eigenvalue is $a[b-(b-e)/d]\ge ab/2$. Thus its contribution with bottom block zero is at most
+\[
+ a[b-(b-e)/d]+2bs .
+\]
+
+In $A$ the cross block is $p\sqrt{as}/d$ times the row
+\[
+ [\,|x\rangle\langle y_j|-|\bar y_j\rangle\langle\bar x|\,]_{j=1}^{k-1}
+\]
+of Frobenius norm at most two. If $u\ge1/2$, split off the top plane spanned by $x,\bar x$. Its eigenvalues are $a(\pm pu-e)/d$, of magnitude at least $ap/(4d)$. The block estimate charges at most $16ps/d$ for the coupling to this plane. Its positive part has trace at most $a(p-e)/d$.
+
+On the remaining top space $N$ of dimension $d-2$ the diagonal is $-aeI/d$. Projecting the row onto $N$ removes its first term, leaving squared Frobenius norm at most one and rank at most $m$, because the range is spanned by the projections of $\bar y_j$. Write $\sigma_j$ for these singular values padded to $m$ with zeros. The singular value decomposition now reduces the rest to two-dimensional blocks, giving positive excess at most
+\[
+ \sum_{j=1}^m\frac{\sqrt{a^2 e^2+4p^2as\sigma_j^2}-ae}{2d}
+ \le \frac{\sqrt{m^2a^2e^2+mp^2c^2}-mae}{2d}
+ \le R(c,e)+s/2 .
+\]
+The first inequality uses concavity in $\sigma_j^2$ and $4as\le c^2$. The second uses the slope bound $m/(2d)\le1/2$ for $R$ in the second argument. In fact the correction is at most $mes/(2d)\le bs/2\le D_*s$, absorbed by the difference between $D_*$ and $aD_*$.
+
+If $u<1/2$, the top positive excess falls short of $a(p-e)/d$ by at least $ap/(2d)$. Split off only a plane containing $x,\bar x$ (any such plane if dependent). On its orthogonal complement the same singular value estimate holds. The row projected onto the plane has rank at most two and Frobenius norm at most two, so its cross block increases positive excess by at most $2\sqrt{2as}\,p/d$. This follows since the positive trace of a Hermitian matrix with only off-diagonal blocks equals the trace norm of its upper block. The deficit absorbs this term up to $4ps/d$, by $2\sqrt{2as}\le a/2+4s$.
+
+Adding the bounds and using $s\le c^2/2$ proves the upper estimate. For budgets larger than $e_0$, rationalizing the square root gives $R(c,e_0)\le p^2c^2/(4de_0)$. Subtraction at zero and at the desired budget proves the formula. \hfill$\square$
+
+\input{crossover}
+\subsection{A dimension split for the extra gain}
+Set
+\[
+ X_{d,k}(c,\epsilon)=\sup_{\mathcal M}
+ [G(c,\epsilon)-G(0,\epsilon)] .
+\]
+The subtraction uses the \emph{same} device. This rules out a purely classical gain being counted as a benefit of entanglement.
+\begin{theorem}\label{th:split}
+For each fixed $d\ge3$ and $2\le k\le d$, uniformly for $0\le\epsilon\le1$ as $c\downarrow0$,
+\[
+ X_{d,k}(c,\epsilon)=\Theta_{d,k}(\min\{c,\epsilon\}).
+\]
+For $d=k=2$ the corresponding order is $\min\{c^2,\epsilon\}$.
+\end{theorem}
+\begin{proof}
+Restoring the law $p$ while keeping the conditional states changes the output trace distance by at most $\epsilon$ by the triangle inequality. Thus $G(c,\epsilon)\le\epsilon$. Also $D(c,\epsilon)\ge D(0,\epsilon)$ by inclusion. Theorem~\ref{th:deriv} gives $D(c,0)-D(0,0)\le c/2+c^2$ uniformly. For a lower bound take the preceding device with $p=1/2$. At $\epsilon=c$ the coefficient
+$(p\sqrt m+m-\sqrt{m^2+mp^2})/(2d)$ is strictly positive. The gain is nondecreasing and concave in $\epsilon$, since mixing two sources mixes their laws and the maximum of trace norms is convex in the source matrices. Interpolation between zero and $c$ and monotonicity above $c$ prove the uniform lower bound. In two dimensions the product gain is zero and the joint order follows from \cite[Theorem~6]{concurrence}.
+\end{proof}
+
+\subsection{A qutrit test with two reference levels}\label{sec:qutrit}
+Let $d=3$, $k=2$, $p=b=1/2$, $c=\epsilon=.01$. Use the circular $x$ above, $y=|3\rangle$, $s=c^2/4$ and $a=1-s$. Prepare $\sqrt a|x,0\rangle+\sqrt s|y,1\rangle$. For $B$ accept the projector onto $|x,0\rangle$. For $A$ add the orthogonal projector onto
+\[
+ |h\rangle=(|y,0\rangle-|\bar x,1\rangle)/\sqrt2.
+\]
+The latter requires a coherent joint measurement. Apply a uniformly chosen signed permutation to the signal factor in the preparation and the output factor of both projectors, recording every trial. The device acceptance is invariant. Every fixed matched source, irrespective of its conditional output states, has mean acceptance $z=(a+1/4)/3$ by averaging. This follows since $|x,0\rangle$ contributes $a/3$ on either branch and $|h\rangle$ contributes $(a+s)/6$ on branch $A$.
+
+The difference from that baseline is exactly $a/2+\sqrt{as}/6$ by the two compressed blocks in the lower bound. The bottom diagonal of $H_A$ vanishes at $e=0$ because $y$ is real. Thus
+\[
+ \begin{split}
+ D(.01,0)&\ge a/2+\sqrt{as}/6>.5008208,\\
+ D(.01,.01)&\le 1/2+(\sqrt{.01^2+.005^2}-.01)/6
+                   +(7/3)\,10^{-4}<.5004301 .
+ \end{split}
+\]
+In particular the gain exceeds $.0003907$ without extrapolating a derivative. The qubit ceiling $G(c,\epsilon)\le c^2$ from \cite[Theorem~5]{concurrence} is $.0001$ here. Thus this specific qutrit gain exceeds $3.9$ times a universal qubit upper bound at the same budgets. Both use a two-level reference, and the product gain vanishes for this device. This compares absolute reductions of simulation error. It does not imply any multiplication of a channel capacity.
+
+\paragraph{What a run could certify.}
+For fixed settings as above and independent identically distributed trials let $\widehat P$ be the observed fraction accepted. A one-sided Hoeffding bound \cite{hoeffding} gives $D(c,0)\ge\widehat P-z-\sqrt{\log(1/\alpha)/(2N)}$ with confidence at least $1-\alpha$. The ideal mean acceptance is about $.91747916$. At $N=40$ million and $\alpha=.05$ the subtraction for sampling is below $.000194$. This illustrates the scale of precision for this particular bound. The realized fraction still determines whether a gap is visible. Other estimators could require fewer trials. For example, for the comparison with $.0001$, the lower confidence bound on $D(.01,0)$ must exceed $.5005301$. The upper bound still assumes the specified channels. Calibration errors, correlations, leakage of settings to the source and device drift fall outside the calculation.

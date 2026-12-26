@@ -1,0 +1,313 @@
+\section{The sharp quadratic constant for qubits}\label{sec:sharpqubit}
+
+Write $W_c(\epsilon)$ for the supremum of the gain over all finite
+flag laws and qubit-to-qubit branches with ideal storage and
+concurrence at most $c$. We use the qubit normalization in which
+a pure probe with signal marginal $\tau$ has concurrence
+$2\sqrt{\det\tau}$. The result below refines the order bounds in
+the preceding paper \cite{concurrence}.
+
+\begin{theorem}\label{th:smallqubit}
+For every fixed $\epsilon>0$,
+\[
+ \lim_{c\downarrow0}\frac{W_c(\epsilon)}{c^2}
+ =\frac14+\frac{\min(\epsilon,1/2)}8 .
+\]
+The limit is zero at $\epsilon=0$.
+\end{theorem}
+
+\paragraph{Reduction.}
+Write $\sigma=(X,Y,Z)$ for the Pauli matrices. A qubit channel
+acts on Bloch vectors by $x\mapsto Tx+d$. The spin flip
+$\Theta(M)=Y M^{\mathsf T}Y$ negates Bloch vectors.
+The channel $\Theta\Phi\Theta$ has the same $T$ and opposite $d$,
+with Kraus operators $Y\overline K Y$ for Kraus operators $K$ of
+$\Phi$. Simultaneously flipping the branches and the replacement
+states preserves the maximum error, because $\Theta\otimes\Theta$
+is full transposition followed by unitary conjugation, preserving
+both trace norms and the probe constraint. Averaging therefore
+reduces the error at fixed simulated law by convexity, leaving
+unital branches and replacements $I/2$. For unital branches this
+proves optimality of these replacements. At matched weights the
+original branches also attain the centered error using replacements
+$\Phi_i(I/2)$, which cancel the translations. Thus centering can
+only increase the gain.
+
+For a unital branch $T$, let $h_\delta(r,z)$ denote its full trace
+norm per unit actual probability at a pure probe of concurrence
+$r$ and signal Schmidt axis $z$, with $\delta=1-q_i/p_i$ and
+replacement $I/2$. Complete $z$ to a right-handed frame $x,y,z$.
+Set
+\[
+ a=Tz,\quad s=|a|,\quad b=Tx,\quad f=Ty,\quad
+ S=a\cdot\sigma,\quad C=(b+\mathrm{i} f)\cdot\sigma,\quad
+ \alpha=1-\beta=(1+\sqrt{1-r^2})/2.
+\]
+The two reference blocks give
+\[
+ h_\delta(r,z)=\frac12\left\|
+ \begin{pmatrix}
+  \alpha(S+\delta I)& r C/2\\
+  r C^\dagger/2 & \beta(-S+\delta I)
+ \end{pmatrix}\right\|_1 .
+\]
+The choice of transverse axes has no effect on this norm.
+
+\begin{lemma}[Four common tilts]\label{lem:fourtilts}
+Let $\theta$ be uniform on $\{x,-x,y,-y\}$ and
+$w=\sqrt{1-r^2}z+r\theta$. Uniformly in the channel, frame and
+$\delta\le1$, as $r\downarrow0$,
+\[
+ h_0(r,z)-\mathbb E h_\delta(r,w)
+ \le r^2\left(\frac12+
+ \frac{\delta_+-(-\delta-1)_+}{4}+o(1)\right).
+\]
+\end{lemma}
+
+\begin{proof}
+For $\delta<-2$, use $h_\delta\ge|\delta|$ and
+$h_0\le 1+O(r)$ uniformly from the block matrix. This gives
+the claim even with zero remainder for small $r$. On $[-2,1]$
+we may consider any sequence $r\to0$ with all other parameters
+converging, by compactness. A limiting $|\delta|$ larger than the
+limiting $s$ gives a strictly negative limiting difference.
+Otherwise $(-\delta-1)_+=o(1)$ since $s\le1$. We keep the same
+symbols for parameters along the sequence.
+
+\paragraph{Small longitudinal response.}
+Let $B\ge K$ be the squared singular values of $[b,f]$, let $n$
+be a unit normal to the two columns, and put $M=\|T\|_{\rm op}$.
+Choose a Hermitian unitary sign attaining the norm defining $h_0$.
+Write its upper left block as $V=t I+l\,u\cdot\sigma$ with
+$l\ge0$, $|u|=1$, and its upper right block as $A$. Then
+$AA^\dagger=I-V^2$. Put $\xi=|u\cdot n|$ and $e=1-t^2-l^2\ge2|tl|$.
+The two singular values of a two-by-two matrix $L$ give
+$\|L\|_1^2=\mathrm{Tr}(LL^\dagger)+2|\det L|$. Since
+$CC^\dagger=(B+K)I+2(b\times f)\cdot\sigma$ and
+$|\det C|=B-K$, polar decomposition gives
+\[
+ \begin{aligned}
+ \tfrac14|\mathrm{Tr}(A^\dagger C)|^2
+ &\le \tfrac14\|\sqrt{I-V^2}C\|_1^2\\
+ &\le e(B+K)/2+2|tl|\sqrt{BK}\,\xi
+       +\tfrac12(B-K)\sqrt{e^2-4t^2l^2}\\
+ &\le e\big[(B+K)/2+\sqrt{(B-K)^2/4+BK\xi^2}\big]\\
+ &\le (1-l^2)(B+K\xi).
+ \end{aligned}
+\]
+The last square root is at most $(B-K)/2+K\xi$ by squaring.
+For collinear columns take any normal, since $K=0$.
+Bounding the lower diagonal block by contraction and optimizing
+over $l$ yields
+\[
+ h_0(r,z)\le \sqrt{\alpha^2(a\cdot u)^2+r^2(B+K\xi)}+\beta s .
+\]
+
+For any simulated weight there is a lower bound
+\[
+ h_\delta(r,w)\ge
+ \sqrt{(1-r^2)|Tw|^2+r^2M^2}.
+\]
+Indeed choose a top left singular vector $v$ of $T$. The paired
+observable $(v\cdot\sigma)\otimes(j\cdot\sigma)$ has maximum
+expectation over unit $j$ equal to
+$\sqrt{r^2M^2+(1-r^2)(v\cdot Tw)^2}$ by the Schmidt correlations
+$(r,-r,1)$. It anticommutes with $(k\cdot\sigma)\otimes I$ for $k$
+a unit vector along the projection of $Tw$ perpendicular to $v$
+(or any perpendicular unit vector if that projection vanishes).
+The latter expectation is $\sqrt{1-r^2}|(I-vv^\mathsf T)Tw|$.
+Both observables annihilate the replacement. A unit linear
+combination is a contraction, giving the bound.
+
+Put $P=I-uu^\mathsf T$. The mean of $|PT\theta|$ is at least
+half the sum of the singular values of $P[b,f]$ by the triangle
+inequality for the nuclear norm applied to the two columns.
+These singular values are at least $\sqrt K$ and $\sqrt K\xi$
+respectively, since $P$ restricted to the column plane has
+singular values $1,\xi$ and $[b,f]$ has least singular value
+$\sqrt K$. Thus $\mathbb E|PT\theta|\ge\sqrt{K\xi}$.
+Apply Jensen's inequality to the Euclidean norm of the three
+components $\sqrt{1-r^2}\,u\cdot Tw$, $\sqrt{1-r^2}|PTw|$ and
+$rM$, using symmetry to drop the constant part of $PTw$
+inside its expected length. This gives
+\[
+ \mathbb E h_\delta(r,w)\ge
+ \sqrt{(1-r^2)^2(a\cdot u)^2+r^2(1-r^2)K\xi+r^2 B}.
+\]
+Subtracting yields at most
+$(\alpha-(1-r^2))|a\cdot u|+
+ r(1-\sqrt{1-r^2})\sqrt{K\xi}+\beta s\le r^2s+O(r^3)$
+by the reverse triangle inequality. This proves the claim
+when the limiting $s$ is at most $1/2$.
+
+\paragraph{Large longitudinal response.}
+Now suppose the limiting $s$ exceeds $1/2$. Choose the output
+basis with $S=sZ$ and write
+$C=\left(\begin{smallmatrix}j&k\\ m&-j\end{smallmatrix}\right)$
+with rows $C_+,C_-$. For a projection $E$ on the lower block set
+\[
+ U=\|C_+(I-E)\|^2,\quad V=\|C_-E\|^2,\qquad
+ L_\delta(E)=\tfrac12\mathrm{Tr}[(2E-I)(-S+\delta I)].
+\]
+For denominators bounded away from zero, diagonalizing to second
+order gives
+\[
+ h_0(r,z)=s+\tfrac{r^2}{4}
+ \left[-s+\max_E\{L_0(E)+(U+V)/s\}\right]+O(r^3).
+\]
+To verify this, conjugate the displayed block matrix (before the
+factor $1/2$) by $e^{-rX}$ on the left and $e^{rX}$ on the right,
+where $X$ is anti-Hermitian with zero diagonal blocks and upper
+right block $-S^{-1}C/2$. The off-diagonal blocks become $O(r^3)$.
+The top block is
+$(1-r^2/4)S+r^2(S^{-1}CC^\dagger+CC^\dagger S^{-1})/8+O(r^3)$
+and the lower is $r^2(-S-C^\dagger S^{-1}C)/4+O(r^3)$.
+The first block stays invertible, so its trace norm has first
+variation given by its sign $Z$. The lower sign may be taken
+as $2E-I$ for a positive spectral projection, giving the formula.
+In particular a maximizing $E$ can be chosen of rank at most one.
+Indeed the upper left entry of $-S-C^\dagger S^{-1}C$ is
+$-s+(|m|^2-|j|^2)/s<0$. Complete positivity gives $|m|\le1-s$
+from the principal minor on the two middle coordinates of
+the Choi matrix.
+
+For this same $E$ we need a bound stable even at $|\delta|=s$.
+Use the test sign
+$e^{rX}\operatorname{diag}(Z,2E-I)e^{-rX}$, now taking the rows
+of the upper right block of $X$ to be
+\[
+ -C_+(I-E)/(2a_+),\qquad C_-E/(2a_-),\qquad
+ a_\pm=s+(\pm\delta)_+ .
+\]
+Expanding the sign through second order gives the lower bound
+\[
+ s+\frac{r^2}{4}\left[-s+L_\delta(E)
+ +U\left(\frac{2}{a_+}-\frac{s+\delta}{a_+^2}\right)
+ +V\left(\frac{2}{a_-}-\frac{s-\delta}{a_-^2}\right)\right]+O(r^3)
+\]
+on $h_\delta(r,z)$. Indeed the first-order off-diagonal rows
+of the sign are $C_+(I-E)/a_+$ and $C_-E/a_-$, and its second-order
+upper diagonal entries are $-U/(2a_+^2)$ and $V/(2a_-^2)$.
+The coefficients of $U,V$ are respectively at least $1/a_+,1/a_-$.
+Since $|\delta|\le s+o(1)$, at most one coefficient falls below
+$1/s$, by at most $1/(2s)+o(1)$. Also
+$L_0(E)-L_\delta(E)=(1-\mathrm{rank}(E))\delta\le\delta_+$.
+
+Apply this lower estimate to each tilted direction, transporting
+the input and output frames by rotations of size $O(r)$ so the
+longitudinal image stays on the output axis. All second-order
+coefficients change by $O(r)$ uniformly, using the same $E$
+in the transported coordinates. The leading term averages to
+\[
+ \mathbb E|Tw|=s+r^2\left[-\frac s2+
+ \frac{|k|^2+|m|^2}{8s}\right]+O(r^3).
+\]
+This follows by expanding the length and using
+$\mathbb E|(I-aa^\mathsf T/s^2)T\theta|^2=(|k|^2+|m|^2)/4$.
+As $\max(U,V)\le |j|^2+|k|^2+|m|^2$, subtraction gives
+\[
+ \frac{h_0-\mathbb E h_\delta}{r^2}
+ \le \frac s2+\frac{|j|^2}{8s}+\frac{\delta_+}{4}+o(1)
+ \le\frac12+\frac{\delta_+}{4}+o(1).
+\]
+Here $s^2+|j|^2\le1$ is the squared norm bound on the longitudinal
+row of $T$, and $1-s^2\le4s(1-s)$ for $s\ge1/2$. This proves
+the lemma on every convergent subsequence, hence uniformly.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:smallqubit}]
+Use a maximizing matched probe with concurrence $r\le c$.
+Apply the same four tilts in every branch at the optimal shifted
+law. The largest error is at least the average over these probes.
+If $r=0$ the gain vanishes because $h_\delta(0,z)\ge h_0(0,z)$.
+Otherwise let
+$e=\sum_i p_i(\delta_i)_+=\sum_i p_i(-\delta_i)_+\le\epsilon$
+and $b=\sum_i p_i(-\delta_i-1)_+$. Since $\delta_i\le1$,
+$2e-b=\sum_i p_i\min(|\delta_i|,1)\le1$. Thus
+$e-b\le\min(\epsilon,1/2)$. Summing Lemma~\ref{lem:fourtilts}
+and restoring the factor $1/2$ for trace distance yields the
+claimed upper limit. Uniformity allows the flag law, number of
+branches and channels to depend on the cap.
+
+For the lower limit fix $0<x<\min(\epsilon,1/2)$. Use four
+branches with masses $(x,p_0,p,p)$ and Bloch matrices
+\[
+ I,\qquad\mathrm{diag}(0,0,1),\qquad
+ \mathrm{diag}(t,t,s),\qquad\mathrm{diag}(t,t,-s),
+ \qquad 0<s<1/3,\quad t=(1-s)/2.
+\]
+These are Pauli channels since $2t\le 1\pm s$.
+Choose
+\[
+ p=\frac{(1-x)(1-s)s}{2(t^2+s-s^2)},\qquad p_0=1-x-2p=\frac{(1-x)t^2}{t^2+s-s^2}.
+\]
+For sufficiently small fixed $s>0$,
+\[
+ x+ps<\epsilon,\qquad p_0-x>2p(t-s),\qquad
+ p_0>2p(t^2-s^2)/s .
+\]
+The first two follow by taking $s\downarrow0$ and the last
+by substitution. In the remaining calculation the scalar $\eta=x/p_0<1$ denotes the relative weight absorbed by the dephasing branch. Move all identity mass to
+the dephasing branch and $ps$ from the third to the fourth.
+Then $\delta=(1,-\eta,s,-s)$.
+
+For a probe of concurrence $r\le c$ and
+$m=|\mathrm{Tr}(Z\tau)|\le\sqrt{1-r^2}$, the resulting full norm is
+\[
+ x+p_0 H_\eta(m,r)+2p\sqrt{s^2m^2+t^2(1-m^2)},\qquad
+ H_\eta(m,r)=\tfrac12\sum_{\pm}
+ \sqrt{(m\pm\eta)^2+r^2(1-\eta^2)} .
+\]
+Indeed the identity branch now contributes just its trace.
+The dephasing branch is block diagonal in the signal, with
+blocks obtained from $\sqrt\tau(\pm Z-\eta I)\sqrt\tau/2$ up
+to transpose. Their traces and determinants give $H_\eta$.
+For either axial branch write the probe as
+$|0\rangle u+|1\rangle v$ with unnormalized reference vectors.
+The difference is supported on $|0\rangle u,|1\rangle v$.
+After normalizing these orthogonal vectors, its diagonal entries
+are $\pm s\|u\|^2,\pm s\|v\|^2$ with the same sign, and the
+off-diagonal entry is $t\|u\|\|v\|$. Its determinant is
+nonpositive, giving the displayed square root by continuity
+also when a vector vanishes.
+
+At $r=0$, $H_\eta=\max(m,\eta)$. On $\eta\le m\le1$ the total derivative
+in $m$ is at least $p_0-2p(t^2-s^2)/s>0$. The largest value on
+$[0,\eta]$ occurs at zero and is strictly smaller than the value at
+one by $p_0-x>2p(t-s)$. Hence for small $c$ every maximizer is
+near $m=1$ by compactness. For fixed $m$, $H_\eta$ increases with
+$r$, so take $r=\min(c,\sqrt{1-m^2})$. Up to $m=\sqrt{1-c^2}$
+in that neighborhood the derivative stays positive by continuity.
+Above this boundary $H_\eta=1$ since $(m\pm\eta)^2+(1-m^2)(1-\eta^2)=(1\pm m\eta)^2$, and the axial term decreases. The
+shifted source therefore has its worst probe at $r=c$,
+$m=\sqrt{1-c^2}$ for sufficiently small $c$.
+
+Evaluating the matched law on this same aligned probe gives a
+lower bound on matched error, and the proposed source gives an
+upper bound on optimized shifted error. By the block formula,
+\[
+ W_c(\epsilon)\ge
+ \frac{x}{4}\big(\sqrt{1+3c^2}-1\big)+
+ \frac p2\left[s+\sqrt{s^2+(4t^2-s^2)c^2}
+               -2\sqrt{s^2+(t^2-s^2)c^2}\right].
+\]
+Divide by $c^2$ and let $c\downarrow0$ at fixed $x,s$. The lower
+limit is at least $3x/8+p(t^2/(2s)+s/4)$. Sending $s\downarrow0$
+gives $3x/8+(1-x)/4$. Finally let $x$ increase to
+$\min(\epsilon,1/2)$. At zero budget the laws coincide.
+\end{proof}
+
+The order of limits matters. At a fixed positive budget the
+coefficient approaches $1/4$ as that budget goes to zero.
+If the budget vanishes first, the gain is identically zero.
+The proof does not give the exact coefficient when the budget
+and $c^2$ tend to zero with fixed positive ratio.
+
+\input{constant}
+\paragraph{A range of shrinking budgets.}
+Suppose $\epsilon=\epsilon(c)\to0$ but $\epsilon/c^2\to\infty$. Then $W_c(\epsilon)/c^2\to1/4$. The upper bound follows by the same uniform lemma. For the lower bound set $x=0$ in the four-branch construction, omit the zero flag and take $s=(\epsilon c^2)^{1/4}$. Now $s\to0$, $c/s\to0$ and $ps=O(s^2)=o(\epsilon)$. There is no need for a fixed neighborhood of the maximizing axis. Below $m=\sqrt{1-c^2}$ take $r=c$. Differentiating the shifted expression in $m$ gives
+\[
+ m\left(\frac{p_0}{\sqrt{m^2+c^2}}-
+ \frac{2p(t^2-s^2)}{\sqrt{s^2m^2+t^2(1-m^2)}}\right)\ge0,
+\]
+using the displayed strict inequality for $p_0$. Above the boundary the previous argument still applies. In the lower estimate divide by $c^2$, rationalize each radical minus $s$, and use $c/s\to0$ and $p/s\to2$. The result tends to $1/4$.
