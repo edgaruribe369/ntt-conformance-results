@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={Erasure Recovery and Marginal Purity in Seven-Qubit Spin-Flip Codes}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\av}{\overline F}
+\title{Erasure Recovery and Marginal Purity\\in Seven-Qubit Spin-Flip Codes}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[2pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+How well can six surviving qubits recover a logical qubit if the encoded zero has nearly maximally mixed three-site marginals? We encode zero by a pure seven-qubit state and one by its time reverse. For mean triple purity $\pi$ between $19/140$ and $3/20$, the best worst-location entanglement fidelity after a known erasure is exactly $(1+\sqrt{10\pi-1/2})/2$. The same curve holds for a uniformly random flagged loss. The converse applies to arbitrary pure seeds in this encoding and bounds deviations from equality. Two explicit families attain the curve. A sharp Walsh-transform bound limits constructions on the binary Hamming code. At minimum purity among two-uniform seeds, an optimal seed needs at least 24 computational words in axes aligned to the leakage. We provide a 32-word example and verify its recovery channel directly.
+\end{abstract}
+
+\section{The tradeoff}
+A seven-qubit state can have every pair maximally mixed even though some triples must depart from maximal mixing. In a verification problem one may want these departures to be small \cite{eight}. In a memory problem one must also ask how distinguishable the logical states and their superpositions are on a lost site. The two criteria can pull in opposite directions.
+
+Let $T=(iY)^{\otimes 7}K$, where $K$ conjugates computational coordinates and $X,Y,Z$ are the Pauli matrices. Since $T$ is antiunitary and $T^2=-I$, any unit vector $\psi$ is orthogonal to $T\psi$. Our encoding is the isometry
+\[
+ V\ket0=\psi,\qquad V\ket1=T\psi .
+\]
+We specify the logical zero because its purity statistic can depend on the logical basis. Put $\rho_S=\tr_{S^c}|\psi\rangle\langle\psi|$ and
+\[
+ \pi=\frac1{35}\sum_{|S|=3}\tr\rho_S^2,\qquad
+ A_j=\sum_{\wt(P)=j}\langle\psi|P|\psi\rangle^2,
+\]
+where $P$ runs over unsigned Hermitian Pauli strings. The seed is \emph{two-uniform} if every pair is maximally mixed, equivalently $A_1=A_2=0$.
+
+The location $i$ of a single lost qubit is given to the decoder. Let $F_i$ be the largest overlap with a normalized Bell state after encoding its second half, tracing out site $i$ and applying any quantum channel on the survivors to return one qubit. This is the squared fidelity convention. Write $\av=\sum_i F_i/7$ and $F_{\min}=\min_i F_i$.
+
+\begin{theorem}\label{main}
+For every pure seed,
+\begin{equation}\label{slack}
+ 112\av(1-\av)\ \ge\
+ 42-280\pi+8A_1+6A_2+16\sum_i(F_i-\av)^2 .
+\end{equation}
+For each fixed $\pi\in[19/140,3/20]$ the separate maxima satisfy
+\[
+ \max F_{\min}=\max\av=\frac{1+\sqrt{10\pi-1/2}}2.
+\]
+Both maxima are attained by the same seed. The result also holds for minimum fidelity over inputs entangled with a reference. In either location model the smallest half diamond distance to the identity, with the decoder using the location and returning only the logical qubit, equals one minus the displayed optimum.
+\end{theorem}
+
+The location models are a worst fixed site and an independent uniform loss with its flag. The theorem concerns a single loss. It places no restriction on general encoders with an independently chosen second column. Section~\ref{examples} illustrates why this distinction matters.
+
+\paragraph{Context.}
+Zha et al.\ gave seven-qubit examples at $19/140$ \cite{zha,arrays}. Huber, G\"uhne and Siewert proved the obstruction to perfect three-uniformity \cite{hgs}. Lewis reports the unrestricted minimum $121/917$ and a stabilizer minimum $19/140$ \cite{lewis}. We do not assume the unrestricted minimum or solve the recovery problem below $19/140$. We use the shadow framework of Rains \cite{rains} and the time-reversal perspective of Kubischta and Teixeira \cite{kt}. The one-site decoder is an application of double-Bell recoupling from asymmetric cloning \cite{cerf}, consistent with complementary-channel recovery duality \cite{beny}. Our contribution is the constrained tradeoff, its equality conditions, explicit interpolation and a support obstruction. Neither the shadow transform nor the cloning transformation is new.
+
+\section{From marginals to leakage}
+For each site let $M_i$ be the real Bloch matrix of the channel from the logical input to the lost qubit. It is unital since $T$ negates each one-site Pauli, so the two logical columns have opposite local Bloch vectors. Put
+\[
+ a_i=\sum_{P_i=X_i,Y_i,Z_i}\langle\psi|P_i|\psi\rangle^2,
+ \qquad p_i=\sum_{P_i=X_i,Y_i,Z_i}|\langle\psi|P_i|T\psi\rangle|^2 .
+\]
+The $Z$ column of $M_i$ has squared length $a_i$. The other columns are the real and signed imaginary parts of the transition amplitudes. Hence $q_i=\|M_i\|_F^2=a_i+p_i$ and $\sum_i a_i=A_1$.
+
+\begin{lemma}\label{shadow}
+The total leakage obeys $4\sum_i q_i=42-280\pi+20A_1+6A_2$.
+For two-uniform seeds $\pi$ lies in $[19/140,3/20]$.
+\end{lemma}
+\begin{proof}
+We derive the identities in Proposition 43 of \cite{lewis} to fix conventions. Pauli expansion and Schmidt symmetry give
+\[
+ 2^{-k}\sum_{j\le k}\binom{7-j}{k-j} A_j=\sum_{|S|=k}\tr\rho_S^2
+ =\sum_{|S|=7-k}\tr\rho_S^2.
+\]
+Consequently $280\pi=35+15A_1+5A_2+A_3$. Solving in order for $A_4,\ldots,A_7$ using $A_0=1$ gives
+\begin{align*}
+ A_4&=35+10A_1-2A_3,& A_5&=42+3A_1-2A_2,\\
+ A_6&=28-10A_1-A_2+2A_3,& A_7&=22-4A_1+2A_2-A_3 .
+\end{align*}
+A string of weight $j$ changes by $(-1)^j$ under time reversal. Conjugating by each of the 21 single-site Paulis and summing contributes the factor $21-4j$, since $2j$ anticommute. Taking the trace against the seed projector gives
+\[
+ \sum_i p_i=2^{-7}\sum_{j=0}^7(-1)^j(21-4j) A_j
+ =\frac{7+A_1+A_2-A_3}{4}.
+\]
+Substitution proves the claim. For a two-uniform seed the 21 vectors $P_i\psi$ are orthonormal, since distinct products reduce up to phase to nonidentity words of weight at most two. Bessel's inequality applied to $T\psi$ gives $0\le\sum_i p_i\le1$, hence $3\le A_3\le7$.
+\end{proof}
+
+Thus the lower endpoint is forced even without assuming stabilizer structure when the pairs are exactly mixed. At this endpoint $T\psi$ is entirely in the span of single-site translates. At the opposite endpoint it is orthogonal to that span.
+
+\section{A decoder and a local inequality}
+Fix a lost site. Proper rotations of the logical and lost Bloch spheres diagonalize $M_i$ up to signs by singular value decomposition. These rotations can be absorbed in coordinates and undone on the decoded output. The normalized Choi matrix is then Bell diagonal, since its nonconstant terms are multiples of $P^T\otimes P$ for $P=X,Y,Z$. Let its four eigenvalues be $\lambda_a$, labeled by $P_a\in\{I,X,Y,Z\}$ on half a Bell pair. The channel to the erased site $E$ is a mixture of these four Pauli operations. By Schmidt decomposition of the encoded Bell state, a change of basis on the kept space gives the representation
+\[
+ V\ket u=\sum_a\sqrt{\lambda_a}\, (P_a\ket u)_E\ket a_{\rm kept}.
+\]
+Zero-weight labels can be supplied by orthogonal completion.
+
+\begin{lemma}\label{decoder}
+$F_i=(\sum_a\sqrt{\lambda_a})^2/4$. A decoder attaining this value gives a Pauli channel in rotated logical coordinates.
+\end{lemma}
+\begin{proof}
+Dilate a decoder isometrically, sending each $\ket a$ to a unit vector on the returned qubit $C$ and a helper. For a Bell input with reference $R$, each individual normalized summand has marginal $I_R/2\otimes\rho_C^{(a)}$. Projecting $RC$ onto a Bell state therefore gives a vector of norm $1/2$. The triangle inequality gives the upper bound after weighting and squaring.
+
+Send $\ket a$ to $\sum_{bc}\overline{(P_a)_{bc}}\ket b_B\ket c_C/\sqrt2$, discarding $B$. This is an isometry on the occupied labels by Pauli orthogonality. Extend the channel arbitrarily on their orthogonal complement, for instance by measuring that complement and preparing a fixed output there. Contracting $EB$ against the orthonormal Bell vectors with coefficient matrices $P_d/\sqrt2$ gives Kraus operators
+\[
+ K_d=\tfrac12\sum_a\sqrt{\lambda_a}\,P_a P_d P_a
+ =\tfrac12\sum_a\sqrt{\lambda_a}\,\chi_{ad} P_d ,
+\]
+where $\chi_{ad}$ is the commutation sign. The identity term has probability $F_i$ and the other terms give orthogonal Bell states.
+\end{proof}
+
+The identity term alone guarantees overlap at least $F_i$ for any purified input. A Bell input attains equality. The half diamond error is at most $1-F_i$ by convexity, and for any decoder the Bell projector supplies a lower bound of one minus its Bell overlap. The same argument averages over flags, since each rotated nonidentity Pauli is traceless, and works separately for every fixed site.
+
+\begin{lemma}\label{local}
+For every site, $q_i\le 4F_i(1-F_i)+3a_i$. When $a_i=0$, equality is equivalent to $\operatorname{rank}M_i\le1$.
+\end{lemma}
+\begin{proof}
+Index Pauli labels by $\F^2$ and write the four real Walsh coefficients of $2\sqrt{\lambda_a}$ as $x_0,x_1,x_2,x_3$, with normalization $1/4$ in the transform and constant coefficient $x_0$. Thus $\sum x_j^2=1$, $x_0^2=F_i$ and $x_0\ge|x_j|$. Sort the other absolute values in descending order. The three signed diagonal entries of the Bloch map are the nonconstant character sums of $\lambda_a$ by Pauli conjugation. Squaring the Walsh expansion gives them in some order as
+\[
+ r_j=2(x_0x_j+x_kx_\ell),\qquad \{j,k,\ell\}=\{1,2,3\}.
+\]
+Their squared differences are $4(x_j^2-x_k^2)(x_0^2-x_\ell^2)$, so $r_3^2$ is the least squared singular value and cannot exceed the squared length $a_i$ of the original logical $Z$ column. Expansion yields
+\[
+ 4F_i(1-F_i)+3r_3^2-q_i
+ =4\big[(3x_0^2-x_1^2-x_2^2)x_3^2+2x_1^2x_2^2\big]\ge0.
+\]
+The first coefficient is at least $x_0^2>0$. Vanishing forces $x_2=x_3=0$, hence rank at most one. Conversely at rank at most one the Bell probabilities are $(1\pm\sqrt{q_i})/4$, each twice, giving $F_i=(1+\sqrt{1-q_i})/2$.
+\end{proof}
+
+Summing Lemma~\ref{local} and substituting Lemma~\ref{shadow} gives \eqref{slack} using $\sum F_i(1-F_i)=7\av(1-\av)-\sum(F_i-\av)^2$. Dropping nonnegative terms and taking the upper quadratic root proves the bound in Theorem~\ref{main}. Equality requires two-uniformity, equal fidelities and rank at most one everywhere. These are also sufficient, by the upper branch in Lemma~\ref{local}. In particular each $p_i$ must equal
+\[
+ p=\frac{42-280\pi}{28}=\frac32-10\pi .
+\]
+
+\section{Two families attaining the bound}
+Use binary words with bits numbered from zero, and let $\bar x$ denote the bitwise complement. For both constructions the support is closed under complement, and no two words differ by one bit. Hence only $Z_i$ can contribute to the spin overlap, giving the required rank condition. In computational coordinates
+\[
+ (T\psi)_x=(-1)^{\wt(x)}\overline{\psi_{\bar x}} .
+\]
+We use the orthogonal-array principle \cite{go} for diagonal marginals and check off-diagonal entries separately.
+
+\paragraph{First family, $0\le p\le1/16$.}
+Use the binary Hamming code of length seven \cite{steane}. Label coordinates by nonzero $j\in\F^3$. The 16 words have entries $u\cdot j+b$ for $u\in\F^3$ and $b\in\F$. They have zero syndrome $\sum x_jj$ since a linear coordinate is one on an affine plane of size four or nowhere. Conversely the parity check has rank three. The minimum distance is three. Every coordinate pair is uniform by linear independence of the corresponding forms in $(u,b)$.
+
+Give each word amplitude $1/4$, multiplying the zero word by $e^{i\theta}$ where $\cos\theta=1-32p$. Distance eliminates all off-diagonal pair terms. Pairing each even word with its complement, the overlap at $j$ is the normalized Walsh coefficient of a phase vector constant except at $u=0$. Its squared modulus is $|e^{i\theta}-1|^2/64=p$.
+
+\paragraph{Second family, $1/16\le p\le1/7$.}
+Split the sites into four and three. Write $e_i$ for the four unit words and take $b_j$ from the ordered list $001,010,100,111$. For $0\le i,j<4$ put $H_{ij}=(-1)^{i\cdot j}$ using two-bit indices, and set
+\[
+ \psi_{e_i b_j}=\frac{H_{ij}}{\sqrt{32}},\qquad
+ \psi_{\overline{e_i b_j}}=\frac{H_{ij}r_i s_j}{\sqrt{32}},
+\]
+with all other amplitudes zero. Choose the nonnegative angles in $[0,\pi]$ with
+\begin{align*}
+ r&=(e^{i\alpha},e^{i\alpha},e^{-i\alpha},e^{-i\alpha}),&
+ s&=(1,1,1,e^{i\beta}),\\
+ \cos\alpha&=\sqrt{3p/(1-4p)},&
+ \cos\beta&=(64p-10)/6.
+\end{align*}
+Both are feasible precisely on the stated interval within $[0,1/7]$.
+
+Each branch has vanishing pair sign correlations. Two of the four unit words distinguish any pair in the first block. The odd triples are pairwise uniform in the second block, and the blocks are independent on the diagonal. Complementing cancels all single-site biases. Words from opposite branches differ in at least two positions of the first block and one of the second. Inside a branch a distance-two coherence can only change a row or a column. Summing over the unchanged block cancels it by Hadamard orthogonality, preserved by row and column phases. This proves two-uniformity.
+
+The first branch has even parity. Its overlap sum and that of its complement agree because the $Z$ sign and the parity both reverse. Up to conjugation the overlaps are therefore means of $r_i s_j$ weighted by the corresponding signs. Write $R=\cos\alpha$ and $S=(3+e^{i\beta})/4$. At first-block site $k$ the squared modulus is
+\[
+ |R-r_k/2|^2|S|^2=\tfrac14\cdot4p=p.
+\]
+At each second-block site it is $R^2 |1-e^{i\beta}|^2/16=R^2(1-4p)/3=p$. Thus all sites attain the same fidelity. Lemma~\ref{shadow} gives $280\pi=42-28p$, completing Theorem~\ref{main}.
+
+\paragraph{A direct implementation of the recovery map.}
+Write $K_b=(\langle b|_i\otimes I)V$ after ordering the lost site first. For these seeds $K_0^\dagger K_1=0$ and $G_b=K_b^\dagger K_b=(I+(-1)^b\sqrt p\,D_i)/2$ for a traceless Hermitian unitary $D_i$ along the logical transition axis (arbitrary at zero). The isometries $U_b=K_bG_b^{-1/2}$ have orthogonal ranges. Use Kraus operators $U_b^\dagger$ and prepare a fixed state on the residual subspace. The composite Kraus operators are $\sqrt{G_b}$. In the $D_i$ basis the map preserves populations and multiplies coherence by $\sqrt{1-p}$, as follows by multiplying the two diagonal entries of each square root and summing. This gives the same fidelity directly.
+
+\section{A sharp Walsh obstruction}
+The first family stops at $p=1/16$, but this is a limit of changing one phase. How far can arbitrary amplitudes on the same support go? We first prove a finite Fourier statement. The Walsh transform below uses the signs $(-1)^{u\cdot j}$, without normalization.
+
+\begin{lemma}\label{flat}
+Let $z$ be a complex function on $\F^3$ with $|z_j|=1$ for $j\ne0$. If its Walsh transform has constant modulus then $|z_0|\ge1$.
+\end{lemma}
+\begin{proof}
+Rotate the common phase and suppose $z_0=D$ with $0\le D<1$. Use the real Euclidean dot product on the complex plane. Fix a nonzero direction $h$. Pair indices across $h$, taking representatives in a complementary plane numbered $0,1,2,3$ with zero first. For pair $(u,v)$ of values put $m=(u+v)/2$, $n=(u-v)/(2i)$. Both four-vectors of half sums and rotated half differences have flat Walsh transforms, by restricting the eight transform signs to characters even or odd on $h$. For either vector $w$ this implies
+\[
+ w_0\cdot w_j=-w_k\cdot w_\ell,\qquad \{j,k,\ell\}=\{1,2,3\}.
+\]
+Indeed each nonzero shift autocorrelation vanishes by character orthogonality.
+
+If $n_1=0$, then $n_0,n_2,n_3$ are mutually orthogonal in the plane and $n_0\ne0$, so a second difference is zero. Two identical pairs would give a sum of within-pair dot products at least $2-1-D>0$, contradicting zero autocorrelation at $h$. Two opposite pairs are similarly impossible, excluding $m_1=0$ as well. Since the direction and pair were arbitrary, distinct nonzero indices never carry equal or opposite values.
+
+Put $a=m_0$, $b=n_0$. These are independent since the absolute determinant is $(1-D^2)/4$. For $j=1,2,3$, equal moduli in a pair make $m_j,n_j$ collinear. Write $m_j=x_je_j$, $n_j=y_je_j$ for planar unit vectors $e_j$ and nonzero real $x_j,y_j$ with $x_j^2+y_j^2=1$. Set $t_j=x_j^2$, $X=\prod x_j$, $Y=\prod y_j$. The two flatness relations become
+\[
+ t_j(a/X)\cdot e_j=(1-t_j)(b/Y)\cdot e_j=-e_k\cdot e_\ell .
+\]
+Thus $e_j$ is perpendicular to $r_j=u+t_j v$ with $u=-b/Y$ and $v=a/X+b/Y$. The $t_j$ are distinct. Otherwise two $e_j$ agree up to sign, with matching absolute half sums and differences, so the corresponding pairs coincide up to interchange and an overall sign.
+
+Let $J$ rotate the plane by $\pi/2$. Substitute $e_j=\epsilon_j Jr_j/\|r_j\|$ with $\epsilon_j=\pm1$. Multiplying by $\prod\|r_j\|$ and using $(a/X)\cdot Jr_j=(1-t_j)v\cdot Ju$ gives a common real constant $C$ such that
+\[
+ (r_k\cdot r_\ell)\|r_j\|^2=Ct_j(1-t_j).
+\]
+Write $P=u\cdot u$, $Q=u\cdot v$, $R=v\cdot v$, $s=\sum t_j$, $d=\prod t_j$. Since $r_k\cdot r_\ell=P+Q(s-t_j)+Rd/t_j$, the polynomial
+\[
+ (P+2Qt+Rt^2)\{t[P+Q(s-t)]+Rd\}-Ct^2(1-t)
+\]
+vanishes at three distinct $t_j$. Its quotient by $\prod(t-t_j)$ is $-QRt+C+PR-2Q^2$ by the leading coefficients. Comparing constants gives $PRd=-(C+PR-2Q^2)d$, hence $C=-2(PR-Q^2)<0$. This makes all three $r_j$ pairwise strictly obtuse. They lie in an open half-plane since they have the same nonzero projection perpendicular to $v$. In angular order two consecutive gaps would each exceed $\pi/2$, impossible.
+\end{proof}
+
+\begin{theorem}\label{ham}
+A two-uniform seed supported on the Hamming words with all $p_i=p$ satisfies $p\le1/8$, sharply.
+\end{theorem}
+\begin{proof}
+In coordinates $(u,b)$ from the first construction, single signs have characters $(j,1)$ and pair products give all $(j,0)$ for $j\ne0$. Their expected values vanish. Fourier inversion forces the word probabilities to be $(1+(-1)^b\delta)/16$ for some $|\delta|\le1$. Multiplying complementary amplitudes gives constant modulus. Thus the spin overlaps are $\sqrt{1-\delta^2}$ times the seven nonconstant normalized Walsh coefficients of eight unit phases $w_u$. The phases can be prescribed by choosing one amplitude phase in each complementary pair.
+
+If $p>0$, put $\nu=p/(1-\delta^2)$. Divide all normalized coefficients by $\sqrt\nu$. The resulting vector has seven entries of unit modulus and its unnormalized transform is $w/\sqrt\nu$, flat in modulus. By Lemma~\ref{flat} the remaining entry has modulus at least one, so Parseval gives $1\ge8\nu$. For equality take $\delta=0$ and $w_u=i^{\wt(u)}$. Each Walsh sum factors into three terms $1\pm i$, yielding squared normalized magnitude $1/8$ at every index.
+\end{proof}
+
+An independent fourth-moment check explains why even setting the constant coefficient to zero is impossible. For unit $z_j$ at the seven nonzero indices let $Z(u)=\sum_{j\ne0}z_j(-1)^{u\cdot j}$ and let $L$ run over the seven triples of distinct nonzero points summing to zero in $\F^3$. Then
+\[
+ \mathbb E_u |Z(u)|^4=56+\left|\sum_j z_j^2\right|^2+
+ 4\left|\sum_L\prod_{j\in L}z_j\right|^2 .
+\]
+In the expansion only zero-XOR quadruples survive. Repeated indices contribute $2\cdot7^2-2\cdot7+|\sum z_j^2|^2$ by the three pairings, correcting the all-equal terms. For four distinct points, the two unbarred and two barred points have a common pair sum. Adjoining it gives two ordered distinct Fano lines with a shared phase that cancels. The two orderings of each pair yield the factor four, and removing seven diagonal line pairs subtracts 28. Flatness would give $49$.
+
+\begin{corollary}\label{sparse}
+At $\pi=19/140$, a seed attaining Theorem~\ref{main} needs at least 24 basis words in any product coordinates aligning each lost-site output axis with $Z$.
+\end{corollary}
+\begin{proof}
+Such axes exist by rank one. Single-site special unitaries commute with $iYK$ (direct matrix multiplication), so alignment preserves the encoding convention. Bessel equality gives $T\psi=\sum_i c_i Z_i\psi$ with $|c_i|^2=1/7$. In particular the support is closed under complement since a zero coefficient at $x$ forces a zero at $\bar x$.
+
+For each complementary pair choose the sign vector $s\in\{\pm1\}^7$ with first sign positive and let $w_s$ be its total probability. Two-uniformity gives $\sum w_s ss^T=I$. For any represented $s$, $7=\sum_t w_t(s\cdot t)^2\ge1+48w_s$ by oddness. Thus at least eight pairs occur. If exactly eight, each has weight $1/8$ and distinct rows have dot product $\pm1$. Orient each row to have even binary weight instead. Then all dot products between distinct rows are $-1$ by even distance. Appending a constant column gives an order-eight Hadamard matrix.
+
+For clarity, normalize a row to all plus by column signs. Each remaining row has three positive positions among the seven original columns. Two of these triples meet in exactly one point, so every pair of points occurs once. This is the Fano plane. Indeed label the three lines through point 1 by $123,145,167$ and choose $246$ by interchanging 6 and 7 if necessary. The remaining triples are forced to be $257,347,356$. Equivalently the triples are the nonzero kernels of linear forms on $\F^3$, since those kernels have the same incidence rule and the labeling was forced. Restoring complements therefore gives the Hamming support up to bit flips and permutations. Such operations preserve the $p_i$ up to permutation, contradicting Theorem~\ref{ham}.
+
+For more than eight pairs, return to the first-sign-positive orientation. The remaining six signs are unbiased and pairwise independent. Scale weights by eight. Each is at most one and some are strictly below one. In any cell specified by one or two signs the total mass is four or two, respectively. After removing all unit rows, each nonempty cell still has integral mass and hence at least two rows. Choose a smallest nonempty one-sign cell among the remaining rows. A second sign distinguishes two of its rows. Each value of that second sign must occur outside the chosen cell as well, since otherwise it defines a smaller nonempty cell. Thus all four joint cells contain a subunit row. In the original table each has mass two and needs at least three rows. This gives at least twelve pairs.
+\end{proof}
+
+\section{Worked example and scope}\label{examples}
+Set $p=1/7$. Then $\alpha=0$, $\cos\beta=-1/7$ and one may take $e^{i\beta}=(-1+4i\sqrt3)/7$. In the second construction only the four complementary entries of the last column receive a nontrivial phase beyond the Hadamard signs. Each erased qubit sees a rank-one transfer with singular value $1/\sqrt7$. Losing any one of them and using the direct decoder gives a logical dephasing probability $(1-\sqrt{6/7})/2$. No other spin-flip encoding with the same seed mean purity can lower its worst-site error.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$p$ & Mean triple purity & Optimal $F_{\min}$ & Example\\
+\midrule
+$0$ & $3/20$ & $1$ & Hamming, no phase\\
+$1/16$ & $23/160$ & $0.98412292$ & Either family\\
+$1/8$ & $11/80$ & $0.96770717$ & Walsh product or second family\\
+$1/7$ & $19/140$ & $0.96291005$ & Second family\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Changing the partner changes the question.}
+Take the graph state $g$ on a six-cycle with universal hub as in \cite{hgs,eight}. It has equal amplitudes with sign $(-1)^{\sum_{ij\in E}x_ix_j}$, one summand per edge. For adjacency $G$ over $\F$, $X^a Z^b$ sends $g$ to $Z^{Ga+b}g$ up to phase by translating this quadratic sign. These graph labels are orthonormal by character cancellation. With rows of $G$ given by masks $(98,69,74,84,104,81,63)$, the nonzero $a$ with $\wt(a\lor Ga)\le3$ are exactly $73,82,100$, with $Ga=9,18,36$ respectively. This finite check takes the XOR of rows indexed by the set bits of each integer $1$ through $127$. Thus $A_1=A_2=0,A_3=3$.
+
+Choose the second column $Z^3 g$ (mask 3), distinct from all single-site translates since 3 is neither a unit mask, an adjacency row, nor a row XOR its own unit mask. Both columns have maximally mixed sites and every one-site transition vanishes. Each erased channel is therefore constant, giving perfect recovery by Lemma~\ref{decoder}, whose proof only needs unitality. This illustrates why a statement about all two-dimensional codes would be false.
+
+\section{Reproducibility and limits}
+Run \texttt{sh test.sh} with Python 3.10 or newer and NumPy. The reference run used Python 3.12.16 and NumPy 2.3.5. No training data, external service or quantum device enters these analytic constructions.
+\begin{enumerate}
+\item \texttt{audit.py} builds the first support by a parity check and the second by a signed matrix. For $p=j/784$ it uses $0\le j\le49$ and $49\le j\le112$, counting the join twice. All 7,182 subset reductions across 114 seeds were used to check the one-, two- and three-site sums. All 798 location-specific recoveries passed trace preservation and normalized Choi comparison with the predicted channel at absolute tolerance $10^{-12}$.
+\item \texttt{verify.py} checks the shadow elimination and Fano pairings with integer arithmetic, the fourth moment on 4,096 phase assignments with one phase fixed, and Bell recoupling on 286 probability vectors with denominator ten. It also checks the converse on 96 seeded complex states of varied sparsity and four boundary examples. The samples illustrate identities proved for continuous parameters above.
+\end{enumerate}
+The formulas give ideal recovery performance, with no estimate of decoder depth, hardware noise or tolerance to unflagged faults. For near equality, \eqref{slack} directly bounds the first two sectors and the spread in site fidelities. It does not imply closeness to a specific state vector. Two open problems are the minimum aligned support between 24 and 32 words and the sharp recovery optimum below $19/140$.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
