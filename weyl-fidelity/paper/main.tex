@@ -1,0 +1,350 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,graphicx}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={The Smallest Prime in Bell Fidelity Estimation}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\proj}[1]{\ket{#1}\!\langle #1\rvert}
+\newcommand{\Ph}{\Phi_D}
+\title{The Smallest Prime in Bell Fidelity Estimation\\[3pt]
+\large A finite-sample minimax theorem for modular stabilizer measurements}
+\author{Edgar Uribe}
+\date{December 26, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two laboratories receive independent copies of a bipartite state with $m$ registers of dimension $d$ on each side. Alice measures each fresh copy in a modular Pauli stabilizer basis. Bob may retain his corresponding registers and process them jointly. Write $F$ for the overlap with the standard maximally entangled state and $q$ for the smallest prime divisor of $d$ raised to the power $m$. We prove that the minimax risk for any bounded loss on $F$ is exactly that of independent bits with success probability $(1+qF)/(q+1)$. For achievability, a signed score uses the additive orders of the measured differences. For the converse, a mixture of Bell states supported on prime torsion simulates the entire allowed experiment from those bits. We determine the smallest identifying catalogue of stabilizer bases and the exact fidelity ambiguity when a congruence class of settings is absent. In dimension four, perfect-completeness verification at one percent infidelity and five percent error requires 448 copies for cyclic ququart measurements and 373 for joint two-qubit stabilizer measurements. These are mathematical limits under specified measurement constraints.
+\end{abstract}
+
+\section{Why four levels can give two answers}
+Consider two ways to label four levels. One laboratory implements a cyclic shift through all four levels and its conjugate phase operator. Another implements the two independent bit shifts and bit phases of two qubits and can measure commuting products jointly. The target vector is identical after relabeling. The accessible bases differ. In the first system a shift by two has order two, whereas a shift by one has order four. Every nonidentity two-qubit Pauli label has order two. This difference survives even when Bob can postpone his measurement.
+
+The observable of interest is
+\[
+ \ket{\Ph}=D^{-1/2}\sum_{i=0}^{D-1}\ket{i}\ket{i},\qquad
+ F(\rho)=\tr(\rho\,\proj{\Ph}),\qquad D=d^m.
+\]
+We use the squared-overlap convention throughout. The objective is to infer one real number for an unknown state. For example, $F>1/D$ certifies entanglement because the squared overlap with a normalized product vector is at most $1/D$ by Cauchy--Schwarz, and mixtures preserve this bound. Low fidelity alone does not imply separability.
+
+Our main result reduces a restricted quantum decision problem to a binomial one. Two other results address the number of distinct settings needed for identification and what is lost when an instrument cannot realize some of them. The count of settings and the number of copies answer different questions. A randomized experiment need not visit every setting in its catalogue.
+
+\subsection{Position relative to earlier work}
+Hayashi studied local hypothesis testing for maximally entangled states \cite{hayashi}. Zhu and Hayashi relate optimal conjugate-basis verification to complex projective designs \cite{zhu}. The design benchmark has parameter $D$ where our theorem has $q$. Ruan studies qubit pairs and a different task involving unmeasured members of a finite population \cite{ruan}. Wu already obtains smallest-prime structure in fidelity bounds for higher-dimensional verifier settings \cite{wu}. Recent spectral minimax work studies variance optimization for linear estimation with generic measurement menus \cite{cha}. We restrict Alice's measurements but allow biased and randomized decisions, adaptive classical choices and quantum memory on Bob's side.
+
+The modular stabilizer formalism, including nonfree examples, is established \cite{hostens}. The distinction between cyclic and field-based Clifford designs matters in composite dimension \cite{graydon,anand}. Projective ring lines, spreads, unitary covers and complete bases have a substantial literature \cite{havlicek,landjev,shalaby,chaturvedi}. We use these structures and give the counting arguments needed here. Lines may intersect on nonzero torsion vectors.
+
+There is also direct precedent for the reconstruction weights. In one register the measured histograms are line sums of the Bell populations. Inverting their Fourier multiplicities is the generalized finite Radon construction of Kingston and Svalbe \cite{kingston}. For $d=4$ and $m$ registers the Galois-ring tomography of D\'iaz-Guevara, Sainz and Klimov \cite[eqs.~44--46]{diaz} already gives the relevant bases and inversion. Section~\ref{examples} spells out the overlap. Missing projection slices have been studied in discrete imaging \cite{ghosts}. We focus on the decision-theoretic converse and a sharp width over quantum states. We claim no priority for ring tomography, the prime dependence by itself or the use of conjugate bases.
+
+\section{Measurement model and main result}\label{model}
+Take integers $d\ge2$ and $m,N\ge1$. On each register let $X\ket{j}=\ket{j+1\bmod d}$ and $Z\ket{j}=\exp(2\pi i j/d)\ket{j}$. A label $v=(x,z)$ in $G=(\Z/d)^{2m}$ specifies $W_v=X^xZ^z$, using tensor products across registers. Write
+\[
+ [u,v]=u_x\cdot v_z-u_z\cdot v_x\pmod d.
+\]
+The sign convention for the commutator will be immaterial. The form is perfect. A stabilizer basis is the joint eigenbasis of $\{W_u:u\in L\}$ for an isotropic subgroup $L$ of order $D$. Thus $L=L^\perp$. We allow all such subgroups, including ones without a free basis over $\Z/d$. The $D$ operators commute and are Hilbert--Schmidt orthogonal. They span the entire diagonal algebra in a common eigenbasis, proving the joint eigenspaces are one-dimensional.
+
+\paragraph{Allowed protocols.}
+There are $N$ independent copies of the same $\rho$. On a fresh copy Alice chooses one such basis, performs the projective measurement and retains only classical data. Choices can depend on past classical records, shared randomness and feedback. Bob receives the corresponding half after Alice's measurement and may perform arbitrary quantum operations on all halves so far, including a collective final measurement. There is no shared entangled ancilla, cross-copy quantum operation by Alice or quantum message from Alice. All basis labels and calibration are trusted. In particular a register of dimension $p^e$ has cyclic labels modulo $p^e$.
+
+Write $d=\prod_{p\mid d}p^{e_p}$, $q_p=p^m$, $p_*=\min_{p\mid d}p$ and $q=p_*^m$. For any nonempty $\mathcal F\subseteq[0,1]$ and bounded nonnegative measurable loss $\ell(F,a)$, decisions may be randomized.
+
+\begin{theorem}[Finite-sample minimax reduction]\label{main}
+At each fixed $N$,
+\[
+ \inf_{\mathcal P}\ \sup_{\rho:F(\rho)\in\mathcal F}
+ \E_\rho\ell(F(\rho),a_{\mathcal P})
+ =
+ \inf_{\delta}\ \sup_{F\in\mathcal F}\E_F\ell(F,\delta(K)),
+ \qquad
+ K\sim\operatorname{Bin}\left(N,\frac{1+qF}{q+1}\right).
+\]
+The left infimum ranges over the protocols above. The right one ranges over classical decision rules. The upper bound needs only independent matched measurements and classical postprocessing.
+\end{theorem}
+
+We prove the two inequalities by simulation. The simulations have different domains. Every state produces the claimed bits through one explicit protocol. In the reverse direction a particular family with all possible fidelities suffices. Extra information can exist on other families.
+
+\subsection{What a pair of outcomes measures}\label{outcomes}
+Suppose Alice uses the basis $\{v_i\}$ of $L$ and Bob uses its entrywise conjugate with the same labels. Relative to any reference eigenvector the ratios of joint eigenvalues are characters of $L$. Indeed the scalar phases in the Weyl multiplication law cancel. All $D$ characters occur once by nondegeneracy. We record the character difference between the two outcomes, orienting the difference so that on
+\[
+ \ket{B_v}=(W_v\otimes I)\ket{\Ph}
+\]
+the character is $u\mapsto\exp(2\pi i[u,v]/d)$. Reversing this convention just negates the label. To see the assertion, expand $\ket{\Ph}$ in $\{v_i\otimes\overline v_i\}$ and commute $W_v$ past each $W_u$. It translates the eigenlabels by a common character. The two outcomes therefore have a fixed difference and a uniform common offset. Bob must use the conjugate of Alice's labeled vector even if his raw eigenphase order is reversed.
+
+The Bell vectors form an orthonormal basis. The projector grouping outcome pairs by difference has each Bell vector as an eigenvector with eigenvalue zero or one, since the corresponding event is deterministic there. For any input, the difference law thus depends only on
+\[
+ f(v)=\langle B_v|\rho|B_v\rangle,\qquad F=f(0).
+\]
+In particular no diagonal-state assumption underlies the upper bound. For a Bell mixture, Alice's result is uniform. Conditional on it, Bob's state is diagonal in the conjugate basis with weights given by the translated difference law. This stronger observation will be used for lower bounds.
+
+
+\section{An order score over prime-power rings}\label{orders}
+\subsection{A finite catalogue}
+First work over one component $p^e$ and abbreviate $Q=p^m$. Let
+\[
+ R=(\Z/p^e)[t]/(h),\qquad \lambda(u)=[t^{m-1}]u,
+\]
+where $h$ is monic of degree $m$ and irreducible modulo $p$. We use the representative of degree less than $m$ in the coefficient map. The quotient modulo $p$ is the field of $Q$ elements. Every element outside $pR$ is a unit since an inverse modulo $p$ lifts by a finite geometric sum. A nonzero element is $p^k$ times a unit for a unique $0\le k<e$. There are $Q^{e-k}$ elements of $p^kR$.
+
+The pairing $(x,z)\mapsto\lambda(xz)$ is perfect. For a nonzero polynomial of degree $i<m$, multiplying by $t^{m-1-i}$ exhibits a nonzero top coefficient without reduction. Injectivity between finite modules of the same size gives bijectivity with the dual. This is a convenient coefficient version of a dual-coordinate construction \cite{sison}. Map a ring point $(x,z)$ to ordinary Weyl labels by taking the coefficients of $x$ and the dual vector $(\lambda(t^jz))_{0\le j<m}$. The symplectic form becomes the top coefficient of the determinant.
+
+The local catalogue consists of the lines through the following generators.
+\begin{equation}\label{lines}
+ (1,s),\quad s\in R,\qquad (t',1),\quad t'\in pR.
+\end{equation}
+Each line consists of all ring multiples. It is isotropic of size $Q^e$. A primitive pair has a unit coordinate and lies on exactly one line by normalization. There are $Q^e+Q^{e-1}$ lines. Use the Chinese remainder theorem (CRT) to combine one independent uniform choice per prime into a global setting, for a total of
+\begin{equation}\label{count}
+ M=\prod_{p\mid d}(q_p^{e_p}+q_p^{e_p-1}).
+\end{equation}
+These label constructions do not require a quantum operation between laboratories. Each local setting has $m$ commuting generators, obtained by multiplying its generator in \eqref{lines} by $1,t,\ldots,t^{m-1}$. Their corresponding labels combine coordinatewise by CRT. Their joint character gives a vector of $m$ residues. Even when a generator has a nontrivial scalar $d$th power, its eigenvalue ratios are $d$th roots of unity.
+
+For a local line generated by $(a,b)$, the difference on a Bell label $(x,z)$ is represented by $y=az-bx\in R$. The character evaluated at a multiple $w$ uses $\lambda(wy)$, up to an invertible CRT factor. It is the \emph{full} character that matters. A single value $\lambda(y)$ may lose information. The character and $y$ have the same additive order by perfectness. In measured coordinates $\Delta_1,\ldots,\Delta_m$ the local order is
+\[
+ p^r=\frac{p^e}{\gcd(p^e,\Delta_1,\ldots,\Delta_m)}.
+\]
+
+\subsection{The local law}
+\begin{lemma}\label{law}
+Fix a local Bell label of additive order $p^j$, $1\le j\le e$. In a uniform local setting the counts of the difference orders $p^r$ are proportional to
+\[
+ w_0=1,\quad w_r=Q^r-Q^{r-1}\ (1\le r<j),\quad w_j=Q^j.
+\]
+Their sum is $Q^{j-1}(Q+1)$. The zero Bell label always gives the zero difference.
+\end{lemma}
+\begin{proof}
+Write the label as $p^{e-j}$ times a primitive vector modulo $p^j$. In the quotient modulo $p^j$, every direction has $Q^{e-j}$ lifts in \eqref{lines}. A primitive vector extends to a determinant-one matrix because one coordinate is a unit. The inverse matrix takes the vector to $(1,0)$ and permutes primitive lines. Renormalizing a generator only multiplies a determinant by a unit. In this coordinate system the first chart gives the order distribution of a uniform ring element modulo $p^j$. Exactly $Q^r$ elements have order dividing $p^r$. The second chart contributes $Q^{j-1}$ further elements of full order. Combining the counts proves the claim.
+\end{proof}
+
+\begin{lemma}[Order weights]\label{score}
+For a local difference of order $p^r$, assign
+\[
+ s_Q(0)=1,\qquad s_Q(r)=-Q^{1-2r}\quad(r\ge1).
+\]
+Here the argument is the order exponent. Multiply these scores across primes to obtain $S$. Then $\E_\rho S=F(\rho)$ for every state. On a local Bell label of order $p^j>1$ the second moment is
+\begin{equation}\label{mom}
+ H_Q(j)=\frac{(Q+1)Q^{1-j}+Q^{3-4j}}{Q^2+Q+1},\qquad H_Q(0)=1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a nonzero label the numerator of the conditional expectation in Lemma~\ref{law} is
+\[
+ 1+\sum_{r=1}^{j-1}(Q^r-Q^{r-1})(-Q^{1-2r})-Q^{1-j}
+ = Q^{1-j}-Q^{1-j}=0.
+\]
+These triangular equations also force the weights among local estimators depending only on order with unit score at zero. Squaring before averaging gives
+\[
+ \frac{1+(1-Q^{-1})Q^2\sum_{r=1}^{j-1}Q^{-3r}+Q^{2-3j}}
+ {Q^{j-1}(Q+1)},
+\]
+which simplifies to \eqref{mom}. For a fixed global label the CRT choices are independent. Multiplication of means gives the indicator of the zero label, and multiplication of second moments gives the full second moment. Section~\ref{outcomes} extends the expectation to every density operator.
+\end{proof}
+
+The second moment decreases from $H_Q(1)=1/Q$ for nonzero orders. In particular,
+\begin{equation}\label{var}
+ -1/q\le S\le1,\qquad
+ \operatorname{Var}_\rho S\le F+(1-F)/q-F^2 .
+\end{equation}
+The first inequality follows directly from the product of local scores. Report a one with conditional probability
+\begin{equation}\label{coin}
+ \Pr(B=1\mid S)=\frac{1+qS}{q+1}.
+\end{equation}
+Using fresh coins each time yields independent bits of mean $\pi(F)=(1+qF)/(q+1)$. Their sum implements the right-hand experiment of Theorem~\ref{main}. This proves the upper bound. For squared error the sample mean of the signed scores keeps information otherwise discarded by rounding.
+
+\section{A least-favorable quantum family}
+\subsection{The reverse simulation}
+Let $p=p_*$, $H=G[p]=\{v:pv=0\}$ and $|H|=q^2$. Take the family
+\begin{equation}\label{hard}
+ \rho_F=F\proj{\Ph}+\frac{1-F}{q^2-1}\sum_{v\in H\setminus\{0\}}\proj{B_v}.
+\end{equation}
+Only the $p$-component varies in the second term. Every nonzero label there has order $p$. This explains why the upper bound in \eqref{var} is attained for every $F$.
+
+\begin{lemma}\label{sim}
+For any allowed Alice basis and one fresh copy of \eqref{hard}, a bit with probability $\pi(F)$ of one and $F$-independent operations suffice to produce Alice's outcome and Bob's entire conditional state.
+\end{lemma}
+\begin{proof}
+The syndrome homomorphism $H\to\widehat L$ sends a label to its commutation character on $L$. Its kernel is $H\cap L^\perp=H\cap L$. Write $s$ for the kernel size. The $p$-primary part of $L$ has order $p^{e_pm}$ and exponent at most $p^{e_p}$. Its decomposition into nontrivial cyclic factors has at least $m$ factors. Each contributes $p$ elements killed by $p$, so $s\ge p^m=q$. This includes nonfree subgroups.
+
+Choose Alice's outcome uniformly among the $D$ labels. For a zero bit generate a nonzero character shift with probability
+\[
+ \eta_L=\frac{q^2-s}{q^2-q}.
+\]
+Draw that shift uniformly from the nonzero image of $H$. If $s=q^2$, skip the draw. In all other branches, including every one bit, use zero shift. Indeed all fibers have size $s$, except that deleting the zero vector removes one member of the kernel. The total generated probability of a nonzero shift is
+\[
+ (1-\pi(F))\eta_L=(1-F)\frac{q^2-s}{q^2-1},
+\]
+as required. Prepare the conjugate basis vector with the label dictated by Alice's outcome and the shift, without revealing the shift. Its mixture is exactly Bob's conditional density operator by Section~\ref{outcomes}.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+Restrict any protocol to \eqref{hard}. At each step simulate the chosen Alice measurement and the fresh Bob register by Lemma~\ref{sim}. Previous memory and feedback can be processed by the original protocol. Induction on the copies preserves both the classical record and the conditional memory state. Given all the bits, the resulting decision has a distribution independent of $F$. This defines a classical randomized rule even if evaluating the distribution is costly. Conditional on the count $K$, a bit string is uniform among strings with that count, independently of $F$. Thus the risk on this family is obtainable from the binomial count, proving the lower bound. Together with \eqref{coin} this gives equality.
+\end{proof}
+
+\subsection{Two sharp consequences}
+\begin{corollary}[Unbiased estimation]
+Among estimators unbiased for all states, the least possible worst variance at each fixed $F$ is
+\[
+ \frac{F+(1-F)/q-F^2}{N}.
+\]
+The sample mean of $S$ attains it simultaneously for all $F$.
+\end{corollary}
+\begin{proof}
+On \eqref{hard} average the simulated decision conditional on $K$. This cannot increase variance. The only function of $K$ unbiased throughout the interval of $\pi(F)$ is $((q+1)K/N-1)/q$. For uniqueness, the difference of two candidates has a binomial expectation polynomial vanishing on an interval. Dividing by $(1-\pi)^N$ in the interior yields a polynomial in $\pi/(1-\pi)$ with every coefficient zero. The variance of the unique function gives the displayed lower bound. Equation~\eqref{var} gives the upper bound.
+\end{proof}
+
+\begin{corollary}[Perfect completeness]\label{copies}
+A test accepting the target with certainty has minimum worst acceptance probability on $F\le1-\epsilon$ equal to $(1-q\epsilon/(q+1))^N$. For $0<\epsilon,\alpha<1$ the minimum copy count for false acceptance at most $\alpha$ is
+\[
+ \left\lceil\frac{\log\alpha}{\log(1-q\epsilon/(q+1))}\right\rceil .
+\]
+\end{corollary}
+\begin{proof}
+The simulated protocol must accept the all-ones string almost surely since it occurs with certainty at $F=1$. At $F=1-\epsilon$ it occurs with the displayed probability. Conversely accepting only that string after \eqref{coin} meets the bound. Simply requiring equal outcomes on every copy also attains it. Lemma~\ref{law} bounds the match probability on every nonzero label by $1/(q+1)$ with equality at the order-$p_*$ labels.
+\end{proof}
+The last observation separates verification from estimation. A match flag alone need not determine $F$ even though it attains this testing bound.
+
+
+\section{How many settings identify fidelity?}
+A catalogue is a fixed list of Alice stabilizer bases from which the protocol may choose. It identifies $F$ if access to exact outcome laws suffices to determine $F$ on all states. Equivalently, no two states of different fidelity are indistinguishable under every allowed experiment from the list. This definition concerns information even with unlimited copies.
+
+For a signed function $f$ on the Bell labels use the symplectic Fourier convention
+\[
+ \widehat f(u)=\sum_{v\in G} f(v)\exp(2\pi i [u,v]/d).
+\]
+For a given $L$, the Fourier coefficients of the character-difference histogram are precisely $\widehat f(u)$ for $u\in L$. This follows by summing the histogram against evaluation at $u$. Fourier inversion on the character group recovers the histogram. For two Bell mixtures with equal histograms, Section~\ref{outcomes} gives identical conditional states at Bob. This holds for every retained basis, so induction preserves indistinguishability under all allowed protocols.
+
+\begin{theorem}[Minimum identifying catalogue]\label{minimum}
+A list identifies fidelity if and only if its label subgroups cover $G$. Its minimum possible cardinality is $M$ in \eqref{count}, even allowing nonfree subgroups.
+\end{theorem}
+\begin{proof}
+Coverage recovers the Fourier coefficients and hence $f(0)$. If a nonzero $u$ is uncovered, so is $-u$. Perturb the uniform Bell population in the two opposite directions by a sufficiently small multiple of $\cos(2\pi[u,v]/d)$. The perturbation has sum zero, Fourier support in $\{u,-u\}$ and value one at the origin before scaling. Thus the resulting populations have different fidelities but identical retained histograms. This also works for $u=-u$.
+
+A global primitive vector has a nonzero reduction modulo every $p\mid d$. Any subgroup splits into its primary parts by the CRT idempotents. Locally the reduction of $L_p$ modulo $p$ is isotropic in dimension $2m$ over the field and has dimension at most $m$. Its kernel on $L_p$ therefore has size at least $q_p^{e_p-1}$. A single $L_p$ covers at most $q_p^{e_p}-q_p^{e_p-1}$ locally primitive vectors, out of $q_p^{2e_p}-q_p^{2e_p-2}$. Divide the products of these counts to get the lower bound $M$. The ring catalogue attains it by Lemma~\ref{score}, or by dividing each nonzero local pair by its common power of $p$ to find a containing primitive line.
+\end{proof}
+
+\section{Exact uncertainty after losing directions}\label{loss}
+Fix $b>1$ dividing $d$. If $p^a\Vert b$, mark the local directions $(1,s)$ with $s\in p^aR$ in the first chart of \eqref{lines}. Delete precisely those product settings marked at \emph{every} prime dividing $b$. Other factors are unrestricted in the deleted set. Keep all remaining settings. This removes a block of directions with the same reduction modulo the indicated powers. For $b=d$ exactly one setting disappears. Invertible local changes of symplectic coordinates preserving the catalogue give equivalent cases.
+
+\begin{theorem}[Missing-block width]\label{diam}
+Let $\omega(b)$ count distinct prime divisors. The maximum difference in fidelity between two states giving identical retained difference histograms is
+\[
+ \Delta_b=\frac{1}{2^{\omega(b)-1}b^m}.
+\]
+The maximum stays the same when indistinguishability is required under every allowed protocol using the retained catalogue.
+\end{theorem}
+\begin{proof}
+Write $f$ for the difference of the two Bell populations. Then $\|f\|_1\le2$. An invisible frequency lies in no retained product line. Since every local frequency lies in some line, at each constrained prime \emph{every} line through that component must be marked. In particular its local component $(u,v)$ has $u\ne0$ and $v\in p^aR$. Indeed the zero pair also lies on the unmarked vertical line, and a multiple of $(1,s)$ with first coordinate zero is zero.
+
+Fix all spatial coordinates except the pair $(x,z)$ for this prime. The Fourier phase uses $\lambda(uz-vx)$ up to a unit. By inversion the slice of $f$ is constant in $x$ along cosets of $p^{e-a}R$ and sums to zero over $z$ at each $x$. The first property follows from $v\in p^aR$, the second from perfectness and $u\ne0$. For each of the $q_p^a$ choices $x\in p^{e-a}R$, the sum of absolute values over $z$ is at least twice the absolute value at $z=0$. Thus the local sum is at least $2q_p^a$ times the absolute value at $(0,0)$ on that slice. Apply the inequality successively across the constrained primes, fixing all other factors at zero, to get
+\[
+ 2\ge\|f\|_1\ge 2^{\omega(b)}b^m|f(0)|.
+\]
+
+For equality, take on each constrained factor the function
+\[
+ h_p(x,z)=\id_{\{x\in p^{e-a}R\}}
+       \left(\id_{\{z=0\}}-\id_{\{z=p^{e-1}\}}\right).
+\]
+Here the shift is the ring element $p^{e-1}\cdot 1$. The Fourier transform vanishes unless $v\in p^aR$ by the subgroup sum. The difference of the two point masses kills every $u\in pR$, so a surviving $u$ is a unit. The unique line through that frequency is consequently marked. Multiply these functions and use point masses at zero on the unconstrained factors. The product has zero sum, value one at the origin and absolute sum $2^{\omega(b)}b^m$. Its positive and negative parts, normalized separately, give two valid Bell mixtures. Their difference has only invisible frequencies, and its origin value attains the bound. The conditional-state observation before Theorem~\ref{minimum} proves the last assertion.
+\end{proof}
+
+With exact retained histograms the feasible Bell populations form a compact polytope. Minimizing and maximizing the origin mass gives an interval of width at most $\Delta_b$. Its midpoint has worst absolute error $\Delta_b/2$, and the two witness states force that much error for any rule, even a randomized one in expectation. No increase in sample size can remove this ambiguity.
+
+
+\begin{corollary}[A separable state with an entangled alternative]\label{ent}
+For \emph{any} nonempty stabilizer catalogue that fails coverage, there exist a separable state with $F=1/D$ and an entangled state with
+\[
+ F=\frac1D+\frac{1}{D(D+1)}
+\]
+that are indistinguishable in the allowed experiment, even with Bob's quantum memory.
+\end{corollary}
+\begin{proof}
+The state $\sigma=(I+D\proj{\Ph})/[D(D+1)]$ is separable. To see this without an integration formula, use probability $1/(D+1)$ to prepare a uniform computational pair $\ket{i}\ket{i}$. Otherwise prepare $v\otimes\overline v$, where the entries of $v$ are independent uniform cube roots of unity divided by $\sqrt D$. In the averaged projector of the latter pair, a matrix entry between $\ket{ij}$ and $\ket{kl}$ survives exactly when the multisets $\{i,l\}$ and $\{j,k\}$ agree. The average is
+\[
+ D^{-2}\left(I+D\proj{\Ph}-\sum_i\proj{ii}\right).
+\]
+Weighting the two ensembles gives $\sigma$.
+
+Take any uncovered frequency $u$ and add $\cos(2\pi[u,v]/d)/[D(D+1)]$ to the Bell population of $\sigma$ at each label $v$. Every original entry is at least $1/[D(D+1)]$, so the new population is nonnegative. The perturbation sums to zero and has no observed coefficient. The origin increases by the stated amount, certifying entanglement by the product overlap bound. Both states are Bell mixtures and have identical conditional data.
+\end{proof}
+This corollary gives an explicit separation across the entanglement threshold. It does not assert that these two particular states attain the full width of Theorem~\ref{diam}.
+
+\section{Worked examples and comparison}\label{examples}
+\subsection{Six directions for one four-level register}
+For $d=4$, $m=1$, the six directions are $(1,s)$ for $s=0,1,2,3$, and $(0,1),(2,1)$. A difference of $0$ scores $1$, a difference of $2$ scores $-1/2$, and either odd difference scores $-1/8$. For a primitive error the order counts are $1,1,4$ in increasing order, hence
+\[
+ \E S=(1-1/2-4/8)/6=0 .
+\]
+If one simply assigned zero to the odd differences, the same orthogonal state would instead score $1/12$ in expectation. Information about the additive order corrects the bias.
+
+For comparison, the $m$-ququart inverse of \cite{diaz} has $Q^2+Q$ settings, $Q=2^m$. Its linear coefficient on an outcome equals the outcome probability minus $(Q-1)/Q^2$ times the probability of its class modulo $2$, with an overall identity subtraction $I/Q$. Applying the reconstruction to one half of the normalized maximally entangled projector gives the uniform-setting score
+\[
+ (1+1/Q)\left(\id_{\{y=0\}}-\frac{Q-1}{Q^2}\id_{\{y\in 2R\}}\right)-\frac1{Q^3}.
+\]
+Indeed the projector expansion in a basis of matrix units divides the measurement-and-reconstruction map's matrix by $D=Q^2$, transposing the input factor. The identity subtraction contributes $-1/(QD)$. These are exactly our three weights. The statistical converse does not follow merely from that inversion.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.97\linewidth]{omission.pdf}
+\caption{One omitted setting for $d=4$. Each shaded cell has probability $1/4$. At right the upper bar in a pair gives the histogram for A, the lower for B. Each track represents probability one. Only the last setting separates the two populations.}
+\label{fig:four}
+\end{figure}
+
+In Figure~\ref{fig:four}, A is uniform on $(x,0)$ and B on $(x,2)$ for $x\in\Z/4$. The difference $az-bx$ is uniform for odd $b$, and gives the same even pair for $(a,b)=(1,2)$. The vertical setting also has odd $b$. Omitting $(1,0)$ therefore leaves an ambiguity of $1/4$. A different construction, Corollary~\ref{ent}, gives identical observations at $F=0.25$ and $0.30$ with opposite entanglement status.
+
+\subsection{What the prime factors change}
+For one six-level register, the local score factors use $p=2$ and $3$. At difference one, both are negative and the product is $1/6$. At differences two and three the scores are $-1/3$ and $-1/2$. A missing single setting leaves width $1/12$. Erasing all directions horizontal modulo two instead leaves width $1/2$. The number of prime factors in the erased congruence condition enters independently of the full dimension.
+
+\begin{table}[ht]
+\centering
+\caption{Controlled comparison. $M$ counts available settings for identification. Width assumes exactly one missing setting from the ring catalogue. $N$ uses the full catalogue in Corollary~\ref{copies} with $\epsilon=0.01$, $\alpha=0.05$.}
+\label{tab:compare}
+\begin{tabular}{rrrrrrr}
+\toprule
+$d$ & $m$ & $D$ & $q$ & $M$ & Width & $N$\\
+\midrule
+4 & 1 & 4 & 2 & 6 & $1/4$ &448\\
+2 & 2 & 4 & 4 & 5 & $1/4$ &373\\
+6 & 1 & 6 & 2 &12 & $1/12$ &448\\
+16& 1 &16 & 2 &24 & $1/16$ &448\\
+4 & 2 &16 & 4 &20 & $1/16$ &373\\
+2 & 4 &16 &16 &17 & $1/16$ &317\\
+6 & 2 &36 & 4 &50 & $1/72$ &373\\
+\bottomrule
+\end{tabular}
+\end{table}
+The dimension-four comparison in Table~\ref{tab:compare} concerns the available operations. Simply renaming the levels does not change which observables the instrument can implement. The two-qubit result presupposes joint stabilizer measurements within a laboratory. The proof places no lower bound on arbitrary local bases outside the model.
+
+\paragraph{Why the restriction matters.}
+In a single composite register let $p=p_*$. Partition the computational labels into consecutive blocks of $p$, and take a Fourier basis within each block. A nonzero shift by a multiple of $d/p$ sends the support of each vector to a disjoint set since $d/p\ge p$ and $p$ divides $d$. More precisely, the shifted support can straddle two blocks but cannot overlap the original. A pure nonidentity phase of order $p$ has zero expectation on each vector by summing the $p$ roots of unity. On family \eqref{hard}, conjugate agreement in this basis therefore has probability $F$. The least-favorable family used here cannot give the same lower bound for all local measurements.
+
+\section{Reproducibility and scope}
+All results on copy counts and widths are analytical. We performed finite checks with exact arithmetic and local numerical matrix calculations. No physical device outcomes, network traces or proprietary data enter this study.
+
+\paragraph{Independent arithmetic checks.}
+One implementation enumerated primitive single-register directions by removing unit orbits. Over 36 dimensions it compared 1,567,538 direction-label pairs and verified the score, second moment and binary law. A separate ring implementation tested 15,009 Bell labels over four higher-rank rings. Isotropic extension over $(\Z/4)^4$ found 151 maximal isotropic subgroups. Their intersections with the two-torsion subgroup had sizes $4,8,16$ with respective counts $120,30,1$. The latter 31 are nonfree. These are precisely the cases where a converse for free frames alone would be insufficient.
+
+\paragraph{Missing settings.}
+Exact integer tests evaluated 381 signed witness constructions, including sheared directions. For every $2\le d\le16$ and divisor $b>1$ of $d$, a separate linear program maximized the difference at the origin over two normalized nonnegative populations with equal observed histograms. All 34 numerical optima agreed with the theorem to within $1.1\times10^{-14}$ in the reported run. The tests also enumerate product settings and higher-rank examples using a separate polynomial implementation.
+
+\paragraph{Quantum matrices.}
+We formed the local projectors directly from eigenvectors. For $d$ even and $ab$ odd the relation $(X^aZ^b)^d=-I$ requires a half-step phase offset in the eigenvalue labels. We compared the averaged score operator to $\proj{\Ph}$, the second moment to the Bell-basis diagonal prediction, and the ordinary agreement operator to its corresponding prediction. Across 509 bases in 22 single-register dimensions the largest Frobenius discrepancy was below $2.3\times10^{-14}$. Another check computed 108,270 conditional Bob labels over 4,703 primitive generators with discrepancies below $4.1\times10^{-14}$. Joint-basis checks for $(d,m)=(4,2),(2,3)$ included two additional nonfree bases for the former and gave discrepancies below $2\times10^{-15}$. These errors describe one numerical run. The suite uses looser acceptance tolerances for portability.
+
+\paragraph{Entanglement witness.}
+For $D=4$ we also formed the separable ensemble directly from four computational pairs and all $3^4$ phase choices in Corollary~\ref{ent}. For each of the 15 nonzero frequencies we compared the perturbed state's conditional Bob matrices with those of the separable ensemble in all six cyclic bases and the additional noncyclic basis. The 84 invisible and 21 visible frequency--basis pairs agreed with the coverage criterion. The largest discrepancy on invisible pairs was below $7\times10^{-16}$. The block Fourier example was checked in all 24 composite dimensions through 36.
+
+\paragraph{Limitations.}
+The model does not cover collective measurements by Alice across copies, untrusted devices, correlated sources, unknown relative calibration or missing detections. Exact identification assumes knowledge of the probability laws. Finite sampling can add substantial error even with full coverage. The smallest-prime rule is an information bound in the specified experiment. It does not price the gates needed to realize a basis. The accompanying code generates commuting labels, implements the score and reproduces the finite checks with \texttt{FULL=1 bash test.sh}.
+
+\clearpage
+\begingroup\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
