@@ -1,0 +1,125 @@
+\section{Perfect recovery at unequal branch weights}
+Fix the orthogonal cat reference
+$u=\sqrt{1-p}|0^n\rangle+\sqrt p|1^n\rangle$ with $0<p<1$.
+Local phases let us assume these coefficients are real.
+All survivor masks are proper and nonempty. Form components
+by joining sites that can be erased together. A component is
+\emph{full} if it is itself one of the erased sets, \emph{partial}
+if some site can be erased but the component is absent from
+the erasure list, and \emph{free} if no site in it can be erased.
+Let their counts be $f,u_0,z$, respectively.
+
+\begin{theorem}[Exact branch-weight intervals]
+If $z>0$, every $p\in(0,1)$ admits perfect recovery, except
+when there is exactly one full component, one free component,
+and no partial components. In that case the interval is empty.
+
+If $z=0$, put
+\[
+ p_*=
+ \begin{cases}
+ 1/u_0 & f\le1,\quad u_0>0,\\
+ 1/(u_0+f/2)& f\ge2,\\
+ +\infty& f\le1,\quad u_0=0.
+ \end{cases}
+\]
+Perfect recovery is possible exactly for $p\in[p_*,1-p_*]$.
+The interval is empty if $p_*>1/2$.
+\end{theorem}
+
+\begin{proof}
+For a proper mask $S$, both branch restrictions are orthogonal,
+so the support-space projection is diagonal in the computational
+basis. If $\eta_S=1$, the signal belongs to its range.
+Thus the signal uses only binary strings that are constant on
+each erased set and nonconstant on each survivor. These strings
+are constant on each co-erasure component. Write their amplitudes
+as $c_J$, with $J$ the set of components set to one. The valid
+sets are nonempty proper subsets, excluding a singleton full
+component and its complement.
+
+On the erased part the two signal rows have squared norms
+$1-p$ and $p$ and must be orthogonal for perfect recovery.
+Indeed a contraction of norm at most one taking the reference
+to a unit response is an isometry on its support and preserves
+the exterior marginal. Conversely, orthogonal signal rows
+of those norms give an isometry from the two local reference
+vectors to the normalized rows in their complementary support.
+Hence the squared moduli $|c_J|^2$ must have marginal $p$
+on each nonfree component. Off-diagonal exterior terms arise
+only if two component strings differ precisely on the erased
+set. If an erased set is a strict subset of a component, the
+rest of the component survives and distinguishes the two rows.
+If it is a full component $j$, orthogonality requires
+\[
+ \sum_{J:\,j\notin J}\overline c_J c_{J\cup\{j\}}=0.
+\]
+These conditions are sufficient as well as necessary.
+
+When $z>0$, a site $j$ is never erased. In every mask
+with at least two surviving sites, the signal obtained by
+flipping site $j$ in both branch strings has two orthogonal
+nonconstant survivor words, with the same erased labels and
+weights as the reference. It gives perfect recovery.
+If any mask leaves just one site, it must leave the free
+site alone. Its local reference support is full, so recovery
+fails. This occurs exactly in the exceptional case of a sole
+full component and a sole free site.
+
+Suppose next $z=0$. If $f=0$, every word and its complement
+contain at least one partial component. If $f=1$, a valid word
+and its complement must still each contain a partial component,
+since an empty color and a color containing just the full
+component are both impossible. Taking expectations gives
+$p,1-p\ge1/u_0$ in either case. If $f\ge2$, every permitted $J$
+obeys
+\[
+ |J\cap\mathrm{partial}|+\tfrac12 |J\cap\mathrm{full}|\ge1,
+\]
+and so does its complement. Taking expectations gives the
+other lower endpoint in the theorem.
+
+For sufficiency when $f=0$, use a mixture in squared amplitudes
+of the uniform singleton and uniform complement-singleton
+layers, with marginal $p$. No exterior row orthogonality condition
+remains. When $f=1$, the partial-component word may have any
+weight from one to $u_0-1$, independently of the full-component
+bit. On those layers choose uniform probabilities conditional
+on weight and a distribution of weights with mean $u_0p$.
+Use this same distribution in both full-component rows, assigning
+one row all positive phases and the other equally spaced phases
+within every occupied layer. A layer contains at least two words.
+The two rows then have inner product zero and both conditional
+partial marginals are $p$. Scale their norms by $\sqrt{1-p}$
+and $\sqrt p$.
+
+For $f\ge2$, use a probability distribution $L$ supported on
+singletons of partial components and pairs of full components.
+Give each singleton weight $p_*$ and each pair weight
+$p_* /(f-1)$. These sum to one and each component has marginal
+$p_*$. All words in $L$ are allowed when $p_*\le1/2$.
+Use the complementary distribution for the upper endpoint.
+If the interval degenerates, $L$ itself works. Otherwise the
+two supports are disjoint, and any mixture of their probabilities
+gives the desired marginal. No two words within either support
+differ in a single full bit. Two words across the supports
+that differ in one bit are a low word and the complement of
+another low word whose distance from the first is exactly
+$f+u_0-1$. Their distance is at most four, so at most five
+components need checking.
+
+At four components a single-full-bit conflict requires a low
+partial singleton and a full pair with the remaining bit also
+full, hence $(u_0,f)=(1,3)$. For each full bit there are two
+cross terms of equal modulus, since the two low-to-high
+probability products are both $p_*^2/(f-1)$ times the same
+mixture factor. Give the high word containing all full components
+a negative amplitude and the other high words positive
+amplitudes. The terms cancel in every full row. At five
+components the conflict requires two disjoint full pairs and a
+remaining full bit, hence $(u_0,f)=(0,5)$. On the high triples
+give consecutive cyclic triples positive signs, and the other
+cyclic orbit negative signs. Each component belongs to three
+triples in each orbit, so the six terms at each full bit cancel.
+There are no other cross terms, completing the construction.
+\end{proof}

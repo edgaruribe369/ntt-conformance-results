@@ -1,0 +1,151 @@
+\section{Exact scores under uniform deletion}
+Write $p$ for the smaller squared modulus of the two reference
+coefficients and choose the labels so that the squared modulus
+of the $|1^n\rangle$ coefficient is $p$. Use one qubit per site.
+Let $H_\ell(p)$ optimize the mean amplitude when a uniform
+$\ell$-element set is erased.
+
+Fix a signal $v$ and an erased set $E$. The exterior support of
+the reference is spanned by $|0^E\rangle$ and $|1^E\rangle$.
+Let $a_E$ and $b_E$ be the squared norms of the corresponding
+signal rows after deleting the two constant surviving strings.
+By triangle inequality for the trace norm, each contribution is
+at most $\sqrt{(1-p)a_E}+\sqrt{p b_E}$. Equality holds when the
+two surviving rows are orthogonal. Let $a,b$ be the respective
+averages. Jensen's inequality gives the upper bound
+$\sqrt{(1-p)a}+\sqrt{p b}$. Each computational string of weight
+$k$ contributes to this averaged pair with its signal probability:
+\[
+ P_k=\left(
+ \mathbf1_{\{1\le k\le n-\ell-1\}}\,
+       \frac{\binom{n-k}{\ell}}{\binom n\ell},
+ \quad
+ \mathbf1_{\{\ell+1\le k\le n-1\}}\,
+       \frac{\binom k\ell}{\binom n\ell}
+ \right).
+\]
+For the first entry, all erased bits must be zero and some
+surviving bit must be zero and some one. The second entry
+exchanges zero and one. Thus $(a,b)$ lies in the convex hull of
+the $P_k$.
+
+\begin{theorem}[Uniform loss of one site]
+For $n\ge4$ and $0<p\le1/2$,
+\[
+ H_1(p)=
+ \begin{cases}
+ \sqrt{(n-1)(1+p)/n}, &0<p\le 1/(2n-3),\\[3pt]
+ \sqrt{(1-p)(n-2)/n}+\sqrt{2p/n},&
+     1/(2n-3)\le p\le 2/n,\\[3pt]
+ 1,& 2/n\le p\le 1/2.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+The upper frontier of the convex hull joins
+$((n-1)/n,0)$, $((n-2)/n,2/n)$, $(2/n,(n-2)/n)$ and
+$(0,(n-1)/n)$. For $p\le1/2$, swapping $a,b$ if $a<b$
+can only increase the bound. On the middle segment with
+$a+b=1$, the unconstrained optimum is $(1-p,p)$.
+It belongs to this segment exactly when $p\ge 2/n$.
+If $p<2/n$ the best point on that segment is its endpoint
+with $b=2/n$. The other candidate segment is
+\[
+ (a,b)=((n-1-t)/n,2t/n),\qquad 0\le t\le 1.
+\]
+The objective there is maximized at
+$t=\min\{1,2p(n-1)/(1+p)\}$. Substitution gives the stated
+upper bounds.
+
+For $p\le 2/n$, give each singleton coefficient
+$\sqrt{(1-t)/n}$. Choose a regular signed graph on the sites,
+with $m$ edges and equal numbers of positive and negative
+edges incident to each vertex. Give each pair on an edge
+coefficient $\pm\sqrt{t/m}$ with that sign. The total
+weight on two excitations is $t$, and each erased site lies
+in the same fraction $2/n$ of the edges.
+The two conditional rows are orthogonal on each cut.
+Their only possible common survivor coordinate is a singleton,
+whose inner product is proportional to the signed sum of
+edges at the erased site. That sum is zero. All cuts have the
+stated row masses, so both the row-norm bound and Jensen's
+bound are equalities.
+
+For even $n$ use the cycle with alternating signs. For odd
+$n\ge5$ use unoriented cyclic distance-one edges with positive
+sign and distance-two edges with negative sign. Each site
+has two of each sign. These constructions give at most $2n$
+nonzero two-excitation coefficients. A dense alternative
+uses roots of unity as phases on the cyclic distance classes
+for odd $n$. For even $n$, give each perfect matching in a
+one-factorization of the complete graph its own $(n-1)$st
+root of unity. Either choice also cancels incident sums.
+For $p\ge 2/n$, the perfect-recovery threshold already proved
+applies with $n$ fully erased components.
+\end{proof}
+
+\paragraph{Loss of one whole repetition block.}
+Partition the sites into $r\ge4$ nonempty blocks, and erase
+one whole block uniformly. The single-loss formula holds with
+$r$ in place of $n$. For a string constant within every block,
+the row-mass points depend on its block Hamming weight and
+are exactly those of the single-site calculation. For a string
+nonconstant on some block, at least that block's erasure
+cannot give a constant exterior. The sum of its two mean row
+masses is then at most $(r-1)/r$, so its point lies in the
+triangle spanned by zero and the two endpoints of the
+single-site hull. The upper bound is unchanged. To attain
+it, replace each bit in a realizing signal by the corresponding
+constant block word. This preserves the survivor inner products
+and hence the compressed trace norm.
+
+\begin{theorem}[Uniform loss of several sites]
+For $2\le\ell\le n-3$,
+\[
+ H_\ell(p)=\sqrt{(n-\ell)/n}.
+\]
+\end{theorem}
+\begin{proof}
+Every $P_k$ has coordinate sum at most $(n-\ell)/n$.
+For $k=1$ or $k=n-1$ this follows by checking the formula.
+For $2\le k\le n-2$, the binomial sum
+$\binom{n-k}{\ell}+\binom k\ell$ is discretely convex in $k$
+and is therefore maximized at $2$ or $n-2$ on that range.
+Discrete convexity follows from two applications of Pascal's identity
+with binomial coefficients defined as zero below their lower index.
+Because $\ell\ge2$,
+\[
+ \binom{n-2}{\ell}+\binom2\ell\le \binom{n-1}{\ell}.
+\]
+For $\ell=2$ the extra term is one, at most $\binom{n-2}{1}$.
+For $\ell>2$ the extra term vanishes. Thus $a+b\le(n-\ell)/n$,
+and Cauchy--Schwarz gives the result as an upper bound.
+
+Place signal probabilities $1-p$ and $p$ on the uniform
+single-excitation and single-hole states respectively. Since
+$\ell\ge2$, the first family contributes only to the exterior
+zero row and the second only to the exterior one row. Their
+surviving weights are one and $n-\ell-1\ge2$, so the rows
+are orthogonal. Their squared norms are $(1-p)(n-\ell)/n$
+and $p(n-\ell)/n$, giving equality. The same signal works
+for every $\ell$ in the stated range, so for an exchangeable
+mixture over those sizes the optimum is the same mixture of the
+individual optima.
+\end{proof}
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=0.97\linewidth]{Uniform-Cat-Curves.pdf}
+ \caption{Exact mean coherence for one uniformly erased site.
+ Dotted vertical lines locate the switch in the optimizing signal
+ and the onset of perfect recovery. Dashed horizontals give the
+ product-reference amplitudes. The curves are theoretical.}
+ \label{fig:uniform}
+\end{figure}
+
+At $n=4$, the single-erasure amplitudes at $p=0.1$, $p=0.25$ and
+$p=0.5$ are respectively $\sqrt{0.825}$, approximately $0.965926$,
+and one. The change in the optimizing signal occurs at $p=1/5$,
+while perfect recovery first occurs at $p=1/2$. For $n=6$ under
+uniform loss of two sites, the amplitude is $\sqrt{2/3}$ for all
+branch weights. These are predictions for the stated quantum model.

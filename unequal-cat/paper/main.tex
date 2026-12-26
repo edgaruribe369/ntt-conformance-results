@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,color}
+\definecolor{ink}{rgb}{.02,.25,.42}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Exact Erasure Coherence for Unequal Cat References},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{Tr}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Exact Erasure Coherence for\\ Unequal Cat References}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We optimize the coherence recovered from flagged erasures when the
+logical reference is a superposition of two product strings whose
+local factors are orthogonal at every site, with prescribed branch weights. For arbitrary erasure
+patterns, the co-erasure components determine an exact interval of
+weights permitting perfect recovery. A probability bound gives the
+endpoints. Explicit signs cancel the two types of exterior row
+overlap that can obstruct interpolation. For uniform loss of one of
+at least four sites, we compute the optimum at every branch weight,
+including below the perfect-recovery threshold. Sparse signed
+two-excitation signals maximize the mean in the regime of small
+branch weight. The same formula holds for uniform loss of one
+whole repetition block. For uniform loss of at least two sites
+with at least three survivors, the optimum is the product-reference
+amplitude for every branch weight.
+\end{abstract}
+
+\section{Setting and related work}
+The encoded qubit is distributed over $n$ physical qubits and has
+orthonormal codewords $u,v$. Its reference
+is $u=\sqrt{1-p}|0^n\rangle+\sqrt p|1^n\rangle$, where $0<p<1$.
+The erasure law is independent of the input. It gives the
+decoder the surviving set $S$, which may be any proper nonempty
+subset with positive probability. The decoder acts jointly on
+$S$, always returns a qubit, and returns $|0\rangle$ on $u$
+exactly. Write $E=S^c$ for the erased set. When the law is not
+specified, perfect recovery is required on every listed mask.
+
+Let $P_S$ be the support projector of the reference marginal
+on $S$, and let $Q_S=I-P_S$. The largest modulus of the decoded
+$01$ matrix element on $|0\rangle\langle1|$ is
+\[
+ \eta_S=\|(\tr_E |u\rangle\langle v|)Q_S\|_1
+       =\max_{\|A\|\le1,\ A=Q_S A P_S}|\langle v,(A\otimes I)u\rangle| .
+\]
+A decoder isometry sends the support of the reference into output
+zero. Aligning singular vectors across output zero and one
+realizes the trace norm \cite{correlated}. In this problem
+$P_S$ spans the two constant strings. Thus the only signal
+coefficients contributing on this cut give a constant word on
+$E$ and a nonconstant word on $S$. Organize them into survivor
+rows $v_0,v_1$, indexed by the bit of the exterior constant word.
+The compressed trace norm is that of a matrix with rows
+$\sqrt{1-p}\,\overline{v_0}$ and $\sqrt p\,\overline{v_1}$.
+
+\paragraph{Prior work.}
+The general recovery criterion is the equality of the two exterior
+marginals with a vanishing exterior cross term
+\cite{knill,grassl}. Our earlier balanced-cat result identifies a
+coloring condition \cite{hypergraph}. Here unequal branch weights
+require matching specified marginals of a superposition of
+colorings. Bravyi, Lee, Li and Yoshida give an exact single-erasure
+code with this reference at $p=2/n$ and the weight-two Dicke
+signal, using the classical-support construction of Movassagh and
+Ouyang \cite{bravyi,movassagh}. This is an endpoint of our
+uniform-loss curve. We derive the full fixed-reference optimum and
+the thresholds for arbitrary mask families. Convex geometry of
+separated occupation supports has also been used to design error
+correction codes \cite{aydin}. Kubischta and Teixeira use matchings
+on local qudit labels to balance exact-code conditions
+\cite{kubischta}. In our small-$p$ witness the graph vertices are
+physical sites and edge signs cancel survivor-row inner products.
+
+\input{weights}
+\input{curve}
+\input{checks}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
