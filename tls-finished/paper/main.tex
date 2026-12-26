@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[left=1in,right=1in,top=.9in,bottom=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{The Last Uplink Flight in Post-Quantum TLS}
+\author{Edgar Uribe}
+\date{December 25, 2026}
+\hypersetup{pdftitle={The Last Uplink Flight in Post-Quantum TLS},pdfauthor={Edgar Uribe}}
+\begin{document}
+\maketitle
+\begin{abstract}
+When does session resumption reduce the bandwidth needed to meet a handshake deadline? We measure 88 in-memory TLS 1.3 exchanges and model service through receipt of the client Finished. Under whole-flight priority, a faster downlink can increase the largest delay. With separate rate guarantees we compute the worst delay in linear time under an arbitrary placement of up to $K$ declined offers. We derive an exact integer allocation algorithm and compact proofs of optimality. On two laboratory request clocks and two certificate profiles, joint capacity falls below the full-handshake baseline at $K=1$ and exceeds it at $K=2$. A single path proves the lower bound in 15 of 16 allocations. Two paths suffice for the last. These scheduling results use measured sizes and release gaps. They do not estimate production traffic or security risk.
+\end{abstract}
+
+\section{Endpoint and assumptions}
+The TLS 1.3 Finished message authenticates the handshake transcript and derived keys. The recipient must validate it before considering the handshake complete \cite{tls}. Here the endpoint is receipt of the complete client Finished flight at the server, before its processing time. The preceding legs are client first flight and server authentication flight, or the shorter resumed server flight. The fourth flight containing a replacement ticket in this local experiment is outside the objective. The standard permits some tickets before receipt of the client Finished under its specified conditions. The model uses no early data and assumes each offered ticket is already eligible at release.
+
+The fixture ran 88 local exchanges using OpenSSL 3.5.10 and memory BIOs. The peers used X25519MLKEM768 \cite{hybrid} and \texttt{TLS\_AES\_256\_GCM\_SHA384}, without client certificates. Full and declined exchanges used ML-DSA-65 server authentication. Accepted resumptions used a pre-shared key with fresh hybrid key agreement and no new certificate signature. The TLS-specific ML-DSA signature scheme is described by Internet-Draft revision 06 \cite{mldsa}. Record bytes for the direct trust fixture are $(1387,10156,80)$ for a full handshake, $(1658,1329,80)$ for a resumed one, and $(1658,10156,80)$ for a declined offer followed by full authentication. The intermediate profile has a 15,642-byte full server flight. Its leaf is 40 bytes larger, with a 5,441-byte intermediate and five bytes of framing. The 80-byte figure measures the entire last client flight in this configuration. All numbers include record-layer bytes assigned to the three measured flights. The harness checks the offered extension, selected mode, server identity and certificate path locally without sockets.
+
+This is a serialization model for reliable ordered streams. It omits TCP establishment, loss, congestion, CPU costs, application traffic, and dependencies on a new ticket from a preceding connection. All three legs have constant transit times. For the shared model those may change which jobs are eligible when the uplink becomes free. For the separated model the fixed propagation can be moved to a common additive delay. Neither model changes certificate or authentication policy. The earlier public study uses one pooled serializer and counts a later endpoint \cite{refresh}. Network emulation \cite{paquin} and a recent wireless measurement preprint \cite{hasan} examine how post-quantum TLS costs appear on links. Here the question is which rates guarantee a deadline for a fixed workload. Budgeted processing times and constraint generation have precedents in robust scheduling \cite{juvin}. We specialize to a fixed job order, one uncertain stage with equal penalties and a maximum delay objective. The calculations apply to other positive byte profiles under those assumptions. We make no inference about cryptographic strength.
+
+\section{An exact reversal on a shared uplink}
+Both client flights use one nonpreemptive uplink. When free, it selects a ready Finished before any ready ClientHello, with FIFO within each class. The server response queue is FIFO. Transit is applied at each link entry. The scheduler needs no advance knowledge of ticket outcomes. Ties use the fixed connection order.
+
+Consider three equally released connections with modes full, full, and resumed, using the direct-trust measured lengths. There is zero fixed transit and the uplink is 1,200 kbit/s. Increasing the downlink from 8,000 to 9,000 kbit/s raises the worst delay from 31,421 to $95{,}384/3$ microseconds, approximately 31,795. A 31.6 ms deadline therefore passes at the lower rate and fails at the higher one. An earlier server departure changes the uplink arbitration. A Finished that previously waited behind a ClientHello moves ahead of it. The delayed ClientHello can leave part of its server response outside the overlap that existed before.
+
+The discontinuity can be located exactly. In microseconds let $a=27740/3$, $b=33160/3$ and $c=1600/3$ be the two types of first service and the return service. Write $s=81248000/d$ and $t=10632000/d$ for the full and resumed downstream times at $d$ kbit/s. On $8500\le d\le9500$ we have $2s<a+b$, $t>2c$ and $s>c$. The first two ClientHellos finish at $a,2a$. If $s>a$, the third starts at $2a$. Both earlier server flights finish by $a+2s<2a+b$, so their returns fit inside the third downstream time. If $s\le a$, the first return wins at $2a$, delaying the third ClientHello by $c$. The second server flight then finishes by $2a+s$, before that ClientHello completes. Its return fits within $t$. Thus the maximum is
+\[
+  2a+b+t+c+c\,\mathbf{1}_{\{s\le a\}}.
+\]
+At $d=12187200/1387$ kbit/s the jump is exactly $533\frac13$ microseconds. The jump depends on whole-flight priority. The 8,000 point above is verified separately by replay.
+
+There is also an outcome-order reversal. Give three equally released jobs modes full, offer, full, with the same measured lengths. Set the rates to 800 and 16,000 kbit/s and use zero propagation. When the middle offer succeeds, the largest delay is 51,798 microseconds. A decline lengthens that server flight by 8,827 bytes but the maximum delay falls to 50,998. In this example there is only one offer. The worst scenario under at most one decline is therefore the zero-decline outcome. A replay that forces its allowed declines to occur misses the worse outcome.
+
+An independent example uses three eligible offers and releases at 0, 5, and 10 microseconds. With 100 microseconds per leg and an uplink of 1 Mbit/s, a middle decline gives maximum delays of 41,802 and 42,055.16 microseconds at 120 and 200 Mbit/s downstream. At 120 Mbit/s, accepting the middle offer gives 42,090.60 microseconds. Thus both reversals survive a nonzero propagation offset. The full timelines and exact integer-scaled arithmetic are supplied. These examples rule out a monotonicity assumption for this policy. They do not imply that physical transmission time increases at a higher capacity or that a differently scheduled uplink has the same behavior.
+
+Reentrant production lines and return visits to an earlier machine are classical \cite{wang,weiss}. Priority policies for segmented self-suspending tasks also admit timing anomalies \cite{lin,graham}. The counterexamples here specialize that mechanism to measured TLS modes, including a decline budget. A packet scheduler that preempts at another granularity needs its own model.
+
+\section{A monotone model with separate uplink reservations}
+Assign rates $u$, $d$, and $f$ to three FIFO serializers for ClientHello, server flight, and client Finished. The two client serializers share a physical uplink of size at least $u+f$. A deployment would have to provide those service guarantees. They may be implemented as logical reservations with appropriate traffic identification at the endpoint. The model does not assume an intermediate router can distinguish encrypted TLS messages. It also does not assign an observed rate to either direction.
+
+The release sequence $r_i$ is fixed in ascending order. A fixed bitmap determines which jobs offer a ticket. Compared with an accepted offer, declining adds $\delta$ server bytes. It leaves both client flights unchanged, as observed for each of these fixtures. At most $K$ offers may decline, with arbitrary position and no probability assumption. Let the three service times at each position be $a_h,b_h,c_h$ in seconds with rates in bit/s, including any selected decline in $b_h$. Let $\ell$ be the sum of the three constant transit times. Unfolding the FIFO recurrences gives the final arrival at job $j$ as the largest over all paths $i\le p\le q\le j$ of
+\[
+ r_i+\ell+\sum_{h=i}^{p}a_h+\sum_{h=p}^{q}b_h+\sum_{h=q}^{j}c_h.
+\]
+If the final arrival is $Y_j$, our objective at fixed rates is the worst possible $\max_j(Y_j-r_j)$. Every pivot corresponds to a real choice of predecessor in both tandem serializations. The first and last sums use different rate reservations. The middle sum alone changes with the ticket outcome. Thus at most $\min(K,\text{offers in }[p,q])$ penalties contribute to that path. Declining exactly that capped number anywhere inside $[p,q]$ realizes its maximum.
+
+\begin{theorem}
+For fixed rates and an at-most-$K$ decline budget, the worst final delay and an attaining outcome can be found in linear time in the number of jobs. Holding $d$ fixed, the least integer $u+f$ meeting a common deadline can be found by nested one-dimensional searches.
+\end{theorem}
+\begin{proof}
+Write $A_p$ for the end of the first-stage work at job $p$, obtained by the FIFO recurrence. Write $S_q$ and $O_q$ for nominal downstream service and offer-count prefixes, respectively. The tight completion of downlink work for job $q$ under the budget is
+\[
+ W_q=\max_{p\le q}\left(A_p+S_q-S_{p-1}
+          +\frac{8\delta}{d}\min(K,O_q-O_{p-1})\right).
+\]
+To evaluate all $q$, split candidates at $O_{p-1}\le O_q-K$. Candidates crossing this advancing split contribute a running maximum of $A_p-S_{p-1}$. The others contribute a maximum of $A_p-S_{p-1}-8\delta O_{p-1}/d$, kept in a decreasing deque. If a later candidate has at least the same value it dominates the earlier one within the deque, because it will leave no sooner. Retain raw values separately to update the running maximum on crossing. Each candidate is inserted and discarded at most once per structure.
+
+Now set $C_j=\sum_{h\le j}c_h$. The worst final arrival is
+\[
+ C_j+\ell+\max_{q\le j}(W_q-C_{q-1}).
+\]
+This follows because the final phase sizes do not change with outcomes. The maximum over paths and over outcomes commutes, even if $W_q$ for different $q$ require different outcomes. A running maximum keeps an attaining $q$. Trace it back to $p$ and $i$, and choose the required number of declines in $[p,q]$.
+
+At fixed total uplink $T$, each path and outcome has delay of the form $A/u+B/d+C/(T-u)$ plus a constant. The coefficients are nonnegative. The maximum is convex for $0<u<T$. Comparing exact rational values at adjacent integer splits finds the best split for that $T$. It is also possible to add uplink capacity to a feasible split without breaking any bound. Therefore an outer binary search finds the minimum integer $T$ at fixed $d$. Removing both client phases gives an exact downlink-only lower bound. If it meets or exceeds the deadline, positive flight times make the original limit infeasible. Otherwise assigning both client lanes sufficiently high rates makes their total added service smaller than the strict slack, giving a finite upper bound.
+\end{proof}
+
+Unlike priority on a shared uplink, separate rate service gives no arbitration reversal. The fixed-downlink calculation does not optimize over other scheduling rules.
+
+\section{Sizing only the Finished reservation}
+Keep $u$ and $d$ fixed. Convert times to microseconds. Let $Z_q=W_q+\ell$ be the latest hypothetical ready time including all transit, in microseconds. Let $D_j$ be the absolute deadline and $F_j$ the cumulative number of Finished bytes through job $j$. Deadlines are nondecreasing. For positive final flight lengths, any $Z_q\ge D_q$ rules out every finite Finished rate. If all those inequalities are strict in the other direction, the least integer kbit/s is
+\[
+ \left\lceil\max_{q\le j}\frac{8000(F_j-F_{q-1})}{D_j-Z_q}\right\rceil.
+\]
+This is the exact FIFO arrival constraint for every suffix in the third serializer. The coefficient converts bytes and microseconds to kbit/s. A maximizing pair is also a certificate at the next lower integer rate.
+
+For efficient evaluation consider each earlier point $P_q=(Z_q,F_{q-1})$ and current query $Q_j=(D_j,F_j)$. The largest fraction is the largest slope from an eligible $P_q$ to $Q_j$. The $Z_q$ increase strictly since every downstream job has positive service time and earlier worst outcomes can be retained. All earlier points have smaller abscissas than the query. A point above a chord cannot improve on both chord endpoints because the corresponding chord-to-query slope is a weighted average of the endpoint slopes. Keep the lower hull in ascending order of abscissa, removing a middle point when adjacent chord slopes fail to increase. Along the remaining hull the query slopes rise and then fall. Once a chord slope is at least the query slope at its left endpoint, the slope at the next endpoint is no larger, and later chord slopes are greater. This permits binary search by adjacent slope comparisons. Maintaining the hull is linear in the number of insertions and removals, so all queries cost $O(n\log n)$ with integer arithmetic.
+
+\section{Joint capacity and small certificates}
+Suppose a planner can buy both directions at equal cost per kbit/s. The objective is $T=u+d+f$, distinct from minimizing the uplink when the downlink is fixed. From here on use microseconds and kbit/s. For each path $P=(i,p,q,j)$ let $A_P,B_P,C_P$ equal 8,000 times the three respective byte sums in the path formula. Include exactly the capped number of penalties in $B_P$. With relative deadline $D>\ell$ put $S_P=D+r_j-r_i-\ell$. Feasibility is equivalent to
+\begin{equation}\label{eq:path}
+ A_P/u+B_P/d+C_P/f\le S_P \qquad\text{for every }P.
+\end{equation}
+Thus a path is a compact explanation of a capacity shortfall. It names four indices from which a reader can reconstruct the entire inequality. Different paths may encode different adverse outcomes. The common allocation must satisfy all of them.
+
+\subsection{Exact optimization without listing all paths}
+At a trial positive integer total $T\ge3$, scan $1\le u\le T-2$. Given a row $(A,B,C,S)$, put $R=T-u$, $h=Su-A$, $m=hR+u(B-C)$. Discard $u$ if $h\le0$. Otherwise eliminate $f=R-d$ in (\ref{eq:path}). Multiplication by the positive denominators gives
+\[
+ h d^2-md+uBR\le0,\qquad
+ (2hd-m)^2\le m^2-4huBR.
+\]
+For a negative right side there is no solution. Otherwise its integer square root $z$ gives the exact interval
+\[
+ \left\lceil(m-z)/(2h)\right\rceil\le d\le
+ \left\lfloor(m+z)/(2h)\right\rfloor .
+\]
+Intersect these intervals with $[1,R-1]$. Every surviving integer yields a feasible triple for the tested rows. This decision costs $O(Tm_0)$ arithmetic operations for $m_0$ rows, pseudopolynomial in the rate grid. It makes no assumption that an integer partial minimum remains convex.
+
+Start with no rows. Double equal rates until the full delay test passes, which must occur since every $S_P>0$ and there are finitely many paths. Minimize the total for the current rows by binary search up to this feasible cap. Adding one unit to any rate preserves feasibility. Test the minimizing triple against the full trace using Theorem~1. A failure supplies a violated row to add. No row can recur, so the process terminates after at most $\binom{n+3}{4}$ additions. At success the triple attains a lower bound from necessary constraints, proving global optimality. This finite bound is loose. The linear-time claim concerns one delay test only.
+
+\subsection{How much information proves a minimum?}
+\begin{theorem}
+Let $L$ and $I$ be the minimum total over positive real and positive integer rates. A nonnegative combination of at most three path rows certifies $L$. Moreover
+\[
+ \lceil L\rceil\le I\le \lceil L\rceil+2,
+\]
+and the upper gap is sharp. For $I>3$, at most four original paths suffice to exclude every integer triple of total $I-1$.
+\end{theorem}
+\begin{proof}
+Write $x=(u,d,f)$ and $a_P=(A_P,B_P,C_P)$. Positive coefficients in any one row keep each coordinate bounded away from zero. A feasible cost cap bounds them above, hence a minimum exists. Large enough rates satisfy all constraints strictly. This convex program therefore admits optimal nonnegative multipliers supported on tight rows by the standard Slater and stationarity conditions \cite{boyd}. At a minimizer $x$ they satisfy
+\[
+ \sum_P\lambda_P a_{Pk}/x_k^2=1,\quad k=1,2,3.
+\]
+If more than three vectors have positive weights, take a linear dependence on that support, choosing its sign to have a positive coefficient. Subtract the largest multiple of the dependence that preserves nonnegativity. At least one weight vanishes, stationarity is preserved, and iteration leaves at most three rows.
+
+For any nonzero nonnegative combination write $a=\sum_P\lambda_P a_P$, $S=\sum_P\lambda_P S_P$. Every feasible $y$ satisfies by Cauchy--Schwarz
+\begin{equation}\label{eq:cs}
+ \sum_k y_k\ \ge\ \frac{(\sum_k\sqrt{a_k})^2}{S}.
+\end{equation}
+Indeed $(\sum_k\sqrt{a_k})^2\le(\sum_k y_k)(\sum_k a_k/y_k)$. With the reduced stationary weights $a_k=x_k^2$ and tightness gives $S=\sum_k x_k$, attaining the bound. This is an existence result for real weights. An integer lower bound needs only enough precision to exclude the preceding total.
+
+Rounding each coordinate upward preserves feasibility and adds strictly less than three units. Integrality gives the stated bounds. For a single artificial job with byte lengths $(1,10000,1)$ and $S=20{,}000{,}000$ microseconds, equality in (\ref{eq:cs}) at rates proportional to $(1,100,1)$ gives $L=4.1616$. The middle rate must exceed four and $(1,5,1)$ works. Thus $I=7$ while $\lceil L\rceil=5$.
+
+For the last assertion eliminate $f$ at total $I-1$ and intersect each row with the same simplex $u,d\ge1$, $u+d\le I-2$. These are convex sets in two dimensions. This is the planar integer Helly bound \cite{doignon}. To see it directly, keep an inclusion-minimal infeasible family on the finite lattice of this simplex. Replace each weak inequality by a strict one with threshold raised sufficiently little to retain exactly the same lattice points. For each row in turn raise its threshold to the minimum left side over lattice points satisfying all other strict rows. Such points exist by minimality and subsequent relaxations. The minimum is at least the current threshold by infeasibility. Strictness preserves infeasibility, and the minimizing point now meets this row at equality and all others strictly. Later relaxations keep that property. Five such witnesses would give two with the same coordinate parities. Their midpoint is integral and strictly satisfies every row by convexity, a contradiction. Hence at most four of the original rows suffice.
+\end{proof}
+
+A checker can delete a row whenever the others still exclude $I-1$. Any row once found necessary remains necessary after further deletions. The saved short lists use this procedure. For a feasible upper bound one must still check the entire trace. Small lower-bound certificates alone cannot establish feasibility.
+
+\section{Replay of two public release clocks}
+The 10,500 fidelity-sweep and 4,500 tomography timestamps are publicly archived laboratory request creation times from the Delft quantum-network experiment \cite{delftdata,delft}. They are input clocks, not observed TLS connections. The replays preserve their gaps. Every request releases a modeled connection and has a 50 ms deadline through server receipt of the client Finished flight. The fixed offer policy plans a full exchange on the first release and at the first release more than one second after its last planned full exchange. Other jobs offer an independently eligible ticket. There are 9,413 sweep and 3,422 tomography offers. A decline does not alter future plans. The reference full-only policy never offers. Fixed propagation is zero in the tabulated capacity planning runs.
+
+Table~\ref{tab:reserve} shows exact minimum total uplink rates for chosen fixed downlinks. The independent implementation checked both the fitted rate and infeasibility at the immediately smaller total for every fitted row. Across all 48 scenarios, 28 have finite uplink minima and 20 already fail at the fixed downlink with zero-time uplink. At 4,000 kbit/s downstream, one possible decline raises the required sweep uplink from 890 to 1,286 kbit/s, and two possible declines require more uplink than all-full. These are comparable profiles through the same checkpoint.
+
+\begin{table}[ht]
+\centering
+\caption{Minimum combined uplink reservations in kbit/s at selected downlinks.}
+\label{tab:reserve}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Trust and clock & Downlink & Zero declines & One decline & Two declines & Full only \\
+\midrule
+Direct, sweep & 4,000 & 890 & 1,286 & 1,795 & 1,621 \\
+Direct, tomography & 4,000 & 793 & 1,152 & 1,572 & 1,508 \\
+Intermediate, sweep & 6,000 & 899 & 1,401 & 1,992 & 2,355 \\
+Intermediate, tomography & 6,000 & 800 & 1,244 & 1,721 & 1,761 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Exact minimum \emph{sum} of three integer reservations in kbit/s. Both directions can now change. Each $K$ column uses the same fixed offer schedule on the given clock.}
+\label{tab:joint}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Trust and clock & $K=0$ & $K=1$ & $K=2$ & Full only\\
+\midrule
+Direct, sweep          & 3,707 & 5,286 & 5,725 & 5,519 \\
+Direct, tomography     & 3,456 & 5,139 & 5,557 & 5,395 \\
+Intermediate, sweep    & 4,879 & 7,385 & 7,954 & 7,722 \\
+Intermediate, tomography & 4,693 & 7,180 & 7,720 & 7,647 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A change in the purchasing decision.}
+In Table~\ref{tab:joint} the offer plan costs less than full only at $K=0$ and $K=1$ in all four comparisons. At $K=2$ it costs more in all four. This remains true for every larger budget because the admissible outcome sets are nested. These are counts over an entire trace, with arbitrary placement, not decline percentages. For the intermediate profile at a fixed downlink of 6,000, the two-decline plan saves 363 and 40 uplink units on the two clocks. Allowing both directions to change reverses that ranking, with premiums of 232 and 73 total units. For example, on the sweep the full-only plan can choose $(1187,6232,303)$ while the two-decline plan optimizes at $(1401,6237,316)$. An operator with a fixed downstream contract and one procuring a new link face different questions.
+
+\paragraph{Why two can matter.}
+In both sweep profiles, jobs 6393 and 6394 (zero-based) are offers only 1,620 microseconds apart. For tomography, jobs 4383 and 4384 are offers 3,180 microseconds apart. Choose $i=p$ at the first and $q=j$ at the second. Two declines put two full responses on this path while the first ClientHello still carries 271 extra bytes. With direct trust on the sweep this gives
+\[
+ 8000\left(1658/u+20312/d+80/f\right)\le51620.
+\]
+Equation~(\ref{eq:cs}) gives a total above 5,724, and the feasible $(1183,4273,269)$ proves 5,725. Each of these two-job paths alone proves the corresponding two-decline lower bound for both profiles. The critical clustering explains why an average successful resumption rate is insufficient for this particular guarantee.
+
+\paragraph{Size of the proof.}
+The optimizer generated 14 to 22 rows per case. For 15 of 16 optima a single row proves a real lower bound above $I-1$. For the intermediate full-only sweep combine $(6393,6393,6394,6394)$ and $(7569,7569,7572,7572)$ with weights four and one. The resulting row is
+\[
+ (A,B,C,S)=(55{,}480{,}000,\ 1{,}501{,}632{,}000,\ 3{,}200{,}000,\ 298{,}260).
+\]
+It gives a lower bound of about $7721.019$ against the feasible 7,722. The checker rounds each square root \emph{down} to six decimal places using integer arithmetic and verifies the strict inequality after squaring. Thus $I=\lceil L\rceil$ in these 16 cases. The sharp example above cautions against rounding a continuous total on new inputs without verification.
+
+\paragraph{Freezing a partial design.}
+Fix the first rate at 1,500 and choose the smallest integer downlink that leaves strictly positive slack at every request before the return. On the direct sweep with no declines this gives 1,976, leaving only $3476/741$ microseconds on the tightest job. The 80-byte return requires 136,433 kbit/s if the first rates cannot move. Raising both by five percent and rounding up gives $(1575,2075,249)$, totaling 3,899. Joint sizing instead gives $(1213,2290,204)$, totaling 3,707. The very large first figure arises from allocating almost the entire deadline to the first two legs. It does not describe an intrinsic bandwidth requirement of TLS.
+
+The replays distinguish conservative reserved service from nonpreemptive priority. Running a shared uplink on one attaining reserved-model outcome is a comparison of two policies on that outcome. It does not certify shared-link robustness. All source timestamps share one experimental apparatus. Certificate paths, schedules and delays outside measured flight bytes are model assumptions.
+
+\section{Replication}
+The bundle has the exact byte counts, locally rebuilt instrumentation, source hashes, input transformations, test scripts and all reported outputs. The independent reference enumerates 6,184 decline scenarios in 900 small workloads and checks 1,800 Finished-lane slope calculations against quadratic search. A different check compares 750 random witnesses and every integer split for each tested total to the main implementation. The independent archived-input checker verifies all 28 fitted uplink minima and 20 impossible downlinks. An event-level oracle checks the three-job shared uplink reversal with nonzero propagation. The joint solver was checked on 1,000 small workloads by trying 160,189 triples and replaying 718,545 outcomes. An additional 6,000 integer interval tests cover near-boundary arithmetic. For all 16 trace allocations an independent dynamic program keeps a server bound for each decline allowance. Its two choices at an offer are ordinary service at the same allowance or longer service with one fewer prior decline available. Both choices take the maximum of first-stage completion and previous server departure before adding service. The last lane adds no uncertain work. For minimality one checker rejects half-intervals using the sign of the derivative of a violated row. Another recursively splits rectangles of candidate $(u,d)$, rejecting a box if even its componentwise maximum rates violate a row. It uses $f\le T-u_{\min}-d_{\min}$. The released scripts also check the radical bounds independently of both searches. A deployment would additionally need actual eligible connection rates, server computation, transport behavior, and measured service guarantees for the logical queues.
+
+\begingroup
+\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
