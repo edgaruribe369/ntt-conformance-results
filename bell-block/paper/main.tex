@@ -1,0 +1,245 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={When Stabilizer Measurements Fall Short in One-Way Bell Verification}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\proj}[1]{\ket{#1}\!\langle #1\rvert}
+\newcommand{\D}{\mathcal D}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\rank}{\operatorname{rank}}
+\title{When Stabilizer Measurements Fall Short\\in One-Way Bell Verification}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Alice and Bob wish to verify a Bell pair from independent, identically prepared copies. They accept the ideal source with certainty. How much do they lose if Alice can only measure stabilizer states, even when Bob can do anything locally? We reduce the worst false acceptance at fidelity cutoff $f\ge 1/2$ to minimum pure-state survival under independent depolarization. Graph bases achieve the unrestricted one-way minimum for block lengths one through six and eight through twelve. At seven we prove the exact stabilizer minimum and beat it for $1/2\le f<0.6960804\ldots$ using a measurement derived from Lewis's icosahedral family. At $f=1/2$ the exhibited test beats the stabilizer optimum by exactly $1/14823$ in acceptance probability. We also give a recurrence for arbitrary sample counts under a bound on the entanglement depth of Alice's effects. We leave the unrestricted seven-pair minimum undetermined.
+\end{abstract}
+
+\section{The measurement question}
+One laboratory holds the left half of each of $n$ pairs, the other holds the right halves. They can verify the source using only classical messages between laboratories. Within a laboratory, however, a measurement can couple several copies. A natural choice is to measure commuting Pauli observables jointly and compare the labels. At which block length is there a price for that choice?
+
+For seven copies the answer depends on small details of multipartite entanglement. Consider an error budget of $0.0132$ against states of Bell fidelity at most $1/2$. Even the best stabilizer strategy in our model needs eight copies. A particular generalized measurement succeeds with seven. It uses more complicated local operations, and the error budget was chosen to exhibit a narrow separation. The issue is which measurements are sufficient in principle.
+
+\paragraph{Model.}
+Put $\ket{\Phi}=(\ket{00}+\ket{11})/\sqrt{2}$ and $\Phi=\proj{\Phi}$. Fidelity means $F(\rho)=\tr(\Phi\rho)$, without a square root. Alice sends classical information to Bob. Under shared randomness a branch has acceptance effect
+\[
+ T=\sum_i E_i\otimes B_i,\qquad E_i\ge0,\quad\sum_i E_i=I,\qquad 0\le B_i\le I .
+\]
+We allow finite local measurements, ideal devices and no additional shared entanglement. A convex mixture is included by labeling the branch in Alice's message. Require $\tr(T\Phi^{\otimes n})=1$, with systems grouped by party. Define
+\[
+ M_n(f)=\inf_T\ \sup_{\rho:\,F(\rho)\le f}\tr(T\rho^{\otimes n}),
+ \qquad 1/2\le f<1 .
+\]
+Write $S_n(f)$ for the same risk when each $E_i$ is a nonnegative sum of pure stabilizer projectors. A pure stabilizer state is the common $+1$ eigenstate of $n$ independent commuting signed Pauli generators. Thus even coarse graining and positive mixtures of such projectors are allowed. Bob remains unrestricted. Any comparison with this larger cone covers ordinary stabilizer basis tests.
+
+\paragraph{Relation to earlier work.}
+Hayashi's two-copy Bell and three-copy GHZ constructions are direct antecedents \cite{hayashi}. Single-copy projective protocols are treated by Zhu and Hayashi \cite{zhu}. Miguel-Ramiro et al.\ study collective tests that can preserve pairs \cite{miguel}. Here all input pairs count toward the cost. Our earlier modular stabilizer analysis \cite{weyl} restricted Alice to one sample at a time. Here the local system per pair is a qubit and Alice's joint measurement is the variable.
+
+The purity transform and extremal codes have a substantial history \cite{rains,scott}. The seven-qubit obstruction and wheel come from Huber, G\"uhne and Siewert \cite{hgs}. At $f=1/2$ the pure-state objective is equivalent to maximizing concentratable entanglement, for which Schatzki et al.\ already give tight bounds at many sizes and a numerical seven-qubit improvement over stabilizers \cite{ce}. Zhang et al.\ \cite{zhang} study counts of nearly maximally mixed marginals. Lewis \cite[Table~5]{lewis} treats balanced purity and entropy and gives the state family used below. We claim neither new graph states nor a new solution of the balanced-purity problem. Our focus is the one-way minimax reduction, the explicit interval of strict separation with a tunable measurement, and the consequences of restricting Alice's effects.
+
+\section{From testing to a pure-state polynomial}
+Let $\cP_n=\{I,X,Y,Z\}^{\otimes n}$ without phases and $D=2^n$. For a unit vector $\psi$ write $\pi=\proj{\psi}$ and define
+\[
+ A_j=\sum_{P\in\cP_n:\,\wt(P)=j}|\tr(P\pi)|^2,\qquad
+ W_\psi(F)=\sum_{j=0}^n A_j F^{n-j}\left(\frac{1-F}{3}\right)^j .
+\]
+Weight counts nonidentity sites. Put $\lambda_F=(4F-1)/3$ and $c_F=(1-\lambda_F)/2$. We abbreviate $\lambda_f,c_f$ by $\lambda,c$.
+\begin{theorem}\label{t:min}
+$M_n(f)=\min_{\psi}W_\psi(f)$. For $S_n(f)$ the minimum runs over pure stabilizer states. An optimal strategy can use independent single-pair twirls followed by a fixed Alice measurement and a conditional binary test by Bob.
+\end{theorem}
+\begin{proof}
+The isotropic state $\rho_F=F\Phi+(1-F)(I-\Phi)/3$ equals $(\operatorname{id}\otimes\D_F)(\Phi)$, where $\D_F$ applies $I,X,Y,Z$ with probabilities $F,(1-F)/3,(1-F)/3,(1-F)/3$. Thus $\D_F(R)=\lambda_F R+c_F\tr(R)I$. Its tensor power has survival probability $\tr(\pi\D_F^{\otimes n}(\pi))=W_\psi(F)$. Expansion in the orthogonal Pauli basis gives a second expression
+\begin{equation}\label{e:pauli}
+ W_\psi(F)=D^{-1}\sum_j A_j\lambda_F^j .
+\end{equation}
+
+Refine Alice's effects into $a_i\proj{\bar\psi_i}$ with unit vectors, $a_i>0$, preserving Bob's decision. Complex conjugation is in the computational basis and preserves stabilizers. Under $\Phi^{\otimes n}$ outcome $i$ has probability $a_i/D$, and Bob receives $\pi_i$. Perfect completeness implies $B_i\ket{\psi_i}=\ket{\psi_i}$, hence $B_i\ge\pi_i$. At the single allowed alternative $\rho_f^{\otimes n}$ Alice has the same probabilities, while Bob receives $\D_f^{\otimes n}(\pi_i)$. The risk is at least the average survival, hence at least its minimum over allowed vectors.
+
+Conversely take a minimizing seed (compactness suffices). First randomize each pair independently by $\bar U\otimes U$. A uniform Pauli choice dephases in the Bell basis by character orthogonality. A subsequent uniform cyclic permutation of $X,Y,Z$, implemented by powers of $(I-i(X+Y+Z))/2$, equalizes the three other probabilities. This finite Clifford average sends any $\rho$ to $\rho_{F(\rho)}$. Alice uses
+\[
+ E_P=D^{-1}\overline{P\pi P},\qquad B_P=P\pi P,\qquad P\in\cP_n .
+\]
+The Pauli average of a density matrix is $I/D$, so the effects sum to $I$. The channel commutes with Pauli conjugations. Every outcome therefore has conditional acceptance $W_\psi(F)$, equal to one for the target. The local twirl preserves the stabilizer restriction. Finally $|\lambda_F|\le\lambda_f$ for $0\le F\le f$ because $\lambda_f\ge1/3$. Equation~\eqref{e:pauli} and $A_j\ge0$ bound acceptance by $W_\psi(f)$ even at negative $\lambda_F$. This proves both formulas.
+\end{proof}
+For a general seed Bob uses a conditional binary projector. For a graph seed, the orbit reduces to a single basis, so both measurements can precede communication.
+
+\section{Simultaneous certificates for graph measurements}
+Write $\pi_S=\tr_{S^c}\pi$ and $P_k=\sum_{|S|=k}\tr(\pi_S^2)$. Expanding $\D_f$ by the subset of sites retaining the identity channel yields
+\begin{equation}\label{eq:pur}
+ W_\psi(f)=\sum_{k=0}^n \lambda^k c^{n-k}P_k,\qquad
+ P_k=2^{-k}\sum_{j=0}^k\binom{n-j}{k-j} A_j,\qquad P_k=P_{n-k}.
+\end{equation}
+Indeed each term contracts $\pi$ against $\pi_S\otimes I_{S^c}$. In the reduced Pauli expansion a word survives on exactly the subsets containing its support. Complement symmetry follows from Schmidt decomposition. In particular $P_k\ge 2^{-k}\binom{n}{k}$ because $A_0=1$.
+
+\begin{theorem}\label{t:graph}
+For $n=1,\ldots,6$ and $8,\ldots,12$, one has $M_n(f)=S_n(f)$. Their common value is \eqref{eq:pur} evaluated by setting $P_k=2^{-k}\binom{n}{k}$ for $k\le n/2$, replacing the entries in Table~\ref{tab:cert} by the indicated constants, and reflecting. The same graph for each length works throughout the fidelity interval.
+\end{theorem}
+\begin{proof}
+For $\ell=0,\ldots,n$ use the nonnegative shadow quantities
+\[
+ H_\ell=[z^\ell]\sum_{k=0}^n P_k(1-z)^k(1+z)^{n-k}.
+\]
+To see positivity, on two copies let $V_i$ swap site $i$. For each $\ell$-set $L$ take the expectation of $\prod_{i\in L}(I-V_i)\prod_{i\notin L}(I+V_i)$. Each product is positive since its factors commute and are positive. Expanding and summing over $L$ gives $H_\ell$ since a partial swap has expectation $\tr(\pi_S^2)$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrcll}
+\toprule
+$n$&$k$&constant&coefficients of $A_1,A_2,\ldots$&shadow terms\\
+\midrule
+4&2&2&$1$&$H_4$\\
+8&4&6&$11/4,1,1/4$&$H_8$\\
+9&4&9&$4,11/8,3/8$&$H_8/2$\\
+10&4&$55/4$&$23/4,7/4,1/2$&$H_8/4+5H_{10}/4$\\
+10&5&12&$6,2,3/4$&$H_8/2+3H_{10}/2$\\
+11&5&$33/2$&$63/8,111/40,39/40,11/80$&$H_8/10$\\
+12&6&$165/8$&$11,31/8,63/40,37/120,1/48$&$H_8/15$\\
+\bottomrule
+\end{tabular}
+\caption{Exact identities for $P_k$. Add the constant, the indicated linear combination of sectors and the shadow terms. Every correction is nonnegative.}\label{tab:cert}
+\end{table}
+
+For reproducibility, the following finite coefficient check proves every identity in the table. Invert the triangular relation in \eqref{eq:pur} by inclusion-exclusion to obtain
+\[
+ A_j=\sum_{i=0}^j(-1)^{j-i}\binom{n-i}{j-i}2^iP_i .
+\]
+Replace the constant by that constant times $P_0$. For each $s=0,\ldots,\lfloor n/2\rfloor$ set $P_i=\mathbf 1_{\min(i,n-i)=s}$. Compute each $H_\ell$ by summing $P_i\sum_{t=0}^\ell(-1)^t\binom{i}{t}\binom{n-i}{\ell-t}$, with out-of-range binomials zero. The right sides in order give the unit rows at indices $2,4,4,4,5,5,6$ respectively, starting at zero. These vectors test a basis of the whole complement-symmetric subspace. For example $H_4=2-2P_1+P_2$ at $n=4$, yielding $P_2=2+A_1+H_4$. The file \texttt{verify.py} performs the full rational check.
+
+It remains to attain the bounds. For a binary adjacency matrix $G$ with zero diagonal, define the graph state by applying controlled-$Z$ on its edges to $\ket{+}^{\otimes n}$. Its commuting generators are $X_i\prod_{j:G_{ij}=1}Z_j$ by conjugation. Their products have binary labels $(u,Gu)$, $u\in\mathbb F_2^n$. The state projector is the product of the $+1$ eigenspace projectors, hence the average of the stabilizer group. Orthogonality gives
+\[
+ A_j=\#\{u:|\operatorname{supp}u\cup\operatorname{supp}(Gu)|=j\}.
+\]
+For a cut $S$ the supported subgroup has $2^{|S|-\rank_{\mathbb F_2}G_{S^c,S}}$ elements by rank-nullity. Consequently $\tr(\pi_S^2)=2^{-\rank_{\mathbb F_2}G_{S^c,S}}$. Pauli translates reduce up to phase to $Z$ translates by the generators. These form an orthonormal basis by the uniform computational probabilities.
+
+Here is the full finite witness calculation. At lengths one through six use a single vertex, edge, three-vertex star, four-vertex path, five-cycle and five-cycle with a universal hub. At eight use decimal row masks
+$(116,232,209,178,13,11,7,14)$, bit zero denoting vertex zero. At nine, ten and twelve join vertices at circular distances $\{1,3\},\{1,2,4\},\{1,3,6\}$ respectively. At eleven delete vertex 11 from the twelve-cycle construction. For each graph, initialize all counts to zero. For every subset $U$, XOR the rows indexed by $U$, OR the result with the mask of $U$, and increment the count at its population size. The counts $(A_1,\ldots,A_{\lfloor n/2\rfloor})$ are all zero except
+\[
+\begin{array}{c|rrrrrr}
+ n&4&8&9&10&11&12\\\hline
+ \text{nonzero entries}&A_2=2&A_4=26&A_4=18&A_4=10,\ A_5=72&A_5=66&A_6=396 .
+\end{array}
+\]
+This loop uses at most $4096$ subsets per row and is independently checked by binary cut ranks. Substitution into \eqref{eq:pur} gives all the lower bounds simultaneously. Positivity of the weights completes the proof.
+\end{proof}
+
+\paragraph{Worked four-pair example.}
+The path has $P=(1,2,2,2,1)$ and $A=(1,0,2,8,5)$. Writing $q=(1-f)/3$, its acceptance is $f^4+2f^2q^2+8fq^3+5q^4$. Using two independent Bell blocks instead gives $(f^2+3q^2)^2$. The saving is $4q^2(f-q)^2>0$. Thus a joint measurement can help even when no state makes every balanced marginal maximally mixed.
+
+\section{The seven-pair exception}
+\begin{lemma}\label{l:wheel}
+$S_7(f)$ equals the survival polynomial with $A=(1,0,0,3,29,42,34,19)$.
+\end{lemma}
+\begin{proof}
+We include a stabilizer version of the counting obstruction in \cite[Observation 3]{hgs}. Call a triple bad if its marginal is not maximally mixed. A nonflat pair already forces all five containing triples to be bad. Suppose then that every pair is flat and at most two triples are bad. Choose five sites $S$ meeting each bad triple in exactly two sites. Each bad triple excludes $6+3=9$ of the $21$ five-sets by intersections of size three or one. Thus a choice exists.
+
+All triples inside $S$ are flat, as are the complements of the four-sets in $S$. For any stabilizer the number of elements supported within a set $U$ equals $2^{|U|}\tr(\pi_U^2)$ by the projector expansion. Hence the subgroup on $S$ has size eight by purity of its complementary pair, and each four-set inside $S$ supports exactly one nonidentity element. These five elements have weight four. The remaining two nonidentity elements must have weight five. This is impossible. Weight parity is a homomorphism on a commuting Pauli group, since distinct nonidentity local factors overlap at an even number of sites by commutation. The odd fiber has size zero or four.
+
+At least three triples therefore have purity at least $2/8$, so $P_3\ge38/8$. The wheel with six rim vertices \cite{hgs} has three weight-three elements and none at weights one and two. Indeed a singleton has weight at least four. Two rim vertices at distances one, two or three give weights four, four or six, and a hub with one rim vertex gives five. Three rim vertices force the hub into the support, while the hub with two rim vertices has weight three precisely for antipodal vertices. Larger subsets cannot contribute. Thus $P_1=7/2$, $P_2=21/4$ and $P_3=38/8$ are simultaneous minima. Reflection and inversion give the stated vector.
+\end{proof}
+
+\begin{theorem}\label{t:seven}
+Set $r=\lambda/c$, $h=r+r^{-1}-1$ and $h_*=(3\sqrt{41}-1)/8$. There exists a one-way test with worst acceptance
+\begin{equation}\label{e:gap}
+ S_7(f)+(\lambda c)^3(\lambda+c)
+ \frac{3(4h^2+h-23)}{4(52h+131)} .
+\end{equation}
+In particular $M_7(f)<S_7(f)$ for $1/2\le f<f_*$, where $h(f_*)=h_*$, or $f_*\simeq0.6960804082$.
+\end{theorem}
+\begin{proof}
+Use the following family from Lewis \cite[Sec.~5 and Theorem~41]{lewis}. Index seven-bit words by integers, distinguishing the high bit. On vertices $0,\ldots,5$ set $\sigma_{ij}=-1$ on the pentagon $1,3,2,4,5,1$ and $+1$ on other unordered pairs. For $0\le x\le1/2$ let $u=(1-2x)/30$. With $b_{ij}=2^i+2^j$ the seed is
+\[
+ \ket{\psi_x}=\sqrt x(\ket{63}+\ket{64})
+ +\sqrt u\sum_{0\le i<j\le5}\sigma_{ij}
+     (\ket{b_{ij}}-\ket{127-b_{ij}}).
+\]
+Its squared norm is $2x+30u=1$. The required purities are
+\begin{align*}
+ P_1&=7/2,\\
+ P_2&=21/4+(1664x^2-224x+11)/60,\\
+ P_3&=(1048x^2-148x)/15+149/30 .
+\end{align*}
+Here is an explicit coefficient computation independent of any global optimality claim for this family. For a mask $S$ group ordered support pairs $(i,j)$ agreeing outside $S$ by $(i\cap S,j\cap S)$, treating strings as sets. In each group sum the signed amplitude products as $a u+b\sqrt{ux}+d x$. These are exactly the reduced matrix entries. Sum their squares for all masks of the given size. In order $u^2,u\sqrt{ux},ux,x\sqrt{ux},x^2$ the integer rows are
+\[
+\begin{array}{c|rrrrr}
+ k&u^2&u\sqrt{ux}&ux&x\sqrt{ux}&x^2\\\hline
+ 1&3150&0&420&0&14\\
+ 2&4890&0&540&0&42\\
+ 3&4470&0&300&0&70 .
+\end{array}
+\]
+For example the third column accumulates $b^2+2ad$. This is a finite sum over 32 support words, reproduced in \texttt{seven.py} and checked by a separate Pauli calculation. Substitution gives the three polynomials.
+
+Combine complementary cuts in \eqref{eq:pur}. The weight of $P_3$ is $(\lambda c)^3(\lambda+c)$ and the ratio of the weight of $P_2$ to this is $(\lambda^3+c^3)/(\lambda c(\lambda+c))=h$. The normalized difference from the wheel is therefore
+\[
+ (P_3-38/8)+h(P_2-21/4).
+\]
+This strictly convex quadratic has its minimum at
+\[
+ x_f=\frac{14h+37}{4(52h+131)}\in(0,1/2).
+\]
+Substitution gives \eqref{e:gap} by the orbit test in Theorem~\ref{t:min}. As $r=(4f-1)/(2-2f)$ increases from one to infinity, $h$ increases from one to infinity. The numerator changes sign at the stated root. Equivalently $r_*=(1+h_*+\sqrt{(1+h_*)^2-4})/2$ and $f_*=(2r_*+1)/(2r_*+4)$.
+\end{proof}
+
+\paragraph{What changes at the endpoint.}
+Only this comparison with the wheel changes sign. Other seeds might improve on it beyond $f_*$. The measurement uses a local POVM with up to $4^7$ labeled outcomes and a conditional check by Bob. We have not shown that a projective basis suffices at seven. In particular the savings in copies need not translate to a saving in gate count.
+
+\begin{corollary}
+At $f=1/2$ and false acceptance at most $33/2500$, unrestricted one-way tests require exactly seven pairs and the stabilizer restriction requires eight.
+\end{corollary}
+\begin{proof}
+The unrestricted six-pair minimum is $2/81$. Fewer cannot be better, since one may ignore an extra input. At seven, $x_f=17/244$ gives
+\[
+ \frac{1760}{133407}=\frac{29}{2187}-\frac1{14823}
+ <\frac{33}{2500}<\frac{29}{2187}=S_7(1/2).
+\]
+The eight-pair graph attains $44/6561$. Ignoring an input preserves the stabilizer cone by decomposing its identity in the computational basis.
+\end{proof}
+
+At this cutoff $\lambda=c=1/3$. Overall concentratable entanglement is $\mathrm{CE}=1-2^{-n}\sum_k P_k$ \cite{ce}, so $W_\psi(1/2)=(2/3)^n(1-\mathrm{CE})$. The seed gives $\mathrm{CE}=189/244\simeq0.774590$, compared with $99/128$ for the wheel \cite[Supplement, Sec.~IX.A]{ce}. Table I of \cite{ce} reported a numerical value of $0.7739$ for seven and a relaxation bound of $0.779296875$. The example gives an exact attainable value. Minimizing $P_3$ alone would instead select $37/524$ in this family \cite{lewis}. The two-site term shifts the optimum even at the symmetric cutoff.
+
+\section{Entanglement depth and the number of inputs}
+Say Alice has effect depth at most $b$ if every effect is a nonnegative sum of projectors onto vectors that factor across blocks of at most $b$ qubits. Different summands can use different partitions. This is a property of operators and does not specify circuit depth or quantum memory.
+\begin{theorem}
+For $N$ input pairs at cutoff $f$, the minimum risk under this constraint obeys
+\[
+ V_b(0)=1,\qquad V_b(N)=\min_{1\le j\le\min(N,b)} M_j(f)V_b(N-j).
+\]
+\end{theorem}
+\begin{proof}
+Refine into the permitted product terms. Against the isotropic alternative, survival factors across the term's blocks by tensor independence. Each factor is bounded below by the corresponding minimum. Averaging over outcomes cannot improve on the smallest product over all partitions. Conversely take a minimizing partition and independently implement the optimal protocols in its blocks, accepting only when all accept. Their worst cases coincide at $\rho_f$, and the product effects obey the depth bound. Removing one block gives the recurrence.
+\end{proof}
+
+At $N=7$ and $f=1/2$ the risks for $b=1,\ldots,6$ have common denominator $2187$ and numerators $128,54,45,40,36,36$. Thus the wheel's numerator of $29$ already beats every measurement confined to six-site products. The nonstabilizer improvement is a separate, smaller step. At higher cutoffs the distinction can disappear after rounding the number of inputs.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{crrrr}
+\toprule
+Cutoff $f$ & unrestricted global & $b=1$ & $b=2$ & $b=3$ through $6$\\
+\midrule
+$0.90$ &29&44&30&29\\
+$0.95$ &59&89&60&59\\
+$0.99$ &299&448&299&299\\
+\bottomrule
+\end{tabular}
+\caption{Smallest sample counts at risk at most $1/20$. All entries use rational arithmetic. Global means a joint test across laboratories. Equal counts do not imply equal risks.}
+\end{table}
+
+For the global column the effect must dominate $\Phi^{\otimes N}$ by perfect completeness. This projector itself attains risk $f^N$. As a check on the last row, $149$ Bell blocks and one singleton have risk $(f^2+(1-f)^2/3)^{149}(f+(1-f)/3)$ at $f=0.99$, below $0.05$. Even a global measurement fails with $298$ inputs.
+
+\section{Reproduction and limits}
+The companion files require no experimental data. The graph masks, state amplitudes and assumed fidelity values fully specify the calculation. Run \texttt{sh test.sh} in the project directory. The script checks the two rational calculations against \texttt{results.txt} and separately contracts complex matrices with NumPy. For each length one through six, the matrix test prepares the graph basis from controlled phases. It compares its agreement probability to the predicted polynomial on both isotropic states and twirled coherent superpositions, at $F=0,0.25,0.27,0.81,0.99,1$. The 72 comparisons had maximum absolute discrepancy below $10^{-12}$ locally. Untwirled controls differed by more than $10^{-4}$ for at least one input per length. The seven-site calculation covers all $128$ masks and $16384$ Pauli labels symbolically. The graph and dual certificates use integers and fractions.
+
+All probabilities describe trusted ideal quantum operations on iid inputs. These are mathematical predictions and local calculations. Correlated emissions, calibration errors, two-way protocols and nonzero rejection of the ideal state lead to different optimization problems. In particular an uncontrolled absolute error of order $10^{-4}$ could obscure the seven-pair advantage. A natural next question is a sharp joint lower bound on $P_1,P_2,P_3$ at seven for the positive weights in \eqref{eq:pur}. Balanced purity alone leaves the other terms free.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
