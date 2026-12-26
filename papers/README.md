@@ -6,6 +6,8 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Backup Issuer Readiness When Renewal Deadlines Cross](../renewal-exceptions/paper/Renewal-Exceptions.pdf) · 25 December 2026 · [Source and tests](../renewal-exceptions/) · [BibTeX](cite/Renewal-Exceptions.bib) · [RIS](cite/Renewal-Exceptions.ris)
+
 - [How Much Decline Can Missing Key Inventory Readings Hide?](../inventory-gaps/paper/Inventory-Gaps.pdf) · 24 December 2026 · [Source and tests](../inventory-gaps/) · [BibTeX](cite/Inventory-Gaps.bib) · [RIS](cite/Inventory-Gaps.ris)
 - [How Many Bytes of a Root Update Should Survive an Interruption?](../root-resume/paper/Root-Resume.pdf) · 24 December 2026 · [Source and tests](../root-resume/) · [BibTeX](cite/Root-Resume.bib) · [RIS](cite/Root-Resume.ris)
 - [Which Clients Can Finish a Root Rotation?](../root-windows/paper/Root-Windows.pdf) · 24 December 2026 · [Source and tests](../root-windows/) · [BibTeX](cite/Root-Windows.bib) · [RIS](cite/Root-Windows.ris)

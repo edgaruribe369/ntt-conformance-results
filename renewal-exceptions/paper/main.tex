@@ -1,0 +1,404 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdftitle={Backup Issuer Readiness When Renewal Deadlines Cross},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Backup Issuer Readiness When Renewal Deadlines Cross}
+\author{Edgar Uribe}
+\date{Working paper \quad 25 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which TLS certificate replacements should an operator prepare with a backup
+issuer before an outage? Randomized renewal attempts can reverse the order
+of installation deadlines. We reduce advance preparation with alternative
+outage calendars to a common covering problem. After removing $k$ exceptional
+jobs from the ordered columns, the residual requirements are intervals.
+Crediting each requirement optimistically for the same count of exceptions
+gives a lower bound with an additive guarantee. Its verification requires
+at most two prefix paths or a path and a violated capacity constraint.
+A single nested chain of exceptional columns gives an exact answer.
+We extract 26 validity pairs, counting repetitions, from archived public
+certificate log records. A stress exercise using 22 of the dates yields
+428 feasible calendars and 772 overloads. Short certificates close 383
+of the feasible cases. In the remaining 45 the bounds differ by one.
+A direct assignment model verifies all optima. Only the validity fields
+are observed. Membership, timing policy, delays and capacity are modeled.
+\end{abstract}
+
+\section{The operational question}
+A subscriber can arrange a backup CA relationship in advance
+\cite{nist}. A successful installation may still depend on issuer-specific
+account registration, authorization, trust distribution and available
+staff or automation. Suppose a service must choose which jobs to
+prepare before it knows which incident will happen. It can choose an
+installation order after the incident becomes observable. The quantity
+of interest is the smallest common preparation set that works in each
+specified case.
+
+Even when an issuer advises renewal well before expiry, the order of
+attempts can differ from the order of deadlines. In a March 2026 account
+of its former practice, Shopify described delaying a trigger 30 days before
+expiry by a random zero to 72 hours for 90-day credentials \cite{shop}.
+RFC 9773 describes choosing a uniform time in the suggested renewal
+window, with additional rules for scheduling and recovery \cite{ari}.
+For two anchors separated by $\Delta>0$, independent continuous
+uniform offsets on $[0,W]$, $W>0$, yield inversion probability
+$(W-\Delta)_+^2/(2W^2)$. The event occupies a triangle of leg
+$(W-\Delta)_+$ in a square of area $W^2$. Independence is a modeling
+choice. Slot rounding also affects ties.
+
+This question arises during changes of credential profile. The December
+2026 public TLS Baseline Requirements specify maximum validity of 100
+days from March 2027 and 47 days from March 2029 \cite{br}.
+The Let's Encrypt announcement on 16 December 2026 for its initial
+Merkle Tree Certificate staging profile described ML-DSA-44 end-entity
+keys and listed ARI support as pending \cite{mtc}. An operator requiring
+a particular signature and trust path must count only completions
+meeting that profile. Public log times cannot establish the availability
+of such a path. Our exercise uses ordinary archived X.509 validity dates.
+
+\section{From incident calendars to quotas}
+Index the jobs $0,\dots,n-1$. Each has an integer earliest prepared
+release $r_i$ and exclusive service deadline $d_i>r_i$. Scenario $s$
+affects a set $J_s$, allows nonnegative integer residual capacity $c_s(u)$
+in slot $u$, and imposes a nonnegative integer delay $L_s$ on unprepared
+jobs. Decide $z_i\in\{0,1\}$ before the incident, minimizing $\sum_i z_i$.
+After observation, job $i\in J_s$ uses one unit in a slot from
+\[
+ [r_i+(1-z_i)L_s,d_i).
+\]
+A unit means the entire approved replacement can finish by the end of
+that slot. Model shared bottlenecks through the residual calendar.
+All jobs within their windows are eligible for any available unit.
+Alternative incidents each get their own schedule. Correlated outages
+require an explicit joint scenario. This formulation presumes knowledge
+of the relevant scenario before dispatch, including demand and capacity.
+It offers no online guarantee when the operator cannot distinguish scenarios.
+
+If $r_i+L_s\ge d_i$, require $z_i=1$ for that affected job. For any
+integer interval $[a,b)$, put
+\begin{align*}
+ B&=\{i\in J_s:r_i\ge a,\ d_i\le b\},\\
+ E&=\{i\in J_s:a-L_s\le r_i<a,\ d_i\le b\},\\
+ C&=\sum_{u=a}^{b-1} c_s(u).
+\end{align*}
+\begin{lemma}
+With the singleton requirements above, feasibility is equivalent to
+all positive quotas
+\begin{equation}
+ \sum_{i\in E} z_i\ \ge\ |B|+|E|-C. \label{quota}
+\end{equation}
+When $|B|>C$, even full preparation fails. Only actual deadlines and
+possible effective releases need be used as right and left endpoints.
+\end{lemma}
+\begin{proof}
+Exactly $|B|+|E|-\sum_{i\in E}z_i$ jobs have their entire effective
+windows inside the interval. Each needs a different capacity unit.
+Conversely, create one vertex per capacity unit and connect it to the
+jobs able to use it. If matching fails, Hall's theorem \cite{hall}
+provides a deficient subset of jobs. Its windows form a union of
+disjoint time intervals, retaining zero-capacity slots in the time grid.
+Each subset job belongs to one component. The capacities and counts
+add over components, so some component is deficient. Its endpoints are
+an effective release and a deadline. This contradicts the corresponding
+quota. Apply the argument separately to each scenario for the same $z$.
+\end{proof}
+
+With common release and deadline order and a consecutive affected slice,
+$E$ is an interval of jobs. Crossings can leave holes. For example,
+three jobs with releases $(0,0,0)$, deadlines $(2,3,2)$ and delay one
+have two adjacent-pair scenarios with capacities $(1,1,0)$ and one
+all-job scenario with capacities $(1,1,1)$. Each adjacent pair needs
+one preparation. In the last scenario the middle job can use the last
+slot, and one outer job must be prepared. Thus all three pairs require
+coverage, and no single order makes them all intervals. The all-halves
+fractional solution costs $1.5$, whereas two preparations are necessary
+and sufficient.
+
+\section{An auditable relaxation}
+Fix each job required by a full row and subtract its contribution from
+every row. Let $f$ denote the number fixed. Remove satisfied rows,
+merge duplicate supports by maximum demand, and discard rows implied
+by a subset with at least as much demand. These operations preserve
+the optimum after charging $f$. Ignore jobs in no remaining row.
+
+In a fixed order, choose a set $X$ of $k$ exception jobs whose removal
+leaves each support consecutive among the remaining core jobs.
+One constructive choice is the union of every interior zero in every
+remaining row. Compute this union on the active columns before deletion.
+All columns left between two retained members of a row then belong
+to it. A different order or deletion set can change the quality of the
+bound. For each remaining row $j$ write $I_j$ for its core interval,
+$H_j$ for its exceptional members, $h_j=|H_j|$, and $q_j$ for its demand.
+
+Given an integer $t\in[0,k]$, pretend the $t$ exceptional selections
+can contribute $\min(t,h_j)$ to every row at once. Define
+\begin{equation}
+ L(t)=\min \left\{\sum_{i\in\mathrm{core}}x_i:
+ \sum_{i\in I_j} x_i\ge q_j-\min(t,h_j)\ \forall j,\quad x_i\in\{0,1\}\right\}.
+ \label{core}
+\end{equation}
+Use $+\infty$ for an impossible row. A row exceeding its core length
+is the only obstruction, since otherwise selecting the full core
+works. In particular $L(k)$ is finite after the overload check.
+Every real plan with $t$ exceptions costs at least $f+t+L(t)$.
+
+\paragraph{Solving the interval problem.}
+Process rows by increasing right endpoint and fill any deficit with
+the rightmost available indices in that interval \cite{demand}.
+To see optimality, maintain an optimal solution containing all prior
+picks. If the current deficit is $u$, the optimum has at least $u$
+uncommitted picks there. Exchange the needed ones to the right until
+it includes the $u$ chosen points. Earlier rows hold on previous picks
+alone. A later interval containing the removed index still contains its
+replacement because its right endpoint is no earlier than the current
+endpoint. Induction proves the claim, including nested intervals.
+
+\begin{theorem}\label{thm}
+Set $c=L(k)$ and $t_*=\min\{t:L(t)=c\}$. Then
+\[
+ f+c+t_*=\min_{0\le t\le k}(f+t+L(t))\ \le\ {\rm OPT}\ \le\ f+c+k.
+\]
+If $t_*=0$ the lower bound is attained. If $k>0$, the additive gap
+to the optimum is at most $k-1$. The lower bound can be certified
+using a core selection and at most two paths, with an infeasible row
+substituting for the second path if needed.
+\end{theorem}
+\begin{proof}
+For $m$ core jobs use prefix counts $Y_0=0$ and $Y_i=\sum_{\ell<i}x_\ell$.
+Represent $Y_b\ge Y_a+w$ as an edge $a\to b$ of weight $w$. Insert
+forward edges of weight zero, backward edges of weight $-1$ between
+neighbors, and an edge for each core interval with weight
+$q_j-\min(t,h_j)$. Nonpositive quotas are redundant. Any path from
+zero to $m$ lower bounds the objective by its weight. In the feasible
+range the full core gives a potential, so no cycle has positive weight.
+Longest path labels from zero satisfy all inequalities, are integral
+and have successive increments zero or one. Hence a path realizes $L(t)$.
+
+Each row weight is the maximum of two affine functions of $t$.
+Over the feasible suffix of counts the maximum over simple path weights
+is therefore convex and nonincreasing. Integer values must decrease by
+at least one per step up to the first minimum, since a flat step cannot
+precede a further decrease. This proves the minimum formula. Taking
+the core solution at $t_*$ with all exceptions proves the upper bound.
+When $t_*=0$ that core already covers every row. Otherwise $k-t_*\le k-1$.
+
+More explicitly, a path of weight $c$ at $k$ and a feasible size-$c$
+core at $t_*$ certify the plateau. If $t_*>0$, inspect $t_*-1$. A
+row too large there rules out every smaller count. Otherwise, a
+path of weight at least $c+1$ there must use a quota edge with
+$h_j\ge t_*$, since its weight at $k$ is at most $c$. That edge
+gains one at every further decrement of $t$ and no other edge loses
+weight. Thus the second path certifies the entire lower side of the
+minimum without trusting the search procedure.
+\end{proof}
+
+Compute $c$ once and binary search for the first equality with $c$.
+This takes at most $1+\lceil\log_2(k+1)\rceil$ interval solves.
+This bound excludes quota construction, path extraction and the
+optional exact search. The implementation scans endpoint pairs and
+jobs directly, taking $O(\sum_s(|J_s|^3+T_s))$ time for projection
+with calendar lengths $T_s$. The reference code favors an auditable
+implementation over large-fleet throughput.
+
+\section{When the count suffices}
+\begin{corollary}
+Take the fractional cover to mean the same quotas with
+$0\le z_i\le1$ in place of binary choices.
+If exceptional columns are nested by row membership, the first
+$t_*$ columns in decreasing inclusion order together with the core
+solution are optimal. The integer optimum then equals the ceiling of
+the ordinary fractional cover optimum.
+\end{corollary}
+\begin{proof}
+Every row meets a prefix of the exceptional order. Its first $t_*$
+selections contribute exactly $\min(t_*,h_j)$. For the second statement
+take an optimal fractional solution with exceptional mass $v$. Replace
+that mass by a prefix of $\lceil v\rceil$ whole jobs. Each row receives
+at least as much credit as before. The residual core has integral
+demands. The prefix argument above lower bounds every fractional core
+and constructs an integral optimum, so the core can be made integral
+without additional cost. The total increase is strictly less than one.
+The fractional lower bound proves the ceiling identity.
+\end{proof}
+Equal releases and identical incident memberships yield a chain when
+the jobs are ordered by increasing deadline: every row that counts a
+later deadline also counts an earlier one. With $g\ge1$ chains the
+same rounding argument gives loss strictly below $g$. Two disjoint
+copies of the preceding triangle give fractional cost three and
+integer cost four, precluding a general one-unit ceiling claim.
+
+\paragraph{Sharp fractional loss.}
+For $m\ge2$ take one exceptional job $e$ with deadline two and core
+jobs $i=1,\ldots,m$ with deadlines $d_i=m+2-i$. All releases are
+zero and delay is one. For each $i$ use a scenario containing $e$
+and jobs $1$ through $i$, offering one unit each at slots zero and
+one, then one unit per slot $d_i$ through $m$. The two early slots
+must serve $e$ and $i$. The other $i-1$ jobs fit by increasing
+deadline in the later slots. The condition is $z_e+z_i\ge1$.
+Indeed, for intervals starting at one, the positive quotas in this
+scenario are the pair requirement and its supersets with demand one.
+For the core alone supply $m-1$ units at zero and one at slot one,
+giving $\sum_i z_i\ge m-1$. Any suffix of $b$ core jobs then has
+sum at least $b-1$ by the unit upper bounds, covering the earlier
+deadline constraints. Here we explicitly choose $X=\{e\}$, leaving
+interval supports on the core.
+The integer cost is $m$. The fractional assignment $z_e=1/m$,
+$z_i=1-1/m$ costs $m-1+1/m$. Sum the $m$ pair inequalities and
+$m-1$ copies of the core inequality, then divide by $m$, to prove
+optimality. Taking $g$ disjoint copies gives loss $g(1-1/m)$,
+arbitrarily close to $g$. This concerns fractional rounding, distinct
+from the exception-count relaxation below.
+
+\paragraph{Tightness beyond a chain.}
+For $k\ge1$ take $n=3k$ jobs with $r_i=i$, common delay $n$, and
+deadlines $(2n,2n+1,2n)$ repeated by triple. Each adjacent pair is
+a scenario offering one completion in slots $n-1$ and $2n-1$ each.
+Each disjoint triple is another scenario with those slots and one
+more at $2n$. Every unprepared job misses the early slot but can use
+$2n-1$. Only the middle member of a triple can use $2n$.
+These constraints impose a triangle per triple plus links between
+neighboring triples. Preparing all outer jobs is feasible and two
+jobs per triangle are necessary. Remove the middle jobs as exceptions.
+At zero credit every outer job is needed. At one or more credits
+the outer pair of each triangle requires one job, and choosing the
+last job of every triple also covers the links. Hence $L(0)=2k$ and
+$L(t)=k$ for $t\ge1$. The lower bound $k+1$ misses the optimum $2k$
+by $k-1$, even for connected supports and distinct releases.
+
+\paragraph{Closing a gap.}
+The implementation starts with the greedy core at $t_*$ and tries
+exceptions in decreasing number of incident quota rows, breaking ties
+by job index. Add an exception when it helps an unmet row and remove
+redundant exceptions in reverse order. To finish exactly, enumerate
+subsets $S\subseteq X$ in increasing size. Subtract $|H_j\cap S|$
+from each true quota and solve the resulting intervals. Stop once
+$f+|S|+c$ cannot improve the best known feasible size or the lower
+bound has been attained. Every plan belongs to one such subset,
+so this is exact and can take $2^k$ trials. Equal column signatures
+can instead be grouped by selected count.
+
+\section{A reproducible timing exercise}
+\paragraph{Observed input.}
+A pinned public Certificate Transparency parser fixture from 20 May
+2026 contains 40 records from two log windows \cite{fixture,ct}.
+We exclude 14 precertificates. The other 26 distinct DER certificates
+have a non-CA basic constraint and server authentication extended key
+usage. We check each fingerprint and both validity dates against the
+archived parser output. Fourteen different date pairs remain when
+timestamps are deduplicated. We retain all distinct certificates.
+These dates are validity bounds \cite{x509}. Their presence does
+not prove deployment, successful validation or common ownership.
+
+\paragraph{Two modeled questions.}
+First let $B,E$ be the validity endpoints in UTC seconds. A release
+at $B+\lfloor2(E-B)/3\rfloor$, ordered against $E$, produces 54 strict
+inversions among 325 unordered pairs. This is a derived statistic,
+not an observation of client renewal times.
+
+Second, restrict to the 22 certificates expiring on 18 August 2026
+UTC. This concentrates expirations into a single day for a deliberately
+small stress test. Let $e_i$ be seconds from that midnight to expiry.
+Use a time origin 30 days before midnight. In stored CSV order draw
+independent integer offsets $U_i$ uniformly from $0$ through $259200$
+seconds with Python's pseudorandom generator, seeds 0 through 49.
+Set
+\[
+ r_i=\left\lceil(e_i+U_i)/3600\right\rceil,\qquad
+ d_i=96+\left\lfloor e_i/3600\right\rfloor .
+\]
+The 96-hour budget is a hypothetical internal target relative to
+the unjittered trigger. The timing range is motivated by the historical
+practice above. The operator, reserve policy, and particular randomness
+are assumptions. Sort jobs by $(r_i,d_i)$, breaking identical ties
+stably. Each nonempty band of releases $[a,a+w)$, for $a=0,12,24,\ldots$,
+is an alternative incident. Use widths 36 and 60 hours, setup delays
+24, 36, 48 and 60 hours, and one completion at the end of every
+$p$th hour, $p=4,6,8$. Each seed supplies 24 settings. The 1,200
+settings share inputs and carry no population sampling interpretation.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+Width & Period & Settings & Overload & Feasible & Bound closed\\
+\midrule
+36 & 4 & 200 & 4 & 196 & 189\\
+36 & 6 & 200 & 152 & 48 & 41\\
+36 & 8 & 200 & 200 & 0 & 0\\
+60 & 4 & 200 & 16 & 184 & 153\\
+60 & 6 & 200 & 200 & 0 & 0\\
+60 & 8 & 200 & 200 & 0 & 0\\
+\midrule
+All & & 1,200 & 772 & 428 & 383\\
+\bottomrule
+\end{tabular}
+\caption{Modeled feasibility and matching bounds before subset enumeration.
+Width and period are in hours. Overload means that a specific interval lacks
+capacity even with every job prepared.}
+\end{table}
+
+Each release order contains a strict deadline inversion. Of the
+428 feasible settings, 151 have no exceptions after simplification,
+149 have a nonempty nested exception set and 128 have nonnested
+exceptions. The uncharged lower bound $f+c$ matches the same initial
+plan in 156 cases. Adding $t_*$ closes 383, an increase of 227
+without changing the comparison plan. One path suffices for 156
+certificates of the lower bound and two paths for 272. The initial
+plan is optimal in 417 cases. In the 45 open cases it exceeds the
+lower bound by one. Exact search improves 11 plans by one and confirms
+the other 34. The code visits 458 subsets in total, at most 127
+for one setting. Nothing here estimates how often a real fleet
+will need branching.
+
+\paragraph{A check by hand.}
+At seed zero, width 36, delay 24 and period four, two jobs are fixed.
+The active core has eight jobs and the only exception is job 15.
+With credit one the prefix path $0\to2\to8$ has weights one and two.
+With zero credit it has weights one and three. Thus at least four
+more preparations are required either way. Jobs
+$\{12,14,15,18,20,21\}$ meet the original rows. Widening the band
+to 60 hours yields a lower bound of 13 and an initial plan of 14.
+The three smaller candidate subsets examined establish 14 as optimal.
+
+\paragraph{Checks.}
+An independent binary assignment model creates one preparation bit
+per job and a variable for every eligible scenario, job and slot.
+It assigns exactly one slot per job per scenario, limits slot use,
+and requires preparation for early assignments. The HiGHS solver via
+SciPy 1.17.0 confirmed all 1,200 outcomes, including the exact
+cardinalities after branching. Earliest-deadline replay checked 3,360
+feasible incident schedules. A separate enumeration checked 53,208
+preparation subsets in 1,500 generated small calendars against direct
+assignment. Additional tests cover 600 generated chain systems and
+the explicit fractional examples. Solver agreement is a computational
+cross-check. The bound follows from Theorem~\ref{thm}.
+
+\section{Scope and related work}
+Interval demand hitting, near-consecutive cover and parametric shortest
+paths have direct precedents \cite{demand,ruf,hoch}. A nested exceptional
+chain gives inequalities $x(I_j)+t\ge q_j$ and $x(I_j)\ge q_j-h_j$.
+This links the formulation to nearly totally unimodular matrices and
+mixed-integer reformulations \cite{gijs,affine}. Our focus is the
+projection of backup preparation, a checkable pair of prefix witnesses
+for its count relaxation, and a tight construction using realisable
+unit calendars. We make no claim of priority for the underlying
+interval greedy rule, the matrix structure or parametric optimization.
+
+A field test needs the subscriber's actual trigger and deadline pairs,
+evidence of an approved account for each identifier, profile-specific
+trust, and a defensible lower bound on completed replacements after
+competing work. A rate limit alone gives a ceiling. Shared authorization
+costs, nonuniform installation work and eligibility for only particular
+slots need an expanded model. The stress test measures no deployed
+failure rate or production speedup.
+
+\begingroup\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
