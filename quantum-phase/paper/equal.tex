@@ -1,0 +1,122 @@
+\subsection{All superpositions at equal angles}\label{sec:equal}
+\begin{theorem}\label{th:equal}
+For $n=5$ and equal $x_j$, every unit vector
+$u=\alpha u_++\beta u_-$ satisfies $H(u)\le\sqrt{2/5}$.
+The signal and the five local maps need not have any symmetry.
+\end{theorem}
+\begin{proof}
+The product lines already obey the bound. Otherwise each map may
+be taken unitary from the support to its complement.
+Set $t=c^2$ and $d=c^3$ in the notation of Section~\ref{sec:parity}. In the outside triple use the normalized even
+and odd combinations of the two product vectors, in that order.
+The coefficient matrix of the anchor, in the $g$ basis on the
+pair and this basis on the triple, is
+\[
+ T_{ij}=\sqrt{\frac{(1+(-1)^i t)(1+(-1)^j d)}{2}}\,
+ \begin{cases}
+ \alpha/\sqrt{1+td}, & i=j,\\
+ \beta/\sqrt{1-td}, & i\ne j .
+ \end{cases}
+\]
+Thus $A_l u$ has matrix $N_l=U_l T$ in the $q$ basis and the
+same outside basis. Write $m_l$ for its four entries stacked in
+row order as a column. Put
+\[
+ r=\frac{1-t}{1+t},\qquad p=r\frac{1-d}{1+d},
+ \qquad q=r\frac{1+d}{1-d}.
+\]
+Twice the inner product on successive edges is
+$m_l^\dagger W m_{l+1}$, with
+\[
+ W=\begin{pmatrix}
+ p&0&0&-\sqrt q\\
+ 0&q&-\sqrt p&0\\
+ 0&\sqrt p&-1&0\\
+ \sqrt q&0&0&-1
+ \end{pmatrix}.
+\]
+For a direct verification, let $E,O$ be the exterior basis vectors
+\[
+ E=\frac{|000\rangle+x^2\sum_{|z|=2}|z\rangle}{\sqrt{1+3x^4}},
+ \qquad
+ O=\frac{\sum_{|z|=1}|z\rangle+x^2|111\rangle}{\sqrt{3+x^4}}.
+\]
+Here $|z|$ is Hamming weight. Form the matrix $B_0$ with columns
+$q_0 E,q_0 O,q_1 E,q_1 O$ in that order. With $S$ the right
+cyclic site shift, $W=2B_0^\dagger S B_0$ by multiplying these
+columns. Opposite parities have zero overlap. For the two other
+blocks use
+\[
+ p=\frac{2x^4(3+x^4)}{(1+x^4)(1+3x^4)},\qquad
+ q=\frac{2(1+3x^4)}{(1+x^4)(3+x^4)}.
+\]
+
+Set $R=T^\dagger T$, $Z=I-R$, $J=\operatorname{diag}(-1,1)$.
+The following correction has zero expectation on every edge.
+\[
+ m_l^\dagger(J\otimes Z^{\mathsf T})m_l
+ =\tr(J N_l ZN_l^\dagger)=0.
+\]
+Indeed $\tr R=1$ and $TZT^\dagger=(\det R)I$ by the
+two-dimensional characteristic equation for $TT^\dagger$.
+For $\lambda=t/4$, we show
+\[
+ I_4+\lambda J\otimes Z^{\mathsf T}
+ -\tfrac12(e^{\mathrm i\phi}W+e^{-\mathrm i\phi}W^\dagger)
+ \succeq0,\qquad \phi=2\pi j/5 .
+\]
+The unitary Fourier transform in $l$ then bounds the sum of
+the real adjacent terms by $\sum_l\|m_l\|^2=5$, as required.
+
+Here are details of a finite polynomial certificate.
+Put $f=|\beta|^2$, $h=\cos\phi$, $s=1-h^2$. Directly from $T$,
+\begin{align*}
+ z=Z_{00}&=\frac{(1-f)(1-t)(1-d)}{2(1+td)}
+          +\frac{f(1+t)(1-d)}{2(1-td)},\\
+ \lambda^2 |Z_{01}|^2&\le L=\lambda^2 f(1-f)\frac{1-d^2}{1-t^2d^2}.
+\end{align*}
+The last inequality is the triangle inequality on the two
+products contributing to $R_{01}$. Define
+\[
+ a=1-hp-\lambda z,\quad b=1-hq-\lambda(1-z),\quad
+ g=1+h+\lambda z,\quad e=1+h+\lambda(1-z).
+\]
+Taking coordinate moduli in the quadratic form gives a lower
+bound by the real comparison matrix
+\[
+ \begin{pmatrix}
+ a&-\sqrt L&0&-\sqrt{sq}\\
+ -\sqrt L&b&-\sqrt{sp}&0\\
+ 0&-\sqrt{sp}&g&-\sqrt L\\
+ -\sqrt{sq}&0&-\sqrt L&e
+ \end{pmatrix}.
+\]
+In order $2,3,1,4$, its leading minors are
+\[
+ b,\quad B=bg-sp,\quad aB-Lg,\quad
+ (ae-sq)B-L(ab+ge+2sr)+L^2,
+\]
+using $\sqrt{pq}=r$.
+
+For reproducibility, substitute $c=X/(1+X)$ and $f=Y/(1+Y)$.
+Write $D=1+X$, $E_j=D^j-X^j$, $B_j=D^j+X^j$ and
+$G=8D^2(1+Y)B_2 E_6 E_{10}$. Multiply minor $i$ by $G^i$.
+The resulting polynomials in $X,Y$ have nonnegative coefficients,
+with at least one positive coefficient each, for
+$h=1,(-1\pm\sqrt5)/4$. The complete integer calculation in
+\texttt{equal.py} uses
+\begin{align*}
+ G(p,q,r)&=8D^2(1+Y)E_2E_{10}(E_3^2,B_3^2,E_6),\\
+ G\lambda z&= X^2 B_2 E_6 E_3(E_2 E_5+Y B_2 B_5),\\
+ G\lambda&=2X^2(1+Y)B_2 E_6 E_{10},\\
+ G^2 L&=4D^4 B_2^2 E_6^3 E_{10} X^4 Y .
+\end{align*}
+Expand the four displayed minors with these substitutions. For
+each coefficient polynomial $P(h)$, of degree at most four,
+check $P(1)\ge0$ and write $4^4 P((-1+\sqrt5)/4)=A+B'\sqrt5$.
+Check $A\ge0$ and $A^2\ge5(B')^2$ for both conjugates.
+There are respectively $38$, $105$, $212$, and $345$ coefficient groups.
+Hence all four leading minors are positive for $X,Y>0$.
+Continuity gives positive semidefiniteness on the remaining
+boundary $c=0$ or $f\in\{0,1\}$.
+\end{proof}

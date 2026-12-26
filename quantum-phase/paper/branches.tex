@@ -1,0 +1,173 @@
+\section{An exact finite classification}\label{sec:branches}
+Let $\mathcal S$ consist of the even lengths $6,8,10,12$
+and the odd lengths $5,7,\ldots,27$. Denote the other lengths
+$n\ge5$ by $\mathcal B$. A signal is called a translation eigenvector
+when shifting all sites by one preserves it up to phase.
+\begin{theorem}\label{th:class}
+For anchor $W_n$ and $n\in\mathcal S$ every optimal signal is a
+translation eigenvector and $D_n=F_{\rm eig}$.
+For $n\in\mathcal B$ no such signal is optimal. In this case put
+\[
+ w=\begin{cases}0& n\text{ even},\\\pi& n\text{ odd},\end{cases}
+ \qquad x_*=(n+kw/4)/2,\qquad
+ \mathcal M=\{\lfloor x_*\rfloor,\lceil x_*\rceil\}.
+\]
+Let $\sigma(m)$ have $m$ consecutive plus signs followed by $n-m$
+minus signs. Then the exact answer is
+\begin{equation}\label{eq:branch}
+ D_n=\max_{m\in\mathcal M}\ 
+ \max_{\substack{d\in[-1,1]^n\\ \sum d_j=w}} \Phi_{\sigma(m)}(d).
+\end{equation}
+Each inner problem is strongly concave and has a unique optimizer.
+All optimal increments occur this way up to cyclic shift and
+simultaneous negation.
+\end{theorem}
+
+\subsection{Below the thresholds}
+At $n=5$ use the diagonal reduction. For a unit-modulus column $x$
+set $q=\operatorname{Re}\langle x,Sx\rangle/n$ and
+$V=\|(S-S^\dagger)x\|^2/(4n)$. In Fourier coordinates these are
+averages of $\cos\phi$ and $\sin^2\phi$ with the same weights.
+At the three available cosines, $V\le3/4+q/2$ follows by substitution
+and averaging. Hence $F/n\le-3q+4\sqrt{3/4+q/2}$, strictly decreasing
+on $[-\cos(\pi/5),1]$. Equality at the optimum forces $x$ to use
+only frequencies $\pm4\pi/5$. The cross frequencies of $|x|^2$
+are distinct, so constant modulus permits only one of the two.
+Maximizing $t$ aligns it with $(S-S^\dagger)x$, giving the same
+frequency. This is the five-site calculation in \cite{rings}.
+
+For the other 15 lengths in $\mathcal S$, the certificate in
+\texttt{comparisons.py} verifies
+\[
+ e_n>\max\{8-8/k,U(k,P)\},\qquad
+ P=\begin{cases}1/4& n=12,25,27,\\1&\text{otherwise}.\end{cases}
+\]
+For the three smaller radii it also checks
+$8n/k-e_n<2k(1/2-2/k)^2$, so \eqref{eq:radius} justifies
+$P=1/4$ for every optimizer. Thus there can be no sign changes.
+The constant-sign result forces the single frequency. In all these
+cases the difference $x_{j+1}-x_{j-1}$ is nonzero and fixes
+$t_j$ uniquely. Every optimal signal is the normalized sum for
+some optimal polar tuple, proving the assertion.
+
+\subsection{Above the thresholds}
+Suppose $n\in\mathcal B$. We use a trial from \cite{rings}. With
+$m$ nearest to $x_*$ take $\sigma=\sigma(m)$ and define
+\[
+ D_j^0=2(\sigma_j+\sigma_{j+1})/k,\qquad
+ \widehat d_j=D_j^0+(w-\textstyle\sum_l D_l^0)/n.
+\]
+Here $\sum D_l^0=4(2m-n)/k$ and the correction has modulus at most
+$4/(kn)$. The quadratic approximation obtained by replacing cosine
+by $1-d^2/2$ and sine by its argument equals
+\[
+ nk+\frac{8(n-s)}k-\frac k2\sum_j(d_j-D_j^0)^2.
+\]
+Since $s=2$, the cosine remainder is nonnegative and the sine
+remainder has magnitude at most one sixth the cubed argument,
+\begin{equation}\label{eq:trial}
+ D_n-nk\ge8-\frac8{nk}-\frac n{12}
+       \left(\frac{8(1+1/n)}k\right)^3 > 8-\frac{70}{k^2}.
+\end{equation}
+The last inequality uses $n/k\le7/6$ and $1+1/n\le15/14$.
+This exceeds $8-8/k$ for $k\ge12$.
+
+For completeness we verify the earlier strict trial comparison
+with $F_{\rm eig}$. For $n<100$ use the rational test below.
+For $n\ge100$, $|n\delta-\omega|>6/7$ by
+$4<n\delta<4n/k$ and $3<\pi<22/7$. The loss
+$nL-F_{\rm eig}$ is at least
+$nk[(6/7)^2/(2n^2)-(6/7)^4/(24n^4)]>0.35$,
+whereas $nL-D_n\le16/k+70/k^2<0.18$. This proves strict
+symmetry breaking. An optimizer cannot have constant signs, nor
+can $s\ge4$. Hence $s=2$.
+
+\paragraph{Rational comparisons.}
+The script bounds $\pi$ between $333/106$ and $355/113$ by the
+alternating series for $16\arctan(1/5)-4\arctan(1/239)$, using
+the tangent addition identity. For $e_n$ use the degree-six
+cosine and degree-seven sine lower polynomials, or degree-eight
+and degree-nine upper polynomials. Evaluate at opposing endpoints
+by monotonicity. At $n=7$ use $L<6.404$ for the local test.
+For the 79 lengths in $\mathcal B$ below 100, pick $m$ using the
+midpoint for $\pi$. For this fixed $m$ compute rational intervals
+for $\widehat d_j$ by enclosing $w$. For the trial use the cosine
+lower polynomial at the largest absolute increment and the sine
+lower polynomial at the smallest absolute half-sum, allowing
+the optimal signs. All absolute arguments are below $1.1$, so
+the remainders and monotonicity apply. Compare to the upper
+polynomials for $F_{\rm eig}$.
+
+\subsection{Only one or two branches}
+It remains to determine which two-run patterns and which total
+phase can maximize. Using \eqref{eq:radius} and \eqref{eq:trial},
+\[
+ |p_j|\le \frac{2+\sqrt{8+35/k}}{k}.
+\]
+Thus $|d_j|<1$ and $\cos d_j>c$, with $c=3/5$ for $k\ge12$
+and $c=9/10$ for $k\ge27$. The same bounds hold for $D_j^0$
+formed from the optimizing signs. Put $A=4/k$ and $g_0=4A^2/3$.
+
+\paragraph{A tangent estimate.}
+At $D^0$ each partial derivative of $\Phi_\sigma$ has modulus at
+most $g_0$. Indeed it is
+\[
+ -k\sin D_j^0+2\sigma_j\cos((D_j^0+D_{j-1}^0)/2)
+                +2\sigma_{j+1}\cos((D_{j+1}^0+D_j^0)/2).
+\]
+At a sign change the difference is at most $2(1-\cos(A/2))$.
+Otherwise, up to a common sign, the derivative is four times the
+difference between an average in $[\cos A,1]$ and $\sin A/A$.
+Integrating cosine on $[0,A]$ gives $1-\sin A/A\le A^2/6$ and
+$\sin A/A-\cos A\le A^2/3$.
+Along the segment to a maximizer, every signed sine is nonnegative.
+This follows at $D^0$ from its definition and at $d$ from optimality,
+and all half-sums are in $[-1,1]$. The Hessian along this segment
+is therefore bounded above in quadratic form by $-ckI$.
+With $R=\|d-D^0\|_2$ we have
+\begin{equation}\label{eq:tangent}
+ \Phi_\sigma(d)\le \Phi_\sigma(D^0)+\sqrt n g_0 R-ckR^2/2 .
+\end{equation}
+
+\paragraph{A common comparison value.}
+When both runs have length at least two,
+\[
+ \Phi_\sigma(D^0)=B_*
+ =k[(n-2)\cos A+2]+4[(n-4)\sin A+4\sin(A/2)].
+\]
+There are two zero increments and four half-magnitude arguments
+of the sine. With a singleton run, two half-magnitude terms are
+replaced by a zero and one full term, decreasing the value.
+The trial with $m$ nearest to $x_*$ has both runs of length at
+least two. In the odd case this follows from
+$n-x_*=(n-k\pi/4)/2>3$ for $n\ge29$.
+
+Let $w'=\sum d_j$, $m$ the number of plus signs, and
+$\rho=|kw'/4-(2m-n)|$. Then $R\ge4\rho/(k\sqrt n)$ by
+Cauchy--Schwarz. Simultaneous negation lets us take $w'\ge0$.
+
+For even lengths the trial attains $B_*$ without correction.
+Thus $R\le2\sqrt n g_0/(ck)$ by \eqref{eq:tangent}, giving
+$\rho\le n g_0/(2c)<2$ already at $n=14$ and decreasing thereafter.
+If $w'\ge2\pi$, then $\rho\ge k(\pi/2-1)>2$ since $s=2$.
+Hence $w'=0$ and $m=n/2$ by integrality.
+
+For odd lengths the trial gives at least
+$B_*-4g_0/k-8(k+4)/(k^2 n)$ by Taylor's theorem. The Hessian
+norm is at most $k+4$ since averaging consecutive coordinates is
+a contraction. If $\rho\ge2$, the upper quadratic in
+\eqref{eq:tangent} decreases for $R\ge8/(k\sqrt n)$, giving
+at most $B_*+8g_0/k-32c/(kn)$. This is strictly smaller, since
+\[
+ 4c>1+4/k+3ng_0/2\qquad(k\ge27).
+\]
+Therefore $\rho<2$. This excludes $w'\ge3\pi$ and gives $w'=\pi$
+and $|m-x_*|<1$, as required.
+
+On the entire box the Hessian is bounded above by
+$-(k/2-4)I$, since $\cos(1)>1/2$. Each indicated branch is thus
+strongly concave. Every branch value is at most the phase optimum,
+since replacing the signed sines by absolute values can only increase it. Conversely the
+preceding argument places every global optimizer in one of these
+branches after rotation and possible negation. This proves
+Theorem~\ref{th:class}. \hfill$\square$

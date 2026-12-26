@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\definecolor{ink}{rgb}{.01,.23,.4}
+\definecolor{oxide}{rgb}{.68,.22,.045}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={Exact Symmetry Thresholds for Coherence Recovery on Qubit Rings},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{\bfseries Exact Symmetry Thresholds for\\ Coherence Recovery on Qubit Rings}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\begin{document}
+\maketitle
+\begin{abstract}
+A logical qubit is stored on a ring. Only a uniformly random neighboring
+pair survives, and the receiver knows which one. The decoder must
+restore the uniform single excitation exactly as the logical zero.
+We determine when a signal of definite lattice momentum can maximize
+the recovered off-diagonal amplitude. For every $n\ge5$, all optimal
+signals have definite momentum below length 14 on even rings and
+below 29 on odd rings. At and above those thresholds none do.
+The full optimum beyond the transition reduces to one strongly
+concave problem on even rings and two on odd rings. A correction
+to the run lengths shows that nearest-integer rounding fails
+infinitely often but on a set of density zero. Integer certificates
+resolve all 9,986 odd lengths from 29 through 19,999, with four such
+exceptions. Separately, we prove the five-site benchmark for every
+translation eigenvector used as the reference, without imposing a
+parity condition or any symmetry on the signal.
+\end{abstract}
+
+\section{Two ways to impose symmetry}
+An encoding has two ordered codewords, a reference $u$ and a
+signal $v$. Suppose the loss process has no preferred site.
+Must some optimal $v$ inherit this symmetry if $u$ does?
+The answer changes between 12 and 14 sites on even rings, and
+between 27 and 29 on odd rings. The symmetry in question is
+invariance of a ray, so an arbitrary phase under translation is
+allowed. Our main result, Theorem~\ref{th:class}, gives the exact
+transition for one specified reference.
+
+A second question reverses the roles. On five sites, could some
+other translation-symmetric reference yield a higher amplitude than
+the vacuum, if the signal can be completely asymmetric?
+Theorem~\ref{th:cyclic} rules this out. The more general problem
+in which neither codeword has any symmetry remains open.
+
+\paragraph{Setting.}
+For orthonormal codewords $u,v$ on $n$ qubits, write
+$S_i=\{i,i+1\}$ with cyclic indices beginning at zero.
+The only noise is loss of the complement of $S_i$.
+Its identity is known to the receiver and independent of the input.
+Each cut may use its own trace-preserving quantum decoder.
+The decoder must send the pair marginal of $u$ to $|0\rangle\langle 0|$.
+Let $P_i$ project onto the support of the pair marginal of $u$,
+and $Q_i=I-P_i$. Define
+\[
+ X_i=\tr_{S_i^c}|u\rangle\langle v|,\qquad
+ \eta_i=\|X_i Q_i\|_1,\qquad
+ H(u)=\max_{\|v\|=1,\ v\perp u}\frac1n\sum_i\eta_i .
+\]
+With the reference decoded exactly as $|0\rangle$, $\eta_i$ is
+the largest modulus of the $01$ entry of the decoded $X_i$
+\cite{rings}. Indeed the decoding isometry maps the support into
+$|0\rangle\otimes E$ by purity. Thus the part $P_i X_i P_i$
+contributes zero. Since $P_iX_i=X_i$, trace norm duality bounds
+what remains, and matching the left and right singular vectors of
+$P_iX_iQ_i$ to $|0,j\rangle,|1,j\rangle$ attains the bound.
+The local contraction formulation is
+\[
+ \eta_i=\max_{A_i=Q_i A_i P_i,\ \|A_i\|\le1}
+       \operatorname{Re}\langle v,A_i u\rangle,\qquad
+ n^2H(u)^2=\max_{(A_i)}\left\|\sum_i A_i u\right\|^2 .
+\]
+Operators are extended by identities. The second equality optimizes
+first over $v$ since every excitation $A_i u$ is orthogonal to $u$.
+On a rank-two cut the polar map may be completed to a unitary
+between the two local subspaces. Excitations on disjoint cuts are
+orthogonal, since acting on a disjoint pair leaves the first
+support unchanged.
+
+\paragraph{Previous results.}
+We take $u=W_n=n^{-1/2}\sum_j |1_j\rangle$, with $1_j$ a single
+excitation at site $j$, through Section~\ref{sec:implementation}.
+Our earlier work \cite{rings} gave the fixed $W_5$ optimum, the
+single-momentum formula, sufficient symmetry-breaking lengths and
+a fourth-order large-ring law. It established two sign changes for
+sufficiently large rings. It did not settle the converse at smaller
+lengths or identify a finite list of exact optimization problems
+for every length. We reproduce the earlier steps we need. Our
+steps include a constructive reduction at every length, a bound
+on changes of sign, a two-candidate theorem, and an arithmetic
+criterion that separates a family of near ties. The finite comparisons above
+the thresholds reuse the earlier trial.
+
+\paragraph{Mathematical context.}
+The parity of a closed chain can affect its optimal spin arrangement
+\cite{politi09}. Competing interactions can favor either of two
+opposite orientations of rotation. The cost of changes between
+them has been studied through variational limits of frustrated chains
+\cite{cicalese15,scilla18} and through changes to the admissible spin
+space \cite{cicalese26}. Eliminating a local spin in a classical
+delta chain gives another related construction \cite{dmitriev19}.
+Our interaction after elimination involves the length of a
+second-neighbor chord, with the coefficient of the first-neighbor
+term depending on ring length. The finite closure equation will
+be essential. We use elementary continued fractions in the argument
+about near ties. Approximation with prescribed parities is an
+established subject \cite{kim24}. The contribution here is the
+connection between the decoder's two competing maxima and a
+one-sided approximation with odd denominator.
+
+\input{onset}
+\input{diagonal}
+\input{five}
+\input{walls}
+\input{branches}
+\section{How to select a run length}
+\input{rounding}
+\input{solver}
+\input{rounding_plot}
+\input{implementation}
+\input{cyclic}
+\input{closing}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

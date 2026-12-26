@@ -1,0 +1,54 @@
+\subsection{Certified branch comparisons}\label{sec:solver}
+The script \texttt{solver.py} encloses each branch optimum without
+a convergence assumption. Write $G=\Phi_{\sigma(m)}$, $G_m=\max G$ as in
+\eqref{eq:branch}. For feasible $d$ with coordinate sum $w$,
+write $P$ for subtraction of the mean. The Hessian of the cosine
+part is at most $-(k/2)I$ on $|d_i|\le1$. The sine terms contribute
+at most $\sum_i(v_i+v_{i-1})^2\le4\|v\|^2$ to the second
+derivative along $v$. Thus $\mu=k/2-4$ suffices and
+\[
+ G(d)\le G_m\le G(d)+\|P\nabla G(d)\|^2/(2\mu).
+\]
+This follows by maximizing the tangent quadratic over mean-zero
+displacements.
+
+Use $R=10^{30}$ and integers $q_i$ to specify the feasible point
+$d_i=(q_i-\bar q)/R+w/n$. Start with $q_i=\lfloor RD_i^0\rfloor$
+and add the floor of the scaled gradient divided by $k$, recentering
+as above. One uses 24 steps below length 100, five for lengths
+100 through 999, and two from 1000 onward. Long runs are compressed at
+their centers. The final repeated coordinates and their immediate
+neighbors are checked for identical signs and values, so the
+weighted final sums equal those for the expanded point.
+
+The following details specify the certificate. Use Machin's identity
+as in Section~\ref{sec:branches}, bracketing each arctangent by
+its first 30 and 31 terms to determine $\lfloor R\pi\rfloor$.
+Floor the scaled increments and adjacent half-sums using this
+integer, with total argument error at most $2/R$. The implementation
+checks that the exact and rounded arguments are in $[-1,1]$.
+For an integer argument $x$ in these units, compute
+$u_0=R$, $u_j=\lfloor x u_{j-1}/(Rj)\rfloor$ through $j=30$.
+Each term differs from $R(x/R)^j/j!$ by at most two units by
+induction. Alternating the odd and even terms gives sine and
+cosine within $40/R$, including argument error and the Taylor
+remainder $1/31!$. Consequently the scaled value has error at
+most $nA$ and each scaled gradient entry $g_i$ has error at most
+$A=40(k+4)$. The upper endpoint includes an additional correction of
+\[
+ \left\lceil
+ \frac{\sum_i(|ng_i-\sum_jg_j|+2nA)^2}{n^2R(k-8)}
+ \right\rceil .
+\]
+This bounds the projected gradient correction above.
+
+All $20{,}016$ branch intervals have width below $10^{-18}$.
+The scan covers even lengths 14 through 100 and all $9{,}986$
+odd lengths 29 through 19,999. The two odd intervals are disjoint
+in every comparison. The larger value disagrees with nearest
+rounding at exactly $35$, $249$, $687$, and $1591$ among these odd lengths.
+For instance $n=35$ gives $x_*\simeq30.45907$ and
+\[
+ 0.001231562266990\le G_{31}-G_{30}\le0.001231562266991.
+\]
+These are mathematical certificates for the phase model.

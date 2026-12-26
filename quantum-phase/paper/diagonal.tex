@@ -1,0 +1,121 @@
+\section{A diagonal reduction at every length}\label{sec:diagonal}
+For $W_n$ put $k=n-2$ and $L=\sqrt{k^2+16}$.
+Write $S$ for the forward shift $(Sx)_i=x_{i+1}$ and write
+$U_i=\left(\begin{smallmatrix}x_i&z_i\\ y_i&t_i\end{smallmatrix}\right)$
+in the ordered input and output bases
+$(|00\rangle,(|10\rangle+|01\rangle)/\sqrt2)$ and
+$((|10\rangle-|01\rangle)/\sqrt2,|11\rangle)$.
+The scaled adjacent-overlap objective is
+\begin{equation}\label{eq:scaled}
+ F(U)=\operatorname{Re}\big[
+ -k\langle x,Sx\rangle+2\langle t,(S-S^\dagger)x\rangle
+ +2\langle y,Sy\rangle-2\langle z,Sz\rangle\big].
+\end{equation}
+To check the factors, write $r=(|10\rangle-|01\rangle)/\sqrt2$,
+$s=(|10\rangle+|01\rangle)/\sqrt2$ on each pair, with left
+endpoint first. The anchor across the cut is a sum of
+$\sqrt{k/n}\,|00\rangle W_k$ and $\sqrt{2/n}\,s|0^k\rangle$.
+Thus
+\[
+ A_i W_n=\sqrt{k/n}\,(x_i r+y_i|11\rangle)W_k+
+       \sqrt{2/n}\,(z_i r+t_i|11\rangle)|0^k\rangle .
+\]
+In the adjacent overlap, the $x,x$ term has $k$ common
+strings each of product weight $-1/(2n)$ before the coefficients.
+The $y,y$ term shares a single triple of weight $1/n$, while the
+$z,z$ term shares one site of weight $-1/n$. The two mixed terms
+$t,x$ and $x,t$ have one string each with weights $1/n,-1/n$.
+Hence $F(U)$ is $2n$ times the sum of real adjacent overlaps,
+as in \cite{rings}. Each excitation has norm one, so
+$nH(W_n)^2=1+\max F(U)/n^2$. Let $D_n$ be the maximum
+of $F$ over diagonal unitaries alone.
+
+\begin{theorem}\label{th:diagonal}
+For every $n\ge6$ and every tuple of local unitaries,
+\[
+ D_n-F(U)\ge \frac1{20}\sum_i|y_i|^2 .
+\]
+Consequently all maximizing unitary tuples are diagonal. In particular
+\[
+ D_n=\max_{\sum d_i\,\equiv\,n\pi\pmod{2\pi}}
+ \sum_i\left[k\cos d_i+4\left|\sin\frac{d_i+d_{i-1}}2\right|\right].
+\]
+\end{theorem}
+
+\begin{proof}
+Write $a_i=|x_i|=|t_i|$, $b_i=|y_i|=|z_i|$, so
+$a_i^2+b_i^2=1$. Write $x_i=a_i\xi_i$, $|\xi_i|=1$ with
+arbitrary phase at zero, and set $\xi_{i+1}/\xi_i=-e^{\mathrm i d_i}$.
+For $w_i=a_i a_{i+1}$ let
+\[
+ G(w)=k\sum_i w_i\cos d_i
+       +2\sum_i|w_i e^{\mathrm i d_i}-w_{i-1}e^{-\mathrm i d_{i-1}}|.
+\]
+Equation~\eqref{eq:scaled} gives
+$F(U)\le G(w)+4\sum_i b_i b_{i+1}$ by optimizing the phase of
+each $t_i$ separately and bounding the last two terms by moduli.
+For $w=\mathbf1$ the bound is attainable with diagonal
+unitaries, proving the formula for $D_n$.
+
+\paragraph{A threshold bound.}
+Let $h=k+4-L>0$ and $g=nL-D_n$.
+For any binary vector $v$, split its cosine terms in halves between
+the neighboring absolute values. When both adjacent entries equal
+one, their local contribution is at most
+$k|\cos p|+4|\sin p|\le L$, where $p=(d_i+d_{i-1})/2$.
+With only one entry present the bound is $k/2+2=(L+h)/2$.
+Two zero entries contribute zero. This proves $g\ge0$ and
+\[
+ G(v)\le L\sum_i v_i+\frac h2\sum_i|v_i-v_{i-1}|
+         -g\,\mathbf1_{\{v=\mathbf1\}} .
+\]
+The last term uses the definition of $D_n$ at the all-ones vector.
+For $s$ uniform on $[0,1]$, take $v_i=\mathbf1_{\{w_i\ge s\}}$.
+Convexity gives $G(w)\le\mathbb E G(v)$. The probability of
+two adjacent entries differing is $|w_i-w_{i-1}|$, and that of
+all entries equaling one is $\min_i w_i$. Hence
+\[
+ G(w)\le L\sum_i w_i+hV-g\min_i w_i,\qquad
+ V=\tfrac12\sum_i |w_i-w_{i-1}| .
+\]
+
+\paragraph{Cost of the off-diagonal entries.}
+Write $M=\sum_i b_i^2$, $T=\tfrac12\sum_i(a_i-a_{i+1})^2$ and
+$B=\tfrac12\sum_i(b_i-b_{i+1})^2$.
+Then $\sum w_i=n-M-T$ and $\sum b_i b_{i+1}=M-B$.
+Since
+$1-w_i=(b_i^2+b_{i+1}^2+(a_i-a_{i+1})^2)/2$,
+\[
+ 1-\min_i w_i\le M/2+T,\qquad
+ V\le T+\tfrac14\sum_i |b_{i-1}^2-b_{i+1}^2|
+ \le T+\sqrt{2MB}.
+\]
+The last step inserts $b_i^2$ and uses Cauchy--Schwarz with
+$\sum_i(b_i+b_{i+1})^2\le4M$.
+Combining the bounds and using $4B-h\sqrt{2MB}\ge-h^2M/8$ gives
+\begin{equation}\label{eq:diagonal-slack}
+ D_n-F(U)\ge
+ (L-4-h^2/8-g/2)M+(L-h-g)T .
+\end{equation}
+
+\paragraph{Uniform constants.}
+Let $\delta=\arctan(4/k)$. Take all increments equal to
+$\omega/n$, with $\omega=2\pi$ for even $n$ and $\omega=\pi$
+for odd $n$. This gives
+\[
+ g\le nL(1-\cos(\delta-\omega/n))
+    \le \frac{L}{2n}(n\delta-\omega)^2 .
+\]
+Here $L<n$. For $n=6$, $n\delta=3\pi/2$ so $g<3/2$.
+For $n\ge7$, $4\le n\delta<11/2$. The lower bound follows
+from $\arctan x\ge x-x^3/3$ and $3k^2\ge8n$. For the upper
+bound use $7\pi/4<11/2$ at $n=7$ and $4n/k\le16/3$ thereafter.
+Thus $|n\delta-\omega|<12/5$ and $g<3$.
+Both $L-4-h^2/8$ and $L-h$ increase with $k\ge4$, since
+$L'=k/L>1/2$ and $0<h<4$.
+At $k=4$ use $L>5.65$, $h<2.35$ and $g<3/2$.
+For $k\ge5$ use the values $L>6.4$, $h<2.6$ at $k=5$
+in the two increasing expressions and $g<3$ throughout.
+In both cases the coefficient of $M$ in
+\eqref{eq:diagonal-slack} exceeds $1/20$ and that of $T$ is positive.
+\end{proof}

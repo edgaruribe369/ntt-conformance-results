@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Exact Symmetry Thresholds for Coherence Recovery on Qubit Rings](../quantum-phase/paper/Symmetry-Thresholds.pdf) · 26 December 2026 · [Source and tests](../quantum-phase/) · [BibTeX](cite/Symmetry-Thresholds.bib) · [RIS](cite/Symmetry-Thresholds.ris)
 - [Coherence on Qubit Rings and the Arithmetic of Phase Closure](../quantum-five/paper/Five-Qubit.pdf) · 26 December 2026 · [Source and tests](../quantum-five/) · [BibTeX](cite/Five-Qubit.bib) · [RIS](cite/Five-Qubit.ris)
 - [Coherence after Correlated Quantum Erasures](../quantum-correlated/paper/Correlated-Erasure.pdf) · 26 December 2026 · [Source and tests](../quantum-correlated/) · [BibTeX](cite/Correlated-Erasure.bib) · [RIS](cite/Correlated-Erasure.ris)
 - [Weak Entanglement after Erasure in Flagged Channel Simulation](../quantum-memory/paper/Memory.pdf) · 26 December 2026 · [Source and tests](../quantum-memory/) · [BibTeX](cite/Memory.bib) · [RIS](cite/Memory.ris)

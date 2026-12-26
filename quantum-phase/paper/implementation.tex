@@ -1,0 +1,104 @@
+\section{From the proof to an encoder}\label{sec:implementation}
+The phase problem produces a concrete signal, and the trace norm
+dual variables specify a physical decoder. Given maximizing increments,
+set $x_0=1$, $x_{i+1}=-x_i\exp(\mathrm i d_i)$, and choose
+$t_i$ as the unit phase of $x_{i+1}-x_{i-1}$, arbitrary at zero.
+For $n\in\mathcal S$ take $d_i=\omega/n$. Otherwise use the
+winning branch of \eqref{eq:branch}. Set
+$N=\|\sum_i A_iW_n\|=n H(W_n)$ and $\Delta_j=x_j-x_{j-1}$.
+The signal is supported on strings with exactly two excitations.
+For distinct sites $a,b$, let $i$ denote the starting site of
+their edge if adjacent, allowing the edge across the cyclic boundary.
+The signal amplitude on the unordered pair is
+\[
+ v_{\{a,b\}}=\frac{1}{N}
+ \left(\frac{\Delta_a+\Delta_b}{\sqrt{2n}}
+       +\mathbf1_{\{a,b\}\ {\rm adjacent}}\sqrt{2/n}\,t_i\right).
+\]
+The term containing $t_i$ is zero when the sites are nonadjacent.
+Indeed the antisymmetric contributions on the two edges touching
+each site have opposite signs. If the sites are adjacent, the two
+formal contributions from their shared edge cancel. Its double
+excitation gives the second term. This proves the formula by
+expanding the normalized sum. It also shows that the phases specify
+the signal using linear storage, even though enumerating all its
+nonzero coordinates can take quadratic time.
+
+On cut $i$ map $|00\rangle,s,r,|11\rangle$ respectively to
+\[
+ |0,0\rangle,\quad |0,1\rangle,\quad
+ \overline{x_i}|1,0\rangle,\quad\overline{t_i}|1,1\rangle .
+\]
+Discard the second output. The map is isometric, restores the anchor
+and realizes the dual coefficient. At an exact optimum each cut
+attains its trace norm, since the sum reaches its upper bound.
+For an approximate witness, the norm of the sum divided by $n$
+is a lower bound on the mean optimized amplitude. The certificates
+in Section~\ref{sec:solver} concern the exact branch values.
+
+\paragraph{Worked example.}
+At $n=35$, $k=33$ and $x_*\simeq30.45907$. The correct sign
+lengths are 31 and 4. Use 31 plus signs followed by four minus
+signs, form $D^0$, and add $(\pi-108/33)/35$ to each increment
+before refining. For the winning branch,
+$G_{31}-nk\simeq7.966285248856815$. Thus
+\[
+ H(W_{35})=\sqrt{(2-2/35+(G_{31}-nk)/35^2)/35}
+          \simeq0.23600001410.
+\]
+The nearest-integer choice produces a very small loss. Its importance
+is that the asymptotic rounding rule cannot certify the exact optimum.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$n$ & Best eigenvector & Optimal amplitude & Positive run length\\
+\midrule
+12 & 0.39668989811 & 0.39668989811 & constant\\
+14 & 0.36802812511 & 0.36810889814 & 7\\
+27 & 0.26783522410 & 0.26783522410 & constant\\
+29 & 0.25867631796 & 0.25867684352 & 25\\
+35 & 0.23599672937 & 0.23600001410 & 31\\
+\bottomrule
+\end{tabular}
+\end{center}
+The positive run is specified after choosing $w\ge0$. The numerical
+columns are rounded. At $n=29$ the gain is about $5.26\,10^{-7}$
+in amplitude. Distinguishing it in an experiment would require
+correspondingly small total uncertainty. No such experiment is
+claimed.
+
+\subsection{A correlation that measures the objective}
+For an operational check, entangle a retained qubit $R$ with
+the encoded system in the state
+$(|0\rangle_R u+|1\rangle_R v)/\sqrt2$.
+On each trial choose the surviving pair uniformly, decode with its
+specified isometry, and measure Pauli $X$ on $R$ and on the decoded
+qubit. Record the product $Y\in\{-1,1\}$. Write $\mathcal D_i$
+for this decoder. The off-diagonal block in $R$ is
+$\mathcal D_i(X_i)/2$ and is supported on $|0\rangle$ on the left.
+Consequently
+\[
+ \mathbb E[Y\mid i]=\operatorname{Re}\tr[X\mathcal D_i(X_i)]
+ =\operatorname{Re}\langle v,A_i u\rangle .
+\]
+The average over pairs measures the achieved amplitude for phase-aligned
+maps. The test needs the reference to be decoded exactly. It does
+not establish that property by itself, nor certify the populations
+of the decoded signal.
+
+Consider two ideal encoders with a positive difference $\Delta$
+between their means. With $N_s$ independent trials per encoder,
+the chance of ranking them incorrectly is at most
+$4\exp(-N_s\Delta^2/8)$. Indeed the centered log moment generating
+function of $Y$ has value and derivative zero at the origin, and
+its second derivative is a tilted variance at most one. Integration
+bounds it by $t^2/2$ at argument $t$. Applying the exponential
+Markov inequality with $t=\pm\Delta/2$ to the two sample means and
+taking a union bound proves the claim. For a bound of $0.05$, the
+sufficient count $8\log(80)/\Delta^2$ rounded up is about
+$5.4\times10^9$ per encoder at $n=14$ and $1.27\times10^{14}$ at
+$n=29$, comparing the two columns of the table. These conservative
+counts apply to this direct test under ideal preparation and readout.
+Smaller sample sizes could suffice. Hardware errors would require
+a separate analysis.
