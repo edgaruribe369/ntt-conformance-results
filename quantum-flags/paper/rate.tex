@@ -1,0 +1,110 @@
+\subsection{A uniform finite-length rate and a sharp weak-signal ceiling}
+
+Write $g_c(\epsilon)$ for the limit in Theorem~\ref{th:weakcount},
+including $g_c(0)=0$. The next estimate allows the budget and the
+entire count distribution to change with $M$.
+
+\begin{theorem}[Uniform approximation]\label{th:flagrate}
+For each fixed $c>0$ and fixed finite profile as above,
+\[
+ \sup_{0\le\epsilon\le1}
+ \left|\sup_p G_\epsilon-g_c(\epsilon)\right|=O(M^{-1/2}).
+\]
+The implicit constant may depend on $c$ and the profile.
+\end{theorem}
+\begin{proof}
+Fix a label word $J$ and take expectations over the fair signs for
+now. Put $h=\max_j r_j$, $S=\sum_i r_{J_i}Y_i$ and
+$\sigma^2=\sum_i r_{J_i}^2$. Then $h=O(M^{-1/2})$ and
+$\sigma^2\le c^2\max_j a_j^2$. For $h\le1/2$, Taylor expansion gives
+\[
+ |\log L-S+\sigma^2/2|\le C\sum_i r_{J_i}^3\le Ch\sigma^2 .
+\]
+Let $W_2$ be the minimum root mean square difference over couplings,
+and let $Z$ be standard normal. For $\sigma>0$ the variables
+$r_{J_i}Y_i/\sigma$ are independent, centered, with finite fourth
+moments and total variance one. Rio's bound
+\cite[Theorem~4.1, $r=2$]{rio2009}, also stated in
+\cite[Theorem~1]{bobkov2013}, yields
+\[
+ W_2(S,\sigma Z)^2\le
+ C\sigma^{-2}\sum_i r_{J_i}^4\le Ch^2 .
+\]
+For $\sigma=0$ both variables vanish. By the triangle inequality we
+can couple $\log L$ and $\log L'=\sigma Z-\sigma^2/2$ with root mean
+square difference $O(h)$. Both second moments of the likelihoods are
+at most $\exp(\sigma^2)$, since $\E L^2=\prod_i(1+r_{J_i}^2)$ and
+$\E (L')^2=\exp(\sigma^2)$. Cauchy--Schwarz applied to
+$|L-L'|\le(L+L')|\log L-\log L'|$ gives $\E|L-L'|=O(h)$ uniformly
+in the word and its length.
+
+For any nonnegative likelihood $X$ of mean one, the best power at
+size $y$ equals $\inf_{\lambda\ge0}\{\lambda y+\E(X-\lambda)_+\}$.
+Indeed the expression bounds the power of every test of that size,
+and thresholding at a quantile with randomized ties achieves the
+bound, with endpoints obtained by limits. The positive part is
+$1$-Lipschitz, so replacing $L$ by $L'$ changes this power by $O(h)$
+simultaneously at all sizes. The power of $L'$ is $B^{\rm G}_\sigma(y)$.
+
+Now average over $J$. With $b=c\sqrt{m/M}>0$, independence gives
+\[
+ \E_J|\sigma-b|
+ \le\frac{\sqrt{\E_J(\sigma^2-b^2)^2}}{b}
+ =\frac{c}{\sqrt M}\sqrt{\operatorname{Var}_w(a_j^2)} .
+\]
+Gaussian power is $\phi(0)$-Lipschitz in its shift. Thus
+$\sup_{m,y}|B_m(y)-B^{\rm G}_b(y)|=O(M^{-1/2})$, with $b$ evaluated
+at each $m$. This bound survives maximizing after subtracting $ty$
+for every $t\ge0$, averaging under $p$, and minimizing over $q$.
+Subtracting the two distances costs at most twice the error.
+
+The Gaussian upper bound in Theorem~\ref{th:weakcount} holds on
+every count grid. For its lower bound at positive budget take
+$m_L=\lceil M(2u/(3c))^2\rceil$, distinct from $M$ for $M\ge2$.
+The shift changes by at most $c/\sqrt M$. The same Lipschitz estimate
+controls both terms of the two-count comparison independently of the
+transfer ratios. At zero budget the statement is exact.
+\end{proof}
+
+\paragraph{Corollary (sharp ceiling).}
+Over all fixed strengths and all budgets the weak-signal limit satisfies
+\[
+ \sup_{c>0,\ 0\le\epsilon\le1}g_c(\epsilon)
+ =1-\Phi\bigl(3\Phi^{-1}(2/3)\bigr)
+ =0.09814707954\ldots .
+\]
+\begin{proof}
+For fixed $c$ the gain is nondecreasing in the budget and saturates
+at $A(s)$. Canceling $\Phi(s)$ from $A(s)=B(s)$ gives
+\[
+ 3\Phi(s/3)-1=2\Phi(c/2)-\Phi(c-s).
+\]
+For $0<s<c/2$ the right side increases strictly with $c$ at fixed
+$s$, since its derivative is $\phi(c/2)-\phi(c-s)>0$. It is less
+than one. As $A-B$ increases strictly in $s$, the root increases with
+$c$ and is bounded above by $s_\infty=3\Phi^{-1}(2/3)$. Sending
+$c$ to infinity in the equation forces $s\to s_\infty$. Hence
+$A(s)\to1-\Phi(s_\infty)$. The supremum is approached by the
+two-count laws of Theorem~\ref{th:weakcount} at full budget.
+\end{proof}
+
+The order of limits matters. Here $M$ tends to infinity at each
+fixed $c$, then $c$ increases. A fixed nonzero physical bias falls
+outside that regime. For a numerical check, bisect the last equation
+on $[0,c/2]$ and substitute the root into $E(s,s)$ and $A(s)$.
+The finite rows use 160 bisections at 55 decimal digits and are
+rounded estimates. The last row uses
+$e_*\to1-\exp(-4s_\infty^2/9)$.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$c$ & $s$ & $e_*$ & Saturated gain\\
+\midrule
+1 & 0.37053740 & 0.04144592 & 0.00293910\\
+2 & 0.71274762 & 0.16035672 & 0.01969363\\
+4 & 1.17450446 & 0.45043767 & 0.07695663\\
+8 & 1.29200769 & 0.52379362 & 0.09811390\\
+$\infty$ & 1.29218190 & 0.52388889 & 0.09814708\\
+\bottomrule
+\end{tabular}
+\end{center}

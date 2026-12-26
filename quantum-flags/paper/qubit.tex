@@ -1,0 +1,117 @@
+\subsection{All qubit-to-qubit branches}\label{sec:allqubits}
+
+A qubit channel can translate the center of the Bloch ball. Such
+translations can only reduce the benefit of changing the flag law.
+This extends the example's optimality beyond Pauli noise. Complete positivity of the unital part is known \cite[Lemma~IV.3]{kimmel}. We use a Bell measurement to relate the errors before and after centering.
+
+\begin{theorem}\label{th:allqubits}
+Suppose each branch has a qubit input and a qubit output. Write
+$H_i=\Phi_i(I/2)-I/2$ and
+$\Psi_i(X)=\Phi_i(X)-(\tr X)H_i$. Then $\Psi_i$ is a unital channel.
+For every fixed simulator law $q$,
+\[
+ D_{\Phi}(q)\ge D_{\Psi}(q),\qquad D_{\Phi}(p)=D_{\Psi}(p).
+\]
+The matched error is the average of the matched branch errors.
+For prescribed $p$ the maximal gain is exactly the fixed-law Weyl
+answer at $K=4$, and the maximal two-sided margin is half that gain.
+Over flag laws the largest gain and the largest
+two-sided margin are respectively
+\[
+ \min\{\epsilon/2,1/8\},\qquad \min\{\epsilon/4,1/16\}.
+\]
+\end{theorem}
+
+\begin{proof}
+We give the details of the qubit normal form
+\cite{rsw2002,choili2023} to keep track of the common input probe.
+Suppress the branch index. On Bloch vectors $\Phi$ acts by a real
+affine map $x\mapsto Tx+h$, and $\Psi$ retains just $T$. Use the
+singular value decomposition to write
+$T=R\,\operatorname{diag}(t_1,t_2,t_3)S$ with $R,S$ rotations,
+absorbing any reflections into the signs of the diagonal entries.
+A rotation through angle $\theta$ around a unit vector $n$ acts by
+conjugation with $\exp(-\mathrm{i}\theta n\cdot\sigma/2)$, by the
+Pauli multiplication rule. Thus for unitaries $U,V$ implementing
+$S,R$ we have
+\[
+ \Psi(X)=\sum_{s=0}^3\lambda_s W_s X W_s^\dagger,\qquad
+ W_s=V\sigma_s U,\qquad \sigma_0=I,
+\]
+where $\sigma_1,\sigma_2,\sigma_3$ are the Pauli matrices. Indeed,
+conjugation by $\sigma_j$ fixes coordinate $j$ and negates the other
+two. Solving these linear equations gives
+\[
+ 4\lambda_0=1+t_1+t_2+t_3,\qquad
+ 4\lambda_j=1+2t_j-(t_1+t_2+t_3)\quad(1\le j\le3).
+\]
+These real coefficients sum to one. To see positivity, send half of
+$|\Omega\rangle=(|00\rangle+|11\rangle)/\sqrt2$ through $\Phi$.
+In the orthonormal basis $|w_s\rangle=(W_s\otimes I)|\Omega\rangle$
+the output is
+\[
+ \sum_s\lambda_s|w_s\rangle\langle w_s|+H\otimes I/2 .
+\]
+The second term has zero diagonal since every $|w_s\rangle$ is
+maximally entangled and $\tr H=0$. Hence the $\lambda_s$ are
+measurement probabilities. This proves complete positivity of $\Psi$.
+
+The same Bell input works for every branch. After reading $i$,
+measure in that branch's basis. Every replacement state
+$\omega_i\otimes I/2$ gives probability $1/4$ per outcome. Therefore
+\[
+ D_\Phi(q)\ \ge\ \tfrac12\sum_{i,s}|p_i\lambda_{is}-q_i/4|
+ \ =\ D_\Psi(q).
+\]
+For the equality, the same measurement lower bounds $D_\Psi(q)$.
+The uniform mixture of the four $W_s$ in each branch maps every
+state to $I/2$, so this replacement gives the matching upper bound
+by the triangle inequality. At $q=p$ choose
+$\omega_i=\Phi_i(I/2)$. The translation terms cancel exactly in
+the channel difference, giving equality for $\Phi$ too.
+
+The matched formula is additive over the flags and applies also to a
+single branch. Minimizing over feasible $q$ gives
+$G_\epsilon(\Phi)\le G_\epsilon(\Psi)$. The rows of $\Psi$ enter
+exactly as in \eqref{eq:weyl}, and all such rows are realized by
+Pauli channels. This proves the gain assertions. The matched average
+identity gives $2m(A,B)\le G_\epsilon(B)-G_\epsilon(A)$ as in
+Theorem~\ref{th:margin}. For fixed $p$ and positive maximal gain,
+take the attaining rows for $B$ from the fixed-law construction.
+Each is uniform on one, two or three errors, so each $b_i\ge1/4$.
+Half the gain is at most $1/16$. Thus the same construction of $A$
+as in Theorem~\ref{th:margin} attains that half for this $p$.
+Identical devices suffice at zero gain.
+\end{proof}
+
+The fixed-$q$ lower bound is also exact whenever
+$q_i\ge 2p_i\|H_i\|_{\rm op}$ for every branch. Indeed,
+$\omega_i=I/2+(p_i/q_i)H_i$ is then a state and cancels the
+translation. If $q_i=0$ the condition forces $H_i=0$ and the state
+is immaterial. Only branches losing probability can fail this test.
+
+\paragraph{A strict separation that survives optimizing the law.}
+In the Bell basis write $|P\rangle=(P\otimes I)|\Omega\rangle$ for $P=I,X,Y,Z$. Let $p=(1/3,2/3)$. Use a first branch with centered Pauli weights $(1/2,3/10,1/10,1/10)$ and $H=3Z/10$, and a unital second branch uniform on three Pauli operations. The first branch is physical. The normalized Choi matrix has those weights on its diagonal and couples $(I,Z)$ and $(X,Y)$ with magnitude $3/20$. The two determinants are $11/400$ and $3/400$, both positive, and the added term has zero partial trace over the output.
+
+The centered optimum is $D_1(\Psi)=13/60$. Indeed for $q=q_1$ the positive excess in \eqref{eq:weyl} has slopes $-1,-1/4,1/4,1/2,3/4$ on the intervals cut by $1/9,2/15,2/5,2/3$. Its minimum at $2/15$ is $1/5+1/60$.
+
+For the translated device, send half a Bell pair and take the first-branch acceptance effect
+\[
+ T=|v\rangle\langle v|+|X\rangle\langle X|
+       +(1-1/\sqrt{17})|Y\rangle\langle Y|,\quad
+ |v\rangle=\cos\theta|I\rangle+\sin\theta|Z\rangle,
+\]
+where $\cos(2\theta)=4/\sqrt{17}$ and $\sin(2\theta)=1/\sqrt{17}$.
+In the second branch accept the three supported Bell states. On a replacement $\omega\otimes I/2$ the first test accepts with probability
+$[3+(\tr(\omega Z)-1)/\sqrt{17}]/4\le3/4$ and the second with probability $3/4$. This controls every simulated flag law with one test. On the actual first branch the probability is
+\[
+ 3/10+(1/5)\cos(2\theta)+(3/20)\sin(2\theta)
+ +3/10+(1-1/\sqrt{17})/10
+ =7/10+\sqrt{17}/20.
+\]
+On the second it is one. Subtracting $3/4$ from their weighted average gives
+\[
+ D_1(\Phi)\ \ge\ \frac{9+\sqrt{17}}{60}\ >\ \frac{13}{60}.
+\]
+Thus erasing a translation can change the optimized distance even though it leaves the matched comparison unchanged. The inequality is a witness, with no assertion that the test is optimal.
+

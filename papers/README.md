@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [How Much Can Reweighting a Public Flag Change Quantum Channel Privacy?](../quantum-flags/paper/Public-Flags.pdf) · 26 December 2026 · [Source and tests](../quantum-flags/) · [BibTeX](cite/Public-Flags.bib) · [RIS](cite/Public-Flags.ris)
 - [Arithmetic Resonance and the Limits of Moment Matching in Repeated Qubit Measurements](../quantum-resonance/paper/Arithmetic-Resonance.pdf) · 26 December 2026 · [Source and tests](../quantum-resonance/) · [BibTeX](cite/Arithmetic-Resonance.bib) · [RIS](cite/Arithmetic-Resonance.ris)
 - [The Last Privacy Reversal in Repeated Qubit Measurements](../quantum-cutoff/paper/Last-Reversal.pdf) · 26 December 2026 · [Source and tests](../quantum-cutoff/) · [BibTeX](cite/Last-Reversal.bib) · [RIS](cite/Last-Reversal.ris)
 - [An Arithmetic Law for Privacy Reversals in Repeated Qubit Measurements](../quantum-parity/paper/Parity-Windows.pdf) · 26 December 2026 · [Source and tests](../quantum-parity/) · [BibTeX](cite/Parity-Windows.bib) · [RIS](cite/Parity-Windows.ris)

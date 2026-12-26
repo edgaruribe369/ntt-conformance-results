@@ -1,0 +1,184 @@
+\section{How much does a recorded measurement count matter?}\label{sec:weak}
+Take a qubit measurement with effects $w_j(I\pm r_j\sigma_j)/2$ for a
+finite label law $w$, traceless Hermitian unitaries $\sigma_j$, and
+$0\le r_j\le1$. A public count $m$ between one and $M$ specifies how
+many qubits to measure on an $M$-qubit input. We apply the product measurement on the first $m$ qubits with independent, identically distributed labels and no adaptive choices.
+The unused qubits are discarded. The count is independent of the input
+and labels. The count, labels and signs are all reported. Only the count distribution of the replacement is constrained.
+
+For each $m$, let $B_m(y)$ be the average over label words of the power
+obtained by selecting the highest likelihoods up to fair sign probability
+$y$, with fractional boundary selection. The likelihood for word $J$ and
+fair signs $Y$ is $L=\prod_{i=1}^m(1+r_{J_i}Y_i)$. The common-size
+identity of \cite{resonance}, with branch multiplier $t$, gives
+\[
+ C_m(t)=\max_{0\le y\le1}\{B_m(y)-ty\},\qquad
+ D_\epsilon=\min_{\TV(p,q)\le\epsilon}
+      \sum_{m:p_m>0}p_m C_m(q_m/p_m).
+\]
+\input{count_proof}
+
+\begin{theorem}[Finite count envelope]\label{th:finitecount}
+For $M\ge2$, the largest gain over count laws and measurements is
+\[
+ \min(\epsilon,1/2)(1/2-2^{-M}).
+\]
+It is attained by projective measurements with equal probabilities on
+lengths one and $M$.
+\end{theorem}
+\begin{proof}
+At $t=1$, some maximizing $y$ lies in $[2^{-m},1/2]$. The first
+increment is nonnegative by the unit mean of every row. At most half
+the likelihoods per word exceed one, since
+$L(Y)L(-Y)=\prod_i(1-r_{J_i}^2)\le1$. This proves the assertion by
+linearity between consecutive ranks. Evaluating at these matched
+maximizers, recipients save at most $e/2$ and donors lose at least
+$2^{-M}e$, where $e=\TV(p,q)$. Recipients also save at most $e(1-e)$.
+Indeed at maximizing size $y$ the saving is bounded by both
+$(q_m-p_m)y$ and $p_m(1-y)$, hence by
+$(q_m-p_m)-(q_m-p_m)^2/q_m$. Sum and use Cauchy--Schwarz.
+The bound $\min(e/2,e(1-e))-2^{-M}e$ increases to $e=1/2$ and
+decreases thereafter. With one label and $r=1$ we have
+$C_m(t)=(1-2^{-m}t)_+$. Moving mass $\min(\epsilon,1/2)$ from $M$ to
+one realizes the claimed gain.
+\end{proof}
+
+For any fixed single bias $0<r<1$ and $0<\epsilon\le r/(1+r)$, the
+gain can still approach $\epsilon/2$. Use probabilities
+$1-\epsilon,\epsilon$ at one and $M$ and move all the long mass.
+The short branch saves $\epsilon/2$ since
+$C_1(t)=(1+r-t)_+/2$ for $t\ge1$. The donor loses
+$\epsilon(1-C_M(1))$, bounded by
+$\epsilon[(\sqrt{1+r}+\sqrt{1-r})/2]^M$
+using $\min(1,L)\le\sqrt L$ and independence.
+
+\input{three}
+
+\subsection{The extremal law at weak strength}
+Now fix a nonnegative profile $a_j$ with $\sum_j w_j a_j^2=1$, and
+use the same physical biases $r_j=ca_j/\sqrt M$ at every length for a
+fixed $c>0$, starting with $M\ge c^2\max_j a_j^2$. Let $\Phi,\phi$ denote the standard normal distribution
+function and density. Define
+\[
+ A(u)=3\Phi(u/3)-1-\Phi(u),\qquad
+ B(v)=2\Phi(c/2)-\Phi(c-v)-\Phi(v).
+\]
+Let $s\in(0,c/2)$ solve $A(s)=B(s)$. Write
+\[
+ E(u,v)=\left[\frac1{\exp(4u^2/9)-1}
+ +\frac1{1-\exp(cv-c^2/2)}\right]^{-1},\qquad e_*=E(s,s).
+\]
+For $\epsilon\ge e_*$ put $u=v=s$. For $0<\epsilon<e_*$ choose
+$0<u<s<v<c/2$ by $A(u)=B(v)$ and $E(u,v)=\epsilon$.
+These choices are unique. Indeed $A$ increases from zero, $B$ decreases
+to zero, and $E$ increases continuously from zero to $e_*$ along
+the equal-value curve as $u$ increases.
+
+\begin{theorem}[Two lengths suffice in the weak limit]\label{th:weakcount}
+For $0<\epsilon\le1$,
+\[
+ \lim_{M\to\infty}\sup_p G_\epsilon
+ = A(u)+\epsilon[\Phi(v)-\Phi(u)].
+\]
+An asymptotically extremal law has long length $M$ and short length
+$m_L$ with
+\[
+ \frac{m_L}{M}\longrightarrow\left(\frac{2u}{3c}\right)^2,
+ \qquad p_L=\frac{\min(\epsilon,e_*)}{\exp(4u^2/9)-1}.
+\]
+For zero budget the gain is zero.
+\end{theorem}
+\begin{proof}
+Put $b=c\sqrt{m/M}$. Uniformly over $1\le m\le M$ and $0\le y\le1$,
+$B_m(y)$ differs by $o(1)$ from the Gaussian power \cite{drs}
+$B_b^{\rm G}(y)=\Phi(b-z)$ at $y=\Phi(-z)$, with endpoints by
+continuity. To see this take a subsequence with $b$ convergent.
+When its limit is zero,
+$\E (L-1)^2=(1+c^2/M)^m-1\to0$ under the joint fair law, which
+suffices by Cauchy--Schwarz. Otherwise $m\to\infty$ and we may couple
+all label words as prefixes of an iid sequence. Almost surely their
+empirical second moment tends to one. Given these labels the expansion
+\[
+ \log L=\sum_i r_{J_i}Y_i-\tfrac12\sum_i r_{J_i}^2+O(M^{-1/2})
+\]
+and the bounded triangular-array central limit theorem give the normal
+limit of mean $-b_0^2/2$ and variance $b_0^2$, where $b_0=\lim b$.
+Conditional second moments of $L$ are bounded by $\exp(c^2\max_j a_j^2)$.
+Thus for each interior $y$ the fair quantile converges by continuity
+and strict increase of the limiting distribution, and the selected
+first moment converges by uniform integrability. Boundary randomization
+does not affect the limit because the limiting law is atomless.
+Exponential tilting of the limiting normal gives $\Phi(b_0-z)$.
+Average over the words by bounded convergence. Monotonicity in $y$
+and continuity of the limit upgrade convergence to uniformity by a
+finite grid including the endpoints. This subsequence argument proves
+the assertion. The same uniform error bounds every $C_m(t)$ regardless
+of $t$, and therefore each optimized distance regardless of the count law.
+
+In the Gaussian problem the matched maximizing threshold is $b/2$.
+Using threshold $z$ instead loses
+\[
+ R_b(z)=2\Phi(b/2)-\Phi(b-z)-\Phi(z).
+\]
+Clamp $b/2$ to the interval $[u,v]$ for every branch. For $0\le b\le2u$
+the derivative $\partial_b R_b(u)=\phi(b/2)-\phi(b-u)$ changes from
+positive to negative at $2u/3$, giving maximum $A(u)$. For
+$2v\le b\le c$ the analogous derivative is nonnegative, giving maximum
+$B(v)$ at $c$. The intervening loss is zero. The change in expected
+test size from reweighting is at most $\epsilon[\Phi(v)-\Phi(u)]$
+by the total variation constraint. Evaluating these feasible tests at
+any simulated count law proves the upper bound.
+
+For the converse choose the displayed two lengths and transfer
+$e=\min(\epsilon,e_*)$ from the long to the short count. The definition
+of $E$ implies
+\[
+ p_L=\frac{e}{\exp(4u^2/9)-1},\qquad
+ 1-p_L=\frac{e}{1-\exp(cv-c^2/2)}.
+\]
+Both probabilities are positive and the long one exceeds $e$.
+The Gaussian power derivative in $y$ is $\exp(bz-b^2/2)$.
+At $b=2u/3,z=u$ and $b=c,z=v$ it equals the respective ratios
+$1+e/p_L$ and $1-e/(1-p_L)$. Thus the proposed sizes maximize the
+two reweighted objectives. Both regrets equal $A(u)$ and the transfer
+uses the full size-range penalty, since either $e=\epsilon$ or $u=v$.
+Rounding the short length affects $b$ by $o(1)$. The uniform reduction
+now proves equality.
+\end{proof}
+
+\paragraph{Worked example and finite checks.}
+For $c=2$ the saturation budget is about $0.16035672$. At
+$\epsilon=0.1$ we obtain $u\simeq0.55049660$, $v\simeq0.80247624$,
+$m_L/M\to0.03367183$ and $p_L\simeq0.69358237$.
+Moving mass $0.1$ to the short count gives limiting gain $0.01736456$.
+The shorter branch remains a positive fraction of the longest one,
+unlike the projective extremizer.
+
+For the single-label profile $a_1=1$ the table gives numerical
+lower and upper estimates for the finite supremum over all count laws.
+The lower estimate evaluates the two-length transfer, with $m_L$
+rounded to the nearest integer. For the upper estimate, in every
+branch clamp a finite matched maximizing size to
+$[\Phi(-v),\Phi(-u)]$. The largest resulting loss among all $M$
+lengths plus $\epsilon[\Phi(v)-\Phi(u)]$ bounds the gain by the
+same feasible-test argument.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$M$ & $m_L$ & Lower estimate & Upper estimate\\
+\midrule
+400 & 13 & .01599145 & .02888612\\
+1600 & 54 & .01816374 & .01875191\\
+6400 & 215 & .01726911 & .01768811\\
+25600 & 862 & .01739935 & .01744851\\
+102400 & 3448 & .01737094 & .01738399\\
+\bottomrule
+\end{tabular}
+\end{center}
+The code \texttt{weak.py} uses binomial survival probabilities at
+success parameters $1/2$ and $(1+c/\sqrt M)/2$ with randomized
+boundary selection. These are floating-point evaluations, without
+outward rounding. The two estimates bound the finite objective in
+exact arithmetic. They need not straddle its limit. The same script
+checks the projective construction by exact rational optimization on
+the grid of budgets $i/64$, $0\le i\le64$, for $2\le M\le12$.

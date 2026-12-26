@@ -1,0 +1,139 @@
+\section{An exact four-qubit phase diagram}
+Let the true count be three with probability $p$, otherwise four. Here $q_3,q_4$ denote test sizes rather than simulated probabilities. Compare
+$A$ with label probabilities $(1/2,1/2)$ and biases $(4,12)/15$,
+and $B$ with probabilities $(4/5,1/5)$ and biases
+$(4\sqrt3,4\sqrt{13})/15$. Each has second and fourth bias moments
+$16/45$ and $10496/50625$, respectively. The replacement may report
+three with probability $p+t$ where $|t|\le\epsilon$ and $0\le p+t\le 1$.
+
+For either device, let $u_j,v_j$ be the slopes of its conditional
+advantage curves $f_3,f_4$ on $((j-1)/16,j/16)$, $1\le j\le16$.
+Duplicate the three-use likelihoods. At transfer $t$ the optimized
+distance is
+\[
+ C(t)=\frac1{16}\sum_{j=1}^{16}
+   \left[(pu_j-t)_+ + ((1-p)v_j+t)_+\right].
+\]
+Indeed the objectives in the two test sizes are $p f_3(q_3)-t q_3$
+and $(1-p)f_4(q_4)+tq_4$. Both start at zero and have nonincreasing
+slopes, so maxima sum their positive increments.
+Write $M_i=C_i(0)$ for the matched distance of device $i$.
+
+The following constants suffice. Define
+\[
+ a=u^A_5=u^A_6,\quad b=-v^A_5,\quad c=-v^A_6,\quad
+ d=u^B_6,\quad e=-v^B_6,\qquad
+ h_m=16(\max f_m^B-\max f_m^A).
+\]
+The exact certificate \texttt{count\_budget.py} enumerates every word
+and sign string. For each word the $j$th slope contribution is its
+probability multiplied by the excess of the $j$th largest likelihood over one.
+All operations use rational coefficients in the basis
+$1,\sqrt3,\sqrt{13},\sqrt{39}$. Integer square roots bound each
+radical between consecutive multiples of $10^{-45}$. Every nonzero
+sign needed for sorting and comparison is checked by disjoint rational
+bounds, and ties use identical coefficients. The resulting values are
+\[
+\begin{aligned}
+ a&=88/3375,& b&=5347/50625,& c&=14987/50625,\\
+ d&\approx .193119459,& e&\approx .379563434,\\
+ h_3&\approx .013559236,& h_4&\approx .059886304.
+\end{aligned}
+\]
+All slopes are strictly positive up to and including index six for both
+three-use curves, index four for $v^A$ and index five for $v^B$.
+Subsequent slopes are strictly negative.
+
+Put
+\[
+ x=\min(pa,(1-p)b),\quad y=\min(pa,(1-p)c),\quad
+ z=\min(pd,(1-p)e).
+\]
+Then $0\le x\le y\le z$ and for every $p,\epsilon\in[0,1]$,
+\[
+ D_A=M_A-\frac{\min(x,\epsilon)+\min(y,\epsilon)}{16},
+ \qquad D_B=M_B-\frac{\min(z,\epsilon)}{16}.
+\]
+To prove this, a negative $t$ cannot improve the cost because at zero
+the left derivative is negative for $0<p<1$. In any cell where the
+slopes agree in sign, their two positive parts together cannot decrease.
+In a cell with $u_j>0>v_j$ the saving before division by 16 is bounded
+above by $\min(t,pu_j,-(1-p)v_j)$, with equality up to
+$t=\max(pu_j,-(1-p)v_j)$. For $A$ choose $t=\min(y,\epsilon)$.
+This is at most $pa$, so both discordant cells attain their bounds.
+All earlier and later cells have unchanged cost by monotonicity.
+For $B$ choose $t=\min(z,\epsilon)$ and the same reasoning applies to
+its single discordant cell. These transfers are feasible because
+$b,c,e<1$. At $p=0,1$ no transfer can improve on the single realized
+count, as follows directly from the formula for $C$.
+
+\paragraph{Equal count probabilities.}
+At $p=1/2$, $M_A=373583/810000$, $M_B\approx .463508753376$.
+Savings start at slopes $1/8$ and $1/16$, respectively.
+Device $A$ saturates at $a/2=44/3375$, with all optimal transfers
+in $[a/2,\min(\epsilon,b/2)]$ thereafter. Device $B$ saturates at
+$d/2\approx .096559729403$, with unique transfer $d/2$ thereafter.
+Before saturation each takes $t=\epsilon$. These claims follow by
+following the slopes through the next break, using $u_4^A=2518/3375>b$ and $u_5^B=u_6^B=d$. In particular $u_5^A=u_6^A$
+drops the optimal three-use size by two grid steps at once. For $B$ the
+same drop passes through $5/16$.
+At $p=1/2$, put $\delta=\min(\epsilon,1/2)$. Minimizing over $|t|\le\delta$ gives the test formulation
+\[
+ D_\epsilon=\max_{0\le q_3,q_4\le1}
+ \left\{\tfrac12(f_3(q_3)+f_4(q_4))-\delta|q_3-q_4|\right\}.
+\]
+Indeed the minimization and maximization commute by finite minimax. Mix the two endpoint transfers and the grid pairs of sizes. A mixture of sizes is weakly dominated by the mean sizes by concavity, and arbitrary sizes are realized by interpolation.
+In the budget-penalized test the maximizing pair starts at
+$(6/16,j/16)$ and ends at $(j/16,j/16)$, with $j=4$ for $A$ and
+$j=5$ for $B$. Exactly at saturation $q_3$ may range from $j/16$
+to $6/16$ while $q_4=j/16$. Indeed at the transition the maximizing
+interval for the three-use term is $[4/16,6/16]$ and the four-use
+term has its original unique maximum. To attain the penalized bound
+one needs $q_3\ge q_4$ at the right boundary for positive budgets and equality when
+the optimal transfer is interior.
+
+\paragraph{When does the ranking reverse?}
+Put $H=ph_3+(1-p)h_4$ and $r=x+y+H$.
+For $\epsilon\le y$, $16(D_A-D_B)$ is strictly negative because
+the saving for $B$ cannot exceed that for $A$.
+For $\epsilon\ge y$ the scaled difference is $\min(z,\epsilon)-r$.
+Thus $B$ is strictly closer exactly when $z>r$ and $\epsilon>r$. A tie occurs exactly when $\min(z,\epsilon)=r$.
+At $p=1/2$ this requires
+$\epsilon>16(M_B-372263/810000)\approx .062796844134$.
+
+Define $s=2a+h_3-h_4$, $w=a-b+h_3-h_4$ and
+\[
+ P=\frac e{d+e},\quad X=\frac b{a+b},\quad Y=\frac c{a+c},
+ \quad L=\frac{h_4}{d-s},\quad U=\frac{e-b-h_4}{e+w}.
+\]
+The exact checks give $0<L<P<X<U<Y<1$,
+$0<s<d$, $-e<w<0$, and $h_3-h_4-b-c<-e$.
+The function $r$ equals $h_4+sp$ through $X$, then
+$h_4+b+wp$ through $Y$, then $H+(b+c)(1-p)$.
+Since $z$ has a single break at $P$, subtraction gives
+$z>r$ precisely for
+$L<p<U$, approximately $(.319737440291,.843773098447)$.
+On the last piece $z-r$ increases to $-h_3<0$. The largest positive
+gap over both parameters is $(dP-h_4-sP)/16\approx .004015720833$
+at $p=P\approx .662781163321$ and $\epsilon\ge dP$.
+
+\paragraph{Disconnected reversal set.}
+At $\epsilon=.063$ the two open intervals of strict reversal are
+\[
+ (L,(\epsilon-h_4)/s)\ \cup\ ((\epsilon-h_4-b)/w,U).
+\]
+The inner endpoints are approximately $.534900032415$ and $.814362595561$.
+For example $p=.40,.70,.83$ produce gaps of signs $+,-,+$, each
+of magnitude exceeding $4\cdot10^{-5}$. These signs survive absolute
+changes of at most $10^{-5}$ in each physical bias at fixed label laws
+and axes. Coupling independent sign laws bounds the change in any test
+power at length $m$ by $m\cdot10^{-5}/2$. Optimization preserves
+this uniform bound, and subtraction doubles it. Thus the separated
+regions persist under small perturbations.
+
+\begin{figure}[ht]
+\centering
+\input{phases}
+\caption{Two intervals favor $B$ at $\epsilon=0.063$. Dots are the four ties. The horizontal axis is cropped to $[0.31,0.852]$ to show both positive intervals, and the vertical scale magnifies the small differences by $10^4$. The plotted lines interpolate the exact breakpoints up to display precision.}
+\end{figure}
+

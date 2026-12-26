@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={How Much Can Reweighting a Public Flag Change Quantum Channel Privacy?},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}[1]{\left\|#1\right\|_{\Z}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{How Much Can Reweighting a Public Flag Change Quantum Channel Privacy?}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+An experiment reports an input-independent classical label and a quantum output. How much can an input-independent simulator improve its approximation by changing the label frequencies? We impose a total variation budget $\epsilon$ and measure error in half diamond norm. For a fixed label law we obtain a sharp dimension-free bound as a maximum over subset masses. With the law also free the bound is $b(1-b)$ for $b=\min(\epsilon,1/2)$. For Weyl noise in dimension $d$ the exact envelope is a polygon with knots at multiples of $1/d^2$. We construct a pair of qubit devices for which every conditional comparison favors one device, yet the joint comparison favors the other by the largest possible two-sided margin among all qubit-to-qubit branches. Without an entangled reference, a qubit input permits no such gain from reweighting. For random counts of repeated binary measurements three lengths can be necessary for the worst finite law. Two suffice in the weak limit, with sharp limiting gain below $0.098148$. At budget $0.063$ we certify two disjoint intervals of count probabilities that reverse the ranking in a four-qubit example. All calculations concern specified ideal channels.
+\end{abstract}
+
+\section{The flag is visible in both comparisons}
+Suppose a device chooses a setting independently of its input, measures or transforms the input and reports both the setting and the result. A setting can be a calibration mode, a path or the number of measurements performed. Call this public label the flag. To measure the residual dependence on the input, approximate the whole operation by a source that ignores the input. If an external controller sets the flag probabilities, the source might have to match them exactly. When the device produces the entire record, one can instead allow the source to approximate those frequencies along with the rest of the output.
+
+For example, consider a qubit device with two flags of probabilities $1/4,3/4$. In the first branch it transmits the qubit perfectly. In the second it chooses a nonidentity Pauli uniformly and does not reveal which one. Its best matched error is $3/8$. A source that always reports the second flag and emits a maximally mixed qubit has error $1/4$. A second device with smaller error in \emph{both} branches can have error $5/16$ under either simulation rule. Section~\ref{sec:qubit} gives the channels, the crossing and the optimality proof.
+
+\paragraph{Model.}
+All spaces are finite dimensional. Let $p$ be a probability vector with positive entries on a finite alphabet. Let $\Phi_i$ be channels with a common input. The actual channel and a replacement channel are
+\[
+ {\cal M}(X)=\bigoplus_i p_i\Phi_i(X),\qquad
+ {\cal R}_{q,\omega}(X)=(\tr X)\bigoplus_i q_i\omega_i ,
+\]
+with density matrices $\omega_i$. The direct sum records orthogonal, readable flags. Dephasing in that label cannot worsen a replacement, by trace norm contraction. Define
+\[
+ D_\epsilon=\min_{\TV(p,q)\le\epsilon,\ \omega}
+ \tfrac12\|{\cal M}-{\cal R}_{q,\omega}\|_\diamond,\quad
+ G_\epsilon=D_0-D_\epsilon,\qquad
+ \TV(p,q)=\tfrac12\sum_i|p_i-q_i|.
+\]
+Here $0\le\epsilon\le1$. All minima exist by compactness. For differences of channels, half diamond norm is the maximum trace distance of the two outputs on a common input with a reference of input dimension \cite{watrous}. The simulator chooses one source before the tester chooses the probe. A smaller $D$ means better approximation by a constant channel. This measure by itself gives no operational key rate. Different branches can have different best probes, so the general argument does not assume that $D_0$ is the average of branch distances.
+
+\paragraph{Position in the literature.}
+The distinction between an optimized comparison marginal and a prescribed marginal appears in work on uniformity and partial smoothing \cite{leftover,partial,shen}. Yu et al.\ \cite[Eq.~(19)]{yu} explicitly move all reference mass to one block in a trace-norm coherence example. Liu et al.\ \cite{flag} study flag additivity. Recent work considers asymptotic trace-distance exponents \cite{cheng,by}. Classical optimization under a total variation budget also has a substantial literature \cite{tv}. The Bell-probe reduction for orthogonal-unitary discrimination and the complementary Pauli supports are standard \cite[Sec.~3 and Eq.~(30)]{sacchi}. An earlier calculation \cite[Sec.~8]{resonance} treats the two endpoint rules for visible measurement counts.
+
+Our questions concern the entire budget interval, the sharp dependence on $p$ and on the number of orthogonal errors, the maximum simultaneous reversal margin, and the limiting worst count law. We distinguish a mathematical bound on simulation error from any claim about the implementation of a device.
+
+\section{A sharp bound for an arbitrary public distribution}
+Write $p(S)=\sum_{i\in S}p_i$ and define
+\[
+ U(p,\epsilon)=\max_{S}\frac{p(S)e_S}{p(S)+e_S},
+ \qquad e_S=\min(\epsilon,1-p(S)),
+\]
+with $0/0$ read as zero.
+
+\begin{theorem}\label{th:mass}
+For any fixed $p$ the supremum of $G_\epsilon$ over channels of arbitrary finite dimensions is $U(p,\epsilon)$. Classical channels already approach this supremum. Over all laws the answer is $b(1-b)$ where $b=\min(\epsilon,1/2)$. In particular
+\[
+ U(p,1)=\tfrac14-\min_S(p(S)-1/2)^2.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a minimizing source $(q,\omega)$ at budget $\epsilon$. Restore its weights to $p$ without changing its conditional states. At any probe let $\rho_i$ denote the normalized actual output including the reference, and $\tau_i$ the product of $\omega_i$ with the reference marginal. For positive $x,y$ define the overlap
+\[
+ O_i(x,y)=x-\tr(x\rho_i-y\tau_i)_+
+ =\min_{0\le T\le I}\left\{x\tr((I-T)\rho_i)+y\tr(T\tau_i)\right\}.
+\]
+The identity follows by projecting onto the positive eigenspace. The expression extends to zero weights. Total trace distance at this probe equals $1-\sum_i O_i(p_i,q_i)$ because the full states have equal trace. The overlap is concave and increasing in $y$, with $O_i(x,0)=0$ and $O_i(x,y)\le\min(x,y)$.
+
+Let $S=\{i:q_i>p_i\}$, $P=p(S)$, $\delta_i=q_i-p_i$ and $e=\TV(p,q)$. Only $S$ can contribute positively to the saving. By concavity each such contribution is bounded by
+\[
+ O_i(p_i,q_i)-O_i(p_i,p_i)
+ \le \frac{\delta_i}{q_i}O_i(p_i,q_i)
+ \le\frac{p_i\delta_i}{p_i+\delta_i}.
+\]
+The sum is at most $e-\sum_{i\in S}\delta_i^2/q_i\le e-e^2/(P+e)$ by Cauchy--Schwarz, with zero saving if $e=0$. This bound is uniform in the probe, so it survives taking the maximum and then allowing the matched source to improve its conditional states. Since $e\le e_S$ this proves the desired upper bound. Also $P+e\le1$, so the bound never exceeds $e(1-e)$. Maximization over $e\le\epsilon$ gives the stated universal upper bound.
+
+For sharpness choose a nontrivial maximizing subset with $e=e_S>0$. Put $q_i=p_i(P+e)/P$ on $S$ and distribute the remaining mass proportionally outside. Use a classical input on the cyclic group of order $K$. Each branch adds independent noise uniform on $k$ group elements on $S$, and no noise elsewhere. Take $k=\lceil KP/(P+e)\rceil$. This is also a quantum channel that measures the input in a fixed basis and prepares a classical output.
+
+For these branches, a uniform conditional replacement is optimal for every choice of flag weights. Indeed dephasing and averaging over simultaneous input and output translations cannot increase the norm. The distance for a uniform replacement is the same on every basis input. For general probes, the output is a mixture of these classical comparisons tensored with corresponding reference states. Convexity bounds the distance by the same value. At matched weights branch $i$ of support size $k_i$ has overlap $p_i k_i/K$. At the proposed weights its overlap is $\min(p_i,q_i k_i/K)$. The improvement is therefore at least
+\[
+ P(1-k/K)-e/K \ \longrightarrow\ Pe/(P+e).
+\]
+The zero bound is automatic. Taking a two-flag law with masses $1-b,b$ gives the universal supremum for $b>0$. The last formula of the theorem follows by completing the square.
+\end{proof}
+
+For example, five equally likely flags have unrestricted supremum $6/25$. For $m$ equal flags the answer is $\lfloor m^2/4\rfloor/m^2$. The subset expression also shows why a dominant flag matters. With probability $.99$ on one outcome no budget can improve the distance by more than $.0099$.
+
+\begin{lemma}[Bound from the residual error]\label{lem:relative}
+Let $t=D_\epsilon$ and $a=\min(t,\epsilon)$. Then
+\[
+ G_\epsilon\le\frac{a(1-t)}{a+1-t},\qquad D_0\le 2t-t^2 .
+\]
+\end{lemma}
+\begin{proof}
+Use the notation of Theorem~\ref{th:mass}. Choose a probe maximizing the distance for the restored source and write $z_i=O_i(p_i,q_i)$ and $Z=\sum_i z_i$. We have $Z\ge1-t$. The restored source upper bounds $D_0$, so
+\[
+ G_\epsilon\le 1-t-Z+\sum_{i\in S}\frac{\delta_i z_i}{z_i+\delta_i},
+\]
+since $q_i\ge z_i+\delta_i$ on $S$. The sum is at most $eZ/(e+Z)$ by the same Cauchy--Schwarz argument. The expression $1-t-Z+eZ/(e+Z)$ is nonincreasing in $Z$, so insert $Z=1-t$. Reading just the flag gives $e\le t$. Increasing $e$ first to $a$, then to $t$, proves both assertions. The endpoint $t=1$ is immediate.
+\end{proof}
+The first inequality is asymptotically tight at each limiting $0<t<1$ for fixed $\epsilon>0$. Use the cyclic construction with recipient weight $P=1-t$ and transfer $a$ in place of $e$. The proposed distance tends to $t$, while the matched distance tends to $t+a(1-t)/(a+1-t)$. The upper bound on $D_0$ as a function of $D_\epsilon$ from the first inequality is strictly increasing on $[0,1)$, by differentiation on either side of $\epsilon$. Hence no subsequence of the optimized errors can have limit below $t$.
+
+\section{A sharp finite-dimensional law for Weyl channels}
+For $d\ge2$, on $\mathbb C^d$ let $X|j\rangle=|j+1\bmod d\rangle$ and
+$Z|j\rangle=\exp(2\pi\mathrm{i}j/d)|j\rangle$. Index the $K=d^2$ operators $X^aZ^b$ by $W_s$, with $W_1=I$. Each branch has a probability row $\lambda_i$ and acts by
+\[
+ \Phi_i(\rho)=\sum_{s=1}^K\lambda_{is}W_s\rho W_s^\dagger .
+\]
+For fixed simulator law $q$, denote the minimized error by $D(q)$.
+Then
+\begin{equation}\label{eq:weyl}
+ D(q)=\tfrac12\sum_{i,s}|p_i\lambda_{is}-q_i/K|
+ =\sum_{i,s}(p_i\lambda_{is}-q_i/K)_+ .
+\end{equation}
+Indeed, conjugation by any Weyl commutes with the channel up to the same conjugation on output, because phases cancel. Averaging each replacement over these conjugations cannot increase error by invariance and convexity. Phase averaging removes off-diagonal entries and shifts average the diagonal, giving $I/d$. This replacement is itself uniform Weyl noise. The triangle inequality on any probe gives the first expression as an upper bound. The maximally entangled state $d^{-1/2}\sum_j |j,j\rangle$ attains equality. Its images under $W_s\otimes I$ are orthonormal since $\tr(W_s^\dagger W_t)=d\,\mathbf 1_{s=t}$ by the shift and the geometric sum of phases. The final equality uses equality of total masses. This generalizes the familiar Pauli calculation \cite{sacchi}. The same formula holds for classical additive noise on a group of order $K$, by the translation argument above.
+
+Let $P_K$ interpolate $u(1-u)$ linearly between consecutive points $j/K$, $0\le j\le K$. Define
+\[
+ H_K(u)=P_K(u)-u/K,\quad
+ h_K(\epsilon)=H_K\left(\min\left\{\epsilon,\frac{\lfloor(K-1)/2\rfloor}{K}\right\}\right).
+\]
+\begin{theorem}[Finite envelope]\label{th:polygon}
+For the Weyl class, maximizing over flag laws and probability rows gives
+$\max G_\epsilon=h_K(\epsilon)$, attained with at most three flags.
+In particular $h_K(1)=\lfloor(K-1)^2/4\rfloor/K^2$.
+For exactly two available flags the maximum is
+\[
+ \max_{1\le k<K}\left\{\min\{k e_k/K,(1-e_k)(1-k/K)\}-e_k/K\right\},
+ \qquad e_k=\min(\epsilon,1-k/K).
+\]
+Consequently, for a non-grid budget between $1/K$ and $\lfloor(K-1)/2\rfloor/K$, three flags are necessary for the general optimum.
+\end{theorem}
+\begin{proof}
+Consider a transfer of size $e=\TV(p,q)$. A donor with $q_i<p_i$ increases positive excess in \eqref{eq:weyl} by at least $(p_i-q_i)/K$, since some row entry is at least $1/K$. A recipient with $\delta_i=q_i-p_i>0$ has $k$ entries strictly above $1/K$. Its saving is at most
+\[
+ \min\{k\delta_i/K,p_i(1-k/K)\}
+ =q_i\min\{ku_i/K,(1-u_i)(1-k/K)\},\quad u_i=\delta_i/q_i .
+\]
+The first bound counts changing positive entries and the second bounds the initial excess. The minimum on the right traces the two chords from the endpoints through the grid point $1-k/K$ of $P_K$. Hence it lies below that concave polygon. Put $u_i=0$ elsewhere. Jensen's inequality with weights $q_i$ bounds total savings by $P_K(e)$. Subtracting donor cost gives $H_K(e)$. Its grid values $j(K-1-j)/K^2$ give the stated budget maximum.
+
+For attainment use a pure donor row with actual mass $e$ and simulated mass zero. If $0<e\le1/K$, give a single recipient mass $1-e$ and a row uniform on $K-1$ errors. For $1/K<e<(K-1)/K$, put $j=\lfloor Ke\rfloor$ and use two recipients with
+\[
+ (q_1,q_2)=(j+1-Ke,Ke-j),\qquad
+ p_i=q_i(1-j_i/K),\quad (j_1,j_2)=(j,j+1).
+\]
+Use rows uniform on $K-j_i$ errors and omit zero masses. Each recipient touches the polygon and their ratios are in a single linear segment. The donor also attains equality. A single pure recipient attains the last segment for $(K-1)/K\le e<1$. Taking the smallest maximizing $e$ gives the result, with zero budget trivial.
+
+With two flags only one recipient is possible, with actual mass at most $1-e$. For each $k\ge1$ the bound becomes the two-flag expression with $e$ in place of $e_k$ and is attained by a uniform row on $k$ errors with true mass $1-e$ and a pure donor. For $k=0$ there is no saving. Each expression increases weakly up to $1-k/K$ and decreases thereafter. The polygon is strictly increasing after subtracting donor cost up to its first maximum. In the stated open range a non-grid point lies strictly above every single two-chord bound, because at least one interior grid corner intervenes on the relevant chord. Thus no smaller transfer or two-flag choice can attain the full bound.
+\end{proof}
+
+\input{fixed_law}
+
+
+\section{The largest simultaneous reversal}\label{sec:qubit}
+Compare two Weyl devices $A,B$ with the same law $p$. Write $a_i,b_i$ for their single-branch errors and define the two-sided margin
+\[
+ m(A,B)=\min\left\{\min_i(b_i-a_i),\ D_\epsilon(A)-D_\epsilon(B)\right\}.
+\]
+Positive margin means every individual comparison favors $A$ while the budgeted comparison favors $B$.
+\begin{theorem}\label{th:margin}
+The largest margin over Weyl devices and flag laws is $h_K(\epsilon)/2$.
+The same three-flag necessity as in Theorem~\ref{th:polygon} holds.
+\end{theorem}
+\begin{proof}
+Matched errors are branch averages by \eqref{eq:weyl}. Thus
+\[
+ 2m(A,B)\le D_0(B)-D_0(A)+D_\epsilon(A)-D_\epsilon(B)
+ = G_\epsilon(B)-G_\epsilon(A)\le h_K(\epsilon).
+\]
+For positive budget take the attaining construction for $B$ at the smallest maximizing transfer $e$ of Theorem~\ref{th:polygon}. Set $m=h_K(\epsilon)/2$. All $b_i\ge m$. Indeed the pure donor has $b_i=1-1/K$. The short first segment gives recipient error $1/K$ and $m\le e/2$. In a later segment with $j=\lfloor Ke\rfloor\ge1$, each recipient error is at least $j/K\ge (j+1)/(2K)\ge m$.
+
+Use the following rows for $A$, where $U_K$ is uniform and $\Delta_1$ concentrates on the identity,
+\[
+ \lambda_i^A=(1-\alpha_i)U_K+\alpha_i\Delta_1,\qquad
+ \alpha_i=(b_i-m)/(1-1/K).
+\]
+Their matched errors are $a_i=b_i-m$. For every $q_i$, keeping only the identity-coordinate term in \eqref{eq:weyl} and removing its positive part gives a lower bound $p_i a_i-(q_i-p_i)/K$. Summing proves $G_\epsilon(A)=0$. Both sides of the margin now equal $m$. At zero budget take identical devices. Equality in the upper bound requires full gain for $B$, proving the necessity assertion.
+\end{proof}
+
+\paragraph{Two qubit devices.}
+Let $K=4$ and $p=(1/4,3/4)$. For $B$ use identity alone in the first branch and a uniform mixture of the other three Pauli operations in the second. For $A$ use the rows in the proof with $\alpha_1=11/12,\alpha_2=1/4$. The errors with a reference are
+\[
+\begin{array}{c|ccc|c}
+ &\text{branch 1}&\text{branch 2}&D_0&D_\epsilon\\ \hline
+ A&11/16&3/16&5/16&5/16\\
+ B&3/4&1/4&3/8&3/8-\min(\epsilon/2,1/8).
+\end{array}
+\]
+Indeed transferring $e\le1/4$ from the first branch to the second saves $3e/4-e/4$, matching the polygon. The curves cross at $\epsilon=1/8$. At $\epsilon\ge1/4$ the reversal has margin $1/16$.
+If each conditional channel is changed by at most $\eta$ in half diamond norm, every displayed error changes by at most $\eta$ by the triangle inequality and minimization over the same sources. At saturation all strict comparisons therefore persist for $\eta<1/32$ at fixed $p$.
+
+
+\paragraph{Why a reference matters.}
+Without an entangled reference, for \emph{every} flagged channel with a single qubit input the gain is zero. Let $D^{\rm bare}$ use only input states without a reference. For any state $\rho$ its antipode $I-\rho$ is a state. The midpoint of their outputs is $\mathcal M(I/2)$, a feasible matched source. By the triangle inequality any center must pay at least half the distance between the two outputs on one of the two inputs. The midpoint pays exactly this radius for both. Maximizing over pairs proves optimality simultaneously for all budgets. A separable reference cannot improve the tester's result by convexity and multiplicativity of trace norm on tensor products.
+
+For a qubit depolarizing map with Bloch multiplier $\beta$, the radius is $|\beta|/2$. Here the multipliers are $(11/12,1/4)$ for $A$ and $(1,-1/3)$ for $B$, by conjugation on the Pauli basis. All pure inputs attain every branch radius. Consequently $D^{\rm bare}(A)=5/24$ and $D^{\rm bare}(B)=1/4$ throughout. In contrast, with a retained half of a Bell pair, measuring the flag and Bell basis gives exactly the classical distribution in \eqref{eq:weyl} for the optimal twirled source. This supplies a direct experimental comparison under the stated Pauli model. Verifying that an unknown device follows this model would require additional tests.
+
+\begin{figure}[ht]
+\centering
+\input{curves}
+\caption{Left, optimal error with a reference for the qubit example. Right, largest gain over Weyl channels at $d=2,3$ and the unrestricted dimension-free supremum. The plots use the exact piecewise formulas, with no sampling noise.}
+\end{figure}
+
+\input{qubit}
+\input{weak}
+\input{rate}
+
+
+\input{finite}
+
+\section{Interpretation and checks}
+A public setting can have a known distribution and still admit two distinct comparison rules. In the Pauli example, if the same controller drives both experiments, the matched rule keeps its frequencies. When only the full output distribution is compared, moving mass away from the perfectly transmitting branch saves more in the other branch than it costs in that branch. The actual channels, the probabilities seen by the experimentalist and the probe remain unchanged. The change is in which approximations are admissible.
+
+The three main scales answer different questions. A quarter is a dimension-free supremum over unrestricted channels and laws. An eighth is attainable for a single qubit with Pauli noise and a reference. The ceiling near $.09815$ concerns the weak-measurement limit with a fixed profile and a growing number of qubits. None is a security parameter for an implemented protocol. A measurement count chosen in response to outcomes could depend on the input. It would require a new model.
+
+\paragraph{Reproducibility.}
+All inputs are mathematical specifications. The accompanying software runs locally. The cyclic examples include 1,520 exact checks of Lemma~\ref{lem:relative} and the asymptotic construction. The Weyl tests compare direct Bell-basis matrices and linear programming with the envelope, including 112 sharp comparisons, 96 random cases, 48 fixed-law witnesses and 290 support assignments in four complete small searches. The affine channel checks use 192 nonunital branches, 64 matched Bell comparisons and 768 additional pure probes. A separate matrix test checks the strict separation witness and rational arithmetic checks all five centered intervals. The four-qubit calculation checks 198 constrained minima by exact hinge enumeration. An independent linear program with 24 word masses and 320 nonnegative excess variables checks 13 numerical predictions without sorting likelihoods. Its absolute acceptance tolerance is $10^{-10}$. The weak-measurement tests cover 715 rational projective cases and fifteen finite binomial comparisons. These are checks of calculations under idealized channel assumptions. There are no hardware measurements.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
