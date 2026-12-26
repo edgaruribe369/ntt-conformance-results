@@ -1,0 +1,175 @@
+\section{A noisy reference can change the ranking twice}\label{sec:memory}
+
+Pass the retained qubit through
+$\mathcal N_v(H)=vH+(1-v)(\operatorname{Tr}H)I/2$, $0\le v\le1$,
+in both experiments. The comparison allows a joint measurement after
+storage. Let $c$ bound the concurrence of the probe before storage.
+We calculate the normalized single-branch half trace norm $F_{c,v}(r)$
+on $0\le r\le1$. For the pair $A,B$ put $r=\min(4\epsilon,1)$ so
+\[
+ D_A=\frac5{12}F_{c,v}(0),\qquad D_B=\frac12 F_{c,v}(r).
+\]
+
+\subsection{Optimizing the probe}
+For a probe of concurrence $C$, put $t=\sqrt{1-C^2}$ and
+$t_0=\sqrt{1-c^2}$. In the Schmidt basis the state vector is
+$\sqrt{(1+t)/2}|00\rangle+\sqrt{(1-t)/2}|11\rangle$.
+Let $\rho$ denote the corresponding pure state, with reference
+marginal $\rho_R$. The normalized difference operator after storage is
+\[
+ \Delta=(\operatorname{id}\otimes\mathcal N_v)
+   \bigl(\rho-(1-r) I/2\otimes\rho_R\bigr).
+\]
+Using the Pauli matrices, write
+\[
+ 4\Delta=r I\otimes I+ rvt I\otimes Z+t Z\otimes I+
+ vZ\otimes Z+vC(X\otimes X-Y\otimes Y).
+\]
+The even and odd parity blocks of $4\Delta$ have eigenvalues, respectively,
+\[
+ r+v\ \pm\sqrt{(1+vr)^2t^2+4v^2(1-t^2)},
+ \qquad r-v\ \pm(1-vr)t.
+\]
+Define $a=1+vr$, $b=1-vr$, $P=4v^2-a^2$,
+and $L(t)=\sqrt{4v^2-Pt^2}$. The identity
+$|x+y|+|x-y|=2\max(|x|,|y|)$ gives
+\[
+ 4F_{c,v}(r)=
+ \max_{t_0\le t\le1}
+ \bigl[\max\{r+v,L(t)\}+\max\{|r-v|,bt\}\bigr].
+\]
+
+\begin{theorem}[Noisy reference formula]\label{th:noisy}
+If $P\le0$ then $4F_{c,v}(r)=2$. Otherwise let
+\[
+ t_*=\min\left\{1,\max\left\{t_0,
+ \frac{2vb}{\sqrt{P(P+b^2)}}\right\}\right\}.
+\]
+Then
+\[
+ 4F_{c,v}(r)=
+ \max\{2,\ L(t_0)+|r-v|,\ L(t_*)+bt_*\}.
+\]
+In particular
+\[
+ 4F_{1,v}(r)=\max\{2,3v-r\}.
+\]
+\end{theorem}
+\begin{proof}
+Since $r+v\le a$ and $|r-v|\le b$, the first constant choice
+$r+v$ contributes at most $a+b=2$, attained by the full expression
+at $t=1$. If $P\le0$ the expression is nondecreasing in $t$.
+For $P>0$, $L(t)$ decreases and the concave function $L(t)+bt$
+has derivative $b-Pt/L(t)$. Clipping its stationary point to the
+allowed interval gives the formula.
+
+For $c=1$, the endpoint $t=0$ contributes $2v+|r-v|$ when using
+$L$. This is $3v-r$ if $r\le v$ and at most two otherwise.
+A strictly better value than two from the stationary point requires
+$b-P/a<0$, equivalently $a<2v^2$. This implies $v>0$ and $r<v$.
+Set $y=1-r/v$. Then $0<y\le1$, $v>(1+y)^{-1/2}$ and
+\[
+ P/v^2=4-\bigl(1/v+v(1-y)\bigr)^2\ge4y/(1+y),
+\]
+because the parenthesis decreases with $v$ up to one.
+The squared stationary value is therefore
+\[
+ 4v^2(P+b^2)/P=16v^3(v-r)/P
+ \le4v^2(1+y)\le v^2(2+y)^2=(3v-r)^2.
+\]
+If $P\le0$ then $2v\le a$ also gives $3v-r\le2$.
+\end{proof}
+
+\paragraph{An interior probe determines the ordering.}
+Take $c=3/4$, $v=9/10$ and $\epsilon=3/20$. Then $r=3/5$,
+$P=2171/2500$ and $t_*^2=1587/2171$ lies strictly between $7/16$
+and one. For $B$, the product and full-cap probes give respective
+errors $1/4$ and $(\sqrt{114403}+\sqrt{3703})/1600$ at this transfer.
+The latter is below $1/4$. At the stationary point the probe has
+concurrence $\sqrt{584/2171}\simeq0.518653$. Direct substitution gives
+\[
+ \frac14 <
+ D_A=\frac5{48}\left(\frac9{10}+\sqrt{113/50}\right)
+ < D_B=\frac18\sqrt{8748/2171}.
+\]
+For example, bounding the square roots by squaring rational endpoints
+puts $D_A$ in $(.25034,.25035)$ and $D_B$ in $(.25091,.25093)$.
+Thus restricting the tester to the two endpoint probes would reverse
+the conclusion. At $\epsilon=.16$ the same formula gives
+$D_B=\sqrt{47385/11816}/8\simeq.25031981$, now below $D_A$. The script \texttt{joint.py} checks the two strict comparisons using rational arithmetic.
+
+\subsection{When can the devices exchange order?}
+\begin{theorem}[Threshold and optimal visibility]\label{th:noise-opt}
+For some budget to give $D_A>D_B$, it is necessary and sufficient that
+\[
+ v>\frac45,\qquad
+ c>\sqrt{\frac{(12/5-v)^2-1}{4v^2-1}} .
+\]
+Under these conditions there is a unique $r_*\in(0,1)$ satisfying
+$F_{c,v}(r_*)=5F_{c,v}(0)/6$. The strict reversal holds precisely
+for $\epsilon>r_*/4$. Moreover $r_*\ge v/2$ with equality exactly
+when $c=1$. For fixed budget, writing $r=\min(4\epsilon,1)$,
+\[
+ \max_{c,v}(D_A-D_B)_+=\frac{(5r-2)_+}{48}.
+\]
+The maximum is attained at $c=1$ and $v=(2+r)/3$.
+\end{theorem}
+\begin{proof}
+As a supremum of norms of affine functions $F_{c,v}$ is convex.
+It is at least $1/2$ from the product probe and equals $1/2$ at
+$r=1$, where $\Delta$ is a state. Hence it is nonincreasing and
+strictly decreasing until it first reaches $1/2$. The required
+condition is $4F_{c,v}(0)>12/5$, which also proves uniqueness of
+the crossing when one exists.
+
+At $r=0$ the term $L(t)+t$ is bounded above by
+$\sqrt{4-3t^2}+t\le4/\sqrt3<12/5$. Thus the only way to cross
+$12/5$ is through $v+S$, where $S=\sqrt{1+(4v^2-1)c^2}$.
+For $v\le1/2$ the maximum is two. Above $1/2$, $S\le2v$,
+and solving $v+S>12/5$ gives the displayed conditions.
+
+Assume a reversal is possible, so $4F_{c,v}(0)=v+S$.
+For $r\ge v/2$, the even block gives
+\[
+ L(t_0)^2=(1+vr)^2t_0^2+4v^2c^2
+ \ge \frac56 S^2+\frac16(2v)^2,\qquad
+ L(t_0)\ge\frac56 S+\frac v3 .
+\]
+The first inequality uses $(1+v^2/2)^2>5/6+4v^2/6$,
+and is strict for $c<1$. The second uses the weighted
+quadratic-mean inequality. At $r=v/2$, adding $v-r$ proves
+$4F_{c,v}(r)\ge5(v+S)/6$. This proves the lower bound on $r_*$
+and strictness for $c<1$. The full-cap formula gives equality at
+$c=1$.
+
+Whenever the gap is positive we therefore have $r\ge v/2$.
+Using $4F_{c,v}(r)\ge\max\{2,L(t_0)+v-r\}$ and $S\le2v$ gives
+\[
+ 8(D_A-D_B)\le\min\{5v/2-2,\ r-v/2\}.
+\]
+The two lines meet at $v=(2+r)/3$. At full cap the formula of
+Theorem~\ref{th:noisy} attains the resulting positive part for every
+$r\in[0,1]$.
+\end{proof}
+
+At $c=1$ the complete strict-reversal window is
+$4/5<v<8\epsilon$ subject to $v\le1$. For instance, when
+$\epsilon=9/80$, the gap $D_A-D_B$ is $-1/160$ at $v=1$,
+$1/320$ at $v=17/20$ and $1/192$ at its maximum $v=49/60$.
+At $v=4/5$ the gap closes again. Each individual error is
+nondecreasing in visibility by trace norm contraction, since a
+lower visibility results from applying an additional depolarizing
+channel to the reference. The change in sign concerns their difference.
+
+\paragraph{Numerical checks.}
+The script \texttt{memory.py} constructs both devices from explicit
+Pauli probabilities and models the memory by a separate Pauli mixture.
+It computes trace norms by diagonalizing the four-dimensional blocks
+after random local basis rotations. It searches the Schmidt parameter
+on a 65-point grid with local refinement and minimizes over both
+directions of the flag transfer, checking the endpoints and zero.
+All 76 device comparisons for 38 parameter triples agreed with the
+formula to absolute tolerance $2\cdot10^{-8}$. A separate grid of
+10,201 pairs checks the full-cap simplification, and 101 budgets
+check the optimal visibility formula. These numerical searches
+supplement the analytic optimization.

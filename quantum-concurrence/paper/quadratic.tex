@@ -1,0 +1,135 @@
+\section{A uniform quadratic ceiling}\label{sec:quadratic}
+
+The axial construction operates on a budget of order $c^2$.
+We show that the same scale also limits the gain at arbitrarily
+large budgets. The upper bound compares a matched probe with a
+collection of probes of exactly the same concurrence.
+
+\begin{lemma}[Tilted axes]\label{lem:tilt}
+Let $a\in\mathbb R^3$, $A\in\mathbb R^{3\times2}$, and let $\theta$
+be uniform on the unit circle. Then
+\[
+ \mathbb E\|[a+2A\theta,A]\|_{\rm op}
+ \ \ge\ \|[a,A]\|_{\rm F}.
+\]
+The conclusion holds also for the 96 equally spaced points on the circle.
+\end{lemma}
+\begin{proof}
+For any matrix $M$ with two columns,
+$2\mathbb E|M\theta|\ge\kappa\|M\|_{\rm F}$ with $\kappa=4/\pi$.
+Indeed normalize the squared singular values to sum to one and
+apply concavity of the square root, using
+$\mathbb E|v^\mathsf T\theta|=2/\pi$ for a unit vector $v$.
+For the discrete version with $N=96$ take
+$\kappa=(4/N)\cot(\pi/N)$. The average absolute projection is
+concave in the rotation angle between successive zeros of the
+individual projections and therefore minimized at an endpoint.
+There it equals $(2/N)\sum_{j=1}^{N/2-1}\sin(2\pi j/N)
+=(2/N)\cot(\pi/N)$. In both cases $\kappa^2(\kappa^2-1)>1$.
+For example $\sin x\le x$, $\cos x\ge1-x^2/2$ and $\pi<22/7$
+give the common lower bound $\kappa\ge14/11-44/(7\cdot96^2)$,
+which suffices by direct squaring.
+
+Write $a=du$ with $d\ge0$, $|u|=1$, and put $P=I-uu^\mathsf T$,
+$b=|A^\mathsf T u|$, $m=\|PA\|_{\rm F}$,
+$F^2=d^2+b^2+m^2$. Choose a unit $v$ with $u^\mathsf T A v=b$.
+Let $Q=\mathbb E\|[a+2A\theta,A]\|_{\rm op}$.
+For $x^2+y^2=1$, apply the matrix to $(x,yv)$, obtaining $w$.
+Jensen's inequality for the two-vector $(u^\mathsf T w,|Pw|)$
+and symmetry under $\theta\mapsto-\theta$ give
+\[
+ Q^2\ge (dx+by)^2+(\mathbb E|Pw|)^2
+     \ge (dx+by)^2+\kappa^2 x^2 m^2 .
+\]
+The maximum of the right side is the largest eigenvalue of a
+$2\times2$ matrix with characteristic polynomial at $F^2$ equal to
+$m^2[F^2-\kappa^2(d^2+m^2)]$.
+If $b^2\le(\kappa^2-1)(d^2+m^2)$ the polynomial is nonpositive,
+so $Q\ge F$. Otherwise project the matrix onto $u$ on the left.
+Symmetry and convexity let us drop the constant $d$ and obtain
+\[
+ Q\ge\mathbb E\sqrt{(d+2u^\mathsf T A\theta)^2+b^2}
+   \ge\mathbb E\sqrt{4(u^\mathsf T A\theta)^2+b^2}
+   \ge b\sqrt{1+\kappa^2}\ge F .
+\]
+The last step uses $\kappa^2(\kappa^2-1)>1$.
+\end{proof}
+
+\begin{theorem}[Uniform ceiling]\label{th:quadratic}
+For arbitrary qubit-to-qubit branches and concurrence cap $c$,
+\[
+ G_\epsilon\le\frac{2c^2}{1+c^2}D_0\le c^2 .
+\]
+\end{theorem}
+\begin{proof}
+By the centering argument in Theorem~\ref{th:slope}, work with
+unital branches. Take a maximizing matched pure probe, with
+concurrence $r\le c$ and Schmidt axis $z$. Complete the axis to a
+right-handed orthonormal frame $x,y,z$. In one branch with Bloch matrix $T$ let
+$a=Tz$, $A=r[Tx,Ty]$. The matched output difference per unit mass,
+in reference blocks with Schmidt probabilities $\alpha,\beta$, is
+\[
+ \begin{pmatrix}
+ \alpha S & rB/2\\
+ r B^\dagger/2 & -\beta S
+ \end{pmatrix},
+ \quad S=(Tz)\cdot\sigma/2,\quad
+ B=(Tx+\mathrm{i}Ty)\cdot\sigma/2.
+\]
+Its trace norm is at most $\|[a,A]\|_{\rm F}$. Indeed choose a
+Hermitian unitary sign matrix $U$ in the trace dual (assign $+1$
+on the kernel). Its diagonal blocks have the same Frobenius norm
+$\sqrt{2}\,t$, and its off-diagonal blocks have norm
+$\sqrt{2(1-t^2)}$ by unitarity. Blockwise Cauchy--Schwarz bounds
+the trace by $t|a|+\sqrt{1-t^2}\|A\|_{\rm F}$.
+
+At any simulated masses with the centered replacements, choose
+a pure probe of concurrence $r$ and Schmidt axis $w$.
+The branch trace norm per unit true mass is at least
+\[
+ H(w)=\|[rT,\sqrt{1-r^2}\,Tw]\|_{\rm op}.
+\]
+Indeed the signal observable $v\cdot\sigma$ for a unit vector $v$
+has zero expectation on $I/2$. Choosing the sign observable on
+the reference gives the trace norm of
+$\sqrt\tau\,[(T^\mathsf T v)\cdot\sigma]\sqrt\tau$ up to
+transposition, where $\tau$ is the signal marginal.
+Trace and determinant give its square as
+$r^2|T^\mathsf T v|^2+(1-r^2)(v^\mathsf T T w)^2$.
+Maximize over $v$ after reading the flag.
+
+For $r<1$ put $h=2/(1-r^2)$, $L=\sqrt{1+h^2r^2}=(1+r^2)/(1-r^2)$
+and $w=(z+hr[x,y]\theta)/L$. Then
+\[
+ LH(w)\ge\|[rT,\sqrt{1-r^2}\,T(z+hr[x,y]\theta)]\|_{\rm op}
+ \ge\|[a+2A\theta,A]\|_{\rm op}.
+\]
+The first step shrinks the first three columns by $1/L$.
+The second is a right compression onto the orthonormal vectors
+$(rz,\sqrt{1-r^2}),(x,0),(y,0)$. Use the same $\theta$ in all
+branches. Lemma~\ref{lem:tilt} and averaging yield
+$D_\epsilon\ge D_0/L$ for every budget. The matched bound and
+$\|T\|_{\rm op}\le1$ give $D_0\le\sqrt{1+2r^2}/2\le(1+c^2)/2$.
+Together these imply both inequalities, also for $r=1$ where
+the first inequality follows from nonnegativity.
+\end{proof}
+
+\begin{theorem}[The joint scale]\label{th:joint}
+For a noiseless reference qubit and $0\le c,\epsilon\le1$,
+\[
+ \boxed{\displaystyle \frac{1}{24}\min\{\epsilon,c^2\}
+ \ \le\ W_c(\epsilon)\ \le\ \min\{\epsilon/2,c^2\}.}
+\]
+\end{theorem}
+\begin{proof}
+Theorems~\ref{th:slope} and \ref{th:quadratic} give the upper bound. For $0<c\le1$ take $p=s=c/(1+2c)$ in Theorem~\ref{th:axial}. Then $H(0)=s\sqrt{2+2c}$ and $H(s)=s\sqrt{5+2c-3c^2}$. The feasibility condition reduces to $(1+2c)\sqrt{2+2c}\ge(1+c)^2$, which follows by squaring. At $\epsilon_0=s^2$ the gain is
+\[
+ \frac{s^2}{2}\left(1+\sqrt{2+2c}-\sqrt{5+2c-3c^2}\right)
+ \ge\frac{c^2}{24}.
+\]
+Indeed $\sqrt{2+2c}\ge(7+3c)/5$ by concavity and $\sqrt B\le9/8+2B/9$ by a tangent for $B\ge0$. Subtracting $(1+2c)^2/12$ from the resulting lower bound on the parenthesis leaves $29/360-8c/45+c^2/3>0$.
+For this fixed device the gain is concave and nondecreasing in the budget by mixing sources and using convexity of the norm. It vanishes at zero. For $\epsilon<\epsilon_0$ it is therefore at least $(\epsilon/\epsilon_0)c^2/24\ge\epsilon/24$. For larger budgets the value at $\epsilon_0$ suffices. The zero cap is immediate.
+\end{proof}
+
+This bounds the order uniformly even along paths where both budgets tend to zero. For example at $\epsilon=c^2/4$ the isotropic gain is at most $(5/16)c^4+O(c^6)$ by its tangent at zero, while the axial family permits order $c^2$. Thus comparisons confined to depolarizing noise can miss an entire power of the budget. The constants in Theorem~\ref{th:joint} leave open the limiting envelope at each fixed positive ratio $\epsilon/c^2$.
+

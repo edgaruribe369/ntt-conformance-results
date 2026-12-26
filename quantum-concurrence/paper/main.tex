@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={Entanglement Budgets and Noisy References in Flagged Qubit Simulation},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{Entanglement Budgets and Noisy References in Flagged Qubit Simulation}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+A channel reports a classical setting and a qubit. A simulator ignores the input and may change the setting distribution by total variation at most $\epsilon$. How much can this reduce the worst trace distance when the probe has concurrence at most $c$? For noiseless storage of the reference qubit we bound the largest reduction over all devices between $\min(\epsilon,c^2)/24$ and $\min(\epsilon/2,c^2)$. The initial slope is exactly $1/2$ at every positive cap. A three-setting Pauli construction attains the joint order. The upper bound uses 96 tilts of a single Schmidt axis shared across all settings. In the depolarizing subclass we solve the allocation problem exactly. We then let the reference undergo depolarizing noise. For a pair of two-setting devices we derive both the reversal boundary and a case where optimizing over the two endpoint entanglements gives the wrong ranking. The results concern one-use channel models and are accompanied by local numerical and algebraic checks.
+\end{abstract}
+
+\section{What a restricted probe can distinguish}
+Suppose a device chooses one of several paths independently of its input. It returns both the path label and an output qubit. An experimenter wants to know how closely the device can be simulated by a source that ignores the input. A calibrated controller may fix the path frequencies exactly. If a test tolerates a small error in the frequencies, the simulator can trade error in one path against error in another.
+
+The tester prepares a probe \emph{before} the label is known. The label can guide the final measurement. It cannot guide the input choice. For example, in Section~\ref{sec:memory} treating two paths as separately optimizable gives error $.31$ where the shared-probe error is $.30$. Even comparing only the strongest allowed entanglement and a product input can select the wrong device.
+
+\paragraph{Model.}
+Let $\Phi_i$ be channels from one qubit to one qubit, and $p_i>0$ a law on a finite alphabet. The input-independent flag is readable in both experiments. Write
+\[
+ \mathcal M(X)=\bigoplus_i p_i\Phi_i(X),\qquad
+ \mathcal R_{q,\omega}(X)=(\tr X)\bigoplus_i q_i\omega_i,
+\]
+where $q$ is a probability vector and the $\omega_i$ are states. The reference is another qubit kept by the tester. A pure probe with signal marginal $\tau$ has concurrence $C=2\sqrt{\det\tau}$. A product probe has $C=0$ and a Bell probe has $C=1$. We impose $C\le c\le1$. Let $\mathcal N$ denote the storage channel acting on the reference. Define
+\[
+ \begin{split}
+ D_\epsilon&=\min_{\TV(p,q)\le\epsilon,\ \omega}\ 
+  \max_{\rho:\ C(\rho)\le c}
+ \frac12\big\|[(\mathcal M-\mathcal R_{q,\omega})\otimes\mathcal N](\rho)\big\|_1,\\
+ G_\epsilon&=D_0-D_\epsilon,\qquad
+ \TV(p,q)=\tfrac12\sum_i|p_i-q_i|,\qquad 0\le\epsilon\le1 .
+ \end{split}
+\]
+All extrema for a fixed device exist by compactness. The simulator fixes its complete law before the maximization. Trace distance is the largest acceptance-probability difference for a binary measurement. Smaller $D_\epsilon$ means the device is easier to simulate by an input-independent source under these rules.
+
+Allowing mixed two-qubit probes under the same pre-storage concurrence bound gives exactly this value. Wootters' equal-concurrence decomposition \cite{wootters} expresses each such mixed state as a mixture of admissible pure states. Convexity of the trace norm for every fixed simulator proves the assertion. The cap is on the probe state, with no extra correlated register available to the tester. An average budget for labeled preparations would be a different constraint.
+
+Take $\mathcal N$ to be the identity through Section~\ref{sec:quadratic}. Write $W_c(\epsilon)$ for the supremum of $G_\epsilon$ over all finite laws and qubit-to-qubit branches. At $c=1$ the norm is the usual half diamond distance and $W_1(\epsilon)=\min(\epsilon/2,1/8)$ by \cite{flags}. At $c=0$ the gain vanishes. Our main question concerns the approach to zero when the two budgets can change together.
+
+\paragraph{Relation to earlier work.}
+Sacchi \cite{sacchi} gives the Bell-probe solution for orthogonal-unitary discrimination, including complementary Pauli supports. Jen\v{c}ov\'a and Pl\'avala \cite{jp} characterize optimal input states. Bae et al.\ \cite{bae} relate advantages in tailored discrimination games to Schmidt number and robustness. Unequal priors and fixed backgrounds enter discrete quantum illumination \cite{yung}. Lien and Quintino \cite{lien} exhibit tasks in which maximal entanglement performs poorly. Matthews, Piani and Watrous \cite{mpw} study the power of local measurements. Kimmel et al.\ \cite{kimmel} extract the unital part of a channel by randomized benchmarking. Here we use paired preparations to isolate this part in a local correlation test.
+
+In particular, Manna \cite[Theorem~1 and Proposition~4]{manna} gives the matched depolarizing formula for pure probes and the performance of isotropic probes. We recover those special cases in our normalization. The earlier flag analysis \cite{flags} supplies the two devices and the unrestricted comparison. Here we optimize the simulated law under a concurrence cap, prove a joint bound that allows anisotropic branches, and determine how noisy storage changes the ordering. The extrema concern a specified simulation problem. Converting them into operational rates for repeated protocols would require a separate analysis.
+
+\paragraph{Conventions.}
+We write $\sigma=(X,Y,Z)$ for the Pauli matrices. A state $(I+x\cdot\sigma)/2$ has Bloch vector $x$, which a channel maps to $Tx+d$. A depolarizing branch has $d=0$ and $T=\beta I$. Its probabilities for conjugation by $I,X,Y,Z$ are $(1+3\beta)/4$ for the identity and $(1-\beta)/4$ for each other Pauli. This gives the physical range $[-1/3,1]$.
+
+\input{envelope}
+\input{axial}
+\input{quadratic}
+\input{scale_plot}
+\input{witness}
+\input{pair}
+\input{memory}
+\input{memory_plot}
+\input{shared}
+\input{discussion}
+\clearpage
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

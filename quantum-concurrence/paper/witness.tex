@@ -1,0 +1,32 @@
+\subsection{A test using only local output measurements}\label{sec:witness}
+The preceding bound suggests an experiment for the noiseless-reference model. It requires trusted preparation and measurements, a flag independent of the input, and one common simulator across trials. For a calibrated model, select a matched maximizing probe, with Schmidt frame $x,y,z$ and concurrence $r<1$. On each trial choose one of the 96 azimuths uniformly and prepare the corresponding tilted probe from Theorem~\ref{th:quadratic}. After observing the flag $i$, use the product observable
+\[
+ O_i=(v_i\cdot\sigma)\otimes B_i,
+\]
+where $v_i$ maximizes the branch expression for $H_i(w)$ and $B_i$ is the reference sign observable in that proof. These require only separate measurements on the output and reference, followed by multiplication of the two signs.
+
+With probability $1/2$ instead use the spin-flipped probe and observable, both transformed by $\Theta\otimes\Theta$. These are prescribed states and settings, obtained by complex conjugation of known preparation vectors and local rotations. This recipe avoids any need to transpose an unknown state.
+
+\begin{theorem}[Paired test]\label{th:paired}
+Every input-independent source has expected signed score zero. The actual mean score $\eta$ therefore gives $D_\epsilon\ge |\eta|/2$ for every budget simultaneously. For the indicated matched optimum and observables,
+\[
+ \frac{\eta}{2}\ge\frac{1-r^2}{1+r^2}D_0.
+\]
+\end{theorem}
+\begin{proof}
+For a replacement state $\omega_i$ the signal expectation changes sign under the paired setting since $\Theta(v_i\cdot\sigma)=-v_i\cdot\sigma$. The reference expectation stays the same because its state and observable are flipped together. Cancellation holds separately on every flag, regardless of $q_i$. For the device, moving the spin flip from the observable to the state in the trace replaces $\Phi_i$ by $\Theta\Phi_i\Theta$ in the second trial type. The pair averages to the centered channel. Its score equals the branch lower estimate $H_i(w)$, so the angular average gives the second bound by Theorem~\ref{th:quadratic}. For any fixed simulator the absolute score difference, averaged over settings, is bounded by twice the maximum trace distance over the allowed probes. Minimizing proves the first bound.
+\end{proof}
+
+The lower bound $D_\epsilon\ge|\eta|/2$ continues to hold with arbitrary preselected axes, admissible probes and local sign observables of the displayed form, provided each pair is implemented faithfully. This permits choosing settings on separate calibration data. The quantitative comparison with $D_0$ uses the model-dependent maximizing settings. The number 96 is sufficient for the proof. Whether fewer suffice is open here.
+
+\paragraph{Finite data.}
+Freeze the settings and signs in advance. Suppose $k$ of $N$ fresh, independent and identically distributed randomized trials give score $+1$, counting every trial and using a random choice of setting independent of the device. The one-sided Hoeffding inequality \cite{hoeffding} for the indicator of a positive score gives, with confidence at least $1-\alpha$,
+\[
+ D_\epsilon\ge\max\left\{0,\frac{k}{N}-\frac12-
+                \sqrt{\frac{\log(1/\alpha)}{2N}}\right\}.
+\]
+Indeed the indicator has mean $(1+\eta)/2$. This version uses the preselected sign and $\eta\le|\eta|$. For illustrative counts $k=7500$, $N=10000$, $\alpha=.05$, the bound is approximately $.23776$. Systematic errors in pairing, input-dependent flags and drift across trials would need separate controls.
+
+\paragraph{A calculated example.}
+Take amplitude damping with branch probabilities $(.28,.26,.24,.22)$ and damping probabilities $(.08,.45,.79,.96)$. The Kraus matrices for parameter $g$ are $\operatorname{diag}(1,\sqrt{1-g})$ and $\sqrt g\,|0\rangle\langle1|$. Use the computational axis, $r=1/2$, and the observables from the centered Bloch matrices $\operatorname{diag}(\sqrt{1-g},\sqrt{1-g},1-g)$. The calculated mean is $.57741513$, giving a model lower bound of $.28870756$ without requiring that axis to be optimal. The test program checks the score against the original translated channels as well as the predicted centered correlation. These values and the illustrative counts above are independent examples.
+

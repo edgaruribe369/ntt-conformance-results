@@ -1,0 +1,82 @@
+\subsection{A shared probe across arbitrary depolarizing branches}
+The preceding pair has equal absolute weighted multipliers, so one
+probe optimizes both branches at the chosen transfer. For unequal
+magnitudes, optimizing the branches separately can give the wrong
+answer.
+
+Let $f_t(r)$ be the fixed-probe value $\|\Delta\|_1/2$ from
+Section~\ref{sec:memory}, extended to real $r$ by the same operator
+formula. Thus $F_{c,v}(r)=\max_{t_0\le t\le1}f_t(r)$. For $x\ge0$
+write $J_t(x,u)=x f_t(u/x)$ if $x>0$, and $J_t(0,u)=|u|/2$.
+This is the half trace norm of a linear function of $(x,u)$.
+It is convex, positively homogeneous, and $1/2$-Lipschitz in $u$.
+
+\begin{theorem}[Two branches suffice with a noisy reference]\label{th:shared}
+The largest gain over all finite flagged depolarizing devices at
+fixed $c,v,\epsilon$ equals the maximum of
+\[
+ (1-2n)F_{c,v}(0)
+ -\max_{t_0\le t\le1}
+   \left[J_t(1-3n,u)+J_t(n,u)\right]
+\]
+over $0\le n\le1/3$ and $0\le u\le\min(n,1-3n,\epsilon)$.
+The objective is concave in $(n,u)$ and an attaining device has
+probabilities $(1-3n,3n)$ and multipliers $(1,-1/3)$, omitting
+zero masses.
+\end{theorem}
+\begin{proof}
+Put $x_i=p_i\beta_i$ and $d_i=p_i-q_i$. Group the nonnegative
+$x_i$ together and let $a=\sum_{x_i\ge0}x_i$,
+$n=\sum_{x_i<0}|x_i|$, $u=\sum_{x_i\ge0}d_i$. Since
+$-1/3\le\beta_i\le1$, $a+3n\le1$ and $|u|\le\epsilon$.
+At matched weights all terms are proportional to the same
+$f_t(0)$, so the matched error is $(a+n)F_{c,v}(0)$.
+At the proposed law, summing the difference operators within
+each group and using the triangle inequality gives the lower bound
+$J_t(a,u)+J_t(n,u)$ for every common $t$. In the negative group
+we negate the summed operator before taking the norm.
+
+Increasing $a$ to $1-3n$ increases this lower bound by at most
+$(1-3n-a)F_{c,v}(0)$ at every $t$, by subadditivity.
+The matched term increases by exactly this amount. This gives the
+claimed upper bound on gain before restricting $u$.
+For $u<0$ we can merge the two groups once more, obtaining a
+lower bound $(1-2n)F_{c,v}(2u/(1-2n))$ on the error. Convexity
+and the minimum of $F_{c,v}$ at one show this is at least the
+matched value. For $u\ge x$, $J_t(x,u)=u/2$ since the operator
+is positive. Hence beyond $\min(n,1-3n)$ the sum cannot decrease,
+by the other term's Lipschitz bound. The remaining feasible set
+is compact and the objective continuous and concave. Each feasible
+point is realized as a comparison by the two displayed branches
+with a transfer of $u$ from the first to the second. Optimizing the
+device's simulator can only improve its gain, proving equality.
+\end{proof}
+
+\paragraph{A strict discrepancy with separate maximization.}
+Let $c=1$, $v=4/5$ and $\epsilon=3/25$. Take $n=1/5$ and
+$u=3/25$, so the two ratios are $.3$ and $.6$. All terminating
+decimals in this calculation are exact. The matched error is $.36$.
+At this transfer, maximizing separately would give $.31$ by
+Theorem~\ref{th:noisy}. With a single probe, twenty times the error
+is the maximum over $0\le t\le1$ of
+\[
+ 2\sqrt{2.56-1.0224t^2}+\sqrt{2.56-.3696t^2}
+   +2\max(.5,.76t)+\max(.2,.52t).
+\]
+When both maxima use their constants this is at most six with
+equality at zero. When both are linear the expression is concave
+with positive derivative at one, hence at most its value six at
+one. In between, the tangent bounds in $t^2$ give an upper bound
+$5.8+.52t-.7545t^2<6$. Thus the error is $.30$ and the gain
+is $.06$.
+
+In fact this gain is maximal over all such devices. At full cap
+and $v=4/5$ a Bell input attains the matched error in every branch.
+For normalized ratio $r$ that same input has
+$4 f_0(r)\ge3v-r$, directly from the block eigenvalues.
+Thus each branch saves at most $|p_i-q_i|/4$, including zero
+multipliers by direct inspection. Summing gives the upper bound
+$\epsilon/2$. Convexity of the error in the transfer between zero
+and $3/25$ shows the same device attains this upper bound at every
+intermediate budget. The script \texttt{shared.py} checks the
+piecewise inequalities and endpoint values by rational arithmetic.

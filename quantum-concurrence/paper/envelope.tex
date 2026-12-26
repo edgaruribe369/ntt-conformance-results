@@ -1,0 +1,103 @@
+\section{The sharp depolarizing envelope}\label{sec:envelope}
+
+Allow any finite flag law and any qubit depolarizing branches with
+Bloch multipliers $-1/3\le\beta_i\le1$. Fix the concurrence cap
+$c\in[0,1]$. With $S=\sqrt{1+3c^2}$ define
+\[
+ R(z)=\sqrt{(1-c^2)(1+z)^2+4c^2},\quad
+ F_c(z)=\frac{|1-z|+\max\{|1+z|,R(z)\}}4,\quad
+ \gamma(z)=F_c(0)-F_c(z).
+\]
+A branch of actual mass $p_i$ and nonzero multiplier contributes
+$x_i F_c(z_i)$ to the distance at fixed simulated mass $q_i$, where
+$x_i=p_i|\beta_i|$ and $z_i=(p_i-q_i)/(p_i\beta_i)$.
+Indeed in a Schmidt basis the two uncoupled entries have absolute
+sum $x_i|1-z_i|/2$. The other two form a Hermitian block with
+absolute trace $x_i|1+z_i|/2$ and eigenvalue gap $x_iR(z_i)/2$.
+The absolute eigenvalue sum is the larger of these. Rotation covariance
+makes the maximally mixed replacement optimal by averaging all conditional states over simultaneous Pauli conjugations. Each conjugation preserves the maximum over the allowed inputs. The norm increases
+weakly with the concurrence since $R(z)$ can dominate $|1+z|$ only
+on $[-3,1]$. A zero multiplier contributes $|q_i-p_i|/2$.
+
+\begin{theorem}[Optimal allocation for isotropic branches]\label{th:isogain}
+Put $e=\min(\epsilon,1/4)$. For $e>0$ the largest gain is
+\[
+ \max_{e\le P\le 1-3e}
+ f_e(P),\qquad
+ f_e(P)=P\gamma(e/P)+\frac{1-P}{3}\gamma(3e/(1-P)).
+\]
+Two flags of probabilities $P,1-P$ and multipliers $1,-1/3$ attain
+the maximum by moving $e$ from the first to the second.
+For $0<c<1$ define $A(z)=\gamma(z)-z\gamma'(z)$ on $[0,1]$,
+with the left derivative at one. The maximizing $P$ is unique.
+It is $1-3e$ if $3A(e/(1-3e))\ge A(1)$, and otherwise solves
+\[
+ 3A(e/P)=A(3e/(1-P)),\qquad 1/4<P<1-3e .
+\]
+For $c=0$ the gain vanishes, and for $c=1$ the answer is $e/2$.
+The zero-budget value is zero. In particular the unrestricted
+maximum at a fixed cap is $(S-1)/8$.
+\end{theorem}
+
+\begin{proof}
+The branch norm is convex in the simulated mass. Thus $\gamma$ is
+concave and $\gamma(0)=0$. On $[0,1]$ it has derivatives
+\[
+ \gamma'(z)=\frac14\left(1-\frac{(1-c^2)(1+z)}{R(z)}\right),
+ \qquad \gamma''(z)=-\frac{c^2(1-c^2)}{R(z)^3}.
+\]
+Use one-sided derivatives at the ends. In particular
+$\gamma'(1-)=c^2/4$ and $\gamma(1)=(S-1)/4$.
+For $z>1$ the slope is $-1/2$. On the full real line all slopes
+lie between $-1/2$ and $1/2$ by the trace norm triangle inequality.
+
+Split the flags by the sign of $\beta_i$, assigning zeros to
+either group. Let $P$ be the positive group's probability and $v$
+the net mass it loses. Jensen's inequality within each group bounds
+the total gain by
+\[
+ X\gamma(v/X)+Y\gamma(v/Y),\qquad
+ X=\sum_{\beta_i>0}x_i\le P,\qquad Y=\sum_{\beta_i<0}x_i\le(1-P)/3 .
+\]
+For zero capacity use the continuous limit $-|v|/2$, by the
+linear tails. The same limit justifies grouping individual zero rows.
+The perspective $x\gamma(v/x)$ is nondecreasing in $x$ by concavity
+and $\gamma(0)=0$. Replacing $X,Y$ by their upper bounds proves
+the reduction to $f_v(P)$. A net move $v<0$ cannot improve the
+matched cost since $\gamma(z)\le z\gamma'(0)\le0$ for $z<0$. Above $\min(P,(1-P)/3)$ one term loses at rate $1/2$
+and the other gains at most that much. Thus one may optimize over
+$0\le v\le e$, $v\le P\le1-3v$. Every such pair is realizable by
+the two stated branches. Zero-probability flags may be dropped.
+
+For $0<c<1$ and $0<v<1/4$, $A$ increases strictly since
+$A'(z)=-z\gamma''(z)>0$ on $(0,1)$. At fixed $v$,
+\[
+ \partial_P f_v=A(v/P)-A(3v/(1-P))/3
+\]
+is strictly decreasing in $P$, positive at $1/4$, and gives the
+claimed optimizer by the endpoint test. The endpoint condition
+switches at most once as $v$ increases. While the solution is
+interior the optimized derivative in $v$ is the sum of the two
+positive derivatives of $\gamma$ by stationarity. On the upper
+boundary $P=1-3v$, write $z=v/(1-3v)$. The derivative is
+\[
+ \gamma(1)+\gamma'(z)-3A(z)
+ \ge 4\gamma'(1-)-2\gamma(1)
+ =c^2-\frac{S-1}{2}>0.
+\]
+The strict inequality follows by squaring $1+2c^2>S$. Continuity
+at the switch and both endpoints proves optimality of $v=e$.
+For $c=0,1$ the formulas follow directly from $\gamma$ on $[0,1]$.
+At $e=1/4$ only $P=1/4$ is feasible, giving the unrestricted value.
+\end{proof}
+
+\paragraph{A consequence for opposite rankings.}
+For two devices in this class with the same flag law, the maximum common margin in the conditional and
+opposite joint comparisons is half the gain in Theorem~\ref{th:isogain}.
+Indeed the matched error is the average of the branch errors, so
+adding the two margins bounds their sum by the larger gain. For
+attainment let $B$ be the maximizing pair and $m$ half its gain.
+Choose $A$ with positive multipliers
+$|\beta_i^B|-m/F_c(0)$. They are valid since $m\le1/16$ and
+$F_c(0)\ge1/2$. Each matched error decreases by $m$, while $A$
+has zero gain by Jensen's inequality with only one sign group.

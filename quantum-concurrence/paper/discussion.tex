@@ -1,0 +1,33 @@
+\section{Scope and reproducibility}
+The two small resources have different roles. With the flag budget fixed, limiting concurrence suppresses the largest possible improvement quadratically. With any positive concurrence cap fixed, a family of devices can still achieve almost half the amount of a sufficiently small flag transfer as an error reduction. The optimizing device can vary with the budget. At fixed matched channel quality, the paired test gives an observable lower bound on simulation error for every allowed source.
+
+The order bounds apply to a single qubit input and qubit output in each branch. The general joint theorem assumes ideal reference storage. The explicit storage law uses depolarization of a retained qubit and depolarizing signal branches. Inferring an arbitrary storage channel from one visibility would require extra assumptions. The protocol tests one use of a known measurement arrangement. It neither yields a many-use secrecy rate nor determines optimal adaptive probes.
+
+\paragraph{Checks.}
+All inputs are specified matrices or generated mathematical examples. The archive contains original scripts, reference outputs and the generator for both figures. The independent numerical comparisons use direct matrices in addition to the scalar formulas. A failed search for an improved input would provide only numerical evidence, so optimality in the results above rests on the inequalities.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Script & Checks\\
+\midrule
+\texttt{envelope.py} & 256 derivative tests and 82 transfer optimizations\\
+\texttt{axial.py} & 113 axial cases, 7,232 alternative probes and as many laws\\
+\texttt{quadratic.py} & 2,048 real matrices and 192 four-flag comparisons\\
+\texttt{joint.py} & 1,536 comparisons for the lower construction\\
+\texttt{witness.py} & 576 paired tests on amplitude-damping mixtures\\
+\texttt{memory.py} & 76 direct comparisons and 10,201 full-cap checks\\
+\texttt{shared.py} & Rational certificate for the common-probe example\\
+\bottomrule
+\end{tabular}
+\end{center}
+No physical observations enter the tables, figures or numerical examples. The paired test gives an experimental route to a one-sided statement with fresh data. Determining the optimal constants in the joint theorem, and determining how few common orientations suffice for its relative bound, remain open in this analysis.
+
+\paragraph{How accurate would the calibration have to be?}
+For devices $A,B$, write $g(v,\epsilon)=D_A-D_B$ at fixed $c$. There is a useful sufficient error bound within this model,
+\[
+ |g(v',\epsilon')-g(v,\epsilon)|
+ \le \tfrac38 |v'-v|+\tfrac12|\epsilon'-\epsilon|.
+\]
+Indeed, fix $r\in[0,1]$. In Section~\ref{sec:memory} the even block uses the length of $((1+vr)t,2v\sqrt{1-t^2})$, whose vector slope in $v$ has length at most two. The alternative $r+v$ has slope one. Each term in the odd maximum is 1-Lipschitz. Taking maxima and dividing by four gives a $3/4$ Lipschitz constant for $F_{c,v}(r)$ in $v$. Multiplication by $5/12$ and $1/2$ gives constants $5/16$ and $3/8$ for the two errors. Both errors change in the same direction by trace norm contraction, so their difference uses the larger constant. At fixed $v$, as $r$ increases on $[0,1]$, the even maximum is nondecreasing and the odd maximum can fall at rate at most one. Maximizing over $t$ preserves this one-sided bound. Since $F_{c,v}$ is nonincreasing, it is $1/4$-Lipschitz in $r$. Only $D_B$ depends on $\epsilon$, through $r=\min(4\epsilon,1)$, proving the claim.
+
+At $c=.75$, $v=.9$ and $\epsilon=.16$, the exact calculation gives $g>.000026$. Consequently $|v'-v|\le .00004$ and $|\epsilon'-\epsilon|\le .00001$ suffice to preserve the sign, since the bound is $.000020$. These tolerances are conservative. They assume exact signal channels and a known cap. A lower confidence bound from the paired measurement alone cannot order two unknown errors. That would require an upper bound on one of them as well.

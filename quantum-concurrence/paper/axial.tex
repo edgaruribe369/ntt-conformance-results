@@ -1,0 +1,199 @@
+\section{Anisotropy changes the small-budget law}\label{sec:axial}
+
+The isotropic envelope has initial slope
+$2\gamma'(0)=[1-(1-c^2)/S]/2$, which tends to zero with $c$.
+For general qubit-to-qubit branches the sharp initial slope is
+$1/2$ at every positive cap. We prove the upper bound first.
+
+\begin{theorem}[Universal qubit slope]\label{th:slope}
+For all qubit-to-qubit branches under the pure concurrence cap,
+the gain is at most $\epsilon/2$.
+\end{theorem}
+\begin{proof}
+Write $\Theta(X)=Y X^{\mathsf T}Y=(\operatorname{Tr}X)I-X$,
+where $Y$ is Pauli $Y$. The map $\Theta\Phi_i\Theta$ is a channel
+with Kraus operators $Y\overline{K}Y$ for Kraus operators $K$ of
+$\Phi_i$. It reverses the translation of the Bloch ball and preserves
+the linear part. Conjugating every branch this way and replacing
+$\omega_i$ by $\Theta(\omega_i)$ leaves the constrained error
+unchanged. Indeed $\Theta\otimes\Theta$ is full transposition
+followed by a unitary conjugation on two qubits. It preserves
+the set of allowed probes and every output trace norm. A two-dimensional
+reference suffices by the Schmidt decomposition.
+
+Averaging the two devices gives unital branches $\Psi_i$ and
+replacements $I/2$, without increasing the error by convexity.
+For an already unital device this proves optimality of $I/2$ at
+every $q$. At $q=p$ the original branches can attain the centered
+error by taking $\omega_i=\Phi_i(I/2)$, cancelling the translations.
+It therefore suffices to bound the gain of the unital device.
+
+At $c=0$, the two antipodal inputs $\rho,I-\rho$ have output
+midpoint given by the matched source at input $I/2$. Any center
+must pay at least half their separation. Maximizing over these
+pairs proves zero gain. For $c>0$ consider first a full Schmidt rank
+probe with reference state $\rho$, diagonalized as
+$\rho=\exp(aZ)/(2\cosh a)$ with $Z$ Pauli $Z$ and $a\ge0$.
+Absorb any input rotation into the channels. For a single branch,
+write $J$ for the normalized Choi matrix of the centered channel
+minus $I/4$. Both partial traces vanish. Up to a positive scalar
+the matched difference on this probe is
+\[
+ B(a)=\exp(aH/2)J\exp(aH/2),\qquad H=I\otimes Z.
+\]
+In particular $\operatorname{Tr}B(a)=\operatorname{Tr}(HB(a))=0$.
+We claim a maximizing effect $T$ for its positive excess can be
+chosen with
+\[
+ \tfrac14\le w=\operatorname{Tr}[T(I/2\otimes\rho)]\le\tfrac34 .
+\]
+
+If there are two positive and two negative eigenvalues, take the
+positive projector. If $\operatorname{Tr}(TH)>1$, each positive
+eigenvector has strictly positive $H$ expectation, as each expectation
+is at most one. Both negative eigenvectors then have strictly
+negative expectations since $\operatorname{Tr}H=0$. This contradicts
+$\operatorname{Tr}(HB)=0$. The opposite inequality below $-1$ gives
+the same contradiction. The claim follows from
+$4w=2+\tanh(a)\operatorname{Tr}(TH)$.
+
+If there is a single positive eigenvalue $\lambda$ with unit
+eigenvector $v$, it stays simple and positive for every finite $a$
+by invariance of inertia under invertible congruences. At zero,
+a nondegenerate eigenvector of $J$ is maximally entangled. Indeed
+the traceless correlation tensor of $J$ can be diagonalized by
+two rotations using a signed singular value decomposition. These
+rotations are implemented by local unitaries, and the operators
+$\sigma_j\otimes\sigma_j$ for Pauli matrices $\sigma_j$ are
+diagonal in a Bell basis. Hence $\langle v,Hv\rangle=0$ at $a=0$.
+Differentiating the eigenvalue equation using $B'=(HB+BH)/2$
+yields
+\[
+ (\log\lambda)'=\langle v,Hv\rangle,\qquad
+ (\log\lambda)''=\sum_{j\ne +}
+ \frac{\lambda+\lambda_j}{\lambda-\lambda_j}
+ |\langle v_j,Hv\rangle|^2\ge0 .
+\]
+Here $\{v_j\}$ is an orthonormal eigenbasis. For the second identity
+project the derivative of $v$ onto $v_j$ to obtain
+$\langle v_j,v'\rangle=\langle v_j,B'v\rangle/(\lambda-\lambda_j)$
+and differentiate the first identity. Every numerator is nonnegative
+because the remaining eigenvalues are nonpositive and sum to
+$-\lambda$. Thus $T=|v\rangle\langle v|$ gives
+$1/4\le w\le1/2$. A unique negative eigenvalue is handled by
+complementing the corresponding effect for $-B$. The zero matrix
+allows $T=I/2$. This covers all inertias, including singular ones.
+
+Using these effects on every branch at the same probe, the actual
+matched positive excess can decrease by at most
+$\sum_i(q_i-p_i)w_i\le\operatorname{TV}(p,q)/2$ when reweighting.
+The total positive excess equals half the trace norm since total
+traces agree. Taking the supremum over probes proves the bound,
+as full Schmidt rank probes are dense among the allowed probes
+for $c>0$.
+\end{proof}
+
+\begin{theorem}[Three axial branches]\label{th:axial}
+Let $0<c\le1$, $0<s\le1/3$, $0<p<1/2$. Set $t=(1-s)/2$.
+Consider flags with probabilities $(1-2p,p,p)$ and unital
+channels with Bloch matrices
+\[
+ T_0=\operatorname{diag}(0,0,1),\qquad
+ T_\pm=\operatorname{diag}(t,t,\pm s).
+\]
+These are physical Pauli channels since $2t\le1\pm s$ and
+$0\le1\mp s$. Put
+\[
+ H(u)=\sqrt{(1-c^2)(s+u)^2+c^2(1-s)^2},\qquad
+ 1-2p\ \ge\ p(1-s)^2/H(0).
+\]
+Under this condition an optimal source moves $pu$ from $+$ to
+$-$, where $u=\min(s,\epsilon/p)$. The optimized distance is
+\[
+ \frac{1-2p}{2}+\frac p2\big[s-u+H(u)\big].
+\]
+\end{theorem}
+
+\begin{proof}
+The preceding centering argument permits the maximally mixed
+replacement. First use a Schmidt probe along the $Z$ axis with
+concurrence $c$. For arbitrary simulated masses define
+$u_+=(p-q_+)/p$ and $u_-=(q_--p)/p$. In each axial branch the
+half trace norm divided by $p$ is the same convex function of its
+own $u_\pm$,
+\[
+ f(v)=\tfrac14\left[|s-v|+\max\{|s+v|,H(v)\}\right].
+\]
+Indeed the two uncoupled entries contribute $|s-v|/4$.
+In the $00,11$ block the diagonal entries before taking half
+the norm are $\pm(s+v)$ times the two Schmidt probabilities divided
+by two, with common off-diagonal $ct/2$. This gives the stated
+maximum. On $[0,s]$, $s+v\le1-s$, so the square root dominates
+and $f$ decreases until $s$. Its right derivative there is positive,
+so $s$ minimizes $f$ globally by convexity. The dephasing branch
+on this probe costs at least $(1-2p)/2$, by measuring equal versus
+unequal computational bits and using that the two resulting
+absolute differences sum to at least $1-2p$.
+Since $(u_++u_-)/2\le\epsilon/p$, Jensen's inequality gives the
+claimed distance as a lower bound.
+
+For the proposed transfer, let the probe have concurrence $c'\le c$
+and input marginal $\tau$ with $m=\operatorname{Tr}(Z\tau)$.
+The dephasing cost is $(1-2p)\sqrt{(c')^2+m^2}/2$, by the trace
+and determinant of $\sqrt\tau Z\sqrt\tau$.
+For each of the other branches its trace norm on a purification
+is concave in $\tau$. To see this purify a mixture using orthogonal
+reference labels. Dephasing those labels contracts the norm and
+gives the average of the individual norms. The enlarged purification
+is isometric to a minimal one and serves here only to bound the
+norm. Since each branch is covariant under $Z$ conjugation,
+averaging $\tau$ with $Z\tau Z$ can only increase the norm.
+The diagonal marginal gives the preceding block formula with
+concurrence $\sqrt{1-m^2}$. Thus the total cost is bounded above by
+\[
+ \frac{1-2p}{2}\sqrt{(c')^2+m^2}
+ +\frac p2\left[s-u+
+ \sqrt{(s+u)^2m^2+(1-s)^2(1-m^2)}\right].
+\]
+For $m^2\ge 1-c^2$, the first square root is at most one and
+the second at most $H(u)$. Otherwise replace $c'$ by $c$.
+The derivative in $m^2$ of the resulting bound is at least
+$[(1-2p)-p(1-s)^2/H(0)]/4\ge0$. Evaluation at $m^2=1-c^2$
+completes the upper bound, attained by the chosen axial probe.
+\end{proof}
+
+\paragraph{Nonuniformity at zero entanglement.}
+Write $W_c(\epsilon)$ for the supremum of the gain over all flagged
+qubit-to-qubit channels. At each fixed $0<c\le1$,
+\[
+ \lim_{\epsilon\downarrow0}\frac{W_c(\epsilon)}{\epsilon}=\frac12,
+ \qquad W_0(\epsilon)=0.
+\]
+Indeed take $p=c/4$ and $s=\epsilon/p$ for all sufficiently small
+positive budgets. The condition holds since $H(0)\ge c(1-s)$.
+The axial gain is $p[s+H(0)-H(s)]/2$, with
+$H(s)-H(0)=3(1-c^2)s^2/(H(s)+H(0))=O_c(s^2)$. This proves the
+limit by Theorem~\ref{th:slope}. At any fixed nonzero budget,
+$W_c(\epsilon)$ tends to zero as $c\to0$. Indeed the smaller Schmidt
+probability of any allowed probe is at most
+$\ell=(1-\sqrt{1-c^2})/2$, so its distance to a product probe is at
+most $\sqrt\ell$. Trace distance contracts through both channels.
+Each constrained error thus differs from its bare value by at most
+$2\sqrt\ell$ and is bounded below by that bare value. Their bare
+values coincide. Hence the two orders of limits for
+$W_c(\epsilon)/\epsilon$ disagree.
+
+The separation also occurs on the scale $\epsilon=c^2/4$.
+Choose $s=c$ and $p=c/4$ for $0<c\le1/3$. The condition still holds.
+The gain divided by $\epsilon$ tends to
+$(1+\sqrt{2}-\sqrt{5})/2>0$, whereas the isotropic upper bound
+$2\gamma'(0)\epsilon$ divided by $\epsilon$ tends to zero.
+That upper bound follows by the tangent to $\gamma$ at zero and
+its slope is attained in the small-budget limit at fixed $c$ by
+$P=1/4$.
+
+For example take $c=1/5$, $s=p=1/10$, $\epsilon=1/100$.
+The axial gain is $0.00194281607\ldots$, exceeding four times
+the isotropic tangent bound $0.00046442632\ldots$.
+The small absolute values and the optimization over different
+channels at different budgets are essential to this comparison.
