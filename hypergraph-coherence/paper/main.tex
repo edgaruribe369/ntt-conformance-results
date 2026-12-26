@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,color}
+\definecolor{ink}{rgb}{.03,.26,.43}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Minimal Intersection Obstructions to Coherence Recovery after Erasure},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\operatorname{Tr}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Minimal Intersection Obstructions to\\ Coherence Recovery after Erasure}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A logical qubit is distributed among sites. The identity of the
+surviving subset is revealed and the decoder must return a specified
+reference codeword exactly. We consider a reference that superposes
+two product strings whose local factors are orthogonal at a marked
+site. We characterize the families of surviving subsets on which a
+product reference can simultaneously match or exceed every recovered
+coherence amplitude of such a reference. The obstruction is a minimal
+family with empty total intersection containing at least two subsets
+that keep the marked site and at least one that loses it. A weighted
+projection inequality proves the upper bound. A three-subset
+obstruction reduces to a triangle, while every larger obstruction
+allows coherence arbitrarily close to one on the obstructing subsets.
+The criterion can be checked by considering pairs of unmarked sites.
+We also characterize perfect recovery with a balanced orthogonal cat
+reference by a two-coloring of the erased sets.
+\end{abstract}
+
+\section{Model and statement}
+Let $V$ be a set of $n\ge2$ sites with finite local dimension at
+least two. A family $\mathcal F$ lists the possible surviving subsets,
+which we call masks. Throughout the main construction each mask is
+proper and nonempty. A probability law $p$ is independent of the
+encoded input. The decoder receives the mask label and may act jointly
+on its sites. It always returns a qubit. Write $u,v$ for the reference
+and signal, which are orthonormal. With $P_S$ the support projection
+of the reference marginal on mask $S$, put $Q_S=I-P_S$ and
+$X_S=\tr_{S^c}|u\rangle\langle v|$. The largest modulus of the
+decoded $01$ coefficient on the input matrix unit is
+\begin{equation}\label{eq:eta}
+ \eta_S=\|X_S Q_S\|_1
+       =\max_{\substack{A_S=Q_S A_S P_S\\\|A_S\|\le1}}
+                      |\langle v,(A_S\otimes I)u\rangle|.
+\end{equation}
+The decoded reference must be $|0\rangle$ exactly.
+A decoding isometry sends the local support into output zero
+with some environment. Match singular vectors of $X_S Q_S$
+across output zero and one with the same environment labels.
+This attains the trace norm, which also bounds any choice
+of isometry by duality \cite{correlated,graph}.
+
+For a product reference, the region of vectors dominated by
+the squared amplitudes is
+\begin{equation}\label{eq:region}
+ \mathcal P=\{q\ge0:\exists\pi_j\ge0,\ \sum_j\pi_j=1,\
+                         q_S\le\sum_{j\in S}\pi_j\ \forall S\}.
+\end{equation}
+Indeed in a local product basis any coefficient of $v$ contributes
+its squared modulus only to masks containing its nonempty support.
+Assign this weight to any one site of the support, which can only
+increase the allowed sums. Conversely the signal with one excitation
+at site $j$ of amplitude $\sqrt{\pi_j}$ gives all the sums
+$\sum_{j\in S}\pi_j$ exactly.
+
+Write $u=\alpha A+\beta B$ for a normalized superposition of
+two unit products. Both coefficients are nonzero. The two local
+lines are distinct at every site and the local factors at a
+marked site $o$ are orthogonal. A mask is marked if it contains $o$.
+Write $q_S=\eta_S^2$. A minimal empty intersection is a nonempty
+subfamily with empty intersection, all of whose proper nonempty
+subfamilies have nonempty intersection.
+
+\begin{theorem}\label{th:main}
+For a fixed marked site and family of proper nonempty masks, the
+following are equivalent.
+\begin{enumerate}
+ \item For every allowed two-product reference and every signal,
+       $q$ belongs to $\mathcal P$.
+ \item For every probability law on the masks, the weighted mean
+       of $\eta_S$ for these references and signals is at most
+       the product-reference optimum.
+ \item No minimal empty intersection contains at least two
+       marked masks and at least one unmarked mask.
+\end{enumerate}
+If condition 3 fails, a strict improvement in condition 2 can use
+a strictly positive law and local overlap magnitudes strictly between
+zero and one at every nonmarked site.
+\end{theorem}
+
+The product-reference optimum is
+$M(p)=\max_{\pi}\sum_S p_S\sqrt{\sum_{j\in S}\pi_j}$.
+Condition 1 produces a single distribution $\pi$ for a given
+code and dominates it on every mask at once.
+
+\paragraph{Context.}
+Helly theory studies when pairwise or higher-order intersections
+force a common element \cite{helly}. Condition 3 concerns only
+minimal empty intersections with a specified mix of marked and
+unmarked masks. It follows from the Helly property, but permits
+families without that property. For pair masks it reduces to the
+absence of a triangle through the marked site, as in \cite{graph}.
+Standard erasure correction and access structures describe exact
+decoding for all logical states \cite{grassl,gottesman}. Recent
+limits on exact heralded recovery concern a success probability
+when a decoder may also declare failure \cite{alhejji,tripodo}.
+Our comparison concerns the amplitudes of a decoder returning a
+qubit on every trial. For four or more obstructing masks the
+limiting construction also recovers the whole logical qubit.
+
+\input{packing}
+\input{obstruction}
+\input{algorithm}
+\input{cat}
+\input{checks}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

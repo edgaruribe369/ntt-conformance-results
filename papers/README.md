@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Minimal Intersection Obstructions to Coherence Recovery after Erasure](../hypergraph-coherence/paper/Intersection-Obstructions.pdf) · 26 December 2026 · [Source and tests](../hypergraph-coherence/) · [BibTeX](cite/Intersection-Obstructions.bib) · [RIS](cite/Intersection-Obstructions.ris)
 - [Local Orthogonality Bounds Coherence Recovery on Qubit Graphs](../orthogonal-ring/paper/Local-Orthogonality.pdf) · 26 December 2026 · [Source and tests](../orthogonal-ring/) · [BibTeX](cite/Local-Orthogonality.bib) · [RIS](cite/Local-Orthogonality.ris)
 - [Exact Symmetry Thresholds for Coherence Recovery on Qubit Rings](../quantum-phase/paper/Symmetry-Thresholds.pdf) · 26 December 2026 · [Source and tests](../quantum-phase/) · [BibTeX](cite/Symmetry-Thresholds.bib) · [RIS](cite/Symmetry-Thresholds.ris)
 - [Coherence on Qubit Rings and the Arithmetic of Phase Closure](../quantum-five/paper/Five-Qubit.pdf) · 26 December 2026 · [Source and tests](../quantum-five/) · [BibTeX](cite/Five-Qubit.bib) · [RIS](cite/Five-Qubit.ris)

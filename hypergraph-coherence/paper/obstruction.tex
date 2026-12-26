@@ -1,0 +1,105 @@
+\section{Constructing a violation from a minimal intersection}\label{sec:obstruction}
+Suppose $S_1,\ldots,S_k$ form a minimal empty intersection
+with at least two marked masks and at least one unmarked mask.
+For each $i$ choose a witness site
+$j_i\in\bigcap_{h\ne i}S_h$. Since the total intersection is
+empty, $j_i\notin S_i$. The witness sites are distinct.
+Thus the restrictions to $\{j_1,\ldots,j_k\}$ omit exactly
+one site per mask. If there is just one unmarked mask, take
+$o$ as its witness site. If there are several unmarked masks,
+$o$ is outside the witness sites, since it is missing from
+more than one mask. Keep $o$ in the active set in either case.
+
+\paragraph{Exact product benchmark on the selected masks.}
+Every site belongs to at most $k-1$ of these masks. For a
+probability law on just these masks the product optimum is
+\begin{equation}\label{eq:oldbench}
+ \max_{\nu_i\ge0,\ \sum_i\nu_i=1}\sum_{i=1}^k p_i\sqrt{1-\nu_i}.
+\end{equation}
+Indeed, assign the mass on any site to a witness site for
+a mask missing that site. Membership of the chosen witness
+includes every selected mask containing the original site.
+Allocations on the witness sites give equality with
+\eqref{eq:oldbench}. In particular the uniform value is
+$\sqrt{1-1/k}$ by concavity. If all $p_i>0$ the value is
+strictly below one. For $k=4$ and probabilities $(1,2,3,4)/10$,
+allocation $\nu=(4/5,1/5,0,0)$ gives $7/10+\sqrt{1/20}$ and
+is optimal. The derivatives of the concave objective coincide
+on the first two coordinates and do not exceed that common
+value on the other two.
+
+\paragraph{Three masks.}
+For $k=3$ there are exactly two marked masks. With $o$ the
+witness for the unmarked mask, the active masks are the three
+pairs on $\{o,j_1,j_2\}$. Use the previously established
+triangle witness \cite[Theorem 2]{graph}.
+Its reference is $(12|000\rangle+5|1bb\rangle)/13$, where
+$|b\rangle=(3|0\rangle+4|1\rangle)/5$.
+The three local maps have squared norm of the sum of their
+excitation vectors equal to
+$(351147+204280\sqrt2)/105625>6$.
+Taking the signal along that sum gives mean at least
+$\sqrt{(351147+204280\sqrt2)/105625}/3$, above $\sqrt{2/3}$.
+
+\paragraph{Four or more masks.}
+Take a balanced cat on the active sites, with reference
+$(|0\cdots0\rangle+|1\cdots1\rangle)/\sqrt2$.
+Choose two witness sites corresponding to two marked masks.
+Flip exactly those sites in both strings of the reference to
+obtain the signal. Call the two flipped sites color one and
+all other active sites color zero. Each selected mask erases
+one witness site and may also erase $o$ if it is an extra
+active site. Whenever the erased witness has color one, the
+mask is marked and retains $o$. Otherwise all erased active
+sites have color zero. Both colors survive since there are
+at least two witness sites of each color.
+As a result the two signal strings on the erased active sites
+are the two reference strings in possibly swapped order.
+On the surviving active sites the two signal strings are
+distinct from each other and from both reference strings.
+A decoder maps the four orthonormal strings to the logical
+zero and one with their environmental label determined by
+the corresponding erased string. The exterior is thereby
+independent of the logical input, and the recovered amplitude
+is one on every selected mask. With four active sites this
+uses the familiar single-erasure code \cite{grassl}. Here
+the mask witnesses give the placement of the code, including
+the case in which the marked site is an extra active carrier.
+
+\paragraph{Making the code nondegenerate.}
+Initially set the product factors on spectator sites equal.
+Extend the active contractions by identities on retained
+spectators. Each selected mask contains two distinct active
+product strings, and its exterior contains a site with distinct
+active local factors. Thus both support dimensions are two and
+remain two under small perturbations. Take the nonmarked
+spectator overlaps strictly below one and, when an active
+nonmarked overlap is zero, increase it to a small positive
+value. Keep the marked factors orthogonal. Compress the original
+contractions using the new $Q_S$ and $P_S$. The support
+projections and the state vary continuously near the original
+code, so the previously strict advantage persists. One may
+choose the signal as the normalized weighted sum of the
+compressed excitations. It is orthogonal to the new reference.
+Giving positive mass to the other masks, with total mass
+$\epsilon$, reduces the witness lower bound by at most the
+factor $1-\epsilon$. The new product benchmark is at most
+$(1-\epsilon)$ times the old one plus $\epsilon$ by
+\eqref{eq:region}. For small positive $\epsilon$ the strict
+advantage remains. This proves $2\implies3$ and completes
+Theorem~\ref{th:main}.
+
+\paragraph{Three enlarged masks with strictly positive spectator overlaps.}
+Take five sites with masks $\{0,1,3\}$, $\{0,2,4\}$ and
+$\{1,2,3,4\}$, and mark zero. The uniform product value is
+$\sqrt{2/3}$. Apply the same triangle contractions on the
+active pairs and leave sites 3 and 4 unchanged, each with
+local overlap $99/100$. The image remains orthogonal to
+both retained product lines on each mask. With the branch
+coefficients above, the squared norm of the sum is
+\[
+ \frac{351147}{105625}+\frac{50849707\sqrt2}{26406250}>6 .
+\]
+The exact contraction is reproduced in \texttt{verify.py}.
+The resulting mean is at least $0.81974090$, above the product
+benchmark of approximately $0.81649658$.
