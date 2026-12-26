@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={Before the First Acknowledgment: Sparse Minimax Planning for Post-Quantum QUIC}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\EE}{\mathbb{E}}
+\title{Before the First Acknowledgment\\\large Sparse Minimax Planning for Post-Quantum QUIC}
+\author{Edgar Uribe}
+\date{December 25, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A QUIC client can know its ClientHello length before it knows how many bytes the server will send. Larger client datagrams can provide more pre-validation credit, but a larger certificate can also push the server beyond its separate congestion window. We give an exact minimax rule for choosing a client flight from a finite set when the server profile is unknown. The rule depends on the gaps between achievable thresholds. We derive an exact cost for restricting the number of client choices, a dynamic program and a sharp uniform additive bound. We measure TLS handshake messages using the OpenSSL QUIC interface and combine their lengths with metadata counts from twelve archived certificate pairs. In one modeled layout a five-byte change in certificate length increases required client payload by 1,021 bytes. This discontinuity moves with the packet format and is rare in the tested grid. For the full catalogue at that cap and a 2,400-unit miss penalty, a two-choice policy attains expected worst-profile regret of 689.5 byte-equivalents compared with 1,200 for a fixed choice and 676.224 without a support limit. These figures measure a planning objective, not network latency.
+\end{abstract}
+
+\section{A decision before server authentication}
+Consider a managed client contacting a service with several possible certificate configurations. A current server profile may be unknown because a deployment is rotating identities or directing traffic to several endpoints. The client knows which signature schemes it accepts. It must choose an initial transmission before seeing the certificate. Authentication requirements and address-validation rules remain fixed throughout.
+
+For an unvalidated address QUIC limits the server's traffic to three times the attributable bytes received. The initial congestion window independently limits bytes in flight \cite{transport,recovery}. A client can divide its handshake into complete CRYPTO frames in several padded Initial datagrams. The cost is concrete. More bytes travel upstream and losing any required fragment can delay processing. A client maximizing credit alone can pay for extra packets even when no amount of credit will fit the server flight.
+
+We ask a narrower question. Before another client transmission or acknowledgment of server data, can a specified server flight fit both byte budgets? If its size is hidden, how much more might the client pay than a planner that knew the profile? We charge the client's UDP payload plus an explicit penalty for a flight that does not fit. The penalty is a preference, not an empirical price. A shortfall does not force a Retry or any fixed number of extra round trips.
+
+\paragraph{Prior work.}
+Nawrocki et al.\ studied QUIC certificate sizes and discussed client padding informed by cached certificate lengths \cite{nawrocki}. Rahul et al.\ benchmarked post-quantum QUIC key shares and certificate-size interventions in a December 2026 preprint \cite{rahul}. Compression, cached information and shorter chains can change the input to our calculation. We do not propose padding itself or treat it as a substitute for reducing the server flight.
+
+Our reduced loss is strategically equivalent to a two-player discrete all-pay auction in which one side wins ties. Otsubo analyzes this structure on a uniform grid \cite{otsubo}. General small-support strategies for zero-sum games have a substantial literature, including Lipton and Young \cite{lipton}. Here the gaps come from a finite, irregular packet budget. We give the gap formula, the exact penalty for restricting the available actions, and a sharp worst-case approximation rate for this ordered family. We do not claim priority for minimax randomization, uniform-grid equilibria or quantile sampling.
+
+\section{From handshake bytes to feasible client totals}
+\subsection{Transmission assumptions}
+We model QUIC version 1, a fresh connection without address tokens, Retry, resumption, early data or client authentication. A single UDP payload cap $M$ applies in both directions. We sweep integers $1200\le M\le1472$. Values above 1,200 are conditional on adequate path and peer information as discussed in RFC 9000, Section 14 \cite{transport}. The sweep is not a proposed procedure for discovering the path limit. We use the recommended initial window $\min(10M,\max(14720,2M))=10M$ in this range \cite{recovery}. No server bytes have been acknowledged and no other traffic consumes the window.
+
+All client datagrams arrive in order, are attributable to this connection and are available in a single receive batch. We assume the server processes them together and immediately acknowledges them in its first Initial, consistent with the batching case of RFC 9000, Sections 13.2.1--2. Separate earlier acknowledgments would consume credit and require different accounting. All Initial packets in the model carry a positive, disjoint slice of the handshake message with the first slice at offset zero. We allow up to ten client datagrams. There are enough bytes to populate each, and each datagram carries one Initial packet with a distinct packet number. Server Initial packets carry the ServerHello and a single five-byte ACK frame in the first packet for one contiguous range with small field values. Every datagram containing an Initial has at least 1,200 bytes of UDP payload. The base model sends Handshake packets separately. QUIC carries TLS handshake messages without TLS record headers \cite{qtls}.
+
+For auditability, both connection IDs have eight bytes. The long header through the two IDs uses 23 bytes. The Initial also has a one-byte empty token length. We assume two-byte length and packet-number fields and a 16-byte authentication tag. Each CRYPTO frame uses a one-byte type, two-byte length and two-byte Initial offset. These charges give 49 bytes per Initial packet. Handshake packets omit the token field and use four-byte offsets for a total of 50 bytes per packet. QUIC variable-length integers permit longer encodings for these fields. A sensitivity calculation uses two-byte Handshake offsets where the stream fits. We do not count UDP or IP headers.
+
+\subsection{The threshold calculation}
+Let $A$ be Initial content including any ACK, $Q$ a lower bound on total datagram bytes, and $k$ a datagram count. The smallest permitted total with $k$ packets is
+\[
+   b(k)=\max(1200k,A+49k,Q).
+\]
+It is attainable when $b(k)\le kM$ and a positive fragment fits in every packet. In the present domain every packet can carry at least one CRYPTO byte even after the ACK. Choose $k$ lengths in $[1200,M]$ summing to $b(k)$, put a byte in each, fill remaining content up to capacities and pad the slack. The capacity sum suffices. Since $b(k)$ is nondecreasing, the optimal count and total are
+\[
+ k^*=\max\left(\left\lceil\frac{A}{M-49}\right\rceil,
+                    \left\lceil\frac Q M\right\rceil\right),
+ \qquad B(A,Q)=b(k^*).
+\]
+The formula assumes $k^*$ does not exceed the packet or content limits. That holds for all calls below. In particular $Q\le\lceil10M/3\rceil$ for any feasible server profile.
+
+Let $C,H,D$ be ClientHello, ServerHello and remaining server Handshake bytes through Finished. With Handshake overhead $h=50$, the modeled server total and client thresholds are
+\begin{align}
+ S&=B(H+5,0)+D+h\lceil D/(M-h)\rceil,\nonumber\\
+ b_0&=B(C,0),\qquad
+ t=\begin{cases}B(C,\lceil S/3\rceil)&S\le10M,\\
+                  \infty&S>10M.\end{cases}\label{budget}
+\end{align}
+The threshold is a minimum over realizable UDP totals. For example, when $3M<4800$, a client needing slightly more than $3M$ bytes must send at least four datagrams and therefore at least 4,800 bytes. The raw quotient $\lceil S/3\rceil$ can understate that cost.
+
+\section{A finite decision problem}
+Let $\mathcal T$ be a nonempty finite set of thresholds including any impossible case as $\infty$. Demand is fixed before the client's private draw. A client sending $b$ pays
+\[
+ c(b,t)=b+L\,{\bf1}\{b<t\},\qquad L>0.
+\]
+The oracle knows $t$ but obeys the same packet limits and can accept a miss. Its cost is $\min(t,b_0+L)$. We minimize maximum expected regret, the maximum over $t$ of the expected difference from this oracle. The expectation is over the client's choice alone. If a server profile can depend on the realized draw, the fixed-profile guarantee does not apply.
+
+\begin{lemma}[Reduction]\label{reduction}
+Retain $b_0$ and all finite thresholds strictly below $b_0+L$. If every threshold is strictly between $b_0$ and $b_0+L$, remove $b_0$. Sort the remaining distinct actions and subtract their minimum $\beta$, obtaining $0=x_0<\cdots<x_{N-1}<L$. The reduced regret matrix has entries
+\[
+       A_{ij}=x_i-x_j+L\,{\bf1}\{i<j\}.
+\]
+This reduction preserves the optimum under any positive upper limit on support.
+\end{lemma}
+\begin{proof}
+Sending between thresholds is dominated by the least achievable total giving the same fits. Sending at least $b_0+L$ is weakly dominated by $b_0$ for every demand. For the remaining actions a demand at $b_0$ and any demand at or above $b_0+L$ give the identical regret $b-b_0$. Collapse them to one column when present. If neither exists, the largest threshold fits every profile at a cost strictly below the baseline's cost of $b_0+L$ in every profile. It therefore dominates $b_0$. Each replacement maps one action to one action so cannot enlarge support. Translation by $\beta$ in both costs gives the stated entries.
+\end{proof}
+
+\subsection{The value of knowing the profile}
+Set $x_N=L$, $g_i=x_{i+1}-x_i$ for $0\le i<N$. These $N$ gaps sum to $L$. The matrix is the forward distance from the demand to the action around a circle of circumference $L$, counting ties as zero. In the equivalent all-pay game the client maximizes $L\,{\bf1}\{i\ge j\}-x_i$ and the other side maximizes $L\,{\bf1}\{j>i\}-x_j$.
+
+\begin{theorem}\label{full}
+The optimal unrestricted expected regret $V$ and the best deterministic regret $V_1$ are
+\[
+ V=\frac{L^2-\sum_i g_i^2}{2L},\qquad V_1=L-\max_i g_i.
+\]
+An optimal client distribution uses mass $g_i/L$ on action $i$. An optimal demand distribution places this same mass on column $(i+1)\bmod N$.
+\end{theorem}
+\begin{proof}
+For any client mixture with mean $\mu$ the expected loss in column $j$ is $\mu-x_j+L\Pr(i<j)$. The proposed masses give $\Pr(i<j)=x_j/L$, so all columns cost $\mu$. Under the proposed column distribution, moving from action $i$ to $i+1$ increases the ordinary charge by $g_i$ and removes expected penalty $L(g_i/L)$. Thus every row has the same expected cost. The two distributions certify optimality by averaging. Now $2g_i x_i=x_{i+1}^2-x_i^2-g_i^2$ gives the first formula. The worst column for a fixed action is the next one cyclically, giving $L-g_i$. This includes the one-action case.
+\end{proof}
+
+Since $\sum g_i^2\le L\max g_i$, we have $V_1/2\le V\le V_1$. For a fixed origin and price, splitting a gap into parts $u,v$ increases $V$ by exactly $uv/L$. Adding a new scenario near an existing one can have little effect even if its assigned probability would be high in a frequency model. Neither the theorem nor this calculation estimates any such probability.
+
+\section{What if the implementation allows only a few sizes?}
+Let $V_r$ denote the optimum with at most $r$ distinct client totals. For a nonempty set $J$ of allowed indices, write $h_i$ for the sum of the gaps at omitted indices strictly between the previous selected index and $i$, in cyclic order. If just one index is selected, every other gap contributes to its $h_i$.
+
+\begin{theorem}[Exact support cost]\label{support}
+The best masses on $J$ are $(h_i+g_i)/L$ for $i\in J$. Their worst expected regret is
+\[
+ V(J)=V+\frac{\sum_{i\notin J}g_i^2+\sum_{i\in J}h_i^2}{2L}.
+\]
+\end{theorem}
+\begin{proof}
+Write $v_i=x_{i+1}$, $e=\max J$ and
+$z=\max_j\{L\Pr(i<j)-x_j\}$. Then expected worst-profile regret is $\mu+z$. Column zero gives $z\ge0$ and, if it exists, the column just after $e$ gives $z\ge L-v_e$. Thus $z\ge z_0=L-v_e$ in all cases. For adjacent selected indices $i<k$, the cumulative mass through $i$ cannot exceed $\min(1,(z+v_i)/L)$, by the column just after $i$. This is the strongest intervening constraint. These caps increase in $i$ and can be saturated together, minimizing the mean at fixed allowed $z$.
+
+Indeed $\mu=x_e-\sum_{i<k\text{ adjacent in }J}(x_k-x_i)\Pr(\text{action}\le i)$. Raising $z$ by $\epsilon$ can lower this mean by at most $(x_e-x_{\min J})\epsilon/L<\epsilon$ for $\epsilon>0$. The minimum therefore occurs at $z_0$. The differences of the saturated cumulative masses are exactly $(h_i+g_i)/L$.
+
+Let $q_i=h_i+g_i=v_i-v_{\mathrm{prev}}$ on the selected cycle unrolled so that the predecessor of the first index has value $v_e-L$. Summing $2q_i v_i=v_i^2-v_{\mathrm{prev}}^2+q_i^2$ and using $x_i=v_i-g_i$ gives
+\[
+ V(J)=L-v_e+\frac{\sum_{i\in J}q_i x_i}{L}
+ =\frac L2+\frac{\sum_{i\in J}(h_i^2-g_i^2)}{2L}.
+\]
+Subtract Theorem~\ref{full}.
+\end{proof}
+
+\paragraph{Computing the best support.}
+Fix the final index $e$. Put $c_i=(L-v_e+v_i)/L$ for $i\le e$. For $k$ selected positions ending at $j\le e$, let $D_k(j)$ be the largest total reduction in the mean from the preceding cumulative-mass identity. Then $D_1(j)=0$ and
+\[
+ D_k(j)=\max_{k-2\le i<j}\{D_{k-1}(i)+(x_j-x_i)c_i\}.
+\]
+Appending $j$ adds precisely the term for the last adjacent pair. Removing it recovers one of the enumerated predecessors, proving the recurrence by induction. For each $e$ take $k=\min(r,e+1)$, since enlarging an allowed set cannot worsen its optimum. Minimize $L-v_e+x_e-D_k(e)$ over $e$. This takes $O(rN^3)$ scalar transitions. Traceback gives actual UDP sizes, and the theorem gives probabilities. The reference implementation uses exact fractions and stores the short paths directly.
+
+\begin{theorem}[A uniform guarantee]\label{bound}
+For any finite game of this form and $r\ge1$,
+\[
+ 0\le V_r-V\le\frac{L}{2r}.
+\]
+The constant is sharp over unrestricted finite grids.
+\end{theorem}
+\begin{proof}
+Sample the quantile function of the optimal client distribution at $(k+U)/r$ for $k=0,\ldots,r-1$, with one common shift $U$ uniform on $(0,1)$. At fixed shift give these choices equal weight, combining duplicates. The expected mean over shifts equals the original mean by integration over the $r$ quantile intervals. For a prefix of original probability $F$, write $rF=m+t$ with $m$ integer and $0\le t<1$. The new prefix has $m+{\bf1}\{U\le t\}$ tickets up to null boundary events. Its upward error is bounded by $(1-U)/r$, simultaneously for every prefix. The expected maximum column cost is therefore at most $V+L/(2r)$. Some fixed shift does at least this well.
+
+For sharpness use $N$ equal gaps and $r\le N$. On any set of $r$ indices, $\sum h_i=L(1-r/N)$. By Cauchy--Schwarz and Theorem~\ref{support} the excess is at least
+\[
+ \frac{(N-r)(L/N)^2+L^2(1-r/N)^2/r}{2L}
+ =\frac L2(1/r-1/N).
+\]
+When $r$ divides $N$, equally spaced choices achieve equality. Let $N$ increase through multiples of $r$. This is a statement about the abstract threshold family, not the number of attainable sizes on a particular path.
+\end{proof}
+
+\section{Local measurements and historical inputs}
+\subsection{TLS messages at the QUIC interface}
+We connected two local OpenSSL 3.5.10 TLS endpoints through in-memory queues using its external QUIC callbacks \cite{ossl}. Each side supplied QUIC transport parameters including its initial source connection ID. The server also supplied the original destination connection ID. The harness checks the received parameters, negotiates the application protocol label \texttt{h3}, uses TLS 1.3 with the AES-256-GCM SHA-384 suite, and checks client-side path and hostname validation against a fresh local root. It exchanges both Finished messages. It does not implement HTTP/3, send network packets or retain negotiated secrets.
+
+Every run used X25519MLKEM768 \cite{hybrid}. The client advertised ML-DSA-44, -65 and -87 in the same order. The TLS signature-scheme reference is an Internet-Draft \cite{mldsa}. Each local history uses one signature parameter set throughout. Direct means the leaf is issued by the configured root. The other profile transmits the leaf and one intermediate. We omit the root from the flight. Measurements of the ClientHello, ServerHello, EncryptedExtensions and server Finished were respectively 1,377, 1,178, 39 and 52 bytes, including handshake headers. Table~\ref{local} reports the remaining lengths. The client Finished is outside the server budget.
+
+\begin{table}[ht]
+\centering
+\caption{Measured TLS messages and modeled window fit for 273 caps. The last two columns count caps where some allowed client total suffices.}
+\label{local}
+\begin{tabular}{lrrrrr}
+\toprule
+&\multicolumn{2}{c}{Certificate}&CertificateVerify&\multicolumn{2}{c}{Fit possible}\\
+ML-DSA&Direct&With CA&&Direct&With CA\\
+\midrule
+44&3,980&7,893&2,428&273&241\\
+65&5,509&10,951&3,317&273&0\\
+87&7,467&14,867&4,635&80&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two zero entries are significant for planning. Under these assumptions the longer profiles with an intermediate exceed the initial window for every tested cap. Additional client bytes cannot solve that problem. This says nothing about eventual completion after feedback.
+
+\subsection{A controlled projection}
+We used twelve archived demonstration leaves and eight matching intermediates from one pinned webpki test collection \cite{fixture}. File checks covered encoded lengths, digests and direct leaf signatures under the matching intermediates. Filename labels identify historical test cases, not present certificate status. We did not query any host or infer current trust.
+
+Original leaf-plus-intermediate lengths ranged from 1,885 to 3,705 bytes. From each certificate we removed the encoded public key information, two signature algorithm identifiers, signature bit string and both enclosing sequence headers. The retained length $u$ includes names, dates, serials and extensions. The combined remainders ranged from 1,489 to 1,498 bytes. The apparent diversity of the original lengths thus largely disappears on replacing the algorithm-specific fields.
+
+Let $T(n)$ include one DER tag octet, the shortest definite length and $n$ content octets. For public key information length $P$ and raw signature length $s$, we project
+\[
+ T\big(T(u+P+13)+13+T(1+s)\big).
+\]
+Each algorithm identifier is 13 bytes. Measured $P$ values are 1,334, 1,974 and 2,614, and $s$ is the measured CertificateVerify length minus eight. The Certificate message adds eight bytes and five more per entry. Each template supplies both a leaf-only and a two-entry length for each signature parameter set. This yields 72 size projections, with all other handshake lengths taken from the local fixture. No historical identity was reissued. Freezing extension lengths is a modeling choice. In particular, timestamps, name constraints and key identifiers may change under real issuance.
+
+\section{Packet boundaries and policy sensitivity}
+The six local profiles and 72 projections over 273 caps give 21,294 cases. Equation~\eqref{budget} permits a fitting client total for 867 of 1,638 local cases and 7,834 of 19,656 projected cases. These are design-grid counts, not deployment frequencies.
+
+\subsection{A five-byte example}
+At $M=1263$, consider two projected direct ML-DSA-65 profiles. The archived labels are \texttt{valid.rootca1} and \texttt{revoked.rootca2}. Their leaf remainders are 961 and 966 bytes. With the same modeled algorithms these give Handshake lengths 9,704 and 9,709. The separate server Initial costs 1,232 bytes. Each Handshake packet holds at most $1263-50=1213$ bytes of content. The first profile exactly fills eight such packets. The second requires nine.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Smaller & Larger\\
+\midrule
+Server UDP total $S$ &11,336&11,391\\
+Raw credit target $\lceil S/3\rceil$ &3,779&3,797\\
+Client datagrams needed &3&4\\
+Least client UDP total &3,779&4,800\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both fit the 12,630-byte window. Three client datagrams can carry at most 3,789 bytes. The larger raw target falls inside the gap before four legal datagrams. Five additional bytes consequently raise the minimum by 1,021. This is a difference between model thresholds, not a network measurement.
+
+\subsection{How localized is the effect?}
+We recomputed the span across all twelve templates separately for each cap, signature size and chain depth. We retained only cells where every template fits with some client action. Alongside the separate layout we tested a greedy coalescing rule. It fills preceding Initial datagrams, then inserts one Handshake packet in spare space in the last Initial datagram whenever at least one content byte fits after its header. The floor is applied after coalescing. For the 48-byte header variant the two-byte offset fits every retained Handshake stream. Streams already larger than the maximum window cannot qualify even before headers.
+
+\begin{table}[ht]
+\centering
+\caption{Client threshold spans across templates. The large spans occur only at the listed caps. Entries are $M$ followed by the span in bytes.}
+\begin{tabular}{rlrrr}
+\toprule
+$h$&Layout&Eligible cells&Direct 65&Direct 44\\
+\midrule
+50&Separate&652&1,263 / 1,022&1,470 / 661\\
+50&Greedy&684&1,263 / 1,022&1,470 / 661\\
+48&Separate&656&1,261 / 1,027&1,468 / 665\\
+48&Greedy&688&1,261 / 1,027&1,468 / 665\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Only eight of 2,680 eligible cells had a span above 100 bytes. The 1,022-byte span in the first row includes endpoints outside the five-byte example. At the same cap, reducing $h$ to 48 reduces the direct-65 span to three bytes. The nearby peak survives but moves. Coalescing can itself introduce a threshold. For direct-65 template \texttt{expired.rootca3} and $h=50$, increasing $M$ from 1,282 to 1,283 lets the greedy rule insert one Handshake byte alongside the Initial. This extra header raises the server total from 11,343 to 11,393 and the client requirement from 3,781 to 3,798. Declining that placement avoids this increase.
+
+\section{The cost of limiting client choices}
+For each cap we evaluated the full catalogue, the six local profiles alone, the 72 templates alone, and all thirteen direct ML-DSA-65 profiles. Three penalties $L\in\{1200,2400,4800\}$ give 3,276 games. Penalties represent one, two or four minimum datagrams in byte-equivalent units. There are no assumed probabilities of selecting a profile.
+
+For the full catalogue at $M=1263$ the baseline is 2,400. Finite thresholds are 3,600, 3,778, 3,779 and 4,800, and some profiles cannot fit. At $L=2400$ the 4,800 action costs as much as the baseline plus the penalty. It can be discarded. The reduced gaps are 1,200, 178, 1 and 1,021. Table~\ref{choice} gives exact policies up to rounding of reported values.
+\begin{table}[ht]
+\centering
+\caption{Probability numerators over 2,400 and maximum expected regret in byte-equivalents. Each column of probabilities denotes a client total.}
+\label{choice}
+\begin{tabular}{lrrrrr}
+\toprule
+Support cap&2,400&3,600&3,778&3,779&Regret\\
+\midrule
+One&2,400&0&0&0&1,200.000\\
+Two&1,200&0&0&1,200&689.500\\
+Three&1,200&178&0&1,022&676.224\\
+Unlimited&1,200&178&1&1,021&676.224\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last two rows differ by $1/2400$ byte-equivalents before rounding. A fair draw between two totals captures most of the improvement here. It also accepts a miss for some realizations. For example at threshold 3,779 the two-choice policy misses half the time. The criterion bounds the expected excess cost for each fixed demand, not a worst individual outcome or an acceptable miss probability.
+
+\begin{table}[ht]
+\centering
+\caption{Maximum excess over unrestricted regret for the full catalogue, over 273 caps. Each column is maximized independently.}
+\begin{tabular}{rrrrr}
+\toprule
+Penalty&Most retained actions&One&Two&Three\\
+\midrule
+1,200&2&63.941&0&0\\
+2,400&10&613.077&90.577&45.397\\
+4,800&15&1,548.816&648.364&255.686\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The small penalty often favors accepting a shortfall. For the template-only catalogue at $L=1200$ a single action attains zero regret for every tested cap. At $L=4800$ two choices never attain the full-catalogue unrestricted value on this grid. A two-choice implementation therefore needs its own cost assessment.
+
+\section{Checks, limitations and use}
+An independent reachability calculation enumerated attainable client totals by bitset shifts and matched all 21,294 rows. A second packet-fill implementation matched the 2,680 layout summaries. A separate payoff matrix checked both saddle inequalities for every reported game. Independent enumeration of allowed subsets confirmed the two- and three-choice values. Exact linear-system vertex enumeration on 327 small support problems tested the support formula without first reducing the games. Other checks include 810 probability-grid searches and 250 seeded rational-penalty games.
+
+The implementation checks the local TLS exchanges and historical inputs separately. It does not measure packet scheduling, server processing, loss, pacing, client concurrency, path discovery, latency or successful application delivery. Sending more fragments can increase loss exposure. Earlier ACKs, different identifiers or an address token can change the calculation. Length selection can be observable and gives no anonymity guarantee. The stated guarantees apply to the catalogue supplied and a profile fixed independently of the draw. A service requiring a hard fit for all feasible profiles should budget for their largest threshold and separately identify the impossible ones.
+
+For a managed migration, first check the congestion window. Next, replay realistic complete server layouts around each expected datagram limit, including adjacent sizes. Only then choose a penalty and a support limit if expected regret is an appropriate objective. The accompanying offline calculator accepts a list of modeled server UDP totals. The release includes input provenance, code and exact fractions. Run \texttt{bash test.sh} from \texttt{quic-credit} for archived checks and \texttt{TLS=1 bash test.sh} for fresh local handshakes.
+
+\clearpage
+\begingroup\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
