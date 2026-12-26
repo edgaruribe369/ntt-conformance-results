@@ -1,0 +1,332 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,color}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={Privacy Rankings Reverse under Repeated Qubit Loss}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\avg}{\mathbb E}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\ov}{\mathcal O}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\M}{\mathcal M}
+\newcommand{\N}{\mathcal N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\title{Privacy Rankings Reverse under Repeated Qubit Loss}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[2pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can improving recovery from a known loss leave more information in the lost subsystem? We compare two placements of a seven-qubit encoding. Their optimal recovery errors have a fixed ordering over every number of independent blocks. Their distances from the closest input-independent lost output change order seven times through sixteen blocks. We prove an exact reduction from the reference-assisted channel distance to a classical list problem, allowing a joint replacement state across blocks. The switches at eight and nine persist on an explicit interval of encoding strengths. A conditional power mean explains the eventual ordering. A second result concerns which pairs can realize the better recovery geometry. We construct weighted four-by-four unitaries that overcome a binary Hamming-support obstruction. For balanced, aligned spin-flip encodings with a two-uniform seed of strength at most $1/10$ and greater than zero, simultaneous pair optimality on a connected seven-site graph is equivalent to bipartiteness. All performance values describe an ideal partial trace.
+\end{abstract}
+
+\section{One memory, two questions}
+A lab prepares one logical qubit in seven sites and records exactly which two sites are lost. It can ask how well it recovers from the other five, or how close the lost pair is to a system carrying no dependence on the input. Imagine the same pair is lost in each of several separately encoded blocks. For recovery we allow joint decoding. For privacy we allow the best jointly prepared constant output, even one with correlations among blocks. Both tests allow an arbitrary external reference.
+
+In our example the better recovery layout has one-block recovery error $0.05904$ versus $0.06366$. Yet its lost output is farther from constant, $0.23570$ versus $0.16667$. With eight blocks it is closer to constant. With nine it is farther again. In each layout the absolute privacy error never decreases with block count. A change of rank says little about whether \emph{either} memory meets a given privacy tolerance.
+
+This is a constrained comparison. A distance-three code can already correct two known erasures \cite{steane}. We hold fixed a nonzero transition strength, as one might when characterizing a given state family or preserving its single-site and marginal-purity properties \cite{spin,pair}. No improvement over an unconstrained exact code is proposed.
+
+\paragraph{What is established and what is studied here.}
+Privacy and correctability are complementary, with approximate bounds that allow different orderings \cite{kks,beny}. Related questions arise in noisy secret sharing \cite{ouyang} and anonymity under decoding \cite{sikand}. We study a particular discarded subsystem, without an anonymity or protocol claim. The time-reversal selection rule and the recovery bound below specialize known tools \cite{kt,gw,pair}. Optimality of maximally entangled inputs in discrimination has general criteria \cite{jp}, and distance to trivial measurements has been studied in resource theory \cite{tendick}. Maziero demonstrated that tensor products can reverse trace-distance comparisons between fixed pairs of states \cite{maziero}.
+
+Our question combines an optimization over \emph{all} constant channels with a physical family in which the recovery comparison is exact for every block count. We derive a finite formula, certify several switches and realize the relevant phase classes. The large-block exponent itself follows from Berta and Yao \cite[Theorem 4, Eq.~(35)]{by}. We give the correspondence and a direct proof so the role of the phase geometry is explicit. Related composite tests and simulation criteria are discussed in Section~\ref{sec:rate}.
+
+\section{From two lost sites to a measurement}
+Let $T=(iY)^{\otimes7}K$, with $K$ computational conjugation. Encode the logical basis as $\psi,T\psi$. The unit vector $\psi$ is two-uniform, meaning every two-site density matrix is $I/4$. Assume local Pauli frames with
+\[
+ \langle\psi|X_i|T\psi\rangle=\langle\psi|Y_i|T\psi\rangle=0,\qquad
+ c_i=\langle\psi|Z_i|T\psi\rangle,\qquad |c_i|^2=p>0.
+\]
+We call this the aligned, balanced family. Local axes can differ from site to site. The vectors $Z_i\psi$ are orthonormal, so $7p\le1$. Since $T^2=-I$, the form $\langle u|Tv\rangle$ is skew in $u,v$. This proves orthogonality of the logical basis. Every Hermitian even-weight Pauli word $P$ commutes with $T$, giving $\langle\psi|PT\psi\rangle=\langle P\psi|T\psi\rangle=-\langle\psi|PT\psi\rangle=0$.
+
+Trace out the survivors instead of the lost sites $i,j$. The resulting channel $\M$ is diagonal in the local $Z$ basis. Indeed the two logical basis states each give $I/4$ there and only the two single-site $Z$ terms survive in the cross operator. An output $(u,v)\in\{\pm1\}^2$ has probability $\tr G_{uv}\rho$ on logical state $\rho$, where
+\begin{equation}\label{eq:g}
+ G_{uv}=\tfrac14
+ \begin{pmatrix}1&u c_i+v c_j\\u\bar c_i+v\bar c_j&1\end{pmatrix}.
+\end{equation}
+The parity $uv$ is a fair label independent of the input. Given the label, the sign $u$ records a binary qubit measurement with bias radius
+\[
+ r=|c_i+c_j|\quad\text{or}\quad s=|c_i-c_j|,\qquad r^2+s^2=4p .
+\]
+The directions are orthogonal when both exist because $\Re[(c_i+c_j)\overline{(c_i-c_j)}]=0$. The terms \emph{parallel} and \emph{perpendicular} will describe the original complex numbers $c_i,c_j$, regarded as planar vectors. They give $(r,s)=(2\sqrt p,0)$ up to order and $(\sqrt{2p},\sqrt{2p})$, respectively. The parity label is part of the lost output. It is distinct from the externally known locations.
+
+\begin{theorem}\label{th:rec}
+For the five-site survivor channel $\N$, the optimal overlap with a normalized Bell state after one recovery is
+\begin{equation}\label{eq:F}
+ F=\tfrac12+\tfrac14\big(\sqrt{1-r^2}+\sqrt{1-s^2}\big)
+ \le g(2p),\qquad g(x)=\tfrac12(1+\sqrt{1-x}).
+\end{equation}
+Equality requires and suffices that $c_i,c_j$ be perpendicular. On $n$ independent blocks the optimal Bell overlap is $F^n$ and
+\[
+ \min_{\text{decoders }D}\tfrac12\|D\circ\N^{\otimes n}-\id\|_\diamond=1-F^n .
+\]
+\end{theorem}
+\begin{proof}
+Take slices $K_b$ of the encoding isometry by the lost basis value $b$. Diagonality gives $K_b^\dagger K_d=\delta_{bd}G_b$. Thus the polar isometries for distinct slices have orthogonal ranges. Their adjoints, completed by a reset on the unused subspace, achieve effective Kraus operators $\sqrt{G_b}$. This polar strategy \cite{gw} is optimal even for joint decoding. Indeed, let $K$ be a product slice with polar factor $U$ and singular values $\lambda_j$. For any decoder with Kraus operators $R_l$, in the eigenbasis of $|K|$,
+\[
+ \left(\sum_l|\tr R_l K|^2\right)^{1/2}
+ \le\sum_j\lambda_j
+ \left(\sum_l|\langle j|R_lU|j\rangle|^2\right)^{1/2}
+ \le\tr |K| .
+\]
+The last step uses trace preservation. Sum the squares over slices and divide by $4^n$ for normalized Bell overlap. The bound factors by multiplicativity of trace on tensor products. For one block the eigenvalues $(1\pm r)/4,(1\pm s)/4$ in the respective branches give \eqref{eq:F}. Strict concavity of $\sqrt{1-x}$ yields its equality condition.
+
+Any decoder has half diamond error at least $1-F^n$ by projecting its normalized Choi state onto the Bell vector. Conversely each pair of square roots for opposite signs has form $aI\pm b\sigma$ for a traceless Pauli direction $\sigma$. Summing their actions cancels cross terms. The corrected channel is a mixture of identity and traceless unitary conjugations. Only the identity contributes to Bell overlap, so its probability is $F$. The product correction has identity probability $F^n$ and half diamond error at most the remaining mass.
+\end{proof}
+The same argument for one lost site gives Bell overlap $g(p)$ at every location. Thus the ranking in Theorem~\ref{th:rec} cannot be inferred from single erasures alone.
+
+\section{When is the lost output close to constant?}
+Consider any finite labelled measurement channel with effects
+\[
+ M_{a,b}=\frac{w_a}2(I+b r_a\sigma_a),\qquad
+ w_a>0,\quad \sum_a w_a=1,\quad b=\pm1,\quad 0\le r_a<1 .
+\]
+Here $\sigma_a$ is a traceless Hermitian qubit unitary. It need not commute with the others. The output is the classical pair $(a,b)$. Equation~\eqref{eq:g} has two labels of weight $1/2$. For the same measurement on each of $n$ separately encoded inputs define
+\[
+ D_n=\min_{\omega}\tfrac12\|\M^{\otimes n}-\R_\omega\|_\diamond,\qquad
+ \R_\omega(X)=(\tr X)\omega .
+\]
+The state $\omega$ may correlate all $n$ outputs. The half diamond norm for a channel difference is its maximum output trace distance with an arbitrary reference. The test is parallel, with joint inputs and no feedback. Neither the measurement nor the erasure is repeated on one state.
+
+\begin{theorem}\label{th:finite}
+Put $P(a,y)=w_a(1+y r_a)/2$ for $y=\pm1$, $m=2^n$, and let $U_m$ be the uniform sign-string law. For each label string $A$, sort the $m$ \emph{joint} masses $P^{\otimes n}(A,Y)$ into $p_{A,1}\ge\cdots\ge p_{A,m}$. Then
+\begin{align}
+ D_n &=\min_{Q}\tv(P^{\otimes n}, Q\times U_m)\label{eq:tv}\\
+     &=\max_{0\le k\le m}\left(\sum_A\sum_{j=1}^k p_{A,j}-\frac{k}{m}\right),\label{eq:list}
+\end{align}
+where $Q$ is any distribution on label strings and $k$ is integral. A maximally entangled probe attains the distance for an optimal replacement. Thus the answer is independent of the angles between measurement axes at fixed weights and radii.
+\end{theorem}
+\begin{proof}
+Dephasing the replacement cannot increase the distance since it preserves the real output. Write $q_{A,B}$ for its probabilities and $M_{A,B}$ for the tensor effects. A maximally entangled probe gives a lower bound
+\[
+ \frac1{2m}\sum_{A,B}\|M_{A,B}-q_{A,B}I\|_1.
+\]
+For fixed $A$ all sign choices $B$ have the same spectrum. Convexity therefore minimizes this expression at fixed row sum $Q(A)$ by $q_{A,B}=Q(A)/m$. The eigenvalues are precisely the masses $P^{\otimes n}(A,Y)$, permuted over $Y$. Summing the $m$ equal contributions gives the objective in \eqref{eq:tv}.
+
+For this symmetric choice put $\Delta_{A,B}=M_{A,B}-Q(A)I/m$. At fixed $A$ there is a common product eigenbasis. As $B$ varies each basis vector encounters the entire eigenvalue list. Thus $\sum_B|\Delta_{A,B}|$ is scalar. A pure probe has coefficient matrix $L$ of squared Frobenius norm one, with columns indexed by the input basis. Its reference block is $L\Delta_{A,B}^{\mathsf T} L^\dagger$. Splitting a Hermitian matrix $H$ into positive and negative parts gives
+\[
+ \|LHL^\dagger\|_1\le\tr L|H|L^\dagger .
+\]
+Summing shows that no probe exceeds the Bell bound. Purification covers mixed inputs. This verifies directly the scalar criterion of \cite{jp}.
+
+For any $Q$ select the top $k$ signs in every row. The difference of the two probabilities of this event gives the lower bound \eqref{eq:list}. For the converse choose a maximizing $k$ between $1$ and $m-1$, possible even in the uniform case. Neighboring increments give
+\[
+ \sum_A p_{A,k+1}\le 1/m\le\sum_A p_{A,k}.
+\]
+Choose numbers $t_A\in[p_{A,k+1},p_{A,k}]$ summing to $1/m$ by interpolation, and take $Q(A)=mt_A$. The positive difference in each row sums to $\sum_{j\le k}(p_{A,j}-t_A)$, proving equality.
+\end{proof}
+The list has the same size in every row. It tests how much more likely a row-dependent list of signs is under $P$ than under fair signs. The variable $Y$ is a spectral index in this calculation. It is not an extra classical output wire. If the application requires the parity record to retain its physical distribution, one must fix $Q(A)=\prod_i w_{a_i}$ in \eqref{eq:tv}.
+
+\paragraph{One block.}
+For $n=1$ the list formula gives $D_1=\sum_a w_a r_a/2$. The actual label law is optimal. For the lost pair this becomes $(r+s)/4$, which is \emph{largest} at the recovery optimum. By contrast, the largest trace distance between two lost outputs on inputs without a reference is $\sqrt{p}$ at every angle. Indeed, write the difference of the logical Bloch vectors as $2v$, with $\|v\|\le1$. In the two orthogonal measurement directions the distance is $(r|v_1|+s|v_2|)/2$. Maximizing gives $\sqrt{r^2+s^2}/2$.
+
+For a Bell probe each sign leaves the reference with eigenvalues $(1\pm r_a)/2$. Its mutual information with the output in bits is $\sum_a w_a J(r_a)$, where for binary entropy $h_2$,
+\[
+ J(r)=1-h_2((1+r)/2)
+ =\frac1{\ln 2}\sum_{j=1}^\infty\frac{r^{2j}}{2j(2j-1)} .
+\]
+The series follows by integrating $\operatorname{atanh}(r)/\ln 2$. It is strictly convex in $r^2$, so equalizing the squared radii minimizes this information, even as $D_1$ increases.
+
+\section{A physical realization on two and five sites}\label{sec:construct}
+A connected bipartite graph of possible lost pairs with classes of size two and five cannot reach the recovery ceiling on every edge using only the 16 binary Hamming words of \cite{pair}. The obstruction is arithmetic. Those words have bits $x_j=u\cdot j+b$ indexed by nonzero $j\in\FF^3$. Uniformity kills all nonconstant Fourier modes of the probabilities on $(u,b)$ except the sign of $b$, since single and pair signs exhaust those modes. Thus all complementary amplitude products have one modulus. The transitions are the nonconstant Walsh coefficients of eight phases times a common factor, as also seen in Appendix~\ref{app:graph}.
+
+If every edge attains equality, the transition lines alternate by Theorem~\ref{th:rec}. After rotation and rescaling, the Walsh list must have two entries $\pm1$, five $\pm i$ and a free entry $a+ib$ at zero. The unnormalized transform of this list has constant squared modulus $N=7+a^2+b^2$ by inversion and Parseval. For a nonzero shift, flatness gives zero real autocorrelation by character orthogonality. Pair the eight indices across the shift. When zero pairs with a real entry, the other three pairs contain one mixed pair and two imaginary pairs, so $a\in\{0,\pm2\}$. When zero pairs with an imaginary entry, the other three contain either zero or two mixed pairs, so $b\in\{\pm1,\pm3\}$. Therefore $N\in\{8,12,16,20\}$. The two real characters are independent. Thus the absolute real part of the transform takes both 0 and 2. None of these four integers permits both coordinate magnitudes in representations as sums of two integer squares.
+
+\begin{lemma}\label{lem:unitary}
+Let $e_i$ be four-bit unit words and $b_j$ the three-bit words for $1,2,4,7$, in that order with least significant bit first. Indices $i,j$ run from 0 to 3. Put amplitudes $\bar U_{ij}/\sqrt8$ and $\bar V_{ij}/\sqrt8$ on $x_{ij}=e_i b_j$ and its complement, respectively. If $U,V$ are unitary and $|U_{ij}|^2+|V_{ij}|^2=1/2$ in every cell, then $\psi$ is two-uniform with aligned transitions
+\[
+ c_l=\frac14\sum_{ij}(-1)^{(x_{ij})_l} U_{ij}V_{ij},\qquad 1\le l\le7 .
+\]
+\end{lemma}
+\begin{proof}
+The probability per cell is $1/16$. The two branches have equal row totals and equal column totals, so all single-site biases cancel. Pair signs are unchanged by complementation. Under uniform cells, two of the first four sites differ in exactly half the rows, the last three are pairwise uniform, and cross products average to zero by independence and balance of the last three. Opposite branches differ in at least two of the first four bits and at least one of the last three. Within a branch a distance-two pair of words changes only the row or only the column. The off-diagonal sums vanish by row or column orthogonality, since for each such pair of rows (columns) one sums over all columns (rows). No words are distance one apart, and the allowed words are closed under complementation, so transverse transitions vanish. Every $x_{ij}$ has even parity. Complementing reverses both the spin-flip sign and the site sign, giving the formula.
+\end{proof}
+
+\begin{theorem}\label{th:25}
+Every $0\le p\le1/9$ admits $c=\sqrt p(1,1,1,1,i,i,1)$, so that all ten cross pairs attain $g(2p)$ simultaneously.
+\end{theorem}
+\begin{proof}
+Use the Walsh signs $H_{ij}=(-1)^{i\cdot j}$ of the two-bit indices. Put
+\[
+ z=(3,3,1+2\mathrm i,1-2\mathrm i),\qquad d_{ij}=(-1)^{i+j}\sqrt{1-p|z_j|^2}.
+\]
+Take
+\[
+ U_{ij}=\tfrac12 H_{ij}\sqrt{1+d_{ij}},\qquad
+ V_{ij}=\tfrac12 H_{ij}\sqrt{1-d_{ij}}\,z_j/|z_j| .
+\]
+Every row has squared norm one, since the $d$ terms cancel within each consecutive pair of columns. For rows of opposite parity the products of the radicals are $\sqrt p|z_j|$, constant within each column pair, and the Walsh sign changes there. Distinct rows of the same parity differ in the high bit only. The products are $1\pm d_{ij}$, summing to 2 in each column pair, while the character changes sign between pairs. Column phases cancel in each inner product. Thus both matrices are unitary. Their entrywise product is $\sqrt p\,z_j/4$. The first four site signs each sum to 2 over rows. The last three signed sums of $z$ are $4i,4i,4$. Lemma~\ref{lem:unitary} gives the claim.
+\end{proof}
+For example, sites 1 and 5 realize perpendicular transitions, while sites 1 and 2 realize parallel transitions in the very same state. A permutation gives either geometry to a fixed physical pair. Appendix~\ref{app:graph} treats the other bipartitions.
+
+\section{Why the ordering eventually settles}\label{sec:rate}
+Write $\ov_n=1-D_n$ for overlap with the best constant channel. For $0<\alpha<1$ define
+\[
+ h_\alpha(r)=\frac{(1+r)^\alpha+(1-r)^\alpha}{2},\qquad
+ f_\alpha(r)=h_\alpha(r)^{1/\alpha},\qquad
+ B(\alpha)=\left(\sum_a w_a f_\alpha(r_a)\right)^\alpha .
+\]
+All exponential rates use natural logs. We first spell out the direct connection with prior work. Take an independent fair sign $X$, sample $(A,Z)\sim P$ for one use and let $Y=(A,XZ)$. In the classical partially smoothed mutual max-information problem of \cite{by}, at rate zero the smoothed law must be dominated by $P_{X^n}\times Q_{Y^n}$. Both are normalized, so they must agree. Dephasing both registers preserves the classical target and can only decrease trace distance, so classical laws suffice. Simultaneously flipping the input signs and the sign component of $Y^n$ preserves the target law. Averaging over these flips makes the sign component of the replacement uniform independently of the labels. Undoing the multiplication by $X^n$ therefore gives exactly \eqref{eq:tv}. Substituting this binary law in the R\'enyi expression of \cite[Eq.~(35)]{by} gives the exponent below. Composite tests with one marginal fixed are also studied in \cite{th,ht}. Channel simulation in \cite{lin} uses worst-input squared fidelity, which is a different criterion.
+
+\begin{lemma}\label{lem:rate}
+For each $\alpha\in(0,1)$, $\ov_n\le B(\alpha)^n$. Moreover
+\[
+ \lim_{n\to\infty}-\frac1n\ln\ov_n=-\ln\min_{0\le\alpha\le1} B(\alpha)
+\]
+with endpoint values one.
+\end{lemma}
+\begin{proof}
+Overlap sums the smaller of the two masses in each cell. Use $\min(x,y)\le x^\alpha y^{1-\alpha}$, sum over signs, then apply H\"older over label strings. With $W_A=\prod_j w_{a_j}$ this gives
+\[
+ \sum_A\left(W_A\prod_j f_\alpha(r_{a_j})\right)^\alpha Q(A)^{1-\alpha}
+ \le B(\alpha)^n .
+\]
+For one use equality in this last bound holds at $q_\alpha(a)\propto w_a f_\alpha(r_a)$. If all radii vanish the assertion is immediate. Otherwise strict concavity of $x^\alpha$ gives $B(\alpha)<1$ in the interior. Continuity at zero follows from $f_{0+}(r)=\sqrt{1-r^2}>0$. Choose an interior minimum $\alpha_*$ and put $R=q_{\alpha_*}\times U_2$. The curve $C(\alpha)=\sum P^\alpha R^{1-\alpha}$ touches $B$ from below at $\alpha_*$, so $C'(\alpha_*)=0$.
+
+Under the law $P^{\alpha_*}R^{1-\alpha_*}/B(\alpha_*)$, the log ratio $\ln(P/R)$ therefore has mean zero and finite variance. For $n$ independent samples the sum has absolute value at most $n^{2/3}$ with probability tending to one by Chebyshev. On this event the smaller product mass is at least the tilted probability times $B(\alpha_*)^n e^{-n^{2/3}}$. Summing gives the matching rate with a product replacement.
+\end{proof}
+
+\begin{theorem}\label{th:order}
+For the two fair labels at fixed $r^2+s^2>0$, equal radii strictly minimize the overlap decay rate, and concentrating the squared radii in one label strictly maximizes it when $r^2+s^2<1$. Thus the parallel transition pair has smaller $D_1$ but larger $D_n$ for all sufficiently large $n$.
+\end{theorem}
+\begin{proof}
+Fix $\alpha$ and set $u=\tanh(\alpha\operatorname{atanh}r)$ and $f=f_\alpha$. Differentiating $f=\cosh(\alpha t)^{1/\alpha}/\cosh t$ for $t=\operatorname{atanh}r$ gives
+\[
+ \frac{f'}{f}=\frac{u-r}{1-r^2},\qquad
+ \frac{f''}{f}=-\frac{(1-\alpha)(1-u^2)}{(1-r^2)^2}.
+\]
+For $0<r<1$, strict concavity of $\tanh$ on the positive half-line gives $\alpha r<u<r$. Hence $(r-u)(1-r^2)<(1-\alpha)r(1-u^2)$. Thus $rf''-f'<0$, proving strict concavity of $f(\sqrt x)$ in $x$ by the second derivative test and continuity at zero. Equalizing the squared radii increases $B(\alpha)$ strictly for each interior $\alpha$. Concentrating them minimizes it. Comparing at the interior minimizer for the larger curve preserves strictness after minimization. Apply Lemma~\ref{lem:rate} and the one-block formula. Both distances tend to one.
+\end{proof}
+
+\section{The last change of order at strength one ninth}
+Set $p=1/9$. Write $\parallel$ for $(2/3,0)$ and $\perp$ for $(\sqrt2/3,\sqrt2/3)$. This section establishes the \emph{entire} ordering for this point. A separate finite stability statement follows.
+
+\begin{theorem}\label{th:last}
+For positive integer $n$ at $p=1/9$,
+\[
+ D_n^\parallel<D_n^\perp
+ \quad\Longleftrightarrow\quad n\in\{1,2,3,4,5,6,7,9,10,12,15\}.
+\]
+The reverse inequality is strict at every other $n$. The optimal recovery error is strictly smaller for the perpendicular pair for every $n$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{rrrr@{\hskip 16pt}rrr}
+\toprule
+$n$ & $D_n^\parallel$ & $D_n^\perp$ & & $n$ & $D_n^\parallel$ & $D_n^\perp$\\
+\midrule
+1&\textbf{.166666}&.235702&& 9&\textbf{.538821}&.552657\\
+2&\textbf{.250000}&.291257&&10&\textbf{.564814}&.569695\\
+3&\textbf{.303240}&.327364&&11&.588973&\textbf{.586695}\\
+4&\textbf{.353009}&.401438&&12&\textbf{.611776}&.617614\\
+5&\textbf{.404369}&.415174&&13&.632293&\textbf{.623250}\\
+6&\textbf{.446271}&.463566&&14&.650637&\textbf{.649498}\\
+7&\textbf{.480687}&.499624&&15&\textbf{.667135}&.667508\\
+8&.511515&\textbf{.502176}&&16&.683600&\textbf{.670385}\\
+\bottomrule
+\end{tabular}
+\caption{Smaller distance in bold, decimals truncated. The gap at 15 is about $0.000373$. The signs of the gaps are certified before rounding.}\label{tab:order}
+\end{table}
+
+\begin{proof}
+Recovery follows from Theorem~\ref{th:rec}. For privacy we use exact arithmetic at short lengths, list witnesses over finite intervals and an analytic tail. We give details for reproducing the computer-assisted steps.
+
+\paragraph{Exact distances.}
+For the perpendicular pair, conditional spectral probabilities are identical across label strings. Convexity of total variation or \eqref{eq:list} makes $Q=W$ optimal. For $j$ plus signs the likelihood relative to fair signs is
+\[
+ L_j=(3+\sqrt2)^j(3-\sqrt2)^{n-j}/3^n,\qquad
+ D_n^\perp=2^{-n}\sum_{j=0}^n\binom nj (1-L_j)_+ .
+\]
+All comparisons in $\mathbb Q(\sqrt2)$ use the signs of the two coefficients and, if needed, the difference of their squared magnitudes after weighting the second square by two.
+
+For the parallel pair let $k$ count active labels, those with radius $2/3$. At $j$ plus signs among the $k$ active ones the likelihood is $5^j/3^k$. Let $t_A=Q(A)/W_A$. By averaging over permutations within each label type the overlap can be maximized with $t_A=t_k$. It is
+\[
+ \max_{\sum_k w_k t_k=1,\ t_k\ge0}
+ \sum_{k=0}^n w_k \sum_{j=0}^k 2^{-k}\binom kj
+ \min(5^j/3^k,t_k),\qquad w_k=2^{-n}\binom nk .
+\]
+Each summand has decreasing marginal slope per unit of budget $w_k\,\dd t_k$. Take segments in descending slope order, breaking ties within a row by earlier position. At the last slope $\lambda$, an upper bound on the overlap is $\lambda+\sum_i v_i(s_i-\lambda)_+$ for segments of volume $v_i$ and slope $s_i$, since the budget is one. The selection attains it. All volumes times $6^n$ and slopes times $2^n$ are integers. The file \texttt{certificate.py} checks equality of these integer objectives and the exact surd comparisons, giving Table~\ref{tab:order}.
+
+For example, at $n=8$ the common denominator is $429981696$. The numerator for parallel is $219942300$, versus $37273600+126326784\sqrt2$ for perpendicular. Subtracting $37273600$ and squaring positive sides proves the switch. At nine, the corresponding numerators are $2780201196$ and $805109760+1447079936\sqrt2$ over $5159780352$, giving the opposite sign.
+
+\paragraph{Finite intervals.}
+For $16\le n\le2100$ it suffices to use one list length
+\[
+ K_n=\left\lfloor\frac{5}{3\sqrt{n+21}}\left(\frac{60}{31}\right)^n\right\rfloor .
+\]
+This is a witness chosen for its numerical performance, with no optimality requirement. Compute it by integer square root after flooring the square. For each of the $\binom nk$ rows with $k$ active positions, layer $i$ has $\binom ki2^{n-k}$ sign strings with $i$ minority signs. The joint mass per string is $3^{n-k}5^{k-i}/12^n$. Fill the list from $i=0$ up, including any required fraction of a tied layer by taking individual strings. For the boundary layer $\ell$ define
+\[
+ H=\sum_{i<\ell}\binom ki,\quad W=\sum_{i<\ell}\binom ki5^{k-i},
+ \qquad 2^{n-k}H\le K_n\le 2^{n-k}\left(H+\binom k\ell\right).
+\]
+Then \eqref{eq:list} gives a lower bound $T_n/12^n$ on $D_n^\parallel$ with
+\[
+ T_n=\sum_{k=0}^n\binom nk 3^{n-k}
+ \left[2^{n-k}W+(K_n-2^{n-k}H)5^{k-\ell}\right]-K_n6^n .
+\]
+The file \texttt{interval.py} updates $H,W$ by Pascal's identity. To see the recurrence, increase $k-1$ to $k$ while holding $\ell$ fixed. Each old string gives two extensions with weights multiplied by 5 and 1. Remove $\binom{k-1}{\ell-1}$ extensions that entered layer $\ell$, each now weighted $5^{k-\ell}$. The boundary moves at most one layer because adding a binary minority indicator increases its count by at most one. The code checks the boundary inequalities in every row.
+
+The distances are nondecreasing with length. Fix extra inputs and discard the corresponding outputs to turn any longer replacement into a shorter one with no larger error. Starting at $n=16$, take $m=n$ below 60 and $m=\min(2100,n+\lfloor n/30\rfloor)$ thereafter. Test
+\[
+ T_n/12^n>D_m^\perp
+\]
+and resume at $m+1$. All 146 integer comparisons succeed and cover all 2,085 lengths. The optional individual run gives the same result without grouping.
+
+\paragraph{Analytic tail.}
+Put $r=\sqrt2/3$, $\theta=(1+r)/2$, and
+\[
+ t=\frac{-\ln(1-r)}{\ln((1+r)/(1-r))},\qquad
+ C=K(t\|1/2)=K(t\|\theta),
+\]
+where $K(z\|b)=z\ln(z/b)+(1-z)\ln((1-z)/(1-b))$. The equality follows by subtracting the divergences. For parallel labels Lemma~\ref{lem:rate} at $\alpha=1/2$ gives $\ov_n^\parallel\le B^n$ with $B^2=(9+\sqrt5)/12$. We use the rigorous inequalities
+\[
+ .622742<t<.622743,\quad C<.030443,\quad -\ln B>.032887 .
+\]
+For $n\ge2100$ and either $j=\lfloor nt\rfloor$ or $j=\lfloor nt\rfloor+1$, $z=j/n$ lies in $[.622,.624]$. For $b=1/2$ and $b=\theta$ the derivative $\ln(z/(1-z))-\ln(b/(1-b))$ has magnitude below $.6$ throughout. Thus $nK(z\|b)\le nC+.6$.
+
+For a binomial law with parameters $(n,z)$ the mass at $j$ is maximal by the successive probability ratio. Chebyshev gives mass at least $3/4$ within $\sqrt n$ of $j$, spread over at most $2\sqrt n+1$ integers. The modal mass is therefore at least $1/(3\sqrt n)$ for $n\ge16$. Changing the parameter to $b$ multiplies that mass by $\exp(-nK(z\|b))$. The perpendicular overlap sums the minima of the two binomial laws. Retaining just the two indicated terms gives
+\[
+ \frac{\ov_n^\perp}{\ov_n^\parallel}
+ \ge \frac{2}{3\sqrt n}\exp(.00244 n-.6)>1 .
+\]
+The right side increases for $n\ge2100$ and exceeds one there by the degree-ten exponential Taylor lower bound. For reproducibility \texttt{tail.py} checks all log inequalities with rationals, using $x=(u-1)/(u+1)$ and
+\[
+ \left|\ln u-2\sum_{j=0}^{19}\frac{x^{2j+1}}{2j+1}\right|
+ \le\frac{2|x|^{41}}{41(1-x^2)} ,
+\]
+the geometric bound on the omitted series. This completes the proof.
+\end{proof}
+
+\section{How to use the comparison}
+\paragraph{A worked diagnostic.}
+Use the state of Theorem~\ref{th:25} at $p=1/9$. For one block, losing sites 1 and 5 rather than sites 1 and 2 raises Bell overlap from $(3+\sqrt5/3)/4$ to $(1+\sqrt7/3)/2$. The Bell probe mutual information falls from $0.17499$ to $0.16684$ bits. Yet $D_1$ rises from $1/6$ to $\sqrt2/6$. A hypothetical tolerance of $0.20$ on the one-block distance accepts only the parallel pair. At eight blocks a different tolerance of $0.51$ accepts only the perpendicular pair. A fixed $0.20$ tolerance fails for both at eight. These thresholds illustrate decision rules, without assigning any universal security meaning to the numbers.
+
+The replacement definition matters even at three blocks. With the replacement required to have independent fair parities across blocks, the parallel distance rises from $524/1728$ to $602/1728$, exceeding the perpendicular value $400\sqrt2/1728$ instead of falling below it. For an experiment that fixes the parity distribution separately, the optimized comparison would answer the wrong question.
+
+\paragraph{Stability and a testable prediction.}
+At unchanged weights, if every radius changes by at most $\eta$, the one-copy laws $P$ change in total variation by at most $\eta/2$. Telescoping products and minimizing against the same set in \eqref{eq:tv} give $|\Delta D_n|\le n\eta/2$ for either geometry. With $\eta=0.001$, the gaps at 7, 8 and 9 each exceed $n\eta$ by Table~\ref{tab:order}, so all three signs persist. In particular this holds on $0.1108\le p\le1/9$, since $2(1/3-\sqrt{0.1108})<0.001$. The last-switch claim at 16 is only for the stated working point.
+
+A laboratory could first reconstruct the four lost effects from logical Pauli eigenstate preparations and measurements of the two selected sites. To interpret the full discarded system this way, it must also verify negligible off-diagonal blocks, for example by two-site tomography before trace-out. Measuring just parity populations does not establish this. Conditional on the model, two radii suffice to predict the parallel-use distances without preparing 16 encoded blocks. If a calibrated one-use channel instead differs from the model by half diamond distance $\epsilon$, triangle inequality and tensor telescoping give the more conservative error $n\epsilon$ under independent repetition. Correlated devices, unknown erasure locations, adaptive access and circuit faults require separate analysis.
+
+\paragraph{Checks and limits.}
+The accompanying scripts rebuild 234 seven-qubit seeds, compare the full slice Gram matrices and polar recovery against the formulas for 1,638 single and 4,914 pair losses, and check the exact arithmetic against 36 linear programs through 18 blocks. The largest tested Gram or Bell residual was below $2\times10^{-14}$. The linear programs agreed with the nine-place truncated distances within $1.1\times10^{-9}$. Numerical minimization gives decay rates about $0.0329181$ and $0.0304415$ nats per block for parallel and perpendicular, respectively. None of these numerical checks substitutes for the integer inequalities. All inputs are constructed states. No physical loss frequencies, experimental devices or external datasets enter the claims.
+
+Two questions remain. The sharp upper strength for each attainable bipartition may exceed the constructions below. Also, the finite list formula permits general weights and many labels, but a bound on how often the ranking can change across that class would require more than the exponent comparison.
+
+\appendix
+\input{geometry}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
