@@ -1,0 +1,357 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color}
+\usepackage{pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={An Arithmetic Law for Privacy Reversals in Repeated Qubit Measurements},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\dist}[1]{\left\|#1\right\|_{\Z}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\R}{\mathcal R}
+\newcommand{\gap}{\Delta_n}
+\newcommand{\e}{\mathrm e}
+\newcommand{\even}{\mathbf 1_{2\mid n}}
+\setlength{\emergencystretch}{1.5em}
+\title{An Arithmetic Law for Privacy Reversals\\in Repeated Qubit Measurements}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two qubit measurements can have the same mean squared bias and different distances to the nearest constant channel. How often can their privacy ranking change when one adds a copy? We show that there is no uniform finite bound, even for two fixed measurement geometries with one shared strength parameter. For amplitude $x$ the initial alternation first fails at a block count asymptotic to $1/(4\sqrt2\,x)$. At longer lengths two incommensurate periods enter the leading difference. We derive a uniform expansion including optimization over correlated replacement outputs. For every fixed $1<\beta<4/3$, the fraction of adjacent reversals through $\lfloor x^{-\beta}\rfloor$ tends as $x\downarrow0$ to $1/\sqrt2-(3\sqrt2/8)\ln 3$, approximately $12.448\%$. Pell approximations locate later intervals of alternating order. Exact arithmetic verifies 176 consecutive reversals at $x=10^{-3}$. The effects are small in absolute distance. We give a seven-qubit realization and quantify the accuracy needed to distinguish the two rankings.
+\end{abstract}
+
+\section{The question behind a finite example}
+
+A memory loses the same pair of sites in each of $n$ separately encoded blocks. An observer with a reference system receives the lost outputs. Can a source independent of every logical input reproduce what the observer sees? We measure the smallest worst-case error achievable by any such source. Smaller distance means better privacy in this specific sense.
+
+At one working point an earlier study found seven changes of rank, the last at 16 blocks \cite{uribe}. That result leaves open whether the number of changes stays bounded as the memory approaches exact correction. Here the answer is negative. The early alternation is caused by the different treatment of ties in two majority tests. Its later recurrence depends on simultaneous approximation of two real numbers. A common leading estimate of both distances misses the effect entirely.
+
+\paragraph{Two experiments.}
+Let $0<x\le1/3$. Each use reports a fair label $a=1,2$ and a sign $b=\pm1$, with qubit effects
+\[
+ M_{a,b}=\tfrac14(I+b r_a\sigma_a).
+\]
+The $\sigma_a$ are traceless Hermitian unitaries. We compare
+\[
+ P:\quad (r_1,r_2)=(2x,0),\qquad
+ Q:\quad (r_1,r_2)=(\sqrt2x,\sqrt2x).
+\]
+We call them parallel and perpendicular after the transition amplitudes in Section~\ref{physical}. The letters refer to experiments, not to angles between the measurement axes. Each has mean squared radius $2x^2$. For a measurement channel $\M$ set
+\[
+ D_n(\M)=\min_\omega\tfrac12\|\M^{\otimes n}-\R_\omega\|_\diamond,\qquad
+ \R_\omega(X)=(\tr X)\omega,\qquad
+ \gap(x)=D_n(P)-D_n(Q).
+\]
+The diamond norm allows joint inputs and an arbitrary reference. The replacement $\omega$ can correlate all outputs. There is no feedback. A reversal means $\gap(x)\Delta_{n+1}(x)<0$. Each distance separately is nondecreasing by fixing an extra input and tracing out its output.
+
+\begin{theorem}[Two phases]\label{main}
+Write $\dist{u}=\min_{k\in\Z}|u-k|$, $\delta_n=\even/2$, and $t=nx$. For $1\le H=o((n/\log n)^{1/4})$, uniformly for $0<t\le H$,
+\begin{align}
+ \frac{\sqrt{\pi n}}{x}\gap(x)
+ &=F_n(t)+O\left(H^2\sqrt{\frac{\log n}{n}}+\frac{H^4}{n}\right),\label{profile}\\
+ F_n(t)&=-\frac38-\dist{t/2}^2
+                 +2\dist{t/(2\sqrt2)-\delta_n}^2 .\nonumber
+\end{align}
+\end{theorem}
+
+\begin{theorem}[First exception and frequency]\label{frequency}
+Let $L(x)$ be the first positive integer $n$ with $\sgn\gap(x)\ne(-1)^n$, taking $+\infty$ for an empty set. Then
+\[
+ \lim_{x\downarrow0}x L(x)=\frac1{4\sqrt2}.
+\]
+For any fixed $1<\beta<4/3$ let $N=\lfloor x^{-\beta}\rfloor$. Then
+\[
+ \lim_{x\downarrow0}\frac{\#\{1\le n<N:\gap(x)\Delta_{n+1}(x)<0\}}{N-1}
+ =\frac1{\sqrt2}-\frac{3\sqrt2}{8}\ln 3.
+\]
+\end{theorem}
+For any prescribed finite run length we can choose \emph{one} positive $x$ for the whole run. We vary $x$ between runs. At each fixed positive $x$ in this family the large-block comparison eventually favors $Q$ by the rate result in \cite{uribe}. The growing-window limit makes no claim of infinite switching at fixed strength.
+
+\paragraph{Context and scope.}
+Trace-distance rankings can reverse on tensoring \cite{aud,maziero}. Generic eventual comparison of repeated statistical experiments in the stronger Blackwell order has been studied by Mu et al.~\cite{mu}. Approximate privacy and correctability are linked by channel complementarity \cite{kks}. The rate-zero exponent for the associated classical problem is covered by Berta and Yao \cite{by,uribe}. These results motivate a finer question about signed differences at finite lengths as the experiments themselves approach constant channels.
+
+The majority coefficients, binomial deviations, lattice corrections and equidistribution used below are classical \cite{od,dz,km,weyl}. Binomial total variation admits exact formulas \cite{aj}. Recent estimates for product total variation \cite{avital} address a multiplicative scale. Our two distances both have leading size $x\sqrt{n/\pi}$ on the window of Theorem~\ref{main}, whereas the signed gap has scale $x/\sqrt{\pi n}$. Our contribution is the explicit two-phase expansion for the optimized comparison, its uniform error and the resulting counting law. We do not assert priority for nonmonotone rankings or for parity effects in general.
+
+\section{Reduction to a common list size}\label{list}
+
+Here is a self-contained derivation of the finite reduction of \cite{uribe}. For one use let $p(a,y)=(1+y r_a)/4$. For every label string $A$ put the $d=2^n$ joint masses $p^{\otimes n}(A,Y)$ in descending order $p_{A,j}$. Then
+\begin{equation}\label{rank}
+ D_n=\min_{q_A\ge0,\ \sum q_A=1}\TV(p^{\otimes n},q\times U_d)
+ =\max_{0\le h\le d}\left\{\sum_A\sum_{j=1}^h p_{A,j}-h/d\right\}
+\end{equation}
+where $U_d$ is uniform and $h$ is integral. The list size is common to all label strings. Allowing a different size in each row changes the comparison.
+
+\begin{proof}
+Dephase the replacement in the output basis, which preserves the actual channel and can only reduce the norm. For replacement masses $q_{A,B}$ and product effects $M_{A,B}$, the normalized maximally entangled probe gives the lower bound
+\[
+ (2d)^{-1}\sum_{A,B}\|M_{A,B}-q_{A,B} I\|_1 .
+\]
+At fixed $A$ every sign string $B$ gives the same spectrum, a permutation of the $p_{A,j}$. Convex averaging over $B$ reduces the bound to the total variation objective with $q_{A,B}=q_A/d$. For this choice, write $J_{A,B}=M_{A,B}-q_A I/d$. The sum $\sum_B|J_{A,B}|$ is scalar, because in the product eigenbasis every vector sees all permutations generated by sign flips with the same multiplicities. A pure probe with coefficient matrix $L$, $\tr L^\dagger L=1$, produces blocks $LJ_{A,B}^{\mathsf T}L^\dagger$. By positive and negative parts, $\|LTL^\dagger\|_1\le\tr L|T|L^\dagger$ for Hermitian $T$. Summing gives the maximally entangled value as an upper bound too. Purification handles mixed inputs. This is a special case of the optimal input criterion in \cite{jp}.
+
+For any $q$ the top $h$ entries in each row form an event giving the stated lower bound. At an interior maximizing $h$, neighboring increments bracket zero, so
+$\sum_A p_{A,h+1}\le 1/d\le\sum_A p_{A,h}$. Choose $q_A/d$ in these intervals summing to $1/d$ by interpolation. The positive mass differences now sum to the list value. If the maximum is zero any interior $h$ works.
+\end{proof}
+
+Interpolate linearly in the selected fraction $q=h/d$, splitting ties as needed. No maximum changes, since all breakpoints are on this grid. The resulting objective is concave. For $P$ the active label count $K$ is binomial $(n,1/2)$. Under fair signs conditional on $K=k$, the sum $j$ of the $k$ active signs has mass
+\[
+ b_k(j)=2^{-k}\binom{k}{(k+j)/2}
+\]
+on $-k,-k+2,\ldots,k$. Its conditional likelihood relative to fair signs is
+\[
+ L_{k,j}(r)=(1+r)^{(k+j)/2}(1-r)^{(k-j)/2},\qquad r=2x.
+\]
+For $Q$ use $k=n$, $r=\sqrt2x$. In both experiments take the top fair fraction $q$ in descending $j$ and integrate $L-1$ there. For $P$ average those integrals over $K$ \emph{before} maximizing. For $Q$ the rows coincide, so selecting all positive differences suffices.
+
+\section{The cancellation at the median}\label{median}
+Denote the values at $q=1/2$ by $M_P,M_Q$. The top half selects the positive scores and half the zero scores. Put $C_m=4^{-m}\binom{2m}{m}$, including $C_0=1$, and $c=\sqrt{\pi n}$. We will first prove
+\begin{equation}\label{eq:median}
+ (M_P-M_Q)c/x=
+ \begin{cases}1/8& n\text{ even},\\-3/8& n\text{ odd}\end{cases}
+ +O(H^4/n).
+\end{equation}
+
+For an individual sign its bias is its mean. Let $\mu_N(r)$ be the expected sign of a sum of $N$ independent signs of bias $r$, with $\sgn(0)=0$. For $Q$, $M_Q=\mu_n(\sqrt2 x)/2$. For $P$ the one-step score has probabilities $(1+2x)/4,1/2,(1-2x)/4$ at $1,0,-1$. It has the same law as half the sum of one sign of bias $2x$ and one independent fair sign. Thus $M_P$ is half the expected majority sign for $2n$ signs, only $n$ of which have nonzero bias.
+
+For common bias,
+\begin{equation}\label{mu}
+ \mu_N'(r)=N C_{\lfloor N/2\rfloor}(1-r^2)^{\lfloor(N-1)/2\rfloor}.
+\end{equation}
+For odd $N$, differentiating in one coordinate contributes exactly the tie probability for the others. For $N=2m$, deleting a uniformly chosen sign preserves the sign in expectation, even at a tie, so $\mu_{2m}=\mu_{2m-1}$ and $2m C_m=(2m-1)C_{m-1}$.
+
+Integrate \eqref{mu} from zero. The expectation is symmetric and multilinear in individual biases by expanding the product probabilities. To pass from $2n$ equal biases to $n$ biased and $n$ fair signs, multiply each degree-$j$ coefficient by $\binom nj/\binom{2n}j$. Therefore
+\begin{align*}
+ M_P&=n C_n x\left[1-\frac{2(n-1)(n-2)}{3(2n-1)}x^2+O(n^2x^4)\right],\\
+ M_Q&=\frac{n C_{\lfloor n/2\rfloor}x}{\sqrt2}
+ \left[1-\frac{2\lfloor(n-1)/2\rfloor}{3}x^2+O(n^2x^4)\right].
+\end{align*}
+The ratio of successive absolute terms is at most $nx^2$ by the binomial expansion, since each two extra powers in $P$ introduce a thinning ratio at most $1/4$. Here $nx^2\le H^2/n=o(1)$. Stirling's formula gives
+\[
+ C_m=(\pi m)^{-1/2}(1-1/(8m)+O(m^{-2})).
+\]
+After scaling by $c/x$ both leading terms are $n$ and both cubic corrections are $-n^2x^2/3+O(nx^2)$. The constant from the leading term of $P$ is $-1/8$. For $Q$ it is $-1/4$ at even lengths and $1/4$ at odd lengths. This proves \eqref{eq:median}.
+
+\section{What the optimal list adds}\label{gain}
+
+\subsection{Parallel transitions}
+The common fraction constraint couples even and odd $K$. We show
+\begin{equation}\label{pgain}
+ \frac{c}{x}(D_n(P)-M_P)
+ =\frac{t^2}{4}-\dist{t/2}^2+O(H^2\eta+H^4/n),\qquad
+ \eta=\sqrt{\log n/n}.
+\end{equation}
+Use $q=1/2-u/c$. Let $A(u)$ be the change in the objective from $q=1/2$, multiplied by $c/x$. Off the breakpoints
+\[
+ A'(u)=\E\big[(1-L_{K,j}(2x))/x\big],
+\]
+where $j$ is the boundary score for the top fraction $q$ in row $K$. We will integrate this derivative on $-1\le u\le2H+2$.
+
+\paragraph{Discarding atypical rows.}
+For large $n$ the fraction lies in $[1/4,3/4]$. Thus $|j|\le2\sqrt n$ by the fair second moment bound, since the appropriate tail has probability at least $1/4$. From
+\[
+ \log L_{k,j}(r)=\tfrac k2\log(1-r^2)+j\operatorname{atanh}r
+\]
+we get $|\log L|=O(x\sqrt n+nx^2)=O(x\sqrt n)=o(1)$ and $|L-1|/x=O(\sqrt n)$. The event $|K-n/2|>\sqrt{3n\log n}$ has probability at most $2n^{-6}$. Indeed $\E\exp(s(K-n/2))=\cosh(s/2)^n\le\exp(ns^2/8)$ and optimizing the exponential bound on each tail gives this value. The discarded contribution is $O(n^{-11/2})$ uniformly in $u$.
+
+\paragraph{Boundary positions.}
+For remaining $k$ and allowed $|j|\le10H+20$,
+\[
+ c\,b_k(j)=2\big(1+O(\eta+H^2/n)\big).
+\]
+At the center this follows from Stirling, using $k=n/2+O(n\eta)$. Moving by steps of two, the mass ratio $(k-j)/(k+j+2)$ changes the log mass by a total $O(H^2/n)$ from the center. Symmetry handles negative scores. Since a layer of mass $b_k(j)$ occupies width $c\,b_k(j)$ in $u$, summing the widths from the median gives endpoints
+\[
+ j-1+O(\epsilon),\quad j+1+O(\epsilon),\qquad
+ \epsilon=H\eta+H^3/n=o(1).
+\]
+For even $k$ the zero layer straddles $u=0$ symmetrically. For odd $k$ the layers at $\pm1$ meet there. The indicated score range covers the entire required interval by these same width estimates.
+
+Consequently, for $i<u<i+1$ away from strips of width $O(\epsilon)$ around integers, the two boundary scores are $i,i+1$ in some order, determined by the parity of $k$. Each parity has probability $1/2$ up to the discarded tail. For these scores and also within the strips, Taylor expansion gives
+\[
+ \frac{L_{k,j}(2x)-1}{x}
+ =2j-2kx+O(x^2|j|+nx^3+xH^2)
+ =2j-t+O(\epsilon).
+\]
+Here $|\log L|=O(xH)$ on the retained layers, accounting for the $xH^2$ term. It follows that
+\[
+ A'(u)=t-2\lfloor u\rfloor-1+O(\epsilon)
+\]
+outside the strips. Inside them the error is $O(1)$ because each score moves by at most one layer. Their combined length is $O(H\epsilon)$. Integrating from zero gives a uniform $O(H\epsilon)$ error in the objective.
+
+\paragraph{Global maximum.}
+The slopes just obtained are positive at $u=-1/2$ and negative at $u=\lceil H\rceil+1/2$ for large $n$, including both one-sided slopes if needed. Concavity brackets the global maximum there. The approximating polygon starts at zero with slope $t-1$ to the right and drops two units of slope per integer. Its maximum is
+\[
+ \sum_{i\ge0}(t-2i-1)_+
+ =\max_{l\in\Z_{\ge0}}(lt-l^2)=t^2/4-\dist{t/2}^2 .
+\]
+This proves \eqref{pgain} without assuming a unique optimizing rank.
+
+\subsection{Perpendicular transitions}
+Put $v=t/\sqrt2$. Now there is just one row type. Its likelihood exceeds one precisely for
+\[
+ j>\frac{-n\log(1-r^2)}{2\operatorname{atanh}r}
+   =v+O(nx^3),\qquad r=\sqrt2x.
+\]
+The improvement over the median removes deficient positive layers and the selected half of the zero layer, when present. Only $j=O(H)$ can contribute. On these layers Stirling and the same mass ratios give $c b_n(j)=\sqrt2(1+O(H^2/n))$. Also $(1-L_{n,j}(r))/x=t-\sqrt2 j+O(H^3/n)$. As taking the positive part is 1-Lipschitz, including at threshold,
+\begin{align*}
+ (D_n(Q)-M_Q)c/x
+ &=\even v+2\sum_{\substack{j>0\\j\equiv n\bmod 2}}(v-j)_+
+       +O(H^4/n)\\
+ &=v^2/2+\even/2-2\dist{v/2-\delta_n}^2+O(H^4/n).
+\end{align*}
+For the last equality the odd sum is twice the polygon above at $v$. For even lengths maximize $(2l+1)v-2l(l+1)$ over integers $l\ge0$. Since $v^2/2=t^2/4$, the quadratic gains cancel. Combining with \eqref{eq:median} and \eqref{pgain} proves Theorem~\ref{main}. Both scaled median values are $n+O(1+H^2)$ and the gains are $O(1+H^2)$, justifying the common leading scale quoted above.
+
+\section{From the gap to the number of reversals}
+\input{profile}
+
+\subsection{The first exception}
+For $0\le t\le1$ the two profiles simplify to
+\[
+ F_{\rm even}(t)=1/8-t/\sqrt2,\qquad F_{\rm odd}(t)=-3/8 .
+\]
+For fixed finite $n$ and sufficiently small $x>0$, the median list for $P$ is optimal. In fact, the slopes in $q$ immediately to the left and right of $1/2$ are the averages of $L-1$ at $j=\pm1$ for odd $K$ and at $j=0$ for even $K$, giving $\pm x+O_n(x^2)$. For $Q$ the only potential improvement is $O_n(x^2)$ from the tie. Thus the sign to first order in $x$ is the sign of
+\[
+ R_n-1,\qquad R_n=\frac{\sqrt2 C_n}{C_{\lfloor n/2\rfloor}} .
+\]
+For even $n$, $R_{n+2}/R_n=1-1/[4(n+1)^2]$, with limit $R_n\to1$, so $R_n>1$. For odd $n$, $R_{n+2}/R_n=(2n+1)(2n+3)/(4n(n+2))>1$, so $R_n<1$.
+
+Fix any sufficiently small $\varepsilon>0$. The uniform approximation with $H=1$ proves strict alternation for large $n$ up to $nx\le1/(4\sqrt2)-\varepsilon$. The fixed-length argument covers the finitely many smaller $n$ simultaneously for small $x$. At the first even $n$ above $(1/(4\sqrt2)+\varepsilon)/x$ the even sign is negative for small $x$. This proves the first limit in Theorem~\ref{frequency}.
+
+\begin{corollary}[An explicit finite choice]\label{finite}
+Every positive $n$ with $nx\le1/8$ satisfies $\sgn\gap(x)=(-1)^n$. In particular $x=1/(8N)$ guarantees at least $N-1$ consecutive reversals.
+\end{corollary}
+\begin{proof}
+The left boundary likelihood for $P$ at half is
+$(1-4x^2)^{\lfloor K/2\rfloor}(1+2x\mathbf1_{K\ {\rm odd}})$.
+Its expectation is at least $(1-4nx^2)(1+x)\ge(1-x/2)(1+x)>1$. The right boundary likelihood is at most one. For $Q$ every positive layer has likelihood greater than one, since the smallest is at least $(1-2nx^2)(1+\sqrt2 x)>1$. Thus $P$ uses the median and $Q$ adds exactly $\even C_{\lfloor n/2\rfloor}[1-(1-2x^2)^{n/2}]/2$.
+
+For even $n\ge2$ let $u_i=1/[4(n+1+2i)^2]$. The product formula above gives $R_n^{-1}=\prod_{i\ge0}(1-u_i)$. The trapezoid and midpoint bounds for the convex function $u_s$ give
+\[
+ \frac1{9n}\le\frac1{8(n+1)}+\frac1{8(n+1)^2}
+ \le \sum_{i\ge0}u_i\le\int_{-1/2}^\infty u_s\,ds=\frac1{8n}.
+\]
+Thus $1+1/(9n)\le R_n\le1+1/(7n)$, using $1-\sum u_i\le\prod(1-u_i)\le\exp(-\sum u_i)$. For odd $n\ge3$, $R_n=(1-1/(2n))R_{n-1}\le1-1/(4n)$, also true directly at $n=1$.
+
+The alternating expansions in Section~\ref{median} put each median divided by its own leading term in $[1-nx^2/3,1]$. Divide the gap by $n C_{\lfloor n/2\rfloor}x/\sqrt2$. For odd $n$ the resulting value is at most $-1/(4n)+1/(192n)<0$. For even $n$ the tie adjustment in these units is at most $x/\sqrt2$, so a lower bound is
+\[
+ (1+1/(9n))(1-1/(192n))-1-1/(8\sqrt2 n)>0 .
+\]
+\end{proof}
+
+\subsection{Counting with an irrational rotation}
+Fix $\beta$ as in Theorem~\ref{frequency} and take $\alpha=1-1/\beta\in(0,1/4)$. For $n\le N$ we have $nx\le n^\alpha$. Using $H=n^\alpha$ in \eqref{profile} gives vanishing error uniformly after dropping a sufficiently long fixed initial segment.
+
+On the unit torus consider the points
+\[
+ (a_n,b_n)=\left(nx/2,nx/(2\sqrt2)\right)\pmod1,\qquad 1\le n\le N .
+\]
+They become equidistributed as $x\downarrow0$. Indeed for any fixed nonzero integer pair $(h,k)$ the frequency $\lambda=h/2+k/(2\sqrt2)$ is nonzero. The normalized geometric sum of $\exp(2\pi i n x\lambda)$ has magnitude at most $2/(N|1-\exp(2\pi i x\lambda)|)=O_{h,k}(1/(Nx))$, tending to zero. The Fourier criterion \cite{weyl} follows here by approximating continuous periodic functions by trigonometric polynomials and sandwiching sets with null boundary by continuous functions in integral.
+
+Let $a=\dist{a_n}$ and $b=\dist{b_n}$. The two possible profiles at this point are
+\[
+ f_e=-3/8-a^2+2(1/2-b)^2,\qquad
+ f_o=-3/8-a^2+2b^2 .
+\]
+They cannot both be positive. Consecutive phases differ by $O(x)$ on the torus, and both functions are Lipschitz. Away from arbitrarily small neighborhoods of the two zero curves, the sign pair at $n,n+1$ therefore matches the signs of the two functions at the same point, in one order or the other. This avoids any independence assumption between parity and phase. The curves have area zero, so taking shrinking tolerances after the limit makes all exceptional fractions vanish, including any ties.
+
+The even-positive region has $a<1/(2\sqrt2)$ and $b<1/2-\sqrt{3/16+a^2/2}$. The odd-positive region is its translate by a half period in the second coordinate. Their union has area
+\[
+ 4\int_0^{1/(2\sqrt2)}\!\!\left(1-2\sqrt{3/16+a^2/2}\right)\,da
+ =\frac1{\sqrt2}-\frac{3\sqrt2}{8}\ln3,
+\]
+by substituting $a=\sqrt{3/8}\sinh u$ with upper endpoint $u=(\ln3)/2$. This proves Theorem~\ref{frequency}.
+
+\subsection{Finding a later recurrence without a search}
+The density does not identify any one interval. Pell solutions give explicit locations. Put $\ell+m\sqrt2=(1+\sqrt2)^j$ for $j\ge4$, so $\ell$ is odd, $m\ge12$, and
+$|\ell-m\sqrt2|=1/(\ell+m\sqrt2)<1/32$. Near $t=2m$ the quantity $t/\sqrt2$ is close to an odd integer. Near $t=4m$ it is close to an even integer. More precisely, throughout either interval of radius $1/16$, $\dist{t/2}\le1/32$ and the deviation from the respective integer is at most $2/32+1/(16\sqrt2)<.11$. Thus the favored profile (odd positive near $2m$, even positive near $4m$) is bounded below by
+\[
+ -.375-1/1024+.89^2/2>.020 .
+\]
+The other profile is at most $-.375+.11^2/2<0$. For each fixed such interval all corresponding block lengths alternate for sufficiently small $x$ by Theorem~\ref{main}. Their count is $1/(8x)+O(1)$ per interval. This argument fixes the Pell solution first. It does not extrapolate the expansion to arbitrary $t$ at fixed $x$.
+
+\section{Physical realization and precision}\label{physical}
+Here is a way to obtain both channels by permuting the same ideal seven-qubit memory \cite{uribe}. Index sites by the seven nonzero vectors $j\in\mathbb F_2^3$, using their binary integer labels. For $u\in\mathbb F_2^3$ let $w(u)_j=u\cdot j$ modulo two. On $w(u)$ and its bitwise complement put amplitudes
+\[
+ \frac{\sqrt{1+d}}4,\qquad
+ \frac{\sqrt{1-d}}4\,(-i)^{\operatorname{wt}(u)},\qquad
+ d=\sqrt{1-8x^2}
+\]
+respectively, defining a unit vector $\psi$. Encode logical zero and one as $\psi$ and $T\psi$, with $T=(iY)^{\otimes7}$ followed by computational conjugation. The real matrix commutes with conjugation and $T^2=-I$, giving orthogonality. Distinct nonzero binary forms are pairwise independent on uniform $u$. Each branch therefore gives uniform diagonal pair probabilities. Distinct allowed words have distance at least three since a nonzero form has weight four and its complement weight three. The logical basis pair marginals are thus $I/4$, and all cross-operator terms are diagonal on the pair because complementation preserves the allowed set.
+
+For the cross term, opposite words have opposite signs under the spin flip. Even diagonal products cancel, and the one-site transitions are
+\[
+ c_j=\langle\psi|Z_j|T\psi\rangle
+ =\frac{\sqrt{1-d^2}}8\prod_{h=1}^3(1+(-1)^{j_h}i)
+ =x\exp(i(3-2\operatorname{wt}(j))\pi/4).
+\]
+Hence the pair effect for signs $s,t'$ at sites $j,k$ has diagonal entries $1/4$ and upper off-diagonal $(s c_j+t' c_k)/4$. Parity $st'$ gives the fair label, with radii $|c_j\pm c_k|$. Losing sites 1 and 2 gives $P$, while losing 1 and 3 gives $Q$. The power of two in the binary support and the irrational factor $\sqrt2$ in the profile arise at distinct stages of the calculation.
+
+For context, after tracing out the lost pair the best Bell overlap from the survivors is
+$1/2+(\sqrt{1-r_1^2}+\sqrt{1-r_2^2})/4$ by \cite[Theorem 1]{uribe}. The same theorem gives its $n$th power for joint recovery, always higher for $Q$ by strict concavity in the squared radii. No recovery-order reversal is needed for the privacy-order reversal.
+
+\paragraph{What a laboratory could resolve.}
+In the ideal model one can infer the two radii from tomography on a single block, including checks that output coherences vanish. For fixed weights a perturbation of every radius by at most $\eta$ changes the one-use spectral law by at most $\eta/2$ in total variation. Telescoping products in \eqref{rank} and minimizing against the same replacement set give $|\delta D_n|\le n\eta/2$. Thus a sufficient condition to certify the order of two experiments is $n\eta<|\gap(x)|$. At a phase with limiting gap bounded away from zero in scaled units this sufficient tolerance has scale $x/n^{3/2}$. It may be extremely demanding. Off-model errors, dependence among blocks and uncertainty in the label law require separate bounds. A reversal by itself is no guarantee that either experiment meets a target privacy error.
+
+\section{Exact examples and reproducibility}
+For $x=1/m$ with integer $m\ge3$ all signs are decidable in $\mathbb Z[\sqrt2]$. For a particular row with $k$ active labels and $i$ minority signs, the joint mass per word for $P$ has numerator
+\[
+ m^{n-k}(m+2)^{k-i}(m-2)^i
+\]
+over $(4m)^n$, and multiplicity $2^{n-k}\binom ki$ within this row. There are $\binom nk$ such rows. For $Q$ replace the numerator by $(m+\sqrt2)^{n-i}(m-\sqrt2)^i$ for $i$ minority signs among all $n$. Sum the excess over $m^n$ when positive, with multiplicity $2^n\binom ni$. To decide a sign of $a+b\sqrt2$ with opposite coefficient signs, compare $a^2$ with $2b^2$.
+
+\paragraph{Reproducing a comparison.}
+For $P$ subtract $h(2m)^n$ from the top-$h$ mass numerator summed over all rows. In each row type one needs only the complete layers preceding the cutoff and the fraction of the last layer. For fixed zero-based rank $h$, increasing $k$ by one moves the minority count at that rank by at most one, by coupling the fair counts with one new bit. The script updates the preceding count and weight using Pascal's identity. Specifically, if the old cutoff was $i$, double the preceding count and multiply the preceding weight by $2m$ (with inactive factors omitted). Remove $\binom{k-1}{i-1}$ words of weight $(m+2)^{k-i}(m-2)^i$ that moved from $i-1$ to $i$. Include layer $i$ if the cutoff advances. Horner summation restores the inactive powers of $m$.
+
+The common list has nonincreasing increments. Bisection may skip an entire interval with constant marginal value. At the returned rank, the code checks both adjacent increments and their score difference. The faster early test directly checks the two slopes at the median and stops if this certificate fails. For each row of Table~\ref{tab:early} the median certificate succeeds through the first exception. The signs of the gaps are decided before decimal conversion.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$m$ &4&10&20&50&100&200&500&1000\\
+\midrule
+First exception $L(1/m)$&2&2&4&10&18&36&90&178\\
+Initial strict changes&0&0&2&8&16&34&88&176\\
+\bottomrule
+\end{tabular}
+\caption{Exact initial lengths. The first exception has negative gap in every column, repeating the preceding sign. The asymptotic prediction for $m=1000$ is $176.78$ for the location of the exception, without integer rounding.}\label{tab:early}
+\end{table}
+
+\paragraph{Worked example.}
+For $m=50$, the ranks at $n=7,8,9,10$ have signs $-,+,-,-$. The first run ends. The Pell pair $(17,12)$ predicts an odd-positive window near $t=24$. At $n=1200$ the asymptotic formula alone gives no finite guarantee. The exact optimizer gives Table~\ref{tab:late}. At $n=700$ a sufficient per-radius tolerance from the previous section is $7\times10^{-9}$. The optimal list test here selects a common fraction of about $0.35417$, far from the half fraction. This fraction is a parameter of the dual list test, rather than a label probability of the replacement.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$n$&$D_n(P)$&$D_n(Q)$&List fraction for $P$&Gap sign\\
+\midrule
+699&.291504797&.291658803&.354169142&$-$\\
+700&.291703871&.291698807&.354169142&$+$\\
+701&.291902723&.292057466&.354169142&$-$\\
+\midrule
+1199&.375668577&.375640816&.312265665&$+$\\
+1200&.375813164&.375918049&.312265665&$-$\\
+1201&.375957643&.375921865&.312265665&$+$\\
+\bottomrule
+\end{tabular}
+\caption{Two later windows at $x=1/50$. Values truncated to nine places. These are mathematical computations for constructed channels.}\label{tab:late}
+\end{table}
+
+\paragraph{Checks.}
+Run \texttt{sh test.sh} from the project directory. The exact program \texttt{list\_check.py} reproduces both tables and checks every list length by direct sorting for $n=1,\ldots,8$ at $m=3,5,50$. The independent floating-point script \texttt{audit.py} calculates the fair quantile by the binomial inverse CDF, interpolates the final atom, and optimizes in a continuous fraction. It also computes the equal-radius distance by direct mass differences. Across the 14 rows of \texttt{late.csv}, the maximum discrepancy against the twelve-place decimals was below $10^{-10}$ in the recorded run. Integrating the sign regions on a $2000$ by $2000$ midpoint grid in folded coordinates gives $0.1244815$ versus $0.12447963$ analytically. This is a numerical check of the area, not an observation of a limiting frequency on a physical device.
+
+\paragraph{Limits.}
+The expansion loses control as $t$ approaches the fourth-root scale used in the proof. We have not determined the last switch as a function of $x$, nor a count across the entire positive axis of block lengths. A useful next test is to compare the arithmetic term with the first surviving smooth correction beyond the cancellation in Section~\ref{median}. The examples use no device data. All strengths and block counts are selected mathematical inputs.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
