@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={When Should an Encrypted Message Split? Recipient Grouping After Migration to ML-KEM}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\old}{d_0}
+\newcommand{\newd}{d_1}
+\title{When Should an Encrypted Message Split?\\
+\large Recipient Grouping After Migration to ML-KEM}
+\author{Edgar Uribe}
+\date{December 25, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A service uploads an encrypted object once and distributes the entire object to each intended recipient. A shared object avoids repeating the payload upstream but delivers each recipient record to every member. We ask how much a service can save by revising a grouping policy optimized for RSA-3072 OAEP after switching to ML-KEM-768. For a specified CMS profile, one to 39 recipients, integer payloads through one MiB and upload prices in $(0,16]$, we prove a sharp upper bound of $216184/1346023$ (16.061 percent) on the relative cost reduction. Three recipients attain it. A simple linear size approximation leaves at most 0.379 percent of its cost recoverable. We measure 2,074 locally produced CMS objects and independently check an integer-price sweep of 122,683,392 scenarios. On two historical communication group distributions, maximum aggregate reductions from revising the old policy are 6.06 and 5.80 percent. The approximation matches the exact minimum throughout these replays. Delivery costs are modeled. The study concerns packaging and does not evaluate cryptographic strength.
+\end{abstract}
+
+\section{The grouping decision}
+Suppose a distribution service sends a 1,424-byte object to three approved recipients. With the post-quantum profile below it can upload one 5,197-byte envelope. Its recipients together fetch 15,591 bytes. Alternatively, three individual envelopes require 8,247 bytes upstream and 8,247 downstream. A service charged primarily for downloads may welcome this trade. A service behind a constrained uplink may reject it.
+
+The decision is especially relevant when an existing plan already balances both directions. Comparing only a single shared copy with a new optimum can overstate the gain from revisiting the plan. We instead optimize for the old profile, preserve that grouping, and measure its cost under the new profile. Both sides of the final comparison use ML-KEM. No decision selects a cryptographic algorithm on the basis of price.
+
+\paragraph{Setting.}
+Each message has a fixed byte payload. The originator chooses disjoint nonempty groups covering the recipients. Each group gets a freshly encrypted CMS object with its own content key. A store receives the object once and delivers it intact once per group member. All intended recipients are authorized to see each other's recipient identifiers. Every member supports the selected profile. We count uploaded and downloaded DER bytes. We exclude compression, transport headers, retries, content deduplication, signing work, key discovery and certificate paths. Network multicast or a service that sends selected components instead of entire objects changes the objective.
+
+\paragraph{Prior work and scope.}
+Barth, Boneh and Waters studied privacy in encrypted distribution, including separate encryption and recipient visibility \cite{barth}. Hashimoto et al.\ distinguish upload and download costs in multi-recipient encryption for continuous group key agreement \cite{hashimoto}. Wang et al.\ study bandwidth-efficient encryption of multiple messages for multiple recipients \cite{mm}. These are important alternatives when changing the construction or service is possible. We keep the standardized recipient records intact. Our question is how much of a particular migration cost can be recovered solely through partition choice, including integer and encoding effects. The elementary balancing argument is classical convexity. We make no priority claim for partition optimization or for accounting separately for uploads and downloads.
+
+This is a model for managed distribution. Email observations provide group sizes only. The model cannot choose who is permitted to see a recipient list. In particular, RFC 9787 discusses special handling of blind copies, named recipients and the sender \cite{mail}. We exclude that setting. A group of size $s$ creates $s(s-1)$ directed appearances of other members' recipient records. These are neither distinct individuals identified nor a privacy guarantee. CMS authenticated encryption alone does not authenticate the sender or bind an authenticated roster \cite{auth}. A deployment must enforce its own identity, authorization and visibility rules before applying any grouping calculation.
+
+\section{Encoded objects and local measurements}
+\subsection{Wire profile}
+We use CMS AuthEnvelopedData inside ContentInfo with attached data, no optional attributes, AES-256-GCM, a 12-byte nonce and a 16-byte tag \cite{cms,auth,gcm}. All recipient identifiers use a 20-byte subject key identifier. The control is the OpenSSL 3.5.10 encoding of RSAES-OAEP with a 3,072-bit modulus and SHA-256 for both OAEP and MGF1 \cite{oaep}. It is one measured encoding, since other parameter representations can affect length.
+
+The new profile uses the KEMRecipientInfo structure inside OtherRecipientInfo per RFCs 9629 and 9936 \cite{kem,cmskem}. Each recipient has a distinct encapsulation. We use HKDF-SHA256 with empty salt, DER-encoded CMSORIforKEMOtherInfo, a 32-byte key-encryption key, AES-256 key wrap and no user keying material. The content key is fresh per object. The ML-KEM-768 and ML-KEM-1024 ciphertext fields are 1,088 and 1,568 bytes. Our main comparison uses ML-KEM-768. Section~\ref{mixed} considers mixed record lengths separately.
+
+\begin{table}[ht]
+\centering
+\caption{Local object measurements. Each row uses the same 17 payload lengths.}
+\begin{tabular}{lrrr}
+\toprule
+Recipient profile & Bytes per record & Objects & Recoveries\\
+\midrule
+RSA-3072 OAEP &475&663&663\\
+ML-KEM-768 &1,224&663&13,260\\
+ML-KEM-1024 &1,704&663&13,260\\
+Both ML-KEM sizes &varies&85&1,173\\
+\midrule
+Total &&2,074&28,356\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For homogeneous objects we generated every group size from one through 39. For mixed objects we used counts $(1,5),(5,1),(3,3),(6,6),(19,20)$ in increasing parameter-set order. Payload lengths include encoding boundaries, the sharp example and the three integer-price maxima. We used zero-filled data for controlled lengths. The measurements test serialization, not any distribution of plaintexts.
+
+OpenSSL produced the control envelopes and recovered the plaintext for the last listed input recipient of each. The ML-KEM fixture used Python cryptography 50.0.0 with OpenSSL 4.0.1, generating local recipient certificates and checking their issuer signatures. A separately implemented reader parsed the encoded fields and recovered the plaintext for every ML-KEM recipient. OpenSSL 3.5.10 also round-tripped the ML-KEM structures as CMS objects. Structural round trips do not establish native KEM decryption by that CLI. The encoders and reader share underlying cryptographic library code. We claim neither vendor interoperability nor full certificate validation, secure erasure or production implementation conformance.
+
+\subsection{Exact length}
+For a one-octet tag write $T(z)=z+2$ for $0\le z<128$ and
+$T(z)=z+2+\lceil\log_{256}(z+1)\rceil$ otherwise. For payload length $p$ and total encoded recipient bytes $x$, the profile has length
+\begin{align}
+ I(p)&=T(11+32+T(p)),\nonumber\\
+ f_p(x)&=T\big(13+T(T(3+T(x)+I(p)+18))\big).\label{wire}
+\end{align}
+The encrypted content information includes the data identifier, algorithm parameters and tagged ciphertext. The next layer includes version, the set of records, content information and tagged authentication code. An explicit wrapper and content identifier complete the object. For the control the recipient record accounts for a three-byte version, 22-byte identifier, 58-byte algorithm identifier, 388-byte tagged ciphertext and four-byte sequence header. For ML-KEM-768 the corresponding KEM sequence has contents of lengths $3,22,13,1092,15,3,13,42$. Two four-byte headers and a 13-byte object identifier complete that record. Equation~\eqref{wire} matches every measured length.
+
+\section{The model and a direction of change}
+Let $1\le n\le39$, $1\le p\le2^{20}$ be integers, and let $0<a\le16$ be the price of uploading one byte in downloaded-byte units. These are study limits. The group limit covers both historical histograms. The price range is a sensitivity assumption. For a partition $P$ with group sizes $s$ counted with multiplicity, put
+\[
+ C_d(P)=\sum_{s\in P}(a+s)f_p(ds),\qquad
+ B_d(s)=f_p(ds)-ds.
+\]
+Take $\old=475$ and $\newd=1224$. Let $P_i$ minimize $C_{d_i}$ with ties resolved toward fewer groups. We study
+\[
+ R=1-C_{\newd}(P_1)/C_{\newd}(P_0).
+\]
+For fixed $p$, the recipient set has a four-byte header for all $475\le x\le47736$. The only changing overheads are three outer length fields, each able to gain one byte at 65,536. Thus $f_p(x)-x$ is nondecreasing over this interval with range at most three. All following bounds use these concrete limits.
+
+\begin{lemma}\label{balance}
+At fixed group count $m$, every optimum is balanced. Its sizes differ by at most one.
+\end{lemma}
+\begin{proof}
+Move one member from a group of size $t$ to one of size $s$ with $t\ge s+2$. In the record part $d\sum(a+s)s$, this saves $2d(t-s-1)\ge950$. For the overhead part, holding the two overheads fixed changes cost by $B_d(s)-B_d(t)\le0$. Recomputing the overhead can only decrease the larger group's contribution further and adds at most $3(a+s+1)$ to the smaller one. This is less than 950. Repetition proves the claim.
+\end{proof}
+
+Hence for $q=\lfloor n/m\rfloor$, $r=n-mq$, evaluate $m-r$ groups of size $q$ and $r$ of size $q+1$. A scan of $n$ choices is exact. Write $C_d(m)$ for this balanced value.
+
+\begin{lemma}\label{direction}
+The new optimal count cannot be smaller than the old one. When the two plans are expanded to list one group size per recipient and sorted increasingly, the new size is no larger at every position.
+\end{lemma}
+\begin{proof}
+Let $\delta_s=B_{\newd}(s)-B_{\old}(s)$, so $0\le\delta_s\le3$. The cost difference $D(m)=C_{\newd}(m)-C_{\old}(m)$ consists of
+$749(an+\sum s^2)$ and $\sum(a+s)\delta_s$. Extend the balanced multiplicities to real counts piecewise linearly with breakpoints at $n/q$, using $q=\lfloor n/m\rfloor$. On each segment the multiplicities are $(q+1)m-n$ and $n-qm$. Adjacent formulas agree at their common endpoint. On nonempty open segments,
+\[
+ D'(m)=-749q(q+1)+(q+1)(a+q)\delta_q
+            -q(a+q+1)\delta_{q+1}<0,
+\]
+since $3(a+q)<749q$ for $q\ge1$. If the new count were smaller, summing the two optimality inequalities would contradict strict decrease. The claim is immediate for $n=1$. For a count increase, if the floor decreases, the new maximum size cannot exceed the old minimum. Otherwise the number of recipients in larger groups is $(q+1)(n-mq)$, which decreases. This proves the sorted comparison.
+\end{proof}
+
+\section{A sharp migration bound}
+\begin{theorem}\label{sharp}
+Throughout the stated domain of sizes and continuous prices,
+\[
+ 0\le R\le\frac{216184}{1346023}=0.1606094398\ldots.
+\]
+Equality on the right is possible with three recipients.
+\end{theorem}
+\begin{proof}
+Pair recipient positions as in Lemma~\ref{direction}. For a position with old size $s$ and new size $j\le s$, the inherited post-migration cost per member is $c_s=(a+s)f_p(\newd s)/s$ and the retuned one is $c_j$. The overall reduction is a weighted mean of $1-c_j/c_s$ with positive weights proportional to $c_s$.
+
+Fix $s$ and write $B=B_{\newd}(s)$, $x=aB/\newd$ and $h_u=u+x/u$. Then $c_s/\newd=a+B/\newd+h_s$. In the old plan, splitting the group into two nearly equal parts would save $\old\lfloor s^2/2\rfloor$ from its record part. The extra overhead would be at most $a B_{\old}(s)$, since smaller groups have no larger overhead. Optimality therefore requires
+\[
+ x\ge x_s:=\frac{475}{1224}\lfloor s^2/2\rfloor .
+\]
+For $s=1$ there is no possible gain. For $s\ge2$ expand the paired reduction as
+\begin{equation}\label{pair}
+ \frac{h_s-h_j}{a+B/\newd+h_s}
+ +\frac{(a+j)(B-B_{\newd}(j))}{j c_s}.
+\end{equation}
+The second term is at most $3/\newd$, since $c_s\ge\newd(a+s)$.
+
+For $s=2$ or $s\ge4$, $h_j\ge2\sqrt{x}$ and $a+B/\newd\ge2\sqrt{x}$. If the first numerator is positive, then $j<s$ and $x<sj<s^2$. With $z=\sqrt{x}/s$ the first term is at most $((1-z)/(1+z))^2$. In these cases $\lfloor s^2/2\rfloor/s^2\ge12/25$ (the smallest odd case is five). Hence $z\ge\sqrt{19/102}>22/51$. Including the second term gives at most $(29/73)^2+3/1224<216184/1346023$. A nonpositive first term satisfies this bound as well.
+
+For $s=3$ and $p>60000$, the first numerator is at most two and its denominator exceeds $60000/1224$. Even with the second term this falls below the claimed bound. For $p\le60000$ all three outer fields remain below the next length boundary for $j\le3$, so the second term vanishes. At fixed integer $B$ substitute $a=1224x/B$. For any $j\le3$ the positive part of the first term is nonincreasing in $x$, since its numerator is $(3-j)(1-x/(3j))$ and the denominator increases. At $x_3=1900/1224$ the best $j$ is one. The remaining denominator is minimized by minimizing $B/1224+1900/B$. Its forward difference is $1/1224-1900/[B(B+1)]$, changing sign at $B=1525$. Substitution yields the bound.
+
+For attainment take $p=1424$, $a=76/61$, $n=3$. Then $B=1525$. The old costs for $m=1,2,3$ multiplied by 61 are $(764050,764050,822000)$ and the new costs are $(1346023,1163267,1129839)$. The tie rule chooses one inherited group and the new optimum chooses three. Their ratio gives the claimed reduction.
+\end{proof}
+
+The extremum depends on a tie, but its neighborhood matters as well. Increasing the upload price slightly at the same payload makes the single old group strictly preferable while the three new groups remain optimal. Thus choosing the best transferable old tie cannot lower the supremum over continuous prices.
+
+\section{A rule that needs only the payload and recipient count}
+\begin{proposition}\label{simple}
+For the new homogeneous profile, minimize over $1\le m\le n$
+\[
+ a(p+101)m+1224\big[(m-r)q^2+r(q+1)^2\big],
+ \qquad q=\lfloor n/m\rfloor,\quad r=n-mq.
+\]
+Let $A$ be the balanced plan at the minimizing count. Replacing $A$ with the exact optimum saves at most $5/1322<0.00379$ of $C_{\newd}(A)$.
+\end{proposition}
+\begin{proof}
+The rule uses $p+101+1224s$ in place of the exact object length. Expanding the cost and dropping constants gives the displayed formula. In \eqref{wire}, the tagged payload and its surrounding information sequence have headers of two to five bytes. Each outer header is four or five bytes. The set header stays at four. With four bytes for all these headers, the overhead is $p+101$. When $p<256$, both inner headers are at most four and the outer three remain four, giving an overestimate of zero to four bytes. For larger $p$ the two inner headers are at least four, giving an underestimate of zero to five bytes.
+
+Write $W(P)=a|P|+n$ and $\widehat C$ for approximate cost. Every exact new object is at least 1,322 bytes. In the overestimate case,
+$C(A)\le\widehat C(A)\le\widehat C(P_1)\le C(P_1)+4W(P_1)$,
+where $C=C_{\newd}$. Here $C(A)\ge C(P_1)\ge1322 W(P_1)$. In the underestimate case $C(A)\le C(P_1)+5W(A)$ and $C(A)\ge1322W(A)$. Both imply the stated bound.
+\end{proof}
+
+This rule can be implemented with a spreadsheet row per count. When exact encoded lengths are available, the exact scan has the same order of computational cost. The value of the approximation is that an operator can decide whether regrouping is worth investigating before generating envelopes. A fixed charge per newly created object, additional certificates or variable identifier lengths require recalculation.
+
+\section{Checking every integer payload at three prices}
+For each $a\in\{1,4,16\}$, we considered all $39\cdot2^{20}=40{,}894{,}464$ pairs of recipient count and payload. These are modeled costs evaluated by a measured length formula. We did not encrypt 122 million messages.
+
+\paragraph{Interval method.}
+For each candidate record sum $x$ the integer function $f_p(x)-p$ is nondecreasing in $p$, since only header lengths change. Binary search locates the next strict increase. Cut the payload axis at the union of these positions over both profiles and all sizes through $n$. On each resulting integer interval the balanced cost for $m$ groups is affine with slope $am+n$. If both endpoints have the same optimal count, comparison with any other count is linear and preserves optimality throughout, including the tie rule. Otherwise bisect until the winners for both profiles are fixed. With fixed counts the reduction is a ratio of affine functions with positive denominator. It is monotone or constant, so testing both endpoints suffices.
+
+\begin{table}[ht]
+\centering
+\caption{Largest relative reduction at each upload price. Costs use ML-KEM-768 on both sides. The final column counts instances where the group count changed.}
+\begin{tabular}{rrrrrrr}
+\toprule
+$a$ & $n$ & $p$ & Groups & Costs before and after & Reduction & Changed\\
+\midrule
+1 &3&1,799&$1\to3$&$22{,}288\to18{,}744$&15.90\%&11,823,213\\
+4 &10&5,837&$1\to2$&$254{,}492\to217{,}044$&14.71\%&2,955,671\\
+16&36&19,137&$1\to2$&$3{,}291{,}704\to2{,}806{,}360$&14.74\%&737,363\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A separate C++ program visited every integer payload and every balanced count directly. It agreed on the maxima, witnesses and counts, including zero decreases in group count. Giving old ties the best possible new cost moves the first maximum to $p=1800$ with reduction $1771/11146$. The other maxima are unchanged. A further unrestricted recurrence
+\[
+ V(0)=0,\quad V(k)=\min_{1\le s\le k}\{V(k-s)+(a+s)f_p(ds)\}
+\]
+takes one whole group off each partition and considers every possible size. This proves its exactness by induction. It checks balance and the derived bound for 75,348 comparisons at rational prices and payloads around length changes.
+
+\section{Two historical group distributions}
+\subsection{What the traces supply}
+The first distribution comes from the full Enron temporal hypergraph associated with Benson et al.\ \cite{enron}. Its event sizes include the sender. Subtracting one and dropping 431 singleton events leaves 10,454 positive groups, 2,514 of them multi-recipient, and 16,029 implied deliveries. The maximum is 36. Only core participants are represented.
+
+The second uses the Stanford SNAP email-Eu-core-temporal dataset \cite{eu}. We grouped 332,334 anonymized edges by sender and second, counting distinct other receivers. Removing 4,998 duplicate triples leaves 327,336 modeled deliveries in 209,508 groups. There are 36,220 multi-recipient groups and the maximum is 39. Distinct sends within a second can merge, and a single send across seconds can split. These are proxies for group sizes.
+
+The release includes aggregate frequencies, pinned sources, digests and extraction code. We use no message content or identity information in the optimization. We do not infer payload sizes, prices, recipient permissions, use of encryption or observed costs from the traces. For each histogram separately, every event is assigned the same test payload and price within a scenario. Each event contributes its full cost, including the numerous single-recipient cases. We compare sums before computing percentages.
+
+\subsection{Replay results}
+We used six payloads and three prices. Comparators were one shared object, separate objects, the better of those two for each group, the inherited control optimum, and Proposition~\ref{simple}. Each uses the new encoding when charged. Table~\ref{replays} shows the equal-price slice.
+
+\begin{table}[ht]
+\centering
+\caption{Percentage saved by exact grouping at $a=1$. The endpoint comparator chooses a shared object or individual objects per event.}
+\label{replays}
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{3}{c}{Enron core}&\multicolumn{3}{c}{European proxy}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Payload &Shared&Inherited&Endpoints&Shared&Inherited&Endpoints\\
+\midrule
+256 B &39.15&0.00&0.00&59.39&0.00&0.00\\
+1 KiB &27.34&6.06&0.00&48.07&5.80&0.00\\
+4 KiB &9.53&2.14&2.15&25.74&1.93&2.48\\
+16 KiB &1.62&0.46&1.22&7.86&0.80&4.27\\
+64 KiB &0.14&0.03&0.14&1.38&0.26&1.38\\
+1 MiB &0.00&0.00&0.00&0.00&0.00&0.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The largest replay gain against a shared object, 59.39 percent, occurs where the old optimum already achieves the new minimum. It reflects a poor shared-only comparator. Against inherited grouping the largest reductions across all prices were 6.06 and 5.80 percent, both for 1 KiB and $a=1$. At that point individual objects are optimal. Against the better endpoint per event, the maxima were 2.20 percent for Enron at 1 KiB and 5.82 percent for the European proxy at 4 KiB, both at $a=4$. The approximate rule matched exact cost in all 36 scenarios. We found no empirical reason here to prefer elaborate planning over that rule for these homogeneous groups.
+
+\paragraph{Who pays for the saving?}
+For the European proxy at 4 KiB and $a=1$, retuning increases uploaded bytes from 1,366,225,281 to 1,474,360,986 and reduces downloads from 2,125,071,432 to 1,949,544,936. The object count rises from 230,061 to 255,826. Directed appearances of other identifiers fall from 286,424 to 143,020. The endpoint comparator has only 72,814 such appearances. Even an optimal byte result need not minimize this visibility count. A privacy constraint takes precedence over any of these prices.
+
+\section{When sorting recipient records fails}\label{mixed}
+For mixed ML-KEM groups let the lengths be $d_i\in\{1224,1704\}$. An object's size is $f_p(\sum_i d_i)$ over its members. Write $H(x)=f_p(x)-x$. Here the set header itself can also cross a boundary, so $H$ is nondecreasing with range at most four for the studied sizes.
+
+\begin{lemma}
+If an optimal partition has different group sizes, no longer record can be in a strictly larger group than a shorter record.
+\end{lemma}
+\begin{proof}
+Exchange a long record in a group of size $t$ with a short one in a group of size $s<t$. The linear part saves $480(t-s)$. The larger group's overhead cannot increase. The smaller group's additional cost is bounded by $4(a+s)\le4(16+19)=140$, since $s+t\le39$. The exchange is a strict improvement.
+\end{proof}
+
+Equal-size groups still require care. For $p=55296$, $a=1$ and six records of each width, cutting the sorted list into pure groups of six gives lengths 65,624 and 62,741. This is the best of all 2,048 contiguous cut patterns. Exchanging one pair yields 65,141 and 63,221, reducing total cost from 898,555 to 898,534. The gain is only 21 weighted bytes. Its importance is that sorting alone cannot certify exactness. An enumeration of all 1,043 unordered two-type group profiles verifies the minimum.
+
+\paragraph{Exact check and bounds.}
+For $i$ shorter and $j$ longer records, let $D(0,0)=0$ and minimize
+\[
+ D(i-u,j-v)+(a+u+v) f_p(1224u+1704v)
+\]
+over $0\le u\le i$, $0\le v\le j$, $u+v>0$. Any partition contains such a first group, and any feasible remainder completes one. The recurrence is exact by induction, with $O((i+1)^2(j+1)^2)$ operations. A distinguished remaining item can be required in the first group without changing the minimum.
+
+For many different widths the software also bounds the cost without tracking every type count. Sort widths decreasingly. For each group size $s$ let $\ell_s$ sum the $s$ smallest widths in the entire input. Replace each overhead $H(x)$ with $H(\ell_s)$ to obtain a lower bound. At fixed group sizes the only assignment-dependent term is now $\sum s x$. Exchanging any inverted pair shows the minimum places the largest widths in the smallest groups. A contiguous partition of the sorted array achieves it. Conversely the best contiguous plan charged its actual overhead is feasible and gives an upper bound. Both values use a prefix recurrence taking the minimum over all last cuts, with $O(n^2)$ scalar transitions using prefix sums. Equality certifies an exact cost. We tested both bounds against unrestricted enumeration on 250 small mixed instances. No mixed-profile traffic claim follows from this example.
+
+\section{Interpretation and reproduction}
+A migration team can first establish which recipients may share an object, measure its actual encoded widths and check whether complete envelopes really traverse both accounting points. With those conditions fixed, compute the old and new plans, charge both using the new wire format, and report upstream and downstream separately. The apparent savings can disappear if the old system already grouped well. Extra encryption work, scheduling latency, confidential addressing rules and per-object storage charges can change the decision.
+
+The historical inputs do not measure production deployment. The sharp bound excludes group sizes above 39, other identifier formats, additional attributes, different prices outside the stated range, and recipients with alternative delivery constraints. Mixed widths require the separate analysis above. A useful follow-up would measure joint payload and group-size histograms locally at a consenting service while retaining no recipient identifiers, then evaluate fixed policies against later traffic.
+
+The \texttt{cms-partitions} project contains the two histograms, generator, measurements, proofs, independent checks, bibliography and release digests. Run \texttt{bash test.sh} to check archived lengths, optimization and replay. Run \texttt{FULL=1 bash test.sh} for the direct scan and fresh local cryptographic operations. The accompanying provenance file documents optional extraction from the pinned numeric inputs.
+
+\clearpage
+\begingroup\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
