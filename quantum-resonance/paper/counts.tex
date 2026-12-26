@@ -1,0 +1,110 @@
+\section{When the measurement count is recorded}
+The actual count $N$ is independent of the input and labels, has finite support and is reported alongside the measurement outputs. Supply as many qubits as the largest possible count. A run measures the first $N$ and discards the remainder. The same physical strengths are used across all branches. Two operational questions are possible. Must the input-independent simulator reproduce the count probabilities, or can it choose its entire output law including the count?
+
+Write $f_m(q)=\E_{A'}B_{A'}(q)-q$ at length $m$. With count probabilities constrained (matched) or free (joint), respectively, the distances are
+\[
+ D^{\rm mat}=\E\max_q f_N(q),\qquad
+ D^{\rm joint}=\max_q\E f_N(q).
+\]
+Indeed append independent dummy fair signs for the unmeasured positions. This has an inverse on the extended outputs by discarding those signs. Applying contraction in each direction proves equality of the optimal distances. The effects now have the common input dimension, with identity factors on unused qubits, and the scalar absolute-value argument applies. For a free replacement treat $N$ as part of the word. For fixed count probabilities, variation separates into independent problems for each length, all sharing the same maximally entangled probe. Equality between the two distances holds exactly when the maximizing size sets for all positive-probability counts intersect, since the objectives are continuous and the termwise losses are nonnegative.
+
+Flag additivity is studied more generally in quantum resource theory \cite{flag}. Averaging consecutive steps is a familiar way to suppress periodic effects \cite{hermon}. The issue here is the effect of a count constraint on the optimal distance, including whether it changes a comparison. In both models the count is visible.
+
+\subsection{Reversal despite agreement at every realized count}
+Take the two profiles of the preceding finite example at a new fixed scale $x=4\sqrt5/15$. Thus $A$ uses biases $(4/15,12/15)$ and $B$ uses $(4\sqrt3/15,4\sqrt{13}/15)$. Choose three or four measurements with probability $1/2$ each. The following numbers have absolute error below $10^{-9}$.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Case & Distance $A$ & Distance $B$ & $q_A$ & $q_B$\\
+\midrule
+Three & .422148148 & .422995600 & $3/8$ & $3/8$\\
+Four & .500279012 & .504021906 & $1/4$ & $5/16$\\
+Matched & .461213580 & .463508753 & separate & separate\\
+Joint & .459583951 & .457473770 & $1/4$ & $5/16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both conditional comparisons favor $A$ as the closer to a constant. Allowing the simulator to reweight the count favors $B$. The gap changes from $-0.002295173$ to $+0.002110180$. Both distances decrease, but the improvement is larger for $B$.
+
+\paragraph{Exact check and perturbation bound.}
+The verifier \texttt{small\_counts.py} encloses each bias between adjacent multiples of $10^{-18}$ using integer square roots. It multiplies lower and upper sign factors separately and sorts each list. Each top sum is coordinatewise nondecreasing. Duplicating every three-use likelihood gives the common grid of 17 sizes $h/16$. Maximizing both enclosing curves and requiring the best lower value to exceed every other upper value verifies the stated unique sizes. Rational arithmetic gives the displayed distances.
+
+The strict order survives a change at most $1/4000$ in each physical bias, holding the label laws and axes fixed and preserving valid effects. Indeed for fixed size the power changes by at most the variation distance between the two biased sign laws. Coupling signs individually bounds this by $m\delta/2$ in $m$ uses with maximum bias change $\delta$. Averaging and maximizing preserve this uniform bound. The gap can therefore change by at most $m\delta$ at a fixed count or $3.5\delta$ in the mixture. Each is smaller than the corresponding displayed gap in absolute value. This tolerance concerns the ordering. Perturbed devices need no longer share moments.
+
+\paragraph{One extra use.}
+Return to the physical settings calibrated at 320. For count $N=n+\operatorname{Bernoulli}(p)$ under the matched rule, let $\Delta_j$ be the fixed-setting gap at $j$. The gap is $(1-p)\Delta_n+p\Delta_{n+1}$. Opposite endpoint signs give one crossing at $\rho_n=|\Delta_n|/(|\Delta_n|+|\Delta_{n+1}|)$. The integer bounds imply
+\[
+ .332630639\le\rho_{319}\le.332630640,\qquad
+ .664028423\le\rho_{320}\le.664028424 .
+\]
+The two nominal counts reverse order for $p<\rho_{319}$ or $p>\rho_{320}$. Both gaps are negative between the roots. At $p=1/2$ all four nominal counts 318 through 321 have negative gaps (\texttt{jitter.py}).
+
+\subsection{Two sharp laws for uncertain counts}
+Fix the nominal physical scale $c/\sqrt n$, and let $N=n+L_n$. Assume integer $|L_n|\le\sqrt n\log n$ for all large $n$, and
+\[
+ (L_n/\sqrt n,L_n\bmod 2)\ \Rightarrow\ (\lambda Z,R),
+ \qquad \E L_n^2/n\longrightarrow\lambda^2 ,
+\]
+where $Z$ is standard normal, $\lambda\ge0$, and $R$ is an independent bit with $\xi=\E(-1)^R$. Counts are generated independently of the iid labels. For either rule $r$, set
+$G_n^r=n[D^r(A)-D^r(B)]/(c\phi(s))$, using the same count law for the two devices. Define
+\[
+ \Psi(t)=\frac4{\pi^2}\sum_{\substack{j\ge1\\ j\ {\rm odd}}}
+                       \frac{e^{-\pi^2j^2t^2/2}}{j^2}.
+\]
+\begin{theorem}[Count uncertainty]\label{th:counts}
+For $k\ge4$, the supremum over $\mathcal P_k$ of
+$\limsup_n\min(G_n^r,-G_{n+1}^r)$ equals
+\[
+ \begin{cases}
+ |\xi|\Psi(s\lambda) & r={\rm mat},\\
+ |\xi|\Psi(s\lambda/2) & r={\rm joint}.
+ \end{cases}
+\]
+Both suprema are unchanged on $\mathcal P_k^+$. At $\lambda=0$ the answer is $|\xi|/2$ for both rules. A zero margin excludes reversals with a nonvanishing scaled margin, allowing smaller changes.
+\end{theorem}
+
+\begin{proof}
+Let $P_t$ here denote convolution by a normal displacement of standard deviation $t$ on the circle of period two. Write $T_\beta^*(x)=\sup_y\{(P_\beta L_0)(x+y)-y^2/2\}$, with no parity displacement. First consider pinned profiles.
+
+For the matched rule apply Theorem~\ref{th:local} at $m=n+L_n$ with local parameter $c_m=c\sqrt{m/n}$. The leading Gaussian term cancels when comparing the two devices, and so does the smooth correction since their fourth moments agree. The remaining prefactor $nc_m\phi(c_m/2)/(mc\phi(s))$ tends uniformly to one. The phase at length $m$ is exactly $x_n+sL_n/(d\sqrt n)$ before parity. Thus the contribution per profile to the difference is, up to $o(1)$,
+\[
+ d^2\E_R (P_{s\lambda/d}T_\beta^*)(x_n-n-R).
+\]
+Weak convergence suffices uniformly in the initial phase by compactness and the common Lipschitz bound. For mixed label parity, replace the shift $n+R$ by a fair bit. Nonarithmetic profiles contribute zero.
+
+For the joint rule use (5) conditional on count $m$ and word. Write
+\[
+ U_n=\frac{L_n+\sum_{i\le m}(a_{A_i}^2-1)}{\sqrt n}.
+\]
+The row parameter is $b=c\sqrt{1+U_n/\sqrt n}$, $\E U_n=o(1)$ and $\E U_n^2\to\lambda^2+\sigma^2$. The conditional centered sum divided by $\sqrt n$ converges to $\sigma Z'$ independently of the limiting count variables. Indeed the ordinary CLT applies uniformly in the allowed $m$ by $m/n\to1$ and conditioning. The fair parity decoupling for mixed labels likewise holds uniformly. Outside a set of probability $o(n^{-1})$ we may impose the previous retained-word bounds at each length. There $U_n=O(\log n)$, so third-order Taylor remainders are $o(n^{-1})$ after averaging. Also the unconditional moments lost on the discarded set are negligible by the earlier $O(m^{-6})$ estimate.
+
+For localization, on compact $z$ sets the averaged leading objective equals
+$F(z-c_*)-F(z)+O(n^{-1})$ with $c_*=c(1+\E L_n/(2n))$. This follows by Taylor expansion in $b$ using bounded $\E U_n^2$. Since $c_*-c=o(n^{-1/2})$, concavity and curvature again give $z=s+u/\sqrt n$ for bounded $u$. Taylor expansion as in (5) now gives, in $\mathcal N_n$ units before the maximum, the smooth part
+\[
+ S(c,m_4)+\tfrac12\E L_n-\lambda^2(1/8+c^2/16)-u^2/2+o(1).
+\]
+The mixed term is $O(|u|\,|\E U_n|)=o(1)$. The count mean need not be bounded and cancels in the comparison. Since $Cz=x_n+u/d+sU_n/(2d)+o(1)$ on retained words, the joint periodic contribution after optimization is
+\[
+ d^2\sup_y\left\{\E_R(P_\gamma L_0)(x_n-n-R+y)-y^2/2\right\},
+ \qquad \gamma^2=\beta^2+(s\lambda/(2d))^2.
+\]
+The same parity and nonarithmetic conventions apply. This explains why the noise width due to the count is halved. The joint rule uses one threshold size at the nominal scale. Under the matched rule the optimal size follows the count.
+
+\paragraph{Bounding the surviving parity contrast.}
+Only pinned profiles can change by order one in these units from $n$ to $n+1$, since $x_{n+1}-x_n=o(1)$. For a periodic function $f$ use
+$\widehat f(j)=\tfrac12\int_0^2 f(t)e^{-i\pi jt}\,dt$.
+The function $T_\beta^*(x)+x^2/2$ is convex, being a supremum of affine functions after writing $z=x+y$. Thus $1+(T_\beta^*)''$ is a positive periodic measure of mass two per period in the distributional sense. Its normalized Fourier coefficients have modulus at most one. Hence
+$|\widehat T_\beta^*(j)|\le1/(\pi^2 j^2)$ for $j\ne0$. In particular the series converges absolutely. Subtracting the translate by one retains twice the odd harmonics and averaging over $R$ multiplies them by $\xi$. The matched contrast is bounded by
+$d^2|\xi|\Psi(s\lambda/d)$.
+
+For the joint rule the same bound on the coefficients holds for $L_0$, since direct integration gives $\widehat L_0(j)=(-1)^j/(\pi^2j^2)$ for $j\ne0$. The supremum operation is nonexpansive, so the contrast is bounded by $d^2|\xi|\Psi(\gamma)$. Each bound is at most the corresponding claimed value since $d\le1$ for pinned profiles and $\Psi$ is nonincreasing. Taking the half-difference of adjacent gaps gives the upper bounds as before.
+
+\paragraph{Sharpness.}
+Use the two odd supports constructed in the proof of Theorem~\ref{th:sharp}. Along the same subsequences their phases approach zero and one modulo two, exchanging roles at the adjacent length after parity. In the outer limits $d_A,d_B\to1$, $\beta_A,\beta_B\to0$ and $T_\beta^*\to g_0$ uniformly. The odd coefficients of $g_0$ are $-1/(\pi^2 j^2)$, giving the exact limiting matched contrast. For the joint rule, at either integer phase the function of $y$ inside the supremum is even and concave. Indeed $L_0(x)-x^2/2$ is an infimum of affine functions, so shifts and convolution preserve this concavity after the same quadratic subtraction. The maximum is therefore attained at zero. The odd coefficients of $L_0$ now give the full joint contrast. Choose the order of the pair according to the sign of $\xi$. Identical profiles attain zero if $\xi=0$.
+\end{proof}
+
+\paragraph{Why independence matters.}
+Even for a normal limiting offset, fair marginal parity need not suffice. For $\lambda>0$ define $K(x)=g_0(x+1)-g_0(x)$ and choose
+$(-1)^R=\operatorname{sign}K(1/2+s\lambda Z)$, with any convention on its null zero set. This is a fair bit by reflection. Round $\sqrt n\lambda Z$ to the nearest allowed integer of this parity within the stated truncation. Gaussian tails give the same limiting second moment. In the matched case the limiting contrast for unit span at phase $1/2$ is now $\E|K(1/2+s\lambda Z)|>0$. To realize opposite phases with matching moments, use the odd-support construction with $r=(4M+1)/(4M+3)$ and choose even indices with first phase approaching $(4M+1)(4l+1)/2$ by rounding the corresponding squared length. The second phase approaches $(4M+3)(4l+1)/2$. Modulo two these are $1/2,3/2$. As the spans approach one and the smoothing vanishes, continuity gives the stated positive contrast as the limiting two-sided margin. Thus the joint limit assumption on offset and parity has real content.
+
+More precisely, the even subsequence just chosen gives a negative gap followed by a positive one and then a negative one. Start the two-sided margin at the middle length. A separate dependent example works for the joint rule. Choose $(-1)^R=\operatorname{sign}K(1/2+s\lambda Z/2)$ instead. The series above gives $L_0(x+1)-L_0(x)=K(x)$ because the odd harmonics agree. At phases $1/2$ and $3/2$, the limiting objective with unit span and no label smoothing is even in the shift by the reflection $Z\mapsto-Z$, $R\mapsto1-R$. Concavity again fixes the optimizer at zero. The resulting contrast is $\E|K(1/2+s\lambda Z/2)|>0$. The same approximating pairs work by continuity.

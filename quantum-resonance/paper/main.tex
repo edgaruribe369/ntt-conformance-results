@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={Arithmetic Resonance and the Limits of Moment Matching in Repeated Qubit Measurements},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}[1]{\left\|#1\right\|_{\Z}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{Arithmetic Resonance and the Limits of Moment Matching in Repeated Qubit Measurements}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+How accurately can moments of measurement strength predict the distance of a repeated qubit measurement from a constant channel? At strengths $c/\sqrt n$, matching any prescribed finite number of moments, at least four, leaves a sharp worst-case discrepancy of $c\phi(c/2)/(2n)$ at leading order for fixed strictly positive profiles. For each positive tolerance, one fixed pair comes within that tolerance of opposite extremes at infinitely many adjacent lengths. Allowing zero strengths makes the scaled level discrepancy unbounded across fixed profiles, yet the sharp two-sided reversal bound survives. We derive the full order-$n^{-1}$ expansion with a correlated replacement, including a continuous crossover when a normalized vector moves within $O(n^{-1/2})$ of a rational direction. A phase integral identifies the extra benefit of optimizing the replacement law. Integer bounds certify two successive reversals at 319 to 321 uses with fixed physical strengths. With three or four uses, allowing a simulator to reweight the reported count reverses the ordering shared by both conditional comparisons. We give sharp count-noise laws for both replacement rules. All results concern ideal parallel measurements.
+\end{abstract}
+
+\section{What can a table of moments predict?}
+Consider a device choosing a label $j$ independently of the input, with probability $w_j>0$ on a finite alphabet, and reporting both $j$ and a binary result. Its qubit effects at scale $x$ are
+\[
+ M_{j,\pm}=\tfrac12 w_j(I\pm x a_j \sigma_j),
+ \qquad a_j\ge0,\quad \sum_j w_j a_j^2=1,\quad x\max_j a_j\le1.
+\]
+The axes $\sigma_j$ are arbitrary traceless Hermitian unitaries. We call the law of $a_j$ the profile $A$ and write $m_k(A)=\sum_jw_j a_j^k$. A zero strength produces a fair coin. Independent labels are drawn on each use. The comparison quantity is
+\[
+ D_n(A,x)=\min_{\omega}\tfrac12
+ \left\|M^{\otimes n}-[\rho\mapsto(\tr\rho)\omega]\right\|_\diamond .
+\]
+The replacement $\omega$ is an arbitrary joint output state. The diamond norm allows a reference and entangled probes. Smaller distance means that an input-independent source can imitate the measurement more closely. This is a channel approximation criterion. It does not itself specify a key rate or an error correction guarantee.
+
+One might retain a few moments of calibrated strengths to rank candidate profiles. For one use the first moment suffices, since $D_1=xm_1/2$. The second moment fixes the leading local Gaussian limit. The fourth determines the next smooth term. We ask what even an arbitrarily long, fixed list of moments leaves undetermined.
+
+Let $\phi$ be the standard normal density. Fix $c>0$, write $s=c/2$, and compare two fixed finite profiles by
+\[
+ G_n(A,B)=\frac{n[D_n(A,c/\sqrt n)-D_n(B,c/\sqrt n)]}{c\phi(s)}.
+\]
+All limits begin after the effects become valid. Write $\mathcal P_k$ for the pairs with equal moments through degree $k$, and $\mathcal P_k^+$ for the subset with strictly positive entries in both. The number of labels may depend on the pair and is fixed before taking any limit.
+
+\begin{theorem}[Sharp ambiguity and sharp reversal]\label{th:sharp}
+For every integer $k\ge4$ and every fixed $c>0$,
+\[
+ \sup_{\mathcal P_k^+}\limsup_{n\to\infty}|G_n|=\tfrac12,\qquad
+ \sup_{\mathcal P_k}\liminf_{n\to\infty}|G_n|=\infty.
+\]
+Yet the largest asymptotic margin on both sides of a strict reversal satisfies
+\[
+ \sup_{\mathcal P_k^+}\limsup_{n\to\infty}\min(G_n,-G_{n+1})
+ =\sup_{\mathcal P_k}\limsup_{n\to\infty}\min(G_n,-G_{n+1})=\tfrac12 .
+\]
+All conclusions hold with equal label weights and the same label count within each pair. In the reversal statement one may also evaluate length $n+1$ at the physical scale $c/\sqrt n$ of length $n$, keeping the displayed normalization of $G_{n+1}$.
+\end{theorem}
+
+The infinity concerns the coefficient of $1/n$ across different pairs. All distances lie in $[0,1]$. We will see why the order of the limits matters, and why a special value $c=1/\sqrt3$ changes how many moments are needed.
+
+\paragraph{Antecedents and scope.}
+The common-size reduction and two particular profiles were studied in \cite{uribe,parity,cutoff}. For optimal input conditions in channel discrimination see \cite{jp}. The exponent setting of \cite{by} differs from the moving local alternatives here. Classical antecedents are close. Hipp \cite[Theorem 2 and Remark 2]{hipp} already obtains Gaussian-averaged periodic power corrections for randomized conditional tests, with rational and irrational cases. There the arithmetic of a nuisance regression enters a prescribed-size comparison. Decrouez and Hall \cite[Theorem 1 and (2.6)]{dh} identify the root-sample-size scale near rational ratios for discontinuities of distribution functions. See also \cite{km,bobkov}. Dong, Roth and Su \cite{drs} use randomized testing to improve Gaussian composition accuracy, and Wang et al.\ \cite{wang} study Edgeworth composition of trade-off functions.
+
+Related results already establish lattice corrections and a scale for near-rational effects. Our target is the optimized distance with a single common test size across random label words. We derive its moving-profile coefficient, including the order of two optimizations and two different Gaussian averages, and deduce the sharp moment bounds. One construction uses the classical polynomial device behind equal power sums \cite{pte}. The roots need not be integers.
+
+\section{From entangled probes to a common test size}
+For a label word $A'$ of length $n$, let $w(A')$ be its probability and set $d_0=2^n$. Under fair independent signs $Y_i$, define
+\[
+ L_{A'}=\prod_{i=1}^n(1+x a_{A'_i}Y_i),\qquad
+ B_{A'}(q)=\max_{0\le f\le1,\,\E f=q}\E[f L_{A'}].
+\]
+The maximizing test selects the highest likelihoods with possible boundary randomization. We recall the exact identity
+\[
+ D_n=\max_{0\le q\le1}\E_{A'}[B_{A'}(q)-q].
+\]
+In particular one common fair probability $q$ must serve every label word.
+
+\begin{proof}
+Write $p_{A',j}$ for the masses $w(A')L_{A'}(Y)/d_0$ sorted within each word in decreasing order.
+
+Dephase the replacement, preserving actual outputs and contracting trace distance. With replacement masses $q_{A',B}$ and product effects $M_{A',B}$ the maximally entangled input gives the lower bound
+$(2d_0)^{-1}\sum_{A',B}\|M_{A',B}-q_{A',B}I\|_1$.
+All effects in a row have the same spectrum, permuted by sign flips. Convex averaging at fixed row mass $\nu_{A'}$ minimizes this bound at $q_{A',B}=\nu_{A'}/d_0$, giving the variation objective.
+
+For these masses the sum over $B$ of $|M_{A',B}-q_{A',B}I|$ is scalar since every vector in the common product eigenbasis sees the entire spectrum. For a pure probe with coefficient matrix $V$, $\tr V^\dagger V=1$, each difference block is $V(M_{A',B}-q_{A',B}I)^{\mathsf T}V^\dagger$. The inequality $\|VHV^\dagger\|_1\le\tr V|H|V^\dagger$ follows from the positive and negative parts of Hermitian $H$. Summing yields the Bell value as an upper bound. Purification covers mixed probes, in agreement with \cite{jp}.
+
+Taking the top $h$ positions in every row gives an event with excess $\sum_{A'}\sum_{j\le h}p_{A',j}-h/d_0$ for any $\nu$. Conversely at an interior maximizing $h$ the adjacent increments give
+$\sum_{A'} p_{A',h+1}\le1/d_0\le\sum_{A'} p_{A',h}$.
+Interpolate within those intervals to choose $\nu_{A'}/d_0$ with sum $1/d_0$. The total positive excess now equals the list expression. An interior maximizer exists even if all ranks tie.
+
+At $n=1$ every row has a maximum at $q=1/2$, giving the stated one-use formula. In general interpolation in $q=h/d_0$ preserves the maximum since all rows are linear between successive grid points.
+\end{proof}
+
+In the expansion $A$ denotes the random word and $D_n$ the optimized distance at the specified moving strengths.
+
+\input{expansion}
+
+\paragraph{What does optimizing the output law buy?}
+Write $D_n^{\rm fix}$ for the distance when the replacement label word has the true product law and emits independent fair signs independent of the label word. By the same scalar argument it is the mean of the separate row optima. For a fixed profile let
+\[
+ S(c,m_4)=\tfrac18+\tfrac{c^2}{16}+\tfrac{3c^2-1}{24}m_4,\qquad
+ \mathcal N_n(D)=\frac{n[D-(1-2F(s))]}{c\phi(s)} .
+\]
+The smooth coefficient in Theorem~\ref{th:local} equals $S$. For arithmetic profiles let $P_2$ be $P$ with $\beta$ replaced by $2\beta$. Then
+\[
+ \mathcal N_n(D_n^{\rm fix})=S(c,m_4)+\frac{c^2\sigma^2}{32}
+          + d^2 P_2 g_0(x_n)+o(1).
+\]
+For a nonarithmetic profile omit the last periodic term.
+
+Indeed, with the notation of (5), a separate row maximizes around $z=b/2$ by the same concavity and curvature argument, now before averaging. Setting $z=b/2+y/C$ contributes $-y^2/2$ inside the periodic optimization. By the pointwise identity above the resulting term is $g_0(Cb/2-P_A)$. The phase before parity is exactly $x_n+sS^0_n/d$ since $b=cdC/\sqrt n$. The smooth leading row value becomes $1-2F(b/2)$. Its first two derivatives in $b$ are $\phi(b/2)$ and $-b\phi(b/2)/4$, so averaging gives the smooth fluctuation deduction $\sigma^2(1/8+c^2/32)$ in place of $\sigma^2(1/8+c^2/16)$. The other smooth coefficient is unchanged. This proves the formula.
+
+Consequently the Ces\'aro mean over lengths of $n(D_n^{\rm fix}-D_n)/(c\phi(s))$ is
+\[
+ \frac{c^2\sigma^2}{32}+\frac{d^2}{2}
+ \left\langle \operatorname{Var}_{Z,J}
+       [L_0'(x+\beta Z-J)]\right\rangle ,
+\]
+with the second summand omitted off the arithmetic set. Indeed $P_2g_0$ has zero phase mean, and (6) handles the other term. Each parity subsequence of $s\sqrt n/d$ is uniform modulo two. To see this, the indices in a phase interval $[2j+a,2j+b)$ are counted by subtracting squared endpoints times $d^2/s^2$, halving and rounding with bounded error. Summing through $O(\sqrt N)$ periods, including a partial final period, yields fraction $(b-a)/2+O(N^{-1/2})$ within either parity. This argument suffices here in place of a general equidistribution criterion \cite{weyl}. The gain concerns changing the replacement law. The formula does not isolate the separate value of correlations compared with optimizing over product laws.
+
+\section{Proof of the sharp moment bounds}
+Return to the notation $A,B$ for profiles. Under moment matching through order four the $S$ terms cancel. All that remains in $G_n$, up to $o(1)$, is a difference of arithmetic corrections. These corrections vanish for nonarithmetic profiles. In the arithmetic case $L_0$ takes values in $[-1/3,1/6]$. Averaging and maximizing with a quadratic penalty preserve these bounds by taking zero shift for the lower bound. Thus
+\[
+ -d^2/3\le d^2T_0(x_n)\le d^2/6.
+\]
+If every entry is positive then $1=\sum w_j d^2 k_j^2\ge d^2$. This proves the positive upper bound in Theorem~\ref{th:sharp}. For a mixed-parity profile the parity average is independent of $n$, and $x_{n+1}-x_n=o(1)$. Its adjacent change is $o(1)$ even for a large fixed $d$. A pinned parity requires all entries to be odd multiples of $d$ and hence positive. Its change has magnitude at most $1/2+o(1)$. It follows for arbitrary nonnegative pairs that
+\[
+ \min(G_n,-G_{n+1})\le (G_n-G_{n+1})/2\le1/2+o(1).
+\]
+Keeping the physical amplitude unchanged for the next use replaces $c$ there by $c\sqrt{1+1/n}$, changing the phase by $O(n^{-1/2})$. The uniform expansion and continuity in $c$ suffice for the same conclusion, since the leading terms still cancel within each comparison.
+
+\subsection{One pair approaches both endpoints}
+Fix $k$ and take $u_i=2i+1$, $0\le i\le k$, with positive rational weights $p_i$, almost all the mass at $u_0=1$. Write $R=\sum p_i u_i^2$ and $d_A=R^{-1/2}$. For a large integer $M$, put $r=2M/(2M+1)$ and $v_i=r u_i$. Choose the second weights by Lagrange interpolation,
+\[
+ q_i=\sum_{j=0}^k p_j\prod_{l\ne i}\frac{u_j-v_l}{v_i-v_l}.
+\]
+For any polynomial $P$ of degree at most $k$ the interpolation identity gives $\sum q_i P(v_i)=\sum p_i P(u_i)$. In particular the weights sum to one. They are rational and converge to $p_i$ as $M$ grows, so all are positive eventually. Divide both supports by $\sqrt R$. Their spans are $d_A,d_B=r d_A$, all multipliers are odd, and all required moments match. Rational weights can be realized by repeating entries using a common denominator, with no change to the distance by the row formula.
+
+The fluctuation parameter $\sigma$ is shared. First concentrate $p$ near $1$, then take $M$ large. This makes both spans arbitrarily close to one and $\beta_i=c\sigma/(4d_i)$ arbitrarily small. Since $L_0$ is one-Lipschitz, Gaussian averaging changes it by at most $\beta_i\E|Z|\le\beta_i$ uniformly. Maximization with the penalty is nonexpansive in the uniform norm. Thus $T_0(x)$ differs from $g_0(x-J)$ by at most $\beta_i$. The latter equals $-1/3$ at even arguments and $1/6$ at odd arguments.
+
+For each fixed pair choose even $n_l$ nearest to
+\[
+ [2M(2l+1)d_A/s]^2,\qquad l=1,2,\ldots .
+\]
+The first phase approaches even integers and the second approaches odd integers. At $n_l+1$ the two phases change by $o(1)$ but both bits switch. At $n_l+2$ both switch back. Thus $G_{n_l+1}$ and $-G_{n_l+2}$ are each bounded below up to $o(1)$ by
+\[
+ \min\{d_A^2/3+d_B^2/6,\,d_A^2/6+d_B^2/3\}
+ -d_A^2\beta_A-d_B^2\beta_B .
+\]
+This tends to $1/2$ in the specified outer limits. The same proof works with the physical scale shared within each adjacent pair. In fact every strict margin below the displayed lower bound occurs with positive lower density. The first phase need only enter a sufficiently small open interval about $2M$ modulo $4M$ on even indices. Its multiple by $1/r$ then lies near $2M+1$ modulo two. The squared-endpoint counting argument applies with period $4M$.
+
+\paragraph{An exact parameter check.}
+At $c=1,k=4$ set $p_i=10^{-10}$ for $i>0$ and $M=10^{19}$. Then $R=1.000000016$, the least $q_i$ exceeds $9.99\cdot10^{-11}$ and the bound exceeds $0.4995$. The script \texttt{sharp.py} uses rational moments and upper rational square roots. This is an extremal construction. Its selected lengths are enormous. It supplies no estimate of convergence speed at accessible lengths.
+
+\subsection{A small alphabet and the zero-strength boundary}
+A second construction uses exactly $K=k+1$ equally likely labels on each side. Put $u_i=2i-1$ for $1\le i\le K$, and let $v_i$ solve
+\[
+ P(v_i)=1/2,\quad P(t)=\prod_{i=1}^K(t-u_i),\qquad
+ |v_i-u_i|<1/2 .
+\]
+The polynomial $P$ takes opposite signs at the two endpoints of each interval with modulus at least $(1/2)(3/2)^{K-1}$. Degree gives exactly one root of $P-1/2$ in each. The two monic polynomials differ only in their constant term, so Newton's identities give equal power sums through $k$. No $v_i$ is rational, since the denominator of $P(a/b)$ in lowest terms is $b^K$ for coprime integers $a,b$ with $b>0$. The ratios cannot all be rational, since the sum is the nonzero integer $K^2$. Thus after dividing by their common root mean square $1/d$, only the first profile is arithmetic.
+
+For example, with $k=4$ take $1,3,5,7,9$, giving $d=1/\sqrt{33}$ and $m_4=293/165$. In general $d^2=3/(4K^2-1)$ and $\sigma^2\le d^2(2K-1)^2-1<2$. Take $c=d/3$ and $n=(12l)^2$. Then $x_n=2l$ and $\beta=\sigma/12<1/6$. Even and odd corrections have opposite signs at $n,n+1$ for all sufficiently large $l$ by the Lipschitz estimate above. The same holds with scale shared within the pair. In the class with a known uniform label count $K$, the first $K$ power sums recover the entire multiset by Newton's identities. Thus $k+1$ is the smallest possible equal label count for a strict reversal with $k$ moments matched, allowing $c$ to be chosen.
+
+Now append a common mass $1-p$ at zero for any rational $0<p<1$, assigning the old entries total mass $p$ and rescaling them by $p^{-1/2}$. All specified moments remain matched and the second profile is still nonarithmetic. The first now has span $d/\sqrt p$ with both parities. For $v$ the fractional part of $t$,
+\[
+ \frac{L_0(t)+L_0(t-1)}{2}
+ =\frac{v^2+(1-v)^2}{4}-\frac13\le-\frac1{12}.
+\]
+Neither averaging nor subtracting a squared shift can increase this upper bound. Hence $\liminf |G_n|\ge d^2/(12p)$ for every fixed $c>0$. Letting $p$ decrease proves the remaining assertion of Theorem~\ref{th:sharp}. \hfill$\square$
+
+\paragraph{Order of limits.}
+Even with strictly positive entries,
+$\liminf_n\sup_{\mathcal P_k^+}|G_n|=\infty$,
+where only profiles valid at that $n$ are used. Replace the common zero by $\epsilon>0$ and normalize by the new common root mean square. This preserves matching. At each sufficiently large fixed $n$ the distances converge to the zero-label values by the finite list formula. Apply the preceding bound first for fixed $p$ and then send $p$ to zero. This is why the fixed-profile quantifier cannot be dropped.
+
+\section{Prediction from moments and an exceptional signal}
+Consider any real predictor $\widehat H_n$ for $\mathcal N_n(D_n)$ using only $n,c$ and the first $k$ moments. Define its risk on strictly positive normalized finite profiles by
+\[
+ R_k(\widehat H)=\sup_A\limsup_n
+ |\widehat H_n(c,m_1,\ldots,m_k)-\mathcal N_n(D_n(A,c/\sqrt n))|.
+\]
+This is a deterministic information restriction. There is no sampling noise. Related extremal problems concern constraints on divergences \cite{gss} or a full R\'enyi privacy profile \cite{riess}. Here the constraints are moments of the measurement strengths themselves.
+
+\begin{theorem}
+For $k\ge4$ the infimum risk is $1/4$, attained by $S(c,m_4)-1/12$. At $c=1/\sqrt3$ the same risk holds without any moment information beyond normalization. At every other $c>0$, using only the first $k$ moments for $k\le3$ gives infinite risk.
+\end{theorem}
+\begin{proof}
+The midpoint of $[-1/3,1/6]$ is $-1/12$. The expansion gives the upper bound. For any matched pair a common prediction has maximum absolute error at least $|G_n|/2$. The limsup commutes with a maximum of two sequences, so Theorem~\ref{th:sharp} gives the lower bound. At $3c^2=1$ the fourth moment drops out of $S$ and the same arguments apply.
+
+Otherwise choose four distinct positive nodes $t_i$ with positive masses $b_i$ normalized to second moment one. Add mass $\epsilon/L^3$ at $L>1$ and shift the old masses by
+$-\epsilon V^{-1}(1,L,L^2,L^3)^{\mathsf T}/L^3$,
+where $V_{ji}=t_i^j$ for $0\le j\le3$. The perturbations are uniformly $O(\epsilon)$, so small fixed $\epsilon>0$ ensures positivity and the first three moments and total mass are unchanged. The fourth moment increases by $\epsilon L+O(\epsilon)$. For each fixed $L$ the arithmetic correction stays in the same bounded interval. Taking $L$ arbitrarily large after the length limit proves the result.
+\end{proof}
+
+In unscaled units the optimal worst asymptotic error coefficient for $k\ge4$ is $c\phi(c/2)/4$. It applies to the $1/n$ term only. Nothing prevents a method using the actual strengths from computing a much more accurate answer.
+
+\section{Finite blocks and calibration}
+\subsection{A certified comparison with two labels}
+Take $c=1/5$. Profile $A$ has weights $(1/2,1/2)$ and squared strengths $(1/5,9/5)$. Profile $B$ has weights $(4/5,1/5)$ and squared strengths $(3/5,13/5)$. Both have $m_2=1,m_4=41/25$. They do not match every lower moment. This is a small test of the cancellation of the smooth term, separate from the extremal construction. In $A$ the ratio is three and $d=1/\sqrt5$. In $B$ the ratio is $\sqrt{13/3}$. For $n=320,1280$ the first phases are $4,8$, respectively. The parity changes on either side.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$n$ & Lower bound on $D_n(A)-D_n(B)$ & Upper bound\\
+\midrule
+319 & $0.000007049282193$ & $0.000007049282195$\\
+320 & $-0.000014043797786$ & $-0.000014043797785$\\
+321 & $0.000007059746837$ & $0.000007059746847$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why these signs are certified.}
+For each bias $r=\sqrt{t/(125n)}$ with $t\in\{1,9,3,13\}$, take $H=2^{64}$, $b=\lfloor Hr\rfloor$ by integer square root. Replace factors $1-r,1+r$ by $(H-b-1)/H,(H+b)/H$. For each type multiply successively, rounding down to multiples of $1/H$ after each step. Multiply the two resulting values. This gives a pointwise lower likelihood $\widetilde L\le L$. The deficit $\epsilon=1-\E\widetilde L$ under fair signs and the true label weights is exact by integer binomial sums. For every admissible test the expected power loss lies in $[0,\epsilon]$. The same bounds hold after both optimizations, regardless of changes of order.
+
+Let $V(R)$ be the surrogate advantage at common rank $R$, interpolated linearly. A supporting slope $S_R$ is the mean of the $R$th largest surrogate likelihood minus one, divided by $2^n$. The script counts scores strictly above and equal to each proposed threshold, with binomial multiplicities. It verifies that the tie contains the rank. For ranks $l<r'$ bracketing the candidate with $S_l\ge0\ge S_{r'}$, concavity gives
+\[
+ V(l)\le D_n\le V(l)+(r'-l)S_l+\epsilon.
+\]
+Indeed the left tangent bounds all ranks through $r'$ and the right tangent bounds later values by $V(r')$. The hints used to locate the ranks enter no inequality without verification. All label counts enter. Subtracting opposite endpoints with outward rounding gives the table. Details and integer code are in \texttt{CERT.md} and \texttt{certify.py}.
+
+At $1279,1280,1281$ floating-point binomial sums give gaps approximately $(1.262,-4.055,1.260)\cdot10^{-6}$. These larger lengths lack integer certification. Both comparisons so far use $c$ fixed, so physical strengths vary with length.
+
+\paragraph{A fixed-setting control.}
+Keep the physical scale $x=1/(5\sqrt{320})$ at all three lengths. The actual biases are $(1,3)/200$ in $A$ and $(\sqrt3,\sqrt{13})/200$ in $B$. Replace $n$ only in the bias denominator by 320. Using the actual length everywhere else, the integer calculation gives the following outward bounds, in millionths of distance.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$n$ & Lower bound & Upper bound\\
+\midrule
+319 & $6.999718172$ & $6.999718175$\\
+320 & $-14.043797786$ & $-14.043797785$\\
+321 & $7.105594755$ & $7.105594764$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The result therefore survives the removal of recalibration. In this experiment both individual distances increase through the three lengths. It is their ordering that oscillates.
+
+\subsection{Testing the expansion separately}
+For equiprobable labels use the unit profile $\sqrt{2/(1+R^2)}(1,R)$ with $c=1$. We compare the scaled distance $\mathcal N_n$ from direct binomial sums with $S+d^2T_\eta$ (or $S$ alone). For $R=3+u/\sqrt n$, differentiation in the weighted norm gives $\tau=|u|/10$ and $d=1/\sqrt5$. The table reports the maximum absolute residual across each length pair in scaled units.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$R$ & 100, 101 & 400, 401 & 1600, 1601\\
+\midrule
+$2$ & .007044 & .003174 & .001589\\
+$3$ & .006484 & .002678 & .000996\\
+$\sqrt2$ & .001467 & .000701 & .000106\\
+$3+1/\sqrt n$ & .005382 & .002375 & .000914\\
+$3+4/\sqrt n$ & .005264 & .002554 & .001477\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\input{phase}
+
+The direct sums sort by actual log likelihood, with coefficients $\operatorname{atanh}(r_j)$. The ratio of these coefficients can differ from the nominal ratio. A separate calculation inverts $z+g_\eta'(z)$ by bisection, smooths on a periodic grid by Fourier multiplication, and maximizes over a grid of shifts. At $\eta=0$ it uses the explicit $L_0$. Increasing the grid from 8,192 to 32,768 points changed these 30 predictions by less than $4\cdot10^{-9}$. The finite sums were checked against 45 exhaustive word examples, 18 full binomial calculations and eight wider truncations. These are floating-point consistency checks. They establish no universal error rate. All inputs are mathematical specifications, with no hardware observations.
+
+\input{counts}
+
+\section{Scope and reproducibility}
+The sharp constants characterize what can be inferred from a fixed list of moments with a fixed finite alphabet per profile. They do not give a uniform finite-length error bar for varying alphabets. A practical comparison at modest length should keep the actual strengths and use the exact size curves. If the count is externally imposed, constraining its distribution matters even for a four-qubit test. If the entire record is being approximated without constraints, the joint criterion answers a different question. Neither model treats a hidden count, adaptive stopping based on the outcomes, or device drift with a feedback loop.
+
+The accompanying project contains the source, vector figure generator, tabulated results and local reproduction commands. The finite examples were selected to illustrate a mechanism, so they give no estimate of its prevalence. The proofs are analytic, and the verified intervals concern the specified mathematical channels. A device study would require independent calibration of strengths and label frequencies and a check of the memoryless measurement assumption.
+
+\clearpage
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

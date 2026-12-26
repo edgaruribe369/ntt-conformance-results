@@ -1,0 +1,342 @@
+\section{A uniform resonance formula with a moving radius vector}
+A fixed finite alphabet has iid label law $w_j>0$. Give its signs biases
+$r_j=c\,v_{nj}/\sqrt n$, where $c$ lies in a compact subinterval of
+$(0,\infty)$, $v_n\ge0$, $\sum w_j v_{nj}^2=1$ and $v_n\to a$.
+Write $s=c/2$, $m_4=\sum w_j a_j^4$, $\sigma^2=m_4-1$,
+$F=1-\Phi$, and let $\phi$ denote the standard normal density.
+We use the common-size reduction
+$D_n=\max_{0\le q\le1}\mathbb E[B_A(q)-q]$,
+where $B_A$ is the randomized upper likelihood power at fair size $q$
+conditional on label word $A$. It also holds for unequal weights, since
+each effect simply acquires the label factor $\prod_i w_{A_i}$, independent
+of the sign.
+
+Call $a$ arithmetic if $a_j=d k_j$ with $d>0$, nonnegative integers
+$k_j$ of gcd one. Equivalently, all ratios between nonzero $a_j$ are
+rational. In the arithmetic case write
+$\tau_n=\sqrt{n}\|v_n-a\|_{L^2(w)}$, $\eta_n=\tau_n/d$.
+Set
+\[
+ B_2(t)=t^2-t+1/6,\qquad
+ g_\eta(x)=-2\,\mathbb E B_2(\{(x+\eta Z)/2\}),\quad
+ L_\eta(x)=\inf_{t\in\mathbb R}\{t^2/2+g_\eta(x+t)\},
+\]
+with $Z$ standard normal. Both functions are continuous with period two.
+Define $g_\infty=L_\infty=0$. For all finite $\eta\ge0$,
+\[
+ g_\eta(x)=-\frac{2}{\pi^2}\sum_{m\ge1}
+ \frac{e^{-\pi^2m^2\eta^2/2}}{m^2}\cos(\pi mx),\qquad
+ L_0(x)=\tfrac12\operatorname{dist}(x,2\mathbb Z)^2-1/3.
+\]
+The series follows by two integrations by parts and Gaussian convolution.
+At $\eta=0$, the objective is affine between points $x+t\in2\mathbb Z$
+and takes its minimum at a nearest such point.
+
+Take an independent bit $J$ equal to $n\bmod 2$ if all $k_j$ are odd,
+and fair if both parities occur. Define the averaging operator and phase
+\[
+ P h(x)=\mathbb E\,h(x+\beta Z-J),\qquad
+ \beta=s\sigma/(2d),\quad x_n=s\sqrt n/d.
+\]
+In this formula the Gaussian and bit are independent. Inner Gaussian
+smoothing in $g_\eta$ is separate. Define
+\[
+ T_\eta(x)=\sup_{y\in\mathbb R}\{P L_\eta(x+y)-y^2/2\}.
+\]
+
+\begin{theorem}[Local expansion]\label{th:local}
+Uniformly over the designated $c$ interval,
+\[
+ \frac{n[D_n-(1-2F(s))]}{c\phi(s)}
+ =m_4\left(\frac1{12}+\frac{3c^2}{16}\right)
+ -\sigma^2\left(\frac18+\frac{c^2}{16}\right)
+ +\mathcal A_n+o(1),
+\]
+where $\mathcal A_n=d^2 T_{\eta_n}(x_n)$ for arithmetic $a$ and
+$\mathcal A_n=0$ otherwise. In particular every fixed irrational ratio
+removes the arithmetic term at this order, without a Diophantine rate
+assumption. If $a$ is arithmetic, detuning beyond scale $n^{-1/2}$ in
+the normalized vector removes the term when $\tau_n\to\infty$.
+\end{theorem}
+
+\begin{proof}
+It suffices by subsequences to treat $\tau_n\to\tau\in[0,\infty]$
+when arithmetic, since $g_\eta,L_\eta,T_\eta$ are sup-norm continuous
+in $\eta$ on the compactified half-line. Retain words whose empirical
+frequencies differ from $w$ by at most $\sqrt{3\log n/n}$ in each
+coordinate. Their complement has probability $O(n^{-6})$ by Hoeffding's
+inequality and a union bound. Until averaging, estimates are uniform on
+these words and for $z$ in compact sets, $q=F(z)$.
+
+\paragraph{The hinge transform.}
+Use $v_i=v_{n,A_i}$, $r_i=c v_i/\sqrt n$ on the word and set
+\[
+ R^2=\sum v_i^2,\quad b=cR/\sqrt n,\quad
+ \delta=\frac{\sum v_i^4}{R^4},
+\]\[
+ \lambda^2=\sum\operatorname{atanh}(r_i)^2,\quad
+ D_i=\operatorname{atanh}(r_i)/\lambda,\quad
+ \kappa=-\tfrac12\sum\log(1-r_i^2).
+\]
+For iid fair signs $Y_i$, put $X=\sum D_i Y_i$. The likelihood is
+$\exp(\lambda X-\kappa)$. The row power is the minimum over real $t$ of
+\[
+ H(t)=q e^{\lambda t-\kappa}
+       +\mathbb E (e^{\lambda X-\kappa}-e^{\lambda t-\kappa})_+ .
+\]
+Indeed the upper bound holds for every test of size $q$, and equality
+holds at a fair upper $q$-quantile, with randomization at the boundary.
+The minimizing quantile stays in a fixed compact interval by
+$\mathbb E X^2=1$ and the bounds on $q$.
+Choose a fixed $h>\sup\lambda$ bounded away from this supremum.
+For $p=h+iu$, put $M(p)=\prod_i\cosh(pD_i)$. Then
+\[
+ H(t)-qe^{\lambda t-\kappa}
+ =\frac{\lambda e^{\lambda t-\kappa}}{2\pi}
+   \int_{\mathbb R}\frac{e^{-pt}M(p)}{p(p-\lambda)}\,du.
+ \tag{1}
+\]
+Fourier inversion applies to the continuous integrable function
+$e^{-hx}(e^{\lambda x}-1)_+$, whose transform
+$\lambda/[p(p-\lambda)]$ is integrable. This gains a full extra power
+of frequency relative to inversion of a step.
+
+\paragraph{Central frequencies.}
+Taylor expansion gives uniformly
+\[
+ \lambda=b+b^3\delta/3+O(n^{-2}),\quad
+ \kappa=b^2/2+b^4\delta/4+O(n^{-2}),\quad
+ \sum D_i^4=\delta+O(n^{-2}).
+\]
+The estimate
+\[
+ |M(h+iu)|\le C\exp\{-C'\sum_i\sin^2(uD_i)\}
+ \tag{2}
+\]
+follows from $|\cosh(x+iy)|^2=\cosh^2 x-\sin^2 y$ and
+$\prod\cosh(hD_i)\le e^{h^2/2}$. For small fixed $\epsilon>0$ this
+is $O(e^{-C''u^2})$ on $|u|\le\epsilon\sqrt n$, since
+$\max |D_i|=O(n^{-1/2})$. There one may replace $M$ under the integral by
+\[
+ e^{p^2/2}(1-\delta p^4/12)
+\]
+and extend the resulting integral over the line with error $O(n^{-2})$.
+Indeed for $|u|\le n^{1/16}$ Taylor's series for $\log\cosh$ has summed
+remainder $O(|p|^6 n^{-2})$ after the quartic term, and exponentiation
+adds $O(e^{(h^2-u^2)/2}n^{-2}(|p|^4+|p|^6+|p|^8))$ to the integrand
+before multiplying by the bounded reciprocal denominator. The rest is a Gaussian tail.
+
+This replacement is precisely integration against
+$\phi(x)(1-\delta H_4(x)/12)$, with probabilists' Hermite polynomials,
+by integration by parts. Including $q e^{\lambda t-\kappa}$, write the
+result $H_0(t)+\delta H_1(t)+O(n^{-2})$, where
+\[
+ H_0(t)=F(t-b)+e^{bt-b^2/2}[q-F(t)] .
+\]
+The coefficient $H_1$ has bounded derivative on the relevant compacta.
+At $t=z$, expansion of the likelihood gives
+\begin{align*}
+ H_1(z)&=\int_z^\infty\phi(x-b)
+ \left(-H_4(x)/12+b^3x/3-b^4/4\right)\,dx
+ +\frac{e^{bz-b^2/2}}{12}\int_z^\infty\phi(x)H_4(x)\,dx\\
+ &=b\phi(z-b)(1-z^2-bz+3b^2)/12 .
+\end{align*}
+For the last identity expand $H_4(x)$ around $x-b$ and integrate using
+$(\phi H_j)'=-\phi H_{j+1}$.
+
+\paragraph{All noncentral frequencies.}
+For one fixed label with $a_j>0$, its shared value $D_{(j)}$ has
+$\sqrt n D_{(j)}\to a_j$ and multiplicity at least $nw_j/2$.
+Partition the line into cells of length $\pi/D_{(j)}$ centered at
+$m\pi/D_{(j)}$. On each cell (2) is bounded by a fixed Gaussian
+in the distance to the center, since
+$|\sin x|\ge (2/\pi)\operatorname{dist}(x,\pi\mathbb Z)$.
+Consequently the absolute integral in (1) beyond $M_0\sqrt n$
+is $O(1/(n M_0))$ for large fixed $M_0$, summing $O(1/(n m^2))$ per
+cell for $|m|\gtrsim M_0$. This is uniform in the other labels.
+
+On $\epsilon\le|u|/\sqrt n\le M_0$ simultaneous zeros in the limit
+require $(u/\sqrt n)a_j\in\pi\mathbb Z$ for every $j$.
+For nonarithmetic $a$ the finite continuous sum
+$\sum w_j\sin^2(v a_j)$ has positive minimum on this compact set.
+Convergence is uniform there, so (2) is exponentially small.
+Letting $M_0\to\infty$ proves $o(n^{-1})$ for the full outer part.
+No decay of a characteristic function at infinity is presumed.
+
+For arithmetic $a$ use $k_i=k_{A_i}$, $C^2=\sum k_i^2$,
+$D^0_i=k_i/C$, $P_A=\sum k_i\bmod2$. The only scaled resonances
+are $\pi m/d$ by the gcd condition. Choose $M_0$ away from these,
+and disjoint small neighborhoods of the finitely many nonzero
+resonances under consideration. Outside them the same exponential
+bound applies. Write $E=D-D^0$. Then uniformly on retained words
+\[
+ n\|E\|^2\to\tau^2\quad\text{in the extended half-line.}
+ \tag{3}
+\]
+To verify this let $\rho=\|v_n-a\|_{L^2(w)}$. In empirical norm, the
+norm of $v_n-a$ is $(1+o(1))\rho$, its inner product with $a$ is
+$-\rho^2/2+o(\rho)$ by population normalization and empirical
+convergence, and $\|a\|_{\rm emp}\to1$. Projecting orthogonally to $a$
+and normalizing therefore gives distance $(1+o(1))\rho$ between
+the unit directions (zero when $\rho=0$). Replacing normalized $v_n$
+by the normalized inverse hyperbolic tangent changes that direction in
+Euclidean norm by $O(n^{-1})$, since each unnormalized entry has a
+uniform relative change $O(n^{-1})$ after removing the common scale.
+This proves (3).
+
+Near resonance $m$ the sine-square sum dominates a positive multiple of
+\[
+ \sum_i(uD_i-\pi m k_i)^2
+ =(u-\pi m D\cdot k)^2+\pi^2m^2 C^2(\|E\|^2-\|E\|^4/4).
+ \tag{4}
+\]
+This follows from $D\cdot D^0=1-\|E\|^2/2$ and the neighborhoods can
+be chosen so all residual angles have modulus at most $\pi/2$.
+Since $C/\sqrt n\to1/d$, divergence of $\tau_n$ kills each such
+integral even after multiplication by $n$.
+
+For finite $\tau$, set $K=\pi m C$ and $u=K+y$. The Gaussian in (4)
+centers at $K+O(n^{-1/2})$, hence dominates integrably in $y$.
+For bounded $y$, all $\left|(h+iy)D_i+iK E_i\right|=O(n^{-1/2})$,
+as each label occurs at least a positive fraction of $n$ times.
+Factoring $(-1)^{mP_A}$ and expanding $\log\cosh$ now gives
+\[
+ M(h+iK+iy)=(-1)^{mP_A}
+ \left[e^{(h+iy)^2/2} e^{-\pi^2m^2\eta^2/2}+o(1)\right],
+ \qquad \eta=\tau/d.
+\]
+Indeed the mixed term uses $K D\cdot E=K\|E\|^2/2=o(1)$.
+Also $K^2/[p(p-\lambda)]\to-1$. In (1), integrate the centered
+Gaussian by inversion to obtain the contribution of this resonance,
+\[
+ -\frac{\lambda e^{\lambda t-\kappa}\phi(t)}{\pi^2 m^2 C^2}
+ e^{-i\pi m(Ct-P_A)}e^{-\pi^2m^2\eta^2/2}+o(n^{-1}).
+\]
+Uniformity for bounded $t$ follows directly by absolute error control.
+Sum both signs and then send $M_0\to\infty$ using the tail bound.
+Thus the high frequency correction is
+$b\phi(t-b)g_\eta(Ct-P_A)/C^2+o(n^{-1})$.
+
+\paragraph{Two optimizations in their required order.}
+The derivative $H_0'(t)=b e^{bt-b^2/2}[q-F(t)]$ implies a unique
+minimum at $z$ of curvature $b\phi(z-b)$, bounded away from zero.
+Uniform $O(n^{-1})$ proximity implies $t=z+O(n^{-1/2})$.
+Freezing smooth coefficients at $z$, Taylor expanding $H_0$, then
+minimizing over $C(t-z)$ gives
+\[
+ B_A(q)=F(z-b)+b\phi(z-b)
+ \left[\frac{\delta}{12}(1-z^2-bz+3b^2)+\frac{L_\eta(Cz-P_A)}{C^2}\right]
+ +o(n^{-1}).
+ \tag{5}
+\]
+Omit the term involving $L_\eta$ in nonarithmetic cases. The minimum defining $L$
+is attained in a uniformly bounded interval due to the bounded periodic
+term. This step does not presume a lattice for the exact log likelihood.
+
+Put $S_n=n^{-1/2}\sum_i(v_i^2-1)$ and
+$S^0_n=n^{-1/2}\sum_i(a_{A_i}^2-1)$. Then
+$\mathbb E S_n=0$, $\mathbb E S_n^2\to\sigma^2$,
+$S_n-S^0_n\to0$ in $L^2$, and third absolute moments are bounded,
+for instance by expanding fourth moments. We have
+$b=c(1+S_n/(2\sqrt n)-S_n^2/(8n))+O(|S_n|^3/n^{3/2})$
+on retained words. Thus the averaged advantage agrees on compact
+$z$ sets with $F(z-c)-F(z)$ up to $O(n^{-1})$. Concavity in $q$
+and comparison at $s,s\pm1$ localize the maximum to this compact range,
+and strict curvature $-c\phi(s)$ at $s$ gives
+$z=s+u/\sqrt n$ for bounded $u$. Subtract $1-2F(s)$ and multiply by
+$n/(c\phi(s))$. The leading term in (5) minus $q$ contributes
+$-u^2/2-\sigma^2(1/8+c^2/16)+o(1)$ by Taylor expansion,
+and $n\delta\to m_4$ yields the stated smooth correction.
+Finally $n/C^2\to d^2$ and
+\[
+ Cz=x_n+u/d+sS^0_n/(2d)+o(1)
+\]
+uniformly on retained words. The ordinary central limit theorem gives
+$S^0_n\Rightarrow \sigma Z$. If both parities occur, discard the last
+$\lfloor n^{1/4}\rfloor$ terms from $S^0_n$ at deterministic cost
+$O(n^{-1/4})$. Conditional on the prefix the parity then has bias in
+absolute value $|\sum w_j(-1)^{k_j}|^{\lfloor n^{1/4}\rfloor}=o(1)$.
+Otherwise parity is pinned. Uniformity in phase, bounded $u$, and $c$
+follows by a finite net and tightness, since $L_\eta$ are uniformly
+Lipschitz. Maximizing over $u/d$ gives the asserted $T_\eta$.
+\end{proof}
+
+\section{The phase average and the replacement law}
+Let $\langle h\rangle=\int_0^2h(x)\,dx/2$ and let
+$\|h\|_2^2=\langle |h|^2\rangle$. Then
+\[
+ T_\eta(x)\le P g_\eta(x),\qquad
+ \langle T_\eta\rangle
+ =-\tfrac12\left(\|L_\eta'\|_2^2-\|P L_\eta'\|_2^2\right)
+ =-\tfrac12\,\left\langle
+ \operatorname{Var}_{Z,J}\!\left[L_\eta'(x+\beta Z-J)\right]\right\rangle.
+ \tag{6}
+\]
+Furthermore
+\[
+ \|L_\eta'\|_2^2=\|g_\eta'\|_2^2=
+ \frac{2}{\pi^2}\sum_{m\ge1}m^{-2}e^{-\pi^2m^2\eta^2}.
+\]
+Use any almost-everywhere representative of $L_0'$ under phase integration. These are phase averages, not averages over blocks at an arbitrary
+sampling rule. For finite $\eta$ and $\sigma>0$ the inequality in
+(6) is strict pointwise and the mean strictly negative. For
+$\sigma=0$ we have $a_j=1$, $d=1$, $J=n\bmod2$ and
+$T_\eta(x)=g_\eta(x-J)$.
+
+\begin{proof}
+First, $\sup_y\{L_\eta(x+y)-y^2/2\}=g_\eta(x)$.
+The upper bound takes $t=-y$ in the infimum. For equality choose $y$
+so that $x+y$ belongs to the subdifferential at $x$ of the convex
+function $v^2/2+g_\eta(v)$. For $\eta=0$ it is piecewise affine with
+upward slope jumps of two at $2\mathbb Z$, and convolution preserves
+convexity up to an additive constant. Averaging before taking the
+supremum proves the inequality. Equality would require a common $y$
+equal almost surely to $g_\eta'(x+\beta Z-J)$ when $\beta>0$, impossible
+since its phase has a strictly positive density and the derivative
+is nonconstant almost everywhere.
+
+For $0<\eta<\infty$ one has
+$1+g_\eta''(x)=2\sum_{j\in\mathbb Z}\phi_\eta(x-2j)>0$ where
+$\phi_\eta$ denotes the centered normal density of standard deviation
+$\eta$. Thus $x=z+g_\eta'(z)$ parametrizes one period by another,
+$L_\eta(x)=g_\eta(z)+g_\eta'(z)^2/2$ and $L_\eta'(x)=g_\eta'(z)$.
+Changing variables and integrating by parts, using periodicity and
+$\langle g_\eta\rangle=0$, gives
+$\langle L_\eta\rangle=-\|g_\eta'\|_2^2/2$ and
+$\|L_\eta'\|_2^2=\|g_\eta'\|_2^2$.
+For $\eta=0$ the explicit piecewise polynomials give the same identities.
+Parseval gives the series. For $h=P L_\eta$ with $\beta>0$ we likewise
+have $1-h''>0$, since $1-L_\eta''=(1+g_\eta''(z))^{-1}>0$
+for positive finite $\eta$, while $1-L_0''$ is a periodic positive
+measure with atoms of mass two at the odd integers. Hence
+$x=z-h'(z)$ is a smooth increasing change of phase and
+$T_\eta(x)=h(z)-h'(z)^2/2$. Integration by parts now gives
+$\langle T_\eta\rangle=\langle h\rangle+\|h'\|_2^2/2$, proving (6).
+Degenerate cases follow directly from the pointwise identity.
+\end{proof}
+
+\paragraph{Worked crossover.}
+For equal-probability labels take
+$v_{n,\pm}=(1\pm t/\sqrt n)/\sqrt{1+t^2/n}$ for fixed $t\ge0$.
+Here $a=1$, $\tau=t$. For $c=2$ along even squares $n=(2m)^2$,
+$x_n-J$ is even, and the scaled distance has limit
+\[
+ \frac{5}{6}-\frac{2}{\pi^2}\sum_{j\ge1}
+            \frac{e^{-\pi^2j^2t^2/2}}{j^2}.
+\]
+This rises from $1/2$ at $t=0$ to $5/6$ as $t\to\infty$. It concerns
+the order-$1/n$ term only. At fixed $t$ the physical half-difference
+between sign biases is $2t/[n\sqrt{1+t^2/n}]$. Thus a bias separation
+of order $1/n$ leaves a finite continuously tunable arithmetic
+contribution on top of a common leading distance.
+
+\paragraph{Consistency with the two-label cutoff.}
+At $a=(\sqrt2,0)$, $w=(1/2,1/2)$ the arithmetic spacing is $d=\sqrt2$,
+$\sigma=1$, $J$ is fair. At $a=(1,1)$ the spacing is one and parity
+is pinned. For fixed vectors $\eta=0$ in both. Writing $c=\sqrt2 c_0$,
+$x=n^{-1/2}c_0$, the first arithmetic term is
+$1/4-2/3+U_{c_0}(nx/2-1/2)$, the second
+$1/6-2\operatorname{dist}(nx/(2\sqrt2)-\mathbf1_{2\mid n}/2,\mathbb Z)^2$
+in the notation of \cite{cutoff}. Subtracting and adding the smooth
+difference $-1/24+c_0^2/4$ gives its coefficient $-5/8+c_0^2/4$
+plus the two phase functions.

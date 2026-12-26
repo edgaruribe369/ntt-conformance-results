@@ -6,6 +6,11 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Arithmetic Resonance and the Limits of Moment Matching in Repeated Qubit Measurements](../quantum-resonance/paper/Arithmetic-Resonance.pdf) · 26 December 2026 · [Source and tests](../quantum-resonance/) · [BibTeX](cite/Arithmetic-Resonance.bib) · [RIS](cite/Arithmetic-Resonance.ris)
+- [The Last Privacy Reversal in Repeated Qubit Measurements](../quantum-cutoff/paper/Last-Reversal.pdf) · 26 December 2026 · [Source and tests](../quantum-cutoff/) · [BibTeX](cite/Last-Reversal.bib) · [RIS](cite/Last-Reversal.ris)
+- [An Arithmetic Law for Privacy Reversals in Repeated Qubit Measurements](../quantum-parity/paper/Parity-Windows.pdf) · 26 December 2026 · [Source and tests](../quantum-parity/) · [BibTeX](cite/Parity-Windows.bib) · [RIS](cite/Parity-Windows.ris)
+- [Privacy Rankings Reverse under Repeated Qubit Loss](../spin-privacy/paper/Spin-Privacy.pdf) · 26 December 2026 · [Source and tests](../spin-privacy/) · [BibTeX](cite/Spin-Privacy.bib) · [RIS](cite/Spin-Privacy.ris)
+
 - [Backup Issuer Readiness When Renewal Deadlines Cross](../renewal-exceptions/paper/Renewal-Exceptions.pdf) · 25 December 2026 · [Source and tests](../renewal-exceptions/) · [BibTeX](cite/Renewal-Exceptions.bib) · [RIS](cite/Renewal-Exceptions.ris)
 
 - [How Much Decline Can Missing Key Inventory Readings Hide?](../inventory-gaps/paper/Inventory-Gaps.pdf) · 24 December 2026 · [Source and tests](../inventory-gaps/) · [BibTeX](cite/Inventory-Gaps.bib) · [RIS](cite/Inventory-Gaps.ris)
