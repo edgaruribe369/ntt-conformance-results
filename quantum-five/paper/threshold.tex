@@ -1,0 +1,65 @@
+\begin{theorem}[Finite symmetry breaking]\label{th:threshold}
+For a uniform single-excitation anchor, every even $n\ge14$
+and every odd $n\ge29$ admit a signal strictly better than all
+translation eigenvectors. These are sufficient lengths.
+\end{theorem}
+\begin{proof}
+Use $k=n-2$, $L=\sqrt{k^2+16}$ and $\delta=\arctan(4/k)$.
+For $n\ge14$, $4<n\delta<4n/k<2\pi$, by
+$x-x^3/3\le\arctan x<x$ at $x=4/k$. The best single frequency
+therefore uses $d=s/n$ with $s$ as in Theorem~\ref{th:eigen}.
+Compare on the scale $F=n^2(nH^2-1)$, where the single-frequency
+maximum is $nL\cos(\delta-s/n)$.
+
+For $n\ge100$, $|n\delta-s|>6/7$ for either parity, using
+$3<\pi<22/7$. Hence the loss from $nL$ is at least
+\[
+ nk\left(\frac{(6/7)^2}{2n^2}-\frac{(6/7)^4}{24n^4}\right)>0.35 .
+\]
+Use the two-run trial of Theorem~\ref{th:arithmetic} with two
+sign changes, $|d_j|\le4(1+1/n)/k$. Keeping the cosine quadratic
+as a lower bound and subtracting the absolute cubic error of each
+sine gives
+\[
+ F_{\rm trial}\ge nk+8-\frac{8}{nk}
+     -\frac{n}{12}\left(\frac{8(1+1/n)}k\right)^3 .
+\]
+Indeed the quadratic part is \eqref{eq:walls} without $E$, with
+$r_n\le1$. Since $nL\le nk+8n/k$, the loss is at most
+$16/k+8/(nk)+n[8(1+1/n)/k]^3/12<0.18$. The bounds follow
+at $100$ and improve thereafter.
+
+For the 79 smaller lengths the exact rational comparisons in
+\texttt{threshold.py} are as follows. Bound $\pi$ between
+$333/106$ and $355/113$ using
+$\pi=16\arctan(1/5)-4\arctan(1/239)$ and alternating series
+through indices $6,7$ and $2,3$ respectively, starting at zero.
+The identity follows by the tangent addition formula and the
+first-quadrant range. Round $(n+kw/4)/2$ using the midpoint
+of this interval for odd lengths. Use those two sign runs,
+enclosing the common correction $(w-\sum D_i)/n$ by its endpoint
+values. For the trial use the degree-six cosine lower polynomial
+at the largest possible absolute increment and the degree-seven
+sine lower polynomial at the smallest possible absolute adjacent
+half-sum. For the eigenvector bound use degree-eight cosine and
+degree-nine sine upper polynomials at the lower and upper endpoints
+of $s/n$, respectively. All arguments lie in $[0,1]$ after taking
+absolute values, so monotonicity and alternating remainders apply.
+The minimum certified margins exceed $0.1547$ for the 43 even
+lengths and $0.0059$ for the 36 odd lengths.
+\end{proof}
+
+\paragraph{A fourteen-site example.}
+Take seven signs of each kind in two consecutive runs.
+The increments are six copies each of $\pm1/3$ and two zeros at
+the reversals. The resulting scaled gain is
+\[
+ 12(12\cos(1/3)+2)+4(10\sin(1/3)+4\sin(1/6))
+ \simeq175.81593.
+\]
+The best translation eigenvector gives
+$14(12\cos(\pi/7)+4\sin(\pi/7))\simeq175.66026$.
+Converting back to mean amplitude gives at least $0.36810518$, against $0.36802813$. The difference is small.
+Its significance is that restricting a search to single
+translation modes can eliminate all optimizers even when the
+anchor and the law of the losses are both translation invariant.

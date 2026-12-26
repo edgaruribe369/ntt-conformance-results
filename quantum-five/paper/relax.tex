@@ -1,0 +1,106 @@
+\subsection{What is lost by keeping only the support spaces?}\label{sec:relax}
+Fix $u=W_n$, $n\ge5$. Write $P_J$ for the support projection of
+the anchor marginal on $J$ and set
+$\Pi_i=(I-P_{S_i})\otimes P_{S_i^c}$, using the appropriate tensor
+order. Every $e_i=A_iu$ lies in this range and has norm at most one.
+Allow arbitrary unit vectors in these ranges and put
+\[
+ R_n=\max_{e_i\in\operatorname{ran}\Pi_i,\ \|e_i\|=1}
+        \Big\|\sum_i e_i\Big\|/n .
+\]
+Let $\gamma=1$ for even $n$ and $\gamma=\cos(\pi/n)$ for odd $n$.
+Then
+\begin{equation}\label{eq:relax}
+ nR_n^2=\Big\|\sum_i\Pi_i\Big\|=
+ 1+\frac{\gamma+\sqrt{\gamma^2+8(1-\gamma^2)/(n-2)}}2 .
+\end{equation}
+In particular the relaxation exceeds $\sqrt{2/n}$ only at $n=5$,
+where $R_5\simeq .63752124$. This exceeds even the vacuum benchmark,
+whereas Theorem~\ref{th:uniform} gives $H(W_5)\simeq .62540201$.
+The independent unit vectors need not arise from local contractions.
+
+\begin{proof}
+Optimizing first against a unit vector $v$ gives
+$R_n=\max_v n^{-1}\sum_i\|\Pi_i v\|$. Cauchy--Schwarz gives
+$nR_n^2\le\|\sum_i\Pi_i\|$. The sum commutes with cyclic shift,
+so a top eigenvector may be chosen to be a shift eigenvector.
+Its projection norms are all equal. This proves equality, and the
+chosen vector is automatically orthogonal to $u$.
+
+Concatenate orthonormal bases of the ranges as the columns of a
+matrix $E$. The positive spectra of $EE^\dagger=\sum_i\Pi_i$
+and $E^\dagger E$ coincide. At each edge, the basis consists of
+$r=(|10\rangle-|01\rangle)/\sqrt2$ or $|11\rangle$ tensored
+with the outside vacuum or $W_{n-2}$, respectively allowing either
+outside choice. Different total excitation counts are orthogonal.
+Disjoint edges also give orthogonal ranges, since the support on
+the complement of one edge lies in the local support on the other.
+Thus in each sector the Gram matrix has identity diagonal blocks
+and only nearest-neighbor blocks.
+
+The blocks from edge $i$ to $i+1$ for one and three excitations
+are $-1/2$ and $1/(n-2)$, from the shared site and triple.
+For two excitations, in the order $r\otimes W_{n-2}$,
+$|11\rangle\otimes |0^{n-2}\rangle$, the block is
+\[
+ B=\begin{pmatrix}
+ -1/2 & -1/\sqrt{2(n-2)}\\
+ 1/\sqrt{2(n-2)} & 0
+ \end{pmatrix}.
+\]
+The first entry counts the $n-3$ possible common outside sites
+and the pair $\{i,i+2\}$, each giving $-1/[2(n-2)]$.
+The off-diagonal entries come from the two individual edge strings.
+
+At frequency $\phi=2\pi k/n$ let $t=\cos\phi$.
+The scalar sectors give $1-t$ and $1+2t/(n-2)$.
+The two-excitation block $I+e^{\mathrm i\phi}B+
+e^{-\mathrm i\phi}B^\top$ has larger eigenvalue
+\[
+ f(t)=1+\tfrac12\big(-t+\sqrt{t^2+A(1-t^2)}\big),
+ \qquad A=8/(n-2).
+\]
+This dominates $1-t$ and its maximum is at least $1+\gamma$,
+larger than $1+2/(n-2)$. For $n\ge6$, $0<A\le2$ gives
+$(1-A)^2t^2\le t^2+A(1-t^2)$, so $f$ is nonincreasing.
+Also $f(t)>2$ exactly when
+$(1+t)[2(1-t)-(n-2)]>0$ by squaring. Thus $n=5$ gives
+a violation only at $k=2,3$, while $n\ge6$ gives none.
+In every case the largest eigenvalue occurs at the frequencies
+closest to $\pi$, so $t=-\gamma$. Even lengths give equality
+with the vacuum benchmark, and odd lengths at least seven fall
+strictly below it.
+\end{proof}
+
+\paragraph{One probability that detects the mismatch.}
+Let $n=5$ and take a cyclic top eigenvector $v$. Write
+$\lambda=5R_5^2-1$ and $h^2=2\sin^2(\pi/5)/3$.
+The coefficients of the projections $\Pi_i v$ in the edge bases
+are the blocks of $E^\dagger v$, a top Gram eigenvector. Only the
+two-excitation sector occurs. Its second Fourier row gives the
+modulus ratio $h/\lambda$ of the second coordinate to the first.
+Thus the probability of vacuum on the three outside qubits in
+each normalized projection is
+\[
+ \frac{h^2}{h^2+\lambda^2}\simeq 0.1777637024,
+ \qquad\text{whereas in }W_5\text{ it is }2/5 .
+\]
+A local contraction attaining unit norm on the anchor must be
+isometric on its marginal support, since
+$\tr[\rho_{S_i}(I-A_i^\dagger A_i)]=0$ with both factors positive
+semidefinite. Such a map preserves the entire outside marginal.
+This single probability already excludes the relaxed witness.
+
+More generally, for any anchor and signal write $h_i=\|\Pi_i v\|$.
+When $h_i>0$ set $w_i=\Pi_i v/h_i$. In $X_iQ_i$ one may replace
+$v$ by $\Pi_i v$ since $u$ has no component outside its external
+support. Consequently
+\[
+ \eta_i=h_i\,\|\sqrt{\rho_{S_i^c}}\sqrt{\rho_{S_i^c}(w_i)}\|_1.
+\]
+This is the purification identity for unsquared fidelity
+\cite{watrous}. In coefficient matrices, the norm of $U W^\dagger$
+equals that of $\sqrt{U^\dagger U}\sqrt{W^\dagger W}$ by polar
+decomposition, and the two Gram matrices are transposes of the
+outside marginals. Thus $\eta_i=h_i$ precisely when those marginals
+agree, or when $h_i=0$.

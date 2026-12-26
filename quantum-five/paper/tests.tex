@@ -1,0 +1,67 @@
+\section{Reproduction and interpretation}
+The accompanying \texttt{test.sh} regenerates the expected test output
+and both figures locally. The two finite certificates use exact
+integers for Bernstein coefficients and rational arithmetic for the
+translation comparisons. Floating-point comparisons serve a different
+purpose. They check the formulas against direct tensor contractions
+and the numerical behavior of explicit constructions. No hardware
+measurements, external datasets or fitted physical parameters enter
+any result.
+
+\paragraph{Independent calculations.}
+The suite compares $4\,200$ adjacent overlaps to the parity tables
+and exercises $1\,152$ mixed-rank updates. The uniform and weighted
+tests compare $728$ cases to tensor formulas. The spectral tests
+include full exterior projections through eight sites. Other tests
+cover $45$ momentum sectors, $130$ decoder isometries and $1\,995$
+phase trials through length $2\,000$. The last use the scalar
+formula to avoid storing exponentially many amplitudes. They test
+the construction. Optimality to the stated asymptotic order follows
+from the proof.
+
+\paragraph{A deliberately limited search.}
+For each of 120 seeded anchors we alternated the polar update of
+each contraction against a fixed signal and the normalized sum
+update of that signal. We used eight initial signals and 36 sweeps
+per anchor. Both updates maximize one block conditionally. The
+script checks monotonicity and recomputes the final score from the
+null spaces of the marginal density matrices.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Anchor family (24 each) & Sorted pair ranks & Best mean found\\
+\midrule
+Weighted single excitation & 22222 & 0.626426\\
+Vacuum plus single excitation & 22222 & 0.624834\\
+Two products & 22222 & 0.626422\\
+Mixed ranks & 22233 & 0.587119\\
+Permutation symmetric & 33333 & 0.573830\\
+\bottomrule
+\end{tabular}
+\end{center}
+The search is neither a sampling model for natural states nor an
+upper bound. It illustrates that unequal weights can improve on
+$H(W_5)$ even without surpassing $L_5$. This is why the distinction
+between a fixed anchor and an unrestricted encoder is essential.
+
+\paragraph{What a laboratory can check.}
+Prepare the two logical superpositions with relative phases $0,\pi$
+and $+\pi/2,-\pi/2$, each with equal amplitudes on $u,v$.
+After retaining a prescribed pair and applying its decoder, let
+$\Delta_x,\Delta_y$ be the respective differences of output density
+matrices in these two pairs of runs. By linearity the decoded
+$|0\rangle\langle1|$ equals $(\Delta_x+\mathrm i\Delta_y)/2$.
+Measuring the two transverse Pauli observables suffices to extract
+its $01$ entry. Use a separate anchor run to measure the output
+population of $1$ on each cut. At fourteen sites the predicted
+advantage over a translation eigenvector is only about
+$7.7\times10^{-5}$ in amplitude. Resolving it would require
+uncertainty and systematic errors below that scale. A larger effect
+is the comparison between the vacuum encoder and $W_5$ with its
+optimal signal. No feasibility or noise tolerance beyond the stated
+channel model is inferred.
+
+The main unresolved question is the off-diagonal control in
+Theorem~\ref{th:matrix}. The rank restriction identifies where an
+improvement must occur. The arithmetic law and the finite symmetry
+breaking theorem concern the uniform single-excitation anchor only.

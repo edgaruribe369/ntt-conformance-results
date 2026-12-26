@@ -1,0 +1,106 @@
+\subsection{A fourth-order arithmetic correction}\label{sec:arithmetic}
+The loss at a reversal can be reduced by adjusting the increments
+at its boundary. In fact the cubic term cancels, and the next
+coefficient records a rounding error.
+
+\begin{theorem}\label{th:arithmetic}
+Set $k=n-2$, let $w=0$ for even $n$ and $w=\pi$ for odd $n$, and put
+$r_n=\min_{m\in\mathbb Z}|2m-n-kw/4|$. Then
+\[
+ 2-nH(W_n)^2=\frac2n-\frac8{n^2}
+      +\frac{32+8r_n^2}{n^4}+O(n^{-5}).
+\]
+The subsequential limits of
+$n^4(2-nH(W_n)^2-2/n+8/n^2)$ are $32$ along even lengths
+and the entire interval $[32,40]$ along odd lengths.
+\end{theorem}
+
+\begin{proof}
+We work for sufficiently large $n$. Put $F=n\max C$, so
+$nH(W_n)^2=1+F/n^2$. Theorem~\ref{th:winding} gives
+$F\ge nk+8-O(n^{-1})$.
+We first justify restricting the physical optimization to
+diagonal unitaries. In the notation of Theorem~\ref{th:uniform}
+take an optimizer, write $a_j=|x_j|=|t_j|$ and set
+$M=\sum_j(1-a_j^2)$. By the sector estimate in
+Theorem~\ref{th:balance}, with $m=n-M$,
+$F\le (n-M)\sqrt{k^2+16}+4M$. Hence $M=O(n^{-2})$.
+Equation~\eqref{eq:uniformC} yields
+\[
+ F\le-k\operatorname{Re}\langle x,Sx\rangle
+       +2\sum_j a_j|x_{j+1}-x_{j-1}|+4M .
+\]
+Put $P=n+\operatorname{Re}\langle x,Sx\rangle\ge0$.
+Since $\|Sx+x\|^2=2(P-M)$, the triangle inequality and
+Cauchy--Schwarz give $kP\le4\sqrt{2nP}+4M$.
+Thus $P=O(n^{-1})$. Write
+$x_j=a_j \xi_j$ with $|\xi_j|=1$ and $\xi_{j+1}/\xi_j=-e^{\mathrm i d_j}$
+for $d_j\in[-\pi,\pi]$. Each nonnegative summand
+$1-a_j a_{j+1}\cos d_j$ of $P$ is small, so $\cos d_j\ge1/2$.
+Replacing $x$ by $\xi$ and choosing the optimal diagonal partner
+as in Section~\ref{sec:winding} improves the first term by at least
+$k\sum_j(1-a_j a_{j+1})/2\ge kM/2$.
+The second term can drop by at most $4\sum_j(1-a_j)\le4M$,
+and the last term by $4M$. The net increase is at least $(k/2-8)M$. Optimality forces $M=0$.
+
+Consequently $F$ is the maximum over increments summing to
+$w$ modulo $2\pi$ of
+\[
+  \sum_j\left[k\cos d_j+4\sigma_j\sin((d_j+d_{j-1})/2)\right],
+ \qquad \sigma_j\in\{-1,1\},
+\]
+where signs are also optimized. At an optimum
+$\sum d_j^2=O(n^{-1})$ by the bound on $P$ and
+$1-\cos d\ge2d^2/\pi^2$ for $|d|\le\pi$.
+Let $s$ count sign changes around the cycle and define
+$D_j=2(\sigma_j+\sigma_{j+1})/k$. Taylor expansion and completing
+the square give the objective as
+\begin{equation}\label{eq:walls}
+ nk+\frac{8(n-s)}k-\frac k2\sum_j(d_j-D_j)^2+E(d),
+\end{equation}
+where $E=O(k\sum d_j^4+\sum |d_j|^3)=O(n^{-1})$.
+The lower bound on $F$ therefore gives $s=O(1)$ and
+$\sum(d_j-D_j)^2=O(n^{-2})$. In particular
+$\max|d_j|=O(n^{-1})$, improving $E$ to $O(n^{-2})$.
+Also $\sum_jd_j=\sum_jD_j+O(n^{-1/2})$ and
+$|\sum_jD_j|\le4n/k$. Thus the only possible totals are $0$
+for even $n$ and $\pm\pi$ for odd $n$. Reverse all increments
+and signs if needed to use $w$. A constant sign would give
+$\sum D_j=\pm4n/k$, impossible in the limit. Hence $s\ge2$.
+
+Choose $m$ attaining the minimum that defines $r_n\in[0,1]$.
+For large $n$, $0<m<n$. Take a run of $m$ plus signs and
+$n-m$ minus signs, with
+$d_j=D_j+(w-\sum D_i)/n$. These increments close and
+$|w-\sum D_i|=4r_n/k$, giving $F\ge nk+8-O(n^{-2})$
+by \eqref{eq:walls}. The displayed objective permits any trial
+signs. At an optimizer $s>2$ now incurs a loss of order at
+least $1/n$, so $s=2$ and $\sum(d_j-D_j)^2=O(n^{-3})$.
+
+For both the trial and optimizing tuples,
+\[
+ E(d)=\frac{k}{24}\sum_jd_j^4
+  -\frac1{12}\sum_j\sigma_j(d_j+d_{j-1})^3+O(n^{-4}).
+\]
+Replacing $d$ by $D$ in these polynomials costs $O(n^{-3})$,
+since the coordinate derivatives are $O(n^{-2})$ and
+$\sum|d_j-D_j|=O(n^{-1})$. Except for $O(1)$ indices,
+$D_j=D_{j-1}=4\sigma_j/k$, giving $-32/k^3$ per index.
+Therefore $E(d)=-32/n^2+O(n^{-3})$. For any $m$ plus signs,
+$\sum D_j=4(2m-n)/k$. Thus
+\[
+ \frac k2\sum(d_j-D_j)^2
+ \ge\frac k{2n}(w-\textstyle\sum D_j)^2
+ \ge\frac{8r_n^2}{nk},
+\]
+with both equalities for the trial. Substitution into
+\eqref{eq:walls} proves the expansion.
+
+For even lengths $r_n=0$. Along odd lengths the quantities
+$(n+k\pi/4)/2$ modulo one advance by $\pi/4$ modulo one.
+Every tail is dense, since by pigeonholing there are positive
+multiples of this irrational step arbitrarily close to an integer
+but distinct from it. Repeating such a multiple gives arbitrarily
+fine meshes in either direction. Twice the distance to an integer
+therefore has every limit point in $[0,1]$, as claimed.
+\end{proof}

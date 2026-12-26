@@ -1,0 +1,180 @@
+\section{Parity and two-product anchors}\label{sec:parity}
+For $n\ge5$, put $a_j^\pm=(|0\rangle\pm x_j|1\rangle)/
+\sqrt{1+x_j^2}$, where $0<x_j\le1$. Set
+\[
+ c_j=\langle a_j^+,a_j^-\rangle=\frac{1-x_j^2}{1+x_j^2},
+ \qquad s_j=\frac{2x_j}{1+x_j^2},\qquad C=\prod_jc_j .
+\]
+The normalized even and odd anchors are
+\[
+ u_p=\frac{\bigotimes_j a_j^+ +p\bigotimes_j a_j^-}
+                  {\sqrt{2(1+pC)}} ,\qquad p=+1,-1 .
+\]
+Use the same cyclic edge convention $S_i=\{i,i+1\}$ throughout.
+
+\begin{theorem}\label{th:parity}
+For equal $x_j$, either anchor $u_p$ obeys
+$n^{-1}\sum_i\eta_i\le\sqrt{2/n}$ for every orthogonal unit $v$.
+The bound also holds with the uniform single excitation as anchor.
+For arbitrary $x_j$ it holds for every unit vector in the span of
+$u_+,u_-$ if the maximizing contractions can all be chosen to
+preserve the parity on their two sites.
+\end{theorem}
+The equal-angle assertion allows arbitrary contractions, without
+assuming that an optimizer respects cyclic symmetry.
+
+\paragraph{Local bases.}
+Work with $u_p$ first. It suffices to prove
+$\|\sum_i A_i u_p\|^2\le 2n$ for all the local contractions in
+\eqref{eq:local}. The pair support is spanned by the unit vectors
+\[
+ g_0=(|00\rangle+x_i x_{i+1}|11\rangle)/a_i,\qquad
+ g_1=(x_i|10\rangle+x_{i+1}|01\rangle)/b_i,
+\]
+where $a_i=\sqrt{1+x_i^2x_{i+1}^2}$ and
+$b_i=\sqrt{x_i^2+x_{i+1}^2}$. This follows by splitting the
+remaining sites into even and odd parity. The orthogonal
+complement has basis
+\[
+ q_0=(x_i x_{i+1}|00\rangle-|11\rangle)/a_i,\qquad
+ q_1=(x_{i+1}|10\rangle-x_i|01\rangle)/b_i .
+\]
+The $2$ by $2$ matrix $U_i$ of $A_i$ from $g$ to $q$ may be
+taken unitary. Indeed each contraction is a convex combination
+of unitaries by singular value decomposition and the objective
+is convex in the tuple. For parity-preserving maps use only
+diagonal unitaries in this step.
+
+Set $\alpha_i^2=|(U_i)_{00}|^2=|(U_i)_{11}|^2$ and
+$\beta_i^2=|(U_i)_{01}|^2=|(U_i)_{10}|^2=1-\alpha_i^2$.
+Write $d_i=((U_i)_{00},(U_i)_{11})^{\mathsf T}$ and
+$f_i=((U_i)_{01},(U_i)_{10})^{\mathsf T}$. The two parts of
+$A_i u_p$ have opposite total parity, respectively $p$ and $-p$.
+Put
+\[
+ D_i=s_{i-1}s_{i+1},\quad
+ E_i=D_i\!\!\prod_{j\notin\{i-1,i+1\}}\!\!c_j,\quad
+ R_i=\operatorname{diag}(b_i/a_i,a_i/b_i),
+\]
+\[
+ M_i(r)=\frac1{2(1+pC)}
+ \begin{pmatrix}
+ D_i-rE_i&-D_i-rE_i\\
+ D_i+rE_i&-D_i+rE_i
+ \end{pmatrix} .
+\]
+The adjacent inner product has the exact expression
+\begin{equation}\label{eq:paritylocal}
+ 2\langle A_{i-1}u_p,A_i u_p\rangle
+   =d_{i-1}^\dagger M_i(p)d_i
+     +f_{i-1}^\dagger R_{i-1}M_i(-p)R_i f_i .
+\end{equation}
+
+Here is the contraction giving \eqref{eq:paritylocal}.
+A basis string $z$ of parity $p$ has amplitude
+$N\prod_j x_j^{z_j}$, where
+$N^2=2/[(1+pC)\prod_j(1+x_j^2)]$.
+When a pair input of parity label $0$ or $1$ is converted to
+its complementary vector of the same parity, its factor
+$a_i$ or $b_i$ cancels the denominator in $q_0$ or $q_1$.
+When parity changes the ratios are the two entries of $R_i$.
+Strip off these ratios and the unitary entries. For a fixed
+triple parity, the remaining overlap table on the three sites
+$(i-1,i,i+1)$, with rows and columns indexed by the output
+parities of the two pairs, is $x_{i-1}x_{i+1}$ times
+\[
+ \begin{pmatrix}x_i^2&-1\\1&-x_i^2\end{pmatrix}
+ \quad\text{for an even triple},\qquad
+ \begin{pmatrix}1&-x_i^2\\x_i^2&-1\end{pmatrix}
+ \quad\text{for an odd triple}.
+\]
+Indeed given both pair parities and the triple parity there is
+just one compatible three-bit string, so each entry is a single
+product of two amplitudes. For total output parity $r$, sum
+the squared weights of the outside bits, using
+$\tfrac12(\prod_{j\ {\rm outside}}(1+x_j^2)
+\pm r\prod_{j\ {\rm outside}}(1-x_j^2))$ for the even and
+odd tables respectively. Multiplying their weighted sum by
+$2N^2$ gives $M_i(r)$.
+
+\paragraph{The parity-preserving contribution.}
+Let $y_i=((d_i)_0+(d_i)_1)/2$ and
+$z_i=((d_i)_0-(d_i)_1)/2$, so
+$|y_i|^2+|z_i|^2=\alpha_i^2$. The first term in
+\eqref{eq:paritylocal} equals
+\[
+ \frac2{1+pC}\big(D_i\overline y_{i-1}z_i
+                 -pE_i\overline z_{i-1}y_i\big).
+\]
+Both $D_i+E_{i+1}$ and $D_{i+1}+E_i$ are at most $1-C$.
+For example the former plus $C$ is
+\[
+ s_{i-1}s_{i+1}
+ +c_{i-1}c_{i+1}(s_i s_{i+2}+c_i c_{i+2})
+   \prod_{j\notin\{i-1,i,i+1,i+2\}}c_j\ \le 1
+\]
+by two applications of Cauchy--Schwarz. Applying
+$2|xy|\le |x|^2+|y|^2$ and summing therefore bounds the
+real part of this contribution by $\sum_i\alpha_i^2$.
+In the diagonal case this proves the desired bound for $u_p$,
+since each individual excitation is unit and nonneighboring
+edges are orthogonal. For a superposition of the two anchors
+the two output parities remain orthogonal for diagonal maps,
+so the same bound follows by addition, provided both local
+support directions are present. If one product coefficient
+vanishes, the anchor is a product and each nonvacuum
+coordinate in its local basis occurs on at most two edges,
+giving the bound by Cauchy--Schwarz.
+
+\paragraph{The parity-changing contribution for equal angles.}
+Now $c_j=c$, $t=c^2$, $d=c^{n-2}\le c^3$ and
+$\rho=b_i/a_i=\sqrt{(1-t)/(1+t)}$. The matrix in the
+second term of \eqref{eq:paritylocal} is independent of $i$,
+\[
+ F=\frac{1-t}{2(1+ptd)}
+   \begin{pmatrix}
+    (1+pd)\rho^2&-(1-pd)\\
+    (1-pd)&-(1+pd)/\rho^2
+   \end{pmatrix}.
+\]
+We claim $\|F\|_1\le1$. For $p=+1$,
+\[
+ \|F\|_1=\frac{(1+t^2)(1+d)}{(1+t)(1+td)}\le1
+\]
+because the difference of denominator and numerator is
+$(1-t)(t-d)$. For $p=-1$,
+\[
+ (1-td)^2\|F\|_1^2=
+       \frac{4t^2(1-d)^2}{(1+t)^2}+(1-t)^2(1+d)^2 .
+\]
+Both expressions follow from
+$\|F\|_1^2=\operatorname{Tr} F^\dagger F+2|\det F|$.
+For fixed $t$ the inequality
+$\|(1-td)F\|_1\le 1-td$ is convex in $d$, with an affine
+right side. It suffices to check $d=0$ and $d=c^3$.
+At zero the preceding $p=+1$ case applies. At $d=c^3$
+direct expansion gives
+\[
+ (1+t)^2(1-td)^2(1-\|F\|_1^2)
+   =c^2(1-c)^4(1+c)^2(2c^4+2c^3+5c^2+2c+2)\ge0 .
+\]
+
+Finally, with $|F|=(F^\dagger F)^{1/2}$, singular value
+decomposition and scalar Cauchy--Schwarz give
+\[
+ 2\operatorname{Re}(f_{i-1}^\dagger F f_i)\le
+ f_{i-1}^\dagger|F^\dagger| f_{i-1}+f_i^\dagger |F| f_i .
+\]
+Since $F^{\mathsf T}=J F J$, $J=\operatorname{diag}(1,-1)$,
+we have $|F^\dagger|=J|F|J$. Their sum is diagonal with trace
+$2\|F\|_1$, and both entries of $f_i$ have magnitude $\beta_i$.
+Thus the real parts of the second terms in
+\eqref{eq:paritylocal} sum to at most $\sum_i\beta_i^2$.
+Combining the two contributions gives
+$\|\sum_i A_i u_p\|^2\le n+\sum_i(\alpha_i^2+\beta_i^2)=2n$.
+
+As $x_j=x\downarrow0$, $u_-$ tends to the uniform single
+excitation. The pair bases converge to bases of its support
+and complement. Keeping the unitary matrices fixed gives the
+same bound in the limit for every such tuple, proving the
+last case. \hfill$\square$

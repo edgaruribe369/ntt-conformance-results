@@ -1,0 +1,115 @@
+\subsection{Unequal excitation weights}\label{sec:weighted}
+Let $u=a|0^n\rangle+\alpha\sum_i b_i|1_i\rangle$ with
+$0\le a<1$, $\alpha=\sqrt{1-a^2}$, $b_i>0$ and $\sum_i b_i^2=1$.
+Local phases can again be absorbed. We give two sufficient conditions
+on the amplitudes, including a finite exact certificate for an entire
+neighborhood of $W_5$.
+
+\begin{theorem}\label{th:weighted}
+For five sites, if $\min_i b_i\ge(9/10)\max_i b_i$, then
+$H(u)<\sqrt{2/5}$. For any $n\ge5$, if
+$4b_i^2+b_{i-1}^2+b_{i+1}^2\le1$ at every site, then
+$H(u)\le\sqrt{2/n}$. In particular $\max_i b_i^2\le1/6$
+suffices for the latter conclusion.
+\end{theorem}
+
+\begin{proof}
+Put $L_{ii}=\ell_i=\sqrt{b_i^2+b_{i+1}^2}$ with $L$ diagonal,
+$B=L^2$. Define $F,P$ by their only nonzero entries
+\[
+ F_{i,i+1}=b_i b_{i+2},\qquad
+ P_{i,i+1}=(1-b_i^2-b_{i+2}^2)F_{i,i+1}.
+\]
+Write $J=F+F^\top$, $K=F-F^\top$. For $0<g\le1$ form
+\begin{align*}
+ A&=gB+J,\
+ Y&=I-gB-J,\\
+ M&=B-gB^2+P+P^\top-K^\top K/g .
+\end{align*}
+We claim $A,Y,M\succeq0$ suffice for $C\le n$, strictly if
+$Y,M$ are positive definite.
+
+Use the same notation for the unitaries as in
+Theorem~\ref{th:uniform}. Replace the single-excitation basis
+vectors $s,r$ on edge $i$ by
+\[
+ s_i=(b_i|10\rangle+b_{i+1}|01\rangle)/\ell_i,\qquad
+ r_i=(b_{i+1}|10\rangle-b_i|01\rangle)/\ell_i .
+\]
+The coefficients with outside vacuum are now
+$c=ax+\alpha Lz$ and $d=ay+\alpha Lt$.
+Put $x'=L^{-1}x$. The weighted version of \eqref{eq:uniformC} is
+\begin{align*}
+ C={}&-c^\dagger L^{-1}JL^{-1}c
+       -\alpha^2(x')^\dagger(P+P^\top)x'\\
+     &+2\alpha\operatorname{Re}\langle d,Kx'\rangle
+       +\alpha^2y^\dagger Jy .
+\end{align*}
+Indeed the shared single excitation gives
+$-F_{i,i+1}\overline c_i c_{i+1}/(\ell_i\ell_{i+1})$
+in the adjacent overlap. For the $\overline{x'_i}x'_{i+1}$ term
+the outside sites contribute
+$-\alpha^2 F_{i,i+1}\sum_{j\notin\{i,i+1,i+2\}} b_j^2$
+and the pair $\{i,i+2\}$ contributes
+$-\alpha^2 F_{i,i+1} b_{i+1}^2$, together giving
+$-\alpha^2 P_{i,i+1}$. The other two-site terms give
+$\alpha F_{i,i+1}(\overline d_i x'_{i+1}-\overline{x'_i}d_{i+1})$.
+The triple contributes $\alpha^2 F_{i,i+1}\overline y_i y_{i+1}$.
+
+Since $A\succeq0$, the first term in $C$ is at most $g\|c\|^2$.
+Use $\|c\|^2=na^2+2\alpha^2-\|d\|^2$ and complete the
+square in $d$. As $|x_i|^2+|y_i|^2=1$ and $\tr B=2$, this gives
+\[
+ n-C\ge(1-g)na^2+\alpha^2
+ \left[(x')^\dagger M x'+y^\dagger Y y\right].
+\]
+This proves the criterion.
+
+\paragraph{Five-site certificate.}
+Choose $g=21/25$ and use unnormalized amplitudes $r_i\in[36,40]$,
+$b_i=r_i/\sqrt N$, $N=\sum_i r_i^2$. Common rescaling covers
+precisely the required ratios. The three matrices
+$25NA,25NY,525N^2M$ are polynomials of degree at most four in
+each $r_i$. Expand each on this box in the tensor product of the
+degree-four Bernstein bases
+$\binom4k t^k(1-t)^{4-k}$, $0\le k\le4$, $t=(r_i-36)/4$.
+Their weights are nonnegative and sum to one. It suffices to check
+positive definiteness of the $3\cdot5^5$ coefficient matrices.
+
+Here are the complete finite verification steps used in
+\texttt{weighted.py}. Evaluate each polynomial at the five integer
+nodes in every coordinate. Along each axis multiply the array of
+samples by the following matrix, which is 36 times the inverse of
+the Bernstein evaluation matrix at $0,1/4,1/2,3/4,1$:
+\[
+ \begin{pmatrix}
+ 36&0&0&0&0\\
+ -39&144&-108&48&-9\\
+ 26&-128&240&-128&26\\
+ -9&48&-108&144&-39\\
+ 0&0&0&0&36
+ \end{pmatrix}.
+\]
+For each resulting symmetric integer matrix, recursively test that
+the leading entry $p$ is positive, replacing
+$\left(\begin{smallmatrix}p&v^\top\\v&D\end{smallmatrix}\right)$
+by $pD-vv^\top$ until empty. This is the Schur complement scaled by
+a positive factor. All $9\,375$ tests pass using exact integers.
+The common coefficient multiplier $36^5$ does not affect their signs.
+
+\paragraph{A dimension-independent condition.}
+Use $g=1$. Define $(Dq)_i=b_{i+1}q_i+b_{i-1}q_{i-1}$ and
+$(Vq)_i=b_i q_{i+1}-b_{i+1}q_i$. Direct multiplication gives
+\[
+ A=D^\top D,\qquad
+ M=D^\top\left(I-2\operatorname{diag}(b_i^2)-V^\top V\right)D .
+\]
+For instance $VD=K+\operatorname{diag}(b_i^2-b_{i+1}^2)$.
+Cauchy--Schwarz bounds
+$\|Vq\|^2\le\sum_i(b_i^2+b_{i+1}^2)(|q_i|^2+|q_{i+1}|^2)$,
+so the stated local condition gives $M\succeq0$.
+Also $J\preceq B$ by expanding
+$\sum_i|b_i q_i-b_{i+2}q_{i+1}|^2$. The two adjacent local
+conditions give $5(b_i^2+b_{i+1}^2)\le2$ upon addition and
+dropping nonnegative terms. Therefore $Y\succeq I-2B\succeq0$.
+\end{proof}

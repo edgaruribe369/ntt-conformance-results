@@ -1,0 +1,132 @@
+\section{Allowing a small error on the reference}\label{sec:leak}
+How quickly does a physical decoder benefit from a small error budget?
+Keep $u=W_5$. On each cut allow the decoded anchor to return outcome
+$1$ with probability at most $\varepsilon$ in the computational basis.
+Define $h(\varepsilon)$ by optimizing the same mean absolute $01$
+coefficient of the decoded matrix unit over the second codeword and
+all such channels. Output phases can align these coefficients.
+
+\begin{theorem}[Sharp small-error response]\label{th:leak}
+Put $h_0=H(W_5)$, $a=\sqrt{3/5}$, $b=\sqrt{2/5}$, $\theta=\pi/5$ and
+\[
+ J=\frac{2b\cos\theta/\sqrt6-a\sin\theta/3}{5h_0},
+ \qquad K=\frac{aJ}{b}=0.10418682666\ldots .
+\]
+Then $h(\varepsilon)=h_0+K\sqrt\varepsilon+o(\sqrt\varepsilon)$.
+For $0\le\varepsilon\le b^2$ we also have the finite bounds
+\[
+ h_0\sqrt{1-\varepsilon/b^2}+K\sqrt\varepsilon
+ \ \le\ h(\varepsilon)\ \le\ h_0+\sqrt\varepsilon/b .
+\]
+\end{theorem}
+
+\begin{proof}
+First identify all optimal second codewords at zero error.
+In the sharp bound of Theorem~\ref{th:uniform}, equality requires
+$Y=0$ and $q=-\cos\theta$. Thus $x$ is a sum of the two Fourier
+modes with frequencies $\pm4\pi/5$. Since $|x_i|=1$, at most one
+mode occurs. Indeed the two cross frequencies of $|x_i|^2$ are
+distinct modulo five and their coefficients must vanish.
+Equality in the cross term forces $t$ parallel to
+$(S-S^\dagger)x$ with positive real factor. Up to a common phase
+and complex conjugation this gives $x_i=e^{4\pi\mathrm i i/5}$,
+$t_i=\mathrm i x_i$. Equality against the second codeword now
+determines it uniquely for these choices,
+\[
+ v_*=\frac{1}{5h_0}\sum_i
+ \big(a x_i r_i\otimes W_3+b t_i|11\rangle_i\otimes|000\rangle\big),
+\]
+where the outside sites depend on $i$ and $r_i=r$ on that cut.
+This covers every optimal $v$, since one can complete each
+polar map to a unitary for that $v$.
+
+Write $s_i=s$ as in the uniform proof. For the displayed choice,
+\[
+ \langle s_i\otimes W_3,v_*\rangle
+ =\frac{a(x_{i+1}-x_{i-1})/6+b(t_{i-1}+t_{i+1})/\sqrt6}{5h_0}
+ =-\mathrm i x_i J .
+\]
+Indeed the two neighboring antisymmetric terms have overlaps
+$-1/6,1/6$ by summing the three common strings. Each neighboring
+double excitation has overlap $1/\sqrt6$. Disjoint antisymmetric
+terms cancel and disjoint double excitations miss the pair.
+Thus $J>0$ is the common modulus for all optimizers.
+
+Represent a cut decoder by an isometry
+$V=|0\rangle B+|1\rangle D$ into a qubit and an environment.
+Here $B,D$ map the input pair to the environment, and
+$B^\dagger B+D^\dagger D=I$. The error constraint reads
+$a^2\|D|00\rangle\|^2+b^2\|Ds\|^2\le\varepsilon$.
+The coefficient is $\langle v,(D^\dagger B\otimes I)u\rangle$.
+The part with $Q_iD^\dagger BP_i$ is bounded in modulus by
+$\eta_i(u,v)$ and the part with $P_iD^\dagger BP_i$ by
+$\sqrt{\varepsilon}/b$, since $\|DP_i\|\le\sqrt\varepsilon/b$.
+This proves the finite upper bound.
+
+For the sharper limit, take optimizers along any positive sequence
+$\varepsilon\downarrow0$ and pass to a convergent subsequence of $v$.
+Finite-dimensional channels form a compact set in Choi coordinates.
+The exact scores $\eta_i(u,v)$ are continuous in $v$, and the
+finite upper estimate together with $h(\varepsilon)\ge h_0$ forces
+the limit to be an exact optimizer $v_0$. In the $P_i$ part replacing
+$v$ by $v_0$ costs at most
+$\|v-v_0\|\sqrt\varepsilon/b=o(\sqrt\varepsilon)$ uniformly in the
+channels. Because $v_0$ has precisely two excitations, the only
+surviving matrix element in this part is from $|00\rangle$ to $s$.
+Writing $g=|00\rangle$, its contribution in modulus is bounded by
+$aJ\,|\langle Ds,Bg\rangle|\le aJ\sqrt\varepsilon/b$.
+The bound applies to every subsequential upper limit.
+
+For achievability take $v_*$, $z_i=-\mathrm i x_i$,
+$\sin\delta=\sqrt\varepsilon/b$ and $0\le\delta\le\pi/2$.
+On each cut use the following four orthonormal images, with
+environment label second,
+\begin{align*}
+ V|00\rangle&=|0,0\rangle,& V|11\rangle&=\bar t_i|1,1\rangle,\\
+ Vs&=\cos\delta\,|0,1\rangle+
+       \bar z_i\sin\delta\,|1,0\rangle,&
+ Vr&=\bar x_i(\cos\delta\,|1,0\rangle-z_i\sin\delta\,|0,1\rangle).
+\end{align*}
+The error is exactly $\varepsilon$. The $Q_i$ contribution is
+$h_0\cos\delta$ by cyclic symmetry and the $P_i$ contribution
+is $aJ\sin\delta$. This proves the lower bound and matches the
+upper coefficient at zero.
+\end{proof}
+
+\paragraph{Exact response for a fixed signal.}
+For $v=v_*$ the optimum at \emph{every} budget is
+\[
+ \max_{0\le m\le\min(1,\sqrt\varepsilon/b)}
+       \left(h_0\sqrt{1-m^2}+aJm\right).
+\]
+Indeed $A=D^\dagger B$ satisfies $A^\dagger A+AA^\dagger\preceq I$
+by contractivity of both $B,D$ and $B^\dagger B+D^\dagger D=I$.
+Set $m=|\langle s,Ag\rangle|$ with $g=|00\rangle$.
+The error bound gives $bm\le\sqrt\varepsilon$.
+The $g$ column of $A$ and the $s$ diagonal of the operator
+inequality give $|\langle r,Ag\rangle|^2\le1-m^2$ and
+$|\langle11|A|s\rangle|^2\le1-m^2$. Only these three entries
+contribute, by excitation count. The absolute weights of the
+last two sum to $h_0$, since independent diagonal phases align
+them at zero error and every cut attains $h_0$ there. The displayed
+isometry attains the triangle bound with $\sin\delta=m$.
+This reaches a plateau of $\sqrt{h_0^2+a^2J^2}\simeq0.62886377$
+at $\varepsilon=b^2a^2J^2/(h_0^2+a^2J^2)\simeq0.00439170$.
+
+\paragraph{Retuning helps at every positive budget.}
+Hold the decoder fixed at the maximizing $m$ above, and define
+$w=(a/5)\sum_i z_i s_i\otimes W_3$. The averaged response vector
+is $h_0\sqrt{1-m^2}\,v_*+mw$. It is orthogonal to $u$, so its
+norm is achievable or exceeded by normalizing it as the new signal.
+We have $\langle v_*,w\rangle=aJ$ and
+\[
+ D_0=\|w\|^2=\tfrac{a^2}{5}
+    (1-\cos\theta+\tfrac43\cos(2\theta))\simeq0.072361>a^2J^2 .
+\]
+The five symmetric vectors have three common basis strings out of
+six on adjacent edges and four on disjoint edges. Hence the squared
+norm improves on the fixed optimum squared by $(D_0-a^2J^2)m^2$.
+Allowing $m$ to vary as well, the largest eigenvalue of the Gram
+matrix of $h_0 v_*,w$ gives a squared score with amplitude
+$0.62957850$ at error $0.00636770$ (rounded). This last number
+is a lower bound construction for the retuned problem.

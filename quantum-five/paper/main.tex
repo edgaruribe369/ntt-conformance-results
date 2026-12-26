@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\definecolor{ink}{rgb}{.01,.23,.4}
+\definecolor{oxide}{rgb}{.68,.22,.045}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={Coherence on Qubit Rings and the Arithmetic of Phase Closure},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{\bfseries Coherence on Qubit Rings and the\\ Arithmetic of Phase Closure}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\begin{document}
+\maketitle
+\begin{abstract}
+A logical qubit is encoded in five qubits on a ring. Only a random
+neighboring pair survives. A decoder knows the pair and must restore
+one reference codeword exactly. How much of the logical off-diagonal
+amplitude can it retain? The vacuum and a single excitation achieve
+$\sqrt{2/5}$. We show that any improvement requires rank two on
+\emph{every} neighboring marginal of the reference. We reduce the
+remaining question to positivity of a family of two by two matrices.
+For the uniform single excitation as reference the optimum is
+$0.625402\ldots$. A relaxation using the correct support spaces
+gives $0.637521\ldots$, crossing the benchmark in the wrong direction.
+A single constraint on the outside vacuum probability removes this
+apparent advantage. We determine the leading change under small
+reference errors, certify a neighborhood of unequal excitation
+weights by exact integer arithmetic and solve the translation and
+parity restricted problem. On longer rings with a uniform single
+excitation as reference, we derive the expansion through fourth
+order. The scaled fourth-order residual tends to 32 for even lengths
+and has the entire interval $[32,40]$ as its limit set for odd lengths.
+For every even $n\ge14$ and odd $n\ge29$, no translation eigenvector
+is an optimal signal for this reference. The global five-qubit
+optimum remains open.
+\end{abstract}
+
+\section{Which side of the benchmark?}
+Suppose a memory loses three consecutive qubits and flags which
+two remain. The receiver wants to preserve a small coherent signal
+around a known reference, for example the linear response to
+preparing a state proportional to $|0\rangle+\delta |1\rangle$.
+It matters which codeword is the reference. Putting a single
+excitation in the signal and none in the reference reaches
+$0.632456$ to six decimal places. Putting a uniform excitation in the
+reference and optimizing the entire signal space falls short.
+A calculation that allows all vectors in the correct local and
+external support spaces reverses this comparison. We identify
+exactly where that calculation loses a physical constraint.
+
+\paragraph{Setup.}
+Encode the two ordered basis states by orthogonal unit vectors $u,v$
+on $n$ qubits. Call $u$ the anchor. A surviving pair
+$S_i=\{i,i+1\}$ is chosen uniformly, independently of the input,
+with indices modulo $n$. Write $\rho_J$ for the reduced state of
+$u$ on sites $J$. Let $P_i$ project onto the range of $\rho_{S_i}$,
+$Q_i=I-P_i$, and $X_i=\tr_{S_i^c}|u\rangle\langle v|$. Define
+\[
+ \eta_i(u,v)=\|X_iQ_i\|_1,\quad
+ H(u)=\max_{\|v\|=1,\ v\perp u}\frac1n\sum_i\eta_i(u,v),\quad
+ H_2(C_n)=\sup_{\|u\|=1}H(u).
+\]
+The trace norm is the sum of
+singular values. The right restriction matters. Two opposite-phase
+cat states $(|0^n\rangle\pm|1^n\rangle)/\sqrt2$ have $\|X_i\|_1=1$
+yet $\eta_i=0$ on every proper nonempty set.
+
+\paragraph{Operational meaning.}
+Since $X_i=P_i X_i$, trace norm duality gives
+\begin{equation}\label{eq:local}
+ \eta_i=\max_{A_i=Q_iA_iP_i,\ \|A_i\|\le1}
+ \operatorname{Re}\langle v,(A_i\otimes I)u\rangle .
+\end{equation}
+The undecorated norm here is the operator norm. This is the largest
+output $01$ amplitude on the input matrix unit $|0\rangle\langle1|$
+among decoders sending the anchor to $|0\rangle$ exactly.
+Indeed a decoder isometry must send the support of $\rho_{S_i}$ into
+$|0\rangle\otimes E$ by purity, so $P_i X_i P_i$ cannot
+contribute to $01$ and the remainder is bounded by duality.
+Conversely map the left and right singular vectors of $P_i X_i Q_i$
+for nonzero singular values to $|0\rangle|j\rangle$ and $|1\rangle|j\rangle$,
+extending the embeddings within their sectors, and discard the auxiliary label.
+This realizes the norm. Earlier work \cite{memory} also identifies
+the optimized mean amplitude as the multiplier of the ideal first-order
+response in a weakly entangled channel simulation experiment.
+
+The vectors $e_i=A_i u$ (identities implicit elsewhere) are
+orthogonal to $u$. For disjoint pairs $S_i,S_j$, $e_j$ remains
+in the range of $P_i$, so $e_j\perp e_i$. Maximizing first over
+$v$ gives, for $n\ge 4$,
+\begin{equation}\label{eq:energy}
+ n^2 H(u)^2=\max_{(A_i)}(B+C),\quad
+ B=\sum_i\|e_i\|^2,\qquad
+ C=2\operatorname{Re}\sum_i\langle e_i,e_{i+1}\rangle .
+\end{equation}
+Indeed the maximum against $v$ is the norm of $\sum_i e_i$.
+
+\paragraph{Prior work and scope.}
+The benchmark $L_n=\sqrt{2/n}$ comes from the vacuum anchor with
+$v=W_n=n^{-1/2}\sum_j|1_j\rangle$, where $1_j$ denotes an isolated
+excitation. The odd-cycle geometry of Lov\'asz \cite{lovasz79} gives
+a natural ceiling. Our earlier paper \cite{Uribe2026CorrelatedErasure}
+proved $L_5\le H_2(C_5)<5^{-1/4}$ and reached the upper endpoint
+as a supremum with unbounded local dimensions. We reuse its dual
+formulation, one-dimensional image estimate and adjacent-rank
+classification, with proofs for clarity. Here the new rank restriction
+concerns exceeding the \emph{lower} endpoint.
+
+Alhejji et al.\ \cite{alhejji26} and Tripodo \cite{tripodo26} study
+probabilities of perfect recovery after erasure. A receiver here
+always produces a qubit, and the second basis state may decode
+imperfectly. Alexander's covariant W code \cite{alexander} uses an
+additional level and a worst-case decoding error. The two-product
+and single-excitation classes recur in entanglement classification
+\cite{dur,chen06}. Chen and Chen's Theorem 1 uses two-qubit ranges
+on all pairs. Local support reductions also occur in the study of
+two-body constraints \cite{bravyi06,ji10,beaudrap10}. Invertible local
+changes of basis preserve the ranks used in our classification but
+can change the score.
+
+\paragraph{Guide to the results.}
+Section~\ref{sec:rank} eliminates all mixed rank patterns.
+For the signal-design problem on longer rings, the key results are
+Theorems~\ref{th:arithmetic} and~\ref{th:threshold}. They explain why
+using the symmetry of the losses to restrict the encoder can lose
+coherence. For finite experiments, Section~\ref{sec:leak} gives
+explicit decoder matrices with adjustable reference error.
+Theorem~\ref{th:matrix} returns to the unrestricted five-site question.
+
+\input{spectrum}
+\input{rank}
+\input{uniform}
+\input{relax}
+\input{moment}
+\input{balance}
+\input{winding}
+\input{arithmetic}
+\input{eigen}
+\input{weighted}
+\input{leak}
+\input{parity}
+\input{symmetry}
+\input{matrix}
+\input{tests}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
