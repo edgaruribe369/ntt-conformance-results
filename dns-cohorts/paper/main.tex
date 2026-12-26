@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={When DNSSEC Caches Fall into Step}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{When DNSSEC Caches Fall into Step\\\large Exact Renewal Peaks and Signature Margins for Post-Quantum Planning}
+\author{Edgar Uribe}
+\date{December 26, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A signature can shorten a cached record's lifetime. What happens when the same expiration rule acts on the next hundred refills? We derive the exact long-run refill interval and largest simultaneous cohort for staggered, continuously demanded caches on an integer clock. Inverting a modular calculation gives the least remaining validity meeting both mean and peak targets. We prove a sharp condition under which bounded demand waits and publication delays leave a recurring burst intact. In a stressed one-hour example, two policies each require 108,000 modeled fetches over thirty periods, yet their one-second peaks are 3,600 and 60. The smaller peak is fragile. Separate local signing tests give 349 and 2,513 uncompressed record-pair bytes with RSA-2048 and ML-DSA-44. None of 112 verified historical root signature observations binds the TTL at the sample time. The burst results describe controlled schedules, not measured resolver traffic.
+\end{abstract}
+
+\section{The planning question}
+Suppose a DNS operator estimates the cost of changing signature algorithms by multiplying mean cache misses by a new response length. That calculation says little about a one-second or one-minute peak. A shared expiration time can bring otherwise unrelated caches together. We ask whether subsequent signatures disperse that group, and how many requests can repeatedly coincide even when every starting time is different.
+
+Under RFC 4035 Section 5.3.3, the cache lifetime of authenticated data is bounded by the received record set and signature TTLs, the signed original TTL and the remaining signature lifetime \cite{validation}. We study a cache that takes the full minimum. No proposal here extends that minimum, accepts expired records or changes verification.
+
+\paragraph{Prior work.}
+Yang et al.\ studied synchronization at a common signature expiration, including a Poisson arrival calculation relative to average TTL-based load \cite{yang}. RFC 6781 Section 4.4.1 explains the peak and advises ending publication with at least one maximum zone TTL left \cite{practice}. NIST's 2026 deployment guide also discusses the expiration cap \cite{nist}. We take a full margin as the baseline. Smaller margins below are deliberate stress cases. A signing job that republishes the same signature does not start a new validity period.
+
+Recent research considers conditional DNSKEY revalidation to avoid retransmission \cite{reuse}. We hold the record and validation procedure fixed. Our question concerns repeated renewals, persistence of alignment and the inverse problem of meeting two service limits. The map below is a nondecreasing lift of a circle map. The setting of rotation numbers is classical \cite{rhodes}. We give elementary proofs without assuming continuity. We make no claim to have discovered cache synchronization.
+
+\section{Model and observables}
+Time is measured in integer ticks, one second in the experiments. A new signature is available at times $kR$ for $k\ge0$ and expires at $E_k=kR+V$. Thus $V$ measures remaining validity on publication, excluding inception backdating. All time parameters are integers. Assume $R,T\ge1$, $V\ge R$. The integer $T$ is the effective TTL ceiling excluding expiration. The latest signature is served at a publication boundary. One accepted signature determines the lifetime. Caches fetch fresh authoritative copies, have no evictions, prefetch, retries, stale answers, shared upstream cache or transfer delay, and have immediate demand on expiry. We relax the last condition in Section~\ref{waits}.
+
+The next refill after time $t$ is
+\[
+ F(t)=\min(t+T,\lfloor t/R\rfloor R+V).
+\]
+A \emph{strict clip} occurs when the second term is smaller. Equality leaves the ordinary TTL progression unchanged. Seed one independent cache at each $s=0,\ldots,T-1$. The mean interval $\mu$ is the long-run elapsed time per refill for one cache. The peak $P$ is the limsup of the number of caches fetching in a single tick. We count cache requests, not end users or packets. This is a normalized phase experiment. It does not infer starting phases from DNS observations.
+
+Write $g=\gcd(R,T)$ and $D=R+T-V$. A positive $D$ is the shortfall from a full TTL at the nominal replacement instant. With $D=1$ the last available tick still has a full TTL.
+
+\section{From expiration to a recurring cohort}
+\begin{lemma}\label{mean}
+All seeds have the same mean interval, given by
+\[
+ \mu=\min\left(T,\min_{1\le i\le R/g}
+ \frac{R}{i}\left\lfloor\frac{V+(i-1)T}{R}\right\rfloor\right).
+\]
+\end{lemma}
+\begin{proof}
+Extend $F$ to integer times. It is nondecreasing and commutes with addition of $R$. Each orbit eventually repeats modulo $R$ with a fixed time displacement per cycle. Bracketing a second start by translates of the first by multiples of $R$ bounds their separation for all iterates. The limits thus exist and coincide.
+
+Start at $V$ and put $q_i=\lfloor(V+(i-1)T)/R\rfloor$. Since $F^{i-1}(V)\le V+(i-1)T$, we have $F^i(V)\le V+q_iR$. Iterating this bound in blocks gives $\mu\le q_iR/i$. At the first $i$ with $q_iR<iT$ all previous steps were unshortened, so equality holds in the iterate bound and the orbit repeats translated by $q_iR$. If no such $i$ occurs in $R/g$ steps, the ordinary progression repeats modulo $R$ and $\mu=T$.
+\end{proof}
+
+\begin{theorem}[Peak from modular distances]\label{peak}
+For $V\ge\max(R,T)$ the following rule is exact.
+\begin{enumerate}
+\item If $D\le g$, then $\mu=T$ and $P=\max(1,D)$.
+\item If $D>g$, let $c_j=(-jR)\bmod T$ be the least nonnegative residue and put
+\[
+ q=\min\{j\ge1:0<c_j<D\},\qquad
+ d=\min(\{T\}\cup\{c_j:1\le j<q\}).
+\]
+Then $n=(qR+c_q)/T$ is integral, $\mu=qR/n$ and $P=d$.
+\end{enumerate}
+The second branch scans at most $T/g-1$ residues with constant auxiliary storage.
+\end{theorem}
+\begin{proof}
+If $D\le1$ there is no strict clip. Otherwise put $h=D-1$. In publication $k$ the strict starting ticks are the $h$ consecutive ticks ending at $(k+1)R-1$. Until its first clip a seed follows its ordinary progression. Thus the seeds first clipped in $k$ are precisely the newly covered residues modulo $T$ of this interval. All ticks in it are nonnegative. After a fixed rotation of the seed labels the intervals are
+\[
+ I_k=[kR,kR+h)\pmod T.
+\]
+All intervals count integer points. A seed first hit in $k$ next fetches at $E_k$.
+
+\paragraph{No return to strict clipping.}
+When $1<D\le g$, the $T/g$ intervals in one sweep are disjoint because their distinct starts are spaced by $g$ in circular order. In original coordinates each expiration is congruent to $-D$ modulo $g$, outside the strict starting classes $-h,\ldots,-1$. It continues at spacing $T$. The $T/g$ expiration residues modulo $T$ are distinct. Each gains $h$ seeds alongside one unaltered seed. This gives $P=h+1$.
+
+\paragraph{First return.}
+When $D>g$, the intervals cover every seed within one sweep. The sequence $c_j$ runs through all positive multiples of $g$ below $T$ before returning to zero, so $q$ exists. From $V$, a first strict return after $i$ steps in publication $j$ requires
+\[
+ 0<iT-jR<D.
+\]
+Indeed the preceding time $V+(i-1)T$ must be in publication $j$ and its ordinary successor must exceed $E_j$. Conversely this inequality places the preceding time there since $D\le R$. As $D\le T$, a given $j$ admits at most one such $i$, namely $\lceil jR/T\rceil$ when the residue is positive and below $D$. These candidate times are ordered by $j$ and cannot tie across distinct publications. The first return is therefore at $E_q$ after $n$ steps. Translation gives subsequent returns $q$ publications apart.
+
+\paragraph{Which seeds meet?}
+Two seeds first caught in publications congruent modulo $q$ eventually share an expiration and then coincide forever. If two trajectories ever coincide, their future strict clips coincide, so their first-hit indices agree modulo $q$. After all transients, the peak is the largest mass assigned to one congruence class.
+
+Let $a_k$ count newly covered residues of $I_k$. Translating back by $kR$ fixes the interval at $[0,h)$ while the excluded intervals start at $-jR$ for $1\le j\le k$. This family only grows, hence $a_k$ is nonincreasing. Class zero has greatest mass, $\sum_{m\ge0}a_{mq}$.
+
+\paragraph{Counting class zero.}
+For $q=1$ all seeds merge. Otherwise set $c=c_q$. Group the intervals by rounds, writing $k=mq+j$ with $0\le j<q$. In round $m$ each initial interval shifts left by $mc$ on the circle. Since $1\le c\le h$, successive copies leave no gaps. On the integer line with periodic copies, the nearest initial start strictly to the left of zero is $-d$, with $d>h$.
+
+Class zero wins $[0,h)$ immediately. It also wins $[{-d+h},0)$ as it sweeps left. Starts at or left of $-d$ never reach these points, and positive starts cannot reach them before the zero start, which acts first in each round. Conversely in round $m\ge1$ any newly reached point of the zero interval below $-d+h$ lies in $[-d-(m-1)c,-d+h)$, already swept by the neighbor through round $m-1$ because $d>c$. Periodic copies give the same comparison. The winning interval has length $d$.
+\end{proof}
+
+\paragraph{When even a fresh signature is shorter than the TTL.}
+For $R\le V<T$ every request clips. Put $u=\lfloor V/R\rfloor$. An initial fetch in publication $k$ leads to $E_k,E_{k+u},\ldots$. Groups of $uR$ consecutive initial seeds contribute $R$ to each class and the tail fills classes in order. Hence $\mu=uR$ and
+\[
+ P=R\lfloor T/(uR)\rfloor+\min(R,T\bmod (uR)).
+\]
+This case needs its own rule because a single ordinary TTL step could skip several publications before the first return calculation even begins.
+
+\section{Inverting the schedule}
+For a required interval $0<m\le T$ and integer peak budget $1\le B\le T$, suppose a planner wants the least $V\ge\max(R,T)$ with $\mu\ge m$ and $P\le B$. Define
+\[
+ L_m=\max_{1\le i\le R/g}\left(R\lceil im/R\rceil-(i-1)T\right).
+\]
+If $B=T$ put $L_B=0$. Otherwise set $L_B=R+T-b$, where $b=B$ for $B<g$. For $g\le B<T$, $b$ is the \emph{first} positive $c_j$ at most $B$ in time order.
+
+\begin{corollary}
+The least admissible remaining validity is $\max(R,T,L_m,L_B)$.
+\end{corollary}
+\begin{proof}
+Clearing the floor in each inequality of Lemma~\ref{mean} yields $V\ge L_m$. If $B<g$, a recurrent peak is at least $g$, so only $D\le B$ can pass. For $g\le B<T$ all nonrecurrent cases pass. In the recurrent branch some residue at most $B$ must precede $q$. If $D>b$, the first qualifying residue for $q$ occurs no later than the index of $b$. If $D\le b$, all earlier residues exceed $B$, and $b$ itself fails the strict test defining $q$. Thus the peak passes exactly when $D\le b$. Taking the maximum imposes both bounds.
+\end{proof}
+
+This is a diagnostic for an existing TTL and replacement interval. Extending signature validity changes how long old signed data may remain usable. An operator can instead evaluate earlier replacement or shorter TTLs, recomputing the fleet model when its phase distribution changes. A full margin avoids clipping regardless of initial phases. It cannot disperse a group already synchronized by another process.
+
+\section{What survives imperfect timing?}\label{waits}
+Keep $E_k=kR+V$ fixed but delay each publication to $kR+u_k$ with $0\le u_k\le A<R$ and $u_0=0$. Require $V\ge R+A$ so coverage is continuous. After a cache entry expires, let the next request wait any integer $w\in[0,J]$, varying by cache and event.
+
+\begin{theorem}[Successive expiration windows]\label{lock}
+Suppose $R<T\le V$. For every allowed schedule and wait sequence, every cache eventually clips strictly in every successive publication if and only if
+\[
+ V+J<2R.
+\]
+In this regime each cache eventually fetches once in each $[E_k,E_k+J]$ and its long-run mean interval is $R$. With $N$ caches the busiest tick in each such late window holds at least $\lceil N/(J+1)\rceil$ fetches.
+\end{theorem}
+\begin{proof}
+Write $x=t-kR\ge0$ for a request served from publication $k$. At each unshortened step, $x\le V-T$. The next request is at most $kR+V+J<(k+2)R$. If still in publication $k$ its phase increases by $T+w$. If in $k+1$ its phase increases by $T-R+w$. Either way it increases by at least $T-R>0$. Hence at most $\lfloor(V-T)/(T-R)\rfloor+1$ consecutive unshortened steps precede the first strict clip.
+
+After a strict clip the next request is at $E_k+w$, at or after publication $k+1$ and before $k+2$. Its phase $V-R+w$ exceeds $V-T$. Induction proves the window claim. A bounded offset from an arithmetic progression gives the mean, and counting ticks gives the peak bound. Conversely, choose punctual publication and constant wait $J$. If $V+J\ge2R$, every strict clip skips at least the next publication, contradicting the stated property.
+\end{proof}
+
+The converse concerns this universal property only. Other patterns can still produce bursts. In particular the theorem does not model clock error, changing expiration times or resolver prefetch.
+
+\subsection{Equal mean, unequal peak}
+Take $T=ma$, $R=(m-1)a$, $V=2R-a$ with integers $m\ge4$ and $a\ge1$. With punctual publication and zero wait, Theorem~\ref{lock} gives $P=T$ and $\mu=R$. Now keep all $T$ original seeds but impose a local cap $C=R$. The phase after a refill is $\min(x,R-a)$ for $0\le x<R$, and all resulting phases are fixed. The first $a$ phases initially have two seeds each. At the other end, the $a$ phases from $R-a$ through $R-1$ merge at $R-a$. These sets are disjoint. Thus the mean stays $R$ but the peak falls to $\max(2,a)$.
+
+This comparison is fragile. For $a\ge2$ a constant one-tick wait with $C=R$ makes the phase update $\min(x,R-a)+1<R$. It reaches the same fixed point $R-a+1$ from every start, restoring full synchronization. A short test may end well before convergence.
+
+\paragraph{A cap that excludes expiration clipping.}
+A common cap $1\le C\le\min(T,V-R-A)$ always fits because the latest tick before the next publication is at most $(k+1)R+A-1$. This is a conservative full-margin rule. With zero waits and the original seeds the peak is then $\lceil T/C\rceil$ by counting residues. Arbitrary waits can still align requests independently of signatures. A shorter local cap also increases routine query volume.
+
+\section{Historical and cryptographic inputs}
+\subsection{A control from the signed root}
+We sampled the final archived version of the root file on each UTC day from January 16 through February 12, 2021 in Tony Finch's saveroot archive \cite{archive}. The input manifest pins all 28 commits, file identifiers and digests of the selected apex text. We reconstructed canonical signed records under RFC 4034 \cite{records}. The historical KSK-2017 digest reproduced in RFC 9718 \cite{anchor} anchors the DNSKEY check. Each DNSKEY set supplied the zone key for the other three signature checks. All 112 RSA/SHA-256 occurrences verified locally with 88 distinct pairs of covered type and inception. We used commit timestamps as sample times and checked validity there. These times cannot establish first publication or what a resolver saw.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Apex type & TTL (s)& Validity (s)& Minimum slack (s)\\
+\midrule
+DNSKEY &172,800&1,814,400&779,214\\
+NS &518,400&1,126,800&581,212\\
+NSEC &86,400&1,126,800&1,013,212\\
+SOA &86,400&1,126,800&1,013,212\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The three TTL fields agreed per sample. No signature shortened that ceiling at observation. The four DNSKEY inception times are ten days apart, consistent with the contemporary practice statement \cite{slots}. Sparse observations cannot exclude clipping between samples. NSEC contributes timing and signature checks only. We do not simulate negative caching. The following compressed calendars are independent stress designs.
+
+\subsection{What changes with a larger signature?}
+We generated five fresh keys each for RSA-2048/SHA-256 and ML-DSA-44 using Python cryptography 50.0.0. For each we signed and verified a 66-byte canonical input for the synthetic A record \texttt{example.invalid.} pointing to \texttt{192.0.2.1}. The TTL is 3,600 seconds and validity is 7,020 seconds. Algorithm 18 is listed by IANA with optional status \cite{registry}. We use the December 21, 2026 draft's pure ML-DSA-44 encoding with empty context \cite{draft}. This local fixture tests signing and lengths, not interoperability between resolvers.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Algorithm & DNSKEY RDATA & Signature & RRSIG & A plus RRSIG\\
+\midrule
+RSA-2048 (8) &264&256&318&349\\
+ML-DSA-44 (18) &1,316&2,420&2,482&2,513\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each key gave the same length within its group. The uncompressed A record costs 31 bytes and the signature record adds 62 bytes beyond the signature. We exclude header, question, EDNS, transport, retries and key retrieval. For 3,600 simultaneous responses carrying exactly one such pair, the modeled record budgets are 1,256,400 and 9,046,800 bytes. At 60 responses the latter budget is 150,780 bytes. The byte multiplier does not cause the synchronization. The forecast is conditional on supplying all those answers, with no name compression or response truncation.
+
+
+\section{Sensitivity and replay}
+At $T=3600$ we varied the interval at a fixed shortfall $D=120$. Table~\ref{margins} also gives the least $V$ for $\mu\ge3599$ and $P\le120$. This is a joint constraint on the peak and the mean, not an expected traffic target. For $R=3540$, increasing $V$ from 7,079 to 7,080 changes the peak from 3,600 to 60 and the interval from 3,540 to 3,600. The boundary depends on exact integer phases. A one-second operating margin there would be a poor substitute for delay tolerance.
+
+\begin{table}[ht]
+\centering
+\caption{Idealized staggered fleet. The final column solves a separate inverse problem.}\label{margins}
+\begin{tabular}{rrrrr}
+\toprule
+$R$ & $V$ at $D=120$ & $\mu$ (s) & $P$ & Least $V$ for both targets\\
+\midrule
+3,540 & 7,020 & 3,540 & 3,600 & 7,080\\
+3,600 & 7,080 & 3,600 & 120 & 7,080\\
+3,660 & 7,140 & 3,599 & 120 & 7,140\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We then fixed $R=3540$, $V=7020$ and the original 3,600 seeds. We simulated 121 periods and counted requests in $[90R,120R)$. The first publication was punctual. Later delays were zero or discrete uniform on $[0,60]$, shared by all caches. Waits were constant zero, constant one, or discrete uniform from zero through 15, 59, 120 or 600 seconds. Each stochastic scenario used seeds zero through four, each deterministic one a single run. A pseudorandom stream supplies the publication delays first and then the waits in cache order. Changed trajectory lengths can shift subsequent draws. We report ranges, not paired estimates, confidence intervals or deployment frequencies.
+
+\begin{table}[ht]
+\centering
+\caption{Selected simulated maxima over one and sixty consecutive seconds. All 156 runs are included in the data. A range in the wait or publication column denotes a uniform input.}\label{stress}
+\begin{tabular}{rrrrr}
+\toprule
+Local cap (s)& Wait (s)& Publication delay (s)& One second& Sixty seconds\\
+\midrule
+3,600 &0 &0 &3,600&3,600\\
+3,540 &0 &0 &60&120\\
+3,420 &0 &0 &2&120\\
+3,540 &1 &0 &178&237\\
+3,600 &0--59 &0--60 &85--91&3,600\\
+3,540 &0--59 &0--60 &81--86&3,526--3,550\\
+3,420 &0--59 &0--60 &8--10&97--106\\
+3,600 &0--120 &0--60 &13--18&333--466\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first two rows each have 108,000 requests. The conservative 3,420-second cap raises that number to 111,780. In the fourth row the finite peak of 178 can be misleading because the eventual peak is 3,600. Under waits through 59 seconds, $V+59=7079<2R$. Theorem~\ref{lock} explains why the minute peak survives with the original ceiling despite the far smaller one-second peak. The 120-second experiment crosses the theorem's boundary. Its results give an example of dispersion, not a general guarantee.
+
+\section{Checks and operational interpretation}
+An independent simulator tracks countdowns for all seeds until the vector repeats at a publication boundary. It matched both the interval and peak for 36,000 triples with $1\le R,T\le40$ and $R\le V\le R+T+1$. A separate search over admissible lifetimes checked 16,698 joint design targets. A graph calculation removed transient vertices from 58,498 punctual-publication wait graphs to check the successive-window condition. Another 1,184 paired replays checked the local cap comparison. An independent implementation selected publications by binary search and counted ordered arrivals. It matched all 156 totals and both peak windows. These are implementation checks of the model.
+
+For a migration review, first compare the time of last service of each signature with its expiration and the largest applicable TTL, including distribution delays. With ample margin this particular clipping mechanism does not operate. With compressed margins measure refill phases and waits at the aggregation point that will actually serve responses. Compare more than one window length. Replay the intended calendar and record layout before allocating capacity. A deterministic local cap alone may simply delay the burst.
+
+The archive covers a single historical zone. The benchmark uses no resolver traffic. Multiple signatures, variable expiration offsets, delegation changes, request coalescing, rate controls and transport feedback can all change the observed process. The formulas cannot establish how often the stressed regime occurs. A useful next measurement would compare aggregate refill histograms with publication timestamps and remaining lifetimes, without retaining client identities or queried names.
+
+\paragraph{Reproduction.}
+The companion \texttt{dns-cohorts} directory contains the exact solver, reference implementations, input manifest, scenario tables and source. Run \texttt{bash test.sh} for the mathematical checks and \texttt{REPLAY=1 SIGN=1 bash test.sh} to regenerate event counts and local signing lengths. Supply the optional pinned snapshot directory for historical signature verification. No test sends DNS queries.
+
+\clearpage
+\begingroup\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
