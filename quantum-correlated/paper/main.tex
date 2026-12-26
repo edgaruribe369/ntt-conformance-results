@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\definecolor{ink}{rgb}{.01,.23,.4}
+\definecolor{oxide}{rgb}{.68,.22,.045}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={Coherence after Correlated Quantum Erasures},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{Coherence after Correlated Quantum Erasures}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\begin{document}
+\maketitle
+\begin{abstract}
+A qubit is distributed over sites subject to an arbitrary joint erasure
+law. The surviving sites are known at readout. We maximize the logical
+off-diagonal amplitude that a decoder can preserve while restoring
+one designated basis state exactly. We prove that simultaneous lower
+guarantees on the squared amplitudes have closure equal to the
+Lov\'asz theta body of the disjointness graph of survivor sets.
+A finite construction uses square-root probabilities of a discretized
+Gaussian with a sparse precision matrix. For connected survivor sets
+on a tree, a single excitation on qubit sites dominates every encoding
+coordinatewise after its site weights are chosen appropriately.
+For uniformly surviving adjacent pairs on a ring, qubit sites reach
+the unrestricted supremum on every even ring and fall strictly short
+on every odd ring of length at least five. On five sites a
+fourteen-level encoding certifiably exceeds the entire weighted
+single-excitation family. We give a graph bound for relaxing the
+anchor constraint and reproducible finite calculations.
+\end{abstract}
+
+\section{The same survival rate can hide a different limit}
+Consider five sites. Two survive. A memory designer is told that
+each site will survive with probability $2/5$. There is one missing
+detail. Are all ten pairs possible, or only five neighboring pairs
+on a ring? For the coherence task studied here the first law, uniform
+over all pairs, has optimum $\sqrt{2/5}\simeq.63246$. For the uniform
+ring law the supremum is $5^{-1/4}\simeq.66874$. Even knowing the
+exact number of survivors and every site's marginal probability
+does not determine the answer.
+
+The task arises when a reference is stored mainly in a known state,
+with a small amplitude in a second state. A later interference test
+needs the cross term. A decoder preserving the first state perfectly
+may preserve a useful fraction of that cross term even if it cannot
+reconstruct the whole qubit. Section~\ref{sec:five} specifies a
+measurement for a concrete code. We consider classically correlated,
+heralded erasures. The sites that arrive are otherwise noiseless.
+
+\paragraph{Relation to previous work.}
+Our starting observable and the independent-loss analysis are from
+\cite{memory}. Quantum secret sharing \cite{gottesman00} studies
+which sets recover an entire state. Burst correction
+\cite{fan26} has a different worst-case requirement. Ahmed and
+Smith \cite{ahmed} bound average entanglement extraction on
+uniformly chosen subsets. Alhejji et al.\ \cite{alhejji26} use a
+disjointness graph and the Lov\'asz number to constrain probabilistic
+perfect recovery. Graph orthogonality and theta bodies are well
+established in quantum information \cite{lovasz79,csw,bharti}.
+
+A particularly close preprint is Tripodo's December 23 manuscript
+\cite{tripodo26}. It states a theta-body closure theorem for the
+probabilities of heralded exact recovery and studies finite attainment
+for weighted pentagons. Those probabilities concern a success flag
+on which every input must be transmitted perfectly. Here the decoder
+always produces an output and preserves one designated state.
+For example, in a two-site vacuum and equal single-excitation code,
+either lone site preserves amplitude $1/\sqrt2$. Its channel sends
+the logical one to the equal mixture of zero and one. A successful
+perfect recovery map would have to send zero to a positive multiple
+of zero while sending that mixture to a multiple of one, impossible
+by positivity. Hence the heralded success probability on that site
+is zero. Equality of graph regions after optimization and closure
+does not imply equality for individual codes.
+
+Our proof uses neither the recovery-region assertion nor the
+localization construction of \cite{tripodo26}. We combine coherent
+thermal-state amplitudes \cite{coherent06}, local conditional
+dependence in Gaussian models \cite{rue09}, and an orthogonal
+excitation built from a linear score. The distinctions are the
+observable, the finite construction, and the restrictions from
+the dimensions of the physical sites. We do not claim priority
+for the graph parameter, general Gibbs encodings or the odd-cycle
+spectrum.
+
+\input{graph}
+\input{trees}
+\input{odd}
+\input{rankone}
+\input{five}
+\input{numerical}
+\input{penalty}
+\input{checks}
+
+\clearpage
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,150 @@
+\section{A graph formula for a distributed reference}\label{sec:graph}
+There are $n$ sites with finite Hilbert spaces and $m\ge1$ nonempty
+survivor sets $S_i\subseteq[n]$. Their probabilities $p_i>0$ are
+independent of the input and sum to one. An extra probability of
+complete loss simply multiplies the conditional answer by the chance
+of nonempty survival. The encoder learns no pattern. The receiver
+knows the set and may use its sites jointly.
+
+An isometry sends the two ordered basis states of one qubit to
+orthogonal unit vectors $u,v$. Call $u$ the anchor. On $S_i$ write
+\[
+ \rho_i=\tr_{S_i^c}|u\rangle\langle u|,\qquad
+ X_i=\tr_{S_i^c}|u\rangle\langle v|,\qquad
+ P_i=\operatorname{supp}\rho_i,\quad Q_i=I-P_i .
+\]
+Here support denotes an orthogonal projector. Our observable is
+\[
+ \eta_i=\|X_i Q_i\|_1,\qquad
+ H(p)=\sup_{u,v,\,\text{finite site dimensions}}\sum_i p_i\eta_i .
+\]
+Use $H_2$ if every site is a qubit. The trace norm is the sum of
+singular values. The right restriction matters. Two opposite-phase
+cat states $(|0^n\rangle\pm|1^n\rangle)/\sqrt2$ have $\|X_i\|_1=1$
+yet $\eta_i=0$ on every proper nonempty set.
+
+\paragraph{Operational meaning.}
+Since $X_i=P_i X_i$, trace norm duality gives
+\begin{equation}\label{eq:local}
+ \eta_i=\max_{A_i=Q_iA_iP_i,\ \|A_i\|\le1}
+ \operatorname{Re}\langle v,(A_i\otimes I)u\rangle .
+\end{equation}
+The undecorated norm here is the operator norm. This is the largest
+output $01$ amplitude on the input matrix unit $|0\rangle\langle1|$
+among decoders sending the anchor to $|0\rangle$ exactly.
+Indeed a decoder isometry must send the support of $\rho_i$ into
+$|0\rangle\otimes E$ by purity, so $P_i X_i P_i$ cannot
+contribute to $01$ and the remainder is bounded by duality.
+Conversely map the left and right singular vectors of $P_i X_i Q_i$
+for nonzero singular values to $|0\rangle|j\rangle$ and $|1\rangle|j\rangle$,
+extending the embeddings within their sectors, and discard the auxiliary label.
+This realizes the norm. Earlier work \cite{memory} also identifies
+the optimized mean amplitude as the multiplier of the ideal first-order
+response in a weakly entangled channel simulation experiment.
+
+Let $D$ be the disjointness graph on the masks, with $i\sim j$
+exactly when $S_i\cap S_j=\varnothing$. Use the real theta body
+convention
+\[
+ \mathrm{TH}(D)=\{(h_i^2)_i:\ \|a\|=\|r_i\|=1,\ h_i=a^\top r_i\ge0,\
+ r_i^\top r_j=0\ (i\sim j)\}.
+\]
+It suffices to use $m+1$ real dimensions by the Gram representation.
+Complex vectors give the same body by choosing phases and then taking
+real parts of inner products. The body is compact and downward closed.
+To decrease one overlap, mix its unit vector with a fresh orthogonal
+direction and leave the handle $a$ unchanged.
+
+\begin{theorem}[Coherence region]\label{th:graph}
+The closure of the downward hull of the simultaneous vectors
+$(\eta_i^2)_i$ over finite site dimensions equals $\mathrm{TH}(D)$.
+For any such representation and $0<\varepsilon<1$
+one finite encoder gives $\eta_i\ge(1-\varepsilon)h_i$ for every $i$.
+In particular,
+\begin{equation}\label{eq:opt}
+ H(p)=\max_{q\in\mathrm{TH}(D)}\sum_i p_i\sqrt{q_i}
+ =\sqrt{\max_{G\succeq0,\ G_{ii}=1,\ G_{ij}=0\ (i\sim j)}
+              p^\top Gp}.
+\end{equation}
+\end{theorem}
+
+The downward hull records simultaneous lower guarantees. Actual values
+can obey extra requirements, such as monotonicity under inclusion of
+survivor sets by discarding sites. The program on the right is a
+semidefinite program with a linear objective before the square root.
+
+\paragraph{Upper bound.}
+Take maximizing contractions in \eqref{eq:local}, extend by identities
+and put $e_i=A_i u$. For disjoint masks $e_j$ still belongs to
+the range of $P_i$ on $S_i$, whereas $e_i$ lies in $Q_i$. Hence
+$e_i\perp e_j$. Use phases so $\langle v,e_i\rangle=\eta_i$, and
+pad each vector separately to unit norm in a fresh coordinate.
+With handle $v$ this gives the upper inclusion. Every handle gives
+a weighted sum of nonnegative overlaps at most $\|\sum p_i r_i\|$.
+Conversely align the handle with the sum when nonzero and flip any
+negative overlaps to make the objective at least the norm. Squaring
+and optimizing gives the Gram objective.
+
+\subsection{From sparse precision matrices to local operations}\label{sec:local}
+Let $G_{ij}=r_i^\top r_j$ and $h_i=a^\top r_i$. Then
+$G-hh^\top\succeq0$ by projecting away the handle. In particular
+for $A=G+\delta I$ with $\delta>0$,
+\[
+ h^\top A^{-1}h\le1 ,
+\]
+by conjugating $hh^\top\preceq A$ with $A^{-1/2}$.
+Assume $h\ne0$ since the zero target is trivial.
+
+Use a symmetric finite alphabet of distinct real numbers with at
+least two letters. On strings $z$ of length $m$ put probabilities
+$\pi(z)$ proportional to $\exp(-z^\top A z/2)$. At site $s$ store
+a register for each mask containing $s$. Write $|[z]\rangle$ for the
+product basis string storing $z_i$ at every site of $S_i$. The
+strings are orthonormal since each mask is nonempty. Repeating
+basis labels inside a superposition is an isometry on the label
+space and does not require copying an unknown quantum state.
+Use the codewords
+\[
+ u=\sum_z\sqrt{\pi(z)}|[z]\rangle,\qquad
+ v=\sum_z\frac{h^\top z}{\sigma_h}\sqrt{\pi(z)}|[z]\rangle,\qquad
+ \sigma_h^2=\mathbb E_\pi(h^\top Z)^2.
+\]
+Symmetry and positive masses give orthonormality.
+
+For each $i$, condition on all coordinates except $i$. The conditional
+probabilities of a letter $x$ are proportional to
+\[
+ \exp\left[-A_{ii}x^2/2-x\sum_{j\ne i}G_{ij}z_j\right].
+\]
+Every control appearing in this formula can be read coherently on
+$S_i$, because a nonzero off-diagonal entry requires intersection.
+Choose one shared register per such neighbor and leave it unchanged.
+All copies of $z_i$ are on $S_i$. For each control block let
+$|g\rangle$ have amplitudes given by square roots of these conditional
+probabilities in the repeated-letter basis. Let $|f\rangle$ have the
+same amplitudes multiplied by $(x-\mu)/s$, where $\mu,s$ are the
+conditional mean and standard deviation. The vectors are orthonormal.
+Use $|f\rangle\langle g|$ on those registers, controlled by the shared
+labels and extended by zero off the repeated-letter subspace.
+
+The resulting contraction $T_i$ satisfies $T_i^\dagger u=0$ exactly,
+since for each fixed remaining string the input on the target is $g$.
+Thus $T_i^\dagger P_i=0$ by Schmidt decomposition. Compressing on the
+right by $P_i$ leaves its action on $u$ unchanged. In the overlap with
+$v$ all terms independent of the target letter vanish. Consequently
+\begin{equation}\label{eq:sd}
+ \eta_i\ \ge\ \langle v,T_i u\rangle
+   = h_i\,\frac{\mathbb E_\pi\operatorname{sd}(Z_i\mid Z_{-i})}{\sigma_h}.
+\end{equation}
+No neighbor register is measured. The formula holds also for a general
+symmetric mass function with these local conditionals and a nonconstant
+linear score, omitting zero-mass fibers and taking a zero operation on
+fibers of zero variance.
+
+For a continuous Gaussian with precision $A$ the numerator in the
+ratio is $(1+\delta)^{-1/2}$ and its denominator is at most one.
+The next estimate makes this intuition finite and keeps the exact
+kernel constraint throughout.
+
+\input{grid}
+This proves Theorem~\ref{th:graph}. \hfill$\square$

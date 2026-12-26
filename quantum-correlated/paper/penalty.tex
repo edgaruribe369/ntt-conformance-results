@@ -1,0 +1,75 @@
+\section{Stability when the anchor constraint is relaxed}\label{sec:penalty}
+A tiny admixture of full-rank noise can change a support projection.
+To isolate the effect of relaxing the test, allow any contractions
+$T_i$ on the surviving sites, extended by identities. Write
+\[
+ m_i=|\langle v,T_i u\rangle|,\quad
+ \delta_i=\|T_i^\dagger u\|^2,\quad
+ H_\lambda(p)=\sup_{u,v,T_i}\sum_i p_i(m_i-\lambda\delta_i).
+\]
+Here the supremum allows arbitrary finite site dimensions.
+At zero leakage $T_i^\dagger P_i=0$, and compression on the right
+recovers \eqref{eq:local}. This is the penalized quantity of
+\cite{memory} for a flagged erasure channel after optimizing the
+encoding. A contraction on the direct sum may be pinched into its
+pattern blocks since off-diagonal blocks only increase the penalty.
+
+\begin{theorem}[Exact penalty from a graph coloring]\label{th:penalty}
+Suppose real vectors $b_i$ satisfy $b_i^\top b_j=-1$ on disjoint
+masks and $\|b_i\|^2\le K$. Then $H_\lambda(p)=H(p)$ for every
+$\lambda\ge K/2$. In particular $K=k-1$ suffices for any proper
+$k$-coloring of the disjointness graph.
+\end{theorem}
+\begin{proof}
+Choose phases giving nonnegative overlaps. Write $w_i=T_i u$,
+$z_i=T_i^\dagger u$. On disjoint masks commutation gives
+$\langle w_i,w_j\rangle=\langle z_j,z_i\rangle$. Thus the vectors
+\[
+ w_i\oplus(\overline{z_i}\otimes b_i)
+\]
+are exactly orthogonal on disjoint masks and have squared norms at
+most $1+K\delta_i$. Divide each by $\sqrt{1+K\delta_i}$, pad
+separately to unit length and use $v\oplus0$ as handle. Then
+$x_i=m_i/\sqrt{1+K\delta_i}$ satisfies $(x_i^2)_i\in\mathrm{TH}(D)$.
+Since $x_i\le1$,
+$m_i\le x_i+(K/2)\delta_i$. Sum and apply Theorem~\ref{th:graph}.
+The other direction uses zero leakage. For a coloring with labels $l$
+use $\sqrt{k}(e_l-\mathbf1/k)$, the centered simplex.
+\end{proof}
+
+The vector condition is the scaled strict vector coloring condition
+\cite{karger}. A universal choice uses one color for each site and
+assigns each mask any one of its sites. For the five cyclic pairs the disjointness graph is itself a
+five-cycle. In disjointness-cycle order use vectors of length
+$\sqrt{\sec(\pi/5)}$ with successive angle $4\pi/5$ to get
+$K=\sec(\pi/5)$. More generally for cyclic pairs assign each mask
+the centered normalized incidence vector
+$\sqrt n\,(\mathbf1_{S_i}/2-\mathbf1/n)$, giving $K=n/2-1$.
+
+\paragraph{A sharp calculation for disjoint masks.}
+For $m\ge2$ disjoint equiprobable masks put
+$a=m^{-1}\sum_i\delta_i$. Since the off-diagonal inner products
+have moduli bounded by $\sqrt{\delta_i\delta_j}$, Cauchy--Schwarz gives
+\[
+ (m^{-1}\textstyle\sum_i m_i)^2
+ \le m^{-2}\|\textstyle\sum_i w_i\|^2
+ \le m^{-1}+(1-m^{-1})a .
+\]
+This bound is attained for each $a\in[0,1]$. Use one four-level site
+per mask and pad all others. Let $g_\pm=(|2^m\rangle\pm|3^m\rangle)/\sqrt2$
+and let $W$ be the uniform single excitation above $0^m$. Set
+\[
+ u=\sqrt{1-a}|0^m\rangle+\sqrt a\,g_+,\quad
+ T_i=|1\rangle\langle0|+|2\rangle\langle2|-|3\rangle\langle3|
+\]
+on the selected sites. Choose $v$ as the normalized mean of $T_i u$,
+proportional to $\sqrt{(1-a)/m}\,W+\sqrt a\,g_-$. This is orthogonal
+to $u$, and each leakage is $a$. Hence
+\[
+ H_\lambda(p)=\max_{0\le a\le1}
+ \left\{\sqrt{1/m+(1-1/m)a}-\lambda a\right\}.
+\]
+Differentiation at zero and concavity give the least exact penalty
+$(m-1)/(2\sqrt m)$. The general coloring threshold can therefore
+be loose. This calculation describes a softened mathematical
+constraint. It does not model every physical source of noise.

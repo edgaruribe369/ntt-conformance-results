@@ -1,0 +1,109 @@
+\section{A finite code on five sites}\label{sec:five}
+Suppose that exactly two neighboring sites survive, each of the five
+edges with probability $1/5$. Every single-excitation code of
+Section~\ref{sec:tree} has mean at most $\sqrt{2/5}$ by concavity,
+since every site lies in two edges. We exhibit a strictly larger
+value using fourteen levels at each site. This comparison is against
+that code family. Theorem~\ref{th:odd} leaves open whether some other
+five-qubit construction reaches the value of this example.
+
+\subsection{An integer transfer matrix}
+Index the edges by $i=0,\ldots,4$ cyclically. Choose letters
+$z_i\in\{0,1,2,3\}$, set
+\[
+ B=\begin{pmatrix}
+ 0&1&26&100\\
+ 1&20&61&26\\
+ 26&61&20&1\\
+ 100&26&1&0
+ \end{pmatrix},\quad
+ w(z)=\prod_{i=0}^4 B_{z_i,z_{i+1}},\quad
+ d(z)=2\sum_i z_i-15.
+\]
+At vertex $i$ place $(z_{i-1},z_i)$. The labels $00,33$ have
+zero weight, leaving fourteen local basis states. With
+$Z=\sum w(z)$ and $D_2=\sum w(z)d(z)^2$, use
+\[
+ u=\sum_{w(z)>0}\sqrt{w(z)/Z}|[z]\rangle,\qquad
+ v=\sum_{w(z)>0} d(z)\sqrt{w(z)/D_2}|[z]\rangle .
+\]
+Reflection of all letters about $3/2$ makes the score odd, so the
+states are orthonormal. The entries are a designed example selected
+by numerical exploration of symmetric neighbor weights. The check
+below is independent of how the matrix was found.
+
+\paragraph{Exact reduction.}
+Take edge zero. Its complement sees every label except $z_0$.
+The two surviving sites see $a=z_4$, $b=z_1$ and both copies of
+$k=z_0$. Given the other labels, $k$ has weights
+$B_{a,k}B_{k,b}$. For each $(a,b)$ of positive mass let $g_{ab}$
+be the unit vector of square-root conditional probabilities in the
+basis $|(a,k),(k,b)\rangle$ and let $f_{ab}$ be its centered,
+standardized excitation as in Section~\ref{sec:local}.
+Each feasible conditional law has at least two positive entries.
+
+The complement's orthogonal labels remove cross terms between
+different conditioning strings. For each $(a,b)$ block the anchor
+support is the line $g_{ab}$. The tail in each string is a linear
+combination of $g_{ab},f_{ab}$, with $f_{ab}$ coefficient proportional
+to twice the conditional standard deviation. Restricting on the
+right removes the $g_{ab}$ term. All remaining multiples of
+$|g_{ab}\rangle\langle f_{ab}|$ within that block have the same
+sign. Thus the local witness gives equality. More explicitly, for
+$y=(z_1,\ldots,z_4)$ put $M_j(y)=\sum_k w(k,y)k^j$, $j=0,1,2$,
+using $k^0=1$. By cyclic symmetry every edge has the same value
+\begin{equation}\label{eq:certificate}
+ \eta_i=\frac{2\sum_y \sqrt{M_0(y)M_2(y)-M_1(y)^2}}{\sqrt{ZD_2}} .
+\end{equation}
+There are 572 positive strings and 178 nonempty fibers for edge zero.
+Summation gives $Z=9\,355\,588\,000$ and $D_2=21\,605\,136\,800$.
+For each integer radicand $r$ bound its square root from below by
+$\lfloor\sqrt{10^{24}r}\rfloor/10^{12}$ and from above by the next
+grid point. Use opposite rounding directions on the denominator.
+The integer calculations in \texttt{certificates.py} yield
+\[
+ .63468254<\eta_i<.63468255,\qquad
+ \sqrt{2/5}=.63245553\ldots,\qquad 5^{-1/4}=.66874030\ldots .
+\]
+This improves the single-excitation amplitude by about $.35\%$
+relative. The much larger unrestricted supremum does not specify
+a small encoder attaining it.
+
+\subsection{Observable and matched marginal comparison}
+Let $T$ be the sum of $|f_{ab}\rangle\langle g_{ab}|$ over the
+observed edge's blocks. Encode the two logical states
+$(|0\rangle\pm|1\rangle)/\sqrt2$ in separate trials. Measure
+$T+T^\dagger$ on that edge, assigning zero on unused subspaces.
+The difference of the two expectations divided by two is
+$\eta_i$, since the anchor is killed by $T^\dagger$ and
+$\langle v,Tu\rangle=\eta_i$. This prescription cancels the two
+diagonal contributions. It requires phase control, a joint measurement
+on the surviving sites and independently verified calibration.
+
+Every law below gives each site survival probability $2/5$.
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Law & Best weighted single excitation & Unrestricted supremum\\
+\midrule
+All five or none & $2/5$ & $2/5$\\
+Uniform among all ten pairs & $\sqrt{2/5}$ & $\sqrt{2/5}$\\
+Uniform among the five cycle edges & $\sqrt{2/5}$ & $5^{-1/4}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row follows from full and empty survival. The second
+follows from the fixed-size disjointness bound \cite{memory}.
+For a direct check, let $M$ be the $5$ by $10$ site-pair incidence
+matrix. The adjacency matrix of disjoint pairs is
+$J+I-M^\top M$, with $J$ all ones. Since $MM^\top=3I+J$, the
+adjacency has constant eigenvalue $3$ on constants and minimum
+eigenvalue $-2$ on their orthogonal complement. Its trace pairing
+with a feasible Gram matrix in \eqref{eq:opt} is zero. If the
+objective before taking the square root is $b$, the matrix has
+trace $10b$ on constants and $10-10b$ elsewhere. Hence
+$0\ge30b-2(10-10b)$, giving $b\le2/5$.
+
+The two pair laws even agree on the exact survivor count. Their
+difference comes solely from which pairs can occur. The integer
+example already separates them at finite local dimension.
