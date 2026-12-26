@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage[left=1in,right=1in,top=.95in,bottom=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{When the Collection Clock Moves\\\large Certifying Low-Reserve Duration in Quantum Key Distribution}
+\author{Edgar Uribe}
+\date{December 25, 2026}
+\hypersetup{pdftitle={When the Collection Clock Moves: Certifying Low-Reserve Duration in Quantum Key Distribution},pdfauthor={Edgar Uribe}}
+\begin{document}
+\maketitle
+\begin{abstract}
+An operator keeps a subset of inventory reports and later loses one collection batch and one additional report. How long could stock have remained continuously below a reserve floor? We give exact algorithms for the worst compatible duration and the smallest archive certifying a chosen limit, both for fixed batch boundaries and for a batch with unknown alignment. Optimal archive sizes can agree while the cost of repairing an earlier selection grows without bound. On six scenarios drawn from two railway quantum key distribution rate histories, allowing every alignment of a five-minute batch cost zero to two additional reports at a common duration target. Retaining a specified fixed-clock optimum and adding reports required nine to 56 additions. Interval count inequalities and separate replays verify the minima. The source rates are measured. The stocks and erasures are modeled, and none of the durations is an observed service outage.
+\end{abstract}
+
+\section{A question for the operator}
+Suppose an archive chosen for batches starting at midnight and every five minutes thereafter must also work when a collector starts two minutes later. A lost batch then removes different combinations of reports. The retention budget might still be adequate, even though the chosen reports cease to support the guarantee. We study the information that survives this change with no access to key values.
+
+ITU-T Y.3827 addresses measurement of quantum key distribution (QKD) network quality of service \cite{itu}. Y.3833, section 8.2.4, relates residual inventory to throughput as an indication of how long stored keys can support service \cite{reserve}. With constant positive throughput $v$, a desired reserve time $\tau$ corresponds to a threshold $q=v\tau$ in consistent units. Our question looks backward. We bound the longest uninterrupted time below $q$, including periods between observations. A low reserve can occur while all applications are still served.
+
+ETSI GS QKD 014 defines a stored-key count deliverable to a particular application entity \cite{status}. Integer keys, batched arrivals, expiration and withdrawals can cause jumps. Our continuous model requires an independently justified change limit, for example for a rate-limited fluid accounting balance. Applying it to raw counts with unbounded jumps would invalidate the guarantee. A trace passing a sample-to-sample slope test does not establish a physical bound between readings.
+
+\paragraph{Scope relative to earlier work.}
+Weiss et al.\ study stochastic key depletion \cite{mcmc}. Here no probability law governs supply or missing reports. Our earlier sampling study \cite{prior} bounds peak-to-trough decline on a discrete grid. A flat low balance has zero decline yet may remain low for the entire horizon. We instead ask for a duration guarantee on a continuum after correlated losses. The lower envelope below is a standard Lipschitz extension \cite{mcshane}. Monitoring partial signals \cite{temporal} and interval demand covering \cite{interval} also have established theories. Our contribution is the combination of a duration objective with mixed losses, the explicit recurrences for archive design, and the separation between selection and repair under uncertain batch alignment.
+
+\section{The exact duration given surviving reports}
+Consider $X:[0,H]\to[0,C]$ with $|X(s)-X(t)|\le V|s-t|$, $V>0$, and $0<q\le C$. Reports $(t_i,x_i)$ have exact times and values, are mutually consistent with this bound and are ordered by time. Neither endpoint value is assumed known unless retained and surviving. A spell is a connected component of $\{t:X(t)<q\}$, measured by its length. A single touch at $q$ ends one spell and can begin another. If this convention is operationally inappropriate, the objective must change.
+
+\begin{lemma}
+For any surviving set $S$, retain only its reports with $x_i\ge q$ for the following computation. For each, put
+\[
+ L_i=\max(0,t_i-(x_i-q)/V),\quad
+ R_i=\min(H,t_i+(x_i-q)/V).
+\]
+Both endpoint lists are nondecreasing. The largest possible spell equals the largest uncovered length between these closed intervals, including both edges of the horizon.
+\end{lemma}
+\begin{proof}
+Every consistent history is pointwise at least
+\[
+ X_*(t)=\max\big(\{0\}\cup\{x_i-V|t-t_i|:i\in S\}\big).
+\]
+The maximum has the same Lipschitz bound, lies in $[0,C]$ and interpolates each report by consistency. Its safe set is precisely the indicated union. Every other history has a subset of its low times, so no longer component is possible. The endpoint order follows from $|x_j-x_i|\le V(t_j-t_i)$ for $j>i$, then clipping. Reports below $q$ remain in the interpolant but cannot add safe times.
+\end{proof}
+
+Henceforth indices refer to eligible intervals only. Deleting reports can only enlarge the maximum. Supply a duration limit $D\ge0$. For a fixed selection we require every allowed loss to leave maximum spell at most $D$. The same guarantee must hold without knowing which reports will disappear. The archive can be designed after seeing the input. The auditor uses only surviving values and the horizon, with no inference from the choice of indices.
+
+\paragraph{A prefix test.}
+For each processed prefix, let $P$ be the smallest attainable last surviving right endpoint, using zero when none survive. Just before the next candidate with start $L$, test $L-P\le D$. At the end test $H-P\le D$. These tests are necessary because the loss attaining $P$ extends to the full list, even if it also deletes future reports. No future interval can start earlier than $L$. They are sufficient because any long uncovered gap ends at a surviving start or at $H$, and its previous right endpoint is at least the corresponding $P$. In particular the maximum of all tested differences and zero is the exact worst duration. This argument permits skipped candidates, ties, empty selections and singleton intervals. An empty archive gives duration $H$.
+
+\section{Two loss models and minimum archives}
+\subsection{Known collection batches}
+Reports form consecutively ordered batches. Up to $a$ whole batches and up to $b$ additional individual reports can vanish together. Let $P_{h,j}$ be the prefix endpoint above for budgets $0\le h\le a$, $0\le j\le b$, initialized to zero. At a new batch keep this array frozen. Let $s$ be the number chosen so far in that batch and $z_0,z_1,\ldots$ their right endpoints, newest first.
+\begin{theorem}
+For $s>0$ the updated prefix endpoints are
+\[
+ Q_{h,j}=\min\left\{
+ \begin{cases}P_{h-1,j}&h>0\\+\infty&h=0,\end{cases}
+ \quad
+ \begin{cases} z_j&j<s\\ P_{h,j-s}&j\ge s.\end{cases}
+ \right\}.
+\]
+For $s=0$ take $Q=P$. One scan evaluates the exact worst duration in $O(n(a+1)(b+1))$ operations for $n$ eligible reports.
+\end{theorem}
+\begin{proof}
+Deleting the batch gives the first term. Otherwise, if $j<s$, the latest remaining right endpoint is minimized by deleting the newest $j$ choices here. Every earlier endpoint is no larger, so losses elsewhere cannot improve that value. If $j\ge s$, removing all $s$ choices and applying the remaining allowance to the previous prefix is at least as effective as leaving any choice in this batch. Each branch is attainable. This proves the recurrence even for a partially processed batch. Test with $Q_{a,b}$ before each next report and freeze $Q$ at batch end. Only $b+1$ recent entries of $z$ are needed. The code can use $z_0$ in place of infinity as the second term never exceeds it.
+\end{proof}
+
+For optimization branch at every report into skip and keep, charging one for keep. Discard a state failing the prefix test before branching. Combine paths with the same $(P,z)$, truncating $z$ as above, by retaining a cheapest one. At batch boundaries forget $z$ and retain $Q$. A cheaper or equally cheap array with every coordinate at least as large dominates a second array, since all future updates and feasibility tests are monotone. At the end minimize cost over passing states and trace back. Every branch removed either fails necessarily or has a substitute of no greater cost for every continuation. This proves exactness. For fixed budgets the state count is polynomial, bounded per layer by $(n+2)^{(a+2)(b+1)}$ including padding. This loose bound does not predict practical runtime. The implementation compares pairs for dominance.
+
+\paragraph{Why local choices can fail.}
+Take $H=40$, $D=12$, $a=b=1$ and six intervals in order
+\[
+ [0,14]_A,\ [2,28]_B,\ [4,30]_B,\ [6,32]_C,\ [8,34]_C,\ [24,40]_C .
+\]
+They are realized at their midpoints with $V=1$ and margins equal to half their lengths. To secure the first 12 units, a minimum local choice using the latest representative per batch picks indices $0,2,4$ (zero-based). The final gap still fails. Deleting $B$ and one $C$ requires at least two late $C$ reports, and deleting $C$ and one $B$ requires both $B$ reports. The first report ends at 14 and cannot help reach 28. Thus the local choice needs two additions. Indices $1,2,3,4$ suffice from the outset. The tests enumerate all subsets.
+
+\subsection{Unknown batch alignment}
+Now at most one batch may be lost, together with up to $b$ other reports. Batches have width $W>0$ and arbitrary common phase. Any possible deleted batch is $[s,s+W)$, and every such interval is a batch for some phase. This equivalence uses one batch. Multiple batches sharing a phase would couple their positions.
+
+\begin{theorem}
+Let $G_j$ be the worst prefix endpoint under one movable blackout and $j$ additional deletions. When selecting a report at $t$, let $E_j$ be the $(j+1)$st newest selected right endpoint at times $\le t-W$, or zero if missing. Then
+\[
+ G'_0=E_0,\qquad G'_j=\min(E_j,G_{j-1})\quad(1\le j\le b).
+\]
+Skipping a report leaves $G$ unchanged. Worst duration takes $O(n(b+1))$ operations.
+\end{theorem}
+\begin{proof}
+A blackout containing $t$ cannot contain a time $\le t-W$. On a finite prefix it can swallow all times in $(t-W,t]$ by starting just to the right of $t-W$. After the remaining $j$ deletions the best possible reduction is therefore $E_j$. If the newest report vanishes individually, the old prefix allows one blackout and $j-1$ deletions. A loss leaving the newest report cannot yield a smaller endpoint. These cases exhaust the possibilities. A pointer to the first time greater than $t-W$ advances at most $n$ times and gives all $E_j$ by indexing.
+\end{proof}
+
+For selection keep $G$, the latest $b+1$ retired right endpoints (zero padded), and the selected indices still in $(t-W,t]$. At each new time retire newly expired indices, newest first ahead of the older retired endpoints. Use the prefix test and both choices as above. With identical recent indices, larger retired and $G$ coordinates at no greater cost permit the same dominance argument. Required reports remove the skip option. By induction these states suffice to reproduce all updates and the minimum final cost. If at most $m$ candidates fit a width-$W$ half-open interval, there are at most $2^m(n+1)^{2(b+1)}$ states at one layer. This algorithm can be expensive for dense sampling. The fast duration test alone needs no such enumeration.
+
+\section{Why advance selection and later repair differ}
+\begin{theorem}
+For every positive integer $k$ there is a trace where the minimum archive sizes for known and unknown phase are both $3k$, but a specific known-phase optimum requires $k$ additional reports when it must be preserved.
+\end{theorem}
+\begin{proof}
+Use $H=100k$, $D=41$, $W=10$, $b=1$, $V=1$, $q=1$ and stock 41 at every sample. In block $i=0,\ldots,k-1$ use times $100i$ plus $39,41,50,60$. Each safe radius is 40. If every block has a survivor, adjacent gaps are at most $120-79=41$, with initial and final gaps at most 20 and 21. If any block has none, the gap is at least 99 even at an edge. Indeed the preceding block reaches at most the missing block's start and the following block starts covering no earlier than 99 units into it.
+
+Two or fewer selections in a block can be erased by a batch and one individual loss. With bins starting at multiples of ten, choosing $41,50,60$ in every block gives three distinct bins. But a shifted batch starting at 41 erases the first two, and deleting 60 empties that block. Retaining those choices requires adding 39 in \emph{every} block. By contrast $39,50,60$ have successive spacings at least ten, so no width-ten half-open batch can erase two of them. This triple is sufficient for every phase, proving both minima and the repair cost.
+\end{proof}
+This is a statement about a specified optimum. An archive optimal for every alignment is also a fixed-alignment optimum whenever the minimum sizes coincide. Repair by adding original reports requires those reports to remain available.
+
+\section{Independent lower bounds for an archive}
+For the comparison below, either two individual records may vanish or one batch and one individual may vanish. Feasibility of a proposed archive only gives an upper bound on the minimum size. We derive a second way of proving that a smaller archive cannot work.
+
+For $0\le x<H-D$, consider all eligible reports satisfying
+\[
+ R_i>x,\qquad L_i\le x+D .
+\]
+They form an index interval $[i,j)$ by endpoint order. If none survives, the last safe reach at or before $x$ and the next possible safe start strictly after $x+D$ leave a gap longer than $D$. This applies also at $x=0$ or when there is no later survivor. Conversely a gap longer than $D$ yields such an $x$ at its left boundary, either zero or a right endpoint. These finitely many tests suffice. The strict and weak inequalities differ intentionally.
+
+At least three supporters must be chosen, since either loss model can erase any two. For mixed batch and individual losses, at least two selected supporters must remain after trimming the first or last batch from the interval. For unknown phase the left trim covers times $[t_i,t_i+W)$ and the right trim covers $(t_{j-1}-W,t_{j-1}]$ on the finite list. Dropping the other blackout constraints gives a relaxation.
+
+Write $N_j$ for the number selected among the first $j$ candidates. A quota $c$ on $[i,j)$ means $N_j\ge N_i+c$. Add a directed edge $i\to j$ of weight $c$ and edges between successive indices with forward weight zero and reverse weight $-1$. Every path from zero to $n$ yields a valid lower bound on $N_n$ by summation. Repeatedly propagating improvements computes the largest such bound whenever the system is feasible. All indices are reachable and labels are bounded by their indices. An excess proves infeasibility. No integer program is needed to check these inequalities.
+
+For a blackout deleting an interior part of a supporter interval, let $u,v$ count the chosen reports on the remaining left and right pieces. Then $u+v\ge2$ implies $u\ge p$ or $v\ge3-p$ for $p=1,2$. Taking a branch for each disjunction restores interval quotas. A lower bound valid on every branch is valid for the original problem. These checks certify the examples below. We do not assume that endpoint trims alone always suffice.
+
+\paragraph{Checking repairs.}
+Given a locked archive, choose a supporter interval and a possible blackout. If $r<2$ locked supporters lie outside that blackout, at least $2-r$ new supporters are needed there. Take the smallest index interval containing all usable, unlocked candidates and assign it weight $2-r$. This relaxation can include unusable indices but remains necessary. Weights on disjoint intervals add. The best packing ending by $j$ has value
+\[
+ B_j=\max\big(\{B_{j-1}\}\cup\{B_i+w: [i,j)\text{ has weight }w\}\big),\quad B_0=0,
+\]
+because a last chosen interval excludes all earlier ones overlapping it. An independently feasible addition list of size $B_n$ proves the minimum. The packing need not be exact for arbitrary inputs.
+
+\section{Replay on railway rate histories}
+We use the COW and T12 files from the public railway testbed deposit \cite{weissdata,weiss}. The 16,555 and 11,050 native readings span January 24 to February 13, 2023 UTC. They record normalized rates. They contain neither the inventory trajectory nor a telemetry-loss log. We reuse the stock transformation in \cite{prior} over each complete horizon. In integer accounting units let $s_i$ be the floor of 1,000 times the normalized rate and set
+\[
+ X_0=C=1{,}200{,}000,\quad
+ X_{i+1}=\min(C,\max(0,X_i+(t_{i+1}-t_i)(s_i-950))).
+\]
+Times are in seconds. All $s_i$ lie in $[0,1900]$, so linear interpolation is consistent with $V=950$. We use this recurrence only to generate report values. The later auditor knows the slope bound, horizon and retained reports, without access to the rate inputs or even the initial level unless reported. A unit of duration in the code is $1/950$ second. Thresholds are 10, 50 and 80 percent of capacity. The thresholds, slope, five-minute batches, processing rules and erasures are scenarios. They are not estimates of the railway's operating policy.
+
+\begin{table}[ht]
+\centering
+\caption{Worst compatible low spells in seconds using all readings before loss. Values are rounded for display. UTC and movable each allow one five-minute batch loss and one extra record loss.}
+\label{tab:full}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Series & Floor (\%) & No loss & Two records & UTC & Movable\\
+\midrule
+COW &10&127.37&497.32&497.32&661.19\\
+COW &50&5984.49&6549.22&6549.22&6549.22\\
+COW &80&13486.26&13755.62&13904.15&13965.62\\
+T12 &10&0&0&0&0\\
+T12 &50&0&0&74.61&219.75\\
+T12 &80&249.35&695.33&832.51&977.64\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The T12 half-capacity row illustrates why the loss model matters even before compressing the records. Losing two arbitrary reports leaves no possible spell. One fixed batch plus one extra loss permits 74.61 seconds. Allowing the batch to move permits 219.75 seconds. In the T12 80 percent row every modeled sample is above the threshold, yet the elapsed time between samples permits a spell lasting 249.35 seconds without loss. Measured normalized rates alone cannot establish that any such spell happened.
+
+\begin{table}[ht]
+\centering
+\caption{Minimum retained reports at the same per-row target $D$, the exact movable value in Table~\ref{tab:full}. The premium is Movable minus UTC. Repair gives the minimum \emph{additional} reports when the supplied UTC selection is locked.}
+\label{tab:cost}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Series & Floor (\%) & Two records & UTC & Movable & Premium & Repair\\
+\midrule
+COW &10&1924&1926&1928&2&52\\
+COW &50&705&705&706&1&9\\
+COW &80&378&378&380&2&27\\
+T12 &10&2531&2531&2531&0&24\\
+T12 &50&3960&3966&3966&0&55\\
+T12 &80&3959&3965&3965&0&56\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A fair target and a tie effect.}
+For each row, take the best duration achievable with all reports under movable loss. This retrospective target holds the required guarantee constant across planners. It is not a service objective selected before seeing the trace. If a stricter requirement is necessary, even keeping all candidates fails in that model. A separate fixed-clock optimization at the equal or stricter UTC values of Table~\ref{tab:full} requires 2,030, 705 and 378 reports for COW and 2,531, 4,479 and 4,475 for T12. Comparing those numbers directly with the movable column of Table~\ref{tab:cost} would mix different deadlines.
+
+At the common targets the advance premium never exceeds two reports. On T12 the movable and UTC minima coincide in every row. Nevertheless the particular UTC plans, selected by the implementation's deterministic state ordering, require 24, 55 and 56 additions. The UTC optimizer processes skip before keep, keeps the first equal-cost representative per state and sorts by cost then decreasing sum of endpoint coordinates for dominance. The released index lists specify the choices exactly. Other tied choices can change repair costs drastically. In particular, all three T12 rows have UTC optima requiring zero additions.
+
+\paragraph{Phase sensitivity.}
+For phase $s$ seconds assign a timestamp $t$ to batch $\lfloor(t-s)/300\rfloor$. The partition is constant on each interval between consecutive timestamp residues modulo 300, excluding the left endpoint and including the right. Phases 300 and zero give the same partition. Exhaustive enumeration gives total widths of failing phases of 290, 260 and 260 seconds out of 300 for the three supplied COW UTC plans, and 270, 290 and 290 for T12. These lengths do not assign probabilities to clock changes. For T12 at 10 percent, the UTC plan permits up to 1,500.18 seconds after a shift, while another selection of the same size rules out a spell at every phase. All six supplied two-record plans exceed their targets at every phase under the mixed loss model.
+
+\paragraph{Checks independent of the optimizer.}
+All 24 selections, including the six tighter UTC cases, passed independent loss scans. Interval quotas alone match 23 cardinalities. For movable COW at 10 percent they yield 1,927. The following two extra tests use zero-based eligible indices, time ticks and the disjunction above:
+\[
+\begin{array}{rccc}
+x & \text{supporters} & \text{removed indices} & p\\
+1593397040 &[15296,15305)&[15297,15300)&1\\
+1592805570 &[15292,15299)&[15294,15297)&2
+\end{array}
+\]
+Each removed block starts a 300-second blackout at its first timestamp. Each of the four branch bounds is 1,928, attained by the supplied archive. Disjoint interval packing independently recovers all six repair counts. Separate programs also reproduce minimum sizes by processing entire batches or by comparing future blackout cutoffs. Small-instance tests compare 40,333 fixed-batch and 21,008 movable deadline decisions with exhaustive subset and erasure enumeration. The synthetic family was checked for $k=1,\ldots,20$ and 100.
+
+\section{Operational limits}
+If the collector's phase may change, reserve records for that uncertainty while the unabridged history still exists. If old selections are immutable, measure the cost of additions explicitly. This result concerns report counts. It does not estimate byte costs for different encodings, wall-clock downtime, key compromise or service availability. Records must be trustworthy and their times must share a reliable clock. Phase uncertainty changes grouping alone. Losses spanning several batches, clock errors, noisy stock values and a requirement for sustained recovery above the floor would each need a different model.
+
+The two histories and repeated thresholds constitute a case study, not independent trials across six networks. A direct operational evaluation would need actual report boundaries, an enforceable variation budget and an accounting definition for delivered, expired and reserved keys. The strongest general conclusion is the separation theorem. The small advance premium and the size of the repairs are properties of these inputs and choices.
+
+\begingroup
+\small\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
