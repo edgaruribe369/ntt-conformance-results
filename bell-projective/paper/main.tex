@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdfauthor={Edgar Uribe},pdftitle={Eight Rotations for Seven Bell Pairs: Projective Verification Beyond Stabilizer Measurements}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\proj}[1]{\ket{#1}\!\langle #1\rvert}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\D}{\mathcal D}
+\title{Eight Rotations for Seven Bell Pairs\\[3pt]\large Projective Verification Beyond Stabilizer Measurements}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a nonadaptive projective test on seven independent copies of a two-qubit state. For every fidelity cutoff $1/2\le f<1$ it has smaller worst false acceptance than any perfectly complete one-way test whose first measurement has effects in the stabilizer cone. Both laboratories measure before exchanging outcomes. The construction uses a five-bit binary phase map and eight skew Pauli rotations. The entire basis has maximally mixed one-site marginals. We certify an explicit tuning rule achieving more than $99.999\%$ of the maximum risk reduction within this one-parameter circuit. An ancilla-free implementation takes 48 two-qubit gates per laboratory with unrestricted connectivity. The advantage is an exact distinction between measurement classes. It decays as $16(1-f)^6/132651$ near unit fidelity, making hardware resolution challenging.
+\end{abstract}
+
+\section{A question left by the seven-pair exception}
+Suppose two laboratories each store one half of each of seven independently prepared Bell pairs. They have shared randomness and may compare classical outcomes. Can they beat all one-way tests with stabilizer effects on the first side while using only local orthonormal bases, with neither measurement depending on the other laboratory's result?
+
+Two earlier calculations \cite{prior,frames} left this question open near unit fidelity. A basis built from the real seven-qubit family of Lewis \cite{lewis} works up to a cutoff near $0.69608$. A different construction succeeds at every cutoff in $[1/2,1)$ but uses a generalized measurement. Its seed has at most 40 mutually orthogonal Pauli translates, far short of the 128 needed for a basis. This bound applies to that seed. We replace it by a curve whose orthogonality is imposed before optimizing the test.
+
+The construction has two independently useful features. First, a binary sign rule makes a continuous family of real rotations commute with the operators generating the basis from a single vector. Second, the chosen rotations cancel the entire one-site penalty and delay the two-site penalty to a higher order than the improvement on three sites. An exact certificate controls the resulting tradeoff over a continuum of cutoffs.
+
+\paragraph{Scope and prior art.}
+Hayashi studied joint local tests on multiple samples \cite{hayashi}. Zhu and Hayashi treated optimal projective verification with single-sample measurements \cite{zhu}. Collective protocols can also protect pairs for later use \cite{miguel}. Here all seven inputs count and may be consumed. At the endpoint $f=1/2$, the optimization of a seed reduces to maximizing concentratable entanglement \cite{ce}. We use the wheel and marginal obstruction of Huber, G\"uhne and Siewert \cite{hgs} and the enumerator framework of Rains and Scott \cite{rains,scott}.
+
+Graph-based equally entangled bases, local encoding and Pauli orbit measurements have extensive precedents \cite{gauss,tanaka,pimpel,pau,guh}. Binary Clifford transformations and cancellation of parity circuits are standard \cite{cliff,phase}. We make no priority claim for these methods. Our results are the explicit all-cutoff projective separation, a uniform tuning guarantee within the circuit, and a gate realization. We do not optimize across all bases or give a lower bound on gate count.
+
+\section{Model and a scalar comparison}
+Let $\ket{\Phi}=(\ket{00}+\ket{11})/\sqrt2$, $\Phi=\proj{\Phi}$ and $F=\tr(\Phi\rho)$. We test $\Phi^{\otimes7}$ against $\rho^{\otimes7}$ with $F\le f$. The fidelity convention is the overlap, without a square root. All devices are trusted and no additional shared entangled resource is supplied. Every test accepts the target with certainty. Risk is the supremum of acceptance on the alternative.
+
+Write $S(f)$ for the minimum risk of a one-way test with effect
+$\sum_i E_i\otimes B_i$ where $\sum_i E_i=I$, $0\le B_i\le I$, and $E_i$ is a positive sum of pure stabilizer projectors. These projectors are joint eigenspaces of seven independent commuting Pauli generators with specified signs. Finite shared randomization is included by refining labels. Bob's conditional binary decision is unrestricted. Our competing measurement uses a basis on each side, chosen with shared randomness, and accepts equal labels.
+
+For a unit seed $\psi$ write $\pi=\proj{\psi}$. Define the Pauli sectors and summed purities by
+\[
+ A_j=\sum_{\wt(P)=j}|\tr(P\pi)|^2,\qquad P_k=\sum_{|U|=k}\tr(\pi_U^2)
+\]
+using phase-free Hermitian words in $I,X,Y,Z$, with $\pi_U$ the reduction on $U$. Put
+\[
+ \lambda=(4f-1)/3,\quad c=(1-\lambda)/2,\quad r=\lambda/c,\quad
+ h=r+r^{-1}-1,\quad w=(\lambda c)^3(\lambda+c).
+\]
+Thus $h\ge1$ and $w>0$.
+\begin{lemma}\label{l:gap}
+If an orthonormal basis consists of Pauli translates of $\psi$ up to phases, its twirled agreement test has risk $W=\sum_{k=0}^7\lambda^kc^{7-k}P_k$, with
+\begin{equation}\label{eq:gap}
+ 8(W-S)/w=(4h^2+16h+11)A_1+(2h+5)A_2+A_3-3 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+We include the reduction from \cite{prior,frames} to make the benchmark precise. Independently on each pair apply conjugate local actions $\bar U\otimes U$. First choose a uniform Pauli, then a uniform cyclic permutation of the three Pauli axes by powers of $(I-i(X+Y+Z))/2$. The Pauli characters remove off-diagonal entries in the Bell basis and the cycle equalizes the nontarget diagonal. The resulting isotropic state is the target with channel $\D_F(R)=\lambda_F R+c_F\tr(R)I$ on Bob's side, using the definitions above at $F$.
+
+Alice measures the conjugate basis. Each label occurs with probability $1/128$. Bob's state conditional on a label is that label's projector passed through $\D_F^{\otimes7}$. By Pauli covariance every conditional agreement probability is the survival of $\psi$. Expansion on retained subsets gives the displayed sum at $f$. Alternatively the Pauli eigenbasis gives survival $2^{-7}\sum_j A_j\lambda_F^j$. Since $|\lambda_F|\le\lambda$ for $0\le F\le f$, the maximum is attained at $f$.
+
+For the converse evaluate any benchmark strategy at the isotropic alternative of fidelity $f$. Refine each first effect into positive multiples of conjugate stabilizer projectors, keeping Bob's decision. The same label probabilities hold as on the target. Bob must accept each corresponding pure state with certainty, so his effect dominates that state's projector. The worst risk is therefore at least the smallest stabilizer survival.
+
+For a stabilizer seed $2^{|U|}\tr(\pi_U^2)$ counts stabilizers supported in $U$, by expansion of its projector as the group average. At least three triples have nonuniform marginals \cite{hgs}. Indeed, a nonuniform pair spoils five triples. Otherwise, if at most two triples were bad, choose five sites meeting each bad triple in exactly two positions. Each excludes only nine of 21 choices. The supported subgroup on the five sites has size eight by complementary purity. Each internal four-set supports one nonidentity stabilizer by its complementary triple, and every internal triple is uniform. This leaves exactly two elements of odd weight. Impossible, since parity of weight is additive on commuting words and the odd fiber must be empty or have size four.
+
+Hence $P_3\ge38/8$ and dimension gives $P_1\ge7/2,P_2\ge21/4$. The wheel below has $(A_1,A_2,A_3)=(0,0,3)$ and a graph basis, attaining all three bounds. To see this and obtain \eqref{eq:gap}, use
+\[
+ P_k=2^{-k}\sum_{j\le k}\binom{7-j}{k-j}A_j=P_{7-k}.
+\]
+The first equality counts subsets containing a Pauli support and the second follows by Schmidt decomposition. Complementary terms give relative weights $h^2+h-1,h,1$ for $P_1,P_2,P_3$ after division by $w$. Subtract the wheel values and use $A_0=1$.
+\end{proof}
+
+\section{An orthogonal orbit from eight rotations}
+Read masks with bit zero least significant. Addition of masks means XOR, and dots denote binary inner products. Let $G$ be the adjacency matrix of a cycle on sites $0,\ldots,5$ with hub 6. Its row masks are $(98,69,74,84,104,81,63)$. Write
+\[
+ \ket g=128^{-1/2}\sum_{v=0}^{127}(-1)^{e(v)}\ket v ,
+\]
+where $e(v)$ counts edges inside the support of $v$. The vectors $Z^b\ket g$ form a basis by character orthogonality.
+
+Use binary maps $R:\F^5\to\F^7$ and $L:\F^5\to\F^5$ with columns
+\begin{equation}\label{eq:labels}
+ R=(3,12,17,36,68),\qquad L=(18,30,2,9,0).
+\end{equation}
+For each $a\in\{0,1,4,5\}$ define an isometry
+\[
+ J_a\ket j=i^{34\cdot Rj} Z^{a+Rj}\ket g .
+\]
+The five columns of $R$ and the two masks 1 and 4 are independent, so the four ranges are orthogonal and exhaustive. Together the $J_a$ form a Clifford map from five active bits and two spectator bits. In fact it uses a reversible binary map, a phase $i$ on a parity, Hadamards and the wheel controlled-$Z$ gates.
+
+On the five active qubits define
+\[
+ V_k\ket j=(-1)^{k\cdot Lj}\ket{j+k},\qquad
+ T_s\ket j=(-1)^{j\cdot Ls}\ket{j+s}.
+\]
+Comparing exponents shows $V_kT_s=T_sV_k$ for all $k,s$. Neither family is required to commute internally. Whenever $k\cdot Lk=1$, $V_k$ is real skew with square $-I$. Define
+\begin{equation}\label{eq:U}
+ U(t)=\prod_{\ell=1}^8
+ \frac{I+m_\ell t^{d_\ell}V_{k_\ell}}{\sqrt{1+m_\ell^2t^{2d_\ell}}},
+ \qquad z=t^2,\quad t\ge0 .
+\end{equation}
+The table is in matrix order, so factor eight acts first.
+\begin{center}
+\begin{tabular}{c|rrrrrrrr}
+$\ell$&1&2&3&4&5&6&7&8\\\hline
+$k_\ell$&10&11&15&24&27&31&6&12\\
+$d_\ell$&1&1&1&1&1&1&2&3\\
+$m_\ell$&$-1$&2&1&1&$-1$&2&$-8$&4
+\end{tabular}
+\end{center}
+Every listed mask satisfies the skew condition. All factors are orthogonal, and $U\ket s=T_s U\ket0$. Thus $\{J_aU\ket s\}_{a,s}$ is a basis of Pauli translates of $\psi=J_0U\ket0$ by Clifford conjugation. In particular implementation of the agreement test needs no conditional quantum operation.
+
+\begin{theorem}\label{t:adv}
+For each $1/2\le f<1$ choose
+\[
+ z_0=\frac6{136h+565}.
+\]
+The two conjugate projective measurements from \eqref{eq:U}, preceded by the independent pair twirls, achieve $W(f,z_0)<S(f)$. Their gain satisfies
+\[
+ S(f)-W(f,z_0)\sim\frac{16}{132651}(1-f)^6 \qquad(f\to1^-).
+\]
+Every basis vector has maximally mixed one-qubit marginals for every $t$.
+\end{theorem}
+\begin{proof}
+Remove the scalar denominators in \eqref{eq:U}. The fourth power of the resulting column norm is
+\[
+ N=(1+z)^8(1+4z)^4(1+64z^2)^2(1+16z^3)^2 .
+\]
+For the normalized seed put $B=NA_2$, $C=N(A_3-3)$. The exact integer expansion gives
+\begin{align*}
+ NA_1&=0,\qquad B=4352z^4+97344z^5+\cdots,\\
+ C&=-512z^3+2816z^4+229696z^5+\cdots .
+\end{align*}
+In particular at $t=0$ we obtain the wheel values used earlier. Zero sector one gives the marginal statement by the qubit Bloch expansion.
+
+Here are reproducible finite sums for the complete certificate. Start with $v_0=1$ and other coordinates zero. For each factor, in reverse order, add $m t^d(-1)^{k\cdot Lj}v_j$ to coordinate $j+k$ using a snapshot of the old vector. Interpret the resulting graph coefficients as $\beta_{Rj}=i^{34\cdot Rj}v_j$ and set all other graph coefficients to zero. For every pair of seven-bit masks $p,q$ with $|p\cup q|\le3$, accumulate in the row of that weight the polynomial
+\begin{equation}\label{eq:enum}
+ \left|\sum_b(-1)^{p\cdot b}\,\overline{\beta_{b+q+Gp}}\,\beta_b\right|^2.
+\end{equation}
+The summation index $b$ is a mask. Indeed $X^pZ^q$ shifts graph labels by $q+Gp$ with sign $(-1)^{p\cdot b}$ up to a common phase, since $e(y+p)=e(y)+e(p)+y\cdot Gp\bmod2$. Subtract three times row zero from row three. Odd powers vanish, leaving $N,0,B,C$ through degree 22 in $z$. These loops are given in \texttt{rotations.py}, the full rows in \texttt{sectors.txt}. A second computation uses explicit partial traces.
+
+Set $y=h-1\ge0$, $D=701+136y$ and define
+\[
+ n(x,y)=D^{22}N(6x/D),\quad
+ g(x,y)=-D^{22}\big[(7+2y)B(6x/D)+C(6x/D)\big].
+\]
+The gain at $z=6x/D$ is $wg/(8n)$. By the binomial theorem each row $p$ maps to $\sum_{i=0}^{22}p_i6^ix^iD^{22-i}$. At $x=1$ the coefficients of $g$ in degrees 0 through 19 are strictly positive and all higher coefficients vanish. This integer sign check proves the uniform advantage.
+
+For the asymptotic, $hz_0\to3/68$, $hc\to1$ and $w\sim c^3$. Thus $-[(2h+5)B+C]/z_0^3\to512-8704(3/68)=128$. Using $N\to1$ and $c=2(1-f)/3$ gives the claim.
+\end{proof}
+
+\paragraph{Design rationale.}
+The leading gain is governed by $512z^3-8704hz^4$. Its positive maximum occurs at $hz=3/68$, fixing the large-$h$ slope of $1/z_0$. The constant term handles moderate cutoffs. We obtained the rotation list by searching signed graph translations that matched low-order cancellations, followed by a search over factor order and correction rotations. The list is a witness. We do not infer that fewer rotations are impossible.
+
+
+\section{A uniform guarantee for the tuning rule}
+\begin{theorem}\label{t:tune}
+For fixed $f$ let $\Delta(z)=S(f)-W(f,z)$. There is a unique maximizer $z_*$ over $z\ge0$. It satisfies
+\[
+ \frac3{68h+283}<z_*<\frac3{68h+281},\qquad
+ \Delta(z_0)>\frac{99999}{100000}\Delta(z_*).
+\]
+The comparison is restricted to \eqref{eq:U}, including its fixed factor order and relative coefficients.
+\end{theorem}
+\begin{proof}
+Write $H=-7B-C$, $T=-2B$, so $8\Delta/w=(H+yT)/N$. The cubic and quartic coefficients of $H$ are $512,-33280$ and all subsequent coefficients are nonpositive. Since $B\ge0$, the gain is negative for $z\ge1/40$. It suffices to optimize on $(0,1/40)$. For $J=H,T$ define
+\[
+ E_J=(J'N-JN')/z^2 .
+\]
+Here the division is exact. The derivative of the gain has the sign of $E_H+yE_T$. We give the sign certificates below with zero padding to degree 41. For a row $p$ of allocated degree $m$ define
+\[
+ \mathcal B_{v,a,b}(p)_j=
+ \sum_{i=0}^{m-j} p_i v^i\binom{m-i}{j} a^{m-i-j} b^j .
+\]
+This is the coefficient of $s^j$ in $(a+bs)^m p(v/(a+bs))$. The following counts use ordinary integer sums, implemented in \texttt{choice.py}.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Coefficient row&negative&zero&positive\\\midrule
+$\mathcal B_{1,40,1}(z E_H')$&41&1&0\\
+$\mathcal B_{1,40,1}(z E_T')$&41&1&0\\
+$\mathcal B_{3,349,68}(E_H)+s\mathcal B_{3,349,68}(E_T)$&41&2&0\\
+$\mathcal B_{3,351,68}(E_H)+s\mathcal B_{3,351,68}(E_T)$&0&2&41\\\bottomrule
+\end{tabular}
+\end{center}
+All constant terms have the indicated nonzero sign. The first two rows, evaluated at $z=1/(40+s)$, show that $E_H'$ and $E_T'$ are negative as functions of $z$ on this interval. The last two rows, taking $s=y$, bracket the unique derivative zero. This proves the first assertion.
+
+A separate polynomial argument proves the ratio without root finding. Form the bivariate polynomial
+\[
+ Q(x,y)=100000g(1,y)n(x,y)-99999n(1,y)g(x,y).
+\]
+To show positivity for $x,y\ge0$, split $x$ into the intervals in the table. For each row substitute $x=(a+bu)/(c+du)$ and multiply by $(c+du)^{22}$. For each fixed power of $y$, a monomial $x^i$ then contributes
+\[
+ [u^j]\,(a+bu)^i(c+du)^{22-i}
+ =\sum_{k+l=j}\binom ik a^{i-k} b^k
+                 \binom{22-i}l c^{22-i-l}d^l ,
+\]
+where only valid indices enter. Counting the coefficients for $0\le j\le22$ and $y$ degrees 0 through 45 yields the following certificate (\texttt{direct.py}).
+\begin{center}
+\begin{tabular}{llrr}
+\toprule
+$x$ range & $(a,b,c,d)$ & positive & negative\\\midrule
+$[0,0.99]$&$(0,99,1,100)$&552&0\\
+$[0.99,1]$&$(99,1,100,1)$&552&0\\
+$[1,1.01]$&$(1,101,1,100)$&552&0\\
+$[1.01,100]$&$(101,100,100,1)$&552&0\\
+$[100,\infty)$&$(100,1,1,0)$&543&0\\\bottomrule
+\end{tabular}
+\end{center}
+Every constant coefficient is positive. Each finite joining endpoint is covered at $u=0$ in the next row. Hence $Q>0$ everywhere required. Divide by the two positive denominators and use $x=z_*D/6$.
+\end{proof}
+
+\section{Where the improvement matters}
+At $f=7/10$ we have $\lambda=3/5$, $c=1/5$, $r=3$, $h=7/3$ and $z_0=18/2647$. The stabilizer benchmark follows from the wheel's weight vector $(1,0,0,3,29,42,34,19)$ by summing $A_j f^{7-j}((1-f)/3)^j$. It equals $6586/78125=0.0843008$. Equation~\eqref{eq:gap} gives a reduction of about $6.87\times10^{-9}$. To avoid loss of significance we compute differences as rational numbers before displaying decimals.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rcrr}
+\toprule
+$f$&$z_0$&risk reduction&ratio to earlier perturbation\\\midrule
+$0.50$&$6/701$&$9.00963\times10^{-9}$&$3.087$\\
+$0.70$&$18/2647$&$6.86896\times10^{-9}$&$4.281$\\
+$0.90$&$78/28697$&$5.76626\times10^{-11}$&$24.740$\\
+$0.99$&$222/760643$&$1.12431\times10^{-16}$&$51.163$\\\bottomrule
+\end{tabular}
+\caption{Ideal risk reductions from $S(f)$, at the stated tuning. The ratios compare gains with the explicit perturbation in \cite[Theorem~2]{frames}, not total error rates.}
+\end{table}
+
+\paragraph{Comparing explicit choices.}
+The new gain exceeds twice the gain of the previous all-cutoff perturbation throughout the range. To check this precisely let $N',A',B',C'$ denote the earlier four homogeneous rows from \cite[Theorem~2]{frames}, here using primes for the earlier witness. Transform each by $\mathcal B_{1,128,128}$ with degree eight to obtain $m,a,b,c'$ in $y$. Form
+\[
+ e=-[(31+24y+4y^2)a+(7+2y)b+c'] .
+\]
+Then $g(1,y)m-2e\,n(1,y)$ has nonnegative coefficients and positive constant, proving the comparison after clearing denominators.
+
+The earlier real basis does much better at low cutoffs. Its gain at $f=1/2$ is $1/14823$ \cite{frames}. In units of $w/8$ its gain is $(108-54y-24y^2)/(183+52y)$. Thus the difference in favor of the present rule has the sign of
+\[
+ (183+52y)g(1,y)-(108-54y-24y^2)n(1,y).
+\]
+Coefficients 0 through 4 are negative and 5 through 24 positive. Descartes' rule of signs and the endpoint signs give one crossing. Exact evaluation brackets it at $0.69607425<f<0.69607426$ since $y$ increases continuously with $f$. Both comparisons are reproduced in \texttt{choice.py}. The threshold compares designated settings, not the best possible projective measurements.
+
+
+\section{A circuit on seven wires}
+We spell out an ideal implementation to distinguish a projective existence proof from a circuit prescription. The preparation matrix has columns $J_a U\ket s$. Bob applies its inverse and measures computationally. Alice applies the complex conjugate of Bob's circuit. The two laboratories use the same independent pair-twirl choices described in Lemma~\ref{l:gap}. The twirls precede the analyzers. Only the seven measured bits must be compared once the settings are shared.
+
+\paragraph{Five active wires.}
+For this paragraph number the active wires $1,\ldots,5$ in increasing bit order. Let $C_0$ be the following Clifford, listed in chronological order.
+\begin{enumerate}
+\item Apply CNOTs on
+$(5,3),(3,4),(4,2),(2,3)$, then $(3,5),(2,1),(5,2),(1,4)$.
+\item Apply $S^\dagger$ on every wire, where $S=\mathrm{diag}(1,i)$, then controlled-$Z$ on $(1,5),(2,4),(3,4)$.
+\item Apply Hadamards on $1,2,3,5$ and controlled-NOT from 5 to 4.
+\end{enumerate}
+The commutator matrix $L+L^T$ has row masks $(26,25,0,3,3)$ and binary rank two. Its radical is spanned by $11,15,24$. The operators for the two complementary directions $10,27$ anticommute. This suggests using three control wires and one target. Explicitly $C_0(iV_{k_\ell})C_0^\dagger$ in list order is
+\[
+ X_4,\quad Z_1,\quad Z_2,\quad Z_3,\quad Z_4,\quad
+ Z_1 Z_2 Z_4,\quad Z_2 Z_3 Y_4,\quad -Z_2 Z_3 Z_4.
+\]
+These eight finite identities can be checked starting with $iX^k Z^{L^Tk}$. Propagate the product in order. Hadamard exchanges $X,Z$, $S^\dagger$ sends $X$ to $-Y$ and fixes $Z$. Controlled-NOT copies $X$ forward and $Z$ backward, while controlled-$Z$ appends a $Z$ on the opposite wire for each $X$. This retains the minus sign of the last image.
+
+Each factor in \eqref{eq:U} equals $\exp(-i\theta_\ell iV_{k_\ell}/2)$, with $\theta_\ell=2\arctan(m_\ell t^{d_\ell})$. For the last three images, let $A$ be controlled-NOTs to wire 4 from 1 and 2, and $B$ those from 2 and 3. Their product of rotations, in matrix order, is
+\[
+ A R_Z(\theta_6) A B R_Y(\theta_7)R_Z(-\theta_8) B
+\]
+on target 4, since conjugation attaches the control parities to both $Y$ and $Z$. The shared control in $AB$ cancels. Thus $C_0$, the parity operations and $C_0^\dagger$ together use $12+6+12=30$ two-qubit gates.
+
+\paragraph{Embedding.}
+Now number all seven wires $0,\ldots,6$. Put the five active bits on $(1,3,4,5,6)$ and the spectator bits on $(0,2)$. To add the two parity coordinates of $R$, apply controlled-NOTs to 0 from 1 and 4 and to 2 from 3, 5 and 6. Apply phase gates $S$ on 1 and 5 and controlled-$Z$ between them. This supplies $i^{34\cdot Rj}$ by the binary XOR identity. Apply all Hadamards and the twelve wheel controlled-$Z$ gates. This adds $5+1+12=18$ two-qubit gates. The total of 48 per side assumes all-to-all connectivity and free input labeling. No ancilla is needed. Eight variable single-qubit rotations are in addition to the Clifford operations. Neither routing nor fault-tolerant approximation costs are counted.
+
+\section{Checks, caveats and open problems}
+The companion directory contains all coefficients, exact arithmetic tests and a generator for the two basis analyzers. The inputs are the masks, rotation list and cutoff, with no external datasets. Run \texttt{sh test.sh} with Python 3.10 or later and NumPy. The exact tests use only the Python standard library.
+
+\begin{enumerate}
+\item \texttt{rotations.py} computes the homogeneous sectors by graph-label shifts. Independently, \texttt{check.py} expands all $2^8$ choices in the eight factors and traces computational-basis vectors on all 64 subsets of size at most three. Signed coefficients are recovered by balanced integer radix $2^{96}$. Each unscaled amplitude has coefficient norm at most $\prod_\ell(1+|m_\ell|)<2^{13}$ in $\ell_1$. Each purity sums $2^{14}$ products of four amplitudes. Multiplying by at most $8\cdot35$ and applying binomial inversion through size three with absolute row sums below 58 leaves ample margin below half the radix, even after subtracting three norm terms. Thus distinct powers cannot carry into one another.
+\item \texttt{direct.py} checks all coefficient signs for the gain guarantee. The independent derivative bracket, earlier curves and crossing are checked by \texttt{choice.py}.
+\item \texttt{gates.py} emits the analyzer gates and final measurements in OpenQASM 2 syntax, excluding the random twirls. \texttt{simulate.py} parses the generated gate subset locally and compares the premeasurement unitary to the inverse of the algebraic basis for both sides at all four tabulated cutoffs. We use $R_Z(\theta)=\exp(-i\theta Z/2)$. A phase-gate convention differs by a global phase and gives the same projectors. The largest Frobenius residual was below $2\times10^{-14}$ in the reference run. This floating-point check addresses circuit conventions. It cannot resolve the smallest risk differences.
+\end{enumerate}
+
+The proof concerns iid emissions and perfect operations. The gain over the stabilizer benchmark tends to zero rapidly, so even small imperfections could dominate. No hardware experiment, fault-tolerance claim or minimality result follows. A useful next problem is to determine how much larger the separation can be for bases with a different orbit structure. A bound for all projective bases would address a different optimization from the one-parameter guarantee here.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
