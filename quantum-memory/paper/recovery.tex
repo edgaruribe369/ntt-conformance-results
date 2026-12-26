@@ -1,0 +1,169 @@
+\section{A sharp communication guarantee from two numbers}\label{sec:recovery}
+Let $N$ be a finite-dimensional memory, $u,v$ ordered orthonormal inputs,
+$P$ the support projection of $N(uu^*)$, $Q=I-P$, $C=N(uv^*)$.
+Use the two data
+\[
+ r=\|CQ\|_1,\qquad b=\operatorname{tr}(Q N(vv^*)).
+\]
+They concern the same pair. Let $\mathcal T_{r,b}$ denote
+\[
+ \begin{pmatrix}a&z\\w&d\end{pmatrix}\longmapsto
+ \begin{pmatrix}a+(1-b)d&rz\\rw&bd\end{pmatrix}.
+\]
+This familiar damping--dephasing channel has damping probability $1-b$
+and phase-flip probability $(1-r/\sqrt b)/2$ when $b>0$
+\cite{mele,siddhuDD}. The contribution here is its role as an extremal
+comparison channel for arbitrary memories.
+
+Here a block code for $m$ independent uses sends half of a maximally
+entangled state of dimension $L$ through an encoder, the memory tensor
+power and a decoder. Its fidelity is the final overlap with that state.
+Capacity is the supremum of rates $(\log_2 L)/m$ attainable asymptotically
+with fidelity tending to one, without side communication. We assume at
+least two input and output dimensions.
+\begin{theorem}[Comparison channel]\label{th:recovery}
+One has $0\le r^2\le b\le1$. Among channels with the prescribed pair
+statistics $(r,b)$, $\mathcal T_{r,b}$ minimizes the optimal entanglement
+transmission fidelity at each blocklength and logical dimension. It also
+minimizes unassisted quantum capacity. In particular these statistics
+alone guarantee positive unassisted capacity exactly when $b+r^2>1$.
+The sharp sufficient threshold based only on $r$ is $r>1/\sqrt2$.
+\end{theorem}
+\begin{proof}
+Positivity of the two-by-two block Choi matrix on the given input pair
+implies $C=PC$. Choose isometric embeddings $J_0,J_1$ of the ranges of
+$P,Q$ into one auxiliary space so that
+$\operatorname{tr}(J_0PCQJ_1^*)=r$, by mapping the left and right
+singular vectors of $CQ$ to the same orthonormal family and extending
+each separately. Use the isometry
+$W=|0\rangle\otimes J_0P+|1\rangle\otimes J_1Q$
+and trace out the auxiliary space. This decoder sends the first input's
+output to $|0\rangle\langle0|$, sends $C$ to
+$r|0\rangle\langle1|$ since $\operatorname{tr}C=0$, and sends the
+second input's output to a state of excited population $b$. Positivity
+of the decoded Choi corner gives $r^2\le b$. No decoder preserving the
+first state exactly can have larger $01$ amplitude on $C$. Indeed its
+Stinespring isometry maps the whole range of $P$ into
+$|0\rangle\otimes E$ by purity, so the $PCP$ term contributes zero and
+the remaining term contributes at most $\|CQ\|_1$ by trace duality.
+
+Encode in $u,v$, apply $N$ and decode as above. Averaging this logical
+channel with its conjugate by $Z=\operatorname{diag}(1,-1)$ on input
+and output gives $\mathcal T_{r,b}$ exactly. For any fixed encoding and
+decoding of $n$ uses, entanglement fidelity with the target maximally
+entangled state is linear in the intervening channel. Expanding the
+tensor product of the averages, some deterministic string of $Z$ choices
+does at least as well as the mean. The string is built into the code
+without a shared randomness resource. Thus $N$ matches or beats the
+optimal fidelity of $\mathcal T_{r,b}$, and hence its achievable rates.
+Equality in the comparison is attained by $\mathcal T_{r,b}$ itself on
+its standard pair. For larger fixed dimensions preprocess by projecting
+onto the pair and resetting the orthogonal sector to ground, and embed
+the qubit output isometrically. This neither changes the pair statistics
+nor permits better codes than for $\mathcal T_{r,b}$.
+
+For completeness the following is the known damping--dephasing
+boundary \cite{mele,siddhuDD}. Write $H$ for Shannon entropy in bits and $h_2$ for binary entropy. With diagonal input $(1-t,t)$ the
+coherent information of $\mathcal T_{r,b}$ is
+\[
+ h_2(bt) - H\big((1-b)t,e_+,e_-\big),
+ \quad e_\pm=\tfrac12\big[1-(1-b)t\pm
+ \sqrt{(1-(1+b)t)^2+4r^2 t(1-t)}\big],
+\]
+by diagonalizing the joint reference and output for the canonical
+purification. Since $e_-=(b-r^2)t+O(t^2)$ this equals
+$(b+r^2-1)t\log_2(1/t)+O(t)$, positive for small enough $t$ when
+$b+r^2>1$. The quantum coding theorem \cite{devetak} then implies positive capacity.
+When $b+r^2\le1$ an isometry to two output qubits and an environment is
+\begin{align*}
+ |0\rangle&\mapsto |00\rangle |0\rangle,\\
+ |1\rangle&\mapsto r(|10\rangle+|01\rangle)|0\rangle+
+ \sqrt{b-r^2}|11\rangle|1\rangle+
+ \sqrt{1-b-r^2}|00\rangle|2\rangle.
+\end{align*}
+Both qubit marginals implement $\mathcal T_{r,b}$, so the channel is
+antidegradable and has zero unassisted capacity by no-cloning \cite{bennett}. Finally $b\ge r^2$
+gives the one-number threshold, attained at $b=r^2$ by amplitude
+damping.
+\end{proof}
+
+\paragraph{Relation to a support criterion.}
+The sufficient direction also follows from the kernel criterion in
+Singh and Datta \cite[Theorem~3.2]{singh}, related to the singularity
+analysis of Siddhu \cite{singular}. Indeed, if $P_E$ supports the
+environment marginal of the dilated anchor $U$, then
+$r^2\le\|(I\otimes P_E)V\|^2$ by the trace-dual expression for $r$,
+since all tested vectors $(T\otimes I)U$ lie in that sector and
+have norm at most one. The environment's weight outside its anchor
+support is thus at most $1-r^2$. When $b+r^2>1$ the receiver's
+outside weight exceeds it. The comparison theorem additionally gives
+a worst case for these two data and for each finite transmission task.
+
+The one-number threshold stays sharp if $r$ is first maximized over
+ordered pairs of a qubit memory. For amplitude damping with $0<r<1$
+the determinant of the output on a pure qubit of excited population $t$
+is $r^2(1-r^2)t^2$. Hence the only nontrivial choice of first state is
+ground. A nonzero statistic is not necessary for positive capacity.
+Every full-rank depolarizing admixture forces $Q=0$, whereas the coherent
+information at the maximally mixed input tends to one as admixture
+vanishes. The criterion is a guarantee based on incomplete observations.
+
+\paragraph{Example.} Set $r=3/5$. At $b=9/25$ amplitude damping
+has zero capacity. At $b=1$ pure dephasing has achievable rate
+$1-h_2(1/5)\simeq0.27807$ qubits per use on the maximally mixed input.
+Their optimized qubit statistics $r$ agree. The second observation $b$
+is decisive.
+
+\subsection{A test without exact zeros}\label{sec:leak}
+An experiment cannot in general certify a zero eigenvalue from a
+finite sample. Instead fix any nontrivial calibrated projection $P$,
+put $Q=I-P$, and measure or bound
+\[
+ \alpha=\tr QN(uu^\dagger),\qquad b=\tr QN(vv^\dagger),\qquad
+ r=\|P N(uv^\dagger)Q\|_1.
+\]
+Use the same aligned decoder for $PCQ$, followed by an average over
+$D_j=\operatorname{diag}(1,\mathrm i^j)$, $0\le j<4$, applied before
+encoding with $D_j^\dagger$ after decoding. Conjugation tags the
+matrix units $00,11,01,10$ with exponents $0,0,-1,1$ respectively.
+Averaging preserves only equal exponents modulo four, so the two
+diagonal inputs have output populations $\alpha,b$ and the $01$
+coherence is multiplied by $r$. In particular, a reversed coherence
+term also vanishes. This defines a channel since it was constructed
+by physical maps, and $r^2\le(1-\alpha)b$ by positivity. The
+deterministic string argument still applies. The comparison is
+again attained by this qubit channel, using $P=|0\rangle\langle0|$,
+or by embedding its two outputs in the specified sectors.
+
+For diagonal input with excited probability $z$, a lower bound on
+capacity is
+\begin{equation}\label{eq:rate}
+ h_2((1-z)\alpha+zb)-
+ H\left((1-z)\alpha,z(1-b),e_+,e_-\right),
+\end{equation}
+where $e_\pm$ are the two eigenvalues of
+\[
+ \begin{pmatrix}
+ (1-z)(1-\alpha)&r\sqrt{z(1-z)}\\
+ r\sqrt{z(1-z)}&zb
+ \end{pmatrix}.
+\]
+Indeed the output of the purification
+$\sqrt{1-z}|00\rangle+\sqrt z|11\rangle$ splits into this block
+and the two remaining diagonal entries. Subtract its entropy from
+that of the receiver and apply the coding theorem. With uncertainty
+in the observations, a uniform certificate from this bound at fixed $z$ requires a positive infimum over a
+valid joint confidence set. A nonpositive value gives no converse.
+
+\paragraph{A worked memory.}
+For the five-site single excitation with $t=3/4$, the patternwise
+decoder maps each surviving vacuum to zero and each normalized
+surviving excitation to one, outputting zero on an empty pattern.
+The resulting channel has $b=t$ and $r=W_5(t)$ after dropping the flag.
+Mix the decoded output with a maximally mixed qubit with probability
+$0.02$. The exact-support statistic of this new channel vanishes,
+yet the calibrated data are $\alpha=.01$, $b=.745$ and
+$r=.98W_5(.75)$. At $z=1/2$ equation~\eqref{eq:rate} gives
+more than $0.28796$ qubits per use of this five-carrier block as an
+achievable lower bound. This is an analytic noise model and uses
+independent repetitions. It is not a measured communication rate.

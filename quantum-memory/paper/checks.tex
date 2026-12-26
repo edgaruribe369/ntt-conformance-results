@@ -1,0 +1,101 @@
+\section{A measurement recipe and independent checks}
+\paragraph{An observable for the five carriers.}
+Encode $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$ using the vacuum
+and uniform single excitation. On a nonempty pattern $S$ let
+$|w_S\rangle$ be the normalized surviving excitation. Measure
+\[
+ A_S=|0_S\rangle\langle w_S|+|w_S\rangle\langle0_S|
+\]
+and assign zero for an empty pattern. This is a bounded measurement
+with outcomes in $\{-1,0,1\}$. The reduced state in the vacuum and
+excitation basis has diagonal $(1-j/(2n),j/(2n))$ and off-diagonal
+$\sqrt{j/n}/2$ for $j=|S|$. Thus $\mathbb E A_S=W_n(t)$.
+For the perfect code, use logical Pauli $X$ after successful decoding
+and zero on other patterns. The mean becomes $f(t)$. These are
+calibrated predictions for these encodings. In an unknown device a
+single expectation need not determine its optimized coefficient.
+The experiment assumes a phase reference, access to joint measurements
+on the survivors, and correct pattern records.
+
+At $t=1/2$ the absolute separation is about $.180585$. With independent
+repetitions and $m$ shots per setting, the difference of means has
+variance at most $2/m$. By Chebyshev's inequality the probability
+of a nonpositive difference is at most $2/(m\cdot .18^2)$ under
+this ideal model. For $m=1250$ this is below $.05$. This conservative
+planning calculation excludes preparation errors and drift. No
+physical shots were collected.
+
+\paragraph{A smaller experiment under the specified model.}
+The full distribution is more informative than the variance bound.
+Put $w=W_5(1/2)$. The single-excitation measurement $A$ gives
+$0$ only on an empty pattern. Its probabilities for $-1,0,+1$ are
+\[
+ p_-=(31/32-w)/2,\qquad p_0=1/32,\qquad p_+=(31/32+w)/2 .
+\]
+The perfect-code score $B$ is Bernoulli with parameter $1/2$.
+Pair independent shots. The polynomial for $A-B+2$ is
+\[
+ g(x)=\tfrac12(p_-+p_0x+p_+x^2)(1+x).
+\]
+Hence the probability of a tie or reversed ordering of the two
+empirical means is $\sum_{i=0}^{2m}[x^i]g(x)^m$.
+At just $m=80$ shots per code it lies strictly between
+$.03953067$ and $.03953068$. To certify this interval,
+round each $\sqrt{j/5}$ down to a multiple of $10^{-12}$ by
+integer square root and average to obtain $w_0$. Evaluate the sum
+by integer convolution at $w_0$ and $w_0+10^{-12}$, clearing
+denominators. Increasing $w$ moves mass from $-1$ to $+1$, so
+these endpoint evaluations bracket the probability. Checking every
+$m=1,\ldots,71$ this way gives $71$ as the first equal shot count
+per code below $5\%$ for this rule, with probabilities approximately
+$.05082273$ at $70$ and $.04954944$ at $71$. The script
+\texttt{shots.py} also constructs the two measurements on all 32
+patterns from state vectors. This is a prediction for the ordering
+of two particular readouts under known laws. It is neither a
+hypothesis test of optimality nor a guarantee for uncalibrated hardware.
+
+\paragraph{A finite concurrence certificate.}
+The limiting result does not require extrapolating an observed trend.
+At $p=.96$, $e=\epsilon=.04$, $c=10^{-4}$ and ideal memory,
+\eqref{eq:noisylower} gives a device with excess gain greater than
+$.329c$. With $s=c^2/4$, the comparison reduces to the rational check
+\[
+ \left(.329c+3s/2+(8/e+1)c^2/2\right)^2<p^2(1-s)s/2 .
+\]
+This is a small absolute trace-distance effect. The shot calculation
+above concerns the much larger amplitude difference in a separate
+calibration experiment.
+
+\paragraph{Computational checks.}
+Run \texttt{sh test.sh} from the project directory. The suite compares
+seeded outputs to supplied records and regenerates Figure~\ref{fig:survival}.
+It uses Python and NumPy on a local CPU. The following counts describe
+checks of identities and examples, without estimating a sampling
+distribution for optimal channels.
+\begin{itemize}
+\item \texttt{ceiling.py} checks 384 spectra, 16 matched witnesses,
+768 shifted inequalities, 288 projected coherence bounds and the
+rational certificate. \texttt{smaller.py} checks 60 matched and 720
+shifted cases across the four frame designs.
+\item \texttt{memory.py} tests the noisy effects against spectral
+source optimizers in 320 instances, checks 260 four-phase averages
+and evaluates the calibrated rate also from the joint density matrix.
+\item \texttt{erasure.py} constructs the five-qubit code, tests all
+32 patterns, 254 single-excitation patterns, 1,488 additional patterns,
+20 disjointness spectra and 99 rational polynomial identities.
+\item \texttt{robust.py} checks 1,260 patterns in 60 families of codes
+and contractions, 360 finite cutoffs and 2,520 penalized bounds.
+\texttt{recovery.py} checks 600 random isometries and 388 symmetric
+extensions. Floating-point checks supplement the proofs.
+\end{itemize}
+
+\paragraph{Open questions.}
+The rank argument gives a strict separation without a numerical gap.
+Quantitative stability of its equality conditions could bound the
+unknown low-dimensional optima. For $t>1/2$ outside the finite
+weight condition we lack a general finite-length optimum. Correlated
+loss can change the layer weights or destroy uniformity within a
+layer. Finally, the first-order coefficient can disappear under
+arbitrarily weak full-rank noise. The joint limit in noise strength
+and concurrence is a different question from the uniform erasure
+limit proved here.

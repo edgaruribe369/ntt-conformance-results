@@ -1,0 +1,182 @@
+\section{Encoding the reference against heralded erasures}\label{sec:erasure}
+A fixed isometry encodes the two logical Schmidt vectors into orthonormal
+vectors $u,v$ on $n$ carriers. Each carrier survives independently with
+probability $t$. We observe the surviving set $S\subseteq[n]$ and keep
+its entire state. The encoder has no information about $S$ when it acts.
+Write $P_S$ for the orthogonal projection onto the support of
+$\operatorname{Tr}_{S^c}|u\rangle\langle u|$ and $Q_S=I-P_S$.
+The factor for this branch is
+\[
+ \eta_S=\big\|(\operatorname{Tr}_{S^c}|u\rangle\langle v|)Q_S\big\|_1,
+ \qquad
+ H_n(t)=\sup_{u\perp v}\mathbb E_S\eta_S .
+\]
+The supremum is over unit codewords on $n$ qubits. The upper bounds
+hold for arbitrary finite carrier dimensions. The factor for the
+flagged memory is the probability-weighted average because the
+support and the trace norm split over the pattern register. In
+particular, the first-order quantity retains contributions from
+patterns on which an unknown logical qubit cannot be perfectly
+reconstructed.
+
+Put $b_j=\binom nj t^j(1-t)^{n-j}$. Define
+$W_n(t)=\sum_{j=0}^n b_j\sqrt{j/n}$.
+\begin{theorem}[Optimal amplitude with losses]\label{th:loss}
+For every $n\ge1$ the optimum satisfies
+\[
+ H_n(t)=W_n(t)\quad (0\le t\le1/2),\qquad
+ \lim_{n\to\infty} H_n(t)=
+ \begin{cases}\sqrt{t}&0\le t\le1/2,\\1&1/2<t\le1.\end{cases}
+\]
+The finite formula continues to hold for any $t$ satisfying
+$b_j\ge b_{n-j}\sqrt{j/(n-j)}$ for all $1\le j<n/2$.
+For $0<t\le1/2$ every maximizing ordered pair on qubit carriers is
+equivalent by local unitaries to
+\[
+ u=|0\cdots0\rangle,\qquad
+ v=\frac1{\sqrt n}\sum_{i=1}^n |0\cdots 1_i\cdots0\rangle.
+\]
+\end{theorem}
+Here the weak-probe derivative is taken for each fixed block
+before sending $n$ to infinity. Section~\ref{sec:uniform} treats joint limits. The formula is for a single logical
+qubit. It makes no assertion about a positive asymptotic coding rate.
+
+\paragraph{The spectral input.}
+Lov\'asz's theta bound for the Kneser graph \cite{lovasz79} and
+its application to heralded perfect recovery by Alhejji et al.\
+\cite{alhejji26} motivate the argument. We give the spectral step
+explicitly to specify its role for amplitudes.
+
+\begin{lemma}[Disjoint sets]\label{lem:disjoint}
+Let $1\le j\le n/2$. For vectors $w_S$ indexed by the $j$-sets, with
+$S$ uniform and $T$ uniform among $j$-sets disjoint from $S$,
+\[
+ \|\mathbb E w_S\|^2
+ \le \frac jn\mathbb E\|w_S\|^2+
+ \left(1-\frac jn\right)\mathbb E\operatorname{Re}\langle w_S,w_T\rangle .
+\]
+\end{lemma}
+\begin{proof}
+The averaging operator $Af(S)=\mathbb E[f(T)\mid S]$ is self-adjoint
+in the uniform inner product. Let $U_i$ be spanned by the functions
+$f_R(S)=\mathbf 1_{R\subseteq S}$ with $|R|=i$. These spaces
+are nested, since summing over one-element extensions of $R$ gives
+$(j-i)f_R$ for $i<j$. They run from constants to the full space.
+Counting disjoint extensions and using inclusion-exclusion gives
+\[
+ A f_R=\frac{\binom{n-j-i}{j-i}}{\binom{n-j}{j}}
+        \sum_{L\subseteq R}(-1)^{|L|}f_L.
+\]
+Thus on $U_i\cap U_{i-1}^\perp$, $i\ge1$, the eigenvalue is
+$(-1)^i\prod_{h=0}^{i-1}(j-h)/(n-j-h)\ge-j/(n-j)$.
+Apply this lower bound to the mean-zero coordinates of
+$w_S-\mathbb Ew_S$ and rearrange.
+\end{proof}
+
+\paragraph{From support to orthogonality.}
+Set $\Pi_S=Q_S\otimes P_{S^c}$, with tensor factors placed on their
+specified carriers. Then
+\[
+ \eta_S\le\|\Pi_S v\|,\qquad
+ \Pi_S\Pi_T=0\quad(S\cap T=\varnothing).
+\]
+Indeed $u$ is supported on $P_{S^c}$ on the lost carriers. Inside
+the partial trace defining $\eta_S$, one can therefore replace
+$v$ by $\Pi_S v$. The trace norm of the resulting rank-one operator
+before tracing is $\|\Pi_S v\|$. Partial trace contracts this norm
+by duality. If $T\subseteq S^c$ then $P_{S^c}$ has range in the
+range of $P_T\otimes I$, since the expectation of $Q_T$ in the
+marginal on $S^c$ vanishes. Consequently $\Pi_S$ has range in $P_T$
+on $T$, whereas $\Pi_T$ has range in $Q_T$.
+
+\begin{proof}[Proof of Theorem~\ref{th:loss}]
+Let $a_j$ be the uniform mean of $\|\Pi_Sv\|^2$ for $|S|=j$.
+By orthogonality $a_j+a_{n-j}\le1$. For $1\le j\le n/2$
+apply Lemma~\ref{lem:disjoint} to $w_S=\Pi_Sv$. Then
+\[
+ a_j^2=|\langle v,\mathbb E w_S\rangle|^2
+       \le\|\mathbb E w_S\|^2\le(j/n)a_j.
+\]
+Thus $a_j\le j/n$. The two endpoint values are $a_0=0$, $a_n=1$.
+
+The total contribution of levels $1\le j<n/2$ and $n-j$ is at most
+$b_j\sqrt{a_j}+b_{n-j}\sqrt{1-a_j}$ by Cauchy--Schwarz.
+Under the stated condition on the weights this concave function
+is nondecreasing up to $a_j=j/n$, as seen from its derivative there.
+For the middle level $j=n/2$ use $a_j\le1/2$ directly.
+Summing yields $\mathbb E\eta_S\le W_n(t)$. In particular the
+condition always holds for $t\le1/2$.
+For the displayed codewords the trace over the lost carriers
+leaves the cross operator
+$|0_S\rangle\sum_{i\in S}\langle 1_i|/\sqrt n$,
+where $1_i$ denotes a single excitation. Its right support lies in
+$Q_S$, giving $\eta_S=\sqrt{|S|/n}$ pointwise. For $0<t\le1/2$
+equality requires $\eta_{\{i\}}=1/\sqrt n$ at each site by the
+strict increase up to the singleton bound and equality in
+Cauchy--Schwarz (use the middle level for $n=2$). A mixed single-qubit
+marginal of $u$ would have full rank and give zero there. All such
+marginals are therefore pure and local unitaries send $u$ to the
+vacuum. Now $\eta_{\{i\}}$ is the magnitude of the corresponding
+single-excitation coefficient of $v$. Their squares already sum to
+one, so only local phase choices remain. The case $n=1$ is immediate.
+The limit of $W_n(t)$ is $\sqrt t$ by concentration of $|S|/n$ and
+bounded continuity.
+
+For $t>1/2$ use the five-qubit perfect code
+\cite{laflamme96,gottesman97,cleve99}. Here are details to verify
+the threshold. Its generators are $XZZXI$, $IXZZX$, $XIXZZ$ and
+$ZXIXZ$. They commute. Their products, including identity, form a
+group of 16 elements, as also follows from the syndrome list below
+which has full binary span. Thus their simultaneous $+1$ eigenspace
+has dimension $2$ by the trace of the group average. In generator
+order with the first bit most significant, the syndromes of $X,Z,Y$
+at successive sites are
+\[
+ \begin{array}{c|ccccc}
+     &1&2&3&4&5\\\hline
+ X&1&8&12&6&3\\
+ Z&10&5&2&9&4\\
+ Y&11&13&14&15&7
+ \end{array}
+\]
+where a bit records anticommutation. The 15 distinct nonzero values
+imply that every nonidentity Pauli on at most two sites anticommutes
+with a generator. Its compression to the code vanishes. Expanding
+operators in Paulis shows that any such set of size $l$ receives
+$I/2^l$ on the two codeword diagonals and zero on the cross term.
+
+For $|S|\ge3$, expand either codeword in a common basis of the
+lost sites. The $2\cdot 2^{n-|S|}$ conditional vectors on $S$
+(with $n=5$) are mutually orthogonal, all of length
+$2^{-(n-|S|)/2}$. Relabeling their normalized versions by the logical
+and lost-site labels recovers the qubit exactly. The cross operator
+on $S$ has trace norm one and right support orthogonal to the
+anchor support, so $\eta_S=1$. Smaller sets have $\eta_S=0$.
+A level of this code thus turns retention $t$ into
+\[
+ f(t)=10t^3-15t^4+6t^5,\qquad
+ f(t)-t=t(1-t)(2t-1)(1+3t-3t^2).
+\]
+Concatenating on independent blocks and discarding failed children
+gives exact recovery on patterns of total probability $f^{\circ L}(t)$
+for $5^L$ sites. On a pattern with exact recovery the same orthogonal
+conditional-vector argument applies. Dilate the decoder to an
+isometry. Each logical basis state must emerge as that state times
+a residual vector, and the logical superposition forces these residual
+vectors to coincide. Hence $\eta_S=1$. Iteration tends to one from
+any $t>1/2$, and unused sites may be padded by a fixed state. This
+proves the other limit.
+\end{proof}
+
+\paragraph{What the single excitation preserves.}
+For $0<j<n$ the surviving vacuum and the normalized surviving
+excitation span a qubit. In this basis the logical one has output
+$(j/n)|1\rangle\langle1|+(1-j/n)|0\rangle\langle0|$.
+The trace distance between logical zero and one has fallen to $j/n$,
+so that pattern cannot provide deterministic perfect recovery.
+Nevertheless it contributes $\sqrt{j/n}$ to the response. For
+$n=5$ and $t=1/2$ the five-qubit code gives $1/2$, whereas
+the single excitation gives
+$\sum_j\binom{5}{j}\sqrt{j/5}/32\simeq.680585$. See Figure~\ref{fig:survival}.
+
+\input{survival}

@@ -1,0 +1,103 @@
+\section{A logical qubit in a noisy memory}\label{sec:memory}
+Let $\mathcal N$ be any channel from a qubit to a finite memory.
+For an ordered orthonormal pair $u,v$ put
+\[
+ \tau=\mathcal N(uu^\dagger),\quad X=\mathcal N(uv^\dagger),
+ \quad P_\tau=\operatorname{supp}\tau,\quad Q_\tau=I-P_\tau ,
+\]
+using support to mean the orthogonal projector. A dilation sends the
+pair to unit vectors $U,V$ on the output and an environment. Thus
+$X=\tr_{\rm env}|U\rangle\langle V|=P_\tau X$, $\tr X=0$, and
+$\|X\|_1\le1$. Define
+\begin{align*}
+ \eta(\mathcal N)&=\max_{u,v}\|XQ_\tau\|_1,\\
+ \eta_\lambda(\mathcal N)&=
+ \max_{u,v,\,\|T\|_\infty\le1}
+ \left\{|\tr(TX)|-\lambda\tr(\tau TT^\dagger)\right\},\qquad \lambda>0 .
+\end{align*}
+The norm on $T$ is the operator norm. The first maximum is equivalently
+the second objective without penalty subject to $P_\tau T=0$. This follows
+from trace norm duality, and one may then take $T=Q_\tau T P_\tau$.
+The constraint is closed since it says $\tr(\tau TT^\dagger)=0$.
+In particular $\eta_\lambda\downarrow\eta$ as $\lambda\to\infty$.
+Indeed take a convergent subsequence of maximizers. Their unweighted
+penalties are at most $1/\lambda$ so every limit is feasible. This
+avoids assuming continuity of support at a rank change.
+
+\begin{theorem}[Stored reference]\label{th:memory}
+For $0<c\le1$, $h=c^{2/3}$ and $\lambda=h/(16c)$, uniformly in
+the channel and its output dimension,
+\[
+ X^{\mathcal N}_{d,2}(c,\epsilon)
+ \le \frac c2\eta_\lambda(\mathcal N)\sqrt{\tfrac12+(2d+1)h}
+     +\frac{c^2}2+(d+6)c^{4/3}+\frac{c^2}h .
+\]
+If $d\ge8$ and $\epsilon/c\to\infty$, for a fixed memory,
+\[
+ \lim_{c\downarrow0} X^{\mathcal N}_{d,2}(c,\epsilon)/c
+ =\frac{\eta(\mathcal N)}{2\sqrt2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Use the matched product source and a maximizing probe as in
+Section~\ref{sec:ceiling}, now with reference vectors $u,v$ and tail
+signal $y$. Keep the signal notation $A,B,C,M,P,Q$ from that proof.
+The same $\Delta\le c$ holds by trace norm contraction under storage
+and availability of a product probe. In particular all product
+perturbation and budget estimates remain valid.
+
+On a branch let $E$ be an optimal effect on signal output and memory.
+Write $R$ for the positive spectral projection of $M$ and set
+$\ell=\tr M_+-\tr E(M\otimes\tau)\ge0$. The branch score is at most
+\[
+ a(\tr M_+-\ell)+s+2\sqrt{as}\operatorname{Re}\tr E(C\otimes X).
+\]
+For writing vectors, extend $E$ and $R$ by identities as needed.
+In an eigenbasis $z_i$ of $M$, summing over the $Q$ indices gives
+\[
+ \sum_{i:\,z_i\in Q}\|(E-R)|z_i,U\rangle\|^2\le\ell/h .
+\]
+Indeed each term uses either $E^2\le E$ or $(I-E)^2\le I-E$
+and the eigenvalue magnitude is at least $h$. This also bounds
+the squared norm for any one unit vector in $Q$ by Cauchy--Schwarz.
+
+Split $C=QC+PCP+PCQ$. In a singular expansion of $QC$, each term
+$|z\rangle\langle w|$ pairs with
+$\langle w,V|E|z,U\rangle$. Subtracting $R$ changes nothing by
+orthogonality of $U,V$. Thus the $QC$ charge is at most
+$c\sqrt{\ell/h}\le\ell/4+c^2/h$, since $\|QC\|_1\le1$.
+For $PCP$ use $c\|PCP\|_1$.
+For a singular term $|w\rangle\langle z|$ of $PCQ$ take
+$T=2\langle z|E|w\rangle$ on memory. This is a contraction since
+the vectors are orthogonal and $\|2E-I\|_\infty\le1$. Moreover
+\[
+ \tr(\tau TT^\dagger)=4\|(\langle w|\otimes I)(E-R)|z,U\rangle\|^2
+ \le4\ell/h .
+\]
+The charge is consequently at most
+$(c/2)\eta_\lambda\|PCQ\|_1+2c\lambda\ell/h$ after summing singular
+values. The two loss charges fit within $a\ell$, since $a\ge1/2$.
+Averaging gives the displayed upper bound.
+
+For the reverse bound use the four pairs in Section~\ref{sec:pairs}
+with $s=c^2/4$, and inputs $\sqrt a|x_j,u\rangle+\sqrt s|y_j,v\rangle$.
+Choose a maximizing contraction $T=Q_\tau T P_\tau$ with
+$\tr(TX)=\eta$. In $A$ accept $f_j\otimes P_\tau$ with certainty
+and use on $(K_j\otimes P_\tau)\oplus(L_j\otimes Q_\tau)$ the effect
+\[
+ \tfrac12\begin{pmatrix}I&T^\dagger\\T&I\end{pmatrix},
+\]
+zero elsewhere. This and its complement are positive by contractivity.
+In $B$ accept $g_j\otimes P_\tau$. On top inputs the effective
+average effects have largest eigenvalues $1/4,1/2$ as before.
+The source has zero cross term and the bottom can cost at most $s$,
+even if the two memory outputs overlap. The shifted source upper
+bound still holds by data processing. Since the product gain is zero,
+\begin{equation}\label{eq:noisylower}
+ X^{\mathcal N}_{d,2}(c,\epsilon)
+ \ge p\sqrt{as}\,\eta/\sqrt2-3s/2-(8/e+1)c^2/2 .
+\end{equation}
+For small $c$ choose $1-p=e=\min(\epsilon,\sqrt c)$, so $e\le p/2$.
+Divide by $c$ and take the limit.
+\end{proof}

@@ -1,0 +1,218 @@
+\section{A sharp ceiling independent of the number of flags}\label{sec:ceiling}
+
+Let $D(c,\epsilon)$ be the optimized simulation error and
+$G(c,\epsilon)=D(c,0)-D(c,\epsilon)$, with the same device in
+each comparison. The reference is noiseless here. Write
+\[
+ X_{d,k}(c,\epsilon)=\sup_{\mathcal M}
+ \{G(c,\epsilon)-G(0,\epsilon)\}.
+\]
+The input and each branch output have dimension $d$, and the
+reference has dimension $2\le k\le d$. All suprema include
+arbitrary finite positive flag laws. The baseline subtraction is
+essential because a product input can already give a flag gain.
+
+\begin{theorem}[Linear ceiling and its attainment]\label{th:ceiling}
+For each fixed $d,k$, uniformly over $0\le\epsilon\le1$,
+\[
+ X_{d,k}(c,\epsilon)\ \le\
+ \frac{c}{2\sqrt2}+O_{d,k}(c^{4/3})\qquad(c\downarrow0).
+\]
+For $d\ge8$, any $2\le k\le d$ and any fixed $\epsilon>0$,
+\[
+ \lim_{c\downarrow0}\frac{X_{d,k}(c,\epsilon)}c
+ =\frac1{2\sqrt2}.
+\]
+In fact equality in this limit persists if $\epsilon/c\to\infty$.
+\end{theorem}
+
+\subsection{Uniform upper bound}
+Write $D=D(0,0)$ and fix a matched source with conditional
+states $\omega_i$ optimal for product probes. By inclusion of
+probe sets the extra gain is at most $D(c,0)-D$.
+It suffices to bound the maximum error at cap $c$ against this
+fixed source. Choose a maximizing pure probe in a Schmidt basis,
+\[
+ \sqrt a\,|x,0\rangle+\sqrt{s}\sum_{j=1}^{k-1}|y_j,j\rangle,
+ \qquad a=1-s,\quad \sum_j\|y_j\|^2=1,\quad y_j\perp x .
+\]
+Here $a$ is the largest Schmidt probability, so $s\le c^2/2$
+and $2\sqrt{as}\le c$ by the purity formula. For $s=0$ there
+is nothing to prove. Use $\mathbb E$ for averaging branches
+with weights $p_i$, suppress their indices, and put
+\[
+ A=\Phi(xx^\dagger),\quad M=A-\omega,\quad
+ C=[\,\Phi(xy_j^\dagger)\,]_j,\quad
+ B=\sum_j\Phi(y_jy_j^\dagger).
+\]
+The matrices $A,B$ are states. The row satisfies $\|C\|_1\le1$.
+More generally, for output projections $P,Q$,
+\begin{equation}\label{eq:cpbudget}
+ \|PC(I_{k-1}\otimes Q)\|_1
+ \le\sqrt{\tr(PA)\tr(QB)}.
+\end{equation}
+Indeed for Kraus operators $K_l$, factor the row as $UV^\dagger$
+with columns $K_l x$ and $\bigoplus_j K_l y_j$ respectively.
+Use the product bound by the two Frobenius norms after projection.
+
+Let $D_x=\mathbb E\|M\|_1/2$ and $\Delta=D-D_x\ge0$.
+The cross block of each difference is $\sqrt{as}C$, since the
+source cross term vanishes. The top contribution is $aD_x$ and
+the bottom contribution is at most $s$ by the triangle inequality.
+Since a product probe is feasible,
+\[
+ 0\le\Delta\le\sqrt{as}+s\le c\qquad(0<c\le1).
+\]
+The near-optimality of $x$ suppresses one part of the cross block.
+
+\paragraph{No first-order motion inside the nearly zero eigenspace.}
+Set $v=c^{1/3}$, $h=v^2$, let $P$ be the spectral projection
+of $|M|$ on $[0,h]$, and $Q=I-P$. These projections depend on
+the flag. For any unit $y\perp x$ write $Z=\Phi(xy^\dagger)$.
+Test the two product inputs
+$(x\pm v e^{\mathrm i\theta}y)/\sqrt{1+v^2}$.
+After multiplying by $1+v^2$, their signal differences are
+$M\pm v H+v^2(\Phi(yy^\dagger)-\omega)$,
+where $H=e^{-\mathrm i\theta}Z+e^{\mathrm i\theta}Z^\dagger$.
+Delete the last term at half-norm cost at most $v^2$ and pinch
+into $P,Q$ blocks, a trace norm contraction by averaging with
+conjugation by $P-Q$. On averaging the two signs the $Q$ block
+retains at least the norm of $QMQ$, and the $P$ block contributes
+at least $v\|PHP\|_1$. Thus
+\[
+ (1+v^2)D\ \ge\ D_x-dh/2+(v/2)\mathbb E\|PHP\|_1-v^2.
+\]
+Taking $\theta=0,\pi/2$ and recombining gives
+$\mathbb E\|PZP\|_1\le(d+6)v$, using $D\le1$ and $\Delta\le v^2$.
+Apply this to each normalized nonzero $y_j$ to obtain
+\[
+ \mathbb E\|PC(I_{k-1}\otimes P)\|_1
+ \le\sqrt{k-1}(d+6)v .
+\]
+
+\paragraph{Bounding the remaining coherence.}
+Let $t=\mathbb E\tr(PA)$ and $b=\mathbb E\tr(QB)$.
+Since $\mathbb E\tr[(QMQ)_+]\le 1-t$ and
+$\|PMP\|_1\le dh$, we have $D\le1-t+dh+\Delta$.
+Moreover $B$ is produced by a single common mixed signal,
+so testing the $Q$ projections gives
+$b\le\mathbb E\tr(Q\omega)+D\le1-t+dh+D$.
+Consequently
+\[
+ tb\le 2t(1-t)+(2d+1)v^2\le\tfrac12+(2d+1)v^2 .
+\]
+By \eqref{eq:cpbudget} and Cauchy--Schwarz,
+$\mathbb E\|PC(I_{k-1}\otimes Q)\|_1\le\sqrt{tb}$.
+
+To assemble the estimate, write $P_{\rm tr}(H)=\tr H_+$.
+For $|J|\ge gI$, $g>0$, one has the block bound
+\[
+ P_{\rm tr}\begin{pmatrix}J&Z\\Z^\dagger&F\end{pmatrix}
+ \le P_{\rm tr}(J)+P_{\rm tr}(F)+\|Z\|_{\rm F}^2/g .
+\]
+Indeed if the upper blocks of a testing effect are $T,W$,
+its loss on $J$ is at least $g\tr(T-T^2)\ge g\|W\|_{\rm F}^2$,
+by splitting the sign spaces of $J$ and using that the square
+of the effect is bounded by itself. Complete the square against
+$2\|W\|_{\rm F}\|Z\|_{\rm F}$. This estimate is also used
+in the preceding study \cite{onset}.
+
+Use $J=aQMQ$ on the range of $Q$ and $Z$ formed from the
+coupling $\sqrt{as}\,QC$ and zeros. Its charge is at most $s/h$.
+In the rest retain the leading diagonal $aPMP$, charge at most
+$s$ for the bottom diagonal, and bound the pure off-diagonal
+positive trace by $\sqrt{as}\|PC\|_1$. Averaging positive traces
+gives the distance because the differences sum to zero in trace.
+Hence
+\[
+ D(c,0)-D
+ \le s+s/h+\tfrac c2
+ \left(\sqrt{\tfrac12+(2d+1)v^2}+\sqrt{k-1}(d+6)v\right).
+\]
+This proves the upper bound even for laws and alphabets varying
+with $c$. The proof needs no uniform spectral gap and no
+interchange between differentiation and a supremum over devices.
+
+\subsection{A channel saturating the ceiling}\label{sec:pairs}
+Use four orthogonal pairs of signal letters $x_j,y_j$,
+$1\le j\le4$. On output choose a plane with basis $0,1$ and
+projection $P$, and four orthonormal vectors $f_j$ orthogonal
+to the plane. Let $(K_j,L_j)$ be $(0,1)$ for odd $j$ and
+$(1,0)$ for even $j$, where letters denote basis vectors.
+Branch $A$ of mass $p\in(0,1)$ has the following two Kraus
+operators per pair, acting only on that pair, given by
+\[
+ V_j=|K_j\rangle\langle x_j|/\sqrt2+|L_j\rangle\langle y_j|,
+ \qquad U_j=|f_j\rangle\langle x_j|/\sqrt2 .
+\]
+Their adjoint products sum to the identity. Branch $B$ of mass
+$b=1-p$ reads the pair index and sends a classical bit indicating
+whether $j\le2$. Denote the corresponding bit vector by $g_j$,
+using the same output plane. For larger input dimensions first
+project onto the eight letters, replacing the orthogonal complement
+by $x_1$ incoherently. This defines a trace-preserving extension.
+
+\paragraph{Product baseline.}
+Take replacements $P/2$ on both flags. In branch $A$ a unit
+input in pair $j$ having $y_j$ probability $z$ gives one
+eigenvalue $(1-z)/2$ along $f_j$ and eigenvalues $z/2,-1/2$
+on the plane after subtracting $P/2$. Indeed the plane block
+before subtraction is the rank-one output of $V_j$, of trace
+$(1+z)/2$. Thus the half norm is $1/2$. The bit has the same
+error. All other signals give mixtures. Conversely use the four
+inputs $x_j$ equally and test the projections onto $f_j,K_j$
+together in branch $A$, and $g_j$ in $B$. The actual score is
+one and each average effect has largest eigenvalue $1/2$.
+Every source therefore has error at least $1/2$ regardless
+of its flag distribution. This proves $D(0,\epsilon)=1/2$.
+
+\paragraph{Matched probe.}
+Take $s=c^2/4$, $a=1-s$, and use the four inputs
+$\sqrt a|x_j,0\rangle+\sqrt s|y_j,1\rangle$ equally.
+In branch $A$ accept the span of $|f_j,0\rangle$ and
+$(|K_j,0\rangle+|L_j,1\rangle)/\sqrt2$.
+In $B$ accept $|g_j,0\rangle$.
+The mean top blocks have largest eigenvalues $1/4$ and $1/2$
+respectively. Thus on top blocks the matched acceptance gap
+is at least $a/2$ for every source. The cross term contributes
+$p\sqrt{as}/\sqrt2$ and the bottom blocks cost at most $s$.
+In particular
+\[
+ D(c,0)\ge a/2+p\sqrt{as}/\sqrt2-s .
+\]
+
+\paragraph{Shifted source.}
+Choose $0<e\le\min(\epsilon,p/2,b)$ and set $q=(p-e,b+e)$,
+keeping the same replacements. For any pure probe of cap $c$
+use its leading reference basis as in the upper proof. Condition
+incoherently on each input pair, with leading and tail squared
+norms $a_j,s_j$ \emph{before} renormalization. The sums are $a,s$.
+The replacement term decomposes with the same unnormalized
+reference marginals because tracing out the signal discards
+inter-pair coherences. Thus subadditivity of positive trace
+allows separate upper bounds.
+
+In branch $B$ the positive trace is exactly $(b-e)/2$ times
+the pair mass. In branch $A$ the $f_j$ block is positive, with
+no coupling to the plane. On the plane the leading reference
+block has eigenvalues $a_j(pz_j+e)/2$ and $-a_j(p-e)/2$ by the
+rank-one calculation above, with $z_j$ the conditional leading
+$y_j$ probability. The total leading positive trace, including
+$f_j$, is therefore $a_j(p+e)/2$. The plane gap is at least
+$a_je/2$. The cross block has Frobenius norm at most
+$2\sqrt{a_js_j}$ by contraction of $V_j$ and Cauchy--Schwarz
+for the partial trace in the replacement term. Unlike the full
+probe, the conditioned probe can have off-diagonal reference
+marginals. The block bound charges at most $8s_j/e$ and all
+bottom diagonals together in $A$ cost at most $ps_j$. If $a_j=0$
+only the latter term is needed. For extra input letters use
+their independent replacement by $x_1$, giving the product
+cost times the corresponding mass. Summing gives
+\[
+ D(c,\epsilon)\le 1/2+(8/e+1)c^2/2 .
+\]
+For each fixed $p$ and budget with $\epsilon/c\to\infty$ choose
+$e=\min(\epsilon,p/2,b)$. The last error is $o(c)$, so the
+lower limit for $X_{d,k}/c$ is at least $p/(2\sqrt2)$.
+Let $p$ increase to one after this limit. This finishes the
+proof of Theorem~\ref{th:ceiling}. \hfill$\square$

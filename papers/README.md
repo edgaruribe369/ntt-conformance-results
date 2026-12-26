@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Weak Entanglement after Erasure in Flagged Channel Simulation](../quantum-memory/paper/Memory.pdf) · 26 December 2026 · [Source and tests](../quantum-memory/) · [BibTeX](cite/Memory.bib) · [RIS](cite/Memory.ris)
 - [When Weak Entanglement Changes Flagged Channel Simulation](../quantum-onset/paper/Onset.pdf) · 26 December 2026 · [Source and tests](../quantum-onset/) · [BibTeX](cite/Onset.bib) · [RIS](cite/Onset.ris)
 - [Entanglement Budgets and Noisy References in Flagged Qubit Simulation](../quantum-concurrence/paper/Concurrence.pdf) · 26 December 2026 · [Source and tests](../quantum-concurrence/) · [BibTeX](cite/Concurrence.bib) · [RIS](cite/Concurrence.ris)
 - [How Much Can Reweighting a Public Flag Change Quantum Channel Privacy?](../quantum-flags/paper/Public-Flags.pdf) · 26 December 2026 · [Source and tests](../quantum-flags/) · [BibTeX](cite/Public-Flags.bib) · [RIS](cite/Public-Flags.ris)

@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color,pict2e}
+\PassOptionsToPackage{hyphens}{url}
+\definecolor{ink}{rgb}{.01,.23,.4}
+\definecolor{oxide}{rgb}{.68,.22,.045}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={Weak Entanglement after Erasure in Flagged Channel Simulation},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\setlength{\emergencystretch}{1.5em}
+\title{Weak Entanglement after Erasure in\\ Flagged Channel Simulation}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\begin{document}
+\maketitle
+\begin{abstract}
+A tester sends a weakly entangled signal through a channel and stores
+the reference. The channel announces a random path. How much more can
+a source that ignores the signal gain by slightly changing the path
+probabilities when the tester has this reference? Let $c$ be the
+entanglement cap and let the permitted change in total variation
+$\epsilon$ satisfy $\epsilon/c\to\infty$ as $c\downarrow0$. After subtracting
+the same device's product-probe gain, the sharp universal first-order
+coefficient in pure-state I-concurrence is $1/(2\sqrt2)$. For equal
+input and branch output dimensions it is attainable as a supremum
+exactly from dimension eight onward. With one logical qubit in memory,
+the coefficient there is multiplied by the maximum trace norm of an
+output coherence restricted on the right to the kernel of the leading
+state. For $n$ carriers surviving independently with probability
+$t\le1/2$, the optimal multiplier is $\mathbb E\sqrt{J/n}$ for
+$J\sim\operatorname{Bin}(n,t)$. A vacuum and a uniform single excitation
+attain it, uniquely up to local unitaries for qubit carriers and $0<t\le1/2$.
+The slope approximation is uniform in blocklength. A separate comparison
+theorem translates two quantities into a sharp worst-case guarantee
+for unassisted communication. All results are theoretical.
+\end{abstract}
+
+\section{What does a partially surviving qubit preserve?}
+Suppose a memory stores a qubit across five carriers and only two
+arrive. A code designed to correct two erasures can leave these two
+carriers with no information about the input. A single excitation
+spread across all five instead preserves a fraction $\sqrt{2/5}$ of
+a particular interference amplitude. Neither encoding reconstructs
+the unknown qubit on these two carriers. If the purpose of the memory
+is to retain a reference for a later measurement, however, the
+remaining interference can matter.
+
+We study this difference in a source simulation experiment, identify
+the precise amplitude that controls its weak-entanglement limit, and
+optimize that amplitude over all encodings in a range of loss rates.
+A reader interested primarily in coding can start at
+Section~\ref{sec:erasure}. Section~\ref{sec:recovery} asks what the
+same observable can tell us about transmitting a full quantum state.
+
+\subsection{Experiment and order of choices}
+Fix a signal of dimension $d$, a finite positive probability law $p$,
+and completely positive trace-preserving maps $\Phi_i$ from that signal
+to a $d$-dimensional output. Outputs include readable orthogonal
+path labels. Compare the device with the following replacement source,
+\[
+ \mathcal M(Z)=\bigoplus_i p_i\Phi_i(Z),\qquad
+ \mathcal R_q(Z)=(\tr Z)\bigoplus_i q_i\omega_i .
+\]
+The source first chooses states $\omega_i$ and a law $q$ satisfying
+$\TV(p,q)=\frac12\sum_i|p_i-q_i|\le\epsilon$. One common probe is
+chosen before learning the path. Its reference of dimension $k$
+passes through the same known memory channel $\mathcal N$ in both
+experiments. Finally the tester may make a joint measurement on
+the signal output and stored reference conditioned on the path.
+
+Use the pure-state I-concurrence
+$C_I(\rho)=\sqrt{2(1-\tr\rho_R^2)}$ \cite{rungta} of the initial
+probe, with reference marginal $\rho_R$. We study $0\le c\le1$,
+$2\le k\le d$, and $0\le\epsilon\le1$. Define
+\begin{align*}
+ D^{\mathcal N}(c,\epsilon)
+ &=\min_{q,\,\omega_i}\ \max_{\rho\ {\rm pure},\, C_I(\rho)\le c}
+ \tfrac12\|[(\mathcal M-\mathcal R_q)\otimes\mathcal N](\rho)\|_1,\\
+ G^{\mathcal N}(c,\epsilon)
+ &=D^{\mathcal N}(c,0)-D^{\mathcal N}(c,\epsilon),\\
+ X^{\mathcal N}_{d,k}(c,\epsilon)
+ &=\sup_{\mathcal M}
+ \big[G^{\mathcal N}(c,\epsilon)-G^{\mathcal N}(0,\epsilon)\big].
+\end{align*}
+The minimum is subject to the stated variation budget. The half trace
+norm is the maximum difference in acceptance probabilities of a
+binary measurement \cite{watrous}. Extrema for a fixed device exist
+by compactness. The product value at $c=0$ is independent of the
+memory since tensoring with a state preserves trace norm. We compare
+gains on the \emph{same} device before taking the supremum. The
+device may depend on $c$. Omit $\mathcal N$ for an ideal reference.
+All linear limits below allow fixed positive $\epsilon$, or more
+generally $\epsilon/c\to\infty$. At $\epsilon=0$ the gain vanishes.
+
+\subsection{Prior results and scope}
+Entanglement can improve channel discrimination \cite{piani}, and the
+required ancillary dimension can depend on the task \cite{ancilla}.
+Discrimination against a replacement channel is also studied for
+repeated uses \cite{cooney}. In the present one-use game the alternative
+source is optimized. Earlier work on this game \cite{concurrence,onset}
+found a quadratic response for qubits and linear order from three
+levels onward. Sections~\ref{sec:ceiling} and \ref{sec:threshold}
+determine the universal linear ceiling and the first equal dimension
+that reaches it. A strict gap below eight leaves the exact coefficients
+in dimensions three through seven open.
+
+The erasure capacity theorem \cite{bennett} concerns communication
+rates. Alhejji et al.\ \cite{alhejji26} constrain the probabilities
+of heralded recovery on families of surviving sets using graph
+orthogonality. We derive a different family of projections from the
+support of one codeword and optimize a mean amplitude. The spectral
+method, the five-qubit code and single-excitation states are established
+tools. For instance, Vijayan et al.\ \cite{optics} use optical
+W-state encoding and postselection to suppress dephasing.
+Here the pattern is revealed and every pattern counts, including
+complete loss. We do not assume that an unobserved optical loss is
+automatically a flagged erasure. The claims concern the specific
+extrema and reductions proved here, with no assertion of historical
+priority.
+
+\input{ceiling}
+\input{obstruction}
+\input{smaller}
+\input{smooth}
+\input{erasure}
+\input{robust}
+\input{recovery}
+\input{checks}
+\clearpage
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
