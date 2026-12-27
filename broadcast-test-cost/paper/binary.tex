@@ -1,0 +1,42 @@
+\section{An interior qutrit penalty for single-use readout}
+For $d=3$ and fixed $P_0=3/4$, the target has $Y\to-1/12$. Take the Stein orientation with false certification bounded by a fixed $\alpha\in(0,1)$ and optimize the miss exponent as $N\to\infty$ at each fixed $k,\ell$. Full Bell readout has rate $3G^2(1+o(1))$ as $k\to\infty$, since $p\to(1/6,7/12,1/4)$ and the limiting $V=(1/3,-2/3,0)$ has variance $1/6$.
+
+\begin{theorem}\label{thm:fisher}
+At this interior qutrit target, the optimal miss exponent for reference-free single-use preparations and measurements with classical feedback is $(3/2)G^2(1+o(1))$ uniformly over $\ell>k$. Binary readout with two recorded settings attains this leading rate. The converse allows arbitrary single-use POVMs.
+\end{theorem}
+
+\paragraph{Achievability.}
+Use one quarter basis-return and three quarters uniform-superposition-return observations, with recorded settings. Under any fixed compatible channel the joint empirical response vector is close to its compatible set with probability tending uniformly to one. Accept compatibility when it lies in a shrinking neighborhood of that set, with radius tending to zero slower than $N^{-1/2}$. The binomial method of types \cite{hoeffding} gives miss exponent at least
+\[
+ \min_{q\in Q_\ell}
+ \left[\tfrac14D(\Ber(P(q))\|\Ber(P_k))
+       +\tfrac34D(\Ber(U(q))\|\Ber(U_k))\right].
+\]
+Indeed all accepted joint types have rate at least this infimum up to $o_N(1)$ by continuity, and there are polynomially many such types. Both limiting probabilities have variance $3/16$. A feasible comparator at distance $O(G)$ bounds the minimum by $O(G^2)$, so by Pinsker every minimizer has coordinate changes $(\delta P,\delta Y)=O(G)$. The signed half-space requires $-\tfrac13\delta P+\delta Y\ge G+o(G)$. The local quadratic cost has information matrix $\operatorname{diag}(4/3,4)$. The variance of the limiting normal $(1/3,-1)$ under its inverse is $1/3$. Cauchy--Schwarz gives a rate at least $(3/2)G^2(1+o(1))$.
+
+\paragraph{A uniform measurement bound.}
+Let $x_k=(P_k,Y_k)$, $n_k=((\mu-1)/d,-1)$ and $v=(3/4,-3/4)$. The channel at $x_k-Gv/(n_k\cdot v)$ lies on the exposed $\ell$ face for large $k$. Its score drops by $G$ and its population stays near $3/4$. Along $v$ at the limiting target, every single-use reference-free measurement has Fisher information at most $3$. Use a pure input with real nonnegative amplitudes $u_i=\sqrt{s_i}$, $s_i\ge0$, $\sum_i s_i=1$. Diagonal phase covariance removes the phases, and mixing preparations cannot increase the maximal information. With $D_s=\operatorname{diag}(s)$ and $J=uu^T$, the output $R$ and directional derivative satisfy
+\[
+ R=(I+6D_s-J)/8,\qquad \dot R=3(R-S),\qquad S=(I+J)/4 .
+\]
+In particular $R\succeq I/8$, using $J\preceq3D_s$. For a POVM $\{E_i\}$, matrix Cauchy--Schwarz yields
+\[
+ \sum_i\frac{(\tr E_i\dot R)^2}{\tr E_i R}
+ \le \sum_i\tr E_i\dot R R^{-1}\dot R=\tr \dot R R^{-1}\dot R .
+\]
+To evaluate this upper bound let $e_2=\sum_{i<j}s_i s_j$ and $e_3=\prod_i s_i$, and put $B(h)=\prod_i(1+h s_i)$. At $h=6$ set $a=B'/B$ and $b=a+6a'$. Rank-one inversion of $I+6D_s-J$ and $S^2=(I+3J)/16$ give
+\[
+ \tr R^{-1}S^2=\tfrac12\left[3-6a+\frac{b+3a}{1-a}\right].
+\]
+Indeed the uncorrected diagonal inverse has trace $3-6a$, the rank-one correction has trace $b/(1-a)$, and the quadratic form of $(I+6D_s-J)^{-1}$ on $u$ is $a/(1-a)$. Subtracting $4/3$ from the displayed trace produces the numerator
+$1-10a+18a^2+3b=(B-7B'+18B'')/B=-12(e_2-9e_3)/B$ over $6(1-a)$.
+Consequently the information bound equals
+\[
+ 9(\tr R^{-1}S^2-1)=3-\frac{18(e_2-9e_3)}{6+24e_2+108e_3}\ \le\ 3.
+\]
+For positive $s_i$ use $e_2/e_3=\sum_i1/s_i\ge9$. Continuity gives the boundary cases.
+
+\paragraph{Converse with classical feedback.}
+Uniform positivity of $R$ persists in a neighborhood of the limiting target, for all probes. For the fixed comparator above, each outcome likelihood ratio is therefore $1+O(G)$ uniformly over effects. Its null-oriented relative entropy is bounded by $(3/2+o(1))G^2$ by the uniform quadratic expansion and the Fisher bound, since $n_k\cdot v\to1$. The statement extends to general outcome spaces by finite partition approximation. Conditional on any classical record, choosing a new prepare-and-measure setting retains the same bound. Under the comparator, subtract the conditional means from the transcript log likelihood. Bounded increments give concentration, so the probability of a log likelihood exceeding $N((3/2+o(1))G^2+\epsilon)$ goes to zero as $N\to\infty$ at fixed $k,\ell$. Any acceptance region with comparator probability at least $1-\alpha$ then has target probability at least
+$\exp[-N((3/2+o(1))G^2+\epsilon)](1-\alpha-o_N(1))$.
+This gives the claimed exponent ceiling.

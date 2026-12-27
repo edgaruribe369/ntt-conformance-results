@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [The Statistical Cost of Quantum Broadcast Compatibility](../broadcast-test-cost/paper/Broadcast-Test-Cost.pdf) · 27 December 2026 · [Source and tests](../broadcast-test-cost/) · [BibTeX](cite/Broadcast-Test-Cost.bib) · [RIS](cite/Broadcast-Test-Cost.ris)
 - [Arithmetic Spacing in the Quantum Broadcast Hierarchy](../broadcast-residue-spacing/paper/Broadcast-Residue-Spacing.pdf) · 27 December 2026 · [Source and tests](../broadcast-residue-spacing/) · [BibTeX](cite/Broadcast-Residue-Spacing.bib) · [RIS](cite/Broadcast-Residue-Spacing.ris)
 - [Broadcast Compatibility Without Entangled Probes](../broadcast-local-distance/paper/Broadcast-Local-Distance.pdf) · 27 December 2026 · [Source and tests](../broadcast-local-distance/) · [BibTeX](cite/Broadcast-Local-Distance.bib) · [RIS](cite/Broadcast-Local-Distance.ris)
 - [Exact Diamond Distance to Broadcast Compatibility](../broadcast-diamond-distance/paper/Broadcast-Diamond-Distance.pdf) · 27 December 2026 · [Source and tests](../broadcast-diamond-distance/) · [BibTeX](cite/Broadcast-Diamond-Distance.bib) · [RIS](cite/Broadcast-Diamond-Distance.ris)

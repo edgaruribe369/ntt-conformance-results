@@ -1,0 +1,24 @@
+\section{Sharp fixed-risk sample size at high return}
+Let $z_u$ be the standard normal quantile. Here $\alpha,\beta\in(0,1)$ are fixed with $\alpha+\beta<1$, and the memoryless condition holds. The number of uses can grow with $k$ and $\ell$.
+
+\begin{theorem}\label{thm:sample}
+For the high-return target, the minimum fixed number of uses $N_*$ satisfies
+\[
+ N_*\sim\frac{(z_{1-\alpha}+z_{1-\beta})^2}
+ {(d-1)(1/k-1/\ell)^2}
+\]
+uniformly over all $\ell>k$. The same leading constant is achievable by single-system preparation and binary measurement. For a fixed stride $j=\ell-k$, the number of uses grows as $k^4/j^2$.
+\end{theorem}
+\begin{proof}
+For the lower bound take the compatible $q'=(p_1+G,p_2-G,p_3)$ at the same population. The grouped likelihood captures even adaptive quantum strategies. Its one-observation log ratio $\log(p_I/q'_I)$ is zero on the rare group and $O(G)$ on the two common groups. Its mean under $p$ is $G^2/(2\sigma_d^2)(1+o(1))$, and under $q'$ it is $-G^2/(2\sigma_d^2)(1+o(1))$. Its variance under either law is $G^2/\sigma_d^2(1+o(1))$. If $N G^2$ converges to a positive constant, the centered, scaled sum converges to a standard normal under both laws by the bounded triangular-array central limit theorem. Thus the Neyman--Pearson power at size $\alpha$ differs from
+$\Phi(\sqrt{N}G/\sigma_d-z_{1-\alpha})$ by a quantity tending to zero. If $N G^2\to0$, total variation tends to zero by the entropy bound. These statements along any sequence of $\ell>k$ give the lower bound.
+
+For the upper bound choose $N$ with $N G^2$ tending to a constant strictly larger than $\sigma_d^2(z_{1-\alpha}+z_{1-\beta})^2$. Use $N_B=\lfloor N/\sqrt{k}\rfloor$ basis-return shots to estimate $P$, and use the rest for uniform-superposition return with probability $U=1/d+Y$. Require the gate $|\widehat P-P_k|\le w_k$ where $w_k=G/k^{1/8}$. At the target and at the two values $P_k\pm2w_k$, basis-return variance per observation is $O(1/k)$ by \eqref{eq:G}. Chebyshev's inequality at those values, and monotonicity of binomial tails farther out, show the gate passes with probability $1-o(1)$ at the target and at most $o(1)$ whenever $|P-P_k|>2w_k$, uniformly. Indeed $N_B k w_k^2$ grows as $k^{1/4}$.
+
+For nulls in the remaining population band, the signed support gives
+\[
+ U\ge U_k+G-2|a|w_k,\qquad a=(\mu-1)/d .
+\]
+Use a lower-tail binomial test on the uniform-superposition counts, calibrated to size at most $\alpha$ at this probability. Use both the gate and the binomial decision. For sufficiently large $k$ the combined size is at most $\alpha$ uniformly. At the target the loss from gating is $o(1)$, and the binomial normal limit gives the same leading power as the lower bound because $U_k\to1/d$, $w_k=o(G)$, and $N_B=o(N)$. A slightly larger constant than the limit ensures miss probability at most $\beta$ eventually. Inserting \eqref{eq:G} proves the claimed constant.
+\end{proof}
+The gate handles unknown basis return. The trial-count result assumes calibrated preparations and readouts, and leaves per-trial hardware costs unspecified.
