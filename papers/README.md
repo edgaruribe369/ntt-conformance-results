@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Sharp Leakage Budgets for Bell Broadcast Fidelity](../bell-leakage-frontier/paper/Bell-Leakage-Frontier.pdf) · 27 December 2026 · [Source and tests](../bell-leakage-frontier/) · [BibTeX](cite/Bell-Leakage-Frontier.bib) · [RIS](cite/Bell-Leakage-Frontier.ris)
 - [Matching and Broadcast Bounds for Bell Recovery](../cat-bell-matching/paper/Matching-Bell-Recovery.pdf) · 27 December 2026 · [Source and tests](../cat-bell-matching/) · [BibTeX](cite/Matching-Bell-Recovery.bib) · [RIS](cite/Matching-Bell-Recovery.ris)
 - [Bell Fidelity and Maximum Cuts after Pair Erasure](../cat-ring-bell-fidelity/paper/Ring-Bell-Fidelity.pdf) · 27 December 2026 · [Source and tests](../cat-ring-bell-fidelity/) · [BibTeX](cite/Ring-Bell-Fidelity.bib) · [RIS](cite/Ring-Bell-Fidelity.ris)
 - [Reference Error and Two-Quadrature Coherence after Pair Erasure](../cat-reference-tolerance/paper/Reference-Tolerance.pdf) · 27 December 2026 · [Source and tests](../cat-reference-tolerance/) · [BibTeX](cite/Reference-Tolerance.bib) · [RIS](cite/Reference-Tolerance.ris)
