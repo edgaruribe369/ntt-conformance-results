@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Quantum Channel Metrology with an Erased Reference](../broadcast-erasure-metrology/paper/Broadcast-Erasure-Metrology.pdf) · 27 December 2026 · [Source and tests](../broadcast-erasure-metrology/) · [BibTeX](cite/Broadcast-Erasure-Metrology.bib) · [RIS](cite/Broadcast-Erasure-Metrology.ris)
 - [Entangled Reference Rank for Axisymmetric Quantum Channel Tests](../broadcast-reference-rank/paper/Broadcast-Reference-Rank.pdf) · 27 December 2026 · [Source and tests](../broadcast-reference-rank/) · [BibTeX](cite/Broadcast-Reference-Rank.bib) · [RIS](cite/Broadcast-Reference-Rank.ris)
 - [Independent Probes and Collective Readout for Quantum Broadcast Tests](../broadcast-collective-probes/paper/Broadcast-Collective-Probes.pdf) · 27 December 2026 · [Source and tests](../broadcast-collective-probes/) · [BibTeX](cite/Broadcast-Collective-Probes.bib) · [RIS](cite/Broadcast-Collective-Probes.ris)
 - [The Statistical Cost of Quantum Broadcast Compatibility](../broadcast-test-cost/paper/Broadcast-Test-Cost.pdf) · 27 December 2026 · [Source and tests](../broadcast-test-cost/) · [BibTeX](cite/Broadcast-Test-Cost.bib) · [RIS](cite/Broadcast-Test-Cost.ris)
