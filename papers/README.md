@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Exact Broadcast Compatibility of Phase-Covariant Qubit Channels](../phase-covariant-compatibility/paper/Phase-Covariant-Compatibility.pdf) · 27 December 2026 · [Source and tests](../phase-covariant-compatibility/) · [BibTeX](cite/Phase-Covariant-Compatibility.bib) · [RIS](cite/Phase-Covariant-Compatibility.ris)
 - [Exact Worst-Input Fidelity for Qubit Broadcasts](../bell-worst-input/paper/Worst-Input-Broadcast.pdf) · 27 December 2026 · [Source and tests](../bell-worst-input/) · [BibTeX](cite/Worst-Input-Broadcast.bib) · [RIS](cite/Worst-Input-Broadcast.ris)
 - [Sharp Leakage Budgets for Bell Broadcast Fidelity](../bell-leakage-frontier/paper/Bell-Leakage-Frontier.pdf) · 27 December 2026 · [Source and tests](../bell-leakage-frontier/) · [BibTeX](cite/Bell-Leakage-Frontier.bib) · [RIS](cite/Bell-Leakage-Frontier.ris)
 - [Matching and Broadcast Bounds for Bell Recovery](../cat-bell-matching/paper/Matching-Bell-Recovery.pdf) · 27 December 2026 · [Source and tests](../cat-bell-matching/) · [BibTeX](cite/Matching-Bell-Recovery.bib) · [RIS](cite/Matching-Bell-Recovery.ris)
