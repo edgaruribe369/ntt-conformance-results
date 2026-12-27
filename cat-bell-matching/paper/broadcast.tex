@@ -1,0 +1,103 @@
+\section{Broadcasts that preserve one pure input}
+
+Consider a channel from one qubit to $N$ output qubits, with
+one-qubit marginal channels $\Lambda_i$. Suppose every marginal
+returns $|0\rangle\langle0|$ exactly on that input. Define
+\[
+ \Lambda_i(|0\rangle\langle1|)=c_i|0\rangle\langle1|,
+ \qquad
+ t_i=\langle1|\Lambda_i(|1\rangle\langle1|)|1\rangle .
+\]
+The coherence identity follows from exact return and trace
+preservation, as the dilation below also shows.
+
+\begin{theorem}\label{th:broadcast}
+The feasible population and coherence parameters of these
+marginals are exactly
+\begin{equation}\label{eq:region}
+ C=\sum_{i=1}^N |c_i|^2\le1,
+ \qquad
+ |c_i|^2\le t_i\le 1-C+|c_i|^2
+ \quad(1\le i\le N).
+\end{equation}
+Every feasible set of parameters can be realized with all
+$\Lambda_i(|1\rangle\langle1|)$ diagonal.
+\end{theorem}
+\begin{proof}
+Write $|1_S\rangle$ for the bit string whose ones occupy
+$S\subseteq\{1,\ldots,N\}$. For any joint Stinespring isometry
+$V$, purity of the individual reference outputs forces
+\[
+ V|0\rangle=|0^N\rangle|a\rangle,\qquad
+ V|1\rangle=\sum_S|1_S\rangle|b_S\rangle,
+\]
+where $\|a\|=1$, $\sum_S\|b_S\|^2=1$ and
+$\langle b_\emptyset|a\rangle=0$. Tracing over all other
+outputs and the environment gives
+$c_i=\langle b_{\{i\}}|a\rangle$ and
+$t_i=\sum_{S\ni i}\|b_S\|^2$. The singleton terms therefore
+consume total weight at least $C$, and every other
+singleton $\{j\}$ is excluded from $t_i$. This proves
+\eqref{eq:region}.
+
+Conversely, if $C<1$ let $\pi$ be a probability distribution on
+subsets with inclusion probabilities
+$(t_i-|c_i|^2)/(1-C)$, which can be obtained by independent
+Bernoulli draws. Set
+\[
+ V|1\rangle = \sum_i \overline{c_i}|1_{\{i\}}\rangle|a\rangle
+    +\sqrt{1-C}\sum_S \sqrt{\pi_S}|1_S\rangle|e_S\rangle,
+\]
+with orthonormal environment vectors $|e_S\rangle$ orthogonal
+to $|a\rangle$. These two images define an isometry. In the
+signal marginal the environmental labels remove all cross
+terms involving the second sum, and distinct singleton
+words differ in two positions. Consequently the signal
+marginals are diagonal and have the required values. If
+$C=1$, drop the second sum.
+\end{proof}
+
+For a diagonal input with one-population $z$, the entanglement
+fidelity \cite{schumacher} of any such marginal is
+$(1-z)^2+z^2 t_i+2z(1-z)\operatorname{Re}c_i$. This follows
+by testing $\sqrt{1-z}|00\rangle+\sqrt z|11\rangle$.
+For the diagonal-output realization and real $c_i\ge0$,
+Kraus operators are
+$\operatorname{diag}(1,c_i)$,
+$\sqrt{1-t_i}|0\rangle\langle1|$, and
+$\sqrt{t_i-c_i^2}|1\rangle\langle1|$.
+Thus for any input density matrix $\rho$ with $z=\rho_{11}$,
+\begin{equation}\label{eq:input}
+ F(\rho,\Lambda_i)
+  =(1-z)^2+z^2t_i+2z(1-z)c_i+(1-t_i)|\rho_{01}|^2 .
+\end{equation}
+
+For weights $w_i\ge0$ summing to one, maximizing the weighted
+Bell fidelity means maximizing $\sum_i w_i(1+t_i+2\operatorname{Re}c_i)/4$.
+For each fixed coherence vector the populations can all reach
+their upper limits in \eqref{eq:region}: place the residual
+weight $1-C$ on the all-ones word with an orthogonal
+environment label. Coherences can be chosen real and
+nonnegative, so the exact optimum is
+\begin{equation}\label{eq:weighted}
+ \frac12+\frac14
+  \max_{\substack{c_i\ge0\\\sum_i c_i^2\le1}}
+     \sum_{i=1}^N\bigl(2w_i c_i-(1-w_i)c_i^2\bigr).
+\end{equation}
+If one weight is one, the optimum is one. Otherwise this
+strictly concave quadratic has the unique solution
+$c_i=w_i/(1-w_i+\lambda)$. Take $\lambda=0$ if that vector
+is feasible, and otherwise take the unique $\lambda>0$ for
+which $\sum_i c_i^2=1$. The formula follows by maximizing
+the penalized quadratic, and the squared norm decreases
+strictly to zero as $\lambda$ grows.
+
+The one-excitation extension of amplitude damping appears
+in \cite{ahmed,gamal}, where multiple sites reproduce a prescribed
+damping channel. On that boundary $t_i=|c_i|^2$, while
+\eqref{eq:region} also accounts for independent residual
+population. A different population--coherence decomposition
+uses repetition and single-excitation words for iid
+erasure \cite{castro}; the setting here requires one
+preserved pure input and specifies simultaneous marginal
+compatibility.

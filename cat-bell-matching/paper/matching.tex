@@ -1,0 +1,100 @@
+\section{Flagged pairs and the matching bound}
+Fix $u=\sqrt q\,|0^n\rangle+\sqrt p\,|1^n\rangle$, $q=1-p$,
+$0<p\le1/2$, and choose a unit word $v\perp u$. A flag names
+the only surviving pair $e$ of a nonempty simple graph $G$.
+Each flagged decoder must return logical zero on $u$.
+With $P_e$ the projector on constant pair words and $Q_e=I-P_e$,
+the optimal output-one population $t_e$ and aligned coherence
+$\eta_e$ are simultaneously attained by the polar decoder
+\cite{ring}. The decoder sends $P_e$ to output zero and $Q_e$
+to output one, with ancilla overlap chosen by the polar factor.
+As in \cite{worst,ring}, for $n\ge3$ decompose
+$v=\beta\xi+\sqrt{1-\beta^2}\chi$ into a unit two-single-layer
+word $\xi$ and a unit complementary word $\chi$.
+With amplitudes $a_i,b_i$ in $\xi$ and
+$s_i=|a_i|^2+|b_i|^2$, $T_i=q|a_i|^2+p|b_i|^2$, the pair
+scores are
+\begin{align}
+ t_e(v)&=\beta^2(s_i+s_j)+(1-\beta^2)t_e(\chi), \label{eq:population}\\
+ \eta_e(v)^2&=\beta^2[T_i+T_j+2\sqrt{pq}|a_i b_i-a_j b_j|]
+ \le\beta^2(s_i+s_j). \label{eq:scores}
+\end{align}
+The inequality is $2\sqrt{pq}|a_i b_i|\le p|a_i|^2+q|b_i|^2$
+at each site. Here $t_e(\chi)$ is the weight of computational
+words of $\chi$ that cut $e$. Two sites alone permit identity
+recovery.
+
+A fractional matching is a family $\lambda_e\ge0$ with
+$\sum_{e\ni i}\lambda_e\le1$ at every site. Let $\nu_f$ be the
+maximum total weight and $\nu$ the largest ordinary matching
+size. Define
+\[
+ B_{\rm Bell}(x)=
+ \begin{cases}
+ (1+x^{-1}+2x^{-1/2})/4,&1\le x\le(3+\sqrt5)/2,\\
+ 1/2+1/[4(x-1)],&x\ge(3+\sqrt5)/2 .
+ \end{cases}
+\]
+\begin{theorem}\label{th:cover}
+Every exact-return encoding and decoding scheme has worst-pair
+Bell fidelity at most $B_{\rm Bell}(\nu)$. In the stated cat
+model it is at most $B_{\rm Bell}(\nu_f)$. Every bipartite graph
+attains the latter bound, with $\nu_f=\nu$.
+\end{theorem}
+\begin{proof}
+Apply the disjoint flag decoders of a maximum matching in
+parallel. Their marginals meet Theorem~\ref{th:broadcast}.
+The least is bounded by the uniform-weight broadcast optimum,
+which is $B_{\rm Bell}(\nu)$.
+
+For the cat-specific bound, sample a maximizing fractional
+matching with probabilities $\lambda_e/\nu_f$. The mean
+of $s_i+s_j$ is at most $1/\nu_f$ since $\sum_i s_i=1$.
+Concavity of the square root and \eqref{eq:scores} bound the
+mean of $t_e+2\eta_e$ by
+$1-(1-1/\nu_f)\beta^2+2\beta/\sqrt{\nu_f}$.
+Maximizing over $\beta\in[0,1]$ gives the claimed bound.
+
+For bipartite $G$, K\H{o}nig's theorem \cite{lau} gives a vertex
+cover $X$ of size $\nu$, which also bounds every fractional
+matching. Put $s_i=1/\nu$ at each cover vertex and zero
+elsewhere, and take $a_i=\sqrt{qs_i}$, $b_i=\sigma_i\sqrt{ps_i}$
+with $\sigma_i$ the bipartition sign. Then $\eta_e^2=
+\beta^2(s_i+s_j)$ on every edge. Each edge meets the cover
+and each edge in a maximum matching meets it exactly once.
+Set $\beta=\min(1,\sqrt\nu/(\nu-1))$, using $\beta=1$ if
+$\nu=1$. When $\beta<1$, both color classes have size at
+least $\nu\ge3$. Either bipartition word is an admissible
+$\chi$ and cuts all edges. The least flag meets the bound.
+\end{proof}
+
+The bound also holds with equality on a nonbipartite graph
+having a minimum cover of size $\nu\le3$. Use equal masses
+on the cover with all $b_i$ nonnegative. Edges crossing the
+cover cut have the same scores as before. On an internal
+edge of the cover, single-layer squared coherence is
+$2(p^2+q^2)/\nu\ge1/\nu$, and single-layer population is
+$2/\nu$. For $\nu\le2$ there is no complementary contribution.
+For $\nu=3$ use $\chi=|1_X\rangle$. The missed population on
+internal edges is $1-\beta^2=\beta^2/\nu$, exactly the increase
+in the single-layer population there.
+
+Size three is sharp for this extension. Add one edge inside
+a color class of $K_{k,k}$ with $k\ge4$. Both matching and cover
+have size $k$, and each cross edge appears in a maximum
+matching. Equality would require $\beta=\sqrt{k}/(k-1)$, all
+cross edges cut by every supported word of $\chi$, and
+$s_i+s_j=1/k$ on all cross edges. This follows from equality
+in the matching mean and the strict concavity of the square root.
+Site masses would be constant inside each class and the
+added edge would receive no complementary population. Its
+score could reach at most
+\[
+ 2/(k-1)^2+2\sqrt2/(k-1)<1+1/(k-1).
+\]
+With $x=k-1\ge3$, the gap has the sign of
+$x^2+(1-2\sqrt2)x-2>0$. Compactness gives a strict gap at the
+optimal code. More generally, with $\nu\ge3$ an odd cycle
+among edges that belong to maximum matchings excludes
+equality to the ordinary matching bound: a supported word
+of $\chi$ would have to cut every edge of that cycle.

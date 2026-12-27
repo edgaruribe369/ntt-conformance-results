@@ -1,0 +1,116 @@
+\section{A quartic gain over uniform winding}\label{sec:quartic}
+Consider a balanced cat reference on an odd ring with $n\ge7$.
+Write $k=(n-1)/2$, $c=\cos(\pi/(2n))$, $s=\sin(\pi/(2n))$,
+and $\ell=1-c$. Before normalization, give site $i$ mass
+$w_i=1+\varepsilon\cos(2\pi ki/n)$, divided equally between
+the excitation and hole amplitudes. Choose the phase of their
+product to advance by
+\[
+ \theta_i=2\pi k/n+2\ell\varepsilon\cos\phi_i,\qquad
+ \phi_i=2\pi k(i+1/2)/n .
+\]
+The masses sum to $n$, so dividing the masses by $n$ normalizes
+the word. The gaps sum to $2\pi k$, so the phases close on the ring.
+For sufficiently small $|\varepsilon|$ the masses and gaps are positive.
+
+\paragraph{Coherence expansion.}
+On edge $i$ put $x=\varepsilon\cos\phi_i$, $y=\varepsilon\sin\phi_i$,
+$m=(w_i+w_{i+1})/2=1+sx$, and $d=(w_i-w_{i+1})/2=cy$.
+Then $C=\sin(\theta_i/2)=c\cos(\ell x)+s\sin(\ell x)$.
+At balance the pair-coherence formula \cite{ring} before normalization
+gives
+\[
+ E(x,y)=\sqrt{m+\sqrt{m^2C^2+d^2(1-C^2)}}.
+\]
+Expanding the inner and outer square roots in $d$ gives
+\begin{align*}
+ E(x,y)={}&\sqrt{m(1+C)}
+  +\frac{d^2(1-C^2)}{4C\sqrt{1+C}\,m^{3/2}}\\
+ &-\frac{d^4(1-C^2)^2}{m^{7/2}}
+      \left(\frac1{16C^3\sqrt{1+C}}+
+             \frac1{32C^2(1+C)^{3/2}}\right)+O(d^6).
+\end{align*}
+Use
+\[
+ \frac{\sqrt{1+C}}{\sqrt{1+c}}
+ =\cos(\ell x/2)+\frac{s}{1+c}\sin(\ell x/2)
+\]
+and expand each of the three terms in $x$.
+In $E/\sqrt{1+c}$ the coefficients of $x^2$ and $y^2$ are
+respectively $-c(1-c)/4$ and $c(1-c)/4$. The fourth-degree
+coefficients, indexed by monomial, are
+\[
+ \begin{array}{c|c}
+ x^4,\ y^4 & -c(1-c)^2(3c+2)/32\\[2pt]
+ x^2y^2 & (1-c)^2(11c^3+10c^2+4c+4)/(16c).
+ \end{array}
+\]
+The analytic expansion is valid near $(x,y)=(0,0)$ because $c>0$.
+Since $k$ is coprime to $n$ and $n>4$, the odd degrees through
+degree three average to zero around the ring. The quadratic cancels
+because the averages of $x^2$ and $y^2$ are equal. Finally the averages
+of $x^4$ and $y^4$ are $3\varepsilon^4/8$, and that of $x^2y^2$
+is $\varepsilon^4/8$. If $H(\varepsilon)$ denotes the mean coherence
+of the normalized single-layer word, it follows that
+\[
+ H(\varepsilon)-H(0)
+ =\sqrt{\frac{1+c}{n}}\,
+   \frac{(1-c)^2(c^3+2c^2+2c+2)}{64c}\,\varepsilon^4
+   +O(\varepsilon^5).
+\]
+The leading coefficient is positive.
+
+\paragraph{From coherence to worst-flag fidelity.}
+Keep the winding-optimal single-layer amplitude
+$\beta=H(0)/A$, where $A=(n-3)/n$ \cite{ring}.
+One has $0<\beta<1$ because $H(0)^2=(1+c)/n<2/n$ and
+$\sqrt{2n}<n-3$ for $n\ge7$. The missed-edge probabilities
+that equalize all flag scores are $1/n$ at $\varepsilon=0$
+and are continuous in $\varepsilon$ at fixed $\beta$.
+They remain positive for small enough $|\varepsilon|$.
+Thus the increase in mean Bell fidelity,
+$\beta[H(\varepsilon)-H(0)]/2$, is attained on every flag.
+The uniform winding is strictly suboptimal at balance for
+each odd $n\ge7$. At five sites its optimal amplitude is one,
+so it has no missed-edge probabilities to redistribute.
+
+\paragraph{An exact seven-site witness.}
+The following symmetric instance uses denominator $D=10^{10}$.
+Mass $w_i=W_i/D$ belongs to site $i$, and edge $(i,i+1\bmod7)$
+has phase gap $\pi G_i/D$ and unnormalized missed-edge
+mass $R_i/D$. Each site mass is shared equally between its
+excitation and hole. On the weight-three cut missing edge $i$,
+the codeword amplitude is $\sqrt{R_i/D}$.
+\[
+\begin{array}{c|r|r|r}
+ i & W_i & G_i & R_i\\ \hline
+ 0 & 1066475911 & 8553666173 & 134740767\\
+ 1 & 1382428814 & 8582735759 & 332690596\\
+ 2 & 1131873517 & 8560697460 & 0\\
+ 3 & 1272452586 & 8605801216 & 425151529\\
+ 4 & 1272452586 & 8560697460 & 0\\
+ 5 & 1131873517 & 8582735759 & 332690596\\
+ 6 & 1382428814 & 8553666173 & 134740767
+\end{array}
+\]
+The ring closes because $\sum_iG_i=6D$, and
+$\sum_i(W_i+R_i)=D$ normalizes the word. The pair score is
+\[
+ F_i=\frac14\left[1+w_i+w_{i+1}+\frac{\sum_jR_j-R_i}{D}
+   +2\sqrt{\frac{w_i+w_{i+1}+
+            \sqrt{w_i^2+w_{i+1}^2-2w_iw_{i+1}\cos(\pi G_i/D)}}{2}}\right].
+\]
+The winding benchmark is $\big[1+6/7+(1+c)/4\big]/4$.
+In the accompanying \texttt{fidelity\_seven.py}, alternating-series
+bounds using Machin's identity enclose $\pi$. The cosine and both
+square roots are bounded by rational arithmetic, with square roots
+rounded down by integer square root. These give
+\[
+ \min_i F_i>0.587718788,\qquad F_{\rm winding}<0.587718709.
+\]
+The gain exceeds $7.9\times10^{-8}$. An independent high-precision
+partial trace on the full seven-qubit word gives
+$0.587718788384146\ldots$ for the least Bell overlap.
+Continuity of this fixed codeword's least fidelity and of the
+winding benchmark also certifies a nonempty interval of imbalance
+in which the winding remains suboptimal.
