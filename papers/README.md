@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Exact Diamond Distance to Broadcast Compatibility](../broadcast-diamond-distance/paper/Broadcast-Diamond-Distance.pdf) · 27 December 2026 · [Source and tests](../broadcast-diamond-distance/) · [BibTeX](cite/Broadcast-Diamond-Distance.bib) · [RIS](cite/Broadcast-Diamond-Distance.ris)
 - [Occupation Counts and Exact Qudit Broadcast Compatibility](../qudit-compatibility/paper/Qudit-Compatibility.pdf) · 27 December 2026 · [Source and tests](../qudit-compatibility/) · [BibTeX](cite/Qudit-Compatibility.bib) · [RIS](cite/Qudit-Compatibility.ris)
 - [Exact Broadcast Compatibility of Phase-Covariant Qubit Channels](../phase-covariant-compatibility/paper/Phase-Covariant-Compatibility.pdf) · 27 December 2026 · [Source and tests](../phase-covariant-compatibility/) · [BibTeX](cite/Phase-Covariant-Compatibility.bib) · [RIS](cite/Phase-Covariant-Compatibility.ris)
 - [Exact Worst-Input Fidelity for Qubit Broadcasts](../bell-worst-input/paper/Worst-Input-Broadcast.pdf) · 27 December 2026 · [Source and tests](../bell-worst-input/) · [BibTeX](cite/Worst-Input-Broadcast.bib) · [RIS](cite/Worst-Input-Broadcast.ris)
