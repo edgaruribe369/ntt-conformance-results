@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Phase Frustration in Weighted Cat Erasure Response](../weighted-cat-response/paper/Weighted-Cat.pdf) · 26 December 2026 · [Source and tests](../weighted-cat-response/) · [BibTeX](cite/Weighted-Cat.bib) · [RIS](cite/Weighted-Cat.ris)
 - [Planar Distance Geometry of Two-Survivor Cat Recovery](../cat-pair-geometry/paper/Pair-Geometry.pdf) · 26 December 2026 · [Source and tests](../cat-pair-geometry/) · [BibTeX](cite/Pair-Geometry.bib) · [RIS](cite/Pair-Geometry.ris)
 - [Exact Erasure Coherence for Unequal Cat References](../unequal-cat/paper/Unequal-Cat.pdf) · 26 December 2026 · [Source and tests](../unequal-cat/) · [BibTeX](cite/Unequal-Cat.bib) · [RIS](cite/Unequal-Cat.ris)
 - [Minimal Intersection Obstructions to Coherence Recovery after Erasure](../hypergraph-coherence/paper/Intersection-Obstructions.pdf) · 26 December 2026 · [Source and tests](../hypergraph-coherence/) · [BibTeX](cite/Intersection-Obstructions.bib) · [RIS](cite/Intersection-Obstructions.ris)

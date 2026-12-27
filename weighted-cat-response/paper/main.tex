@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,color}
+\definecolor{ink}{rgb}{.02,.25,.42}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Phase Frustration in Weighted Cat Erasure Response},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{Tr}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Phase Frustration in\\ Weighted Cat Erasure Response}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A prescribed cat reference encodes one basis state of a logical
+qubit. A known pair survives with a probability that can depend
+on the pair. We compute the first-order change in the optimal
+coherence as the smaller reference branch grows from zero.
+The coefficient is a phase minimization on the graph of
+surviving pairs, weighted by an optimal product-reference
+allocation. It is independent of the choice of allocation
+and the error is quadratic in the branch probability on a
+fixed graph. An odd cycle with positive allocated mass
+forces a linear loss. We evaluate the coefficient on every
+weighted odd cycle by scalar monotone equations.
+On a weighted triangle the optimal phases become collinear
+before the product-reference optimum becomes attainable.
+\end{abstract}
+
+\section{Pair loss and the product allocation}
+Let $n\ge3$ sites be qubits. A nonempty graph $G=(V,E)$ lists
+the possible surviving pairs, with probabilities $w_e>0$
+summing to one. The law is independent of the input and the
+decoder learns the surviving pair. The reference is
+$u_p=\sqrt{1-p}|0^n\rangle+\sqrt p|1^n\rangle$, with
+$0<p\le1/2$. The decoder returns $|0\rangle$ on the reference
+exactly. The objective is the mean recovered $01$ amplitude
+of the encoded operator $|0\rangle\langle1|$, optimized over
+its orthogonal unit signal and all such decoders.
+Write this optimum as $H(p)$.
+
+For a fixed pair with marginal reference support $P_e$, the
+amplitude is the trace norm of
+$(\tr_{e^c}|u_p\rangle\langle v|)(I-P_e)$ \cite{correlated}.
+The complement of $P_e$ consists of the two nonconstant
+retained bit strings. Only the single-excitation and
+single-hole signal layers contribute. Write their coefficients
+as $a_i,b_i$, with total squared norm one when optimizing.
+Set $x_i=\sqrt{1-p}\,a_i$, $y_i=\sqrt p\,b_i$,
+$T_i=|x_i|^2+|y_i|^2$, and $z_i=x_i y_i$.
+The two-by-two trace norm gives \cite{pair}
+\begin{equation}\label{eq:pair}
+ \eta_{ij}=\sqrt{T_i+T_j+2|z_i-z_j|}.
+\end{equation}
+
+For comparison, a product reference with a single-excitation
+signal of site masses $\pi_i$ attains $\sqrt{\pi_i+\pi_j}$
+on pair $\{i,j\}$. This family suffices for optimizing over
+all product-reference signals, since any two-excitation
+mass can be assigned to one of its sites without lowering
+any score \cite{graph,pair}. Write
+\[
+ M(\pi)=\sum_{e=\{i,j\}}w_e\sqrt{s_e(\pi)},\qquad
+ s_e(\pi)=\pi_i+\pi_j,\qquad M=\max_{\pi\in\Delta}M(\pi),
+\]
+where $\Delta$ is the simplex of site masses. Let
+$\Omega=\{\pi\in\Delta:M(\pi)=M\}$. Every $\pi\in\Omega$
+has $s_e(\pi)>0$ on each edge. Otherwise mixing in a small
+uniform allocation improves a zero term at square-root order
+while other changes are linear. Strict concavity of the
+square root implies that the edge-sum vector $s^*$ is the
+same on all of $\Omega$.
+
+\paragraph{Context.}
+The pair trace-norm formula and the exact condition for
+attaining the product optimum were established in \cite{pair}.
+The uniform complete-graph response there is governed by a
+planar mean-distance constant. Nonuniform pairs weight those
+distances and can change the support of the optimal product
+allocation. The phase expression below is related to angular
+synchronization and magnetic graph frustration
+\cite{singer,lange,briet}. The reduction here specifies its
+couplings from the erasure law. On cycles the stationarity
+equations have the same sine and winding structure as
+single-loop phase models \cite{delabays}. We use these equations
+to select the global minimum needed for the coherence response.
+
+\input{derivative}
+\input{phase}
+\input{cycles}
+\input{triangle}
+\input{checks}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
