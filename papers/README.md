@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Worst-Pair Coherence on Odd Qubit Cycles](../worst-pair-cycles/paper/Worst-Pair-Cycles.pdf) · 26 December 2026 · [Source and tests](../worst-pair-cycles/) · [BibTeX](cite/Worst-Pair-Cycles.bib) · [RIS](cite/Worst-Pair-Cycles.ris)
 - [Finite Certificates for Cat Recovery on Odd Qubit Cycles](../finite-cat-certificates/paper/Odd-Cycle-Certificates.pdf) · 26 December 2026 · [Source and tests](../finite-cat-certificates/) · [BibTeX](cite/Odd-Cycle-Certificates.bib) · [RIS](cite/Odd-Cycle-Certificates.ris)
 - [Exact Critical Window for Cat Recovery on Odd Qubit Cycles](../critical-cat-window/paper/Critical-Cat.pdf) · 26 December 2026 · [Source and tests](../critical-cat-window/) · [BibTeX](cite/Critical-Cat.bib) · [RIS](cite/Critical-Cat.ris)
 - [Exact Finite-Weight Cat Recovery on Odd Qubit Cycles](../finite-cat-cycles/paper/Finite-Cat.pdf) · 26 December 2026 · [Source and tests](../finite-cat-cycles/) · [BibTeX](cite/Finite-Cat.bib) · [RIS](cite/Finite-Cat.ris)
