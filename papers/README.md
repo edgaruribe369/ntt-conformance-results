@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Reference Error and Two-Quadrature Coherence after Pair Erasure](../cat-reference-tolerance/paper/Reference-Tolerance.pdf) · 27 December 2026 · [Source and tests](../cat-reference-tolerance/) · [BibTeX](cite/Reference-Tolerance.bib) · [RIS](cite/Reference-Tolerance.ris)
 - [The Balance Window for Guaranteed Pair Coherence](../pair-coherence-window/paper/Pair-Coherence-Window.pdf) · 27 December 2026 · [Source and tests](../pair-coherence-window/) · [BibTeX](cite/Pair-Coherence-Window.bib) · [RIS](cite/Pair-Coherence-Window.ris)
 - [Disk Packing and Guaranteed Coherence after Pair Erasure](../disk-packing-coherence/paper/Disk-Packing-Coherence.pdf) · 26 December 2026 · [Source and tests](../disk-packing-coherence/) · [BibTeX](cite/Disk-Packing-Coherence.bib) · [RIS](cite/Disk-Packing-Coherence.ris)
 - [The Cost of Rotating an Odd-Cycle Erasure Encoder](../rotation-budget-cycles/paper/Rotation-Budget.pdf) · 26 December 2026 · [Source and tests](../rotation-budget-cycles/) · [BibTeX](cite/Rotation-Budget.bib) · [RIS](cite/Rotation-Budget.ris)

@@ -1,0 +1,107 @@
+\section{Finite bounds by repairing the single layers}
+Let $\nu_f(G)$ be the largest sum of nonnegative edge weights
+whose sum at each vertex is at most one. Define
+$\Omega=w^2\delta\nu_f(G)/(pq)$.
+
+\begin{theorem}\label{th:bounds}
+For $0\le\delta<p$ there is a diagonal reference-output
+construction with leakages
+\[
+ q\ell_0=\frac{\delta(p-\delta)}{1-2\delta},\qquad
+ p\ell_1=\frac{\delta(q-\delta)}{1-2\delta},\qquad
+ G_{\rm diag}^2=
+ \frac{\delta(1-\delta)(p-\delta)(q-\delta)}
+      {pq(1-2\delta)^2}.
+\]
+With $\ell_*=\max(\ell_0,\ell_1)$, the single-matrix-element
+optima obey
+\[
+ (1-\ell_*)^2w^2+G_{\rm diag}^2
+ \le (W^{\rm tr}_{G,p}(\delta))^2
+ \le (W^{\rm pop}_{G,p}(\delta))^2
+ \le G_p(\delta)^2+\frac{w^2}{1-\Omega}.
+\]
+The last inequality holds whenever $\Omega<1$.
+The phase-minimized optima obey
+\[
+ w^2\le(J^{\rm tr}_{G,p}(\delta))^2
+ \le(J^{\rm pop}_{G,p}(\delta))^2
+ \le\frac{w^2}{1-4\Omega}
+\]
+when $4\Omega<1$.
+\end{theorem}
+
+\begin{proof}
+Let $\beta=\|\xi\|$ and $s=\|\zeta\|$.
+Use the site quantities
+$T_i=q|a_i|^2+p|b_i|^2$ and
+$z_i=\sqrt{pq}\,a_i b_i$ for the amplitudes in $\xi$.
+Then $\|M_{ij}\|_1^2=T_i+T_j+2|z_i-z_j|$ \cite{pair}.
+Suppose the minimum first score is $A$ and set
+$R=(A-|\gamma|G_p(\delta))_+$. Inequality \eqref{eq:flag}
+gives $\|M_{ij}\|_1^2\ge R^2-2RLg_{ij}$.
+Choose nonnegative vertex weights $h_i$ with
+$h_i+h_j\ge2g_{ij}$ and minimal sum. The dual linear program
+and Cauchy--Schwarz give
+\[
+ \sum_i h_i=2\max_y\sum_e y_e g_e
+    \le 2\sqrt{\nu_f(G)}\,s .
+\]
+Here $y_e\ge0$ and incident sums are at most one, so
+$\sum_e y_e^2\le\sum_e y_e\le\nu_f(G)$.
+
+Increase $T_i$ by $RL h_i$ while holding $z_i$ fixed.
+The repaired squared score is at least $R^2$ on every edge.
+The least physical squared mass for $(T,z)$ is
+$[T-(q-p)\sqrt{T^2-4|z|^2}]/(2pq)$, choosing the larger
+weighted component on the $q$ branch. Increasing $T$ by $u$
+raises this mass by at most $u/q$, since the square root
+increases by at least $u$. Thus the repaired single-layer
+signal has squared norm at most
+$\beta^2+2RL\sqrt{\nu_f(G)}\,s/q$. Normalizing it and using
+the exact-reference optimum gives
+\[
+ R^2\le w^2\!\left(1-|\gamma|^2-s^2+
+                       \frac{2RL\sqrt{\nu_f(G)}}q\,s\right)
+ \le w^2(1-|\gamma|^2)+\Omega R^2 .
+\]
+It follows that
+$A\le |\gamma|G_p(\delta)+w\sqrt{1-|\gamma|^2}/\sqrt{1-\Omega}$.
+One more Cauchy--Schwarz gives the claimed squared bound.
+For the phase-minimized score, use the same repair with
+$R=A$, no shared complement, and $2L$ in place of $L$.
+Discarding any complement mass from the bound gives
+$A^2\le w^2+4\Omega A^2$. The zero-leak decoder supplies
+the lower bound $w$ for this metric.
+
+For the first-score lower bound, start with an optimal exact
+reference signal $v_0$ on the two single layers. Such a signal
+exists because other words do not enter $M_e$. On each flag,
+write its cross block as $M_e=H_e U_e$, with $H_e$ positive
+on $P$ and $U_e$ a unitary from $Q$ to $P$ after extending
+its polar factor if necessary. A local unitary decoder maps
+$s_i$ to $|0\rangle|i\rangle$ and uses $U_e$ to map $Q$ into
+output one times the same ancilla. The cross block becomes
+$|0\rangle\langle1|\otimes H_e$.
+Rotate the output conditioned on ancilla $i$, with squared sine
+$\ell_i$ and opposite sine signs for the two ancilla states.
+Then trace out the ancilla. The formula for the leakages
+follows from $q\ell_0+p\ell_1=\delta$ and
+$qf(\ell_0)=pf(\ell_1)$. The latter cancels the reference
+off-diagonal exactly, giving trace distance $\delta$.
+The single-layer cross entry is
+$\sum_i(1-\ell_i)(H_e)_{ii}$, at least $(1-\ell_*)w$.
+The complement contributes positively and identically on
+every flag, with value $\sqrt{pq}[f(\ell_0)+f(\ell_1)]$
+whose square is $G_{\rm diag}^2$. Optimize the coefficients
+of the orthogonal mixture of $v_0$ and $u_\perp$ to get the
+sum of squares in the lower bound.
+\end{proof}
+
+For later use, $w^2\nu_f(G)\le1$. Indeed each exact-reference
+squared score is at most $t_i+t_j$ with
+$t_i=(\sqrt q|a_i|+\sqrt p|b_i|)^2$ and $\sum_i t_i\le1$.
+Sum the edge inequalities against a maximizing fractional
+matching. Hence the denominators in the theorem are uniformly
+positive when $\delta<pq/4$.
+
