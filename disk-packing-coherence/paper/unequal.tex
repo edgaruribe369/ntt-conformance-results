@@ -1,0 +1,131 @@
+\section{Unequal branch weights}
+All logarithms in this section are natural. Let $S_n(\kappa)$
+denote the complete-graph objective. The simple encoding supported
+only on the one-excitation layer with equal amplitudes gives
+$W_n^2=2q/n$ as a lower bound, corresponding to zero savings.
+
+\begin{theorem}\label{th:log}
+At every fixed $\kappa>0$,
+\[
+ S_n(\kappa)\sim \frac{\pi}{4\sqrt3\,\kappa}\log n .
+\]
+More generally, for bounded $\kappa>0$ with $\kappa^2 n\to\infty$,
+\[
+ S_n(\kappa)\sim \frac{\pi}{4\sqrt3\,\kappa}\log(\kappa^2 n).
+\]
+The asymptotic ratio tends to one along every such sequence.
+\end{theorem}
+
+\begin{proof}
+We prove the sequence statement with an arbitrary fixed upper
+bound $\kappa_{\max}$ on $\kappa$. Write $\rho_i=|c_i|$.
+For $d_i>0$, we have $0\le y_i=1-d_i<1$ and
+\begin{equation}\label{eq:penalty}
+ \ell_i=\frac{\rho_i^2}{y_i+\sqrt{y_i^2-\rho_i^2}}
+ \ \ge\ \rho_i^2/2 .
+\end{equation}
+The zero-over-zero case has $\ell_i=0$. A positive contribution
+requires a positive radius, and all such disks are disjoint.
+For the upper bound we drop every nonpositive contribution.
+
+\paragraph{Upper bound by square annuli.}
+Fix $\delta>0$ and an integer $J\ge1$. First remove disks
+with $d_i\ge\delta\rho_i$ from the estimate. In a dyadic
+radius band $s/2<d_i\le s$, all these disks lie in a common disk
+of radius $s(1+1/\delta)$. Their number is at most
+$4(1+1/\delta)^2$ by area. Thus their total contribution is
+$O_\delta(1)$, summing $s=1,1/2,\ldots$.
+For the remaining disks, take an inner square
+$Q(R)=[-R,R]^2$ with dyadic $R\asymp1/(\kappa\sqrt n)$.
+Every disk centered there is contained in a disk of radius
+$\sqrt2(1+\delta)R$. By area and Cauchy--Schwarz its class
+contributes at most $O_\delta(\sqrt n R)=O_\delta(1/\kappa)$.
+
+Tile the region from $Q(R)$ to $Q(1)$ by square annuli
+$Q(2r)\setminus Q(r)$, each partitioned into squares of side
+$r/J$. In a tile $B$, write $\rho_-,\rho_+$ for minimum and
+maximum distance to the origin. Then $\rho_+/\rho_-\le
+1+\sqrt2/J$ since $\rho_-\ge r$. Any remaining disk centered
+in $B$ lies in the square enlarged by $\delta\rho_+$ on
+each side. Its area $A_+$ is at most $(1+4\sqrt2\delta J)^2$
+times the original area $A_B$. The square radius-sum bound
+with $f_6=1/(2\sqrt3)$, followed by \eqref{eq:penalty}, bounds
+the tile's gain for $N$ disks by
+\[
+ \sqrt{A_+ f_6 N}-\frac{\kappa\rho_-^2}{2}N
+ \ \le\ \frac{A_+ f_6}{2\kappa\rho_-^2}.
+\]
+The last bound maximizes the quadratic in $\sqrt N$.
+Thus the sum over tiles is at most
+$(1+4\sqrt2\delta J)^2(1+\sqrt2/J)^2$ times
+$f_6/(2\kappa)$ times the integral of $|c|^{-2}$ over the region.
+Polar coordinates between homothetic squares give this integral
+exactly as $2\pi\log(1/R)=\pi\log(\kappa^2 n)+O(1)$.
+First take $\kappa^2 n\to\infty$ with $J,\delta$ fixed, then
+$J\to\infty$ and $\delta J\to0$. This gives the desired upper
+constant.
+
+\paragraph{Lower bound by contained lattice patches.}
+Fix $J$ and a small dyadic outer radius $R_0$.
+Tile the square annuli inside $Q(R_0)$ down to inner
+dyadic radius $R\asymp B_0/(\kappa\sqrt n)$ for a sufficiently
+large constant $B_0$. In each tile $B$, take equal disks
+of radius $d=\kappa\rho_+^2$ in a translated triangular
+lattice of separation $2d$. By averaging translations,
+there are at least
+$\lfloor A_{\rm in}f_6/d^2\rfloor$ centers in the tile
+inset by $d$, where $A_{\rm in}$ is its inset area.
+Use exactly that many. Since $\rho_+\le2\sqrt2r$,
+the ratio $A_{\rm in}/A_B$ tends uniformly to one as
+$J\kappa_{\max}R_0\to0$.
+Also $d\le2\kappa_{\max}R_0^2$ and
+$\rho_i\le\sqrt2 R_0$. Hence the denominator in
+\eqref{eq:penalty} is $2-O((1+\kappa_{\max})R_0^2)$.
+The gain per disk is at least $(1-o(1))d/2$, where
+this error tends to zero as $R_0\to0$ with fixed $J$.
+Disk containment in the unit circle and separation within
+tiles and across their boundaries are automatic for small $R_0$.
+
+The count per annulus is at most $O(1/(\kappa^2 r^2))$
+by summing $A_B f_6/d^2$ using $\rho_+\ge r$. Summing the
+geometric series makes the total at most $n$ when $B_0$ is
+large enough. Use zero-radius sites at $c=0$ to fill the
+remaining slots. They are feasible because every retained disk
+has $d<\rho_i$ when $R_0$ is small.
+Rounding the tile counts loses at most a constant times
+$\sum_B d=O(J^2\kappa R_0^2)$. Without the rounding, the
+gain summed over tiles is at least a factor tending to one
+times $f_6/(2\kappa)$ times the integral of $|c|^{-2}$.
+Here one uses $A_B/\rho_+^2\ge(1+\sqrt2/J)^{-2}
+\int_B |c|^{-2}\,dA$. The integral is
+$2\pi\log(R_0/R)=\pi\log(\kappa^2 n)+O(1)$.
+First take $\kappa^2 n\to\infty$, then $J\to\infty$ and
+$J\kappa_{\max}R_0\to0$. This proves the lower constant.
+\end{proof}
+
+At fixed $0<p<1/2$, Theorems~\ref{th:reduction}
+and \ref{th:log} give the sharp correction
+\[
+ W_n(p)^2=\frac{2q}{n}+
+      \frac{q\pi}{2\sqrt3\,\kappa}\frac{\log n}{n^2}
+      +o\!\left(\frac{\log n}{n^2}\right).
+\]
+The balance regime is different. For any $\kappa\ge0$,
+\[
+ S_n(0)-\kappa n\le S_n(\kappa)\le S_n(0).
+\]
+The lower bound evaluates the balanced optimal packing, for
+which each $\ell_i\le1$; the upper bound drops the penalty.
+Hence the same leading balance correction holds if
+$\kappa\sqrt n\to0$. If $\kappa\sqrt n$ is bounded, the
+savings are of order $\sqrt n$. For a lower witness, set
+$m=\lceil\sqrt n\rceil$ and
+$L=\min(1/2,1/(4\kappa m))$. Put $n$ of the $m^2$ equal
+disks of radius $L/(2m)$ into the centered square of side
+$L$ on a square grid. Since $\rho_i^2\le L^2/2$ and
+$y_i\ge1/2$, each penalty is at most $\kappa L^2$,
+which is at most half its radius. The upper bound follows
+from the balanced packing. For $\kappa^2 n\to\infty$ with
+bounded $\kappa$, Theorem~\ref{th:log} instead gives
+$S_n(\kappa)=o(\sqrt n)$.
+
