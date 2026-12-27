@@ -1,0 +1,33 @@
+\section{Exact single-use response polytope}
+For $m=2,\ldots,d$, choose any $m$ coordinates and prepare their uniform unit vector $u_m$. Accept the outcome in their span orthogonal to $u_m$. Its probability is
+\begin{equation}\label{eq:q}
+ q_m(P,Y)=\frac{(m-1)^2}{m(d-1)}
+  +\frac{(m-1)(d-m)}{m(d-1)}P
+  -\frac{d(m-1)}{m(d-1)}Y .
+\end{equation}
+The basis input with matching basis readout gives $P$. The full uniform matching readout gives $1-q_d=1/d+Y$.
+
+\begin{theorem}\label{thm:response}
+The affine binary response functions available from reference-free experiments form the convex hull of
+\[
+ 0,\ 1,\ P,\ 1-P,\ q_m,\ 1-q_m\quad (2\le m\le d).
+\]
+The same response set is available from one-way LOCC on the normalized Choi operator, in either direction.
+\end{theorem}
+\begin{proof}
+It suffices to take a pure input $u$ and projector $E$ of rank $r$. A mixed input and an effect are convex combinations of the respective choices. For $0<r<d$, put $t=\langle u,Eu\rangle$ and $s=\sum_i |u_i|^2E_{ii}$. The response is
+\[
+ c t+\left(\frac{dP-1}{d-1}-c\right)s+\frac{1-P}{d-1}r .
+\]
+The attainable convex hull of $(t,s)$ is exactly
+\begin{equation}\label{eq:polygon}
+ 0\le t\le1,\qquad \frac{t}{d-r+1}\le s\le\frac{r+t}{r+1}.
+\end{equation}
+For any rank-$r$ projection $E$, set $D=\diag E$ and discard the rows where $D_{ii}=0$, on which $E$ vanishes. The positive eigenvalues of $D^{-1/2}ED^{-1/2}$ are those of $ED^{-1}E$ on the range of $E$. Each is at least $1$, since $D\le I$. There are $r$ such eigenvalues and their sum is the number of nonzero rows, at most $d$. Thus $E\le(d-r+1)D$. Apply the same bound to $I-E$ for the other inequality in \eqref{eq:polygon}.
+
+The two corners $(0,0)$ and $(1,1)$ use a basis input outside or inside the range of a coordinate projector. Their responses are $r(1-P)/(d-1)$ and $P+(r-1)(1-P)/(d-1)$, respectively, both mixtures of listed functions. At $(0,r/(r+1))$ use $u_{r+1}$ and project onto its orthogonal subspace within that support. At $(1,1/(d-r+1))$ take the complement of that construction on $d-r+1$ coordinates. These give $q_{r+1}$ and $1-q_{d-r+1}$. The rank-zero and rank-$d$ effects give the constants.
+
+For the Choi experiment any first measurement with effect $A$ occurs with probability $\tr A/d$ and prepares $A^T/\tr A$ at the channel input in the equivalent reference-free protocol. Conversely, average any preparation over simultaneous permutations and diagonal phases. The average state is $I/d$, so the transposed scaled orbit operators form a POVM on the reference. The conditional second effects undo the corresponding symmetry, recovering the original response. A finite orbit uses independent third roots of unity for the diagonal phases. The Choi state is symmetric under swapping its two systems, giving the reverse ordering as well.
+\end{proof}
+For prior $\pi$ on channel 1, the optimal success is
+$1-\pi+\max_f [\pi f(P_1,Y_1)-(1-\pi)f(P_0,Y_0)]$ over the listed functions. This library remains sufficient when comparing mixed hypotheses or using different prior odds.
