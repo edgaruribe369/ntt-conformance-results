@@ -1,0 +1,100 @@
+\section{A finite departure from equal magnitudes}
+Suppose the two layers each have constant modulus, with total
+hole mass $t$ and singleton mass $1-t$. Then the $T_i$ are
+constant and the $z_i$ have a common radius.
+For any such radius the best phases are equally spaced.
+Order their angles and look at all $k$-step forward arcs
+in that order. Their mean length is $2\pi k/n$.
+The amplitudes on these arcs have the form
+$\sqrt{c+d\sin(\delta/2)}$ for $0\le\delta\le2\pi$,
+a concave function of $\delta$ for $c,d\ge0$. Apply Jensen
+for each $k$, and sum. Equally spaced angles attain equality.
+The usual chord-sum calculation for a regular polygon
+\cite{fejestoth} gives its normalized mean distance
+$R_{\rm reg}=2\cot(\pi/(2n))/(n-1)$.
+
+More generally take a regular $m$-gon centered at zero and
+place the other $n-m$ points at zero. Scale to mean-square
+radius one. The normalized distance is
+\begin{equation}\label{eq:ring}
+ R_{n,m}=\frac{2\sqrt{m/n}}{n-1}
+              \left[\cot\left(\frac{\pi}{2m}\right)+n-m\right].
+\end{equation}
+The first term counts the chords of the polygon, and the
+second counts the pairs with one central point.
+For $n=8$, $R_{8,7}>1.43820$ while $R_{\rm reg}<1.43639$.
+Thus Theorem~\ref{th:slope} already separates their scores
+for sufficiently small $p$. The following rational comparison
+proves a concrete finite case.
+\begin{figure}[t]
+\centering
+\includegraphics[width=.94\linewidth]{Eight-Site-Geometry.pdf}
+\caption{Two configurations of mean-square radius one. The
+eight-site witness uses the points on the right to set the complex
+coefficients in the hole layer. The distances determine its
+first-order advantage. The finite comparison is certified
+separately at $p=10^{-4}$.}
+\end{figure}
+
+
+\paragraph{A certificate at $p=1/10000$.}
+Let $q=1-p$ and $k=719/1000$. Use $a_i$ uniform with
+total mass $1-pk^2$, and $b_i=\sqrt p\,k\,d_i/\sqrt n$ with
+$d$ the seven-gon and origin of \eqref{eq:ring}.
+The product-normalized square on a pair is
+\[
+ U_{ij}=q(1-pk^2)+\frac{p^2k^2}{2}(|d_i|^2+|d_j|^2)
+       +pk\sqrt{q(1-pk^2)}\,|d_i-d_j|.
+\]
+The check in \texttt{certificate.py} bounds
+$|U_{ij}-1|\le2p$ and
+$\langle U-1\rangle\ge p(-1-k^2+kR_{8,7})-2p^2$.
+Using $\sqrt{1+e}\ge1+e/2-e^2/4$ on $|e|\le2p$ gives
+\[
+ \langle\sqrt U\rangle\ \ge\
+ 1+p(-1-k^2+k\cdot1.43820)/2-2p^2 .
+\]
+For any equal-modulus signal Jensen gives a normalized score
+at most the square root of the largest eigenvalue of
+$\left(\begin{smallmatrix}
+ q & \sqrt{pq}\,R_{\rm reg}/2\\
+ \sqrt{pq}\,R_{\rm reg}/2 & p
+ \end{smallmatrix}\right)$.
+Indeed its mean pair square is bounded by the quadratic
+form at $(\sqrt{1-t},\sqrt t)$.
+The eigenvalue is at most $q+pq R_{\rm reg}^2/(4(q-p))$.
+Using the tangent line to the square root at one gives
+the rational upper bound
+\[
+ 1+\tfrac12\left[-p+\frac{pq(1.43639)^2}{4(q-p)}\right].
+\]
+The lower bound exceeds it by more than $4.24\,10^{-8}$.
+The script proves the decimal bounds on the cotangents
+using Machin's identity for $\pi$ and alternating sine and
+cosine polynomials, then uses exact rational comparisons.
+
+\paragraph{A finite balanced example.}
+At $n=4$ and $p=1/2$, set $|a_i|=|b_i|=1/\sqrt6$ on
+three sites, with equally spaced phases of $a_ib_i$, and
+zero on the fourth site. Equation \eqref{eq:pair} gives
+mean $(1+\sqrt3)/4\simeq0.68301$.
+With equal magnitudes on all four sites, regular phases
+and equal layer masses maximize every available radius.
+Their best mean is
+$\frac13\sqrt{1+1/\sqrt2}+\frac16\sqrt2\simeq0.67122$.
+These are constructions and restricted comparisons.
+The general finite optimum at intermediate $p$ remains open.
+
+\paragraph{Reproduction and measurement.}
+The tests include direct partial traces and singular value
+decompositions against \eqref{eq:pair}, graph equality
+witnesses, and small-$p$ comparisons with specified planar
+configurations. The finite symmetry comparison at eight
+sites uses exact arithmetic. The data are synthetic.
+For a proposed code, the decoder can be checked by encoding
+half of a Bell pair and taking the product of the Pauli $X$
+outcomes on that half and the decoded qubit, with the phase
+aligned separately on each known mask \cite{phase}.
+Its expectation is the achieved coherence amplitude when
+the reference returns exactly. The bounds describe ideal
+erasure and make no assumption about hardware error rates.
