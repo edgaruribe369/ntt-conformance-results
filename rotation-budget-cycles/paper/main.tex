@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The Cost of Rotating an Odd-Cycle Erasure Encoder},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries The Cost of Rotating an Odd-Cycle\\ Erasure Encoder}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Shared random rotations can equalize the pair responses of a
+mean-optimal cat encoder on an odd qubit ring. We determine the exact
+guarantee when rotation labels have limited support, entropy, or
+a fixed-length random seed. Cutting the cyclic alternating profile
+gives an inequality for every even subset of labels. This yields a
+probability vector that majorizes every feasible distribution at a
+prescribed guarantee. An even support budget performs as well as
+the preceding odd budget. We compare these limits with deterministic
+winding and show why the decoder needs access to the rotation label.
+\end{abstract}
+
+\section{Model}
+Let $n=2m+1$ be the length of a qubit ring with a fixed logical
+reference $\sqrt{1-p}\lvert0^n\rangle+\sqrt p\lvert1^n\rangle$,
+$0<p\le1/2$. One adjacent pair survives with its location flagged.
+The decoder returns the reference as logical zero exactly. The
+observable is the decoded logical off-diagonal amplitude.
+The path encoder has alternating responses
+$L=1/\sqrt{m+1}$ and $U=1/\sqrt m$, with $L$ on even indices,
+including both ends of a linear indexing of the odd ring
+\cite{finite,worst}. It is mean-optimal above the crossover.
+Write $a=(L+U)/2$, $b=(U-L)/2>0$, and $f_j=(-1)^j$ for
+$j=0,\ldots,n-1$, extended with period $n$.
+
+Let $\pi_r$ be the probability of rotating that encoder by $r$
+sites. The rotation is independent of the retained pair and
+available to the decoder. Align coherence for each rotation and
+pair before averaging. The minimum over pairs of their averaged
+responses is $a-bt$, where
+\[
+ x_j=\sum_{r=0}^{n-1}\pi_r f_{j-r},\qquad t=\max_j x_j .
+\]
+The deterministic winding uses a different physical encoder
+\cite{worst}. The restricted family studied here is the rotation
+orbit of the path encoder. Uniform group averaging is used in
+quantum noise tailoring \cite{wallman}. General sparse mixtures
+can approximate finite-game values \cite{althofer}, and Shannon
+entropy has been used to constrain repeated-game strategies
+\cite{neyman}. Here a cyclic alternation gives exact costs for
+one flagged-coherence instance, including a sharp majorization
+bound \cite{rado} on rotation probabilities.
+
+\input{proof}
+\input{applications}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

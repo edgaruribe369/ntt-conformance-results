@@ -1,0 +1,122 @@
+\section{Exact costs of a guaranteed response}
+Cyclic indexing gives
+\begin{equation}\label{eq:sum}
+ x_j+x_{j-1}=2\pi_j,\qquad \sum_j x_j=1 .
+\end{equation}
+Indeed $f_j+f_{j-1}$ vanishes except at $j=0$, where it is two.
+Conversely, if a real vector $x$ has sum one and nonnegative
+neighboring sums, the formula in \eqref{eq:sum} gives a
+probability distribution with convolution $x$. The recurrence
+has a unique solution because the sign alternates around an odd
+cycle. In particular $1/n\le t\le1$ and $\pi_j\le t$.
+
+\begin{theorem}[Support and geometry]\label{th:support}
+For a prescribed nonempty support $J$, let $o(J)$ be the number
+of odd lengths among the cyclic gaps between consecutive support
+indices. The smallest $t$ with exactly that support is $1/o(J)$.
+With at most $K\ge1$ labels, the best weakest-pair coherence is
+$a-b/k$, where $k$ is the largest odd integer at most $\min(K,n)$.
+\end{theorem}
+\begin{proof}
+Cut the cycle at the edges indexed by $J$ in \eqref{eq:sum}.
+The resulting paths of vertices have lengths given by the
+cyclic gaps. Along each path, $x$ alternates because uncut
+edges have $\pi_j=0$. An even-length path sums to zero and
+an odd-length path sums to its initial value, at most $t$.
+Since the path sums add to one, $o(J)t\ge1$. The number $o(J)$
+is odd since the lengths sum to an odd number.
+For attainment put $t=1/o(J)$ and start each odd path at $t$,
+also ending at $t$. Between two consecutive odd paths, assign
+the intervening even paths strictly increasing starting values
+in $(-t,t)$. The ending value of an even path is the negative
+of its start. Every cut then has positive neighboring sum,
+including cuts around the wrap. This construction has sum one
+and exactly support $J$. Finally, $k$ consecutive cuts produce
+$k-1$ unit gaps and one odd gap of length $n-k+1$. They attain
+the budget value with uniform probabilities $1/k$.
+\end{proof}
+
+\begin{lemma}[An even-cut bound]\label{lem:even}
+Let $t$ upper-bound every $x_j$. For any nonempty even set $S$
+of rotation labels,
+\[
+ \sum_{j\in S}\pi_j\le \frac{1+(|S|-1)t}{2}.
+\]
+\end{lemma}
+\begin{proof}
+Cut at the edges indexed by $S$ even if some other edges also
+carry positive mass. Within each resulting path pair consecutive
+vertices, leaving the first vertex unpaired on each odd path.
+Each paired sum is $2\pi_j$ for a distinct uncut edge.
+An odd path contributes at most one additional $t$.
+The number of odd paths is odd and at most $|S|-1$.
+Using nonnegativity of all $\pi_j$ yields
+$1\le (|S|-1)t+2\sum_{j\notin S}\pi_j$.
+\end{proof}
+
+\begin{theorem}[Majorization and entropy]\label{th:entropy}
+Fix a cap $t\in[1/n,1]$. Let $k$ be the largest odd integer
+at most $1/t$ and let $r=(1-kt)/2$. Among probability
+vectors attaining $\max_j x_j\le t$, one vector majorizes
+all others. Its sorted probabilities are
+\[
+ \pi^*(t)=(\underbrace{t,\ldots,t}_{k},\,r,r,\,0,\ldots,0),
+\]
+with zero entries omitted as needed at $t=1/n$. Hence
+the minimum Shannon entropy in bits is
+\[
+ E_n(t)=-kt\log_2t-2r\log_2r,
+ \qquad 0\log_2 0=0 .
+\]
+The same vector minimizes every Schur-concave cost.
+\end{theorem}
+\begin{proof}
+When $k=n$ the cap forces $x$ to be uniform. Otherwise,
+$0\le r\le t$. The largest $j\le k$ masses in any feasible
+distribution have sum at most $jt$. For $j=k+1$,
+Lemma~\ref{lem:even} bounds this sum by
+$[1+kt]/2=kt+r$. At $j\ge k+2$ the total mass bound is one.
+These are exactly the sorted partial sums of $\pi^*(t)$.
+
+To realize them, partition the cycle into $k+2$ paths of odd
+lengths, which is possible because $k+2\le n$ and both
+integers are odd. On $k+1$ paths start and end the alternating
+values at $t$. On the remaining path start and end at
+$c=1-(k+1)t\in[-t,t]$. The vertex sum is one. The $k$
+cuts between two ordinary paths have probability $t$ and the
+two cuts meeting the distinguished path have probability
+$(c+t)/2=r$. All uncut edges have probability zero. By
+\eqref{eq:sum} this realizes $\pi^*(t)$. Schur concavity
+then proves the entropy claim.
+\end{proof}
+
+The entropy is continuous at the odd reciprocal endpoints.
+Where $0<r<t$, its derivative is $k\log_2(r/t)<0$.
+It decreases strictly from $\log_2 n$ to zero as $t$ increases
+from $1/n$ to one. Thus an entropy budget between those
+extremes determines the best cap by monotone inversion.
+At budget $\log_2 k$ for odd $k$, the formula gives $t=1/k$.
+
+\begin{theorem}[Equiprobable seed outcomes]\label{th:seed}
+Suppose the rotation is a deterministic function of one of $M$
+equiprobable outcomes. Let $d$ be the least integer with the
+parity of $M$ and $nd\ge M$. The optimal cap is $d/M$.
+For a fixed $B\ge1$ fair bits, this is
+\[
+ t_B=\frac{\lceil 2^{B-1}/n\rceil}{2^{B-1}} .
+\]
+\end{theorem}
+\begin{proof}
+Every $y_j=Mx_j$ is a sum of $M$ signs. Thus its parity is
+$M$ and $\sum_j y_j=M$, forcing $\max_j y_j\ge d$.
+Let $\ell=(nd-M)/2$. By minimality $0\le\ell<n$.
+Set $\ell$ entries of $y$ equal to $d-2$ and the rest equal
+to $d$. If $d\ge2$ all entries are nonnegative. If $d=1$,
+then $\ell\le(n-1)/2$, so place the negative entries at
+nonadjacent sites. In either case all adjacent sums are
+nonnegative and even. Therefore \eqref{eq:sum} gives
+probabilities which are nonnegative multiples of $1/M$,
+summing to one. The maximum equals $d/M$. For $B\ge1$,
+$M=2^B$ and $d$ is the next even integer at or above $M/n$.
+\end{proof}
+

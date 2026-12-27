@@ -1,0 +1,102 @@
+\section{Consequences for pair-resolved measurements}
+
+\paragraph{Five-qubit example.}
+Set $p=1/8$, so $4p(1-p)=7/16$ exceeds the exact mean
+crossover $2(3+\sqrt5)/25$ \cite{finite}. The path mean is
+$H_5=a-b/5\approx.629253$; the deterministic winding achieves
+$W_5\approx.629109$ on every pair. Three or four rotation labels
+give at most $.620602$. To tie the winding within the path orbit
+requires cap $t_W=(a-W_5)/b\approx .202223$. This requires all
+five labels and minimum Shannon entropy about $2.321794$ bits.
+Its sorted distribution has three weights $t_W$ and two
+weights $(1-3t_W)/2\approx .196665$.
+
+With nine fair seed bits the best cap is $52/256=.203125$,
+too large to tie the winding. With ten bits it is
+$103/512\approx.201172$, which beats winding. Smaller seed
+grids are nested in larger ones, so ten is the minimum.
+No finite fixed-length fair bit seed realizes the exactly
+uniform five-label law.
+
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+Budget & Best cap $t$ & Weakest averaged coherence \\
+\midrule
+At most two labels & $1$ & $.577350$ \\
+At most four labels & $1/3$ & $.620602$ \\
+At most five labels & $1/5$ & $.629253$ \\
+Nine fair seed bits & $52/256$ & $.629050$ \\
+Ten fair seed bits & $103/512$ & $.629177$ \\
+Deterministic winding & \multicolumn{1}{c}{--} & $.629109$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Geometry matters if labels are preassigned. For $n=7$, rotations
+$\{0,2,4\}$ have gap lengths $2,2,3$, so every choice of weights
+retains a pair with the original low response $L$. Rotations
+$\{0,1,2\}$ have lengths $1,1,5$, and their uniform law raises
+the weakest average to $a-b/3$.
+
+\paragraph{Asymptotic budget to reach winding.}
+For fixed $\epsilon=4p(1-p)>4/\pi^2$, the optimal deterministic
+worst-pair value is
+$W_n=\sqrt{[1+\sqrt{1-\epsilon\sin^2(\pi/(2n))}]/n}$
+\cite{worst}. The cap required for a path mixture to tie it is
+$t_W=(a-W_n)/b$. An odd support budget $k$ can tie or beat
+winding if $k\ge 1/t_W$, with strict improvement for $k>1/t_W$.
+Since $H_n=a-b/n$,
+\[
+ t_W=\frac1n+\frac{H_n-W_n}{b}
+     =\frac{12+\epsilon\pi^2}{16n}+O(n^{-3}).
+\]
+Here $H_n-W_n=(\epsilon\pi^2-4)/(16\sqrt2\,n^{5/2})
++O(n^{-9/2})$ and $b=1/(\sqrt2\,n^{3/2})+O(n^{-7/2})$.
+At balance the limiting required label fraction is
+$16/(12+\pi^2)\approx .7316$. The Shannon threshold is
+$\log_2 n+\log_2[16/(12+\epsilon\pi^2)]+O(n^{-1})$, since
+$0\le E_n(t)+\log_2t=2r\log_2(t/r)\le 2t/(e\ln 2)$.
+
+\paragraph{Exact equalization with arbitrary encoders.}
+For $n\ge5$ in the strict mean-path regime, even an arbitrary
+ensemble of encoders cannot deliver the optimal mean $H_n$
+on every pair using fewer than $n$ labels. If all average
+responses are at least $H_n$, their uniform mean is at least
+$H_n$. Since each component has mean at most $H_n$, every
+component of positive weight must be mean-optimal. The optimizer
+classification and equality in the fixed-phase dual force
+the responses of every such component to be rotations of
+the alternating path profile \cite{finite,worst}. Group labels
+by rotation. Exact equalization gives $x_j=1/n$ and hence
+uniform group probabilities by \eqref{eq:sum}. The original
+label entropy is at least $\log_2 n$. With equiprobable
+outcomes this is possible exactly when $n$ divides $M$.
+Thus fixed-length fair bits cannot reach exact equalization
+for odd $n>1$. The lower guarantees in
+Theorems~\ref{th:support}--\ref{th:seed} apply to the path orbit.
+
+\paragraph{Decoder access to the label.}
+Without the label, the mixed encoding's logical cross operator
+is $\lvert u\rangle\langle\bar v\rvert$ with
+$\bar v=\sum_r\pi_r v_r$, where $v_r$ are the second codewords.
+A common decoder sees this averaged operator by linearity.
+If $\bar v\ne0$, normalization gives a legal deterministic
+codeword and its coherence amplitudes scale by $\|\bar v\|\le1$.
+If $\bar v=0$, the coherence vanishes. Thus the best hidden-label
+guarantee over arbitrary mixtures is the deterministic optimum.
+If the retained pair is allowed to depend on a visible label,
+the conditional worst-pair guarantee likewise cannot exceed
+the deterministic optimum. The gain above comes from averaging
+aligned responses at a pair chosen independently of the label.
+
+\paragraph{Testing and scope.}
+A controlled-loss assay can choose the retained pair and rotation
+independently, prepare $(u\pm v_r)/\sqrt2$, align the decoder
+to the pair cross block, and compare its two Pauli-$X$ averages
+\cite{worst}. Neutral-atom erasure conversion work demonstrated
+conditional control using detected erasures in a different code
+\cite{zhang}. The figures here are model predictions, verified
+by rational constructions, small linear programs, and exhaustive
+integer allocations. No device data enter the results.
+
