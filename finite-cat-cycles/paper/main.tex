@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,color}
+\definecolor{ink}{rgb}{.02,.25,.42}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Exact Finite-Weight Cat Recovery on Odd Qubit Cycles},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{Tr}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Exact Finite-Weight Cat Recovery\\ on Odd Qubit Cycles}
+\author{Edgar Uribe}
+\date{December 26, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A logical qubit has a prescribed two-branch cat reference.
+A known neighboring pair survives and the decoder must return
+the reference exactly. We give exact finite regimes for uniform
+loss on odd cycles. At sufficiently large branch weight an
+encoder with a single zero bond is optimal, including every
+balanced cat on every odd cycle. For sufficiently weak branches
+a uniform winding is optimal. For fixed positive branch
+probability, the sharp large-cycle transition occurs at
+$4p(1-p)=4/\pi^2$. On each side of this value, the
+corresponding encoder is exactly optimal for all sufficiently
+large odd lengths. We also give an exact convex primal and
+dual for fixed phases on any weighted pair graph, with
+a quadratic error bound for a finite phase grid.
+\end{abstract}
+
+\section{The finite-weight problem}
+Let $n\ge3$ qubits encode a logical qubit with prescribed
+reference $u=\sqrt{1-p}|0^n\rangle+\sqrt p|1^n\rangle$,
+where $0<p\le1/2$. The other codeword $v$ is a unit vector
+orthogonal to $u$. The decoder learns the surviving pair and
+returns the reference exactly as logical zero. The optimized
+$01$ amplitude on a pair $e$ is the trace norm of
+$(\tr_{e^c}|u\rangle\langle v|)(I-P_e)$, with $P_e$ the
+reference support on that pair \cite{correlated,pair}.
+Here $P_e$ spans the two constant retained words, so only
+the single-excitation and single-hole layers of $v$ contribute.
+Write their coefficients $a_i,b_i$ and take their total
+squared norm to be one. Put $q=1-p$, $T_i=q|a_i|^2+p|b_i|^2$
+and $z_i=\sqrt{pq}\,a_i b_i$. The pair amplitude obeys
+\begin{equation}\label{eq:pair}
+ \eta_{ij}^2=T_i+T_j+2|z_i-z_j|.
+\end{equation}
+This follows from the determinant formula for the trace norm
+of a two-by-two matrix \cite{pair}. We optimize the weighted
+mean of $\eta_{ij}$ and use $H_n(p)$ for uniform probabilities
+on the $n$ edges of a cycle.
+
+\paragraph{Previous results.}
+For weighted pair graphs, the cat achieves the product
+benchmark exactly when some optimal product allocation has
+bipartite support \cite{pair}. Its first derivative at a
+vanishing branch also has a phase-minimization formula
+\cite{weighted}. The earlier reduction for a uniform odd
+cycle gave the two trial encoders used here, along with
+local comparisons \cite{orthogonal}. This paper establishes
+global finite-weight regimes and the large-cycle transition.
+The convex dual uses standard cone optimization
+\cite{boyd}. Exact heralded erasure recovery asks for the
+probability of a flag certifying perfect decoding \cite{tripodo}.
+Our decoder always returns a qubit and the objective is one
+coherence amplitude. Phase closure on a cycle is also familiar in
+frustrated spin and synchronization models
+\cite{delabays,politi}. Here a phase departure is coupled to
+the magnitudes of a quantum signal, so those phase equations
+alone do not give the optimum.
+
+\input{dual}
+\input{cycle}
+\input{regimes}
+\input{weak}
+\input{checks}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

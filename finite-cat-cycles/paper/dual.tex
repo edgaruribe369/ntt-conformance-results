@@ -1,0 +1,84 @@
+\section{An exact fixed-phase program on weighted graphs}
+Give edge $e$ probability $w_e>0$ and orient it arbitrarily.
+Let $\sigma_{ie}$ be $1$ at one end and $-1$ at the other.
+For fixed unit phases $\omega_e$ define
+\[
+ d_{ie}=(\sqrt q,\sigma_{ie}\overline{\omega_e}\sqrt p)^{\mathsf T},
+ \qquad \xi_i=(a_i,\overline b_i)^{\mathsf T},\qquad
+ m_e=\sum_{i\in e}|d_{ie}^{\dagger}\xi_i|^2 .
+\]
+Maximizing $m_e$ over $\omega_e$ gives \eqref{eq:pair}
+because the cross term is
+$2\operatorname{Re}(\overline{\omega_e}(z_i-z_j))$.
+Thus the weighted optimum is $\max_\omega H(\omega)$,
+where $H(\omega)$ optimizes $\sum_e w_e\sqrt{m_e}$ with
+the phases fixed.
+
+\begin{theorem}\label{th:dual}
+For any fixed phases, the convex program over $X_i\succeq0$,
+$\sum_i\tr X_i=1$, with $m_e=\sum_{i\in e}d_{ie}^\dagger X_i d_{ie}$
+and objective $\sum_e w_e\sqrt{m_e}$ attains $H(\omega)$.
+Its squared value is
+\begin{equation}\label{eq:graphdual}
+ H(\omega)^2=\min_{\substack{k_e>0\\
+       \sum_{e\ni i} k_e d_{ie}d_{ie}^{\dagger}\preceq I\ \forall i}}
+       \sum_e\frac{w_e^2}{k_e}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The program drops the rank-one condition $X_i=\xi_i\xi_i^\dagger$.
+For a feasible block with trace $t$ and off-diagonal entry $z$,
+keep those two quantities and choose the first diagonal as
+$(t+\sqrt{t^2-4|z|^2})/2$. This is the largest first diagonal
+consistent with positivity. It gives rank at most one and
+increases all incident $m_e$, since their diagonal coefficients
+are $q\ge p$. Applying this to all blocks gives the same optimum
+with actual signal vectors.
+
+For any feasible $k$ in \eqref{eq:graphdual}, weighted
+Cauchy--Schwarz gives
+\[
+ \left(\sum_e w_e\sqrt{m_e}\right)^2
+ \le\left(\sum_e w_e^2/k_e\right)\sum_e k_e m_e
+ \le\sum_e w_e^2/k_e .
+\]
+At an optimum all $m_e>0$ because mixing in an allocation
+with all $m_e>0$ improves any zero term at square-root order.
+The first-order condition for maximizing the concave objective
+over the positive blocks says its supporting linear functional
+is also maximized there. Its coefficient at site $i$ is
+$\sum_{e\ni i}w_e d_{ie} d_{ie}^\dagger/(2\sqrt{m_e})$,
+and its value is $H(\omega)/2$. Testing with all mass at
+one normalized eigenvector of any block bounds each block
+by $H(\omega)I/2$. Hence $k_e=w_e/(H(\omega)\sqrt{m_e})$
+is feasible and attains equality.
+\end{proof}
+
+Each matrix constraint has dimension two. For example its upper
+eigenvalue is
+\[
+ \frac12\left[s_i+
+ \sqrt{(q-p)^2s_i^2+4pq\left|\sum_{e\ni i} k_e\sigma_{ie}\omega_e\right|^2}
+ \right],
+ \qquad s_i=\sum_{e\ni i}k_e .
+\]
+This makes candidate upper bounds checkable without solving
+the primal program.
+
+\paragraph{A finite grid with a certified error factor.}
+Let $H_K$ be the largest fixed-phase score with every $\omega_e$
+a $K$th root of unity, $K\ge2$. A common rotation of all edge
+phases of a component can be absorbed into the hole amplitudes,
+so one edge per component can have phase one.
+For a maximizing signal of the full problem, round each
+maximizing phase to the nearest grid point. A pair square
+changes from $B+C$ to $B+C\cos\epsilon$, where $B=T_i+T_j$,
+$C=2|z_i-z_j|\le B$, and $|\epsilon|\le\pi/K$. Therefore
+\[
+ H_K\le H\le H_K\sec(\pi/(2K)).
+\]
+Any feasible dual bound per grid point yields an upper bound
+by the same factor. A signal or primal solution yields a
+lower bound. The grid size grows exponentially in the number
+of free phases. The estimate concerns its error, not its
+computational cost.

@@ -1,0 +1,136 @@
+\section{Global bounds and the transition}
+For any feasible point in \eqref{eq:gain} define its deficit
+$\Delta=n-2\sum B_i w(\phi_i)$. It splits as
+\[
+ \Delta=G+T,\qquad G=\sum_i(b_i-a_{i+1})^2,\quad
+ T=2\sum_i B_i(1-w(\phi_i)).
+\]
+Write $X_i=(-1)^i(2b_i^2-1)$, extended by $X_{i+n}=-X_i$,
+and let $A=\max_i |X_i|$. Starting at a maximum $|X_i|$,
+the total variation over $n$ steps is at least $2A$.
+Since $|X_i-X_{i+1}|=2|b_i^2-a_{i+1}^2|$,
+Cauchy--Schwarz yields
+\[
+ A^2\le G(2n-G),\qquad G\ge n-\sqrt{n^2-A^2}.
+ \tag{*}
+\]
+For $A<1$, the identity
+$B_i=\frac12\sqrt{(1+(-1)^iX_i)(1+(-1)^iX_{i+1})}$
+and the arithmetic-geometric mean inequality give
+\[
+ \sum_i\frac1{B_i}
+ \le\sum_i\frac2{1-X_i^2}\le\frac{2n}{1-A^2}.
+\]
+At the wrap the sign change in $X_{i+n}$ ensures each site
+is counted once with each sign.
+
+Put $U=\max_i\phi_i$. The inequalities
+$2(1-w(\phi))\ge\epsilon\sin^2\phi$ and
+$\sum_i\sin\phi_i\ge(\pi/2)\sin U/U$ give two bounds
+by weighted Cauchy--Schwarz and by retaining the largest angle,
+respectively:
+\[
+ T\ge\frac{\epsilon(1-A^2)\pi^2}{8n}\frac{\sin^2 U}{U^2},
+ \qquad
+ T\ge\frac{\epsilon(1-A)}2\sin^2 U.
+\]
+The first decreases and the second increases with $U$.
+Their intersection is $U=(\pi/2)\sqrt{(1+A)/n}$.
+Using monotonicity of $\sin U/U$ there yields
+\begin{equation}\label{eq:T}
+ T\ge\frac{\epsilon}{4}\sin^2\!\left(\frac{\pi}{\sqrt{2n}}\right)(1-A^2).
+\end{equation}
+When $A=1$ the bound holds with right side zero.
+
+\begin{theorem}\label{th:high}
+For every odd $n\ge3$, the zero-bond construction is optimal
+whenever
+\[
+ \epsilon\ge\epsilon_{\rm path}(n)
+ =\frac{2}{\sqrt{n^2-1}\sin^2(\pi/\sqrt{2n})}.
+\]
+This sufficient threshold is less than one, so at balance
+$n^2 H_n(1/2)^2=n+\sqrt{n^2-1}$ for every such $n$.
+\end{theorem}
+\begin{proof}
+The increase of $n-\sqrt{n^2-A^2}$ from $A^2$ to one
+is at most $(1-A^2)/(2\sqrt{n^2-1})$ by the derivative bound.
+Equation \eqref{eq:T} pays for this increase under the stated
+condition. Hence $\Delta$ is at least the zero-bond deficit.
+For $x=\pi/\sqrt{2n}$, $\sin x\ge x(1-x^2/6)>(13/18)x$
+using $\pi^2<10$. Also $\sqrt{n^2-1}/n>9/10$ and
+$\pi^2>9$, so the denominator in the threshold exceeds
+$(9/10)(13/18)^2(9/2)>2$.
+\end{proof}
+
+At strict inequality in Theorem~\ref{th:high}, equality
+in the value requires $A=1$, hence at least one zero bond.
+Several zero bonds split the cycle into paths. A path of
+$s$ vertices has gain at most $2\sqrt{\lfloor s/2\rfloor
+\lceil s/2\rceil}$. At least one segment has odd size.
+If $s<n$ is odd, its deficit $s-\sqrt{s^2-1}$ already exceeds
+the one-path deficit. Thus a maximizing point has one zero
+bond and all the phase on it, since every positive bond must
+have unit $w$ to attain the path value.
+
+\begin{theorem}\label{th:limit}
+Uniformly for $0\le\epsilon\le1$ along odd lengths,
+\[
+ C_n(\epsilon)
+ =n-\frac1n\min\{1/2,\epsilon\pi^2/8\}+O(n^{-2}).
+\]
+For each fixed $0<\epsilon<4/\pi^2$ the uniform construction
+is exactly optimal for all sufficiently large odd $n$.
+For each fixed $\epsilon>4/\pi^2$ the zero-bond construction
+is exactly optimal for all sufficiently large odd $n$.
+\end{theorem}
+\begin{proof}
+The lower bound on the deficit from (*) and \eqref{eq:T} is
+\[
+ n\Delta\ge \tfrac12 A^2+
+                 \tfrac{\epsilon\pi^2}{8}(1-A^2)-O(n^{-1}).
+\]
+It matches the smaller deficit of the two constructions to
+the stated order. The high-branch claim follows from
+$\epsilon_{\rm path}(n)\to4/\pi^2$.
+
+For fixed subcritical $\epsilon>0$, comparing with the
+uniform trial gives $A^2=O_\epsilon(n^{-1})$ at a maximum.
+Consequently each $B_i=1/2+O_\epsilon(n^{-1/2})$ and
+the pointwise bound on $T$ forces all $\phi_i=O_\epsilon(n^{-1/2})$.
+No angle can be zero for large $n$, since transferring a
+little phase from a positive angle would strictly improve
+the objective. Stationarity implies $B_i(-w'(\phi_i))$
+is constant. Using $-w'(\phi)=\epsilon\phi(1+O_\epsilon(\phi^2))$
+and the angle sum gives $\phi_i=h(1+O_\epsilon(n^{-1/2}))$.
+
+Write $a_i=\cos(\pi/4+u_i)$, $b_i=\sin(\pi/4+u_i)$ so
+$\|u\|_\infty=O_\epsilon(n^{-1/2})$. Define $s_i=u_i+u_{i+1}$,
+$d_i=u_i-u_{i+1}$ and $v_i=\phi_i-h$. Then $2B_i=\cos s_i+\sin d_i$,
+and
+$\sum_i\cos s_i\sin d_i=\frac12\sum_i(\sin 2u_i-\sin2u_{i+1})=0$.
+Hence $|\sum_i\sin d_i|\le \|\sin d\|_\infty\sum_i(1-\cos s_i)
+=o(1)\|s\|_2^2$. The odd cyclic Fourier modes give
+$\|d\|_2\le\cot(h)\|s\|_2$, by the ratio of the difference and
+sum eigenvalues at the mode closest to angle $\pi$.
+
+Compare $\sum_i w(\phi_i)(\cos s_i+\sin d_i)$ with $n w(h)$.
+The change in $\sum_i w(\phi_i)$ is at most
+$-(\epsilon/2)(1-o(1))\|v\|_2^2$ by a Taylor bound and
+$\sum_i v_i=0$. The cosines and the contribution of
+$w(h)\sum\sin d_i$ together give at most
+$-(1/2)(1-o(1))\|s\|_2^2$.
+Finally the cross term with $w(\phi_i)-w(h)$ is at most
+$\epsilon h(1+o(1))\|v\|_2\|d\|_2
+\le\epsilon(1+o(1))\|v\|_2\|s\|_2$.
+The combined quadratic is strictly negative off the origin
+for large $n$, because $\epsilon<1$ is fixed. Thus any
+maximum has $v=s=0$, which by odd length gives $u=0$ and
+establishes the uniform value.
+\end{proof}
+
+The transition corresponds to a minority branch probability
+$p=(1-\sqrt{1-4/\pi^2})/2$. At the transition the theorem
+gives the leading deficit and leaves the exact finite optimum
+open. For finite lengths the sufficient threshold in
+Theorem~\ref{th:high} need not be sharp.
