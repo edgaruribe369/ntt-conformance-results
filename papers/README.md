@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Exact Worst-Input Fidelity for Qubit Broadcasts](../bell-worst-input/paper/Worst-Input-Broadcast.pdf) · 27 December 2026 · [Source and tests](../bell-worst-input/) · [BibTeX](cite/Worst-Input-Broadcast.bib) · [RIS](cite/Worst-Input-Broadcast.ris)
 - [Sharp Leakage Budgets for Bell Broadcast Fidelity](../bell-leakage-frontier/paper/Bell-Leakage-Frontier.pdf) · 27 December 2026 · [Source and tests](../bell-leakage-frontier/) · [BibTeX](cite/Bell-Leakage-Frontier.bib) · [RIS](cite/Bell-Leakage-Frontier.ris)
 - [Matching and Broadcast Bounds for Bell Recovery](../cat-bell-matching/paper/Matching-Bell-Recovery.pdf) · 27 December 2026 · [Source and tests](../cat-bell-matching/) · [BibTeX](cite/Matching-Bell-Recovery.bib) · [RIS](cite/Matching-Bell-Recovery.ris)
 - [Bell Fidelity and Maximum Cuts after Pair Erasure](../cat-ring-bell-fidelity/paper/Ring-Bell-Fidelity.pdf) · 27 December 2026 · [Source and tests](../cat-ring-bell-fidelity/) · [BibTeX](cite/Ring-Bell-Fidelity.bib) · [RIS](cite/Ring-Bell-Fidelity.ris)
