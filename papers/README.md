@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Exact Critical Window for Cat Recovery on Odd Qubit Cycles](../critical-cat-window/paper/Critical-Cat.pdf) · 26 December 2026 · [Source and tests](../critical-cat-window/) · [BibTeX](cite/Critical-Cat.bib) · [RIS](cite/Critical-Cat.ris)
 - [Exact Finite-Weight Cat Recovery on Odd Qubit Cycles](../finite-cat-cycles/paper/Finite-Cat.pdf) · 26 December 2026 · [Source and tests](../finite-cat-cycles/) · [BibTeX](cite/Finite-Cat.bib) · [RIS](cite/Finite-Cat.ris)
 - [Phase Frustration in Weighted Cat Erasure Response](../weighted-cat-response/paper/Weighted-Cat.pdf) · 26 December 2026 · [Source and tests](../weighted-cat-response/) · [BibTeX](cite/Weighted-Cat.bib) · [RIS](cite/Weighted-Cat.ris)
 - [Planar Distance Geometry of Two-Survivor Cat Recovery](../cat-pair-geometry/paper/Pair-Geometry.pdf) · 26 December 2026 · [Source and tests](../cat-pair-geometry/) · [BibTeX](cite/Pair-Geometry.bib) · [RIS](cite/Pair-Geometry.ris)

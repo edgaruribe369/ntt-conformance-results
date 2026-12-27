@@ -1,0 +1,182 @@
+\section{Proof of the exact crossover}
+At a feasible point the deficit from $n$ is
+\[
+ \Delta=G+T,\qquad G=\sum_i(b_i-a_{i+1})^2,\qquad
+ T=2\sum_i B_i(1-w(\phi_i)).
+\]
+Denote the path deficit by $P_n=n-\sqrt{n^2-1}$.
+Set $X_i=(-1)^i(2b_i^2-1)$, extended by $X_{i+n}=-X_i$,
+and let $A=\max_i |X_i|$. Define
+$R_i=(b_i+a_{i+1})^2$, $S=\sum_iR_i=2n-G$, and $L=GS$.
+
+\begin{lemma}[Amplitude rigidity]\label{lem:ramp}
+Choose a starting index with $|X_i|=A$ and let $Y_k$ be the shifted
+$X$ sequence, signed so $Y_0=A$ and $Y_n=-A$. Use the same
+shift for the $R_i$. Then $A^2\le L$ and for $0\le k\le n$,
+\[
+ \left|Y_k-A\left(1-2\frac{\sum_{i<k}R_i}{S}\right)\right|
+ \le 2\sqrt{L-A^2}.
+\]
+If $G=O(n^{-1})$ and $L-A^2\to0$, then
+$\max_k |Y_k-A(1-2k/n)|\to0$.
+\end{lemma}
+\begin{proof}
+The difference $Y_i-Y_{i+1}$ is, up to sign, $2(b_i^2-a_{i+1}^2)$
+in the shifted indexing. Thus
+$\sum (Y_i-Y_{i+1})^2/R_i=4G$, with a zero summand at $R_i=0$.
+The differences sum to $2A$. Subtracting $(2A/S)R_i$ gives
+\[
+ \sum_i \frac{(Y_i-Y_{i+1}-(2A/S)R_i)^2}{R_i}
+ =\frac{4(L-A^2)}{S}.
+\]
+Nonnegativity yields $L\ge A^2$. Applying Cauchy--Schwarz to each
+prefix gives the displayed bound. Write $\sigma_i$ for the alternating
+sign in the shifted definition of $Y_i$. Then
+$R_i=2+\sigma_i(Y_i+Y_{i+1})-(b_i-a_{i+1})^2$.
+The signed sum telescopes over each prefix, so
+$|\sum_{i<k}R_i-2k|\le 2+G$. This proves the ramp convergence.
+\end{proof}
+
+Since $0\le G\le n$, the lemma gives
+\begin{equation}\label{eq:amplitude}
+ G\ge n-\sqrt{n^2-A^2}\ge A^2/(2n).
+\end{equation}
+For $A<1$ all $B_i>0$. Writing each as half the geometric mean
+of $1+(-1)^iX_i$ and $1+(-1)^iX_{i+1}$ and using the
+arithmetic--geometric mean inequality for their reciprocals gives
+\[
+ \sum_i 1/B_i\le 2\sum_i(1-X_i^2)^{-1}\le 2n/(1-A^2).
+\]
+With $U=\max_i\phi_i$, the inequality
+$2(1-w(t))\ge\epsilon\sin^2t$ gives
+\begin{equation}\label{eq:harmonic}
+ T\ge \frac{\epsilon (\sum_i\sin\phi_i)^2}{2\sum_i(1-X_i^2)^{-1}},
+ \qquad T\ge \tfrac{\epsilon}{2}(1-A)\sin^2 U.
+\end{equation}
+Here the first bound is weighted Cauchy--Schwarz. By the monotonicity
+of $\sin t/t$, $\sum_i\sin\phi_i\ge(\pi/2)\sin U/U$.
+The first bound, after replacing the reciprocal sum by $n/(1-A^2)$,
+decreases with $U$, while the second increases. They cross at
+$U=(\pi/2)\sqrt{(1+A)/n}$. This yields the earlier phase bound
+\cite{finitecat}
+\begin{equation}\label{eq:coarse}
+ T\ge\tfrac{\epsilon}{4}(1-A^2)\sin^2(\pi/\sqrt{2n}).
+\end{equation}
+It holds at $A=1$ by nonnegativity.
+
+\paragraph{Path equality.}
+For $A=1$ at least one bond is zero, since some $a_i$ or $b_i$
+vanishes. Remove all such bonds. Within a path of size $s$, every
+term $B_i$ pairs one coordinate on each of the two vertex
+parities, with no repeated coordinate in either sequence. Their
+squared norms are bounded by $\lceil s/2\rceil$ and $\lfloor
+s/2\rfloor$. Its gain is therefore at most
+$2\sqrt{\lceil s/2\rceil\lfloor s/2\rfloor}$. Some segment has
+odd size because $n$ is odd. If there is more than one segment,
+the odd segment has deficit at least $s-\sqrt{s^2-1}>P_n$.
+For a single path of size $n$, both parity norms must be saturated
+to attain the path gain. This forces the unused coordinates
+$a_0,b_{2m}$ to vanish. Equality in Cauchy--Schwarz requires the
+even-side coordinate on each bond to equal $\sqrt{(m+1)/m}$ times
+the odd-side coordinate. Starting from $a_0=0$ gives
+$a_{2j+1}^2=m(1-a_{2j}^2)/(m+1)$ and
+$a_{2j+2}^2=(m+1)(1-a_{2j+1}^2)/m$ for $0\le j<m$.
+These recurrences give \eqref{eq:path}. With $\epsilon>0$, equality
+also requires zero angle at every positive bond.
+
+\paragraph{Uniform equality near the flat amplitude.}
+Consider any sequence of maximizers with $A=o(1)$ and
+$0<\epsilon\le \epsilon_{\max}<1$. The uniform trial gives
+$\Delta=O(\epsilon/n)$. Since $B_i=1/2+O(A)$, the pointwise phase
+bound forces $U=O(n^{-1/2})$. For large $n$, a positive angle
+has strictly negative $w'$ while $w'(0)=0$. Moving a small amount
+from a positive angle to any zero angle would improve the score.
+Thus every angle is positive, and $B_i(-w'(\phi_i))$ is constant.
+The expansion $-w'(t)=\epsilon t(1+O(t^2))$, uniform at small $t$,
+then gives $\phi_i=h(1+O(A+1/n))$.
+
+Use $a_i=\cos(\pi/4+u_i)$, $b_i=\sin(\pi/4+u_i)$ and put
+$s_i=u_i+u_{i+1}$, $d_i=u_i-u_{i+1}$, $v_i=\phi_i-h$.
+Here $\|u\|_\infty=o(1)$, $2B_i=\cos s_i+\sin d_i$ and
+$\sum_i\cos s_i\sin d_i=\frac12\sum_i(\sin2u_i-\sin2u_{i+1})=0$.
+Consequently $|\sum_i\sin d_i|=o(1)\|s\|_2^2$.
+The discrete Fourier multipliers of the sum and difference give
+$\|d\|_2\le\cot h\,\|s\|_2$, since the odd grid stays at least
+$2h$ from angle $\pi$. Expand the score about the uniform trial:
+\begin{align*}
+ \sum_i w(\phi_i)(\cos s_i+\sin d_i)-n w(h)
+ &\le -\tfrac{\epsilon}{2}(1-o(1))\|v\|_2^2
+      -\tfrac12(1-o(1))\|s\|_2^2
+      +\epsilon(1+o(1))\|v\|_2\|s\|_2 .
+\end{align*}
+Indeed the first term uses $\sum_i v_i=0$ and
+$w''(t)=-\epsilon(1+O(t^2))$ on the small angle interval.
+For the second term use $\cos s_i-1=-(1-o(1))s_i^2/2$,
+$w(\phi_i)=1-o(1)$, and the constant part $w(h)\sum\sin d_i$.
+The remaining cross term uses
+$|w(\phi_i)-w(h)|\le\epsilon h(1+o(1))|v_i|$ and
+$h\cot h\le1$. After rescaling $v$ by $\sqrt\epsilon$, the
+bound is strictly negative off $s=v=0$ for large $n$, since
+$\sqrt{\epsilon_{\max}}<1$. Hence $s=v=0$ at the maxima, and
+oddness implies $u=0$.
+
+\paragraph{Excluding interior critical profiles.}
+Suppose $\epsilon\to\epsilon_*=4/\pi^2$ and $A\to a\in(0,1)$
+along a sequence of maximizers with $n\to\infty$.
+The path trial gives $\limsup n\Delta\le 1/2$.
+Equations \eqref{eq:amplitude} and \eqref{eq:coarse} imply
+$\liminf nG\ge a^2/2$ and $\liminf nT\ge (1-a^2)/2$.
+The bounds must be equalities in the limit. It follows that
+$L-A^2\to0$. Lemma~\ref{lem:ramp} and the Riemann sum give
+\[
+ \frac{1}{n}\sum_i (1-X_i^2)^{-1}\longrightarrow
+ I(a)=\int_0^1\frac{dt}{1-a^2(1-2t)^2}
+ =\frac{\operatorname{atanh}(a)}{a}<\frac{1}{1-a^2}.
+\]
+Moreover $U\to0$ from \eqref{eq:harmonic}, so
+$\sum_i\sin\phi_i\to\pi/2$. The harmonic estimate now yields
+$\liminf nT\ge 1/(2I(a))>(1-a^2)/2$, a contradiction.
+
+\paragraph{Excluding nearly saturated critical profiles.}
+Suppose $\epsilon\to\epsilon_*$ and $A\to1$ at maximizers.
+Here $G\le P_n$ because $\Delta\le P_n$. If $G=P_n$, then $T=0$
+and a positive angle requires a zero bond. Path equality applies.
+It suffices to rule out $G<P_n$ on an infinite subsequence.
+There $L<1$ and $A^2\le L$, so $A<1$. Put $d=1-L>0$ and
+$\rho=(d/n)\sum_i(1-X_i^2)^{-1}$. Lemma~\ref{lem:ramp} applies
+since $G=O(n^{-1})$ and $0\le L-A^2\le1-A^2\to0$.
+Consequently $\rho\to0$. To see this, each summand $d/(1-X_i^2)$
+is bounded by $1$. Outside any fixed fraction of indices at the
+two ends of the shifted ramp, the denominators are bounded away
+from zero, and $d\to0$. The endpoint fraction can be arbitrarily
+small. Using $\sum_i\sin\phi_i\ge 1$ in \eqref{eq:harmonic},
+\[
+ T\ge\frac{\epsilon d}{2n\rho},\qquad
+ P_n-G=\frac{d}{\sqrt{n^2-L}+\sqrt{n^2-1}} .
+\]
+The first quantity exceeds the second eventually, contradicting
+$\Delta\le P_n$.
+
+\paragraph{Uniformity in the branch weight.}
+If Theorem~\ref{th:main} fails at arbitrarily large lengths, take
+a sequence of maximizers violating the classification and pass to
+a subsequence with $\epsilon\to\epsilon_0$ and $A\to a$.
+At $\epsilon=0$, equality requires $G=0$, which forces $A=0$
+by Lemma~\ref{lem:ramp}. For $0\le\epsilon_0<\epsilon_*$,
+comparing the two lower bounds with the uniform trial gives
+\[
+ \tfrac12 a^2+\tfrac{\epsilon_0\pi^2}{8}(1-a^2)
+ \le \tfrac{\epsilon_0\pi^2}{8}.
+\]
+Thus $a=0$ and uniform equality applies. For $\epsilon_0>\epsilon_*$,
+eventually
+$\epsilon\sin^2(\pi/\sqrt{2n})/4>1/(2\sqrt{n^2-1})$.
+The latter times $(1-A^2)$ bounds the difference between $P_n$
+and the first lower bound in \eqref{eq:amplitude}, by the derivative
+of $n-\sqrt{n^2-A^2}$. Together with \eqref{eq:coarse} this
+requires $A=1$, followed by path equality. At $\epsilon_0=\epsilon_*$,
+the interior case was excluded. For $a=0$ use uniform equality,
+and for $a=1$ use near-saturation and path equality. This exhausts
+the subsequence. Comparing the squared gains of the surviving
+constructions gives the stated $\epsilon_c(n)$.
+
