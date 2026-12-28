@@ -1,0 +1,37 @@
+\section{Erasure when dimension and copy count grow}
+\begin{theorem}\label{thm:growing}
+Along every sequence $d,n\to\infty$, $I_{d,n}^{(1)}/I_{d,n}\to1$. More quantitatively, for each fixed $a>0$, uniformly for $n\ge a d^2$,
+\[
+ \frac{I_{d,n}-I_{d,n}^{(1)}}{n(d^2-1)}=O_a(d^{-3/4}).
+\]
+In particular at $n/d^2\to\kappa>0$, the orientation alone attains the same limiting fraction of ideal trace as the unrestricted readout.
+\end{theorem}
+
+\paragraph{A weighted count variance estimate.}
+Poissonize the length at mean $n$. Let $\mu$ be the empirical law of the $d$ shifted particles $\ell_i=\lambda_i+d-i$, at scaled locations $(\ell_i-n/d)/\sqrt n$. The Charlier ensemble \cite{johansson,critical} is a rank-$d$ projection process on the scaled integer lattice. Write $P$ for its kernel projection, and $X$ for multiplication by the lattice coordinate. For the number $N_x$ of particles at sites at most $x$, its variance is the sum of $|P_{ij}|^2$ over sites with $x_i\le x<x_j$ (here the indices denote lattice sites). For $w(x)=(1+|x|)^4$, integrate the count variance over $x$. Since $w$ is convex, its integral between two sites is at most their distance times the sum of the endpoint weights. Cauchy--Schwarz gives
+\begin{equation}
+ \int_{\mathbb R} w(x)\Var(N_x)\,dx
+ \le \sqrt d\,\|[X,P]w(X)\|_{\rm HS}. \label{eq:weighted}
+\end{equation}
+The endpoint contributions on $i<j$ can be written as a single sum over ordered pairs with the weight at the second endpoint. The second Cauchy--Schwarz factor is $\|P\|_{\rm HS}=\sqrt d$.
+
+In the orthonormal Charlier-function basis the scaled multiplication Jacobi matrix has diagonal $j/\sqrt n$ and upper diagonal $\sqrt{(j+1)/d}$. Its commutator with the projection onto degrees $0,\ldots,d-1$ has just the two boundary terms, of absolute coefficient one. The factors $w(X)$ applied to the unit vectors at degrees $d-1,d$ have norms bounded uniformly when $n\ge a d^2$. Their squared norms are bounded by a constant times one plus the eighth moment of the scaled multiplication operator in those vectors. Fixed-length Jacobi walks visit only indices within eight of $d$, with uniformly bounded matrix entries. This gives $O_a(\sqrt d)$ on the right of \eqref{eq:weighted}.
+
+Let $\mu'$ be an independent copy of $\mu$. Their distribution functions have mean absolute difference at each $x$ at most $\sqrt{2\Var N_x}/d$. For $\psi(x)=x|x|$, $(x-y)^2\le2|\psi(x)-\psi(y)|$ for real $x,y$. Monotone coupling and the one-dimensional distribution-function expression for $W_1$ give
+\[
+ \mathbb E W_2(\mu,\mu')^2
+ \le \frac{4\sqrt2}{d}\int |x|\sqrt{\Var N_x}\,dx
+ =O_a(d^{-3/4}),
+\]
+where the last step uses \eqref{eq:weighted} and $\int x^2/w(x)\,dx<\infty$.
+
+\paragraph{Fixed copy count.}
+Couple a fixed-length word and the Poissonized word as prefixes of one infinite independent uniform word. Every added letter adds one box, so coordinate differences have a common sign and squared sum at most $|N-n|^2$. The mean squared $W_2$ cost under the same scaling and centering is at most $1/d$, since $\mathbb E|N-n|^2=n$. Apply the triangle inequality in the mean-square metric to two independently coupled copies to transfer the estimate to two independent fixed-length laws. The monotone match gives
+\[
+ \mathbb E W_2(\mu_{d,n},\mu'_{d,n})^2
+   =\frac{2}{nd}\sum_i\Var(\lambda_i).
+\]
+Combining with \eqref{eq:budget} gives the uniform bound. The critical and dense limits, or finite-copy monotonicity and the positive critical limit at ratio $a$, give $I_{d,n}\ge c_a n(d^2-1)$ eventually \cite{critical}. Thus the erasure loss is a vanishing fraction of the optimum in this range.
+
+\paragraph{Sparse regime.}
+When $n/d^2\to0$ and $n\to\infty$, use the Plancherel profile limit for random-word shapes \cite{odonnell,critical}. The row-width function $q_n(u)=\lambda_{\lceil\sqrt n\,u\rceil}/\sqrt n$ converges in expectation of squared $L^2$ distance to the deterministic limiting width function. On diagrams of bounded rescaled width and height, uniform convergence in the rotated profile controls the symmetric-difference area, which is the $L^1$ distance between widths. Bounded width turns this into squared $L^2$ control. The extents are tight, and $\|q_n\|_2^2\le\lambda_1/\sqrt n$ is uniformly integrable by the weakly increasing subsequence bound $\Pr(\lambda_1\ge k)\le[e^2 n(1+k/d)/k^2]^k$ for $k\ge M\sqrt n$ and sufficiently large fixed $M$ \cite[Proposition 2.31]{odonnell}. This removes the bounded-extent restriction. Comparing independent shapes gives $2\sum_i\Var(\lambda_i)/n^{3/2}=\mathbb E\|q_n-q'_n\|_2^2\to0$. Since $I_{d,n}\sim [256/(27\pi^2)]\,d n^{3/2}$ in this regime \cite{critical}, the relative erasure loss vanishes. Every joint sequence has subsequences in the sparse range or bounded away from zero copy ratio, proving the theorem.

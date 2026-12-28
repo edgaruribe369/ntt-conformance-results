@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Counting Shape Labels in Covariant Quantum Tomography](../shape-label-fisher/paper/Shape-Label-Fisher.pdf) · 27 December 2026 · [Source and tests](../shape-label-fisher/) · [BibTeX](cite/Shape-Label-Fisher.bib) · [RIS](cite/Shape-Label-Fisher.ris)
 - [The Critical Copy Scale for Local Quantum Tomography](../critical-tomography-fisher/paper/Critical-Tomography-Fisher.pdf) · 27 December 2026 · [Source and tests](../critical-tomography-fisher/) · [BibTeX](cite/Critical-Tomography-Fisher.bib) · [RIS](cite/Critical-Tomography-Fisher.ris)
 - [Gaussian Commutator Law for Collective Fisher Information](../gaussian-commutator-fisher/paper/Gaussian-Commutator-Fisher.pdf) · 27 December 2026 · [Source and tests](../gaussian-commutator-fisher/) · [BibTeX](cite/Gaussian-Commutator-Fisher.bib) · [RIS](cite/Gaussian-Commutator-Fisher.ris)
 - [The Sharp Collective Fisher Loss at a Maximally Mixed Center](../sharp-collective-fisher/paper/Sharp-Collective-Fisher.pdf) · 27 December 2026 · [Source and tests](../sharp-collective-fisher/) · [BibTeX](cite/Sharp-Collective-Fisher.bib) · [RIS](cite/Sharp-Collective-Fisher.ris)

@@ -1,0 +1,29 @@
+\section{Worked examples and reproducible checks}
+\paragraph{Qubit shape information.}
+For $d=2$, put $g=\lambda_1-\lambda_2=2j$, the spin gap. The unrestricted trace is $3n-2\mathbb E g$, and withholding the spin label yields $(\mathbb E g)^2$. If $m=\lfloor n/2\rfloor$, $r=n\bmod2$, and $b_\ell=2^{-n}\binom n\ell$ with $b_{-1}=0$, spin gap $g=n-2\ell$ has probability $(g+1)(b_\ell-b_{\ell-1})$. Summation by parts gives
+\[
+ \mathbb E(g+1)=(r+1)^2 b_m+4\sum_{\ell<m}(n-2\ell)b_\ell
+                =(2n+r+1)b_m .
+\]
+For the last equality use $(n-2\ell)\binom n\ell=n[\binom{n-1}\ell-\binom{n-1}{\ell-1}]$. This gives an exact finite-copy formula without summing the squared score directions.
+
+For a traceless two-dimensional Gaussian matrix the eigenvalues are $(R/\sqrt2,-R/\sqrt2)$ with $R$ a Maxwell variable, the norm of three independent standard normals. The squared Euclidean quantization error of this vector is the scalar error of $R$. With no shape bit, the limiting fraction is $(\mathbb E R)^2/3=8/(3\pi)\approx0.84882636$.
+
+For one bit write $m_-(t)=\mathbb E(R\mid R\le t)$ and $m_+(t)=\mathbb E(R\mid R>t)$. The optimum is a threshold and its conditional means, satisfying $2t=m_-(t)+m_+(t)$. The threshold is unique. For the strictly log-concave Maxwell density $p$ with distribution $F$ and tail $S$, the reverse hazard $p/F$ decreases and the forward hazard $p/S$ increases. This follows by representing $F(t)/p(t)$ and $S(t)/p(t)$ as integrals of $p(t-x)/p(t)$ and $p(t+x)/p(t)$ respectively. Thus
+$m_-'(t)=[p(t)/F(t)]\int_0^t F(x)dx/F(t)<1$ by integrating the reverse-hazard exponential bound, and
+$m_+'(t)=[p(t)/S(t)]\int_t^\infty S(x)dx/S(t)<1$ by the forward-hazard bound. The midpoint minus $t$ decreases strictly. It is positive near zero and negative at large $t$, since $m_-$ stays bounded and $m_+(t)-t$ is bounded by the reciprocal forward hazard. Any optimal two-cell nondegenerate code must have this midpoint equation, and a genuine split improves the one-cell code by between-cell variance. Numerical integration gives $t=1.69080701$, centroids $1.13885765,2.24275638$, and a retained trace fraction $0.94736500$.
+
+\paragraph{Finite-copy contrasts.}
+At $n=2$, the two shapes have probabilities $(d+1)/(2d)$ and $(d-1)/(2d)$ and squared distance two. Thus the full trace is $3(d-1)$ and the one-label penalty is $(d^2-1)/(2d)$. The orientation-only fraction of the \emph{optimal} trace tends to $5/6$ with $d\to\infty$ while $n=2$ stays fixed. The joint-growth assertion in Theorem~\ref{thm:growing} requires $n\to\infty$.
+
+At $d=3,n=4$, exact enumeration of the four shapes and their partitions into code cells gives
+\[
+\begin{array}{c|rrrr}
+ K &1&2&3&4\\\hline
+ I^{(K)}_{3,4}&3038/243&1379/99&928/63&136/9 .
+\end{array}
+\]
+This example uses Euclidean code cells on shifted Young diagrams. It need not reduce to thresholding the longest row.
+
+\paragraph{Joint growth in numerical models.}
+In paired uniform-word simulations at $n=d^2$, the observed erasure losses normalized by the ideal trace were $0.00917$, $0.00286$, and $0.00091$ at $d=16,32,64$, respectively, using 250 pairs at each setting. The sample standard errors were below $0.00036$. Independent Poissonized Charlier calculations provide a separate check of the shrinking penalty. There the code centers by the realized copy count, removing the all-ones fluctuation of the Poisson length. These finite numerical values illustrate the theorem and do not estimate an optimal decay exponent. The tests reproduce the exact small examples, the limiting Maxwell computation, and the deterministic and sampled shape calculations.
