@@ -1,0 +1,59 @@
+\section{Upper bound by an adaptive Gaussian measurement}
+For a POVM with isometry $V$ and a real pointer $O$ that is a function of its outcome, consider the root-mean-square error $\epsilon_D=\|OV-VD_n\|_{2,\tau_n}$ for a score $D_n$. The norm uses the input trace. Its square expands to
+\[
+ \tau_n(D_n^2)-2\int e_z s_z\,p(dz)+\int e_z^2\,p(dz),
+\]
+where $e_z$ is the pointer value, $s_z$ the classical score and $p$ the scalar-center outcome distribution. This follows from cyclicity of the trace and the scalar-center derivative $D_n/D^n$. The minimizing pointer value is $e_z=s_z$, so $\Delta_D\le \epsilon_D^2$ for any choice of pointer. The same relation holds for each score of the same readout.
+
+First use the Gaussian operators
+\[
+ M_y=(2\pi\nu^2)^{-1/4}e^{-(y-C_n)^2/(4\nu^2)} .
+\]
+Next use $N_{z,y}=(2\pi s_y)^{-1/4} e^{-(z-B_n)^2/(4s_y)}$ with variance $s_y=k_0\max(H,|y|)$, where $k_0,H,\nu>0$. Last, measure the spectral projections $P_a$ of $A_n$. The measurement isometry has components $P_a N_{z,y}M_y$ and records all three labels. Use pointers $a$ for $A_n$ and $z$ for $B_n$. Under the center state, the first label $Y_0$ has the law of $X_0+\nu G$, where $X_0$ is a normalized-trace spectral draw of $C_n$ and $G$ is independent standard normal. Write $T=\max(H,|Y_0|)$ and $h=k_0H$.
+
+Let
+\[
+ d_A=\frac{\sqrt n\,\hs{[A,C]}}{2\nu},\qquad
+ d_B=\frac{\sqrt n\,\hs{[B,C]}}{2\nu}.
+\]
+These bound the RMS disturbances from the first readout. In fact for a score $D_n$,
+\[
+ \int\|[D_n,M_y]\|_{2,\tau_n}^2\,dy
+ =2\tau_n\bigl(D_n^2-D_n\mathcal D_\nu(D_n)\bigr)
+ \le \frac{\|[D_n,C_n]\|_{2,\tau_n}^2}{4\nu^2}.
+\]
+Here $\mathcal D_\nu$ multiplies an entry on a $C_n$ spectral gap $x$ by $e^{-x^2/(8\nu^2)}$. The inequality follows by expanding in this basis and using $1-e^{-w}\le w$. The product-trace norm of the commutator squared is $n$ times the local value.
+
+For the pointer of $B_n$, expand $(z-B_n)N_{z,y}M_y+N_{z,y}[B_n,M_y]$ before the final projections and use the triangle inequality. The integral of $(z-B_n)^2N_{z,y}^2$ over $z$ is $s_y I$. Hence
+\begin{equation}
+ \sqrt{\Delta_B}\le \sqrt{k_0\,\mathbb ET}+d_B,\qquad
+ t_n\le \mathbb ET\le t_n+H+\nu\mathbb E|G| . \label{eq:meterb}
+\end{equation}
+The lower expectation bound is Jensen's inequality applied conditionally to $X_0$. For the pointer of $A_n$, expand $[A_n,N_{z,y}]M_y+N_{z,y}[A_n,M_y]$, then use
+\[
+ \sqrt{\Delta_A}\le d_A+\left(\int\|[A_n,N_{z,y}]M_y\|_{2,\tau_n}^2\,dy\,dz\right)^{1/2}.
+\]
+For fixed $y$, the unitary Fourier transform in $z$ sends $N_{z,y}$ to $(2s_y/\pi)^{1/4}e^{-s_y\omega^2}e^{-i\omega B_n}$. Parseval expresses the last squared integral as the integral of the squared norm of
+\[
+ (e^{i\omega B_n}A_n e^{-i\omega B_n}-A_n)M_y
+\]
+over $dy$ and $\omega=G'/(2\sqrt{s_y})$, with $G'$ standard normal. The linear term is $\omega C_nM_y$, whose squared norm integrates to $\mathbb E[X_0^2/T]/(4k_0)$. No commutation between the two instruments is needed.
+
+For the quadratic remainder, fix $G'$ and put $\omega_{\max}=|G'|/(2\sqrt h)$. The sign of $\omega$ is then independent of $y$. Taylor's integral remainder and weighted Cauchy--Schwarz bound its squared norm after integrating over $y$ by
+\[
+ \frac{\omega_{\max}^2}{2}\int_0^{\omega_{\max}}(\omega_{\max}-t)
+      \int\|[B_n,C_n]e^{-i\,\operatorname{sgn}(G')tB_n} M_y\|_{2,\tau_n}^2\,dy\,dt
+ =\frac{\omega_{\max}^4}{4}\|[B_n,C_n]\|_{2,\tau_n}^2 .
+\]
+The inner integral uses $\int M_y^2dy=I$ with the conjugating unitary fixed at each $t$. This is the step that retains the dependence of the second variance on the first label. Integrating over $G'$ gives the RMS remainder bound $\sqrt{3n}\hs{[B,C]}/(8h)$.
+
+For $x=|X_0|$ the identity $x^2/T=x+(x-T)+(x-T)^2/T$ and $\mathbb ET\ge t_n$ give
+\[
+ \mathbb E[X_0^2/T]\le t_n+2\nu^2/H+2H .
+\]
+Indeed $|T-x|\le H+\nu|G|$ and $T\ge H$. We have proved the implementation bound
+\begin{equation}
+ \sqrt{\Delta_A}\le
+ \sqrt{\frac{t_n+2\nu^2/H+2H}{4k_0}}+
+ d_A+\frac{\sqrt{3n}\hs{[B,C]}}{8k_0H}. \label{eq:metera}
+\end{equation}
