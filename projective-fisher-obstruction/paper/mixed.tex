@@ -1,0 +1,45 @@
+\section{Outcome budgets with unrestricted spin mixing}
+The inverse Berezin witness extends from a single spin to a band. The following trace identity needs no approximation of the residual spin factor.
+
+\begin{proof}[Proof of Theorem~\ref{thm:resolved}]
+Write each effect as $\alpha_i v_i v_i^\dagger$ for unit $v_i$ and $\alpha_i>0$, with $\sum_i\alpha_i=H$. Use $p_{ij},r_i,\omega_i,e_i,L_i$ as in the projective proof. Set $x=\sum_i\alpha_iL_i/(H\sqrt n)$. The relative excess is $x\sqrt n/\mathbb E j\ge x$.
+
+Partition the spin axis with randomly translated bins of width $\sqrt n/16$, assigning by $r_i$. As in the projective proof there is a shift with weighted mean leakage $\sum_i\alpha_i\ell_i/H\le16\sqrt{x}\,n^{-1/4}\le16\sqrt{x}$. Retain the bands entirely in $[\sqrt n/8,4\sqrt n]$. They include $[\sqrt n/4,3\sqrt n]$ and have total physical dimension at least $H/12$ for sufficiently large $n$. Let $h_{\mathcal B}$ be the number of effects assigned to a retained band and $D_{\mathcal B}=\sum_{j\in\mathcal B}D_jm_j$ its dimension. Discard bands with $h_{\mathcal B}>24K D_{\mathcal B}$. Their total dimension is at most $H/24$ by the total count. Surviving bands have total dimension at least $H/24$.
+
+In a surviving band $\mathcal B$, let $j_0$ be the smallest spin and $D_{\max}$ the largest $D_j$. Use the symmetric-tensor isometry
+\[
+ U_{\mathcal B}:\bigoplus_{j\in\mathcal B}V_j\otimes\mathbb C^{m_j}
+     \longrightarrow V_{j_0}\otimes \mathcal M_{\mathcal B},
+ \qquad
+ \mathcal M_{\mathcal B}=\bigoplus_{j\in\mathcal B}V_{j-j_0}\otimes\mathbb C^{m_j}.
+\]
+For an assigned vector let $a_i$ be its unnormalized projection onto the coherent top space in each spin of the band along $\omega_i$. Then $U_{\mathcal B}a_i=\phi_{2j_0}(\omega_i)\otimes b_i$ for $b_i\in\mathcal M_{\mathcal B}$. Choose $L=\lceil\sqrt{48K D_{\max}}\rceil$ and $s=(L+1)^2$. Impose $b_i^\dagger f(\omega_i)=0$ for all assigned $i$ on $\mathcal P_L\otimes\mathcal M_{\mathcal B}$. The evaluation sum $q$ over an orthonormal null-space basis obeys $0\preceq q\preceq sI$, and at most $h_{\mathcal B}$ orthonormal modes are deleted from the full polynomial space. Define
+\[
+ T_{\mathcal B}=\frac{D_{j_0}}s U_{\mathcal B}^\dagger
+   \left(\int |\phi_{2j_0}(\omega)\rangle\!\langle\phi_{2j_0}(\omega)|
+       \otimes(\mathcal B_{2j_0}^{-1}q)(\omega)\,d\omega\right)U_{\mathcal B}.
+\]
+The matrix supremum inverse bound gives $\|T_{\mathcal B}\|\le e^{C_4K}$ for $K\le c_0\sqrt n$ with $c_0$ sufficiently small. Here $2j_0\asymp D_{\max}\asymp\sqrt n$ and $L^2=O(KD_{\max})$. The coherent symbol vanishes on every assigned $a_i$.
+
+To compute the trace, resolve the identity in each original spin $j$ by its coherent integral. The isometry factors each coherent vector into spin-$j_0$ and spin-$(j-j_0)$ coherent vectors at the same direction. The first factor's expectation applies $\mathcal B_{2j_0}$ to the inverse symbol, leaving $q$. Thus
+\[
+ \tr T_{\mathcal B}=\frac1s\int\tr(A_{\mathcal B}(\omega)q(\omega))\,d\omega,\qquad
+ A_{\mathcal B}(\omega)=
+ \bigoplus_{j\in\mathcal B}D_j|\phi_{2(j-j_0)}(\omega)\rangle\!
+                 \langle\phi_{2(j-j_0)}(\omega)|\otimes I_{m_j}.
+\]
+In particular $\tr A_{\mathcal B}=D_{\mathcal B}$ and $\|A_{\mathcal B}\|=D_{\max}$ pointwise. The full polynomial space would give $q=sI$. Removing one unit polynomial mode costs at most $D_{\max}$ before division by $s$, by its unit $L^2$ norm. Hence $\tr T_{\mathcal B}\ge D_{\mathcal B}-h_{\mathcal B} D_{\max}/s\ge D_{\mathcal B}/2$.
+
+Take the block sum $T$ over surviving bands, zero elsewhere. Then $\tr T\ge H/48$ and $M=\|T\|\le e^{C_4K}$. For outcome $i$ the expectation against $T$ outside its assigned band has magnitude at most $M\ell_i$. If assigned to a surviving band, its band projection $P_{\mathcal B}v_i$ differs from $a_i$ in squared norm at most $e_i$ by the spin eigengap. The contribution inside has magnitude at most $2M\sqrt{e_i}$, using the zero expectation on $a_i$ and the two vector norms at most one. On surviving bands $e_i\le4L_i/\sqrt n$ by (3), so the weighted sum of $e_i$ there divided by $H$ is at most $4x$. The frame identity gives
+\[
+ \frac1{48}\le\frac{\tr T}{H}\le M(16\sqrt{x}+4\sqrt{x}) .
+\]
+Consequently $x\ge (960M)^{-2}\ge c e^{-CK}$, proving the theorem for arbitrary spin mixing.
+\end{proof}
+
+\paragraph{Pure-ancilla dimension.}
+A projective readout with pure initialized ancillary dimension $K$ compresses to at most $KH$ rank-one effects after refinement. For all sufficiently large $n$ and $0<\varepsilon\le1$, let $K_{\min}(n,\varepsilon)$ denote the minimum dimension for deficit at most $(1+\varepsilon)\Delta_\star(n)$. The finite-tolerance and exact upper bounds of \cite{uniform,ancilla}, together with Theorem~\ref{thm:resolved}, give
+\[
+ K_{\min}(n,\varepsilon)=\Theta\left(\min\{\sqrt n,\log(2/\varepsilon)\}\right).
+\]
+Indeed the known constructions give both upper scales. For a feasible $K\le c_0\sqrt n$, the exponential lower bound and $K\ge1$ imply $K\ge c'\log(2/\varepsilon)$. A larger $K$ already exceeds a constant times the minimum of the two scales.
