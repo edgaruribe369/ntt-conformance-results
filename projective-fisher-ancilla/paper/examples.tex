@@ -1,0 +1,14 @@
+\section{Qubit bounds and worked examples}
+For qubits the spin distribution is $p_j=(2j+1)m_j/2^n$. Theorem~\ref{thm:ancilla} gives the lower bound below. An explicit quadrature improves its upper bound:
+\[
+ \left\lceil\mathbb E\frac{(\lfloor j\rfloor+1)^2}{2j+1}\right\rceil
+ \le k_{\min}(2,n)\le
+ \left\lceil\mathbb E\left\lceil(2j+1)/2\right\rceil\right\rceil .
+\]
+For spin $j$, its coherent projectors are restrictions of $[(I+x\cdot\sigma)/2]^{\otimes 2j}$ for $x\in S^2$. Their entries are polynomials of degree at most $t=2j$. Take $t+1$ equally spaced azimuths and $\lceil(t+1)/2\rceil$ Gauss--Legendre nodes in the vertical coordinate, with product weights \cite{daixu}. Azimuth averaging removes the nonconstant modes of degree at most $t$. In each monomial, the surviving mode, if present, has even total horizontal degree and is polynomial in the vertical coordinate of degree at most $t$. Gauss--Legendre integrates it exactly. The positive quadrature resolves the identity after multiplication by $2j+1$. Replicate it over the multiplicities and dilate.
+
+The lower and upper expectations equal $\mathbb E j/2+O(1)$ and $\mathbb E j+O(1)$, respectively. Conditional on spin $j$, $J_z$ is uniform on its $2j+1$ weights, so $2\mathbb E(|J_z|\mid j)=j+O(1)$. Unconditionally $2J_z$ is a fair $n$-step sign sum. Its mean absolute value is $n2^{1-n}\binom{n-1}{\lfloor(n-1)/2\rfloor}$ by binomial telescoping, hence $\mathbb E j=\sqrt{2n/\pi}+O(1)$. The resulting lower and upper constants for $k_{\min}(2,n)/\sqrt n$ are $1/\sqrt{2\pi}$ and $\sqrt{2/\pi}$. In pure ancillary qubits the cost is $\frac12\log_2 n+O(1)$.
+
+For $n=2$, the symmetric and antisymmetric subspaces have probabilities $3/4$ and $1/4$. A tetrahedral spin-coherent POVM in the symmetric subspace plus the singlet effect gives five outcomes and realizes the optimal trace $3$ with a single ancillary qubit. Without the ancilla the optimum is $8/3$ by Theorem~\ref{thm:two}. That basis resolves the singlet and its three triplet scores sum to zero, so its Fisher matrix has rank at most two. Equality of a trace is the objective throughout this paper.
+
+For $n=1024$ the qubit quadrature bounds give $14\le k_{\min}\le27$, or four to five ancillary qubits. For these same inputs the particular Fourier-bin readout captures $0.75041918$ of the ideal trace, while the optimal POVM captures $0.96739774$. These values are computations in the specified local model. They can be reproduced without access to a device. For $d=3$, the general theorem predicts dimension of order $n^{3/2}$ for exact attainment. All of these statements are local to the scalar center. The dimension bound concerns one fixed projective readout with a pure initialized ancilla and places no bound on the gates required to implement it.

@@ -1,0 +1,41 @@
+\section{Minimum pure ancillary dimension}
+Let $k_{\min}(d,n)$ denote the smallest dimension of a fixed pure ancilla that allows a projective readout attaining the exact unrestricted trace. Refine a projective readout on the enlarged space to rank one. The initialized subspace compression then has at most $k d^n$ nonzero rank-one effects. Conversely a rank-one POVM with $N$ effects defines an isometry into $\mathbb C^N$ by their effect vectors. Embed into $\mathbb C^{d^n k}$ for $k=\lceil N/d^n\rceil$, and complete the isometry to a unitary on the enlarged space. A coordinate measurement after that unitary realizes the POVM on the initialized input. This is the finite-dimensional Naimark construction, with zero effects allowed.
+
+\begin{theorem}\label{thm:ancilla}
+For $\lambda$ let $\mu_\lambda$ have Dynkin gaps $\lfloor(\lambda_i-\lambda_{i+1})/2\rfloor$, with arbitrary determinant coordinate. Write $D_\mu$ for its dimension. With the tracial Schur law $p_\lambda=D_\lambda m_\lambda/d^n$,
+\[
+ \left\lceil\mathbb E_\lambda \frac{D_{\mu_\lambda}^2}{D_\lambda}\right\rceil
+ \le k_{\min}(d,n)\le
+ \left\lceil\mathbb E_\lambda D_\lambda\right\rceil .
+\]
+For fixed $d\ge2$, put $p=d(d-1)/2$ and let $G$ be the sorted eigenvalues of a traceless standard Gaussian unitary matrix with density proportional to $e^{-\tr H^2/2}$. Then, with
+\[
+ c_d=\frac{\mathbb E\prod_{i<j}(G_i-G_j)}
+                {d^{p/2}\prod_{j=1}^{d-1}j!},
+\]
+the limit inferior and superior of $k_{\min}(d,n)n^{-p/2}$ are bounded by $4^{-p}c_d$ below and $c_d$ above. In particular $k_{\min}(d,n)=\Theta_d(n^{d(d-1)/4})$.
+\end{theorem}
+
+\begin{proof}
+For an irrep of highest weight $\eta$, let $\mathcal S_\eta$ be the complex vector space of functions $f_T(g)=\langle v_\eta(g),T v_\eta(g)\rangle$, with $v_\eta(g)$ the normalized orbit vector. These symbols have dimension $D_\eta^2$ by injectivity of the covariant symbol map, a standard property in geometric quantization \cite[Prop.~6.10]{schlichenmaier}. For a direct argument here, use the open orbit chart of complex lower unitriangular matrices $L(z)$. The unnormalized vector $L(z)v_\eta$ is polynomial in the entries $z$ and its ray is a unitary coherent ray, by the unitary--upper-triangular factorization of $L(z)$. If its quadratic symbol vanishes identically, polarizing the polynomial in $z,\bar z$ shows that the sesquilinear coefficient of every pair of monomials vanishes. The coefficient vectors span the irrep: triangular factorization on the dense open chart gives a dense family of coherent rays, and the unitary orbit spans by irreducibility. Thus the operator $T$ must vanish.
+
+For dominant weights $\eta,\zeta$, the highest-weight summand of $U_\eta\otimes U_\zeta$ of weight $\eta+\zeta$ contains the tensor product of highest-weight vectors. Transporting by the group preserves this product, so pointwise products of their symbols are symbols for the sum representation (compress the product operator to the highest-weight summand). The constant function is a symbol. For the half gaps defining $\mu=\mu_\lambda$, the residual highest weight after subtracting $2\mu$ is dominant, allowing for a determinant shift. Determinant factors do not affect symbols. It follows that products $f\overline g$ of symbols from $\mathcal S_\mu$ are in $\mathcal S_\lambda$.
+
+Every exact optimal rank-one measurement has in block $\lambda$ effects of the form $|v_\lambda(g_i)\rangle\langle v_\lambda(g_i)|\otimes b_i b_i^\dagger$ by the equality characterization. They resolve $I_{U_\lambda}\otimes I_{m_\lambda}$. Taking a partial trace against an operator on the irrep and using the group twirl gives
+\[
+ \sum_i f(g_i)b_i b_i^\dagger=D_\lambda\int f(g)\,dg\, I_{m_\lambda}
+ \qquad(f\in\mathcal S_\lambda).
+\]
+For an $m_\lambda$-component function $F$ with all components in $\mathcal S_\mu$, apply this identity to their products:
+\[
+ \sum_i |b_i^\dagger F(g_i)|^2=D_\lambda\int\|F(g)\|^2\,dg .
+\]
+The integral is strictly positive for a nonzero continuous $F$, so these evaluations are an injective linear map. The block therefore requires at least $m_\lambda D_\mu^2$ nonzero effects. For an upper bound, the Haar average of the trace-one coherent projectors is $I/D_\lambda$. The orbit is compact, so Carath\'eodory's theorem in the real affine space of trace-one Hermitian matrices gives a positive exact resolution using at most $D_\lambda^2$ points. Replicate it for a multiplicity basis. Sum both rank-one counts over blocks and use the dilation identity to obtain the finite bounds.
+
+For the asymptotics, the fixed-alphabet Schur--Weyl limit \cite{kuperberg,johansson} gives $\sqrt{d/n}(\lambda-(n/d)\mathbf1)\Rightarrow G$. Polynomial moments at this scale are uniformly integrable. Indeed replacing one letter changes each row-prefix length by at most one by Greene's theorem \cite{greene}, and hence each row length by at most two. Bounded-difference concentration \cite{mcdiarmid} applies at scale $\sqrt n$. The mean centered row is $O(\sqrt n)$ because $d\,\mathbb E\|\lambda-(n/d)\mathbf1\|^2\le n(d^2-1)$ by the SLD upper bound and the unrestricted optimum. The tail bound then controls every fixed moment at this scale.
+
+By Weyl's dimension formula,
+$D_\lambda=\prod_{i<j}(\lambda_i-\lambda_j+j-i)/(j-i)$.
+Its expectation divided by $n^{p/2}$ tends to $c_d$. The half-gap floor gives $2^{-p}D_\lambda\le D_\mu\le D_\lambda$ at every size. Since the limiting Gaussian spectrum has distinct eigenvalues almost surely, each Weyl factor ratio for $\mu$ to $\lambda$ tends in probability to $1/2$. Uniform integrability and the ratio bound therefore give
+$\mathbb E(D_\mu^2/D_\lambda)/n^{p/2}\to4^{-p}c_d$. This proves the asserted bounds.
+\end{proof}
