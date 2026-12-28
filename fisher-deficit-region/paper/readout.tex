@@ -1,0 +1,27 @@
+\section{Realization by terminal projective readout}
+\begin{theorem}\label{thm:attain}
+$\mathcal R$ is the set of finite limits of normalized spin deficits and also of copy deficits. For any $A\in\mathcal R$ and $0<\tau\le1$, a terminal projective family with pure ancillary dimension $O_A(\tau^{-1}\log(2/\tau))$ has $\limsup\|A_j-A\|_{\rm F}\le\tau$ or $\limsup\|A_n^{\rm copy}-A\|_{\rm F}\le\tau$, respectively. At the copy scale, positive semidefinite increments to a multiplicity-independent sectorwise baseline use its same ancillary dimension.
+\end{theorem}
+\begin{proof}
+First approach $B=\nabla C(W)$, with $W>0$, via the weighted readout of \cite{triaxial}. For scalar slack $\eta$, the other supporting inequalities at $W\pm tZ$ give a limiting Frobenius error $O_W(\sqrt\eta)$ for the deficit matrix. Indeed subtract the scalar bound at $W$, use both lower bounds, and Taylor expand $C$ with $\|Z\|_{\rm F}=1$ and $t$ of order $\sqrt\eta$. Boundedness follows from positivity of $A_j$ and the scalar bound. Choose $\eta$ of order $\tau^2$ to obtain the stated ancillary order for $B$.
+
+Next let $u$ be a real unit vector, $P_u=I-uu^T$, and let $K_u$ be magnetic-basis complex conjugation rotated so its odd spin component is $u\cdot\mathbf J$. In the usual magnetic basis $J_y$ is odd and $J_x,J_z$ are even. Given a baseline effect $E_x$, use the averaged effect $(E_x+K_u E_x K_u^{-1})/2$. It has the same trace as $E_x$ and projected mean spin $P_u a_x$. The conjugation defines effect matrices in advance. The implementation uses ordinary projectors and a unitary dilation \cite{miyazaki}. The corresponding normalized deficit is exactly
+\[
+ A_{j,u}^{\rm ref}=\frac{j+1}{3}uu^T+P_u A_jP_u .
+\]
+The first term is the lost score in the reflected direction. If rank-one output effects are desired, write $E_x=v_xv_x^\dagger$. Its reflection average splits into the two outer products of $(v_x+K_uv_x)/2$ and $(v_x-K_uv_x)/(2i)$. Both vectors are $K_u$-real and hence have zero odd spin expectation. Refinement preserves that zero score and increases the Fisher trace in all plane directions by Jensen's inequality for the conditional score. The refined plane deficit is positive semidefinite and dominated by $P_u A_jP_u$.
+
+For $L=\sum_r \lambda_r u_ru_r^T\succeq0$, allocate recorded branches of probabilities $p_{r,j}=3\lambda_r/(j+1)$ and use the baseline for the remaining mass. At the finitely many small spins where the sum exceeds one, use the baseline alone. Flags have constant probability, so the Fisher matrices average. With the grouped effects the new normalized deficit is exactly
+\[
+ A_j+L+\sum_r p_{r,j}(P_{u_r}A_jP_{u_r}-A_j).
+\]
+With the real rank-one split the correction is also $O(1/j)$ for bounded $A_j$. Each branch uses at most twice the baseline count, so the entire resolving frame uses at most $7K(2j+1)$ rank-one columns. Their weighted frame is one isometry and admits a pure-ancilla projective dilation.
+
+At copy scale one can instead place the branches in the Schur multiplicity lanes without raising $K$. If spin $j$ has multiplicity $m_j$, allocate $2\lfloor p_{r,j}m_j/2\rfloor$ lanes to branch $r$, pair them, and use the baseline PVM on one lane and its conjugated PVM on the other. Merge corresponding terminal outcomes inside each pair by adding orthogonal projections. The equal lane probabilities implement the exact reflection average at that pair. The lane label has zero score and the spin model is the same in both lanes, since the generators act trivially on multiplicity. All remaining lanes use the unmodified readout. This is a terminal PVM with recorded lane or pair label and no extra pure dimension. The rounded branch probabilities differ by at most $2/m_j$ each. Before dividing by $4\mathbb E j$, the total rounding error has norm at most a constant times
+\[
+ 2^{-n}\sum_j(2j+1)j^2=O(n^4 2^{-n}),
+\]
+since each unnormalized sector deficit is $O(j^2)$ and the central spin weight is $(2j+1)m_j/2^n$. The asymptotic added matrix is therefore $L$.
+
+By Theorem~\ref{thm:geometry}, any $A\in\mathcal R$ is $B+cI$. The preceding directional construction works with $L=cI$ or with any other prescribed positive semidefinite increment from a feasible baseline. The lower bounds give necessity. For exact limits choose a decreasing sequence of fixed tolerances and switch between the corresponding families only beyond their finite size thresholds. This proves attainability in the limit, and at each fixed tolerance the claimed bound on $K$ holds. Exact convergence by this argument may use growing dimension.
+\end{proof}
