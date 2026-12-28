@@ -1,0 +1,29 @@
+\section{The cost of approaching a singular optimum}
+The two-direction qubit problem has a logarithmic tradeoff \cite{qubitregion}. For general scored subspaces, let $C_t=C(W+tQ)$ for the omitted-coordinate projector $Q$, and write $\Delta(t)=C_t-C_0$. In transformed coordinates $C_t$ is the expected half trace norm of
+\[
+ G_t=\begin{pmatrix}K&\sqrt t L\\-\sqrt t L^T&tM\end{pmatrix}.
+\]
+Write $d_{\min}(\epsilon)$ for the infimum total omitted deficit among matrices with scored slack at most $\epsilon$ above $C_0$. If the omitted space is nonempty, positive $t$ gives a full-rank weight, with unique supporting matrix \cite{gaussianregion}. Its omitted trace is $C_t'$ and its slack is $\Delta(t)-tC_t'$. Every other feasible matrix at slack at most $\epsilon$ has omitted trace at least $(\Delta(t)-\epsilon)/t$.
+
+\begin{theorem}\label{thm:rates}
+If $b=\mathbb E\|(I-P)L\|_*>0$, then
+\[
+ \Delta(t)=b\sqrt t+o(\sqrt t),\qquad
+ d_{\min}(\epsilon)\sim b^2/(4\epsilon).
+\]
+Under full support of $K$ at odd $r$, this case occurs exactly when finite contact fails. Under full support at even $r$, when finite contact fails,
+\[
+ \Delta(t)=\Theta(t\log(1/t)),\qquad
+ d_{\min}(\epsilon)=\Theta(\log(1/\epsilon)).
+\]
+\end{theorem}
+\begin{proof}
+For a Hermitian matrix the one-sided directional derivative of the trace norm is the signed pairing on its support plus the trace norm of the perturbation compressed to its kernel. This follows by maximizing the trace pairing over Hermitian contractions. The optimizers at the unperturbed matrix equal its sign on support and are arbitrary contractions on the kernel. Differentiate the maximum over that compact feasible set. Apply this with base $i(K\oplus 0)$ and the $\sqrt t$ perturbation from $L$. The signed term vanishes and the compressed skew block contributes $\|(I-P)L\|_*$ to the half-norm derivative. The trace norm Lipschitz bound dominates the difference quotient by $\|L\|_*+\sqrt t\,\|M\|_*/2$, so averaging yields the first expansion. Concavity sandwiches the derivative by secant slopes and gives $C_t'\sim b/(2\sqrt t)$. The support lower bound with $t=(2\epsilon/b)^2$ gives the lower asymptotic for $d_{\min}$. For an upper bound take the gradient at $t=(2(1-\gamma)\epsilon/b)^2$ for any fixed $0<\gamma<1$, so its slack is asymptotic to $(1-\gamma)\epsilon$, then let $\gamma\downarrow0$. In odd order, the kernel argument of Theorem~\ref{thm:rigid} gives the asserted characterization.
+
+For even order with full support, $K$ is invertible almost surely. Put $s=\sigma_{\min}(K)$. The pointwise construction in Theorem~\ref{thm:contact} with the unperturbed upper block bounds the increase of the support under $t$ by $O(t\|M\|_*+t\|L\|_{\rm F}^2/s)$. Indeed the real omitted block can be chosen as $\Re S+|M-2\Im S|/2$, with $\|\Im S\|_*\le\tr S$. The triangle inequality on $G_t$ also bounds the increase by $t\|M\|_*/2+\sqrt t\|L\|_*$. Use the latter on $s\le\sqrt t$ and the former elsewhere. The conditional first and second moments of $L$ are bounded by $C(1+\|K\|_{\rm F}^2)$ by Gaussian regression, and that polynomial times the density of $K$ is bounded by a constant times a larger isotropic skew Gaussian density. For the latter the positive skew frequencies in even order have joint density proportional to a Gaussian times $\prod_{a<b}(\lambda_a^2-\lambda_b^2)^2$ \cite{dumitriu}. In particular the smallest frequency has a bounded density near zero, by integrating the polynomial times the Gaussian in the other variables. The density power follows also from each off-diagonal skew-block conjugation Jacobian $(\lambda_a-\lambda_b)^2(\lambda_a+\lambda_b)^2$. Hence the small-$s$ part is $O(t)$ and the remaining part is $O(t\log(1/t))$.
+
+If contact fails, the rigidity proof gives a rank-$r-2$ wall point where an omitted column has a nonzero kernel component with positive conditional probability. By continuous regression there is a neighborhood and fixed positive probability on which that column has norm at least a fixed positive constant on the small skew plane. The plane varies continuously there because it is spectrally separated from the other planes. Write $s$ for its frequency, comparable to the absolute wall coordinate of Section 3 by the bounded congruence and its inverse. Pinching $iG_t$ to this plane and the indicated omitted coordinate, and separately retaining the other scored modes, lower bounds the increase by
+$\sqrt{s^2+t\|l\|^2}-s$ on this event. Here $l$ is the projected omitted column and the three-dimensional skew block has only one nonzero frequency. Outside the event the increase is nonnegative by pinching to the scored block alone. Integrate over wall coordinates with absolute value between $\sqrt t$ and a fixed small constant, using the positive Gaussian density. The integrand is bounded below by a constant times $t/s$, giving $\Omega(t\log(1/t))$.
+
+Finally the support lower bound at $t=\epsilon$ yields $\Omega(\log(1/\epsilon))$ for omitted loss. At $t=\epsilon^2$, the gradient has scored slack at most $\Delta(t)=O(t\log(1/t))<\epsilon$ for small $\epsilon$, and $C_t'\le\Delta(t)/t=O(\log(1/\epsilon))$ by concavity. This proves the matching order.
+\end{proof}
