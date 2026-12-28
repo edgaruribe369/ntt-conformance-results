@@ -1,0 +1,30 @@
+\section{Thermal readout with all outcomes retained}
+For outcome score $s_x$ and any proposed vector $v_x$, the contribution to the Fisher trace is at least $p_x(2v_x\cdot s_x-\|v_x\|^2)$ by completing the square. Test with $v_x=2j\omega_x$. Its deficit from $4j^2$ is exactly the nominal loss when summed over outcomes. This loss averages linearly over mixtures of input labels. Use rank packing \cite{packing} with the same $k$ in each Schur sector. Embed the top rank $r$ in the useful positions and the bottom rank $(k-1)r$ in the filler positions. The complement uses the recorded bare projective readout. The mixed-input nominal score test is applied on the packed block, without resolving its useful and filler labels.
+
+Use $\varepsilon=n^{-\beta-1}$ and $L=\log(64(n+1)^3/\varepsilon)$ for fixed $\beta\ge0$. Denote the useful, middle and filler masses by $g,t,f$. The sector-preserving bare packet readout has relative excess $O(n^{1/10})$ after the Schur average \cite{one}. Theorem~\ref{thm:local} bounds the relative excess of the combined readout by
+\begin{equation}
+ g\varepsilon+C_+ n^{1/10}t+
+ C_0\left(L+\frac{n^{1/4}}{\sqrt L}\right) f.
+ \label{eq:thermal}
+\end{equation}
+Indeed the conditional filler loss averages to at most $C \mathbb E[j]L+C\mathbb E[j^{3/2}]/\sqrt L$. Use $\mathbb E[j^{3/2}]\le(\mathbb E[j(j+1)])^{3/4}$ and divide by $\Delta_\star=4\mathbb E j$. A spin-zero sector has zero loss. This proof bounds a single projective measurement with spectral labels mixed inside its dilation block.
+
+\begin{theorem}\label{thm:thermal}
+For every fixed positive nonuniform finite product spectrum $p$, let $I_+(R),I_-(R)$ be the top omitted mass rate and bottom included mass rate at rank $\exp(mR)$ defined in \cite{corrections}. At each fixed $\beta\ge0$ the projector construction achieves excess $o(n^{-\beta})$ with $m=\lceil\gamma\log n\rceil$ ancillary sites whenever
+\[
+ \gamma>\gamma_{\rm loc}(\beta)=
+ \min_{H(p)<R<\log s}
+ \max\left\{\frac{\beta+1/10}{I_+(R)},\,\frac{\beta+1/4}{I_-(R)}\right\}.
+\]
+This is strictly smaller than the sufficient coefficient in \cite{packing,corrections} with filler exponent $1/2$.
+\end{theorem}
+\begin{proof}
+For each $R$ in the displayed interval the rank $r=\lfloor e^{mR}\rfloor$ is feasible for $k=O(\log n)$. If $X=-\log p$ and $H(t)$ is maximum entropy at mean surprisal $t$, the two cutoff means $t_\pm$ are the solutions $H(t_\pm)=R$ on the two branches about the uniform mean, with $t_-= \max X$ when the minimum-eigenvalue degeneracy caps the lower tail. The two rates are $I_\pm=t_\pm-R$. Type counts (or the tilted estimates of \cite{corrections}) give $1-g=e^{-m I_++o(m)}$ and $f=e^{-m I_-+o(m)}$, since multiplication of the rank by $k-1$ adds $o(m)$ to its logarithm. Substituting $t\le1-g$ into \eqref{eq:thermal} gives the first assertion. The increasing $I_+$ and decreasing $I_-$ share an endpoint value at $R=\log s$, so the displayed maximum has a unique interior minimizing crossing. At the previous crossing with filler exponent $1/2$, the new second term is strictly smaller and the first term is unchanged. Slightly increasing $R$ strictly reduces the first and keeps the second below the old crossing value, proving strict improvement.
+\end{proof}
+
+The corrected certificate also has a finite-size threshold. At the new crossing use slopes $A=1/\theta_+-1$ and $B=1-1/\theta_-$ for the two entropy branches, setting $B=1$ at or below the degeneracy cutoff \cite{corrections}. Write $Q=(BI_++AI_-)/(A+B)$. For fixed positive leading constants in the cost envelope, the dominant filler coefficient is $n^{1/4}(\log n)^{-1/2}$. Replacing $t=1-g-f$ subtracts the lower-order middle penalty from that coefficient. The rank-balancing proof of \cite{corrections} weights the filler coefficient by $A/(A+B)$, so the factor $(\log n)^{-1/2}$ contributes $-A/[2(A+B)]$ to the power of $\log n$ in the optimized bound. With $k-1\asymp\log n$ the certificate reaches a fixed positive multiple of $n^{-\beta}$ at
+\[
+ m=\gamma_{\rm loc}\log n+
+    \frac{AB-(2A+B)/2}{BI_++AI_-}\log\log n+O(1).
+\]
+The sharpness here is for the chosen cost envelope. It leaves open the minimum register size over all projective readouts.

@@ -1,0 +1,44 @@
+\section{Localized completion}
+Use $N=2j$, $D=N+1$, and magnetic positions $r=0,\ldots,N$. Put $\theta_r=2\arcsin\sqrt{r/N}$, so $\cos\theta_r=-(r-j)/j$. Let $L\ge\log(64D^3/\varepsilon)$ for $0<\varepsilon\le1$. The compact frame of \cite{uniform} uses $M=\lceil\sqrt{2NL}\rceil$ midpoint angles $\theta_i$ and positive Fej\'er weights $\alpha_i$. Each angle has consecutive support $I_i=\{r:|\theta_r-\theta_i|\le b\}$, with $b=2\sqrt{L/N}$. Empty intervals are omitted. For binomial probabilities $p_r(\theta)$ with parameter $\sin^2(\theta/2)$, put
+\[
+ a_i(r)=\mathbf1_{I_i}(r)\sqrt{D\alpha_i p_r(\theta_i)},\quad
+ A_r=\sum_i a_i(r)^2,\quad |A_r-1|\le 5D^2e^{-L}.
+\]
+The frame assigns amplitude $a_i(r)/\sqrt{A_r}$ to each interval at that position and uses all Fourier phases on each interval. At most $\lceil4L\rceil$ intervals meet any position.
+
+For a terminal readout and pure ancillary input $\zeta$, let $p_x(\zeta)$ and $\mathbf a_x(\zeta)$ be the spin-sector outcome probability and normalized spin expectation. Define
+\[
+ \mathcal L(\zeta)=8j\sum_x p_x(\zeta)(j-\omega_x\cdot\mathbf a_x(\zeta)).
+\]
+The $\omega_x$ are nominal unit directions and null outcomes contribute zero. This is a positive quadratic form in $\zeta$ since probabilities and score numerators are affine in the ancillary density matrix.
+
+\begin{theorem}\label{thm:local}
+For $k=\lceil4L\rceil$ a projective dilation and nominal directions can be chosen so that
+\[
+ \mathcal L(e_0)\le4j\varepsilon,\qquad
+ \mathcal L(e_a)\le C(jL+j^{3/2}/\sqrt L)\quad(1\le a<k)
+\]
+for an absolute $C$. Before balancing filler labels the construction also satisfies $\mathcal L(\zeta)\le Cj^{3/2}\sqrt L$ for every unit $\zeta$.
+\end{theorem}
+\begin{proof}
+If $L\ge j$, use a coherent cubature with $D\lceil D/2\rceil$ effects via uniform azimuths and Gauss--Legendre latitudes \cite{exact}. It uses no more than $\lceil4L\rceil$ labels. Tag useful outcomes by the coherent directions and other directions arbitrarily. The useful loss vanishes and $j-\omega_x\cdot\mathbf a_x\le2j$, giving both orders.
+
+For $L<j$, color intersecting intervals differently. Sorting by left endpoints and reusing a color whenever its last interval ends uses at most $\lceil4L\rceil$ colors. At a new left endpoint all occupied colors have an interval covering that point. Fill each color's gaps by intersecting its complement with a common angular grid of mesh at most $b$. Across all colors the number of intervals is $O(M+k(1+1/b))=O(\sqrt{jL})$, since original intervals and grid cuts determine the boundaries. Assign each added interval the colatitude of one of its positions. Existing intervals retain their original angles.
+
+Assign the $a_i(r)$ to their color coordinates and normalize to obtain a unit vector $w(r)\in\mathbb R^k$ with nonnegative entries. At each $r$ apply the reflection
+\[
+ U_r=I-\frac{(e_0+w(r))(e_0+w(r))^T}{1+w_0(r)} .
+\]
+Then $U_re_0=-w(r)$ and $\|U_{r+1}-U_r\|_{\rm F}\le C_1\|w(r+1)-w(r)\|$, by the outer-product difference and uniform denominator bound. Measure each color interval in its Fourier basis, yielding a fixed projective measurement on spin and register. Tag every outcome by its interval colatitude and matching azimuth. Added intervals have zero good amplitude. The good quadratic form of $j-\omega_x\cdot\mathbf J$ on a masked and rescaled coherent vector is at most $N(4\eta^2+D e^{-L})$ by the compact frame proof \cite{uniform}, with $\eta=\max_r|A_r-1|$. Averaging with Fej\'er weights bounds the tested relative good loss by $2N(4\eta^2+D e^{-L})\le\varepsilon$.
+
+For an interval $I$ in color $c$ and input $\zeta$, set $u_r=\mathbf1_I(r)(U_r\zeta)_c$. Each output spin vector on this interval has amplitudes $u_r e^{ir\phi}/\sqrt{|I|}$ up to global phase. Choose $\omega=(\sin\theta\cos\phi,-\sin\theta\sin\phi,-\cos\theta)$ and let $f_r=\sqrt{(N-r)(r+1)}$, with $f_{-1}=f_N=0$. Removing the matching azimuth, the form of $j-\omega\cdot\mathbf J$ equals
+\begin{align*}
+ &\sum_{r=0}^N\!\left[j+\cos\theta\,(r-j)-\sin\theta\,\frac{f_r+f_{r-1}}2\right]|u_r|^2\\
+ &\qquad+\frac{\sin\theta}{2}\sum_{r=0}^{N-1}f_r|u_{r+1}-u_r|^2 .
+\end{align*}
+Both $f_r$ and $f_{r-1}$ are at least $j\sin\theta_r$, including the poles. The diagonal coefficient is at most $j(1-\cos(\theta-\theta_r))\le jb^2/2$. Summation over phases cancels $1/|I|$, and central probabilities contribute the factor $1/D$. Thus for any input the diagonal contribution to $\mathcal L/(8j)$ is $O(L)$, since $\sum_c|(U_r\zeta)_c|^2=1$.
+
+For internal interval edges the summed gradient energy over colors and all $k$ input columns is at most $\sum_r\|U_{r+1}-U_r\|_{\rm F}^2$. At a cut in a color, sum the squared incident amplitudes over all input columns. Each endpoint row of a unitary has squared norm one, so cuts contribute at most twice their number. The normalized vector gradients have total squared energy $O(M)$. Indeed before normalization, each edge in each color uses at most two windows, so the squared sum is bounded by twice the sum of squared gradients of the $a_i$. Each truncated binomial square root is nonnegative and unimodal, with maximum at most $\sqrt{2}$ and total variation at most twice its maximum. Normalization is Lipschitz on these vectors since $\sqrt{A_r}$ is bounded below. The gradient part summed over all columns is therefore $O(\sqrt{jL})$ after division by $D$ and multiplication by $\max_r f_r=O(j)$. The same bound holds for any single unit input, by the operator norm bound from the Frobenius norm and the same cut estimate.
+
+Restrict the positive loss form to the $(k-1)$ filler labels. Its trace is at most $C_2 j[kL+\sqrt{jL}]$. Diagonalize that compression and then apply a unitary discrete Fourier matrix in its eigenbasis. Every resulting diagonal entry is the trace divided by $k-1$, since all entries of the Fourier matrix have squared modulus $1/(k-1)$. Precompose the dilation with this fixed rotation on the filler space and identity on the good label. The directions and good analysis map stay fixed. This gives the claimed $O(jL+j^{3/2}/\sqrt L)$ loss for each labeled filler column. The unbalanced bound follows directly from $jL+j^{3/2}\sqrt L=O(j^{3/2}\sqrt L)$ in this regime.
+\end{proof}

@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Localized Dilations Reduce the Thermal Cost of Quantum Tomography](../localized-thermal-dilation/paper/Localized-Thermal-Dilation.pdf) · 28 December 2026 · [Source and tests](../localized-thermal-dilation/) · [BibTeX](cite/Localized-Thermal-Dilation.bib) · [RIS](cite/Localized-Thermal-Dilation.ris)
 - [Finite-Size Corrections for Thermal Registers in Quantum Tomography](../thermal-register-corrections/paper/Thermal-Register-Corrections.pdf) · 28 December 2026 · [Source and tests](../thermal-register-corrections/) · [BibTeX](cite/Thermal-Register-Corrections.bib) · [RIS](cite/Thermal-Register-Corrections.ris)
 - [Spectral Rank Packing for Thermal-Assisted Quantum Tomography](../thermal-rank-packing/paper/Thermal-Rank-Packing.pdf) · 28 December 2026 · [Source and tests](../thermal-rank-packing/) · [BibTeX](cite/Thermal-Rank-Packing.bib) · [RIS](cite/Thermal-Rank-Packing.ris)
 - [A Reverse-Entropy Law for Mixed Ancillas in Quantum Tomography](../ancillary-spectrum-exponent/paper/Ancillary-Spectrum-Exponent.pdf) · 28 December 2026 · [Source and tests](../ancillary-spectrum-exponent/) · [BibTeX](cite/Ancillary-Spectrum-Exponent.bib) · [RIS](cite/Ancillary-Spectrum-Exponent.ris)
