@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [The Single-Copy Fisher Frontier of Noisy Reference Frames](../broadcast-readout-frontier/paper/Broadcast-Readout-Frontier.pdf) · 27 December 2026 · [Source and tests](../broadcast-readout-frontier/) · [BibTeX](cite/Broadcast-Readout-Frontier.bib) · [RIS](cite/Broadcast-Readout-Frontier.ris)
 - [Quantum Channel Tests with Unheralded Reference Loss](../broadcast-hidden-reference/paper/Broadcast-Hidden-Reference.pdf) · 27 December 2026 · [Source and tests](../broadcast-hidden-reference/) · [BibTeX](cite/Broadcast-Hidden-Reference.bib) · [RIS](cite/Broadcast-Hidden-Reference.ris)
 - [Quantum Channel Metrology with an Erased Reference](../broadcast-erasure-metrology/paper/Broadcast-Erasure-Metrology.pdf) · 27 December 2026 · [Source and tests](../broadcast-erasure-metrology/) · [BibTeX](cite/Broadcast-Erasure-Metrology.bib) · [RIS](cite/Broadcast-Erasure-Metrology.ris)
 - [Entangled Reference Rank for Axisymmetric Quantum Channel Tests](../broadcast-reference-rank/paper/Broadcast-Reference-Rank.pdf) · 27 December 2026 · [Source and tests](../broadcast-reference-rank/) · [BibTeX](cite/Broadcast-Reference-Rank.bib) · [RIS](cite/Broadcast-Reference-Rank.ris)

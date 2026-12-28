@@ -1,0 +1,61 @@
+\section{Exact readout frontier}
+Let $V:\mathbb C^r\to\mathbb C^d$ be the isometry of Schmidt columns, $\Pi=VV^\dagger$, and $e_i$ the $i$th row of $V$ viewed as a reference ket. Set $e=\sum_i\ket i\otimes e_i$, $\psi=e/\sqrt r$, $q=r/d$, and $N=dr$. Define projections
+\[
+ D=\sum_i \ket i\bra i\otimes \ket{e_i}\bra{e_i}/q,\qquad
+ P=\Pi\otimes I_r,\qquad Q=\ket\psi\bra\psi .
+\]
+Both $D$ and $P$ contain $\psi$. Define $\alpha=\eta r$ and $\beta=(1-\eta)d/r$. Applying the two channel derivatives to the probe gives the SLD operators at the scalar center $I_N/N$:
+\begin{equation}
+ L_a=\alpha D-\eta I_N,\qquad
+ L_z=d\alpha Q-\alpha D+\beta P-\beta q I_N. \label{eq:sld}
+\end{equation}
+Before reference noise the population derivative is $qD/r-I_N/N$ and its system marginal is zero. The coherence derivative is $Q-qD/r$ and its marginal is $\Pi/r-I_d/d$. These identities give \eqref{eq:sld} upon multiplying the output derivatives by $N$.
+
+Set $H_{ij}=|\Pi_{ij}|^2/q$. In the orthonormal basis $\{\ket i\otimes e_i/\sqrt q\}$ of $\operatorname{ran}D$, this is the compression of $P$. Thus $H$ is positive semidefinite with eigenvalues $0\le t_j\le1$, one eigenvalue $t_1=1$ on the uniform vector, and $\sum_j t_j=r$. Let $J_a,J_z$ denote the separate SLD Fisher limits:
+\[
+ J_a=\eta^2(r-1),\qquad
+ J_z=(d-1)\eta^2r+(1-\eta^2)(d/r-1).
+\]
+These follow from taking $\tr L_i^2/N$ in \eqref{eq:sld}, using $\tr DP=r$, $\tr D=d$, and $\tr P=r^2$.
+
+For $u,v>0$ define
+\begin{align}
+ p&=u\alpha^2/4,\qquad K=uv\alpha^2\beta^2/4,\nonumber\\
+ A_0&=p+v(\alpha+\beta)^2/4,\qquad B_0=v\alpha\beta,\nonumber\\
+ \ell(t)&=\frac{A_0-B_0t-\sqrt{(A_0-B_0t)^2-4Kt(1-t)}}{2}.
+ \label{eq:ell}
+\end{align}
+
+\begin{theorem}\label{thm:support}
+The maximum of $uF_{aa}+vF_{zz}$ over single-copy POVMs is
+\begin{equation}
+ uJ_a+vJ_z-\frac2N\sum_{j=2}^d\ell(t_j). \label{eq:full}
+\end{equation}
+A projective measurement attains the maximum. The maximum population FI subject to $F_{zz}=J_z$ is
+\begin{equation}
+ J_a-\frac{2\alpha^2\beta^2}{N}
+ \sum_{0<t_j<1}\frac{t_j(1-t_j)}{(\alpha+\beta)^2-4\alpha\beta t_j}.
+ \label{eq:end}
+\end{equation}
+The terms with $t_j=0,1$ vanish, including at $\alpha=\beta$.
+\end{theorem}
+
+\begin{proof}
+For a normalized eigenvector $f$ of $DPD$ on $\operatorname{ran}D$ with eigenvalue $0<t<1$, the vectors $f$ and $(Pf-tf)/\sqrt{t(1-t)}$ form an orthonormal reducing plane for $D,P$. Different eigenvectors give orthogonal planes. The eigenvectors with $t=0,1$ and the remaining complement can be split into common eigenspaces. Choose $\psi$ as a singleton in the $t=1$ space so $Q$ is zero on every plane. This constructs the decomposition at coincident eigenvalues as well. On a plane,
+\[
+ D=\begin{pmatrix}1&0\\0&0\end{pmatrix},\quad
+ P=\begin{pmatrix}t&\sqrt{t(1-t)}\\\sqrt{t(1-t)}&1-t\end{pmatrix}.
+\]
+Compress each measurement effect to the reducing blocks and give the block its own outcome label. Probabilities and derivatives sum to their unrefined values. By Cauchy--Schwarz, the refinement weakly increases classical FI in every direction.
+
+On a two-dimensional block, write the SLDs as $c_i I+s_i\cdot\sigma$, with Pauli matrices $\sigma$. Write each effect as $w_j(I+n_j\cdot\sigma)$, so $|n_j|\le1$, $\sum_jw_j=1$ and $\sum_jw_j n_j=0$. At the normalized scalar block state the diagonal FI is $c_i^2+\sum_j w_j(s_i\cdot n_j)^2$. The weighted sum is bounded by its scalar part plus the top eigenvalue of $u s_a s_a^T+v s_z s_z^T$. An antipodal projective pair along a principal eigenvector attains that value. Here
+\[
+ s_a=(0,0,\alpha/2),\qquad
+ s_z=(\beta\sqrt{t(1-t)},0,(\beta(2t-1)-\alpha)/2).
+\]
+The separate weighted SLD limits have the same scalar contribution and the sum of both eigenvalues. The trace of the matrix restricted to the two Pauli directions is $A_0-B_0t$, and its determinant is $Kt(1-t)$. The smaller eigenvalue $\ell(t)$ is therefore the loss in the normalized plane. Its block probability is $2/N$. Common eigenspaces have zero loss. This proves \eqref{eq:full}.
+
+To retain all coherence FI, equality in the variance bound must hold within each block. In a reducing plane it requires the measurement axis along $s_z$, whose squared length is $[(\alpha+\beta)^2-4\alpha\beta t]/4>0$. On that axis the population loss is $|s_a\times s_z|^2/|s_z|^2$ times $2/N$. Common eigenspaces still have zero loss. Since refinement cannot decrease either entry, this proves optimality over effects spanning several blocks and gives \eqref{eq:end}.
+\end{proof}
+
+The attainable pairs can be mixed by recording an independent random choice of readout. The positive-weight supports and the two endpoint limits therefore determine their upper Pareto boundary. At a weight with several optimizing axes, mixtures fill the intervening segment. The construction gives a basis for the readout, while \eqref{eq:full} evaluates its optimal value from a $d$-dimensional compression.

@@ -1,0 +1,45 @@
+\section{How frame geometry controls the loss}
+Use $\Delta_{u,v}=uJ_a+vJ_z-\max(uF_{aa}+vF_{zz})$ for the weighted loss. The dependence on the reference frame can be bounded in both directions.
+
+\begin{theorem}\label{thm:frames}
+Let $m=\min(d-1,r^2-1)$ and write $d=kr+s$, $0\le s<r$. Then
+\begin{equation}
+ \frac{2K}{N A_0}\frac{s(r-s)}d
+ \ \le\ \Delta_{u,v}\ \le\
+ \frac{2m}{N}\ell\!\left(\frac{r-1}{m}\right). \label{eq:bounds}
+\end{equation}
+For $u\alpha^2+v(\alpha^2-\beta^2)\ne0$, the upper bound is attained for $d\le r^2$ exactly by equiangular tight frames of normalized reference rows. For $d\ge r^2$, it is attained exactly by equal-weight complex projective 2-designs of the reference rows. These criteria agree at $d=r^2$. At the exceptional weighting such designs still attain the bound whenever they exist.
+\end{theorem}
+
+\begin{proof}
+Put $R(t)=(A_0-B_0t)^2-4Kt(1-t)$. For a quadratic $at^2+bt+c$ positive on an interval, the second derivative of its square root is $(4ac-b^2)/(4R^{3/2})$. In this case
+\[
+ 4ac-b^2=16K(A_0^2-A_0B_0-K),\qquad
+ A_0^2-A_0B_0-K=[p+v(\alpha^2-\beta^2)/4]^2 .
+\]
+Thus $\ell$ is strictly concave when the square is positive. The radicand is then positive on $[0,1]$: the trace and determinant describe a real symmetric matrix, and an interior double zero would make the square vanish. When the square vanishes $R$ is a squared affine function, so $\ell$ is still concave, with two affine branches. Both endpoints of $\ell$ are zero.
+
+Let $E_i=\ket{e_i}\bra{e_i}/q$ be the normalized row projectors. Since $H_{ij}=q\tr(E_iE_j)$, $H$ is a Gram matrix in the real space of Hermitian operators of dimension $r^2$. There are at most $m$ nonzero eigenvalues after removing the uniform eigenvector. Pad to $m$ with zeros and apply Jensen, using that their sum is $r-1$. For strict concavity, equality requires all $m$ eigenvalues to coincide. If $d\le r^2$, this is exactly $H=t_\star I+(1-t_\star)\mathbf{1}\mathbf{1}^T/d$ with $t_\star=(r-1)/(d-1)$, which makes the overlaps between distinct row directions constant. Tightness follows from $\sum_i qE_i=I_r$.
+
+If $d\ge r^2$, the nonzero eigenvalues of $H$ are those of the Gram partner $S(X)=q\sum_i E_i\tr(E_iX)$. The identity has eigenvalue $1$. Equality gives eigenvalue $1/(r+1)$ on its traceless orthogonal complement. Equivalently,
+\[
+ S(X)=\frac{X+\tr(X)I_r}{r+1},\qquad
+ \frac1d\sum_i E_i\otimes E_i=\frac{I+\mathsf{Swap}}{r(r+1)} .
+\]
+The tensor identity follows by evaluating both sides against $X\otimes Y$ for arbitrary Hermitian $X,Y$. It is the equal-weight 2-design condition. Both characterizations also suffice for equality at the exceptional weighting by Jensen.
+
+For the lower bound, $H$ is stochastic and Cauchy--Schwarz gives $0\le H_{ij}\le q$. The sum of squared entries in a row with sum one is maximized by filling $k$ entries to $q$ and at most one entry to $s/d$: transferring mass from the smaller of two unsaturated positive entries to the larger increases the square sum. Therefore
+\[
+ \sum_j t_j(1-t_j)=r-\tr H^2\ge r-d[kq^2+(s/d)^2]=s(r-s)/d .
+\]
+The smaller eigenvalue of a positive two-dimensional matrix is at least its determinant divided by its trace, so $\ell(t)\ge Kt(1-t)/A_0$. This proves \eqref{eq:bounds}.
+\end{proof}
+
+The endpoint loss in \eqref{eq:end} likewise has a universal lower bound $2\alpha^2\beta^2s(r-s)/[Nd(\alpha+\beta)^2]$. The residual $s$ is an arithmetic obstruction to small loss. When $r$ divides $d$, one column supported uniformly on each of $r$ disjoint coordinate blocks yields $H^2=H$ and zero loss at every weighting.
+
+\paragraph{Exact arithmetic at equal coefficients.}
+If $\alpha=\beta$, the endpoint loss for a fixed frame is
+\[
+ \frac{\alpha^2}{2dr}(r-c),
+\]
+where $c$ is the multiplicity of the eigenvalue $1$ of $H$. For symmetric stochastic $H$, this multiplicity equals the number of connected components of the graph with edges where $H_{ij}>0$. Indeed, $x^T(I-H)x=\frac12\sum_{ij}H_{ij}(x_i-x_j)^2$. Across components $\Pi_{ij}=0$, and within a component of size $d_j$ its projection block has integer rank $rd_j/d$. Writing $g=\gcd(d,r)$ shows that every $d_j$ is a multiple of $d/g$. Therefore $c\le g$. A block-diagonal isometry with $g$ blocks of size $(d/g)\times(r/g)$, each taken from columns of a Fourier matrix, has constant leverage and at least $g$ components. Thus the minimum endpoint loss at $\eta=d/(d+r^2)$ is exactly $\alpha^2(r-g)/(2dr)$. This result refers to the specified flat probe class at that noise level.
