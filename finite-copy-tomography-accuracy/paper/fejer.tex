@@ -1,0 +1,34 @@
+\section{A finite coherent-state grid}
+\begin{lemma}\label{lem:fejer}
+For spin $j>0$, a rank-one frame with at most $D\lceil4 L\rceil$ outcomes gives $\Delta_j\le(1+\varepsilon)4j$, where $N=2j$, $D=N+1$, and $L=\log(64D^3/\varepsilon)$.
+\end{lemma}
+\begin{proof}
+In the basis $J_ze_r=(r-j)e_r$, a coherent vector has squared amplitudes
+$p_r(\theta)=\binom Nr x^r(1-x)^{N-r}$, $x=\sin^2(\theta/2)$, $0\le\theta\le\pi$. The phase $e^{ir\varphi}$ changes its azimuth. Write $\theta_r=2\arcsin\sqrt{r/N}$. Take $M=\lceil\sqrt{2NL}\rceil$ angles $\theta_i=(i+1/2)\pi/M$ for $0\le i<M$, and normalized Fej\'er weights \cite{fejer}
+\[
+ w_i=M^{-1}\left(1-2\sum_{k=1}^{\lfloor(M-1)/2\rfloor}
+       \frac{\cos(2k\theta_i)}{4k^2-1}\right).
+\]
+They are positive by telescoping $2\sum_{k=1}^s(4k^2-1)^{-1}=1-(2s+1)^{-1}$. Discrete cosine orthogonality and the even moments $1/(1-4k^2)$ give exactness for cosines of degree below $M$ against $\tfrac12\sin\theta\,d\theta$.
+
+The even trigonometric polynomial $p_r$ has degree at most $N$. At complex angle $\theta+iy$, the squared moduli of sine and cosine at half-angle are the real squared values plus $\sinh^2(y/2)$, with sum $\cosh y$. The binomial theorem bounds $|p_r(\theta+iy)|$ by $\cosh^N y\le e^{Ny^2/2}$. Shifting the periodic Fourier coefficient contour by $|k|/N$ in the decaying direction bounds its magnitude by $e^{-k^2/(2N)}$. Exactness for degree below $M$, positivity and the sup norm of the tail give
+\[
+ \left|\sum_i w_i p_r(\theta_i)-\frac1D\right|\le4D e^{-L},
+\]
+using $\int_0^1\binom Nr x^r(1-x)^{N-r}\,dx=1/D$. If $M>N$ the rule is exact.
+
+For $b=2\sqrt{L/N}$ truncate node $i$ to its consecutive interval $I_i=\{r:|\theta_r-\theta_i|\le b\}$, with mask $\Pi_i$. Indeed
+\[
+ p_r(\theta)\le e^{-N\,\mathrm{KL}(r/N\|x)}
+               \le e^{-N(\theta-\theta_r)^2/4}.
+\]
+The first bound follows by dividing by its probability at $x=r/N$, at most one. By Jensen, the divergence is at least $-2\log(\sqrt{ax}+\sqrt{(1-a)(1-x)})$ with $a=r/N$. This affinity is the cosine of half the angular difference. Use $-\log\cos u\ge u^2/2$ for $|u|\le\pi/2$, with endpoints understood by limits.
+
+Let $A_r=D\sum_{i:r\in I_i}w_i p_r(\theta_i)$ and $W=\operatorname{diag}(A_r^{-1/2})$. The row error $\eta=\max_r|A_r-1|$ is at most $5D^2e^{-L}$. For each node use $s_i=|I_i|$ Fourier modulations of its truncated coherent vector, with multiplier $\sqrt{Dw_i/s_i}\,W$. The phase sum yields the diagonal masked probabilities, and $W$ makes the sum over nodes exactly the identity. Every row meets at most $1+2bM/\pi\le4L$ nodes, where the last bound uses $M\le\sqrt{2NL}+1$, $N\ge1$, and $L\ge\log 512$. Thus the outcome count is at most $D\lceil4L\rceil$.
+
+For a coherent unit vector $\psi$ at a node direction $\omega$, put $\widetilde\psi=W\Pi_i\psi$. The squared distance to $\psi$ is at most $4\eta^2+D e^{-L}$ by the disjoint removed and rescaled components and $\|W-I\|\le2\eta$. The positive operator $j-\omega\cdot\mathbf J$ kills $\psi$ and has norm $2j=N$, so its quadratic form on $\widetilde\psi$ is at most $N(4\eta^2+D e^{-L})$. For a normalized spin vector with expectation $a$, $j^2-|a|^2\le2j(j-\omega\cdot a)$. Summing with the effect probabilities cancels each vector's squared normalization, giving
+\[
+ \frac{\Delta_j}{4j}-1\le2N(4\eta^2+D e^{-L})\le\varepsilon
+\]
+by the choice of $L$. The spin-zero block needs one trivial outcome.
+\end{proof}

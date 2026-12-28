@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Uniform Ancilla Bounds for Finite-Copy Quantum Tomography},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\tr}{Tr}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Uniform Ancilla Bounds for\\Finite-Copy Quantum Tomography}
+\author{Edgar Uribe}
+\date{28 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+At the maximally mixed qubit state, for every copy count $n$ and $0<\varepsilon\le1$, a pure ancilla of dimension $O(\log(2/\varepsilon))$ suffices for a deterministic projective readout with Fisher trace deficit at most $1+\varepsilon$ times the finite-copy unrestricted minimum. The proof combines a finite Fej\'er quadrature of truncated spin states with quantitative control of compact Gaussian windows. In arbitrary local dimension $d$, an independent method based on sparsifying coherent states jointly with their generator residuals gives a uniform dimension bound $O(d^2/\varepsilon)$.
+\end{abstract}
+
+\section{Model and results}
+At $I_d/d$, use local coordinates with traceless Hermitian symmetric logarithmic derivatives orthonormal in $\tr(AB)/d$. The scores on $n$ independent copies are the corresponding summed operators and the ideal Fisher matrix is $nI_{d^2-1}$. Write $\Delta(n)$ for the difference between its trace and the readout trace, and $\Delta_\star(n)$ for the unrestricted minimum of this difference. A rank-one effect $vv^\dagger$ has central probability $\|v\|^2/d^n$ and score equal to the vector of operator expectations in $v/\|v\|$. Refinement by Schur labels cannot decrease the trace by convexity, so it suffices to construct frames per irrep and replicate them on its multiplicities. An irrep frame with at most $K$ times its dimension in outcomes can be realized by an analysis isometry into that irrep and a pure ancilla of dimension $K$. Their direct sum gives one fixed unitary and terminal projective measurement.
+
+For qubits, in spin $j$ the generators are $2\mathbf J$, $D=2j+1$, and $p_j=Dm_j/2^n$ is the central probability of spin $j$ with multiplicity $m_j$. The conditional ideal trace is $4j(j+1)$ and the unrestricted optimum is $4j^2$ by coherent directions, hence $\Delta_\star(n)=4\mathbb E j$ \cite{one,compact}. The conditional deficit is denoted $\Delta_j$.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge1$, $d\ge2$ and $0<\varepsilon\le1$, a fixed projective readout with pure ancillary dimension $K=O(d^2/\varepsilon)$ achieves
+\[
+ \Delta_\star(n)\le\Delta(n)\le(1+\varepsilon)\Delta_\star(n).
+\]
+For qubits, $K=O(\log(2/\varepsilon))$ suffices. The constants are independent of the copy count. Both conclusions hold separately for the corresponding conditional deficits.
+\end{theorem}
+
+Earlier work gives the logarithmic dimension bound for qubits in the limit of large $n$ at fixed tolerance \cite{compact}. Exact attainment for qubits requires ancillary dimension of order $\sqrt n$ \cite{ancilla}. Exact coherent cubatures use positive sampling rules for spherical polynomials \cite{spin}. Our finite grid uses Fourier bounds for binomial probabilities and normalized truncated effects. The arbitrary-dimensional method instead sparsifies a matrix of coherent-state and residual blocks. Sparsification of POVMs for state distinguishability \cite{aubrun} and simulations with postselection or depolarization \cite{kotowski} address separate performance criteria.
+
+\input{fejer}
+\input{uniform}
+\input{sparsify}
+\input{examples}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
