@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Bounded-Ancilla Readout for Triaxial Qubit Tomography},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\tr}{Tr}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Bounded-Ancilla Readout for\\Triaxial Qubit Tomography}
+\author{Edgar Uribe}
+\date{28 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+At the maximally mixed qubit state the optimal leading weighted Fisher deficit of unrestricted collective tomography is known. We construct a single terminal projective readout that approaches it for any fixed positive weight matrix, using a pure ancillary dimension independent of the copy count. Smooth Fourier filters partition azimuth, and chirped compact spin windows match the two-dimensional covariance required by the weight in each bin. The frame resolves the identity exactly at every spin size. At fixed relative coefficient tolerance $\eta$, the pure ancillary dimension is $O_W(\eta^{-1/2}\log(2/\eta))$.
+\end{abstract}
+
+\section{Objective and theorem}
+At the maximally mixed state of $n$ independent qubits, the quantum Fisher matrix in Pauli coordinates is $nI_3$. A positive real symmetric matrix $W$ specifies the objective $\tr W(nI_3-F)$, with $F$ the classical Fisher matrix. In spin $j$ let $D_W=\sum_x q_x\tr W\operatorname{Cov}_x(\mathbf J)$ for the central probabilities $q_x$ and normalized rank-one effects of a resolving frame. The covariance is real and symmetrized. Its contribution to the copy deficit is $4D_W$ averaged over the spin law. The score generators are $2\mathbf J$, the Schur label is stationary at the center and $\mathbb E j=\sqrt{2n/\pi}+O(1)$ \cite{gaussian,one}. Put
+\[
+ C(W)=\int_{S^2}\sqrt{\det W}\sqrt{\omega^TW^{-1}\omega}\,d\sigma(\omega)
+\]
+with uniform probability $\sigma$. The unrestricted copy coefficient is $4\sqrt{2/\pi}\,C(W)$ \cite{gaussian}. A weighted spin bound gives $D_W\ge j C(W)-O_W(1)$ and a fixed-pure-dimension implementation when $W$ is axial \cite{weighted}.
+
+\begin{theorem}\label{thm:main}
+For every $W>0$ and $0<\eta\le1$, there are resolving spin frames with at most $K(2j+1)$ effects and $\limsup_{j\to\infty}D_W/j\le(1+\eta)C(W)$, where $K=O_W(\eta^{-1/2}\log(2/\eta))$. Their direct sum over Schur sectors gives one projective readout with a pure ancillary dimension $K$ and copy deficit with $\limsup$ after division by $4\mathbb E j$ at most $(1+\eta)C(W)$.
+\end{theorem}
+The construction concerns the implementation and its dependence on tolerance. Prior weighted spin uncertainty obtains the tangent oscillator cost for individual states \cite{dammeier}, and squeezed spin states have a semiclassical symbol calculus \cite{rousseva}. Here an azimuth partition and local Fourier frames \cite{painless} assemble the angle-dependent covariances into one exactly resolving measurement. The same bounded ancillary dimension serves every spin size. Asymptotic estimation risk and recent regret results for pure parameter models address other measurement objectives or states \cite{hayashi,regret}.
+
+\input{frame}
+\input{local}
+\input{average}
+\input{examples}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

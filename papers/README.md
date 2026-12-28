@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Bounded-Ancilla Readout for Triaxial Qubit Tomography](../triaxial-spin-tomography/paper/Triaxial-Spin-Tomography.pdf) · 28 December 2026 · [Source and tests](../triaxial-spin-tomography/) · [BibTeX](cite/Triaxial-Spin-Tomography.bib) · [RIS](cite/Triaxial-Spin-Tomography.ris)
 - [Weighted Fisher Deficits in Collective Qubit Tomography](../weighted-spin-tomography/paper/Weighted-Spin-Tomography.pdf) · 28 December 2026 · [Source and tests](../weighted-spin-tomography/) · [BibTeX](cite/Weighted-Spin-Tomography.bib) · [RIS](cite/Weighted-Spin-Tomography.ris)
 - [Localized Dilations Reduce the Thermal Cost of Quantum Tomography](../localized-thermal-dilation/paper/Localized-Thermal-Dilation.pdf) · 28 December 2026 · [Source and tests](../localized-thermal-dilation/) · [BibTeX](cite/Localized-Thermal-Dilation.bib) · [RIS](cite/Localized-Thermal-Dilation.ris)
 - [Finite-Size Corrections for Thermal Registers in Quantum Tomography](../thermal-register-corrections/paper/Thermal-Register-Corrections.pdf) · 28 December 2026 · [Source and tests](../thermal-register-corrections/) · [BibTeX](cite/Thermal-Register-Corrections.bib) · [RIS](cite/Thermal-Register-Corrections.ris)
