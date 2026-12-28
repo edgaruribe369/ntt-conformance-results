@@ -1,0 +1,39 @@
+\section{Block reduction for a hidden reference}
+Let $\lambda_j$ be the probe's Schmidt probabilities, padded to length $r$, with orthonormal system columns $v_j$. Write $b=(1-\eta)/r$ and $q_j=\eta\lambda_j+b$. The center output is $(I_d/d)\otimes\operatorname{diag}q$. The SLD and BKM metrics weight squared tangent matrix elements by
+\[
+ k_{\rm S}(x,y)=\frac{2}{x+y},\qquad
+ k_{\rm B}(x,y)=\frac{\log x-\log y}{x-y},\qquad
+ k_{\rm R}(x,y)=\frac{1/x+1/y}{2}.
+\]
+The third is an arithmetic inverse kernel used for comparison. Diagonal values are $1/x$. Initially take $0<\eta<1$.
+
+Put $s_{ij}=|(v_j)_i|^2$, $p_i=(s_{i1},\ldots,s_{ir})^T$, and define
+\[
+ M_{jl}=\lambda_l(\eta\delta_{jl}+b),\quad
+ N=M^T\operatorname{diag}(1/q)M,\quad C=\tr N,\quad
+ H_k=\sum_{j\ne l}\lambda_j\lambda_l k(q_j,q_l).
+\]
+Let $G_k=N+E_k$, where $(E_k)_{jl}=\eta^2\lambda_j\lambda_l k(q_j,q_l)$ off diagonal and zero on the diagonal. Set $Q_k=\sum_i p_i^T G_k p_i$. The directional information is
+\begin{equation}\label{eq:scalar}
+ J_k=d\{Z(C+\eta^2H_k)+(A-Z)Q_k\}-A,\qquad
+ \sum_{jl}(G_k)_{jl}=1+\eta^2H_k .
+\end{equation}
+To verify the formula, before reference noise the $(j,l)$ tangent block divided by $\sqrt{\lambda_j\lambda_l}$ is
+\[
+ B_{jl}=v\,|v_j\rangle\langle v_l|+(u-v)\operatorname{diag}(v_j\overline v_l)
+              -(u/d)\delta_{jl}I_d .
+\]
+After noise the off-diagonal blocks are $\eta\sqrt{\lambda_j\lambda_l}B_{jl}$, and the $j$th diagonal block is $\sum_l M_{jl}B_{ll}$. For the latter use
+$\langle B_{jj},B_{ll}\rangle_{\rm HS}=Z\delta_{jl}+(A-Z)\sum_i s_{ij}s_{il}-A/d$.
+For an off-diagonal block, $\|B_{jl}\|_{\rm HS}^2=Z+(A-Z)\sum_i s_{ij}s_{il}$. Applying the spectral kernel at the center gives \eqref{eq:scalar}, using $\sum_l M_{jl}=q_j$, hence $\sum N_{jl}=1$.
+
+\paragraph{A spectral chord.}
+Define $U=\sum_j\lambda_j^2$, $D=\sum_j1/q_j$ and $F_0=\sum_j\lambda_j(1-\lambda_j)/q_j=H_{\rm R}$. Direct expansion of $N$ gives
+\[
+ 1-C=2\eta b F_0+b^2D(1-U).
+\]
+The numbers $\lambda_j(1-\lambda_j)$ have the same order as $\lambda_j$, since the pairwise differences are $(\lambda_j-\lambda_l)(1-\lambda_j-\lambda_l)$. The values $1/q_j$ have the opposite order. The reversed Chebyshev sum inequality gives $F_0\le D(1-U)/r$ and thus
+\begin{equation}\label{eq:chord}
+ 1-C\ge (1-\eta^2) F_0/r,\qquad 0\le F_0\le r-1.
+\end{equation}
+The second bound follows by convexity in $\eta$ of the reciprocal terms, with values $r(1-U)\le r-1$ at zero and at most $r-1$ at one. Rank one gives $(C,F_0)=(1,0)$; flat full rank gives $(\eta^2+(1-\eta^2)/r,r-1)$.
