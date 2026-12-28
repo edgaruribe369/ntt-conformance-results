@@ -1,0 +1,44 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.78in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gaussian Commutator Law for Collective Fisher Information},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\tr}{Tr}
+\newcommand{\norm}[1]{\left\|#1\right\|_2}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Gaussian Commutator Law\\for Collective Fisher Information}
+\author{Edgar Uribe}
+\date{December 27, 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+At a maximally mixed operating point, we determine the leading loss in classical Fisher information for collective measurement of any fixed number of parameters on independent outputs. The coefficient is half the expected nuclear norm of a real skew Gaussian matrix. Its covariance is the normalized-trace Gram matrix of the single-output commutators. A joint weak readout of collective commutators gives a lower bound and also supplies the axes for an attaining adaptive measurement. For isotropic full-state tomography an exact finite-copy formula reduces the loss to mean gaps of Schur--Weyl row lengths. Pauli and qutrit examples make the coefficient explicit.
+\end{abstract}
+\section{Local model and result}
+Let $\rho(\theta)$ be a differentiable finite-dimensional state model at a center $\rho(0)=I_D/D$. For $p$ real coordinates write $A_i=D\partial_i\rho(0)$ for the traceless Hermitian symmetric logarithmic derivatives (SLDs). On $n$ independent copies use $A_{i,n}=\sum_{j=1}^n A_i^{(j)}$ and let $\tau_n$ denote normalized trace. Write $\tau=\tr/D$ and $J_{ij}=\tau(A_iA_j)$. The classical Fisher matrix of one measurement acting jointly on the $n$ outputs is $F$. Define
+\[
+ \mathcal L_n(W)=\inf_F \tr[W(nJ-F)]
+\]
+for a real positive semidefinite $p\times p$ weight $W$. For $W=I_p$ put $C_{ij}=-i[A_i,A_j]$ and $C_{ij,n}=\sum_a C_{ij}^{(a)}$. If $G$ is a real skew matrix, let $s(G)=\tfrac12\|G\|_*$, where $\|\cdot\|_*$ is the sum of singular values. Thus $s$ adds one singular value from each nonzero two-dimensional skew block.
+
+\begin{theorem}\label{thm:main}
+For fixed $p,D$ and local scores,
+\[
+ \lim_{n\to\infty}\mathcal L_n(I_p)/\sqrt n=\mathbb E\,s(G),
+ \qquad
+ \mathbb E G_{ij}=0,\quad
+ \mathbb E[G_{ij}G_{k\ell}]=\tau(C_{ij}C_{k\ell}).
+\]
+The entries above the diagonal of $G$ are jointly Gaussian, allowing a singular covariance. For general $W\succeq0$ the limit is $\mathbb E\,s(W^{1/2}GW^{1/2})$. If all scores after weighting commute, the loss is exactly zero at every copy count.
+\end{theorem}
+
+The SLD variational bound and asymptotic compatibility at weakly commuting centers are established \cite{braunstein,ragy}. Finite-copy information bounds and attainable covariance hierarchies are studied in \cite{chen,nh,conlon,zhang}. The additive trial of Conlon et al.\ leads to spectral commutator moments in a covariance relaxation. Here a matching converse and an explicit collective measurement determine the weighted Fisher objective, including interaction between several noncommuting scores. For $p=2$ the coefficient agrees with the preceding sharp two-score result \cite{sharp}. The construction uses standard Gaussian measurement operators \cite{jackson} and a classical Gaussian limit for their joint record. Quantum central limit theory provides broader fluctuation-algebra results \cite{gvv}. The proof below gives the joint limit for this instrument and bounds its disturbance.
+\input{coarse}
+\input{lower}
+\input{upper}
+\input{schur}
+\input{examples}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

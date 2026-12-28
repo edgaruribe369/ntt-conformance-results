@@ -1,0 +1,51 @@
+\section{An attaining adaptive measurement}
+Given the first record $y$, choose a real orthogonal matrix $R(y)$ putting the numerical skew matrix into paired form. Let $r=\lfloor p/2\rfloor$ and order the axes as the first member of each pair, then each partner, then the unpaired axis if there is one. Write $\lambda_j(y)\ge0$ for its $r$ block values, allowing zeros. A Borel choice is obtained by ordering the eigenspaces of $-y^2$ and using a deterministic projected standard-basis Gram--Schmidt rule, pairing a chosen unit vector on a positive eigenspace with $y$ times that vector divided by the corresponding $\lambda$. Define rotated local scores $D_i(y)=\sum_j R_{ij}(y)A_j$. After the coarse measurement, measure $D_{i,n}(y)$ successively with Gaussian amplitude operators $N_{i,z_i}$ of variances
+\[
+ s_i(y)=\max(H,\lambda_i(y))/2\quad(1\le i\le r),\qquad
+ s_i(y)=H\quad(i>r),\qquad H=n^{1/3}.
+\]
+All labels are recorded. Use the real pointer vector $R(y)^Tz$ for the original scores.
+
+For measurement isometry $V$ and pointer functions $e_i$, the Fisher loss for $A_{i,n}$ is at most $\|e_i V-VA_{i,n}\|_2^2$. This expands to the SLD information minus twice the average product of pointer and classical score plus the average squared pointer, and is minimized by the score itself. Summing the squared pointer errors is unchanged by the pointwise rotation back to the $D_i(y)$ coordinates. In that basis, telescope the error for coordinate $i$ through the Gaussian meter product, stopping at its own meter (later outcomes integrate to identity). Its own imprecision has RMS $\sqrt{\mathbb E_{P_n}s_i(Y)}$. The first instrument contributes $O(\sqrt n/\nu)$ by \eqref{eq:qcomm} since the coefficients of all $D_i(y)$ are bounded. We bound the remaining disturbances next.
+
+\paragraph{Previous score meters.}
+Fix $y$. For the disturbance from an earlier meter $j<i$, Fourier transform its amplitudes and those of all previous score meters in their real meter variables. Parseval replaces each Gaussian meter $\ell$ by a unitary $U_\ell=e^{-i\omega_\ell D_{\ell,n}(y)}$, with independent $\omega_\ell=g_\ell/(2\sqrt{s_\ell(y)})$ for standard real Gaussians $g_\ell$. This follows from the Fourier transform of $(2\pi s)^{-1/4}\exp[-(z-D)^2/(4s)]$, which is $(2s/\pi)^{1/4}e^{-s\omega^2}e^{-i\omega D}$. After removing left unitaries, the squared disturbance is the average squared norm of
+\[
+ U_{<j}^\dagger
+       \big(e^{i\omega_jD_{j,n}}D_{i,n}e^{-i\omega_jD_{j,n}}-D_{i,n}\big)
+ U_{<j}Q_y,\qquad U_{<j}=U_{j-1}\cdots U_1.
+\]
+The average is over the Gaussian variables and integrated over $y$ with normalized trace inside the norm. All the unitaries are tensor powers of single-site unitaries. The difference between the additive operator in this expression and the linear term $\pm\omega_j C'_{ij,n}$, where $C'_{ij}=-i[D_i(y),D_j(y)]$, is a sum of copies of a traceless local operator $L_0(y,g)$. Its single-site Hilbert--Schmidt norm is bounded by a fixed constant times
+\[
+ |\omega_j|^2+|\omega_j|\sum_{\ell<j}|\omega_\ell|.
+\]
+For the first term use Taylor's integral remainder for local conjugation, with a uniformly bounded local double commutator. For the second, telescope the preceding local conjugations of $C'_{ij}$ and bound each by its time times a uniformly bounded local commutator. These bounds are uniform over all orthogonal rotations.
+
+Even though $L_0$ depends on $y$ and $g$, this local estimate suffices. In a fixed traceless local Hermitian basis $\{T_a\}$ orthonormal under $\tau$, coefficient Cauchy--Schwarz gives
+\[
+ \|L_{0,n}(y,g)Q_y\|_2^2
+ \le \tau(L_0^\dagger L_0)\sum_a\|T_{a,n}Q_y\|_2^2 .
+\]
+The integral of the sum over $y$ is $(D^2-1)n$ by first-stage unitality. Since $s_\ell\ge H/2$, the squared local bound has Gaussian mean $O(H^{-2})$ uniformly in $y$, and the remainder RMS is $O(\sqrt n/H)$.
+
+In the linear term, $C'_{ij,n}$ can be replaced by $(R(y)yR(y)^T)_{ij}I$ with integrated RMS error $O((\nu+\sqrt n/\nu)/\sqrt H)$ after multiplication by $\omega_j$. Indeed $C'_{ij,n}$ is the same bounded-coefficient rotation of the operator skew array $(C_{ab,n})$, and \eqref{eq:local} bounds each residual. The scalar leading RMS is
+\[
+ \left(\mathbb E_{P_n}\frac{(R(Y)YR(Y)^T)_{ij}^2}{4s_j(Y)}\right)^{1/2}.
+\]
+These estimates use unitality of the coarse, fixed instrument only. They require no commutation of an operator depending on $y$ through an adaptive meter.
+
+\paragraph{Summing the losses.}
+For each first member of a pair all earlier scalar disturbances vanish, so its RMS is at most $\sqrt{\mathbb E\lambda_i(Y)/2}+O(n^{1/6})$. For its partner, the sole nonzero earlier scalar term has squared RMS
+$\mathbb E[\lambda_i(Y)^2/(2\max(H,\lambda_i(Y)))]\le\mathbb E\lambda_i(Y)/2$. Its own imprecision and all other errors are $O(n^{1/6})$. The unpaired axis has just the latter errors. Here $p$ is fixed and $H=\nu=n^{1/3}$. Since every leading RMS is $O(n^{1/4})$, the sum after squaring is bounded by
+\[
+ \mathbb E_{P_n}\sum_{i=1}^r\lambda_i(Y)+O(n^{5/12})
+       =\mathbb E_{P_n}s(Y)+O(n^{5/12}).
+\]
+Together with the converse and \eqref{eq:limit} this proves Theorem~\ref{thm:main} at identity weight. For general $W$ apply the same argument to the real linear combinations of scores given by the rows of $W^{1/2}$. Their information deficit is $W^{1/2}(nJ-F)W^{1/2}$ and their commutator array is $W^{1/2}(C_{ij})W^{1/2}$. The local-score transformation works even when the weight is singular. Commuting transformed scores can be read in a shared eigenbasis.
+
+If $J>0$, the same coefficient gives a locally unbiased covariance correction for every positive-definite weight $V$. Specifically the optimal $\tr(V\,\operatorname{Cov})$ is
+\[
+ n^{-1}\tr(VJ^{-1})+n^{-3/2}\mathbb E\,s(W_*^{1/2}GW_*^{1/2})+o(n^{-3/2}),
+ \qquad W_*=J^{-1}VJ^{-1}.
+\]
+The inverse tangent inequality gives $\tr(VF^{-1})\ge n^{-1}\tr(VJ^{-1})+n^{-2}\tr(W_*(nJ-F))$. Attaining the latter objective bounds $\|nJ-F\|$ by $O(\sqrt n)$, so inverse expansion adds $O(n^{-2})$. At the specified point the classical score estimator attains $F^{-1}$ for the chosen measurement \cite{sharp}.
