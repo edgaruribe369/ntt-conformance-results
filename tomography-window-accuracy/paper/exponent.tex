@@ -1,0 +1,43 @@
+\section{The compact-window exponent}
+Write $\gamma=\sqrt2\pi$. Integration over one period of the translates condition gives $\int g^2=1$. Its first Fourier coefficient gives $\int e^{2\pi i t}g(t)^2\,dt=0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:window}, lower bound]
+For $s>0$ consider $H_s=-2s\,d^2/dt^2+t^2/(2s)$, with normalized Gaussian ground state $\phi_s(t)=(2\pi s)^{-1/4}e^{-t^2/(4s)}$. Its eigenvalues are $1,3,5,\ldots$ by rescaling the Hermite oscillator. For $s=\tfrac12\sqrt{B/A}$ its expectation in $g$ is $2\sqrt{AB}$. The spectral gap and $0\le\langle g,\phi_s\rangle\le1$ give
+\[
+ 2\sqrt{AB}-1\ge2(1-|\langle g,\phi_s\rangle|^2)\ge\|g-\phi_s\|_2^2.
+\]
+Support forces this squared distance to be at least $\Pr(|N(0,s)|>R)$. The Fourier coefficient of $\phi_s^2$ at frequency one has modulus $e^{-2\pi^2s}$. Since $\|g^2-\phi_s^2\|_1\le2\|g-\phi_s\|_2$, the excess is also at least $\tfrac14 e^{-4\pi^2s}$.
+
+Set $s_0=R/(2\gamma)$. If $s\le s_0$, the Fourier constraint gives $\tfrac14 e^{-\gamma R}$. If $s\ge s_0$, the Gaussian tail increases in $s$. Its mass at $s_0$ on $[R,R+1]$ is at least $(2\pi s_0)^{-1/2}e^{-(R+1)^2/(2s_0)}\ge cR^{-1/2} e^{-\gamma R}$. This proves the lower bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:window}, upper bound]
+Fix $s=s_0$. Choose a real even cutoff $\chi_R$ between zero and one, equal to one for $|t|\le R-1$ and zero for $|t|\ge R$, with two continuous derivatives and derivative bound independent of $R$. Set
+\[
+ P(t)=\sum_{k\in\mathbb Z}\phi_s(t-k)^2\chi_R(t-k)^2,\qquad
+ g(t)=\frac{\phi_s(t)\chi_R(t)}{\sqrt{P(t)}}.
+\]
+The denominator is positive since every $t$ is within $1/2$ of an integer. Its periodicity gives the translates condition exactly. The uncut periodization $P_0=\sum_k\phi_s(t-k)^2$ has coefficients $e^{-2\pi^2s\ell^2}$ by Gaussian Fourier transformation and periodization. Hence $\|P_0-1\|_\infty+\|P_0'\|_\infty=O(e^{-2\pi^2s})$ as $R$ grows. For $P-P_0$ and its derivative, only $|t-k|\ge R-1$ contribute. In absolute value the summands are bounded by $C s^{-1/2}(1+|t-k|/s)e^{-(t-k)^2/(2s)}$. Offsets on either tail increase by one. Since $s=R/(2\gamma)$, the successive Gaussian ratios are bounded away from one there. Summing the geometric bound times its linear factor gives
+\[
+ \|P-P_0\|_\infty+\|(P-P_0)'\|_\infty
+   =O(R^{-1/2}e^{-\gamma R}).
+\]
+Thus $P$ stays bounded away from zero and $\|P'\|_\infty=O(e^{-\gamma R/2})$.
+
+For $g=\phi_s u$, expansion and integration by parts using $H_s\phi_s=\phi_s$ give the exact ground-state identity
+\[
+ \langle g,H_sg\rangle-1=2s\int \phi_s^2|u'|^2.
+\]
+Take $u=\chi_R/\sqrt P$. The cutoff derivative contributes at most $Cs\int_{R-1\le|t|\le R}\phi_s^2=O(\sqrt R\,e^{-\gamma R})$. The normalization derivative contributes at most $Cs\|P'\|_\infty^2=O(R e^{-\gamma R})$. Finally $2\sqrt{AB}\le2sA+B/(2s)=\langle g,H_sg\rangle$. This proves the upper exponent.
+\end{proof}
+
+\begin{corollary}\label{cor:cost}
+A pure ancilla of dimension at most
+\[
+ \frac{\sqrt2}{\pi}\log(1/\varepsilon)+O(\log\log(1/\varepsilon))
+\]
+suffices for $\limsup_{n\to\infty}\Delta(n)/\Delta_\star(n)\le1+\varepsilon$ as $\varepsilon\downarrow0$. The minimum support width $2R$ in this compact translated-window construction has the same leading coefficient. For any prescribed integer dimension budget $K_n\to\infty$ one can attain $\Delta(n)/\Delta_\star(n)\to1$.
+\end{corollary}
+\begin{proof}
+Take $R=\gamma^{-1}[\log(1/\varepsilon)+O(\log\log(1/\varepsilon))]$ rounded up with the logarithmic term large enough to absorb $CR$. Apply Theorems~\ref{thm:window} and~\ref{thm:spin}. The lower estimate of Theorem~\ref{thm:window} forces the matching support width, by taking logarithms. Other measurement architectures may have different dimension requirements. For a varying budget, choose a profile for tolerance $1/v$ for each integer $v\ge2$. Choose strictly increasing copy thresholds beyond which its ratio is at most $1+2/v$ and its budget is within $K_n$. Use the profile for the largest threshold passed, or a projective readout before the first threshold. The unrestricted optimum bounds the ratio below by one.
+\end{proof}

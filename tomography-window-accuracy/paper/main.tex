@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A Sharp Accuracy Law for Compact Quantum Tomography Windows},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\DeclareMathOperator{\tr}{Tr}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries A Sharp Accuracy Law for\\Compact Quantum Tomography Windows}
+\author{Edgar Uribe}
+\date{28 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a dimension bound for approximating the unrestricted local Fisher information of collective qubit tomography at the maximally mixed state. A fixed pure ancilla of dimension at most $(\sqrt2/\pi+o(1))\log(1/\varepsilon)$ suffices to approach the leading unrestricted Fisher trace deficit to relative tolerance $\varepsilon$. The resource bound follows from a sharp exponential law for compactly supported translated windows. The best window of radius $R$ has uncertainty excess $\exp[-(\sqrt2\pi+o(1))R]$. The lower bound balances the Gaussian mass beyond the support with a Fourier constraint from the exact resolution of identity. The construction uses a periodized normalization of truncated Gaussians and a polar spin-weight coordinate. The sharpness statement concerns the compact window family.
+\end{abstract}
+
+\section{Setting and results}
+At $I/2$, the local Bloch scores on $n$ independent qubits are the three total Pauli operators. For a rank-one measurement effect $vv^\dagger$, the central probability is $\|v\|^2/2^n$, and the score is their expectation in $v/\|v\|$. Write $F$ for the resulting Fisher matrix and $\Delta(n)=3n-\tr F$. The ideal quantum Fisher matrix is $nI_3$. In the spin-$j$ sector the operators are $2\mathbf J$, and the central spin law is $p_j=(2j+1)m_j/2^n$ with multiplicities $m_j$. Coherent spin measurements have conditional trace $4j^2$, the maximum since the spin expectation has length at most $j$. Refinement by spin labels is trace monotone, so the unrestricted trace deficit is $\Delta_\star(n)=4\mathbb E j=4\sqrt{2n/\pi}+O(1)$ \cite{gaussian,one}. The last estimate also follows by taking the mean absolute value of the fair sign sum $2J_z$, which conditionally on $j$ equals $j+O(1)$.
+
+We restrict the apparatus to a unitary and one terminal projective measurement on the copies and a fixed pure ancilla of dimension $K$. A rank-one frame with at most $K2^n$ effects admits such a realization by completing its analysis isometry to a unitary. A previous polar cosine frame gives limiting ratio $\Delta/\Delta_\star\approx 1.136$ with $K=2$ \cite{one}. Exact equality at finite $n$ requires ancillary dimension of order $\sqrt n$ \cite{ancilla}. We study the intervening accuracy question for compact translated envelopes.
+
+Let $\mathcal G_R$ contain even, real, nonnegative $C^2$ functions $g$ supported on $[-R,R]$ such that $\sum_{k\in\mathbb Z}g(t-k)^2=1$ for every real $t$. Let $A=\int |g'|^2$, $B=\int t^2g^2$, and $\delta_R=\inf_{g\in\mathcal G_R}\{2\sqrt{AB}-1\}$. Integrals without domains are over $\mathbb R$. We take integer $R\ge2$, with the same variational estimates valid at real radii $R\ge2$.
+
+\begin{theorem}\label{thm:window}
+There are universal positive constants $c,C$ such that
+\[
+ cR^{-1/2}e^{-\sqrt2\pi R}\le\delta_R\le CR e^{-\sqrt2\pi R}.
+\]
+In particular, $\lim_{R\to\infty}R^{-1}\log(1/\delta_R)=\sqrt2\pi$.
+\end{theorem}
+
+\begin{theorem}\label{thm:spin}
+For each $g\in\mathcal G_R$ with integer $R$, there are fixed readouts with pure ancillary dimension $2R$ such that
+\[
+ \frac{\Delta(n)}{\Delta_\star(n)}\longrightarrow 2\sqrt{AB},
+ \qquad
+ \|F-(\tr F/3)I_3\|_{\mathrm{op}}=O(n^4 2^{-n}).
+\]
+\end{theorem}
+
+Periodized-square normalization is a standard construction for compact Gabor frames \cite{painless,balazs,janssen}. Tight Gaussian windows and uncertainty products have been studied in \cite{kiselev}. Quantitative Gaussian stability of the uncertainty inequality is established in \cite{mcvr}. Exact spin-coherent designs give discrete identity resolutions with exact coherent rays \cite{spin}. Here the compact support and the forced first Fourier zero yield a matching uncertainty exponent, which becomes an accuracy bound for a fixed-dimensional tomography readout.
+
+\input{exponent}
+\input{spin}
+\input{examples}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
