@@ -1,0 +1,33 @@
+\section{A lower correction for every projective readout}
+Let $E_{n,m}$ be the least relative excess over all terminal projective measurements in the qubit model of Section 1. Set $\sigma_{\rm u}^2=\Var_{\operatorname{Unif}} X>0$.
+
+\begin{theorem}\label{thm:converse}
+Along $m,n\to\infty$ with $m=O(\log n)$,
+\[
+ \liminf \frac{m D_{\rm u}+\log E_{n,m}}{\sqrt{m\log m}}\ \ge\ \sigma_{\rm u}.
+\]
+In particular, at any fixed $\beta>0$, achieving $E_{n,m}\le b_0 n^{-\beta}$ for $b_0>0$ requires, with $m_0=(\beta/D_{\rm u})\log n$,
+\[
+ m\ge m_0+\left(\frac{\sigma_{\rm u}}{D_{\rm u}}-o(1)\right)\sqrt{m_0\log m_0}.
+\]
+\end{theorem}
+\begin{proof}
+Write $K=s^m$ and order the register eigenvalues $\lambda_1\ge\cdots\ge\lambda_K$, with $\lambda_{K+1}=0$. The mixed spectrum is a convex combination of flat initial spectra on its first $r$ vectors, with weights $w_r=r(\lambda_r-\lambda_{r+1})$. For a fixed projective measurement, the Fisher trace is convex in the initialization probabilities by the quadratic-over-linear formula. The flat-rank bound of \cite{mixed} then gives
+\begin{equation}
+ E_{n,m}\ \ge\ c_0\sum_{K/r\le c_1\sqrt n} w_r e^{-C_0 K/r}
+ \label{eq:layers}
+\end{equation}
+for positive constants independent of $m,n$. This is the layer lower bound used in the reverse-entropy argument \cite{reverse}. Moreover $\sum_{r\ge R_0}w_r\ge\sum_{j\ge R_0}\lambda_j$ by telescoping.
+
+Under uniform word counting the sum $S$ has mean $m t_0$. Fix $v\in(0,\sigma_{\rm u})$ and let $h_m=m t_0-v\sqrt{m\log m}$. Each of the intervals $(h_m-\sqrt m,h_m)$ and $(h_m,h_m+\sqrt m)$ has uniform probability $m^{-v^2/(2\sigma_{\rm u}^2)+o(1)}$. Indeed tilt to mean $h_m/m$ with $\theta=O(\sqrt{\log m/m})$. The intervals have tilted probability bounded below by the central limit estimate. The log tilt varies by $O(\sqrt{\log m})$ inside either interval. Finally the log mass ratio at the threshold is $-m(\log s-H(h_m/m))$ and Taylor expansion at $t_0$ gives $-v^2\log m/(2\sigma_{\rm u}^2)+o(\log m)$.
+
+Choose $b'$ with $v^2/(2\sigma_{\rm u}^2)<b'<1/2$ and $R_0=\lceil K/m^{b'}\rceil$. There are more than $R_0$ words of surprisal strictly below $h_m$. Thus all words in the upper of the two intervals lie in the spectral suffix at $R_0$. Its physical mass has lower bound
+\[
+ \exp\!\left[-mD_{\rm u}+v\sqrt{m\log m}-O(\sqrt m)-O(\log m)\right],
+\]
+by multiplying their uniform probability by the minimum likelihood ratio $K e^{-S}$ in the interval. All layers with $r\ge R_0$ have $K/r\le m^{b'}$ and satisfy the cutoff in \eqref{eq:layers}. Their factor $e^{-C_0m^{b'}}$ contributes $o(\sqrt{m\log m})$ to the logarithm. Taking $v\uparrow\sigma_{\rm u}$ gives the first assertion.
+
+For bounded $m$ the full-rank layer has positive weight and positive excess lower bound, so a vanishing target implies $m\to\infty$. If $m/\log n$ tends to infinity the displayed necessary size follows directly. In a bounded window, take logarithms of the target and apply the first assertion. It gives $mD_{\rm u}\ge\beta\log n+(\sigma_{\rm u}-o(1))\sqrt{m\log m}$, which implies $m\ge m_0$ eventually and gives the claimed correction. These two cases exhaust possible violating subsequences.
+\end{proof}
+
+The scale of the correction is sharp for the exponentially weighted layer sum in \eqref{eq:layers}. For fixed $C_0>0$ its logarithm is $-mD_{\rm u}+(\sigma_{\rm u}+o(1))\sqrt{m\log m}$ in the same window. The lower estimate is the one just proved. For the upper estimate remove the cutoff and split at ranks $K/m^2$ and $K/m^{1/2+\eta}$, with $0<\eta<1/2$. The first range weighs at most $e^{-C_0m^2}$. For any fixed $d>0$, above rank $\lceil K/m^d\rceil$ the telescoped layer mass is at most $K\lambda_{\lceil K/m^d\rceil}$. A uniform-law Chernoff bound at $m t_0-w\sqrt{m\log m}$ shows fewer than $K/m^d$ words can have surprisal at or below that cutoff if $w>\sigma_{\rm u}\sqrt{2d}$. This follows by the same Taylor expansion of $\log s-H(t)$ and the exponential Markov inequality. The layer mass is therefore at most $e^{-mD_{\rm u}+w\sqrt{m\log m}}$. In the middle range use $d=2$ and the extra weight $e^{-C_0m^{1/2+\eta}}$. In the last range use $d=1/2+\eta$. Sending $\eta\downarrow0$ yields the upper estimate. This calculation describes the layer lower-bound method. The leading constants of the projective converse and the rank certificate generally differ.

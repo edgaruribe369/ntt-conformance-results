@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Finite-Size Corrections for Thermal Registers in Quantum Tomography},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\Var}{Var}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Finite-Size Corrections for Thermal Registers in Quantum Tomography}
+\author{Edgar Uribe}
+\date{28 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rank-packed projective readout with a thermal ancillary register has two competing spectral errors. We compute the order of the optimized bound, including its power of the logarithm, for any finite positive nonuniform product spectrum. The formula covers interior spectral cutoffs and filler drawn from a degenerate lowest eigenvalue. It yields the ancillary register size up to a bounded number of sites at polynomial accuracy within the certificate. Separately, for qubit tomography every terminal projective measurement obeys a moderate-deviation correction to the reverse-entropy lower bound, with coefficient given by the uniform-law standard deviation of single-site surprisal.
+\end{abstract}
+
+\section{Readout model and spectral cost}
+Consider $n$ identical qubits in the centered local tomography model at $I_2/2$. The excess is $\Delta/\Delta_\star-1$, where $\Delta$ is the Fisher trace deficit and $\Delta_\star$ is its unrestricted minimum. A terminal projective measurement acts on the copies and an initialized mixed register. Rank packing \cite{packing} uses the $r$ largest register eigenvalues as useful input for a readout of pure ancillary dimension $k$, the $(k-1)r$ smallest as filler in its dilation block, and a recorded fallback on the complementary subspace. It bounds the excess by the good readout's excess plus a weighted sum of the recorded middle mass and the unresolved filler mass. The weights may be taken to be constant multiples of $n^{1/10}$ and $n^{1/2}$, respectively, using the spin-resolving packet fallback and the score-norm bound \cite{packing,one}. The good excess can be made $o(n^{-\beta})$ with $k\asymp\log n$ for any fixed $\beta\ge0$ \cite{uniform}.
+
+Write $g_r$ for the top $r$ mass and $f_q$ for the bottom $q$ mass. Substituting the middle mass $1-g_r-f_{(k-1)r}$ gives the optimized spectral certificate
+\begin{equation}
+ L_{n,m}=\min_{0\le r\le \lfloor s^m/k\rfloor}
+ \left\{C_{+,n}(1-g_r)+C_{-,n} f_{(k-1)r}\right\},
+ \qquad C_{+,n}\asymp n^a,\quad C_{-,n}\asymp n^b,\quad 0<a<b .
+ \label{eq:cost}
+\end{equation}
+Here the register is a product of $m$ sites with fixed positive nonuniform spectrum $p=(p_1,\ldots,p_s)$ and physical dimension $s^m$. The middle cost becomes $C_{+,n}$, and the difference between the filler and middle costs becomes $C_{-,n}$. For the above readout the two exponents are $a=1/10$ and $b=1/2$. All logarithms are natural. We write $x\asymp y$ when their ratio is bounded above and below by positive constants, and let $k=k_n\ge2$ with $k-1\asymp(\log n)^\kappa$ for $\kappa\ge0$.
+
+Ranked source codes order words by probability \cite{kverdu}. Exponential counting and mass estimates for ordered tensor spectra appear in asymptotic majorization \cite{jensen}. Sharp one-sided estimates for independent sums are classical \cite{bahadur,chaganty}. Here a single rank trades off two opposite tails whose rank budgets differ by a factor $k-1$. Finite-size thermal resource conversion and recent purity amplification address neighboring tasks, including state conversion and principal-eigenstate fidelity \cite{chubb,scharnhorst}. Our objective is the readout Fisher deficit, for which we give a sharp certificate order and a separate measurement-wide converse.
+
+\input{scaling}
+\input{converse}
+\input{examples}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

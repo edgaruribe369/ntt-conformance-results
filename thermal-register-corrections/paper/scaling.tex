@@ -1,0 +1,59 @@
+\section{Sharp order of the optimized certificate}
+Put $X_i=-\log p_i$, $x_{\max}=\max_i X_i$, and let $g_{\min}$ be the multiplicity of $x_{\max}$. Use the tilted law $p_\theta(i)=p_i^\theta/\sum_j p_j^\theta$, mean $t_\theta$, and entropy $H(t_\theta)=-\sum_i p_\theta(i)\log p_\theta(i)$. Its mean decreases strictly in $\theta$, with derivative $-\Var_\theta X$, and $H'(t_\theta)=\theta$. Relative entropy against $p_\theta$ shows that $H(t)$ is the maximum entropy at fixed mean surprisal $t$. For $H(t_1)<R<\log s$, define $t_+$ on $(t_1,t_0)$ by $H(t_+)=R$. Define $t_-$ on $(t_0,x_{\max})$ by $H(t_-)=R$ if $R>\log g_{\min}$, and put $t_-=x_{\max}$ otherwise. Let
+\[
+ I_+(R)=t_+-R,\qquad I_-(R)=t_--R.
+\]
+The first increases from zero because its derivative is $1/\theta_+-1>0$. The second decreases because its derivative is $1/\theta_--1<0$ in the interior and $-1$ in the capped region. Both tend to $D_{\rm u}=t_0-\log s=D(\operatorname{Unif}\|p)>0$ as $R\uparrow\log s$. Given $\beta\ge0$, there is a unique crossing with
+\begin{equation}
+ \gamma I_+(R)=\beta+a,\qquad \gamma I_-(R)=\beta+b.
+ \label{eq:crossing}
+\end{equation}
+Indeed $(\beta+a)/I_+$ decreases from infinity and $(\beta+b)/I_-$ increases to a larger endpoint value than the first ratio. In particular $\gamma<(\beta+b)/D_{\rm u}$, the single-tail sufficient coefficient. Henceforth $R$ and the two rates are evaluated at the crossing. Write
+\[
+ A=\frac1{\theta_+}-1,\qquad
+ B=\begin{cases}1-\frac1{\theta_-},& R>\log g_{\min},\\1,&R\le\log g_{\min},\end{cases}
+ \qquad Q=\frac{B I_++A I_-}{A+B}.
+\]
+
+\begin{theorem}\label{thm:scaling}
+In every fixed window $|m-\gamma\log n|\le C\log\log n$, uniformly in integer $m$,
+\begin{equation}
+ L_{n,m}\asymp n^{-\beta} e^{-Q(m-\gamma\log n)}
+                   (k-1)^{AB/(A+B)}m^{-1/2}.
+ \label{eq:scale}
+\end{equation}
+The smallest register for which \eqref{eq:cost} is at most any fixed positive multiple of $n^{-\beta}$ has
+\begin{equation}
+ m=\gamma\log n+c_\star\log\log n+O(1),\qquad
+ c_\star=\frac{AB\kappa-(A+B)/2}{B I_++A I_-}.
+ \label{eq:correction}
+\end{equation}
+At any offset $m=\gamma\log n+c\log\log n+O(1)$ the bound is of order $n^{-\beta}(\log n)^{-Q(c-c_\star)}$.
+\end{theorem}
+
+\begin{lemma}\label{lem:mass}
+For $\log r=mR+y$ with $|y|\le C'\log m$ at fixed $C'$, and $m$ in the window of Theorem~\ref{thm:scaling},
+\begin{align*}
+ 1-g_r&\asymp e^{-m I_+}e^{-Ay}m^{-(A+1)/2},\\
+ f_{(k-1)r}&\asymp e^{-m I_-}e^{By}(k-1)^B m^{(B-1)/2}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+For sums $S=\sum_{\ell=1}^m X_{i_\ell}$ the word count in an event $E$ equals
+$Z_\theta^m\mathbb E_\theta[e^{\theta S}\mathbf1_E]$ and its true mass equals
+$Z_\theta^m\mathbb E_\theta[e^{(\theta-1)S}\mathbf1_E]$, with $Z_\theta=\sum_i p_i^\theta$. For a mean threshold $t$ in a fixed compact neighborhood of either interior cutoff, choose $\theta$ with $t_\theta=t$. Under this tilted law the probability of any interval of fixed width $L$ is $O(m^{-1/2})$ by the Berry--Esseen inequality \cite{petrov}. The interval immediately to either side of $mt$ has probability $\Omega(m^{-1/2})$ for $L$ sufficiently large. The Gaussian coefficient is proportional to $L$ and can be chosen to dominate the uniform errors, since on the compact tilt set the variance is positive and standardized third moments are bounded. The same argument holds for a subinterval separated from the endpoint.
+
+For the left count at the top cutoff use $\theta_+>0$. For the right count at the bottom cutoff use $\theta_-<0$. The exponential factor on successive intervals toward the tail decays geometrically. Apply the same calculation to the right true masses using $\theta-1<0$. Thus the counts have order $m^{-1/2}e^{mH(t)}$ and the masses order $m^{-1/2}e^{-m(t-H(t))}$, with the same bounds for strict and weak endpoints.
+
+To invert the top count set the trial cutoff at $m t_++(y+\tfrac12\log m)/\theta_+$. A Taylor expansion leaves bounded error because the shift is $O(\log m)$. Fixed offsets bracketing this cutoff bracket the desired rank by the two count bounds and $\theta_+>0$. For the bottom count replace $y$ by $y+\log(k-1)$ and use $\theta_-<0$, reversing the bracket directions. The true masses at either bracketing threshold differ by at most fixed factors. This also brackets partial inclusion of a shell. Substituting the shifted thresholds gives the displayed powers.
+
+If $R<\log g_{\min}$, every filler word has surprisal $m x_{\max}$ for large $m$. At equality the filler rank is at most $g_{\min}^m m^J$ for a fixed $J$. Fix an integer $h>J$ and one symbol with surprisal strictly less than $x_{\max}$. The words using that symbol at exactly $h$ positions and maximum-surprisal symbols elsewhere number $\binom mhg_{\min}^{m-h}$ and exceed the filler count for large $m$. These words have surprisal within a fixed constant of $m x_{\max}$. The bottom eigenvalues therefore lie between $e^{-m x_{\max}}$ and a fixed multiple thereof, proving the second estimate with $B=1$ at equality as well.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scaling}]
+Let $T=C_{+,n}e^{-mI_+}m^{-(A+1)/2}$ and $F=C_{-,n}e^{-mI_-}(k-1)^B m^{(B-1)/2}$. Choose $y=\log(T/F)/(A+B)$, which is $O(\log m)$ by \eqref{eq:crossing}, and take $r_0=\lfloor e^{mR+y}\rfloor$. This is feasible since $R<\log s$. The two terms at $r_0$ each have order $T^{B/(A+B)}F^{A/(A+B)}$. Any smaller rank has at least the top cost at $r_0$ and any larger rank has at least the filler cost there. This proves a uniform two-sided bound for the minimum. Substituting the cost scales and simplifying gives \eqref{eq:scale}.
+
+Substitute $m=\gamma\log n+c_\star\log\log n+u$ with bounded $u$. The two-sided constants are uniform for $|u|\le\log\log n$ and the order is $n^{-\beta}e^{-Qu}$. Two fixed offsets of opposite signs can bracket any fixed positive target factor. For fixed $n$ the certificate is nonincreasing in $m$: replicate every spectral role across the $s$ new symbols, preserving aggregate masses, then reorder to place large eigenvalues in cheap roles. In \eqref{eq:cost} the useful, middle and filler coefficients are $0,C_{+,n},C_{+,n}+C_{-,n}$. Sorting cannot increase the cost by the rearrangement inequality. This shows the bracket encloses the first successful integer $m$.
+\end{proof}
+
+The sign of $c_\star$ is the sign of $\kappa-1/(2A)-1/(2B)$. Constant workspace gives a negative correction to the abstract certificate for fixed cost exponents. The physical logarithmic-workspace construction uses $\kappa=1$. There the correction can have either sign, since the spectral prefactors and dilation workspace contribute in opposite directions.
