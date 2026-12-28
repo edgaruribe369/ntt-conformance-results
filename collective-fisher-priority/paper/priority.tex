@@ -1,0 +1,38 @@
+\section{Exact priority and its stability}
+Let $\mathcal P_B$ denote the spectral pinching $X\mapsto\sum_j P_j X P_j$ of $B$, grouping coincident eigenvalues. Put $A_0=\mathcal P_B(A)$ and $A_\perp=A-A_0$.
+
+\begin{theorem}\label{thm:priority}
+At a full-rank center with $[\rho,B]=0$, for every $n\ge1$,
+\[
+ \max_{F_B=nJ_B} F_A=n\tr(\rho A_0^2).
+\]
+Separate measurements that resolve the eigenspaces of $B$ and diagonalize $A_0$ within them attain the maximum.
+\end{theorem}
+
+\begin{proof}
+At the center, the classical score for $b$ upon measuring a POVM is a conditional mean of the $B_n$ eigenvalue. The joint distribution of that eigenvalue $x$ and outcome $y$ is $\tr(\rho^{\otimes n}P_x E_y)$ for effect $E_y$. The trace is nonnegative by commutation and the sum gives the outcome probability. Its derivative is the same sum weighted by $x$. Consequently $\Delta_B$ is the mean conditional variance of $x$. Equality requires every outcome of positive probability to have a single eigenvalue. Full rank and positivity of effects imply each effect is supported on that spectral subspace.
+
+For such measurements the other tangent can be pinched by $B_n$. Because $[\rho^{\otimes n},B_n]=0$, the SLD of that tangent is $\mathcal P_{B_n}(A_n)$. A matrix element of $A^{(i)}$ can change only the eigenvalue at site $i$. Its total eigenvalue change is zero precisely when the value at that site is unchanged. Hence $\mathcal P_{B_n}(A_n)=\sum_i A_0^{(i)}$ even when different product eigenvalue lists have the same sum. Since $\tr\rho A_0=\tr\rho A=0$, its SLD information is $n\tr\rho A_0^2$. The stated measurement resolves both commuting pinched scores and attains the bound.
+\end{proof}
+
+For the remaining results let $\rho=I_D/D$, and write $\tau=\tr/D$ and $\tau_n=\tr/D^n$. At this center a rank-one effect $\gamma_y|\psi_y\rangle\langle\psi_y|$ occurs with probability $\gamma_y/D^n$. Its two scores are $\langle A_n\rangle_y,\langle B_n\rangle_y$. These vectors, weighted by the outcome probabilities, form an ensemble for $I_{D^n}/D^n$. Diagonal information losses are ensemble averages of variances. Refining a general effect into rank-one effects only increases FI. The same representation holds after compression into common reducing blocks and refinement by the block label.
+
+\begin{theorem}\label{thm:stability}
+Suppose $A_\perp\ne0$, and take the Hermitian $R$ with no $B$-diagonal blocks and $A_\perp=i[B,R]$. Set $h=\|R\|_{\infty}$ and $M=(\tau A_\perp^4+3(\tau A_\perp^2)^2)^{1/2}$. For any measurement with $\Delta_B\le\delta$ and any $T>0$,
+\begin{equation}
+ \sqrt{F_A/n}\le\sqrt{\tau(A_0^2)}+
+ \left[4T\delta+\sqrt3\,M e^{-T/(8h^2)}\right]^{1/2}.
+ \label{eq:stability}
+\end{equation}
+As the absolute loss budget $\delta$ tends to zero the ceiling approaches the exact-priority value uniformly in $n$.
+\end{theorem}
+
+\begin{proof}
+Define $R$ by dividing each off-block entry of $A_\perp$ by the corresponding nonzero $i(b_i-b_j)$. The commutator identity holds for the sums as well. In a normalized effect state, Cauchy--Schwarz yields
+\[
+ |\langle (A_\perp)_n\rangle|^2
+ \le4\Var(B_n)\langle R_n^2\rangle .
+\]
+On outcomes with $\langle R_n^2\rangle\le nT$ this contributes at most $4nT\delta$ to the mean. Under the normalized trace, $R_n$ has the law of a sum of independent centered eigenvalue draws in $[-h,h]$. Hoeffding's inequality \cite{hoeffding} gives
+$\tau_n(\one_{\{|R_n|>x\sqrt n\}})\le2e^{-x^2/(2h^2)}$ and integration gives $\tau_n\exp(R_n^2/(4nh^2))\le3$. By Jensen's inequality in the spectral law of each effect state, the probability of the complementary outcomes is at most $3e^{-T/(4h^2)}$. The mean fourth power of $\langle(A_\perp)_n\rangle$ is at most $\tau_n((A_\perp)_n^4)\le n^2M^2$ by centered product traces. Cauchy--Schwarz bounds the tail contribution by $\sqrt3\,nM e^{-T/(8h^2)}$. The $L^2$ triangle inequality for the scores of $(A_0)_n$ and $(A_\perp)_n$, and the SLD bound for $(A_0)_n$, prove \eqref{eq:stability}. Taking $T=8h^2\log(1/\delta)$ for $0<\delta<1$ in fixed score units proves convergence.
+\end{proof}

@@ -1,0 +1,88 @@
+\section{Optimal finite-copy rate at a scalar center}
+For positive weights, absorb $\sqrt u,\sqrt v$ into $A,B$ respectively; the sum of losses for the rescaled scores is the original weighted sum. We give the statements for any fixed pair of scores.
+
+\begin{theorem}\label{thm:rate}
+Let $C=i[A,B]\ne0$, $s^2=\tr C^2$, $m=D^2-1$, and
+\[
+ L_A=\frac{\tr[(i[C,A])^2]}{s^2},\qquad L_B=\frac{\tr[(i[C,B])^2]}{s^2},
+ \qquad
+ \Gamma_n=\frac{s(n/D)}{\sqrt{1+3(n-1)/D}} .
+\]
+Every collective measurement satisfies
+\begin{equation}
+ \Gamma_n\le 2\sqrt m\sqrt{\Delta_A\Delta_B}
+                 +\sqrt{L_A\Delta_B}+\sqrt{L_B\Delta_A}. \label{eq:asym}
+\end{equation}
+In particular the optimal total loss satisfies
+\begin{equation}
+ \frac{n s^2/D}{2\sqrt m\,s\sqrt{1+3(n-1)/D}+L_A+L_B}
+ \ \le\ \inf(\Delta_A+\Delta_B)\ \le\ \sqrt{n\tau C^2}.
+ \label{eq:rate}
+\end{equation}
+If $[A,B]=0$, the optimal loss is zero. For noncommuting scores, under an absolute budget $\Delta_B\le\delta_n$ with $\delta_n\to\infty$ and $\delta_n/n\to0$, the optimal $\Delta_A$ is of order $n/\delta_n$. Any fixed finite budget for $\Delta_B$ forces a strictly positive asymptotic per-copy loss for $A$.
+\end{theorem}
+
+\begin{proof}[Lower bounds]
+Choose a Hilbert--Schmidt orthonormal basis $T_j$ of the $m$ traceless Hermitian matrices. Define the collective Casimir
+$Z_n=\sum_j(T_j^{(1)}+\cdots+T_j^{(n)})^2$. Conjugating by $U^{\otimes n}$ rotates the basis orthogonally and leaves $Z_n$ invariant. Differentiating this invariance shows that every collective sum of a single-site traceless Hermitian operator reduces each eigenspace of $Z_n$.
+
+Write $\tau_\lambda$ for normalized trace on such a space, and $z_\lambda$ for its eigenvalue. The invariant quadratic form $X\mapsto \tau_\lambda(X_n^2)$ on traceless single-site Hermitian matrices is $\kappa_\lambda\tr X^2$. Indeed, $X$ can be diagonalized by unitary conjugation, after which permutation invariance makes this quadratic form a multiple of the squared Euclidean norm on the sum-zero hyperplane. Summing over the chosen basis gives $\kappa_\lambda=z_\lambda/m$. Choosing one basis element proportional to $C$ in the Casimir gives
+\[
+ S_\lambda=\tau_\lambda(C_n^2)=s^2\kappa_\lambda,\qquad
+ \|C_n|_\lambda\|_\infty\le\sqrt{m S_\lambda}.
+\]
+
+Refine a POVM by the Casimir eigenspaces and into rank-one effects. Write $a_\lambda,b_\lambda$ for the conditional mean variances of $A_n,B_n$ in the resulting ensemble. For a pure component, center $A_n,B_n$ by their means to obtain $A',B'$. The identity
+\[
+ A'C_n B'-B'C_n A'=-i C_n^2+[A_n,C_n] B'-[B_n,C_n]A'
+\]
+follows from $C_n=i[A_n,B_n]$. Bound the expectation of each term by Cauchy--Schwarz and average within the block. The resulting inequality is
+\[
+ S_\lambda\le2\sqrt{m S_\lambda}\sqrt{a_\lambda b_\lambda}
+             +\sqrt{L_A S_\lambda b_\lambda}+\sqrt{L_B S_\lambda a_\lambda}.
+\]
+Here the double commutators are collective sums of their single-site versions, and the invariant trace gives their squared expectations. Blocks with $S_\lambda=0$ contribute a trivial inequality after division by $\sqrt{S_\lambda}$.
+
+Let $E$ denote averaging over Casimir blocks weighted by their dimensions divided by $D^n$. Then $E\kappa_\lambda=n/D$, and Jensen gives
+\[
+ E\kappa_\lambda^2\le \tau_n(C_n^4)/s^4
+ \le n/D+3n(n-1)/D^2 .
+\]
+The last step uses the product-trace fourth moment, $\tau C=0$, and $\tr C^4\le s^4$. Hölder gives
+$E\sqrt{S_\lambda}\ge s(E\kappa_\lambda)^{3/2}/\sqrt{E\kappa_\lambda^2}\ge\Gamma_n$.
+Averaging the block inequality after division by $\sqrt{S_\lambda}$ and using Cauchy--Schwarz proves \eqref{eq:asym} for the refined POVM. Refinement can only decrease the losses, so the bound holds for the original POVM.
+
+For the slightly stronger explicit lower bound on the sum, put $\Delta_\lambda=a_\lambda+b_\lambda$ and $L=L_A+L_B$. The same block inequality gives
+$S_\lambda\le\sqrt{m S_\lambda}\Delta_\lambda+\sqrt{L S_\lambda\Delta_\lambda}$, hence
+$\Delta_\lambda\ge S_\lambda/(2\sqrt{m S_\lambda}+L)$.
+By Cauchy--Schwarz and the moment bound,
+\[
+ E\frac{S_\lambda}{2\sqrt{m S_\lambda}+L}
+ \ \ge\ \frac{s^2(E\kappa_\lambda)^2}{2\sqrt m\,s\,E\kappa_\lambda^{3/2}+L E\kappa_\lambda}
+ \ \ge\ \frac{n s^2/D}{2\sqrt m\,s\sqrt{1+3(n-1)/D}+L}.
+\]
+Zero blocks can be left out of the fractions. This proves the first inequality in \eqref{eq:rate}.
+\end{proof}
+
+\begin{proof}[Attainable upper bounds]
+Use the Gaussian measurement operators
+\[
+ M_y=(2\pi\sigma^2)^{-1/4}\exp[-(y-B_n)^2/(4\sigma^2)].
+\]
+Their first output $Y$ has the law of the tracial $B_n$ eigenvalue $X$ plus independent real Gaussian noise of variance $\sigma^2$. Its $b$ score is $\mathbb E(X\mid Y)$, so the loss is the minimum mean square prediction error. The best linear predictor gives the bound $nJ_B\sigma^2/(nJ_B+\sigma^2)\le\sigma^2$. Recording the second readout can only improve this information.
+
+Discarding the first label leaves a dephasing multiplier $\exp[-(x-x')^2/(8\sigma^2)]$ between $B_n$ eigenvalues. Applied to $A_n$, it gives the sum of independent-site scores $\mathcal D_\sigma(A)^{(i)}$ with the same multiplier on each single-site gap. The center is unchanged. A sharp local measurement of $\mathcal D_\sigma(A)$ on each site therefore has marginal $a$ information $n\tau(\mathcal D_\sigma(A)^2)$. Its loss obeys
+\[
+ n\tau[A^2-\mathcal D_\sigma(A)^2]
+ \le n\tau C^2/(4\sigma^2)
+\]
+by $1-e^{-x}\le x$ and the spectral expression for $\tau C^2$. Taking $\sigma^2=\sqrt{n\tau C^2}/2$ gives \eqref{eq:rate}. If $C=0$, the common eigenbasis gives both limits exactly.
+
+Taking $\sigma^2=\delta_n$ gives $\Delta_A=O(n/\delta_n)$ for the stated budgets. Conversely \eqref{eq:asym} gives
+\[
+ \Delta_A \ge
+ \frac{(\Gamma_n-\sqrt{L_A\delta_n})_+^2}
+ {(2\sqrt{m\,\delta_n}+\sqrt{L_B})^2}
+\]
+Here $L_B>0$ because $C$ has nonzero entries only between distinct $B$ eigenvalues. For $\delta_n=o(n)$ the numerator has order $n$. This gives the sharp order as the budget grows, and a positive fraction of $n$ as long as the budget is bounded. At zero budget Theorem~\ref{thm:priority} gives the exact value.
+\end{proof}
