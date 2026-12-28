@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Spectral Rank Packing for Thermal-Assisted Quantum Tomography](../thermal-rank-packing/paper/Thermal-Rank-Packing.pdf) · 28 December 2026 · [Source and tests](../thermal-rank-packing/) · [BibTeX](cite/Thermal-Rank-Packing.bib) · [RIS](cite/Thermal-Rank-Packing.ris)
 - [A Reverse-Entropy Law for Mixed Ancillas in Quantum Tomography](../ancillary-spectrum-exponent/paper/Ancillary-Spectrum-Exponent.pdf) · 28 December 2026 · [Source and tests](../ancillary-spectrum-exponent/) · [BibTeX](cite/Ancillary-Spectrum-Exponent.bib) · [RIS](cite/Ancillary-Spectrum-Exponent.ris)
 - [Mixed Ancillas and Projective Limits in Quantum Tomography](../mixed-ancilla-tomography/paper/Mixed-Ancilla-Tomography.pdf) · 28 December 2026 · [Source and tests](../mixed-ancilla-tomography/) · [BibTeX](cite/Mixed-Ancilla-Tomography.bib) · [RIS](cite/Mixed-Ancilla-Tomography.ris)
 - [A Persistent Fisher Gap for Projective Qubit Tomography](../projective-fisher-obstruction/paper/Projective-Fisher-Obstruction.pdf) · 28 December 2026 · [Source and tests](../projective-fisher-obstruction/) · [BibTeX](cite/Projective-Fisher-Obstruction.bib) · [RIS](cite/Projective-Fisher-Obstruction.ris)

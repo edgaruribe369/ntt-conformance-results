@@ -1,0 +1,48 @@
+\section{Binary thermal registers at logarithmic size}
+For qubits let $F$ denote the Fisher matrix in the three local Bloch coordinates and $\Delta=3n-\tr F$. In spin $j$ the optimum trace is $4j^2$ and the relative benchmark is $\Delta_\star=4\mathbb E j\asymp\sqrt n$ under the tracial Schur law \cite{gaussian}. Since $\mathbb E[j(j+1)]=3n/4$, a uniform rank split with masses $g,f,t$ gives
+\[
+ \frac{\Delta}{\Delta_\star}-1
+ \le (g+f)e_G+t e_T+\frac{16\mathbb E j^2}{\Delta_\star}f ,
+ \tag{2}\label{eq:relative}
+\]
+where $e_G,e_T$ are the good and fallback relative excesses. Sector-resolving pure readout achieves $e_G\le\frac12 b_0 n^{-\beta}$ with $k=O_{\beta,b_0}(1+\log n)$ \cite{uniform}, for fixed $\beta\ge0$ and $b_0>0$. The unassisted sector-resolving packet basis gives $e_T=O(n^{1/10})$ by its absolute deficit bound $O(n^{3/5})$ \cite{one}. Thus the two mass penalties in (2) can be bounded by constants times $n^{1/10}t$ and $n^{1/2}f$.
+
+For $m$ independent ancillary qubits let $0<p<1/2$ be their excitation probability. The ordered spectrum comprises $2^m$ words with masses $p^l(1-p)^{m-l}$ at Hamming weight $l$. Define
+\[
+ I_p(u)=u\log(u/p)+(1-u)\log((1-u)/(1-p)).
+\]
+For any fixed $u\in(p,1/2)$ choose $r=\sum_{l\le um}\binom ml$. Choose $k\ge2$ with $\log k=o(m)$. Then $kr\le2^m$ eventually, and
+\[
+ t=\exp[-m I_p(u)+o(m)],\qquad
+ f=\exp[-m I_p(1-u)+o(m)] .
+ \tag{3}\label{eq:tails}
+\]
+Indeed $m^{-1}\log r\to h(u)$ where $h(u)=-u\log u-(1-u)\log(1-u)$. The bottom $(k-1)r$ count has the same rank exponent, so its Hamming threshold divided by $m$ tends to $1-u$, by monotonicity of $h$ below $1/2$ and reflection of binomial counts. Cutoff ties can include part of one shell, without changing the exponent by comparison to thresholds on either side. The probability left outside the useful top has rate $I_p(u)$ by the binomial large-deviation estimate \cite{csiszar}. The filler rate $I_p(1-u)$ is strictly larger, so subtracting filler leaves the same exponent for the recorded middle.
+
+\begin{theorem}\label{thm:thermal}
+Let $\varepsilon=b_0n^{-\beta}$ with $b_0>0$ and $\beta\ge0$ fixed. For the binary spectrum with parameter $p$, define
+\[
+ G_p(\beta)=\min_{p<u<1/2}
+ \max\left\{ \frac{\beta+1/10}{I_p(u)},
+               \frac{\beta+1/2}{I_p(1-u)}\right\}.
+ \tag{4}\label{eq:threshold}
+\]
+Every $m=\lceil\gamma\log n\rceil$ with $\gamma>G_p(\beta)$ suffices to achieve $\Delta/\Delta_\star-1\le\varepsilon$ for large $n$ by the rank split. This is strictly below the all-filler sufficient coefficient $(\beta+1/2)/I_p(1/2)$. For $\beta>0$, every projective strategy with that tolerance satisfies $\liminf m/\log n\ge\beta/I_p(1/2)$.
+\end{theorem}
+
+\begin{proof}
+Use (3) with a cut making both exponents exceed their needed sums $\beta+1/10$ and $\beta+1/2$ after multiplying by $\gamma$. With the above good readout, (2) finishes the sufficiency proof. In (4) the first entry decreases strictly from infinity, whereas the second increases strictly to its boundary value. The first is smaller than the second at $1/2$, so they cross once in the interior. At their crossing the maximum is strictly less than the second entry's boundary value. The all-filler estimate follows by taking $r=\lfloor2^m/k\rfloor$: its bottom mass has rate $I_p(1/2)$ when $\log k=o(m)$, and the recorded remainder has fewer than $k$ eigenvalues at the rank cutoff, with negligible mass on this scale. Alternatively include all leftovers in the complement of the useful support and use the spectral-tail bound of \cite{reverse}.
+
+For the converse use the finite lower bound of \cite{reverse,mixed}. A constant fraction of the uniform bottom spectrum contributes a deficit bounded below by a constant times its spectral mass, for all projective readouts. Its spectral mass under the binary product law is at least $\exp[-m(I_p(1/2)+o(1))]$ as $m\to\infty$, by the counting threshold near $1/2$ or the uniform-law likelihood argument. When $\beta>0$ a bounded $m$ cannot have vanishing excess. Take logarithms to get the claimed lower bound. It does not require $\log n=o(m)$.
+\end{proof}
+
+The coefficient (4) is also the sharp threshold of the two-term power envelope $C_1 n^{1/10}t+C_2 n^{1/2}f$ as a rank-only certificate, for positive constants $C_1,C_2$ and $k\ge2$ with $\log k=o(m)$. To see necessity within this envelope, pass to a subsequence with a limiting useful rank exponent $m^{-1}\log r$. A zero useful rank leaves $t=1$. Otherwise write the limit as $h(u)$ with $0\le u\le1/2$. For $u\le p$ the top omitted probability has zero exponential rate, and subtracting the filler leaves the middle with zero rate (the filler has positive rate $I_p(1-u)$). For $p<u<1/2$, the same count estimates as (3) apply to the rank sequence, forcing $\gamma I_p(u)\ge\beta+1/10$ and $\gamma I_p(1-u)\ge\beta+1/2$. If $u=1/2$, the filler rank $s=(k-1)r$ has exponent $\log 2$. For each fixed small $\eta>0$, it therefore contains all weights above $m(1/2+\eta)$ for sufficiently large $m$. Sending $\eta$ to zero gives a filler rate at most $I_p(1/2)$ and hence the all-filler lower threshold for the envelope. Thus no rank satisfies this envelope below (4). This does not assert optimality of the readout itself.
+
+\paragraph{Weak polarization.}
+For $p=1/2-\delta$ and fixed $\beta$, as $\delta\downarrow0$ the crossing of (4) gives
+\[
+ G_p(\beta)=
+ \frac{(\sqrt{\beta+1/10}+\sqrt{\beta+1/2})^2}{8\delta^2}
+       (1+o(1)).
+\]
+Indeed put $u=1/2-x\delta$, $0<x<1$. The two divergences are $2\delta^2(1-x)^2(1+o(1))$ and $2\delta^2(1+x)^2(1+o(1))$, by Taylor expansion around $p$. The expansions are uniform in $x$ by bounding the second derivative on the shrinking interval, so the unique crossing has the claimed limit. This comparison keeps $\delta$ fixed when taking the large-$n$ design limit, then studies the coefficient as polarization weakens.

@@ -1,0 +1,23 @@
+\section{Worked finite designs}
+For qubits in spin $j$, write $N=2j$, $D=N+1$, and $M_j=4j^2$. The optimum sector deficit is $4j$ \cite{gaussian}. The spin-zero sector contributes zero excess. For the good readout we take the exact coherent-state cubature using $D$ equally spaced azimuths and $\lceil D/2\rceil$ Gauss--Legendre latitudes \cite{exact,spin}. The azimuths cancel all nonconstant Fourier modes through degree $N$ and the latitudes integrate the surviving polynomials through degree $N$. The rank-one effects have total count $D\lceil D/2\rceil$, so pure dimension $k_j=\lceil D/2\rceil$ suffices by dilation and $a_j=0$.
+
+The unassisted measurement uses Fourier vectors in consecutive blocks of the $J_z$ basis \cite{exact}. With positions $0,\ldots,N$, split at the midpoint and form shells $s\le1+\min(i,N-i)<2s$ for powers of two $s$. Split each shell into bins of length $\lceil s^{2/3}\rceil$, with a shorter terminal bin when needed. For a bin $[l,h)$ of length $w=h-l$, the expectation of $J_z$ is $(h+l-1-N)/2$ and the magnitude of the transverse expectation is
+\[
+ T_{l,h}=\frac{1}{w}\sum_{i=l}^{h-2}\sqrt{(N-i)(i+1)}.
+\]
+Each basis vector in that bin has the same sum of the three squared expectations. The fallback sector Fisher trace is $4/D$ times the sum over bins of $w$ times that quantity. Rounding the nonnegative terms in $T_{l,h}$ downward to multiples of $2^{-40}$ and rounding the division down as well gives a rigorous lower bound. Every other calculation before final display is exact. The spin weight is $p_j=D[\binom n{n/2-j}-\binom n{n/2-j-1}]/2^n$.
+
+For comparison, keep the same good and bare readouts and use the prefix-only bound $4M_j(1-g)$ for $r=\lfloor2^m/k_j\rfloor$, also allowing the better of that and the bare bound in each sector. It follows from the same variational argument treating the whole omitted mass as contamination. Divide each total excess by $\Delta_\star=\sum_j4j p_j$. Both bounds are nonincreasing in $m$: duplicating each role on an additional ancillary qubit preserves its weight, and reordering the new spectrum can only improve the assignment. For the prefix comparison, the maximal new prefix is at least twice the old rank. The reported register sizes are the first ones satisfying these particular bounds.
+
+\begin{center}
+\begin{tabular}{rrrrrr}\toprule
+$n$ & $p$ & Tolerance & Split $m$ & Split bound & Prefix $m$ \\ \midrule
+1024 & .20 & 1.0\% & 58 & 0.993923\% & 75 \\
+1024 & .20 & 0.1\% & 74 & 0.086438\% & 90 \\
+4096 & .20 & 1.0\% & 67 & 0.929770\% & 88 \\
+1024 & .35 & 1.0\% & 266 & 0.990257\% & 344 \\ \bottomrule
+\end{tabular}
+\end{center}
+
+An independent checker also constructs the full dilation basis for 207 small-spin cases and evaluates the Fisher trace after merging useful and filler contributions to each observed outcome.
+For example, at $n=1024$, $p=.20$ and $m=57$, the split bound is $1.150791\%$. Increasing the register to $58$ qubits drops it below $1\%$, saving $17$ ancillary qubits against the prefix certificate. The sizes describe the stated centered tomography model with a freely specified terminal projective measurement. They quantify neither gate cost nor device performance. The asymptotic result uses smaller pure dimensions and a different bare packet readout, so the finite table is a comparison of matched templates, separate from the asymptotic coefficient.

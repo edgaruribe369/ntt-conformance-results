@@ -1,0 +1,24 @@
+\section{Finite rank packing}
+Let the ancillary eigenvalues be $\lambda_1\ge\cdots\ge\lambda_K$ (in this section, label a Schur sector by $\ell$). In a chosen sector, a good readout uses initialized pure ancillary dimension $k$ and a fallback uses the copies alone. Choose an integer $0\le r\le\lfloor K/k\rfloor$. Put the top $r$ eigenvectors into the useful part $\mathbb C^r\otimes|0\rangle$ of an $rk$-dimensional block. Put the bottom $(k-1)r$ eigenvectors into the other slots of this block. Apply the good readout to the copies and its $k$-factor, with a spectator basis measurement on the $r$-factor. In the orthogonal complement record the register eigenbasis and use the fallback on the copies. This direct sum is a projective measurement on the initial physical register, without a projection or reset beforehand. The top and bottom labels are not separately available inside the dilation block.
+
+Let $g=\sum_{i=1}^r\lambda_i$, $f=\sum_{i>K-(k-1)r}\lambda_i$, and $t=1-g-f$. Denote the conditional excess deficits of the good and fallback readouts by $a_\ell,b_\ell$. Each is the optimal conditional trace $M_\ell$ minus that readout's trace in the sector.
+
+\begin{theorem}\label{thm:packing}
+The excess of the finite readout is at most
+\[
+ \Delta-\Delta_\star\le\sum_\ell p_\ell
+       \big((g_\ell+f_\ell)a_\ell+t_\ell b_\ell+4M_\ell f_\ell\big).
+ \tag{1}\label{eq:cost}
+\]
+The parameters $r,k$ and both readouts may be chosen per sector. For fixed $k$ and fixed readouts with $a_\ell\le b_\ell$, the displayed certificate is minimized over rank and spectral assignment by this top-bottom choice and a binary search in $r$.
+\end{theorem}
+\begin{proof}
+The sector and block flags are observed. Each has parameter-independent weight to first order at the center. The middle part contributes $t$ times the fallback Fisher trace. In the dilation block, let $u_i$ be the good score at outcome $i$, set to zero on a good null probability. For weights $g,f$ apply the quadratic-over-linear variational formula for the Fisher contribution, testing at $u_i$. The good term gives exactly $g(M_\ell-a_\ell)$: the spectator distribution is parameter independent, even if it is nonuniform. For any filler score $v_i$, both scores have squared norm at most $M_\ell$, hence $2u_i\cdot v_i-\|u_i\|^2\ge-3M_\ell$. The block therefore contributes at least $(g+f)(M_\ell-a_\ell)-4M_\ell f$. Subtract the total from the sector optimum and average to obtain (1).
+
+For the assignment claim, abbreviate $a=a_\ell$, $b=b_\ell$, $c=4M_\ell$. Each eigenvalue carries coefficient $a$, $b$ or $a+c$ according to its role. Since $0\le a\le b\le M_\ell$ and hence $b\le a+c$, assigning the smaller coefficient to the larger eigenvalue cannot increase the certificate. Thus the largest $r$ eigenvalues go to the good role and the smallest $(k-1)r$ to filler. For $k\ge2$ the discrete slope of the bound as $r$ increases by one is
+\[
+ -(b-a)\lambda_{r+1}+[c-(b-a)]
+       \sum_{i=K-(k-1)(r+1)+1}^{K-(k-1)r}\lambda_i .
+\]
+This is nondecreasing in $r$, since the good marginal decreases and the next bottom batch is no smaller. Both bracketed coefficients are nonnegative. This proves discrete convexity and permits the first nonnegative slope to be found by binary search, with endpoints and ties allowed. When $k=1$ there is no filler and the minimum is at $r=K$. The choices across Schur sectors form one direct sum projective measurement, so the finite bound separates across them.
+\end{proof}
