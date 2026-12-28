@@ -1,0 +1,52 @@
+\section{Reliability from the ancillary spectral law}
+Let $\sigma_m$ be full rank on dimension $K_m=s^m$ with $s\ge2$. Under uniform counting of its eigenvalues $\lambda_I$, put
+\[
+ Z_m=-\log(K_m\lambda_I),\qquad
+ D_m=\frac1m D(I/K_m\|\sigma_m)=\frac1m\mathbb E Z_m .
+\]
+Suppose the centered spectral variable satisfies
+\[
+ \log\mathbb E e^{u(Z_m-mD_m)}\le C m u^2
+ \quad\text{for every real }u
+ \tag{1}\label{eq:concentration}
+\]
+with $C$ independent of $m$. We compare the Fisher exponent directly with $D_m$.
+
+For the lower bound let $s_0=\lceil K_m/(1+\eta_d)\rceil$. The bottom $K_m-s_0$ eigenvalues form a uniform counting fraction at least $\zeta>0$ for large $m$, depending only on $d$. Break ties arbitrarily. With $a_m=\sqrt{4C\log(2/\zeta)/m}$, exponential Markov and (1) put at most a fraction $\zeta/2$ of eigenvalues above $Z_m=m(D_m+a_m)$. At least $\zeta K_m/2$ bottom eigenvalues therefore each have mass at least $K_m^{-1}e^{-m(D_m+a_m)}$. Theorem~\ref{thm:sandwich} gives
+\[
+ \mathcal E_{d,n}(\sigma_m)\ge (c_d\zeta/2)e^{-m(D_m+a_m)}.
+ \tag{2}\label{eq:iidlower}
+\]
+For the upper bound set $k=k_d(n)$ and $a'_m=\sqrt{4C\log(2k)/m}$. If $K_m\ge2k$, at most $K_m/(2k)$ eigenvalues have $Z_m<m(D_m-a'_m)$. All can be included among the top $R=\lfloor K_m/k\rfloor\ge K_m/(2k)$ entries. The rest have individual mass at most $K_m^{-1}e^{-m(D_m-a'_m)}$, so $t_R\le e^{-m(D_m-a'_m)}$. The upper bound in Theorem~\ref{thm:sandwich} now proves
+\[
+ -\frac1m\log\mathcal E_{d,n}(\sigma_m)=D_m+o(1)
+ \quad\text{whenever }\log n=o(m)
+ \tag{3}\label{eq:generalrate}
+\]
+and $n$ exceeds its threshold. Indeed $\log k=O_d(1+\log n)$ and each error in the bounds tends to zero. This comparison does not require convergence of $D_m$.
+
+\paragraph{Independent input copies.}
+For $\sigma_m=\sigma_0^{\otimes m}$, the spectral variable under counting is a sum of independent uniform-index evaluations of $-\log(sp_i)$. Their mean is $D_0=D(U\|p)$ and their range is finite for fixed full-rank spectrum. Hoeffding's lemma \cite{hoeffding} gives (1), and (3) gives the exponent.
+
+For the copy requirement, an extra ancillary copy can be ignored by tensoring the readout with a basis measurement of that copy. A bounded $m$ cannot achieve vanishing excess uniformly above the copy threshold: the full-support layer has weight $(s p_{\min})^m>0$ and obeys the plateau. For $m$ tending to infinity, (2) implies any feasible $m$ is at least $(D_0^{-1}-o(1))\log(1/\varepsilon)$. Conversely choose $m=\lceil(D_0^{-1}+\gamma)\log(1/\varepsilon)\rceil$ for fixed $\gamma>0$. Under $\log n=o(\log(1/\varepsilon))$, (3) gives excess at most $\varepsilon$ eventually. Let $\gamma$ decrease to zero. This proves Theorem~\ref{thm:exponent}.
+
+\subsection{Gibbs registers with local interactions}
+\begin{corollary}\label{cor:gibbs}
+Let the ancillary register have $m$ sites of local dimension $s$ and Hamiltonian $H_m=\sum_e h_e$. Suppose its terms are uniformly norm bounded, there are $O(m)$ terms, and the terms can be split into a bounded number of groups with pairwise disjoint supports inside each group. These hypotheses include bounded finite-range interactions on a chain. For fixed inverse temperature $\beta$ and $\sigma_m=e^{-\beta H_m}/\tr e^{-\beta H_m}$, in the size regime of (3) the exponent up to $o(1)$ is
+\[
+ D_m=\frac{\beta\,\tau(H_m)+\log\tau(e^{-\beta H_m})}{m},
+ \qquad \tau=s^{-m}\tr .
+\]
+Terms in different groups may fail to commute.
+\end{corollary}
+\begin{proof}
+If $E_I$ is the uniformly counted energy then $Z_m=\beta E_I+\log\tau(e^{-\beta H_m})$. Its mean gives the displayed $D_m$. For (1), center each $h_e$ by its tracial mean and let $G_j$ be the sum of centered terms in group $j$, with $q$ groups. Within a group normalized traces of exponentials factor by disjoint supports. Scalar Hoeffding under the normalized local traces bounds $\log\tau(e^{quG_j})$ by a constant times $q^2u^2$ times the group's size. For the full Hamiltonian use convexity of $A\mapsto\log\tau(e^A)$, by the Gibbs variational formula as a supremum of affine functions. Thus
+\[
+ \log\tau\left(e^{u(H_m-\tau(H_m))}\right)
+ \le \frac1q\sum_j\log\tau(e^{quG_j})\le C m u^2.
+\]
+Replace $u$ by $\beta u$ and apply (3). The proof needs no joint diagonalization of the groups.
+\end{proof}
+
+\subsection{Ancillary qubits with vanishing polarization}
+Suppose the single-register spectrum at size $m$ is $(1/2+u_m,1/2-u_m)$ with $u_m\to0$. Its reverse divergence is $D_m=-\tfrac12\log(1-4u_m^2)\sim2u_m^2$. The uniform-index log likelihood has range $O(|u_m|)$, so in the two finite bounds the concentration constant can be chosen $C_m=O(u_m^2)$. If $m u_m^2$ remains bounded, (2) bounds the relative excess away from zero uniformly above the tomography threshold. If $m u_m^2/(1+\log n)\to\infty$, the two finite bounds give $-\log\mathcal E_{2,n}/(m u_m^2)\to2$, since their error terms in the logarithm are $O(\sqrt{m u_m^2(1+\log n)}+\log n)$. In particular, for fixed $n$ above the threshold, $m u_m^2\to\infty$ is necessary and sufficient for vanishing relative excess along such a sequence.

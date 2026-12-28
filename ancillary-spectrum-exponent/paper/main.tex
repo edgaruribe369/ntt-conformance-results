@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A Reverse-Entropy Law for Mixed Ancillas in Quantum Tomography},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\DeclareMathOperator{\tr}{Tr}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries A Reverse-Entropy Law for\\Mixed Ancillas in Quantum Tomography}
+\author{Edgar Uribe}
+\date{28 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give bounds on the optimal Fisher trace deficit of a single terminal projective readout with a prescribed mixed ancillary spectrum. The bounds use two tails of the ordered spectrum, with an upper estimate using sector-wise bounds on the Fisher scores. For independent copies of a full-rank nonuniform ancillary state with spectrum $p$, the relative excess deficit has error exponent $D(U\|p)$, where $U$ is uniform. This holds in every fixed local dimension when the logarithm of the number of tomographed copies grows sublinearly in the number of ancillary copies. The same spectral comparison gives a free-energy expression for local Gibbs registers with noncommuting terms. No extra initialized pure register is needed.
+\end{abstract}
+
+\section{Model and results}
+Consider $n$ independent copies of a local $d$-level system at $I_d/d$. Use all traceless Hermitian symmetric logarithmic derivative scores orthonormal for the normalized trace. On the copies these scores are sums of single-copy operators, and the ideal Fisher trace is $n(d^2-1)$. Let $\Delta=n(d^2-1)-\tr F$, where $F$ is the classical Fisher matrix, and let $\Delta_\star(n)$ be its minimum over all measurements of the copies. For fixed $d\ge2$, $\Delta_\star(n)\asymp_d\sqrt n$ and an initialized pure ancillary dimension $k_d(n)=O_d(n^{d(d-1)/4})$ suffices for exact attainment \cite{gaussian,exact}. We fix such an integer $k_d(n)$.
+
+A single terminal projective measurement acts jointly on the copies and a $K$-dimensional register initialized independently in $\sigma$. Any preprocessing unitary can be absorbed into the measurement basis. No supplied classical label identifies the initial ancillary eigenstate. Let $\mathcal E_{d,n}(\sigma)$ be the infimum of $\Delta/\Delta_\star(n)-1$ in this model. With eigenvalues $\lambda_1\ge\cdots\ge\lambda_K$, define $t_R=\sum_{i>R}\lambda_i$.
+
+\begin{theorem}\label{thm:sandwich}
+For fixed $d$ and all sufficiently large $n$, there are constants $\eta_d,c_d,C_d>0$ such that
+\[
+ \mathcal E_{d,n}(\sigma)\ \ge\
+ c_d t_{\lceil K/(1+\eta_d)\rceil}.
+\]
+If $K\ge k_d(n)$ and $R=\lfloor K/k_d(n)\rfloor$, then
+\[
+ \mathcal E_{d,n}(\sigma)\ \le\
+ C_d\sqrt n\,t_R.
+\]
+
+\end{theorem}
+
+\begin{theorem}\label{thm:exponent}
+Let $\sigma_0$ be full rank and nonuniform with fixed spectrum $p=(p_1,\ldots,p_s)$, and write $U$ for the uniform law on these $s$ symbols. For fixed $d$, and any $n=n(m)$ above the threshold of Theorem~\ref{thm:sandwich} with $\log n=o(m)$,
+\[
+ \lim_{m\to\infty}-\frac1m\log
+       \mathcal E_{d,n(m)}(\sigma_0^{\otimes m})=D(U\|p).
+\]
+Logs are natural. For a tolerance $\varepsilon\downarrow0$ with $\log n=o(\log(1/\varepsilon))$, the minimum ancillary copy count is $(D(U\|p)^{-1}+o(1))\log(1/\varepsilon)$.
+\end{theorem}
+
+Purity concentration under unitary permutations and noisy operations is well studied \cite{horodecki,partner}. The ordered spectral tail is also the fixed-length source coding error of the most probable words \cite{csiszar}, with the reverse orientation of the divergence familiar in hypothesis testing \cite{nagaoka}. Their use here is operational: the lower tail is necessary for local Fisher performance by the mixed-register projective obstruction \cite{mixed}, and the upper tail is sufficient with a controlled Fisher penalty in a single fixed measurement. Local Hamiltonian concentration \cite{anshu} furnishes the relevant counting-law comparison for Gibbs registers. The exponent is for a subexponentially growing tomography size and a specified family of ancillary inputs.
+
+\input{sandwich}
+\input{exponent}
+\input{examples}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
