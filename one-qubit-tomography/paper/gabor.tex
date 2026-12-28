@@ -1,0 +1,42 @@
+\section{Projective readout on the copies}
+The next construction uses finite Zak transforms and the kind of nonuniform localization studied in Balian--Low theory \cite{nitzan,benedetto}. We use a first position moment and a squared shift error. These asymmetric estimates suffice after averaging the location of a cyclic cut.
+
+\begin{lemma}\label{lem:packets}
+For a square length $B=b^2$, there is an orthonormal basis $\{\psi_{uv}\}$ of the interval with center coordinates $c_{uv}\in\{0,\ldots,B-1\}$ and unit-modulus phases $z_v$. For cyclic forward shift $C$ and position diagonal $X$,
+\[
+ \|(C-z_v)\psi_{uv}\|^2=O(B^{-1}),\qquad
+ \sum_{u,v}\|(X-c_{uv})\psi_{uv}\|^2=O(B^{5/2}).
+\]
+\end{lemma}
+\begin{proof}
+Choose twice continuously differentiable functions $H,\eta$ with $H(0)=H'(0)=0$ and $H=1$ on $[1,\infty)$, and $\eta=0$ on $[0,1/4]$, $\eta=1$ on $[3/4,1]$. For $x_r=(r+1/4)/b$, $y_s=s/b$, $0\le r,s<b$, define
+\[
+ G_{rs}=\exp\!\left(2\pi i[(1-\eta(x_r))H(y_s/x_r^2)+\eta(x_r)y_s]\right),
+ \qquad
+ h_{r+bq}=b^{-3/2}\sum_s G_{rs} e^{2\pi i qs/b}.
+\]
+The row index is extended by $G_{r+b,s}=e^{2\pi i s/b}G_{rs}$. The finite Zak transform $Z_h(r,s)=\sum_q h_{r+bq}e^{-2\pi i qs/b}$ is $G_{rs}/\sqrt b$, with $\|h\|^2=b^{-1}\sum_{r,s}|Z_h(r,s)|^2$. Translation by $ub$ and modulation by $e^{2\pi i vm/b}$ multiply $Z_h$ by $e^{2\pi i(vr-us)/b}$. Character orthogonality and $|G|=1$ show these $b^2$ packets are an orthonormal basis.
+
+The horizontal difference energy $\sum_{r,s}|G_{r+1,s}-G_{rs}|^2$ is $O(1)$. For an edge wholly at $x\le1/4$, a change can occur only at $0<y_s<(x+1/b)^2$, at most $b(x+1/b)^2$ sample sites. The derivative in $x$ is bounded by $O(1/x)$, so that edge contributes $O(1/b)$, since $x+1/b\le5x$. Interior edges away from zero are uniformly Lipschitz. The seam is exact for all sufficiently large $b$, since $G_{0s}=1$ and $G_{b-1,s}=e^{2\pi i s/b}$. The twisted Zak extension therefore yields $\|(C-I)h\|^2=O(B^{-1})$. Modulating multiplies the comparator phase by $z_v=e^{-2\pi i v/b}$. Any common forward shift of the packets preserves the bound.
+
+Write $c_q(r)=b^{-1}\sum_s G_{rs}e^{2\pi i qs/b}$, with $q$ a centered residue. For $x\le1/4$, the periodic function $G(x,y)-1$ is supported on a strip of width $w=x^2$, vanishing at $y=0$. Its second derivative in $y$ has $L^1$ norm $O(1/w)$. Support counting and twice applying the cyclic difference identity give $|c_q(r)|\le C\min(w,1/(wq^2))$ for $q\ne0$. Specifically, the sum of absolute second grid differences of a periodic function $A$ is at most $b^{-1}\|A''\|_1$, by writing each second difference as two successive integrals over a grid step and summing over the partition. The diagonal multiplier of the second difference has modulus at least $16q^2/b^2$ for centered $q$. Away from small $x$ the same argument gives $O(1/q^2)$ uniformly, because the rows are uniformly smooth on the circle. Consequently $\sum_q |q||c_q(r)|^2=O(1)$, splitting the sum at $|q|=1/w$ for small $x$. Since $|h_{r+bq}|^2=|c_q(r)|^2/b$ and circular distance to zero is at most $b(1+|q|)$, the mean circular displacement of $h$ is $O(b)$.
+
+For a circular displacement $d$ between a packet point and its center, averaging over a common uniform cyclic shift gives mean squared ordinary displacement $d(B-d)\le B\min(d,B-d)$. This is because the shifted difference is either $d$ or $d-B$, with respective probabilities $(B-d)/B$ and $d/B$. Summing over all packets and choosing a common shift achieving no more than the average proves the asserted $O(B^{5/2})$ position bound. The packets' centers are the translated centers $ub$ carried through that same shift. The bounded lengths, including $B=1$, are covered by increasing the constants.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zero}]
+In spin $j$, split the weights on either side of the midpoint into dyadic shells $a\le1+j-|m|<2a$ with $a$ a power of two. Subdivide each side of a shell into consecutive blocks of square length $L=\lfloor a^{2/5}\rfloor^2$ and a residual of length less than $L$. Express the residual as a sum of at most four squares by Lagrange's theorem. There are $O(a/L+1)$ blocks per shell; each is equipped with the basis of Lemma~\ref{lem:packets}.
+
+On a block of size $B\le L$, compare $J_+$ with $C$ times the diagonal of its ladder amplitudes. The total squared Hilbert--Schmidt cost of using cyclic wrap instead of interblock edges is $O((1+j)a)$ per block because $f=O(\sqrt{(1+j)a})$ on the shell and its incident edges. Within the shell for $a\ge2$, the Lipschitz bound for $f$ is $O(\sqrt{(1+j)/a})$; singleton endpoint shells require no variation bound. Compare $J_z$ to the packet center and the cyclic ladder to $f(c)z_v$ for each packet. Indeed
+\[
+ C\,\operatorname{diag}(f)\psi-f(c)z_v\psi
+ =C(\operatorname{diag}(f)-f(c))\psi+f(c)(C-z_v)\psi .
+\]
+Squared errors across the block, including the wrap and interblock costs up to absolute constants after summing, are bounded by
+\[
+ O\big((1+(1+j)/a)B^{5/2}+(1+j)a\big).
+\]
+Sum the position term using $\sum B^{5/2}\le L^{3/2}\sum B=O(aL^{3/2})$, and the second term using the number of blocks. With $L\asymp a^{4/5}$ and $a\le1+j$, the shell cost is $O((1+j)a^{6/5})$. The geometric shell sum is $O((1+j)^{11/5})$.
+
+The squared off-diagonal mass of an operator is at most its squared distance from any diagonal comparator in this basis. The off-diagonal squared masses of $J_x$ and $J_y$ add to that of $J_+$ since the Frobenius pairing of Hermitian off-diagonal parts is real. Thus the spin Fisher trace deficit is at most four times the cost divided by $D_j$, or $O((1+j)^{6/5})$. The spin-law average is $O(n^{3/5})$ by Jensen and the second moment. The basis on each spin block, tensored with any multiplicity basis, is a projective readout on the copies.
+\end{proof}

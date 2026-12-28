@@ -1,0 +1,47 @@
+\section{One ancillary qubit}
+\subsection{An exact Fourier frame}
+Fix $j>0$, and use the weights $m=-j,\ldots,j$ and the chart
+\[
+ u(m)=\beta\sqrt{j+1}\left(\arcsin\frac{m}{j+1}+\arcsin\frac{j}{j+1}\right),\qquad
+ \beta=\left(\frac{M}{Q}\right)^{1/4},\quad
+ M=\tfrac13-\tfrac{2}{\pi^2},\quad Q=\tfrac{\pi^2}{4}.
+\]
+Let $b(t)=\cos(\pi t/2)$ for $|t|<1$ and zero elsewhere, and put $g_\ell(m)=b(u(m)-\ell)$ for each integer $\ell$ with nonempty support. Then $\sum_\ell g_\ell^2=1$ and at most two windows meet at any weight. If $s_\ell$ is the number of points in the support, take its vectors
+\[
+ v_{\ell k}(m)=s_\ell^{-1/2}g_\ell(m)e^{2\pi i k m/s_\ell},
+ \qquad 0\le k<s_\ell .
+\]
+A window has consecutive support, so summing $v_{\ell k}v_{\ell k}^\dagger$ over $k$ yields $\operatorname{diag}(g_\ell^2)$. This is the usual Fourier resolution for painless nonstationary frames \cite{painless,balazs}. There are at most $2D_j$ effects. For $j=0$ the trivial readout suffices.
+
+An implementation in Schur coordinates uses one controlled real rotation of the ancillary qubit with amplitudes equal to the even and odd windows at each $m$. Within each parity the windows have disjoint supports, so one can condition on parity and apply an inverse Fourier transform on each support. A coordinate measurement on the weight and parity then realizes the frame. The count also gives an isometric implementation with one ancillary qubit by finite-dimensional Naimark dilation.
+
+\subsection{Deficit at the poles and in the bulk}
+Set $f(m)=\sqrt{(j-m)(j+m+1)}$, so $J_+ e_m=f(m)e_{m+1}$, and use $f(-j-1)=f(j)=0$. For a unit vector $\psi$, write $V(\psi)=j(j+1)-\|\langle\mathbf J\rangle_\psi\|^2$. For any real $h$ and complex $z$ the identity for $J_-J_+$ gives
+\[
+ V(\psi)\le\|(J_z-h)\psi\|^2+\|(J_+-z)\psi\|^2+j.
+\]
+The term $j$ bounds the possible expectation $\langle J_z\rangle_\psi$. We first bound the weighted contribution of windows near either endpoint. For a window choose a weight $c$ on its support closest to its chart center $\ell$, and set $a=1+j-|c|$. On this support and its incident lattice sites in $[-j,j]$, the distance $1+j-|m|$ is comparable to $a$, the width is $O(\sqrt a)$, and $|g_\ell(m)-g_\ell(m-1)|=O(a^{-1/2})$. Indeed the chart derivative is $\beta\sqrt{j+1}/\sqrt{(j+1)^2-m^2}$, comparable to $(1+j-|m|)^{-1/2}$. Integrating this comparison from the nearer pole shows that a bounded chart separation changes the square root of distance by at most a constant. This proves the stated comparability, also across the midpoint. For zero extension across the physical endpoints, any nonzero endpoint amplitude comes from a window with $a=O(1)$.
+
+Use $h=c$ and $z=f(c)e^{-2\pi i k/s_\ell}$. The squared $J_z$ residual is $O(a)\|v_{\ell k}\|^2$. After removing a phase, the ladder residual is $s_\ell^{-1/2}$ times $f(m-1)g_\ell(m-1)-f(c)g_\ell(m)$. Its numerator is $O(\sqrt{1+j})$ sitewise: $f(c)=O(\sqrt{(1+j)a})$, while variation of $f$ across the support is $O(\sqrt{1+j})$ by its derivative, or by the amplitude bound if the support touches a pole. There are at most $s_\ell+1$ contributing sites. Summed across a family of windows and divided by $D_j$, this bounds its conditional contribution to $V$ by $O((1+j)\sum_\ell s_\ell/D_j)$. In particular windows that meet $|m|\ge(1-\delta)j$ contribute $O(\delta j+\sqrt j+1)$, since each site has overlap at most two and each window has width $O(\sqrt{1+j})$.
+
+For the remaining bulk windows, let $c_0=u^{-1}(\ell)$, $\tau=u'(c_0)$, $A=\sum_m g_\ell(m)^2$, and $\mu=\sum_m m g_\ell(m)^2/A$. Fix $\delta>0$. Uniformly in these windows, $\tau\asymp_\delta j^{-1/2}$ and $u(m)-\ell=\tau(m-c_0)+O_\delta(j^{-1/2})$. The normalized squared window gives variance $\sigma_m^2=(M+o_\delta(1))/\tau^2$, and $E_\ell=A^{-1}\sum_m(g_\ell(m+1)-g_\ell(m))^2=(Q+o_\delta(1))\tau^2$. These are Riemann sums at spacing $\tau$ for $b^2$, $t^2b^2$ and $(b')^2$. Here $\int b^2=1$, $\int t b^2=0$, $\int t^2b^2=M$ and $\int(b')^2=Q$. The finitely many cells crossing the support endpoints contribute $O(\tau^3)$ to $E_\ell$ because $b$ is Lipschitz, and at all other cells the derivative approximation is uniform. Also $\tau^2=(1+o_\delta(1))\beta^2 j/R(\mu)^2$ with $R(x)=\sqrt{j^2-x^2}$.
+
+For the bulk ladder expectation modulus $S$, the exact summation identity is
+\[
+ S=\frac{1}{A}\sum_m\frac{f(m)+f(m-1)}{2}g_\ell(m)^2-
+     \frac{1}{2A}\sum_m f(m)(g_\ell(m+1)-g_\ell(m))^2.
+\]
+The average of the two ladder amplitudes is $R(m)+j/(2R(m))+O_\delta(j^{-1})$ by expansion of the square roots. Expand $R(m)$ at $\mu$, using $R''(\mu)=-j^2/R(\mu)^3$ and a uniform $O_\delta(j^{-2})$ third derivative. The window width is $O(\sqrt j)$ and the linear term averages to zero. In the gradient term $f(m)=R(\mu)+O_\delta(\sqrt j)$, so
+\[
+ S=R(\mu)-\frac{j^2}{2R(\mu)^3}\sigma_m^2
+            +\frac{j}{2R(\mu)}-\frac{R(\mu)}2 E_\ell+o_\delta(1).
+\]
+Since $R(\mu)\asymp_\delta j$, it follows that
+\[
+ \frac{V}{j}=\frac{j(j+1)-\mu^2-S^2}{j}
+     =\frac{M}{\beta^2}+Q\beta^2+o_\delta(1).
+\]
+All modulation indices have the same variance sum. The total probability of the omitted windows is $O(\delta+j^{-1/2})$, using the identity resolution and the support width. With the preceding uniform tail estimate we may first let $j$ grow and then let $\delta$ decrease to zero. The sector deficit divided by $4j$ tends to $2\sqrt{MQ}=\kappa$. The sector deficit is uniformly $O(1+j)$. Therefore its spin-law average is $(\kappa+o(1))\,4\mathbb E j$: split the average at any fixed large spin threshold and use $\mathbb E j\to\infty$. This proves the trace assertion.
+
+\subsection{All three Fisher eigenvalues}
+The $J_z$ expectation is constant across modulations of a window. The $J_+$ expectation rotates a real amplitude through the Fourier phases. For support of length at least two, the first harmonics and mean sine--cosine product vanish. For support of length one the ladder expectation is zero. Thus each sector Fisher matrix is diagonal. In each spin sector group the multiplicity basis into triples and choose the three cyclic rotations of the coordinate axes in each triple. The triples contribute a scalar Fisher matrix, and no more than two unpaired multiplicity vectors per sector contribute anisotropy. Each conditional trace is at most $4j^2$, so the anisotropy is bounded by $O(2^{-n}\sum_jD_jj^2)=O(n^4 2^{-n})$. These rotations preserve the trace and the one-qubit implementation, proving Theorem~\ref{thm:one}.
