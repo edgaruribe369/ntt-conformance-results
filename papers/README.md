@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [The Omission Threshold for Full Qudit Tomography](../qudit-omission-threshold/paper/Qudit-Omission-Threshold.pdf) · 28 December 2026 · [Source and tests](../qudit-omission-threshold/) · [BibTeX](cite/Qudit-Omission-Threshold.bib) · [RIS](cite/Qudit-Omission-Threshold.ris)
 - [Singular Fisher Faces and the Cost of Ignoring Parameters](../singular-fisher-faces/paper/Singular-Fisher-Faces.pdf) · 28 December 2026 · [Source and tests](../singular-fisher-faces/) · [BibTeX](cite/Singular-Fisher-Faces.bib) · [RIS](cite/Singular-Fisher-Faces.ris)
 - [Gaussian Covariance Representation of the Collective Fisher Deficit Region](../gaussian-fisher-region/paper/Gaussian-Fisher-Region.pdf) · 28 December 2026 · [Source and tests](../gaussian-fisher-region/) · [BibTeX](cite/Gaussian-Fisher-Region.bib) · [RIS](cite/Gaussian-Fisher-Region.ris)
 - [The Attainable Fisher Deficit Region for Collective Qubit Tomography](../fisher-deficit-region/paper/Fisher-Deficit-Region.pdf) · 28 December 2026 · [Source and tests](../fisher-deficit-region/) · [BibTeX](cite/Fisher-Deficit-Region.bib) · [RIS](cite/Fisher-Deficit-Region.ris)
