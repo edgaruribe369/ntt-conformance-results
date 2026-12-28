@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Mixed Ancillas and Projective Limits in Quantum Tomography](../mixed-ancilla-tomography/paper/Mixed-Ancilla-Tomography.pdf) · 28 December 2026 · [Source and tests](../mixed-ancilla-tomography/) · [BibTeX](cite/Mixed-Ancilla-Tomography.bib) · [RIS](cite/Mixed-Ancilla-Tomography.ris)
 - [A Persistent Fisher Gap for Projective Qubit Tomography](../projective-fisher-obstruction/paper/Projective-Fisher-Obstruction.pdf) · 28 December 2026 · [Source and tests](../projective-fisher-obstruction/) · [BibTeX](cite/Projective-Fisher-Obstruction.bib) · [RIS](cite/Projective-Fisher-Obstruction.ris)
 - [Uniform Ancilla Bounds for Finite-Copy Quantum Tomography](../finite-copy-tomography-accuracy/paper/Finite-Copy-Tomography-Accuracy.pdf) · 28 December 2026 · [Source and tests](../finite-copy-tomography-accuracy/) · [BibTeX](cite/Finite-Copy-Tomography-Accuracy.bib) · [RIS](cite/Finite-Copy-Tomography-Accuracy.ris)
 - [A Sharp Accuracy Law for Compact Quantum Tomography Windows](../tomography-window-accuracy/paper/Tomography-Window-Accuracy.pdf) · 28 December 2026 · [Source and tests](../tomography-window-accuracy/) · [BibTeX](cite/Tomography-Window-Accuracy.bib) · [RIS](cite/Tomography-Window-Accuracy.ris) · [Finite-example note](../tomography-window-accuracy/FINITE-EXAMPLE-NOTE.md)
