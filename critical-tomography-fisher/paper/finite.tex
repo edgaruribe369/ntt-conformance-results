@@ -1,0 +1,23 @@
+\section{Finite-copy monotonicity and block allocation}
+Let $I(d,n)=n(d^2-1)R_{d,n}$ be the optimal unnormalized trace, with $I(d,0)=0$.
+
+\begin{theorem}\label{thm:finite}
+For fixed $d\ge2$, $I(d,n)$ is discretely convex in $n$ and $R_{d,n}$ strictly increases for positive $n$. Among readouts with a total budget $N$ of copies and independent prepared outputs read in blocks of size at most $b$, the optimal Fisher trace is
+\[
+ \left\lfloor N/b\right\rfloor I(d,b)+I(d,N\bmod b).
+\]
+This remains the optimum when block lengths and measurements are chosen from earlier classical outcomes and every path uses at most $N$ copies.
+\end{theorem}
+
+\begin{proof}
+Write $z=\lambda+(d-1,d-2,\ldots,0)$ with strictly decreasing coordinates, and $V(z)=\prod_{i<j}(z_i-z_j)$. In the random-word growth chain the probability of a valid increment $i$ is $V(z+e_i)/(dV(z))$. The Weyl dimension formula yields this ratio: fix a recording tableau of the current word. There are $\dim U_\lambda$ choices for its insertion tableau, and each next recording box extends its recording tableau to a specified shape with $\dim U_{\lambda+e_i}$ choices. RSK is a bijection between words and such pairs. Thus the conditional shape rule applies along the whole chain \cite{sagan,johansson}. The polynomial identity $\sum_i V(z+e_i)=dV(z)$ holds for all $z$, because the difference is alternating and its degree is less than that of the Vandermonde.
+
+Put $a_i=d+1-2i$. The shape gap sum is $\sum_i a_i\lambda_i$; its conditional one-step drift is $g(z)=\sum_i a_iV(z+e_i)/(dV(z))$. Formally retaining every first index $i$ in the two-step numerator for $\mathbb E[g(z_{\rm next})\mid z]$ gives
+\[
+ \sum_{i,j}a_j V(z+e_i+e_j)=d\sum_j a_j V(z+e_j).
+\]
+The actual two-step expression includes only admissible first indices and divides by $d^2 V(z)$. If the first index $i$ is blocked, then $z_{i-1}=z_i+1$. Except for second steps $j=i-1,i$, the collision persists and the Vandermonde vanishes. Those two terms have opposite Vandermondes because the two coordinates swap. Their sum is
+$(a_{i-1}-a_i)V(z+e_{i-1}+e_i)=2V(z+e_{i-1}+e_i)\ge0$, since the latter vector has no inversions. Removing all those excluded terms gives $\mathbb E[g(z_{\rm next})\mid z]\le g(z)$. Therefore the expected shape gap is discretely concave. At the empty shape the contribution for blocked $i=2$ is strictly positive. The mean gap increments thus drop strictly once, from the first to the second increment, and never rise. Their averages over the first $n$ increments strictly decrease as $n$ grows. Equation \eqref{eq:exact} now proves both claims about $I$ and $R$.
+
+Conditional classical scores have zero conditional mean. For an adaptive sequence of blocks the total Fisher trace is therefore the expectation of the sum of the conditional block traces. For every history this sum is bounded by the sum of $I(d,k)$ over its chosen lengths $k$. By discrete convexity and $I(d,0)=0$, transferring a copy from a smaller nonzero block to a larger uncapped block weakly raises this sum. Extra permitted copies may be used because $I(d,k)$ is nondecreasing (a measurement may discard a copy). The bound is achieved by independent optimal full blocks and one remainder.
+\end{proof}

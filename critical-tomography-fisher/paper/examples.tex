@@ -1,0 +1,42 @@
+\section{Copy scale, benchmarks, and reproducibility}
+\paragraph{Small and large critical ratios.}
+Since $h(0)=0$, the first three derivatives at zero give
+\[
+ f(\kappa)=\frac{256}{27\pi^2}\sqrt\kappa-\frac{\kappa}{2}
+       +\frac{256}{225\pi^2}\kappa^{3/2}+O(\kappa^{5/2}).
+\]
+In \eqref{eq:hprime}--\eqref{eq:hsecond} set $\phi=\theta$ at $s=0$. Integration of $\theta\sin^2\theta\cos\theta$ by parts and reflection about $\pi/2$ give $h'(0)=128/(9\pi^2)$ and $h''(0)=-2$. The integral for $h'''$ gives $256/(15\pi^2)$ at zero, and differentiating it once at zero integrates an odd function of $\cos\theta$. Then use $\mathcal F(s)=2\int_0^1 u h(su)du$.
+
+For large $\kappa$, let $s=\sqrt\kappa$, $W=2\operatorname{Re}(Z-Z')$ and $T=|Z|^2-|Z'|^2$. The pair distance is $\mathbb E|sW+T|$. Its linear correction $\mathbb E[T\operatorname{sgn} W]$ vanishes by reflection in the vertical axis, and the difference from this linearization is bounded by $2\mathbb P(|W|\le1/s)=O(1/s)$. Here $|T|\le1$ and $W$ has a bounded density. The variable $2\operatorname{Re}Z$ has the radius-two semicircle law. For its density $w(x)$ and distribution $F_{\rm sc}(x)$, the first truncated moment is $M_1(x)=-(4-x^2)^{3/2}/(6\pi)$ for $-2\le x\le2$. Integrating by parts,
+\[
+ \mathbb E|W|=2\int w(x)[xF_{\rm sc}(x)-M_1(x)]dx
+            =-4\int w(x)M_1(x)dx=\frac{512}{45\pi^2}.
+\]
+Consequently
+\[
+ f(\kappa)=1-\frac{256}{45\pi^2\sqrt\kappa}+\frac1{6\kappa}
+             +O(\kappa^{-3/2}) .
+\]
+Together these expansions give the endpoint limits of $f$. For the joint limit with $n/d^2\to0$ or $\infty$, compare $R_{d,n}$ to $R_{d,\lfloor\kappa d^2\rfloor}$ at any fixed positive $\kappa$ using Theorem~\ref{thm:finite}, then take the corresponding endpoint of $f$. This argument uses no extrapolation of the expansion to a joint rate.
+
+\paragraph{One copy per squared dimension.}
+For $\kappa=1$ put $x=2(1-\cos u)$, $0\le u\le\pi$. Integrating $\rho_1(x)=\arccos(\sqrt x/2)/\pi$ gives
+\[
+ S_1(x)=(1-u/\pi)\cos u+\sin u/\pi .
+\]
+The integrals of $\sin u\,S_1(x)$ and $\sin u\,S_1(x)^2$ over $[0,\pi]$ are $3/4$ and $1/3+32/(27\pi^2)$, respectively. For the second expand the square, use $\sin u\cos^2u=(\sin u+\sin3u)/4$, and integrate the cross term by parts with $(\sin^3 u)'=3\sin^2u\cos u$. Since the pair distance is $2\int S_1(1-S_1)dx$, this gives
+\[
+ f(1)=\frac13+\frac{64}{27\pi^2}=0.5735020649\ldots.
+\]
+For any target fraction $q\in(0,1)$, strict increase and the endpoint limits give a unique $\kappa(q)$ with $f(\kappa(q))=q$. The minimum copies per collective block to reach $q$ in dimension $d$, divided by $d^2$, converges to $\kappa(q)$. Indeed, any two fixed ratios that bracket $\kappa(q)$ eventually bracket the minimum by finite-copy monotonicity and convergence. Numerical disk integration gives $\kappa(0.5)\approx0.6119$, $\kappa(0.75)\approx3.9475$, and $\kappa(0.9)\approx29.8616$.
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.9\linewidth]{critical-profile.pdf}
+ \caption{Limiting optimal information fraction from disk integration. The three points show Poissonized Charlier computations at dimension $32$ and copy ratio $\kappa=1/4,1,4$. They are deterministic model values with Poisson mean $n=\kappa d^2$.}\label{fig:profile}
+\end{figure}
+
+\paragraph{Finite checks.}
+The test suite enumerates small Schur shapes exactly and evaluates the finite Poissonized model with the Charlier projection kernel. For particles cut at integer $k$, if $N_k$ is the count above it, the gap sum is $\sum_k N_k(d-N_k)$. The projection kernel gives $\mathbb E N_k$ and $\Var N_k$, so the expectation can be computed without sampling shapes. The truncation in the script is checked using the known total first moment and the retained Gram matrix. Four exact small cases agree with a direct Poisson mixture to the program's $2\cdot10^{-11}$ tolerance. At $\kappa=1$ the Charlier value at $d=128$ is $0.57356138$. The bound in the de-Poissonization argument controls its distance to the corresponding fixed-length optimum by $d/[(d+1)\sqrt n]$.
+
+To test fixed length separately we sample uniform words and use row insertion. If one letter is replaced, each sum of the first $k$ row lengths changes by at most one by Greene's union-of-increasing-subsequences theorem \cite{greene}. The gap sum equals twice the sum of those prefix lengths for $1\le k<d$, minus $(d-1)n$. Thus its normalized retained-fraction proxy has bounded differences at most $2d/[n(d+1)]$ per letter. McDiarmid's inequality \cite{mcdiarmid} gives two-sided deviation probability at most $2\exp[-n((d+1)/d)^2\epsilon^2/2]$ about $R_{d,n}$, or the same bound with $n$ multiplied by the number of independent words for their mean. At $d=48,n=2304$ the seeded fixed-length mean is $0.57398$ with sample standard error $0.00025$ over 800 words. These are random-word and kernel computations, with no device measurements.
