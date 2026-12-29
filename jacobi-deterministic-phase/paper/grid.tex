@@ -1,0 +1,37 @@
+\section{Deterministic grid limit and studentization}
+
+Use clipping $X_B=\min(X,B)$ and define $Y_B,W_{M,B}$ by replacing $X$ by $X_B$ in the corresponding angular averages. Write $\mu_B=\mathbb E X_B(0)$, $A_B=\operatorname{Var}(X_B(0))$, and $K_B(u)=\mathbb E[X_B(0)X_B(u)]$. With $\operatorname{Var}$ taken over the projectors and any axes, stationarity gives
+\begin{align}
+ \operatorname{Var}(W_{M,B})&=\frac{A_B}{M}+V_{M,B},\label{eq:split}\\
+ V_{M,B}&=\frac1M\sum_{j=1}^{M-1}
+   \big[K_B(j\pi/M)-\mu_B^2\big].\notag
+\end{align}
+Two estimates control this identity as $M,B$ grow.
+
+First, for almost every projector the determinant is positive at every phase. Indeed the projected moving vectors in $\operatorname{ran}\Pi\cap e^\perp$ form an almost surely invertible $2$ by $2$ map, as seen from Gaussian rows or a Haar two-frame on $e^\perp$. The numerator and determinant are real trigonometric polynomials of degree at most one in the doubled angle. Thus the derivative of their ratio $P/\sqrt Q$ has numerator proportional to $2P'Q-PQ'$, of degree at most two, with at most four roots per period unless it vanishes identically. Clipping preserves monotonicity between consecutive critical points. Hence $\operatorname{TV}(X_B)\le5B$ on one period. Each mesh cell's integral differs from its left-node approximation by at most its oscillation times its length. Summing yields the pathwise bound
+\begin{equation}\label{eq:bv}
+ |W_{M,B}-Y_B|\le5B/M,\qquad W_{M,B}\le Y+5B/M .
+\end{equation}
+
+Second, $V_{M,B}$ is uniformly bounded for all $M,B$ and tends to $\sigma^2$ whenever both diverge. To justify this, write $K(u)=\mathbb E[X(0)X(u)]$. On any separated arc $[\epsilon,\pi-\epsilon]$ the products are uniformly integrable. In the Gaussian representation use the common row $g_e\in\mathbb R^3$ and project the two moving rows onto its orthogonal complement. Their two-dimensional Gaussian pair has correlation $\cos u$ bounded away from $\pm1$. Their joint density is dominated by a uniform constant times an independent, broadened Gaussian density. The inverse of each planar radius has finite power $q<2$; the shared inverse radius contributes $|g_e|^{-2q}$, integrable for $q<3/2$. Polynomial ambient norms from the determinant bound can first be absorbed by broadening the full Gaussian density. This proves a uniform product moment for some $q>1$. Continuity of the raw paths and uniform integrability yield continuity of $K$ on the separated arc, and H\"older's inequality with the marginal clipping probability gives uniform convergence $K_B\to K$ there. At the endpoints the logarithmic bound dominates all $K_B$. The sum of that bound over grid points within relative distance $\epsilon$ of an endpoint, divided by $M$, is $O(\epsilon(1+|\log\epsilon|))$, by comparison of the decreasing logarithm to its integral from zero. Thus the off-diagonal Riemann sum tends to $\pi^{-1}\int_0^\pi K(u)\,du=\mathbb E Y^2$. Since $\mu_B\to\mu$, the claim follows.
+
+\begin{theorem}\label{thm:grid}
+Suppose $M=M_N$ and $M_N/\log N\to\rho\in[0,\infty]$. With $s_N=1+\log N/M_N$,
+\[
+ \sqrt{N/s_N}(\widehat\mu_{N,M_N}-\mu)
+    \Rightarrow \mathcal N\!\left(0,\frac{D+\rho\sigma^2}{1+\rho}\right).
+\]
+At $\rho=\infty$ the variance is interpreted as $\sigma^2$. The sample variance of the raw cluster observations, divided by $s_N$, converges in probability to the same constant. If $\rho>0$, the errors of $\bar Y_N$ and of $\widehat\mu_{N,M_N}-\bar Y_N$, scaled by $\sqrt N$, converge jointly to independent centered Gaussians of variances $\sigma^2$ and $D/\rho$, with $D/\infty=0$.
+\end{theorem}
+
+\begin{proof}
+Take $h_N=(\log N)^{1/4}$ and $B=\sqrt N M\sqrt{s_N}/h_N$. The probability that any phase is clipped is $O(NM/B^2)=o(1)$ and the scaled mean change is $O(\sqrt{N/s_N}/B)=o(1)$ by integrating the marginal tail. Also $A_B\sim2D\log B$ by integration. In \eqref{eq:split} the normalized diagonal contribution tends to $D/(1+\rho)$, since $2\log B\sim\log N$ for finite $\rho$ and $\log B/(M+\log N)\to0$ for $\rho=\infty$. The normalized off-diagonal term tends to $\rho\sigma^2/(1+\rho)$, using its uniform bound when $\rho=0$ and its limit otherwise.
+
+The centered clipped cluster is bounded in absolute value by $Y+5\sqrt{Ns_N}/h_N+\mu$. For every fixed $\delta>0$ an exceedance of $\delta\sqrt{Ns_N}$ then forces $Y>\delta\sqrt{Ns_N}/2$ for large $N$. On that event the bound is at most a fixed multiple of $Y$. Since $Y$ is square integrable this gives Lindeberg after division of the truncated second moment by $s_N$. The scalar limit follows from the independent-row central limit theorem and removal of clipping.
+
+For studentization, let $Z=W_{M,B}-\mu_B$ in each row. The discarded mean of $Z^2/s_N$ above $|Z|>\epsilon\sqrt{Ns_N}$ tends to zero by Lindeberg. The variance of the empirical mean of the retained $Z^2/s_N$ is at most $\epsilon^2\mathbb E Z^2/s_N$. Letting $\epsilon\downarrow0$ proves consistency for the scaled variance. Sample centering subtracts a term tending to zero by the central limit theorem. With probability tending to one the observed raw and clipped cluster samples are identical.
+
+Finally, stationarity gives $\mathbb E[W_{M,B}Y]=\mathbb E[X_B(0)Y]\to\mathbb E Y^2$ by monotone convergence and square integrability of $Y$. Thus $\operatorname{Cov}(W_{M,B}-Y,Y)\to0$. If $\rho>0$ the variance of $W_{M,B}-Y$ tends to $D/\rho$. The joint Lindeberg condition follows from \eqref{eq:bv} and the same square-integrable bound, as $s_N$ stays bounded in this case. Center correction is negligible at the $\sqrt N$ scale, proving the joint statement.
+\end{proof}
+
+With finite positive limiting variance, the usual cluster standard error gives a standard normal studentized limit. For the two-qubit Pauli Fisher phase in \cite{boundary}, use the soft triple and diagonal mark specified there, with axes fixed or redrawn independently with each projector. The theorem gives the appropriate number of deterministic phase evaluations to match exact phase integration at the projector sampling scale.

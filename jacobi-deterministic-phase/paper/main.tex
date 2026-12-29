@@ -1,0 +1,43 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Deterministic Phase Sampling of Critical Haar Compressions},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Deterministic Phase Sampling of Critical Haar Compressions}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study a fixed equally spaced phase grid on each independently drawn critical Haar projector. The grid yields an unbiased ensemble estimate by rotational invariance. A joint limit separates the fluctuations of exact angular averaging from the extra grid error, with a transition at logarithmically many phases per projector. Under a fixed linear computational budget, the mean-square optimal phase count for a clipped estimator instead grows as the square root of the log budget. A four-dimensional example has an explicit negative logarithmic correction in the grid's off-diagonal covariance.
+\end{abstract}
+
+\section{Model and scope}
+Let $\Pi$ be a Haar real rank-three projector in dimension $n\ge4$. Fix an orthonormal triple $(e,v,w)$, a nonzero positive semidefinite diagonal mark $C=\diag(c_1,c_2)$, and
+\[
+ U_\psi=(e,v\cos\psi+w\sin\psi),\quad
+ R_\psi=U_\psi^T\Pi U_\psi,\quad
+ X(\psi)=\frac{\tr(CR_\psi)}{\sqrt{\det R_\psi}},\qquad
+ Y=\frac1\pi\int_0^\pi X(\psi)\,d\psi .
+\]
+The mark makes $X$ periodic with period $\pi$. Let $\mu=\mathbb E Y$ and $\sigma^2=\operatorname{Var}(Y)$. We use $N$ iid projectors and the same deterministic $M$ phases $j\pi/M$, $0\le j<M$, on each projector. Set
+\[
+ W_M=\frac1M\sum_{j=0}^{M-1}X(j\pi/M),\qquad
+ \widehat\mu_{N,M}=\frac1N\sum_{i=1}^N W_{i,M}.
+\]
+A rotation of the moving two-plane gives stationarity, so $\mathbb E W_M=\mu$ for every $M$. The same conclusions apply if each projector is drawn independently with auxiliary axes determining an orthonormal triple and a uniformly bounded diagonal mark. Condition on the axes for stationarity and include their variation in $\sigma^2$. We assume positive expected trace in that setting.
+
+The earlier Jacobi work gives $\Pr(X(0)>x)\sim D/x^2$ for $D>0$ \cite{ridge}, and $\mathbb E[X(0)X(u)]\le K(1+\log(1/|\sin u|))$ for $0<u<\pi$ \cite{shared}. In particular $Y$ is square integrable. Prior limits addressed conditionally independent random phases \cite{shared}; here all nodes within a cluster are fixed and dependent through the projector. Classical periodic trapezoidal rules, near-singular quadrature and Euler--Maclaurin expansions address the accuracy of individual integrals under deterministic hypotheses \cite{trefethen,afklinteberg,krantz,sidi}. Classical nested simulation optimizes inner and outer effort under variance and cost models \cite{gordy}. The results below quantify the deterministic grid in an ensemble with infinite marginal second moment.
+
+\input{grid}
+\input{budget}
+\input{example}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

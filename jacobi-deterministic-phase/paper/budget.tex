@@ -1,0 +1,47 @@
+\section{Optimal clipped allocation under a linear budget}
+
+Let a projector cost $a>0$ and each phase evaluation cost $b>0$. For budget $T$, choose an integer $M\ge1$ with $a+bM\le T$, draw $N=\lfloor T/(a+bM)\rfloor$ independent projectors, and use the clipped mean with $B=\sqrt T$. We optimize the mean-square error for the same target $\mu$ over $M$, assuming $\sigma^2>0$.
+
+In this rank-three model the marginal has the stronger expansion
+\[
+ \Pr(X(0)>B)=D B^{-2}+O(B^{-4}),\qquad
+ A_B=2D\log B+O(1).
+\]
+To see this directly, write $t$ for the ratio of the small to the large compression eigenvalue. Conditional on its eigenframe, $X(0)=(v+ut)/\sqrt t$, where $u,v$ are nonnegative diagonal weights in that frame with $v$ on the large eigenvalue. The eigenframe is Haar independently of the spectrum. In dimension four $t$ is uniform. For $n\ge5$, with $b_J=(n-4)/2$, the critical Jacobi density \cite{edelman,ridge} gives
+\[
+ g(t)=K_0(1-t)\int_0^1 y^2(1-y)^{b_J-1}(1-ty)^{b_J-1}\,dy
+      =g(0)+O(t)
+\]
+as $t\downarrow0$. Here $K_0$ is the density normalization and $y$ the large eigenvalue. For large $B$, $X(0)>B$ is equivalent to $\sqrt t<2v/(B+\sqrt{B^2-4uv})$, with a null event when $v=0$. Squaring gives $v^2 B^{-2}+O(B^{-4})$ uniformly for bounded marks. Integrating the density and then the weights proves the expansion with $D=g(0)\mathbb E v^2$. Integrating the marginal survival law proves the claimed expansion for $A_B$.
+
+\begin{theorem}\label{thm:budget}
+Under this budget and cap, any minimizing integer allocation satisfies
+\[
+ M_T\sim\sqrt{\frac{aD\log T}{b\sigma^2}},\qquad
+ \min_M \mathbb E[(\widehat\mu_{N,M,B}-\mu)^2]
+ =\frac{bD\log T+2\sqrt{ab\sigma^2D\log T}+o(\sqrt{\log T})}{T}.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $A=A_{\sqrt T}$. The cap bias is independent of the grid size by stationarity, with $(\mu_B-\mu)^2=O(1/T)$. Minimize just the variance $\operatorname{Var}(W_{M,B})/N$. For $M$ a nearest integer to $\sqrt{aA/(b\sigma^2)}$, we have $V_{M,B}\to\sigma^2$. At that choice,
+\[
+ \frac{T}{N}= (a+bM)\big[1+O((a+bM)/T)\big].
+\]
+Using \eqref{eq:split}, this candidate gives $T$ times the variance at most $bA+2\sqrt{ab\sigma^2 A}+o(\sqrt A)$.
+
+For any allocation $T/N\ge a+bM$. If a minimizing sequence had bounded $M$, the uniform bound on $V_{M,B}$ would force a variance at least $(bA+aA/M-O(1))/T$ along that subsequence, contradicting the candidate. Thus a minimizing sequence has $M\to\infty$. Along it $V_{M,B}\ge\sigma^2/2$ eventually, which gives the lower bound
+\[
+ \frac{T}{N}\operatorname{Var}(W_{M,B})\ \ge\
+ bA+aA/M+(a+bM)\sigma^2/2 .
+\]
+The candidate inequality forces $M$ to be bounded above and below by positive constants times $\sqrt A$. For such sequences the floor introduces $o(\sqrt A)$ error and $V_{M,B}=\sigma^2+o(1)$. Hence writing $r=M/\sqrt A$ gives
+\[
+ \frac{(T/N)\operatorname{Var}(W_{M,B})-bA}{\sqrt A}
+ =\frac{a}{r}+b\sigma^2 r+o(1).
+\]
+The right-hand function has a unique positive minimizer $\sqrt{a/(b\sigma^2)}$. The cap bias is lower order. Substituting $A=D\log T+O(1)$ proves both claims.
+\end{proof}
+
+The clipping is part of the mean-square criterion. For fixed $M$ the uncapped cluster still has tail $\Pr(W_M>x)\sim D/(Mx^2)$. Indeed simultaneous exceedances of $\epsilon x$ at distinct mesh points have probability $o(x^{-2})$ by integrability of the product at each nonzero lag. Outside these events the sum can exceed $Mx$ only if its maximum exceeds $Mx-(M-1)\epsilon x$, and a maximum above $Mx$ suffices. Taking $\epsilon\downarrow0$ yields the constant. At the optimized allocation, the uncapped and capped estimators differ in mean absolute value by $O(T^{-1/2})$, negligible at the $\sqrt{T/\log T}$ fluctuation scale. The cost theorem applies to an implementation based on phase-node evaluations.
+
