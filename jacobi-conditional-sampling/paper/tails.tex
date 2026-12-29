@@ -1,0 +1,69 @@
+\section{Conditional tail law}
+
+Take $k=m+1$ and write $s=x_k$, $v=(x_{k+1},\ldots,x_r)$, $x_i=s u_i$ for $i<k$. Use the conventions that products over empty index sets equal one, $S_0=1$, and an integral over zero variables evaluates its integrand. All $u$ and $v$ integrals below are over their respective ordered simplexes in $(0,1)$. Define
+\[
+ L=k[a+(k-1)\gamma],\quad
+ J(q)=S_m(q,1+2\gamma,\gamma)/m!,\quad
+ \tau=J(a-\tfrac12)/J(a),
+\]
+\[
+ M(v)=U+\sum_{j>k}^{r} c_j v_j,\qquad p(v)=\prod_{j>k} v_j,\qquad
+ w(v)=\Delta(v)^{2\gamma}\!\prod_{j>k}v_j^{a-1+2k\gamma}(1-v_j)^{b-1}.
+\]
+
+\begin{theorem}\label{thm:tail}
+If $h>0$ or $k<r$, then $\mathbb P(Z_m>B)\sim K B^{-\alpha}$ as $B\to\infty$, with
+\[
+ \alpha=2[a+(k-1)\gamma],\qquad
+ K=\frac{r!J(a)}{L S_r(a,b,\gamma)}
+       \int\mathbb E\left[\left(\frac{\tau M(v)}{\sqrt{p(v)}}\right)^\alpha\right]w(v)\,dv .
+\]
+If $h=0$ and $k=r\ge3$, the same law holds with
+\[
+ \alpha=\frac{L}{r/2-1},\qquad
+ K=\frac{r!J(a)}{L S_r(a,b,\gamma)}\mathbb E W^\alpha,\]
+\[
+ W=\frac{1}{J(a)}\int
+  \left(c_r+\sum_{i<r}c_i u_i\right)
+  \Delta(u)^{2\gamma}\prod_{i<r}u_i^{a-3/2}(1-u_i)^{2\gamma}\,du .
+\]
+Both constants are finite and positive. If $h=0$ and $k=r=2$, $Z_1$ is bounded. In the power-tail cases $\mathbb E Z_m^q<\infty$ for $q>0$ exactly when $q<\alpha$.
+\end{theorem}
+
+\begin{proof}
+The conditional density in $u$ at $(s,v)$ is proportional to
+\[
+ f_{s,v}(u)=\Delta(u)^{2\gamma}
+ \prod_{i<k} u_i^{a-1}(1-u_i)^{2\gamma}(1-su_i)^{b-1}
+ \prod_{i<k,\,j>k}(1-su_i/v_j)^{2\gamma}.
+\]
+Its normalizer $I(s,v)=\int f_{s,v}$ is bounded uniformly below by restricting every $u_i$ to a fixed separated interval inside $(1/4,1/2)$. The factors involving $s$ or $s/v_j$ have positive uniform lower bounds there. Both $\int f_{s,v}$ and $\int f_{s,v}\prod u_i^{-1/2}$ have finite uniform upper bounds. Indeed $(1-su_i)^{b-1}\le (1-u_i)^{\min(b-1,0)}$, the cross factors are at most one, and the worst exponents at the two endpoints are $a-3/2>-1$ and $2\gamma+\min(b-1,0)>-1$. The Vandermonde is bounded by one. At fixed $v$, dominated convergence gives $I(s,v)\to J(a)$ and $\int f_{s,v}\prod u_i^{-1/2}\to J(a-1/2)$ as $s\downarrow0$.
+
+The change of variables gives the marginal density of $(s,v)$ on $0<s<v_{k+1}<\cdots<1$ as
+\[
+ \frac{r!}{S_r(a,b,\gamma)}\,s^{L-1}(1-s)^{b-1}
+         I(s,v)\,w(v)\prod_{j>k}(1-s/v_j)^{2\gamma}.
+\]
+When $v$ is empty its domain is $0<s<1$. The exponent $L-1$ includes the $k-1$ Jacobian powers and the repulsion among the $k$ scaled eigenvalues. Conditioned on $(C,O,s,v)$, the numerator is $M(v)+s(c_k+\sum_{i<k}c_i u_i)$ and the denominator is $s^{k/2}\sqrt{p(v)\prod u_i}$. The bounds just proved imply $Z_m\le A s^{-k/2}/\sqrt{p(v)}$ for a fixed $A$, and $s^{k/2}Z_m\to\tau M(v)/\sqrt{p(v)}$. In the case $h=0,k=r$, the first numerator term is identically zero. Consequently $Z_m\le A s^{1-r/2}$ and $s^{r/2-1}Z_m\to W$. For $r=2$ this proves boundedness.
+
+In the first case, take $\eta=k/2$. For fixed $v,C,O$, the tail is restricted to $s\lesssim B^{-1/\eta}$ and the density after dividing out $s^{L-1}$ tends to $r!J(a)w(v)/S_r$. If $s^\eta Z_m\to T\ge0$, squeeze the tail endpoint between multiples of $B^{-1/\eta}$ with coefficients $(T\pm\epsilon)_+^{1/\eta}$, restricting to sufficiently small $s$. The rescaled $s$ integral thus has limit $r!J(a)w(v)T^{L/\eta}/(L S_r)$. The part $s>1/2$ is bounded in the statistic since all $v_j\ge s$. On $s\le1/2$, the bound by $A s^{-\eta}/\sqrt{p(v)}$ gives a dominating function proportional to $w(v)p(v)^{-\alpha/2}$. Its $v_j$ exponent at zero is $(k+1)\gamma-1>-1$, and the $(1-v_j)$ exponent is $b-1>-1$. This proves the limit under the remaining integrations. In the second case use $\eta=r/2-1$ and $T=W$ in the same scalar argument, with no $v$ variables.
+
+Positive expected trace and Haar orientation give positive probability of all $c_i$ being positive, since for any nonzero positive semidefinite $C$, a random column is almost surely outside its kernel. Therefore the leading coefficients give strictly positive constants in the stated cases. Integrating the tail proves the moment criterion including divergence at equality.
+\end{proof}
+
+\begin{corollary}
+At $a=1$, the raw statistic has infinite variance, and integrating any $m\ge1$ in Theorem~\ref{thm:tail} gives finite variance. If $r=1$, one can instead integrate the single beta eigenvalue conditional on the mark and frame, giving a bounded statistic. In every case where the conditional variance is positive the independent conditional sample mean satisfies the classical studentized central limit theorem at scale $\sqrt{N}$ with center $\mathbb E X$.
+\end{corollary}
+\begin{proof}
+For $r\ge2$, apply the theorem with $m=0$ and then $m\ge1$. For $r=1$ there is at least one fixed unit, and a direct beta integral gives tail exponent $2a$ for $X$. Integrating that beta variable leaves
+\[
+ U\frac{\mathrm B(a-\tfrac12,b)}{\mathrm B(a,b)}
+   +c_1\frac{\mathrm B(a+\tfrac12,b)}{\mathrm B(a,b)} ,
+\]
+which is bounded. The conditional estimator is unbiased by iterated expectation. Ordinary finite-variance convergence of the sample variance and the iid central limit theorem give the claim.
+\end{proof}
+
+For the generic power-tail case, finite variance at any $a>1/2$ requires $a+m\gamma>1$. If the conditional estimator is itself unbounded, finite variance alone does not ensure a finite third absolute moment. For instance, at $a=1,\gamma=1/2,m=1$ the generic tail exponent is exactly three, so the third moment diverges. The Pauli example below uses the full-collapse exception and therefore has all moments.
+
+
+For a power-tail law with $\alpha=3$ and positive variance, the Kolmogorov error for normal approximation of the mean standardized by the population variance is $O(\log N/\sqrt N)$. To see this, set the observations above $\sqrt N$ to zero. The probability of any replacement is $O(N^{-1/2})$. The standardized mean shift and the variance change are each $O(N^{-1/2})$, by integrating the tail for the first and second moments. The truncated third absolute moment is $O(\log N)$ by the same integration. Apply Berry--Esseen \cite{petrov} to the centered truncated row and compare the two normal distributions using the stated mean and scale bounds. For $\alpha>3$ or bounded $Z_m$, standard Berry--Esseen gives $O(N^{-1/2})$ directly when the variance is positive.

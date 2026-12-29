@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Conditional Sampling at the Jacobi Hard Edge},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Conditional Sampling at the Jacobi Hard Edge}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We integrate out the smallest eigenvalues in a marked Jacobi projector compression with an inverse square-root determinant weight. We prove an exact power-tail law for the resulting conditional estimator, with one exponent increase of twice the repulsion parameter per integrated eigenvalue until the last unfixed eigenvalue remains. A trace cancellation further lightens the tail when the remaining spectrum can collapse entirely. At the critical Jacobi variance threshold a single conditional integration recovers ordinary square-root sample-size convergence without bias. The two-qubit Pauli Fisher example admits a bounded estimator built from two scalar integrals.
+\end{abstract}
+
+\section{Setup}
+The Jacobi density for ordered nonunit eigenvalues $0<x_1<\dots<x_r<1$ is
+\[
+ \frac{r!}{S_r(a,b,\gamma)}
+ \prod_{i=1}^r x_i^{a-1}(1-x_i)^{b-1}\Delta(x)^{2\gamma},
+ \qquad a>\tfrac12,\quad b,\gamma>0.
+\]
+Here $S_r$ is the integral of the same product over the cube with absolute Vandermonde, and $\Delta(x)=\prod_{i<j}(x_j-x_i)$ on ordered spectra. The real and complex projector models follow from the Haar cosine--sine decomposition \cite{edelman}. We add $h\ge0$ fixed unit eigenvalues, with $d=r+h\ge2$. The real orthogonal or complex unitary eigenframe $O$ is Haar and independent of the spectrum. The bounded positive semidefinite mark $C$ is independent of $(x,O)$ with $\mathbb E\tr C>0$. Put $c_i=(O^*CO)_{ii}$ and $U=\sum_{j>r}c_j$. Our observable and conditional estimator are
+\[
+ X=\frac{U+\sum_{i=1}^r c_i x_i}{\sqrt{\prod_i x_i}},\qquad
+ Z_m=\mathbb E[X\mid C,O,x_{m+1},\ldots,x_r],\quad 0\le m<r .
+\]
+Integrating $X$ against the Jacobi density replaces $a$ by $a-1/2$, which implies $\mathbb E X<\infty$.
+
+Conditional Monte Carlo is standard \cite{asmussen}. Selberg normalization and its first-moment formula are classical \cite{forrester}. Exact Jacobi smallest-eigenvalue distributions and recent work on ratios at the unitary hard edge provide complementary spectral results \cite{dumitriu,nishigaki}. The preceding study derived a logarithmic sampling penalty and calibrated ridge smoothing at $a=1$ \cite{ridge}. Here the original Jacobi distribution and the target mean are kept fixed. The results below quantify exactly which moments the conditional estimator gains, including the trace cancellation when every nonunit eigenvalue shrinks and there are no fixed units.
+
+\input{tails}
+\input{examples}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
