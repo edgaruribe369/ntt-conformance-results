@@ -1,0 +1,55 @@
+\section{Power, logarithmic, and finite regimes}
+For $k>d$ define
+\begin{equation}\label{eq:static}
+ G(n,d,k)=\frac{d(k-1)}{n-1}
+       \frac{\Gamma(n/2)\Gamma((k-d)/2)}
+            {\Gamma(k/2)\Gamma((n-d)/2)}.
+\end{equation}
+This also defines the needed dual constant when $d=1<k$ and $n>1$.
+
+\begin{theorem}\label{thm:leading}
+For $2\le d\le n$ the leading laws are as follows:
+\[
+\begin{array}{ll}
+  k<d: &F_{n,d,k}(\varepsilon)\sim
+             G(n,k,d)\,\varepsilon^{-(d-k)/2},\\[2pt]
+  k=d<n: &F_{n,d,d}(\varepsilon)\sim
+       \displaystyle\frac{d(d-1)}{(n-1)\mathrm B(d/2,(n-d)/2)}
+                          \log(1/\varepsilon),\\[5pt]
+  d<k<n: &F_{n,d,k}(\varepsilon)\longrightarrow G(n,d,k).
+\end{array}
+\]
+For the first line with $d=n$, the dual expression is $G(n,k,n)=k$. For $k=n$, the exact statistic is $d(1+\varepsilon)^{1-d/2}$. When $d=1$ the numerator cancels the singularity and the statistic is $\mathbb E\sqrt{R+\varepsilon}$.
+\end{theorem}
+
+\begin{proof}
+Equivalently fix $P_k$ and sample the frame uniformly. For $k<n$, the first diagonal $A=R_{11}$ has beta law $\mathrm{Beta}(k/2,(n-k)/2)$. Given the first frame vector $e$, the subspace $\operatorname{im}P_k\cap(P_ke)^\perp$ has dimension $k-1$ and lies in $e^\perp$. The remaining Schur complement is precisely the compression of the projector onto that subspace by the remaining frame. Its law is the lower-dimensional Haar compression, independently of $A$. Iterating for $k\ge d$ gives
+\begin{equation}\label{eq:pivots}
+ \det R\ \stackrel{\rm law}=\ \prod_{j=1}^{d} X_j,\qquad
+ X_j\sim \mathrm{Beta}((k-j+1)/2,(n-k)/2)
+\end{equation}
+with independent pivots and $X_1=R_{11}$. This geometric form of the beta pivot factorization also works when $R$ has deterministic unit eigenvalues \cite{bobecka}. When $k>d$, exchangeability gives
+$d\,\mathbb E\sqrt{X_1}\prod_{j=2}^d \mathbb E X_j^{-1/2}$ for the finite unregularized mean. The gamma factors telescope to \eqref{eq:static}. Inverse determinant square root is integrable by \eqref{eq:pivots}, so dominated convergence gives the limit. For $k=n$, $R=I_d$ directly. When $k<d$, the nonzero eigenvalues of $R$ equal those of the dual $k$-frame compression of a Haar rank-$d$ projector: both lists are squared singular values of the $k$ by $d$ overlap matrix. With those dual eigenvalues placed in $S$, 
+\[
+ \varepsilon^{(d-k)/2}
+   \frac{\tr(R+\varepsilon I_d)}{\sqrt{\det(R+\varepsilon I_d)}}
+ =\frac{\tr S+d\varepsilon}{\sqrt{\det(S+\varepsilon I_k)}} .
+\]
+The dual rank is above the dual frame dimension, so dominated convergence and the static formula give the power law, including $S=I_k$ when $d=n$.
+
+It remains to treat $k=d<n$. Write $A$ for the leading $(d-1)$-block, $v$ for the off-diagonal column, and $b$ for the last diagonal entry of $R$. Given this frame block the last Schur pivot $B=b-v^TA^{-1}v$ is independent with law $\mathrm{Beta}(1/2,(n-d)/2)$. The regularized determinant is
+\[
+ \det(A+\varepsilon I)\big[B+\varepsilon+
+               v^T(A^{-1}-(A+\varepsilon I)^{-1})v\big].
+\]
+The bracket lies between $B+\varepsilon$ and $B+\varepsilon(1+\lambda_{\min}(A)^{-1})$, since $v^TA^{-1}v\le b\le1$. For fixed $c>0$, 
+\[
+ \mathbb E(B+c\varepsilon)^{-1/2}
+       \sim \log(1/\varepsilon)/\mathrm B(1/2,(n-d)/2).
+\]
+This follows by splitting the beta integral near zero and comparing its integrand above a constant times $\varepsilon$ with $1/B$. Conditional squeezing and $\det(A+\varepsilon I)\to\det A$ give the pointwise limit for the first diagonal ratio divided by $\log(1/\varepsilon)$. It is dominated after conditioning by a constant times $(A_{11}+1)/\sqrt{\det A}$, integrable by \eqref{eq:pivots}. Thus the coefficient is
+$d\,\mathbb E[A_{11}/\sqrt{\det A}]/\mathrm B(1/2,(n-d)/2)$ by exchangeability. Apply \eqref{eq:static} to the $(d-1)$-frame and cancel gamma factors to get the stated constant.
+\end{proof}
+
+For $d\ge2$ and $d\le k<n$, the $p$-th moment of the unregularized trace ratio is finite precisely for $0<p<k-d+1$. Indeed the $p$-th moment of the first diagonal ratio is $\mathbb E X_1^{p/2}\prod_{j=2}^d\mathbb E X_j^{-p/2}$; the last beta pivot determines convergence. A positive sum of finitely many exchangeable diagonal ratios has the same threshold. This describes the moment at a fixed frame under projector randomness.
+
