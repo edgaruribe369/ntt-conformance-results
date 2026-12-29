@@ -1,0 +1,65 @@
+\section{A refined spectral region}
+A tighter weighted moment extends the nonlinear theorem. The finite arithmetic certificate below is uniform over the full certified interval for $\gamma_*$.
+
+\begin{lemma}\label{lem:refined}
+For trace-zero $\Delta$ as in Lemma~\ref{lem:moment},
+\[
+ \int_{\mathcal X}L_0\kappa^2s^2\ \le\
+            (14/125)^2\int_{\mathcal X}L_0(v^2+z^2).
+\]
+\end{lemma}
+\begin{proof}
+Use the same orthogonal right sectors as in Lemma~\ref{lem:moment}. Replacing the normalized $a_*,b_*$ by $a_0,b_0$ divides both quadratic forms by $c^2$. The scalar right sector satisfies
+$|s/v|=|2b_0-a_0|/(2b_0+a_0)\le44/94$ whenever $v\ne0$ and has $s=0$ otherwise, so the claim there follows from $|\kappa|\le4/25$.
+
+For the symmetric traceless right sector use $U=a^THa$, $P=\tr H-U$, $T_\perp$ the traceless compression of $H$ to $a^\perp$, and $Y_\perp$ the transverse projection of $Ha$. In relative variables $x=\delta_a/a_0$, $y=\delta_b/b_0$ and $z=\delta_h/\sqrt{a_0b_0}$, the right moments are
+\[
+ \mathbb E_R x^2=\frac{2U^2}{15a_0^2},\quad
+ \mathbb E_R y^2=\frac{P^2/120+\|T_\perp\|^2/20}{b_0^2},\quad
+ \mathbb E_R xy=-\frac{UP}{30a_0b_0},\quad
+ \mathbb E_R z^2=\frac{\|Y_\perp\|^2}{20a_0b_0}.
+\]
+They follow from the Haar projector in the preceding proof. The left axial rotations split $H$ into an invariant two-dimensional block and angular frequencies one and two. For the invariant basis $\diag(1,1,0),\diag(0,0,1)$, $U$ is the linear form with coefficients $(1-u,u)$, and $P$ has coefficients $(1+u,1-u)$. The forms $\|T_\perp\|^2,\|Y_\perp\|^2$ are respectively $(1-u)^2/2$ and $u(1-u)$ times the square of the difference of the basis coefficients. For representatives $e_1e_3^T+e_3e_1^T$ and $\diag(1,-1,0)$ of frequencies one and two, the left averages of $U^2$ and $\|Ha\|^2$ are respectively
+\[
+ \big(2u(1-u),(1+u)/2\big),\qquad
+ \big((1-u)^2/2,1-u\big).
+\]
+For these traceless representatives $P=-U$, $\|Y_\perp\|^2=\|Ha\|^2-U^2$, and $\|T_\perp\|^2=2-3U^2/2-2\|Y_\perp\|^2$. In the skew sector use the left skew tensor with axial unit vector parallel or perpendicular to $j$. For $d=u$ or $d=(1-u)/2$ respectively, the left and right averages are $s^2=v^2=d/(24 b_0^2)$ and $z^2=(1-d)/(12a_0b_0)$.
+
+Now integrate the claimed difference with $s=(x+y)/2$, $v=(x-y)/2$ and the weight $L_0=N/\sqrt{(1+u)a_0b_0}$, with $N$ from \eqref{eq:bern}. For reproducibility the following table gives outward interval bounds, scaled by $10^6$, for the seven matrix entries or scalar blocks. Substitute $\theta=2\arctan t$ with $t\in[0,1]$. The integration uses 768 equal bins in $t$, the monotone endpoint bounds for $u=((1-t^2)/(1+t^2))^2$, and the Jacobian $2/(1+t^2)$. Each bin uses rational interval arithmetic with $\gamma\in[3/4,19/25]$. Square roots are rounded outwards to multiples of $10^{-12}$, and bin integrals to multiples of $10^{-15}$. The full computation is in the companion test.
+\[
+\begin{array}{c|rr}
+  \text{Entry}&\text{Lower}&\text{Upper}\\ \hline
+ \text{Symmetric, invariant }11 &1812&1981\\
+ \text{Symmetric, invariant }12 &1189&1285\\
+ \text{Symmetric, invariant }22 &941&1041\\
+ \text{Symmetric, frequency one}&976&1223\\
+ \text{Symmetric, frequency two}&468&723\\
+ \text{Skew, parallel}&4917&5175\\
+ \text{Skew, perpendicular}&4751&4920
+\end{array}
+\]
+The invariant determinant is bounded below by $10^{-12}(1812\cdot941-1285^2)>0$. All other sectors are positive. This proves the lemma.
+\end{proof}
+
+\begin{theorem}\label{thm:larger}
+Let $\lambda_1\ge\lambda_2$ be the two largest eigenvalues of trace-nine $Z>0$. If $\lambda_1+(8/11)\lambda_2\le7$, the coefficient is minimized uniquely at $Z_*$ in this region. More precisely, with $B=(47/75)(\lambda_1+8\lambda_2/11)$,
+\[
+ \mathcal A(Z)-\mathcal A(Z_*)\ \ge\
+ K_0\left(\frac{1559}{3150}-\frac{14B}{125}\right)
+                    \frac{17}{900 B^2}\,\|Z-Z_*\|_F^2 .
+\]
+In particular every trace-nine positive $Z$ with $\lambda_{\max}(Z)\le4$ belongs to the region.
+\end{theorem}
+\begin{proof}
+In the nonlinear proof the error is bounded by
+$\left(\int L_0\rho^2\right)^{1/2}\left(\int L_0\kappa^2s^2\right)^{1/2}$. Lemma~\ref{lem:refined} replaces the former Cauchy constant $4/25$ by $14/125$. For bounding $S$, the positive operator $EE^T/a_*+VV^T/b_*$ has two eigenvalues $1/a_*,1/b_*$. Its trace pairing with $Z$ is at most the ordered eigenvalue pairing, by the variational characterization of the top eigenvalue and top two eigenvalue sum. This gives
+\[
+ S\le\frac{1+\gamma/3}{2}
+ \max\{\lambda_1/a_0+\lambda_2/b_0,\ \lambda_2/a_0+\lambda_1/b_0\}.
+\]
+Both functions inside the maximum are convex in $u$ and the larger endpoint occurs at $u=0$, so $S\le B$. The bound follows from the positive nonlinear remainder and coercivity already proved. At $B=329/75$ the factor $1559/3150-14B/125$ is positive. Finally $4+32/11<7$ and $Z_*$ itself meets both caps.
+\end{proof}
+
+
+The unrestricted cross optimization remains open for weights outside the certified regions.
