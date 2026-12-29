@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Classifying Fisher Loss for Six Pauli Scores on Two Qubits},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\tr}{Tr}
+\DeclareMathOperator{\Pf}{Pf}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Classifying Fisher Loss for\\Six Pauli Scores on Two Qubits}
+\author{Edgar Uribe}
+\date{28 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We classify the second-order Fisher tradeoff of every six-score Pauli subspace in full collective two-qubit tomography at the maximally mixed state. Among $5005$ choices of retained scores, $2730$ give logarithmic omitted loss, $2160$ give squared-logarithmic loss, and $115$ have an identically singular internal compression and inverse-slack loss. These orders hold for every positive retained weight. The proof partitions the choices into $21$ symplectic orbits, certifies their signed Gaussian Pfaffians by integer arithmetic, and checks the omitted coupling for each orbit whose Pfaffian is a linear factor times a Gaussian determinant. We derive a leading coefficient integral for that determinant class.
+\end{abstract}
+\section{Setting and result}
+In full collective tomography at $I_4/4$ let the unit tracial score space be the span of the fifteen nonidentity two-qubit Hermitian Pauli tensors. Its second-order Fisher deficit $(nI-F_n)/\sqrt n$ has a Gaussian covariance representation \cite{gaussian,gaussianregion}. Retain any six distinct Pauli tensors with a fixed positive definite weight on their span, and omit the other nine scores. Absorb the square root of that weight into the internal skew block $K$ and retained-to-omitted cross block $L$, leaving the omitted block $M$ unchanged. The Gaussian skew pencil comes from the tracial commutator bracket. Integer calculations below use the normalization $-i[P,Q]/2$ and unit variances on the ambient Pauli coordinates. This divides the skew pencil by two compared with the $-i[P,Q]$ convention. All tabulated orders are unchanged by this fixed scale.
+
+Let $D_*(\epsilon)$ be the infimum of total omitted deficit at retained slack at most $\epsilon$ above the singular support optimum. The regularized support increment at omitted weight $\rho$ is
+\[
+ \Delta(\rho)=\mathbb E f_\rho,\qquad
+ f_\rho=\tfrac12\left\|\begin{pmatrix}K&\sqrt\rho L\\
+                          -\sqrt\rho L^T&\rho M\end{pmatrix}\right\|_*
+                -\tfrac12\|K\|_* .
+\]
+The asymptotics concern the mathematical limit region. Finite-copy bounds, block Fisher metrics, and loss of preparation records concern complementary precision questions \cite{zhang,yamagata,wangqiu}.
+\begin{theorem}\label{thm:main}
+For each retained six-element subset of the fifteen Pauli scores, the omitted deficit has the rate in Table~\ref{tab:counts}. The coefficient $A$ is positive and can depend on the subset and weight. The three counts are independent of that positive weight.
+\end{theorem}
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Equivalent for $D_*(\epsilon)$ as $\epsilon\downarrow0$ & Score sets & Symplectic orbits\\
+\midrule
+$A\log(1/\epsilon)$ & 2730 & 12\\
+$A(\log(1/\epsilon))^2$ & 2160 & 6\\
+$A/\epsilon$ & 115 & 3\\
+\bottomrule
+\end{tabular}
+\caption{All six-score Pauli subspaces in full two-qubit tomography.}
+\label{tab:counts}
+\end{table}
+
+A previous upper bound of squared-logarithmic growth for all generically invertible two-qubit six-score Pauli compressions identified $360$ cases with exact squared-logarithmic loss \cite{faces}. The complete rate assignment here resolves the remaining choices.
+\input{orbits}
+\input{ordinary}
+\input{determinant}
+\clearpage
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
