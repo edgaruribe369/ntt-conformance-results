@@ -1,0 +1,63 @@
+\section{Exact stability in the Pauli orbit}
+In the eight-score problem $r=s=2$. The space $\mathcal L=\mathcal L_{2,2}$ has dimension $11$, or $10$ after factoring out overall scaling of $Z$. For diagonal $Z$, the four diagonal entries on $P$ are free and positive, and each entry on $Q$ is the arithmetic mean of the corresponding two entries on $P$. In terms of the direct weights $W$, this is the harmonic mean. In the general family the same diagonal rule follows from \eqref{eq:block}.
+
+Even extremely anisotropic weights can be optimal. In dimension two let $J$ be the unit skew rotation, and take
+\[
+ Z= I_P\oplus(I_Q+tJ\otimes J),\qquad |t|<1.
+\]
+The symmetric matrix $J\otimes J$ has eigenvalues $\pm1$, both of multiplicity two. This weight belongs to $\mathcal L$ and has condition number $(1+|t|)/(1-|t|)$. The condition number alone therefore gives no positive lower bound on the loss gap.
+
+\begin{theorem}\label{thm:stab}
+Suppose $aI\preceq Z\preceq bI$ with $a>0$ and put $d=\dist_F(Z,\mathcal L)$. Then
+\begin{equation}\label{eq:bound}
+ \frac{\beta}{64b^2}d^2\ \le\ A(W)-A(I)\
+ \le\ \frac{\beta}{8a^2}d^2.
+\end{equation}
+The constants are sharp for every fixed interval $0<a<b$. Also, over weights with condition number at most $k\ge1$, the largest possible gap is $\beta(\sqrt{k}+1/\sqrt{k}-2)$.
+\end{theorem}
+\begin{proof}
+For eigenvalues $\lambda_1,\lambda_2$ of $R$, rationalization gives
+\[
+ \frac{\tr R}{\sqrt{\det R}}-2
+ =\frac{(R_{11}-R_{22})^2+4R_{12}^2}
+ {\sqrt{\lambda_1\lambda_2}(\sqrt{\lambda_1}+\sqrt{\lambda_2})^2}.
+\]
+The denominator is between $4a^2$ and $4b^2$. For $r=s=2$, the eigenvalues of $\mathcal D$ are
+\[
+ 0^{[11]},\quad (1/16)^{[4]},\quad (1/8)^{[12]},
+ \quad(3/16)^{[4]},\quad (1/4)^{[4]},\quad (1/2)^{[1]},
+\]
+where brackets give multiplicity. With \eqref{eq:gap}, the smallest and largest positive values give \eqref{eq:bound}. For $Z=zI+tE$ with $z>0$, the denominator converges uniformly to $4z^2$, and $\mathcal D(Z)=t^2\mathcal D(E)$. Along the smallest and largest positive eigendirections the gap divided by $d^2$ tends to the corresponding eigenvalue times $\beta/(4z^2)$. After taking $t\to0$ with $z$ interior to $[a,b]$, let $z\to b$ in the lower-bound case and $z\to a$ in the upper-bound case. This proves sharpness. For the condition-number maximum, each $R$ has condition number at most $k$, so $\tr R/\sqrt{\det R}$ is at most $\sqrt k+1/\sqrt k$. The choice $Z=kI_P\oplus I_Q$ attains this simultaneously on every plane.
+\end{proof}
+
+The distance in \eqref{eq:bound} is to the linear space $\mathcal L$. If $d<a$, the orthogonal projection of $Z$ onto $\mathcal L$ stays positive definite since the correction has operator norm at most $d$. It then gives a nearest optimal inverse weight. A sufficient condition verifiable from the leading coefficient is $A(W)-A(I)<\beta a^2/(64b^2)$.
+
+\paragraph{A worked diagonal setting.}
+Raise only the first diagonal entry of $Z$ from $1$ to $2$. Its compression is $\diag(1+\cos^2\theta/2,1)$ for uniform $\theta$. The gap is the one-dimensional integral
+\[
+ \frac{2\beta}{\pi}\int_0^{\pi/2}
+ \left(\sqrt{1+\tfrac12\cos^2\theta}
+ +\frac{1}{\sqrt{1+\tfrac12\cos^2\theta}}-2\right)d\theta
+ =0.00041137257717\ldots .
+\]
+Here $\mathcal D(Z)=3/32$, by the fourth moment of one circle coordinate. Keeping the four proposed $P$ entries and raising the two matched $Q$ entries to $3/2$ restores optimality exactly. This is a calculation in the collective Gaussian limit model.
+
+\section{A minimal exact certificate for the orbit}
+\begin{theorem}\label{thm:finite}
+In the Pauli orbit, scalar inverse compression on the thirteen planes given below is equivalent to globally optimal weighting. No collection of fewer planes from this family suffices for all positive definite weights.
+\end{theorem}
+\begin{proof}
+Use the rational unit vector $x(t)=(1-t^2,2t)/(1+t^2)$, and put $u=x(t)$ and $v=x(s)$. Take the following pairs $(t,s)$:
+\[
+\begin{gathered}
+ (-3,-4),\ (-3,-3),\ (0,-3),\ (0,-1),\ (0,0),\ (0,5),\ (1,0),\\
+ (1,4),\ (4,-5),\ (4,-2),\ (4,5),\ (5,-5),\ (5,3).
+\end{gathered}
+\]
+The two equations per plane separate into the diagonal-block imbalance and the $P$--$Q$ cross block. With $p_0=(u,v)$ and $q=v\otimes u$, clear the normalization by using $p_0^TZ_{PP}p_0-2q^TZ_{QQ}q$ and $p_0^TZ_{PQ}q$. The respective coefficient matrices have 20 and 16 columns. Rational elimination gives ranks 13 and 12. For an integer verification, all denominators of the listed unit vectors are invertible modulo 101. Construct the imbalance rows by concatenating upper-triangular coordinates of $p_0p_0^T$ and $-2qq^T$, doubling entries off the diagonal in those coordinates. Construct the cross rows by flattening $p_0q^T$. Elimination modulo 101 gives 13 and 12 pivots, respectively, as reproduced in the tests. These are lower bounds on the rational ranks. The kernel dimensions from Theorem~\ref{thm:space} give the matching upper bounds, so these finite tests have the full kernel $\mathcal L$.
+
+Any $n<13$ planes give at most $n$ imbalance equations, whereas all planes give rank 13 on the diagonal-block sector. A symmetric matrix in the finite kernel outside the full kernel can therefore be chosen with zero $P$--$Q$ block. Adding a sufficiently small multiple to identity gives a positive definite counterexample to sufficiency of those $n$ checks.
+\end{proof}
+
+For arbitrary $r,s$, a different finite rule recovers the exact value of the squared defect. In dimension $j$, sample uniformly from the signed coordinate axes with probability $2/(j+2)$ and uniformly from the signed vertices of the unit hypercube with probability $j/(j+2)$, scaling each vertex by $1/\sqrt j$. The fourth moments are $3/[j(j+2)]$ on a single coordinate and $1/[j(j+2)]$ across distinct coordinates, with odd-coordinate moments zero and the second moment $I/j$. The product of these two rules is exact for \eqref{eq:form}, whose separate degrees in $u,v$ are at most four. The higher-dimensional family here is an algebraic model for the moving planes. The identification with a Pauli Fisher crossing uses $r=s=2$.
+
