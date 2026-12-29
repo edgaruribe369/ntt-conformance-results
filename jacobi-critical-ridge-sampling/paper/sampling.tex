@@ -1,0 +1,65 @@
+\section{Sampling fluctuation and the best ridge}
+Let $t_N\ge0$ be deterministic with $t_N\to0$, and at each row draw $N$ independent observations $X_{t_N,i}$. Write $\bar X_N$ for the sample mean and $s_N^2=N^{-1}\sum_i(X_{t_N,i}-\bar X_N)^2$. Define
+\[
+ \ell_N=\min\{\log(1/t_N),\log N\}.
+\]
+
+\begin{theorem}\label{thm:clt}
+For every such sequence, including rows with zero ridge,
+\[
+ \sqrt{\frac{N}{D\ell_N}}(\bar X_N-\mu_{t_N})
+        \ \Longrightarrow\ \mathcal N(0,1),\qquad
+ \frac{s_N^2}{D\ell_N}\ \longrightarrow\ 1
+ \quad\text{in probability}.
+\]
+In particular the studentized statistic centered at $\mu_{t_N}$ has the same normal limit. If $Nt_N/\ell_N\to c\in[0,\infty)$, the statistic with deterministic normalization and center $\mu_0$ has limit $\mathcal N(-2H\sqrt{c/D},1)$. If that ratio tends to infinity, the latter statistic tends to minus infinity in probability.
+\end{theorem}
+
+\begin{proof}
+Take $B_N=\sqrt{ND\ell_N}$. Since $\log\ell_N=o(\ell_N)$ and $\ell_N\le\log N$, the joint truncated moment in Lemma~\ref{lem:moments} gives
+\[
+ \mathbb E[X_{t_N}^2{\bf1}_{X_{t_N}\le B_N}]
+       \sim D\ell_N .
+\]
+The tail bound used in that lemma gives uniformly $\Pr(X_t>B)\le C/B^2$ and $\mathbb E[X_t;X_t>B]\le C'/B$. Therefore deletion above $B_N$ occurs anywhere in a row with probability $O(1/\ell_N)$, and alters the center after normalization by $O(1/\ell_N)$. The variance of the deleted observation (with deleted values replaced by zero) is asymptotic to $D\ell_N$, since its mean is bounded. For each fixed $\delta>0$, its squared expectation on the band between $\delta B_N$ and $B_N$ is bounded by $B_N^2\Pr(X_{t_N}>\delta B_N)=O_\delta(1)$. This establishes Lindeberg after centering, because the bounded mean is negligible relative to $B_N$. The first claim follows by the triangular-array central limit theorem and the deletion comparison.
+
+For the sample variance, the tail bound gives
+$\mathbb E\min(X_t^4,B_N^4)=O(B_N^2)$ uniformly. The empirical mean of the deleted squares, divided by $D\ell_N$, therefore has variance $O(1/\ell_N)$ and expectation tending to one. With probability tending to one this equals the original empirical second moment, and $\bar X_N^2/(D\ell_N)\to0$ in probability by the first limit and bounded centering. This proves the variance and studentized limits. Finally apply \eqref{eq:mean} to the deterministic center difference.
+\end{proof}
+
+In particular, if $\log(1/t_N)/\log N\to\alpha>1$, then $s_N^2/\operatorname{Var}(X_{t_N})\to 1/\alpha$ in probability (with value zero for $\alpha=\infty$). The estimated sample scale still gives the correct central limit theorem in this regime. The population variance counts rare values that typically do not occur in the row.
+
+\begin{theorem}\label{thm:optimal}
+Among the simple ridge estimators $\bar X_N$ of $\mu_0$, any global mean-square minimizer $t_N^*>0$ exists for all sufficiently large $N$ and satisfies
+\[
+ Nt_N^*\longrightarrow \frac{D}{4H^2},\qquad
+ \min_{t>0}\mathbb E[(\bar X_N-\mu_0)^2]\sim\frac{D\log N}{N}.
+\]
+\end{theorem}
+\begin{proof}
+The risk is $V(t)/N+(\mu_t-\mu_0)^2$, where $V(t)=\operatorname{Var}(X_t)$. It diverges as $t\downarrow0$ for a fixed $N$, and trial $t=1/N$ gives risk tending to zero. The mean is a positive scalar multiple of the unweighted mean by orthogonal or unitary invariance. That unweighted mean is strictly decreasing in this nondegenerate model: the trace--inverse trace inequality is strict in dimension two at unequal eigenvalues and for every positive matrix in dimension above two. Hence the squared bias has a positive lower bound away from zero. These facts and continuity give an interior minimizer for sufficiently large $N$ and imply that every sequence of minimizers tends to zero. Stationarity, Lemma~\ref{lem:moments}, and \eqref{eq:mean} give
+\[
+ 0=-\frac{D}{Nt_N^*}(1+o(1))+4H^2(1+o(1)).
+\]
+This proves the optimal ridge limit. Substitution gives the risk asymptotic.
+\end{proof}
+
+\paragraph{Coupling two ridges.}
+For fixed $c>1$ evaluate $X_t$ and $X_{ct}$ on the same $(C,R)$. Then
+\begin{equation}\label{eq:couple}
+ \lim_{t\downarrow0}\mathbb E(X_t-X_{ct})^2
+       =D\left[4\log\frac{1+\sqrt c}{2}-\log c\right].
+\end{equation}
+Indeed rescale the smallest eigenvalue by $x=t z$. After multiplying the squared difference by $t$, the conditional integrand tends to
+$M_C^2/p(y)$ times $(1/\sqrt{z+1}-1/\sqrt{z+c})^2$. The bound after rescaling is $C\min(1,z^{-3})/p(y)$: for small $z$ bound each ratio by $C/\sqrt{t p(y)}$, and for large $z$ integrate its derivative in the ridge, bounded by $C/(\sqrt{p(y)}x^{3/2})$. The remaining Jacobi factors after cross domination are integrable as in Lemma~\ref{lem:moments}; $x>1/2$ contributes $O(t^2)$. The scalar integral over $z\ge0$ evaluates to the bracket in \eqref{eq:couple} by elementary integration. Thus for $2X_t-X_{4t}$ the centered correction $X_t-X_{4t}$ does not change the leading fluctuation scale in Theorem~\ref{thm:clt}. Its mean cancels the square-root bias in \eqref{eq:mean}; the remaining bias is $o(\sqrt t)$.
+
+
+In fact there is a finite constant $J$ such that
+\begin{equation}\label{eq:secondmean}
+ \mu_t=\mu_0-2H\sqrt t+Jt+o(t).
+\end{equation}
+To see this, the smallest-eigenvalue contribution to the mean derivative on $x\le1/2$ can be written as $\int_0^{1/2}(x+t)^{-3/2}B(x,t)\,dx$ with $B(0,0)=-H/2$. For any $1/2<\alpha<\min(1,2\gamma+1/2)$ one has $|B(x,t)-B(0,0)|\le C(x+t)^\alpha$. Indeed before integrating over $y,C,O$, the rescaled derivative has endpoint
+$-(M_C/2)\prod_i y_i^{2\gamma-1/2}$ times the remaining Jacobi factors. Compare each factor by telescoping: the cross factor $(1-x/y_i)^{2\gamma}$ and the denominator factor $(1+t/y_i)^{-1/2}$ differ from one by at most $C((x+t)/y_i)^\alpha$ for $x\le y_i$. The discarded region $y_i<x$ is bounded by the same power, while a derivative on the other eigenvalue carries the suppressing factor $(x+t)/(y_i+t)$. Changes in the numerator, unit factors and $(1-x)^{b-1}$ cost $O(x+t)$. Each bound reduces at most one $y$ exponent from $2\gamma-1/2$ by $\alpha$, so it is integrable. Subtracting the endpoint leaves an integrable majorant $C x^{\alpha-3/2}$. The endpoint kernel contributes $-H/\sqrt t+H/\sqrt{1/2+t}$. The part $x>1/2$ is continuous at zero, so $\mu'_t+H/\sqrt t$ has a finite limit $J$. Integrating proves \eqref{eq:secondmean}.
+
+It follows that $\mathbb E[2X_t-X_{4t}]-\mu_0=-2Jt+o(t)$. In particular the coupled estimator at $t=N^{-1/2}$ is centered at $\mu_0$ on the asymptotic fluctuation scale and, with normalization $\sqrt{N/\log N}$, has limiting variance $D/2$. The unregularized sample mean has limiting variance $D$ under the same normalization.
+

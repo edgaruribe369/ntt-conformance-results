@@ -1,0 +1,37 @@
+\section{Worked cases}
+\paragraph{An exact scalar benchmark.}
+Take a real rank-three projector in dimension four compressed onto a two-plane with $C=I$. The eigenvalues are $(1,x)$ with $x$ uniform on $[0,1]$. Direct integration of $X_t=\sqrt{(x+t)/(1+t)}+\sqrt{(1+t)/(x+t)}$ gives
+\begin{align*}
+ \mu_t&=\tfrac83(1+t)-2\sqrt{t(1+t)}
+                         -\tfrac23 t^{3/2}/\sqrt{1+t},\\
+ \mathbb E X_t^2 &= 2+\frac{t+1/2}{1+t}+(1+t)\log\frac{1+t}{t}.
+\end{align*}
+Here $D=H=1$, $\mu_0=8/3$ and $V(t)=\log(1/t)-83/18+o(1)$. At ridge $t=c/N$ the risk is
+\[
+ \frac{\log N-\log c-83/18+4c+o(1)}{N}.
+\]
+Its minimizing ridge is asymptotic to $1/(4N)$. For an exact truncation check, if $B>2$, set $q_B=2/(B+\sqrt{B^2-4})$. The truncated second moment is the integral of $z/(1+t)+2+(1+t)/z$ from $\max(t,(1+t)q_B^2)$ to $1+t$, and is zero if the lower limit exceeds the upper one. The supplied tests use these expressions to check both logarithmic scales and the risk derivative.
+
+With the same uniform draw at both ridges, $2X_t-X_{4t}$ has bias $-(16/3)t+O(t^{3/2})$ and the difference of the two ridged values has limiting second moment $4\log 3-6\log 2$. Choosing $t=N^{-1/2}$ halves the asymptotic variance factor and leaves the true mean as a valid center. These are sampling properties of the mathematical model.
+
+\paragraph{The marked Pauli coefficient.}
+For the real two-plane Pauli case at ambient dimension nine and rank three, independently redraw the Haar projector and the angular mark. With $\theta$ uniform on $[0,\pi/2]$, take $u=\cos^2\theta$ and
+\[
+ C=\sqrt{1+u}\diag(c_V,c_E),\qquad
+ c_V=(4-u)/(1+u),\quad c_E=(4+2u)/(1+u).
+\]
+Then the sampled weight-dependent coefficient is $K_0(\pi/2)\bar X_N$, where $K_0=3/(32\sqrt{2\pi})$. This samples a projector and a crossing mark per observation, under the collective Gaussian model \cite{boundary,ridge}. A full angular integral evaluated separately for each fixed projector is a different random variable.
+
+For the unweighted two-plane trace in this case, the tail and half-bias factors are $D_0=8/3$ and $H_0=315\pi/256$, respectively, by the beta and Selberg formulas. For completeness the normalized two-eigenvalue ordered density at rank three is $(105/2)(1-x)^{3/2}(1-y)^{3/2}(y-x)$ on $0<x<y<1$. At the small-eigenvalue endpoint in dimension two, $M_C=y v^TCv$ with $v$ uniform on the circle. The circle fourth moment gives
+\[
+ \mathbb E_v(v^TCv)^2=\frac{(\tr C)^2+2\tr(C^2)}8
+              =\frac{128+32u+11u^2}{8(1+u)} .
+\]
+With $\mathbb E u=1/2$ and $\mathbb E(1+u)^{-1}=1/\sqrt2$, averaging gives
+\[
+ D=\frac{53+107\sqrt2}{6},\qquad
+ H=\frac{315}{256} I_0,\qquad
+ I_0=\int_0^{\pi/2}\frac{8+\cos^2\theta}{\sqrt{1+\cos^2\theta}}\,d\theta .
+\]
+Thus the simple sample mean uses an optimal ridge asymptotic to $D/(4H^2N)$, and both its normalized sampling error and its unregularized centering bias can be calibrated by explicit constants. The angle-average constant is checked separately by deterministic quadrature.
+
