@@ -1,0 +1,46 @@
+\section{Proof of the intersection formula}
+\paragraph{Global bounds from the numerator.}
+At an invertible draw the pointwise omitted trace of the best zero-slack completion is \cite{singular}
+\begin{equation}\label{eq:schur}
+ d_0=\tfrac12\tr(L^T|K|^{-1}L)+\tfrac12\|M+L^TK^{-1}L\|_*.
+\end{equation}
+Here $|K|$ is the positive square root of $-K^2$. The first term is the Schur contribution; the second is the optimum for the residual omitted skew form. Both terms together are bounded by a constant times $\|M\|_*+\|L\|_{\rm F}\|K^{-1}L\|_{\rm F}$. For the first term use Cauchy--Schwarz and $\||K|^{-1}L\|_{\rm F}=\|K^{-1}L\|_{\rm F}$. For the second use the nuclear norm product bound. Testing this completion bounds $f_\rho\le\rho d_0$. The triangle inequality also gives $f_\rho\le C\sqrt\rho(\|L\|_*+\|M\|_*)$ for $0<\rho<1$.
+
+For a numerator monomial let $J$ be the set of $x$ variables it misses. The monomial remains on $V_J$, so $|J|\le q$. Dividing by $\Pf K$ and absorbing the polynomial remainders into $P_0(x,y)=C(1+\|(x,y)\|)^a$ gives
+\begin{equation}\label{eq:cap}
+ 0\le f_\rho\le P_0(x,y)
+          \min\left(\sqrt\rho,\rho\left[1+\sum_J\prod_{j\in J}|x_j|^{-1}\right]\right).
+\end{equation}
+For $q=0$ this has finite zero-slack completion cost $\mathbb E d_0$. It includes $N\equiv0$ since then $L=0$ almost surely. In this case $K^{-1}L$ is constant: a homogeneous degree-$p$ numerator polynomial divisible by the degree-$p$ Pfaffian has constant quotient. The exact finite limit of $D_*(\epsilon)$ as $\epsilon\downarrow0$ is $\mathbb E d_0$. Indeed, for each draw $f_\rho/\rho$ increases to $d_0$ as $\rho$ decreases. To see the limit, a positive-weight optimizer has omitted trace at most $d_0$ and scored slack at most $\rho d_0$, so a subsequence converges to a feasible zero-slack completion of no greater omitted trace than the limiting quotient. Monotone convergence gives $\Delta(\rho)/\rho\to\mathbb E d_0$. The support inequality $D_*(\epsilon)\ge(\Delta(\rho)-\epsilon)/\rho$ at $\rho=\sqrt\epsilon$, and the exact finite completion as upper bound, give the limit.
+
+For $q>0$, multiply \eqref{eq:cap} by the joint density. The polynomial bound times a nonsingular Gaussian density is bounded by a constant times $e^{-c\|(x,y)\|^2}$ for $c>0$, a product envelope in these coordinates. Also $\min(c_0,\sum a_j)\le\sum\min(c_0,a_j)$ for nonnegative $a_j$. Under this envelope a capped inverse product on $k$ coordinates has integral $O(\rho(1+\log(1/\rho))^k)$. To verify it, split off coordinates with absolute value above one, discard their factors from the denominator, and on every remaining unit cube set $u_i=-\log |x_i|$. The inverse-product part up to $\sum u_i=\frac12\log(1/\rho)$ integrates over a simplex. The capped part beyond it has density bounded by a constant times $\sqrt\rho e^{-\sum u_i}$ and is bounded by the same order.
+
+\paragraph{Local limit at a rank-two kernel.}
+Near a fixed point of $V_I$ with rank $2p-2$, use the two smallest scored singular values as a skew plane, and let $s$ be their common frequency and $L_s$ the projected cross block. In any limit towards the point with $s/\sqrt\rho\to\infty$,
+\begin{equation}\label{eq:soft}
+ \frac{s f_\rho}{\rho}\longrightarrow\frac{b_I^2}{2}.
+\end{equation}
+For the lower bound pinch to the hard scored block and the combined soft plane and omitted coordinates. Remove $\rho M$ in the latter with nuclear norm error $O(\rho)$. Its half trace norm is $\sqrt{s^2+\rho\|L_s\|_*^2}$: the squared-frequency sum is $s^2+\rho(\lambda_1^2+\lambda_2^2)$ and the product of its two possible positive frequencies is $\rho\lambda_1\lambda_2$, where $\lambda_i$ are the two cross singular values, with zero included if necessary. This uses the four-dimensional Pfaffian after restricting to the range of the cross block. For the upper bound use \eqref{eq:schur}. The hard contributions stay bounded. If $J_s$ is the skew rotation of the soft plane, its contribution is at most
+\[
+ \frac{\|L_s\|_{\rm F}^2+\|L_s^T J_sL_s\|_*}{2s}+O(1)
+ =\frac{\|L_s\|_*^2}{2s}+O(1),
+\]
+using $\|L_s^T J_sL_s\|_*=2\lambda_1\lambda_2$. The two bounds give \eqref{eq:soft}; this is the single-plane estimate used in \cite{powers}.
+
+\paragraph{Separate the contributing intersections.}
+Fix $0<\delta<1$ and let $S$ index the coordinates with $|x_i|<\delta$. Write $T=\log(1/\rho)$. If $|S|<q$, all denominators outside $S$ are bounded, and the product estimate gives $O_\delta(\rho(1+T)^{q-1})$. The same holds for $|S|=q$ with $N|_{V_S}=0$: no numerator monomial can miss every variable in $S$. For $|S|>q$, for each capped term indexed by $J$ in \eqref{eq:cap} some $k\notin J$ has $|x_k|<\delta$. Integrating that coordinate against the product envelope gives an additional factor $O(\delta)$. A finite union bound shows the total over such cells is $O(\delta\rho(1+T)^q)$ with constant independent of $\delta$.
+
+For a remaining cell $S=I\in\mathcal I_q$, use $x_i=\pm e^{-T u_i}$ for $i\in I$, with $u_i>\log(1/\delta)/T$. The Jacobian is $T^q\prod_{i\in I}|x_i|$. Almost every fixed remaining coordinate $z$ with the outside factors bounded away from zero has rank $2p-2$ and nonzero soft coupling on $V_I$. For $u_i>0$ and $\sum u_i<1/2$, the relation
+\[
+ s\sim \frac{|\kappa\prod_{j\notin I} x_j|\prod_{i\in I}|x_i|}{H_I}
+\]
+gives $s/\sqrt\rho\to\infty$. Then \eqref{eq:soft} gives the limiting integrand after division by $\rho T^q$ as
+\[
+ \frac{\phi(0_I,z)H_I(z)b_I(z)^2}{2|\kappa\prod_{j\notin I}x_j|}.
+\] For $\sum u_i>1/2$ the triangle inequality gives zero in the limit. For fixed $\delta$ the product envelope and \eqref{eq:cap} dominate the normalized integrand by
+\[
+ C_\delta e^{-c\|z\|^2}\min\left(1,e^{-(\sum_i u_i-1/2)}\right)
+\]
+for $T\ge1$. This bound is integrable. The simplex volume is $2^{-q}/q!$ and the signs supply $2^q$. Thus the cell contributes exactly \eqref{eq:coef} in the limit with integration restricted to $|x_j|\ge\delta$ for $j\notin I$.
+
+The integrand is integrable without the restriction. On $V_I$, every numerator entry is divisible by each outside $x_j$, since the next intersection has zero numerator by maximality. Also $\|N|_{V_I}\|_*=H_I b_I$ almost everywhere. Hence $H_I b_I^2/\prod_{j\notin I}|x_j|$ grows at most polynomially, by $b_I\le\|L\|_*$ and the polynomial quotient. The integrals are positive for active intersections. Let $\delta\downarrow0$ and use the uniform $O(\delta)$ error. This proves the coefficient formula for $\Delta$. For $D_*(\epsilon)$, use the support lower bound at $\rho=\epsilon$ and the positive-weight optimizer at $\rho=\epsilon/(\log(1/\epsilon))^{q+1}$. Its scored slack is at most $\Delta(\rho)=o(\epsilon)$ and its omitted trace at most $\Delta(\rho)/\rho$. This proves Theorem~\ref{thm:faces}.

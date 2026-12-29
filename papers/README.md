@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Fisher Penalties at Intersecting Pfaffian Zeros](../product-pfaffian-fisher/paper/Product-Pfaffian-Fisher.pdf) · 28 December 2026 · [Source and tests](../product-pfaffian-fisher/) · [BibTeX](cite/Product-Pfaffian-Fisher.bib) · [RIS](cite/Product-Pfaffian-Fisher.ris)
 - [Singular Fisher Tradeoffs for Four and Six Quantum Scores](../low-rank-fisher-tradeoffs/paper/Low-Rank-Fisher-Tradeoffs.pdf) · 28 December 2026 · [Source and tests](../low-rank-fisher-tradeoffs/) · [BibTeX](cite/Low-Rank-Fisher-Tradeoffs.bib) · [RIS](cite/Low-Rank-Fisher-Tradeoffs.ris)
 - [Power-Logarithm Laws for Singular Fisher Tradeoffs](../fisher-tradeoff-rate-laws/paper/Fisher-Tradeoff-Rate-Laws.pdf) · 28 December 2026 · [Source and tests](../fisher-tradeoff-rate-laws/) · [BibTeX](cite/Fisher-Tradeoff-Rate-Laws.bib) · [RIS](cite/Fisher-Tradeoff-Rate-Laws.ris)
 - [Logarithmic Powers in Collective Quantum Tomography](../logarithmic-fisher-penalties/paper/Logarithmic-Fisher-Penalties.pdf) · 28 December 2026 · [Source and tests](../logarithmic-fisher-penalties/) · [BibTeX](cite/Logarithmic-Fisher-Penalties.bib) · [RIS](cite/Logarithmic-Fisher-Penalties.ris)
