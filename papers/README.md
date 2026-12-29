@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Eight Retained Pauli Scores in Two-Qubit Tomography](../eight-two-qubit-fisher/paper/Eight-Two-Qubit-Fisher.pdf) · 28 December 2026 · [Source and tests](../eight-two-qubit-fisher/) · [BibTeX](cite/Eight-Two-Qubit-Fisher.bib) · [RIS](cite/Eight-Two-Qubit-Fisher.ris)
 - [Classifying Fisher Loss for Six Pauli Scores on Two Qubits](../two-qubit-pauli-fisher/paper/Two-Qubit-Pauli-Fisher.pdf) · 28 December 2026 · [Source and tests](../two-qubit-pauli-fisher/) · [BibTeX](cite/Two-Qubit-Pauli-Fisher.bib) · [RIS](cite/Two-Qubit-Pauli-Fisher.ris)
 - [Fisher Penalties at Intersecting Pfaffian Zeros](../product-pfaffian-fisher/paper/Product-Pfaffian-Fisher.pdf) · 28 December 2026 · [Source and tests](../product-pfaffian-fisher/) · [BibTeX](cite/Product-Pfaffian-Fisher.bib) · [RIS](cite/Product-Pfaffian-Fisher.ris)
 - [Singular Fisher Tradeoffs for Four and Six Quantum Scores](../low-rank-fisher-tradeoffs/paper/Low-Rank-Fisher-Tradeoffs.pdf) · 28 December 2026 · [Source and tests](../low-rank-fisher-tradeoffs/) · [BibTeX](cite/Low-Rank-Fisher-Tradeoffs.bib) · [RIS](cite/Low-Rank-Fisher-Tradeoffs.ris)
