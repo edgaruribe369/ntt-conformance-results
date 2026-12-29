@@ -1,0 +1,50 @@
+\section{Pauli paths with a fixed null plane}\label{sec:pauli}
+Use the normalized bracket $[P,Q]/(2i)$ and a standard Gaussian for each nonidentity Pauli tensor. The bracket of anticommuting tensors is a signed Pauli tensor with the sum of the binary labels, whereas commuting tensors give zero \cite{dehaene}. The bracket convention $[P,Q]/i$ multiplies all coefficients in this section by two.
+
+Retain the path of scores $P_1=X_1$, $P_{2j}=Z_j$ for $1\le j\le p$, and $P_{2j-1}=X_{j-1}X_j$ for $2\le j\le p$, on $n\ge p\ge2$ qubits. Only neighbors anticommute. Internal skew entries along the path are independent standard Gaussians up to sign, since the associated Pauli labels are distinct. Thus $\Pf K$ is, up to sign, the product of the $p$ odd-edge coordinates. At their joint zero, the two endpoints span the null plane and $H$ is the product of the $p-1$ absolute even-edge coordinates. Put $c_p=(2\pi)^{-p/2}/(2p!)$ and $h=(2/\pi)^{(p-1)/2}=\mathbb E H$. The leading coefficient is $c_p\mathbb E[H(\tr(T_R S)+2\sqrt{\det S})]$. The omitted examples below have nonzero cross coupling on this intersection, hence $q=p$.
+
+\paragraph{An asymmetric two-qubit example.}
+For $p=n=2$, choose the two omitted scores $Z_1Z_2$ and $Y_1X_2$. On the endpoint plane $U=(e_1,e_4)$ the cross rows have the law
+\[
+ X=\begin{pmatrix} a&b\\0&d \end{pmatrix},
+\]
+with $a,b,d$ independent standard Gaussians independent of the hard even edge. Their Pauli labels are $Y_1Z_2$, $Z_1X_2$ and $Y_1Y_2$, respectively. Set $\eta=\sqrt{2/\pi}$. The moments are $\mathbb E[HS]=\eta\diag(2,1)$ and $\mathbb E[H\sqrt{\det S}]=\eta^3$. Thus identity has coefficient $(3\eta+2\eta^3)/(8\pi)$. The optimal coefficient $(2\sqrt2\,\eta+2\eta^3)/(8\pi)$ is attained by $W=\diag(1/2,1,1,1)$. It is about $4.0\%$ smaller. If only $Z_1Z_2$ is omitted, then $\mathbb E[HS]=\eta\diag(1,0)$ and the coefficient for diagonal $W$ is $(\eta/(8\pi))\sqrt{W_{11}/W_{44}}$. Choosing $W_{11}/W_{44}=k$ or $1/k$ attains both general condition-number multipliers. These are selected-score models with all ambient Gaussian directions present.
+
+\paragraph{The full Pauli complement.}
+Now omit every other nonidentity Pauli score. Put $N=4^{n-1}$, and let $\mathbb E_H$ denote expectation tilted by $H/h$ on the joint odd-edge zero. Each endpoint anticommutes with $2N$ Pauli scores. Exactly one is retained, so each row has $2N-1$ nonzero Gaussian entries with distinct labels. The only odd-edge coordinate that can appear in that row corresponds to its retained neighbor, already excluded. Exactly one even-edge coordinate appears. Under the tilt its squared Gaussian changes from $\chi_1^2$ to $\chi_2^2$, by multiplication of the Gaussian density by the absolute coordinate. At a shared column the two Gaussian coordinates have distinct labels and their product has expectation zero because the tilt is coordinatewise even. Consequently $\mathbb E_H S=2N I_2$. Writing $e_N=\mathbb E_H\sqrt{\det S}$ for the chosen path, the coefficient is
+\begin{equation}\label{eq:path}
+ A(W)=c_p h\left[2N\tr(T_R)+2e_N\right].
+\end{equation}
+The minimizers are exactly the weights with scalar endpoint compression of $W^{-1}$. The penalty is quadratic to first order in log anisotropy. In fact, if $t=\log\operatorname{cond}(R)$, then
+\[
+ \frac{A(W)}{A(I)}-1=\frac{2N}{2N+e_N}\left(\cosh(t/2)-1\right).
+\]
+Only the compressed weight matters, even when the weight mixes endpoint and interior coordinates.
+
+\begin{theorem}\label{thm:path}
+For $n\ge p\ge3$, under $\mathbb E_H$, the Gram matrix in \eqref{eq:path} has law
+\[
+ S=\begin{pmatrix} D_1+G_++G_-&G_+-G_-\\ G_+-G_-&D_2+G_++G_-\end{pmatrix},
+\]
+up to an irrelevant sign of the off-diagonal entry. The variables are mutually independent, with $D_i\sim\chi^2_N$ and $G_\pm\sim\chi^2_{N/2}$. In particular $e_N=2N-3/4+O(N^{-1})$ as $N\to\infty$, uniformly in the permitted path lengths. The ratio in \eqref{eq:path} therefore tends to $(\tr T_R+2)/4$ for fixed compressed anisotropy.
+\end{theorem}
+\begin{proof}
+The endpoints commute and have linearly independent binary labels. The two commutation tests are independent linear functionals in the binary symplectic space. Each of the four possible anticommutation patterns has $N$ labels, counting the identity only in the pattern that commutes with both. A row-exclusive pattern loses its retained neighbor and has $N-1$ cross coordinates. Adding the endpoint label permutes each pattern because the endpoints commute. For $p\ge3$, the first and last even-edge noise coordinates lie in their respective exclusive patterns, and all other even-edge coordinates commute with both endpoints. Each exclusive norm therefore sums $N-2$ ordinary squared Gaussians and one tilted square, giving independent $\chi^2_N$ variables.
+
+On the common anticommuting pattern the two bracket maps are orthogonal real skew operators squaring to $-I$. They commute because the endpoints commute. Their product is a symmetric involution whose trace vanishes, since on labels it translates by the sum of the two distinct endpoint labels, which has no fixed point. Each eigenspace has dimension $N/2$. The common noise is an independent standard Gaussian vector on this pattern. Its components in the two eigenspaces give squared norms $G_+$ and $G_-$. The two common row norms agree and their inner product is the difference of these squares, up to sign.
+
+For the expansion, set $V=(D_1+D_2)/2+G_++G_-$, $Q=((D_1-D_2)/2)^2+(G_+-G_-)^2$, so that $\sqrt{\det S}=\sqrt{V^2-Q}$. The chi-square moments give $\mathbb E_H V=2N$, $\mathbb E_H Q=3N$ and $\mathbb E_H[Q(V-2N)]=10N$. For the last identity, the third centered moment of $\chi^2_m$ is $8m$; independence eliminates all mixed terms with an unpaired centered factor. The fourth centered moment $12m^2+48m$ gives $\mathbb E_H Q^2=O(N^2)$ and $\mathbb E_H(V-2N)^4=O(N^2)$. On $V\ge N$,
+\[
+ V-\sqrt{V^2-Q}=\frac{Q}{2V}+O(Q^2/V^3),\qquad
+ \frac1V=\frac1{2N}-\frac{V-2N}{4N^2}
+                    +\frac{(V-2N)^2}{4N^2 V}.
+\]
+The first bound follows by rationalizing and using $0\le Q\le V^2$. Cauchy--Schwarz bounds the expectation of the last remainder after multiplication by $Q$ by $O(N^{-1})$. The event $V<N$ implies $D_1+D_2+G_++G_-<2N$ for a $\chi^2_{3N}$ variable, which has exponentially small probability by its moment generating function. Its contribution to these polynomial moments and to $V-\sqrt{V^2-Q}\le V$ is exponentially small by Cauchy--Schwarz. The expected gap is therefore $\mathbb E_H Q/(4N)+O(N^{-1})=3/4+O(N^{-1})$.
+\end{proof}
+
+The exact baseline integral is over a compact simplex. Divide $(D_1,D_2,G_+,G_-)$ by their sum to obtain $(u,v,x,y)$, independent of the sum and distributed as $\operatorname{Dirichlet}(N/2,N/2,N/4,N/4)$ by the independent gamma densities. Then
+\[
+ e_N=3N\,\mathbb E\sqrt{uv+(u+v)(x+y)+4xy}.
+\]
+For $p=n=3$, deterministic quadrature gives $e_N=31.2731276556$, $A(I)=0.4262637219$, and $A(W)=0.4801587940$ when the endpoint compression has eigenvalues $1,4$. This is an increase of about $12.64\%$. The tests compare the transport law with direct skew singular values for dense weights, check the binary-label calculations, and recompute the integral at multiple quadrature orders.
+

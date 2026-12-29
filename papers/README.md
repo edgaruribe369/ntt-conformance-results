@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Optimal Retained Weights at Fisher Crossings](../weighted-fisher-crossings/paper/Fisher-Crossing-Weights.pdf) · 29 December 2026 · [Source and tests](../weighted-fisher-crossings/) · [BibTeX](cite/Fisher-Crossing-Weights.bib) · [RIS](cite/Fisher-Crossing-Weights.ris)
 - [Completing the Two-Qubit Pauli Fisher Classification](../ten-two-qubit-fisher/paper/Ten-Two-Qubit-Fisher.pdf) · 28 December 2026 · [Source and tests](../ten-two-qubit-fisher/) · [BibTeX](cite/Ten-Two-Qubit-Fisher.bib) · [RIS](cite/Ten-Two-Qubit-Fisher.ris)
 - [Eight Retained Pauli Scores in Two-Qubit Tomography](../eight-two-qubit-fisher/paper/Eight-Two-Qubit-Fisher.pdf) · 28 December 2026 · [Source and tests](../eight-two-qubit-fisher/) · [BibTeX](cite/Eight-Two-Qubit-Fisher.bib) · [RIS](cite/Eight-Two-Qubit-Fisher.ris)
 - [Classifying Fisher Loss for Six Pauli Scores on Two Qubits](../two-qubit-pauli-fisher/paper/Two-Qubit-Pauli-Fisher.pdf) · 28 December 2026 · [Source and tests](../two-qubit-pauli-fisher/) · [BibTeX](cite/Two-Qubit-Pauli-Fisher.bib) · [RIS](cite/Two-Qubit-Pauli-Fisher.ris)
