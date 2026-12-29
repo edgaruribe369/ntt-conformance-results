@@ -1,0 +1,100 @@
+\section{Finite orbits and conditional quintic bounds}
+Use hexadecimal labels for Pauli tensors with local base-four digits $0,1,2,3$ denoting $I,X,Y,Z$. Signed multiplication follows the binary symplectic commutation rule \cite{dehaene}. A Clifford unitary realizes the symplectic action up to signs, and Gaussian unitary invariance transports the support with the weight. The fifteen nonzero labels also identify with the edges of $K_6$ through the two-point subsets in the even-weight subspace of $\mathbb F_2^6$ modulo the all-ones vector \cite{payne,havel}. Permutations of the six vertices give the full group of order $720$. Ten retained edges thus correspond to unlabeled five-edge complements on six vertices, an established finite graph count \cite{graphcounts}.
+
+The exact verifier enumerates the group via all symplectic frames, takes the lexicographic minimum of each orbit, and expands the signed Pfaffian by pairing the least remaining label with each other label in turn. The independent check constructs the Hermitian tensors by their exact actions on computational-basis vectors and obtains the graph orbits directly from vertex permutations. All calculations use integer arithmetic. Table~\ref{tab:orbits} lists the orbit representatives and the analytic certificate for each.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrll}
+\toprule
+Representative & Orbit size & Certificate & Pairs $(a;b)$ when used\\
+\midrule
+\texttt{123456789a}&360&Gaussian minor&$9a;15$\\
+\texttt{123456789c}&360&Gaussian minor&$89;ef$\\
+\texttt{12345678de}&120&Rotation&--\\
+\texttt{12345689ac}&90&Gaussian minor&$12;48$\\
+\texttt{12345689ad}&360&Gaussian minor&$12;48$\\
+\texttt{12345689af}&60&Curved crossing&--\\
+\texttt{12345689bc}&360&Gaussian minor&$16;8f$\\
+\texttt{12345689bd}&72&Gaussian minor&$16;48$\\
+\texttt{12345689be}&360&Gaussian minor&$19;5e$\\
+\texttt{12345689de}&360&Gaussian minor&$12;4b$\\
+\texttt{12345689ef}&180&Gaussian minor&$2f;1a$\\
+\texttt{1234568bcf}&45&Gaussian minor&$12;8b$\\
+\texttt{1234568def}&180&Repeated eigenvalues&$9a;8f$\\
+\texttt{1234569ade}&90&Gaussian minor&$15;9d$\\
+\texttt{12349abdef}&6&Kernel&--\\
+\bottomrule
+\end{tabular}
+\caption{Fifteen ten-score orbits. A pair such as $9a$ denotes coordinates $g_9,g_a$.}
+\label{tab:orbits}
+\end{table}
+
+The Schur completion and triangle inequality bound $0\le f_\rho\le P_0(g)\min(\sqrt\rho,\rho/|\Pf K|)$ almost surely on the invertible branch, with $P_0$ of polynomial growth \cite{powers,ratelaws}. Its integral can be bounded after a fixed isotropic Gaussian variance dilation that absorbs $P_0$. A linear Pfaffian small-ball bound gives $\Delta(\rho)=O(\rho\log(1/\rho))$ by splitting the inverse moment at $\sqrt\rho$. The general compact-commutator lower bound and exact rate theorem then give $D_*(\epsilon)\sim C\log(1/\epsilon)$ \cite{powers,ratelaws}. Multiplying a homogeneous polynomial by a scale or dilating the full isotropic Gaussian law preserves the order of its small-ball bound.
+
+\paragraph{Conditional estimate.}
+Let $P=\Pf K$ be jointly affine in the free pair $a$, with coefficient vector $Tb+c$ jointly affine in a disjoint free pair $b$. The intercept of $P$ as a function of $a$ is arbitrary in $b$. Conditional on all other draws, Gaussian integration in $a$ gives a small-ball constant at most $C\|Tb+c\|^{-1}$. When $T$ is invertible, singular axes and the geometric mean bound give
+\[
+ \mathbb E_b\|Tb+c\|^{-1}\le C|\det T|^{-1/2}.
+\]
+In fact the inverse norm is at most the product of inverse half powers of its two component magnitudes, and the shifted one-dimensional Gaussian inverse half moment is bounded uniformly after rescaling by the standard deviation. This last bound follows by splitting the density integral at distance one from the singularity. Thus it suffices to show integrability of $|\det T|^{-1/2}$.
+
+\paragraph{Independent scalars, radii and lines.}
+In the following determinant expressions abbreviate $g_j$ by $[j]$, and use $x_j=g_j$ in prose. The determinants are stated up to sign; the symbolic certificates check each polynomial coefficient and the required affineness.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Representative & $\det T$ up to sign\\
+\midrule
+\texttt{123456789a}&$([c]-[d])([c]+[d])[b][c]([3]-[7])([3]+[7])$\\
+\texttt{12345689ac}&$[3][c]([7]^2+[b]^2)([d]^2+[e]^2)$\\
+\texttt{12345689ad}&$[3][c]([7]^2+[b]^2)([c]-[e])([c]+[e])$\\
+\texttt{12345689be}&$([c]-[d])([c]+[d])[c][f]([a]-[f])([a]+[f])$\\
+\texttt{12345689ef}&$([7]^2+[c]^2)[b][d]([3]^2+[e]^2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Independent scalar inverse half moments and inverse two-dimensional radii are finite. Each common Gaussian plane in this table has at most three distinct linear factors. In polar coordinates the angular inverse half power of each line is integrable, and the total radial inverse degree is at most $3/2<2$. This proves all five claims.
+
+\paragraph{Two conditional determinant factors.}
+For \texttt{12345689bc}, the factors are $(x_3x_cx_e-x_7x_bx_d)$ and $(x_2x_4x_7-x_5x_ax_e)$. Condition on $(x_7,x_e)$. The factors are independent conditional sums of Gaussian products. Condition on one variable in the product with larger scalar coefficient and use the shifted inverse-half estimate twice to bound the conditional product moment by $C\max(|x_7|,|x_e|)^{-1}$, integrable in two dimensions. For \texttt{12345689bd}, the factors are $(x_3x_ex_f+x_7x_9x_c)$ and $(x_2x_7x_c-x_ax_dx_e)$. Condition on $(x_e,x_7,x_c)$ to bound the conditional product moment by $C\max(|x_e|,|x_7x_c|)^{-1}$. The two terms of that maximum are independent. A product of two independent scalar Gaussians has small-ball $O(t(1+\log(1/t)))$, by splitting the first absolute value at $t$ and integrating the conditional Gaussian bound. Therefore the maximum has sublevel probability $O(t^2(1+\log(1/t)))$ and its inverse is integrable.
+
+For \texttt{12345689de}, the factors are
+\[
+ x_3x_cx_f-x_7x_ax_d,qquad
+ x_3^2x_c-x_3x_5x_a+x_3x_6x_9-x_8^2x_c+x_8x_9x_d+x_8x_ax_e .
+\]
+Condition on all coordinates except $(x_f,x_7,x_5,x_e)$. The factors are conditionally independent Gaussian variables. The product of their inverse half moments is bounded by
+\[
+ C((x_3x_c)^2+(x_ax_d)^2)^{-1/4}
+       |x_a|^{-1/2}(x_3^2+x_8^2)^{-1/4}
+ \le C'|x_3x_a|^{-3/4}|x_cx_d|^{-1/4},
+\]
+which is integrable.
+
+\paragraph{Determinant and dot-product conditioning.}
+For \texttt{123456789c}, put $U=\left(\begin{smallmatrix}x_2&-x_6\\-x_3&x_7\end{smallmatrix}\right)$. The determinant factorization is
+\[
+ (\det U)x_d\bigl[(x_1x_2-x_5x_6)x_b+(-x_1x_3+x_5x_7)x_a\bigr].
+\]
+Condition on $U,(x_1,x_5)$ and integrate $(x_b,x_a)$ to bound the last inverse half moment by $C\|U(x_1,x_5)^T\|^{-1/2}$. Integration of $(x_1,x_5)$ along the top singular direction gives $C\|U\|^{-1/2}$. The expectation of $|\det U|^{-1/2}\|U\|^{-1/2}$ is finite by H\"older exponents $3/2,3$, because a standard $2$ by $2$ Gaussian determinant is centered Laplace \cite{nyquist} and the operator norm dominates the Frobenius radius divided by $\sqrt2$. The independent factor $x_d$ has a finite inverse half moment.
+
+For \texttt{1234568bcf}, the factors are
+\[
+ (x_9x_d+x_ax_e)x_7
+ \bigl[x_3(x_4^2-x_7^2)+x_4(x_ax_d-x_9x_e)\bigr].
+\]
+Conditional on $(x_9,x_a)$, its dot and signed determinant with $(x_d,x_e)$ are independent Gaussian coordinates of variance $R^2=x_9^2+x_a^2$. Integrating the dot and then $x_3$ in the last factor leaves a bound $C R^{-1/2}|x_7(x_4^2-x_7^2)|^{-1/2}$. This is integrable by the three-line bound and independence. For \texttt{1234569ade}, the factors are
+\[
+ (x_8x_f-x_bx_c)x_3
+ \bigl[x_4(x_3^2-x_7^2)-x_7(x_8x_b+x_cx_f)\bigr].
+\]
+Conditional on $(x_8,x_c)$ the determinant and dot with $(x_b,x_f)$ are independent Gaussian coordinates of variance $R^2=x_8^2+x_c^2$. Integrate the determinant and $x_4$ to obtain $C R^{-1/2}|x_3(x_3^2-x_7^2)|^{-1/2}$, again integrable.
+
+\paragraph{Repeated eigenvalues.}
+For \texttt{1234568def}, put $c=x_3$, $g=x_7$, $w=(x_e,-x_d)$, $U=(x_1,x_2)$, $V=(x_6,-x_5)$. The exact conditional determinant is, up to sign, $gQ$ with
+\[
+ Q=c\left[(\|U\|^2+\|V\|^2)g^2-(U\cdot w)^2-(V\cdot w)^2\right]
+     +g(c^2+g^2-\|w\|^2)\det(U,V).
+\]
+Rotate $U,V$ together to align with $w$. The resulting quadratic form splits into two $2$ by $2$ blocks, in $(U_\parallel,V_\perp)$ and $(V_\parallel,U_\perp)$. The blocks have the same diagonal pair $c(g^2-\|w\|^2),cg^2$ and opposite off-diagonal signs, so their eigenvalues agree. The larger absolute eigenvalue $\lambda$ has $|\lambda|\ge |c|\|w\|^2/2$ by the diagonal difference. The contribution from its two independent Gaussian directions is $\lambda\chi_2^2$. Its inverse half moment, uniformly in a shift from the other directions, is at most $C|\lambda|^{-1/2}$ by the bounded density of $\chi_2^2$ and a unit-radius split. This leaves the integrable independent product $C|gc|^{-1/2}\|w\|^{-1}$, completing the conditional determinant arguments.
