@@ -1,0 +1,56 @@
+\section{Joint limits for projector sampling}
+
+\paragraph{Fixed planes.}
+For a finite list of distinct $d$-planes sampled with the same projector, the centered sample means, multiplied by $\sqrt{N/\log N}$, converge jointly to a Gaussian with diagonal covariance $\diag(D_U)$, where $\mathbb P(X_U>B)\sim D_U/B^2$. To see this, truncate every component at $B_N=\sqrt{N\log N}$ by replacing larger values with zero. The probability of any replacement is $O(1/\log N)$ and the scaled bias is $O(1/\log N)$. The diagonal truncated second moments are asymptotic to $2D_U\log B_N\sim D_U\log N$. Mixed second moments are uniformly bounded by Theorem~\ref{thm:mixed}. The event that the norm of the centered truncated vector exceeds a fixed positive fraction of $B_N$ is contained in the union of marginal events of that order. Its probability is $O(B_N^{-2})$, and the squared norm is $O(B_N^2)$. This proves Lindeberg after division by $\log N$. Thus the asymptotic Gaussian components are independent even when their observations on a shared projector are dependent.
+
+\paragraph{Random phases per projector.}
+Let the outer random element $T=(\Pi,A)$ have iid copies $T_i$. Given $T_i$, sample $M_N$ conditionally independent phases with values $X_{ij}\ge0$, independently across projectors. Write
+\[
+ \mu=\mathbb E Y,\quad Y=\mathbb E[X_{ij}\mid T_i],\quad
+ \sigma^2=\operatorname{Var}(Y),\quad
+ \widehat\mu_N=\frac1{NM_N}\sum_{i=1}^N\sum_{j=1}^{M_N}X_{ij}.
+\]
+Only the finite second moment of $Y$ and the marginal tail $\mathbb P(X_{ij}>x)\sim D/x^2$ with $D>0$ are needed for the next statement. Both conditions hold for the marked phase experiment above, by the angular-moment bound and the single-frame Jacobi tail averaged over independent axes.
+
+\begin{theorem}\label{thm:nested}
+Let $M_N/\log N\to\rho\in[0,\infty]$. Then
+\[
+ \sqrt{\frac{N}{1+\log N/M_N}}(\widehat\mu_N-\mu)
+ \ \Longrightarrow\
+ \mathcal N\left(0,\frac{\rho\sigma^2+D}{1+\rho}\right).
+\]
+At $\rho=\infty$ the limiting variance is $\sigma^2$. For $0<\rho<\infty$, the $\sqrt N$-normalized mean has variance $\sigma^2+D/\rho$ in the limit. For $\rho=0$ the normalization is asymptotic to $\sqrt{NM_N/\log N}$ and the limiting variance is $D$.
+\end{theorem}
+
+\begin{proof}
+Write $M=M_N$, $s_N=1+\log N/M$, $h_N=(\log N)^{1/4}$ and $B_N=\sqrt N M\sqrt{s_N}/h_N$. Put $X^{(B)}=X{\bf1}_{X\le B_N}$ and $Y^{(B)}=\mathbb E[X^{(B)}\mid T]$. The probability any phase value exceeds $B_N$ is $O(NM/B_N^2)=O(h_N^2/(M s_N))=o(1)$. The normalized expected loss from replacing $Y$ by $Y^{(B)}$ is $O(\sqrt{N/s_N}/B_N)=o(1)$ because the first tail moment is $O(1/B_N)$. These estimates justify using $(X^{(B)}-Y^{(B)})$ for the phase noise and the full outer sum of $Y-\mu$.
+
+Conditioned on all $T_i$, the scaled centered phase terms are independent, bounded by $1/h_N$, and have total conditional variance
+\[
+ V_N=\frac{1}{NM s_N}\sum_{i=1}^N H_N(T_i),\qquad
+ H_N(T)=\operatorname{Var}(X^{(B)}\mid T).
+\]
+Jensen's inequality gives $\mathbb E H_N^2\le\mathbb E[(X^{(B)})^4]=O(B_N^2)$ by tail integration. Hence $\operatorname{Var}(V_N)=O((h_N^2 s_N)^{-1})$. Also
+\[
+ \mathbb E H_N=2D\log B_N+o(\log B_N)-\mathbb E[(Y^{(B)})^2],
+ \qquad 0\le Y^{(B)}\le Y .
+\]
+For finite $\rho$, $2\log B_N\sim\log N$ and $M s_N=M+\log N$, giving $V_N\to D/(1+\rho)$ in probability. At $\rho=\infty$ the ratio $\log B_N/(M+\log N)$ tends to zero, giving $V_N\to0$. The conditional characteristic function converges in probability to that of the indicated centered normal: its product expansion has cubic error bounded by a constant times $V_N/h_N$. Since characteristic functions are bounded, convergence holds in $L^1$. Multiplying by the outer-sum characteristic factor therefore separates the two limits. The outer term has the usual finite-variance central limit theorem, multiplied by $s_N^{-1/2}$, with limiting variance $\rho\sigma^2/(1+\rho)$. Summing the independent limiting terms proves the theorem, including a possible degenerate limit at $\rho=\infty$.
+\end{proof}
+
+\paragraph{Studentization by projector clusters.}
+Let $\bar X_i=M^{-1}\sum_j X_{ij}$ and $S_N^2=N^{-1}\sum_i(\bar X_i-\widehat\mu_N)^2$. Under the same assumptions,
+\[
+ \frac{S_N^2}{s_N}\xrightarrow{\mathbb P}
+ \frac{\rho\sigma^2+D}{1+\rho}.
+\]
+To verify this, use the same truncation and write the truncated cluster mean as $Y_i^{(B)}+\varepsilon_i$ with $\varepsilon_i$ conditionally centered. The variance of the normalized sum of $\varepsilon_i^2$ is bounded by a constant times
+\[
+ \frac{1}{Ns_N^2}\left(\frac{\mathbb E[(X^{(B)})^4]}{M^3}
+                       +\frac{\mathbb E[H_N^2]}{M^2}\right)
+ = O(1/(h_N^2 s_N)),
+\]
+using the fourth-moment expansion of a sum of independent centered variables conditionally on $T_i$. Its mean is $\mathbb E V_N$. The outer empirical centered squares converge in $L^1$ to $\sigma^2$ before division by $s_N$: the difference caused by truncation has mean tending to zero by $Y^{(B)}\le Y$ and $Y^{(B)}\to Y$. The conditional variance of the cross term divided by $Ns_N$ is bounded by a constant times $V_N\,\max_i(Y_i+|\mu|)^2/(Ns_N)$, which tends to zero in probability by the finite second moment and a union bound. Centering by the sample mean changes the result by $(\widehat\mu_N-\mu)^2/s_N=o_{\mathbb P}(1)$. Removing the truncation costs an event of vanishing probability. If the limiting variance is positive, $\sqrt N(\widehat\mu_N-\mu)/S_N$ is asymptotically standard normal.
+
+
+The model thus identifies the leading cost of approximating a projector-specific phase mean with random evaluations. For finite positive $\rho$, the coefficient $D/\rho$ is the extra variance at the projector sample scale. Deterministic angular integration is outside the random-phase hypothesis of Theorem~\ref{thm:nested}. For the Pauli coefficient all variance statements are multiplied by $(K_{\rm P}\pi/2)^2$.

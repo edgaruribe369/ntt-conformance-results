@@ -1,0 +1,49 @@
+\section{Mixed moments and separation}
+
+\begin{theorem}\label{thm:mixed}
+For distinct $d$-planes, $\mathbb E[X_U X_V]<\infty$ under a shared $\Pi$. This assertion only needs uniform bounds on the positive semidefinite marks. For $d=2$ over the reals there is a bound uniform in the planes,
+\[
+ \mathbb E[X_U X_V]\ \le\ K\left(1+\log\frac{1}{\delta}\right),
+ \qquad \delta=\|UU^*-VV^*\|_{\rm op}>0,
+\]
+where $K$ depends on dimension and the mark bound.
+\end{theorem}
+
+\begin{proof}
+Let $G$ be an $n$ by $k$ standard real or complex Gaussian matrix, so $\Pi=G(G^*G)^{-1}G^*$ in law. Since $(G^*G)^{-1}\succeq \|G\|_{\rm op}^{-2}I$, the product is bounded by a constant times $\|G\|_{\rm op}^{2d}$ divided by the product of the square roots of the two projected-row Gram determinants. The polynomial factor can be absorbed by broadening the original isotropic Gaussian density by a fixed factor. Scaling $G$ back to standard variance then only changes the bound by a constant independent of $U,V$.
+
+For the first result, choose the first $j$ basis vectors in both planes as a common basis of their intersection. The full list of $2d-j$ distinct vectors is linearly independent, so its projected-row joint Gaussian density is dominated by a constant times that of independent rows of increased variance. Under the product reference density, the common $j$ rows form a Gaussian block $A$, and the two residual blocks consist of independent Gaussian rows. By successive Gram determinants, each square root has a factor $\sqrt{\det(AA^*)}$, times a residual Gaussian volume in the orthogonal complement of the common rows. The inverse of that common determinant is integrable because the smallest squared residual of its row Gram--Schmidt process has a gamma shape $\beta(k-j+1)/2>1$, when $j>0$. Each residual inverse volume is integrable because the smallest gamma shape is $\beta(k-d+1)/2=1>1/2$. Conditional laws of the residual volumes are independent and invariant under the orientation of the common block. This proves the mixed-moment assertion. Rotating the basis in a plane preserves the determinant and retains the same bound on its marked numerator.
+
+For the uniform two-plane assertion, the real Gaussian row space is three-dimensional. Choose principal-angle frames, with $s_i=\sin\vartheta_i$ and $c_i=\cos\vartheta_i$, $0\le s_1\le s_2=\delta$. The first plane has Gaussian rows $(a,b)$ and the second $(a',b')=(c_1a+s_1g,c_2b+\delta h)$, with $a,b,g,h$ independent standard three-dimensional Gaussians whenever the corresponding sine is nonzero. Zero sines omit the unnecessary row. Thus the row Gram roots are $|a|\,|P_a b|$ and $|a'|\,|P_{a'}b'|$, where $P_a$ is projection onto $a^\perp$.
+
+For a two-dimensional standard Gaussian $H$ and $u\in\mathbb R^2$, one has
+\[
+ \mathbb E\frac{1}{|u+\delta H|}\le \frac{K_0}{|u|+\delta}.
+\]
+For $|u|\le\delta$, scale by $\delta$ and bound the Gaussian density on the unit disk and the inverse radius outside. For $|u|>\delta$, the region $|u+\delta H|\ge|u|/2$ gives the bound $2/|u|$. On its complement the density is at most $K\delta^{-2}\exp[-|u|^2/(8\delta^2)]$ and the integral of the inverse radius on that disk is $\pi|u|$, also giving $O(1/|u|)$.
+
+Condition on $(a,a',b)$ to use this estimate on $P_{a'}b'$. If $c_2<1/2$, the inverse expectation is bounded by a constant because $\delta\ge\sqrt{3}/2$. The remaining $|P_a b|^{-1}$ is integrable with constant independent of $a$. Otherwise the remaining integral in $b$ is bounded by a constant times
+\[
+ \mathbb E_b \frac{1}{|P_a b|\,(\delta+|P_{a'} b|)} .
+\]
+On $|P_a b|\le\delta$ the factor $1/(\delta+|P_{a'} b|)$ is at most $1/\delta$, and integrating $|P_a b|^{-1}$ against its Rayleigh density gives $O(\delta)$. On the complement Cauchy--Schwarz gives $O(1+\log(1/\delta))$, since both squared reciprocal integrals after truncation have this bound by the same Rayleigh density. Finally $\mathbb E[|a|^{-1}|a'|^{-1}]\le \mathbb E|a|^{-2}<\infty$ uniformly. This yields the stated bound.
+\end{proof}
+
+\section{Finite variance of the angular mean}
+Let $E,V,V'$ be an orthonormal triple of real ambient vectors and take the two-plane frame
+\[
+ U_\psi=(E,V\cos\psi+V'\sin\psi),\qquad \psi\sim{\rm Unif}[0,2\pi].
+\]
+The projector $\Pi$ has rank three. The triples and marks can depend on auxiliary axes $A$ sampled independently of $\Pi$ and $\psi$. With bounded marks, set $Y=\mathbb E_\psi[X_{U_\psi}\mid\Pi,A]$. The separation of two phase planes is $|\sin(\psi-\phi)|$: their shared line removes one principal angle and the magnitude of the remaining inner product is $|\cos(\psi-\phi)|$. By Tonelli and Theorem~\ref{thm:mixed},
+\[
+ \mathbb E_\Pi[Y^2\mid A]
+ \le K\,\mathbb E_{\psi,\phi}[1+\log(1/|\sin(\psi-\phi)|)]<\infty .
+\]
+The bound is uniform in the axes. Jensen's inequality also gives $\mathbb E_\Pi[(\mathbb E_A Y)^2]<\infty$, so both the phase-only mean and the complete angular mean have ordinary finite-variance iid sampling when their respective outer draws are repeated.
+
+In the real two-qubit Pauli crossing in \cite{boundary}, the rank-three projector acts on $\mathbb R^9$ and the soft frame has exactly this phase form. In oriented axes $(l,m,a)$ and $(r,s,b)$ the triple is
+\[
+ E=a\otimes b,\qquad V=(l\otimes r+m\otimes s)/\sqrt2,\qquad
+ V'=(l\otimes s-m\otimes r)/\sqrt2 .
+\]
+For $u=\cos^2\theta$ the mark in the order $(E,V_\psi)$ is $\diag(4+2u,4-u)/\sqrt{1+u}$, with $\theta$ uniform on $[0,\pi/2]$ and included in $A$. The projector-specific coefficient is $(K_{\rm P}\pi/2)\mathbb E_A Y$, $K_{\rm P}=3/(32\sqrt{2\pi})$. Its finite variance concerns the full angular coefficient for a fixed projector. Redrawing all angles and the projector for each raw observation gives the infinite-variance marginal studied in \cite{ridge}.

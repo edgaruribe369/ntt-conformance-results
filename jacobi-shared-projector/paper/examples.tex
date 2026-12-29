@@ -1,0 +1,38 @@
+\section{Exact rank-three examples in dimension four}
+Write $\Pi=I-vv^T$ for $v$ uniform on the unit sphere in $\mathbb R^4$ and use unit marks. A two-plane compression has eigenvalues $1,x$, with $x$ the squared length of the projection of $v$ onto the complementary two-plane. Thus $X=(1+x)/\sqrt x$, $x$ is uniform on $[0,1]$, and $\mathbb E X=8/3$, $D=1$.
+
+For complementary planes the two determinants are $x$ and $1-x$. Their mixed moment is
+\[
+ \mathbb E[X_1 X_2]=\int_0^1 \frac{2+x-x^2}{\sqrt{x(1-x)}}\,dx=\frac{17\pi}{8}.
+\]
+Their centered product has negative expectation $17\pi/8-64/9$, despite independent Gaussian limits at the logarithmic scale.
+
+For two planes sharing a line and making nonzero angle $\vartheta$, the mixed moment grows as the planes approach each other. In this example the logarithm and the constant are both explicit. Set $\delta=\sin\vartheta$ and take independent standard Gaussian coordinates $A,B,Z,W$. Representing $v$ by the normalized Gaussian vector gives the two complementary projection lengths as $T_1=R_1/L$ and $T_2=R_2/L$, where
+\[
+ R_1^2=A^2+B^2,\quad
+ R_2^2=A^2+(\cos\vartheta\, B+\delta Z)^2,\quad L^2=A^2+B^2+Z^2+W^2 .
+\]
+The complementary planes share a line as well. By independence of direction and length, $\mathbb E[(T_1T_2)^{-1}]=2\mathbb E[(R_1R_2)^{-1}]$, since $\mathbb E L^{-2}=1/2$. The Gaussian Laplace transform is
+\[
+ \mathbb E e^{-t R_1^2-u R_2^2}
+ =\big[(1+2(t+u))(1+2(t+u)+4\delta^2tu)\big]^{-1/2}.
+\]
+Using the two inverse-square-root Laplace integrals, substitute $H=t/(t+u)$ and $q=(1+2(t+u))^{-1/2}$. The result is
+\[
+ \mathbb E[(R_1R_2)^{-1}]=
+ \mathbb E_H \int_0^1 \big[q^2+\delta^2 H(1-H)(1-q^2)^2\big]^{-1/2}dq,
+ \qquad H\sim{\rm Beta}(\tfrac12,\tfrac12).
+\]
+For $c=\delta^2H(1-H)$, the integral differs from $\operatorname{arsinh}(c^{-1/2})$ by $O(c(1+|\log c|))$. On $q\le1/2$ this follows by bounding the difference by $K c q^2/(q^2+c)^{3/2}$, and on $q>1/2$ by $Kc$. The beta expectation of $\log H$ is $-2\log 2$, so the expectation is $\log(8/\delta)+o(1)$. As $\delta\downarrow0$, the two ratio terms $T_1/T_2$ and $T_2/T_1$ converge in mean to one, since they are dominated by reciprocal marginal lengths with a common integrable distribution and hence uniformly integrable. Also $\mathbb E T_1T_2\to1/2$ by bounded convergence. Consequently
+\[
+ \mathbb E[X_1X_2]=2\log(8/\sin\vartheta)+\frac52+o(1).
+\]
+This verifies that the separation logarithm in Theorem~\ref{thm:mixed} can be sharp. The formulas describe a Haar sampling model, with no hardware measurements.
+
+\paragraph{A nested benchmark with exact variance.}
+Fix a unit vector $e$ and draw a second frame vector $U$ uniformly on the sphere in $e^\perp$ for each inner sample. Keep the rank-three projector in dimension four fixed within each cluster and use the mark $\diag(1,0)$ in the ordered frame $(e,U)$. Write $a=\|\Pi e\|^2$. Factoring the two-row Gram determinant gives $X=\sqrt a/r$, where $r^2$ is the squared projection of $U$ onto the two-dimensional subspace $\operatorname{ran}(\Pi)\cap e^\perp$. Thus $a\sim{\rm Beta}(3/2,1/2)$ across projectors and $r^2\sim{\rm Beta}(1,1/2)$ for each conditional draw. The conditional mean is $Y=(\pi/2)\sqrt a$. Direct beta integration gives
+\[
+ \mu=\frac43,\qquad D=\frac38,\qquad
+ \sigma^2=\frac{3\pi^2}{16}-\frac{16}{9}.
+\]
+Here $D$ follows from $\mathbb P(r^2<t)\sim t/2$ at zero and $\mathbb E a=3/4$. The nested limit has exactly the variance from these two constants. This example averages over a sphere instead of a phase circle, under the same conditional sampling hypotheses.
