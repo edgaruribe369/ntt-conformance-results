@@ -1,0 +1,116 @@
+\section{Exact optimization for row weights}
+For a positive inverse weight $Z$ put $R=U^TZU$ and $T_R=\sqrt{\det R}\,R^{-1}$. The extra retained edge has zero component in $U$, so only the $9$ by $9$ cross principal block of $Z$ matters. Conditional on $u$, let $\mathbb E_{\mathcal O}$ average the left latitude, the right axis, and the planar direction at the crossing. At each left axis the right frame is uniform on $\mathrm{SO}(3)$, since the right axis is uniform and the planar alignment angle is independent and uniform. At fixed $u$ the left axis is uniform on the two latitudes with $t=\pm\sqrt u$.
+
+The cofactor transport formula and the quadratic--cubic coefficient of \cite{ten,weights} yield
+\begin{align}
+ A(W)&= K_0\int_0^{\pi/2}\sqrt{1+u}\,
+ \left[\mathbb E_{\mathcal O}\tr(T_R C(u))
+              +2\,\mathbb E_H\sqrt{\det B_{\rm soft}}\right]d\theta,
+ \quad u=\cos^2\theta,\quad K_0=\frac{3\varphi(0)}{32}.
+ \label{eq:coef}
+\end{align}
+Here $\varphi$ is the standard Gaussian density. To see the constant, the previous theorem gives $\varphi(0)/(8\pi)$ times the integral over $m$ with density $e^{-m}$ and the conditional expectation of $H/w$ times the transported coupling. The untilted planar radius has mean $\sqrt{\pi(1+u)}/2$. Using \eqref{eq:hard}, integration in $m$ gives $\Gamma(5/2)=3\sqrt\pi/4$. The signed axial coordinate $t$ is uniform on $[-1,1]$. Combining its two signs and substituting $t=\cos\theta$ gives $dt/w$ as $d\theta$ with reversed limits. This proves \eqref{eq:coef}.
+
+\begin{theorem}\label{thm:row}
+Among cross principal blocks of the form $J_A\otimes I_B$ with $J_A>0$, the coefficient is minimized exactly when
+\[
+ J_A \ \propto\ I+\gamma_*jj^T,\qquad \gamma_*=0.75197218\ldots .
+\]
+The value $\gamma_*$ is characterized by the unique zero of the derivative in the normalized coordinate below. The identity weight has a strict descent direction. In particular $\gamma=3/4$ lowers its coefficient by approximately $0.00574044$ in the normalized bracket.
+\end{theorem}
+
+\begin{proof}
+Normalize $\tr J_A=3$. The compression entries are $a=\hat a^TJ_A\hat a$ and $b=(3-a)/2$ with zero off-diagonal entry. The latter identities use that $V$ is a normalized isometry between the two transverse planes and that its right support is perpendicular to $\hat b$. For $p=a-1$, define
+\[
+ f(p)=\frac{c_E b+c_V a}{\sqrt{ab}},\qquad
+ a=1+p,\quad b=1-p/2 .
+\]
+Its second derivative times $(ab)^{5/2}$ is
+\[
+ \tfrac{3}{32}\bigl[(4c_E+8c_V)p^2+(-13c_E+10c_V)p
+                         +10c_E+2c_V\bigr].
+\]
+Since $c_E/c_V$ lies in $[1,2]$, interpolation reduces positivity to $12p^2-3p+12$ and $16p^2-16p+22$. Each has negative discriminant and positive leading coefficient. Thus $f$ is strictly convex for $-1<p<2$. At fixed $u$, Jensen's inequality over the left latitude reduces the objective when $J_A$ is averaged over rotations fixing $j$. Equality requires $\hat a^TJ_A\hat a$ to be constant around almost every latitude. By continuity this holds on all latitudes, and by polarization $J_A$ itself is invariant under the rotations.
+
+The averaged matrix of trace three is $(1-x/3)I+xjj^T$ for $-3/2<x<3$, so $p=x(u-1/3)$. The angular integral in \eqref{eq:coef} is strictly convex in $x$. At $x\downarrow-3/2$, $a$ vanishes at $\theta=0$, while at $x\uparrow3$ it vanishes at $\theta=\pi/2$. In both cases $a$ vanishes quadratically in the endpoint angular distance and $b$ remains positive there. Fatou's lemma gives divergence of the angular integral, so the strictly convex objective has a unique interior critical point. Its corresponding anisotropy is $\gamma=x/(1-x/3)$.
+
+For checking the calculation with unnormalized $J_A=I+\gamma jj^T$, the weight-dependent integral is
+\begin{equation}\label{eq:axis}
+ F(\gamma)=\int_0^{\pi/2}
+ \frac{(4+2u)[1+\gamma(1-u)/2]+(4-u)(1+\gamma u)}
+ {\sqrt{(1+u)(1+\gamma u)[1+\gamma(1-u)/2]}}\,d\theta .
+\end{equation}
+At zero its derivative is $-3/4$ times the integral of $u(3u-1)/\sqrt{1+u}$. This integral is positive: the functions $u/\sqrt{1+u}$ and $3u-1$ are increasing, so their covariance is nonnegative by the independent-copy formula for covariance, and the latter has angular mean $1/2$. Thus identity is strictly suboptimal. The companion rational interval calculation certifies $0.14<F(0)-F(3/4)<0.17$ using $\theta=2\arctan x$ and 1024 bins of equal width in $x\in[0,1]$. Interval enclosures of the derivative at $3/4$ and $19/25$ also give the rigorous bracket $3/4<\gamma_*<19/25$. Deterministic quadrature and the scalar root equation give the quoted approximation and $K_0[F(0)-F(3/4)]$ for the worked example.
+\end{proof}
+
+\section{A uniform separation for unrestricted weights}
+Define the integrated pointwise optimum
+\[
+ A_{\mathrm{pt}}=K_0\int_0^{\pi/2}\sqrt{1+u}\,
+    [2\sqrt{c_Ec_V}+2\mathbb E_H\sqrt{\det B_{\rm soft}}]\,d\theta .
+\]
+Each compressed trace would attain its pointwise minimum at $R\propto C(u)$.
+
+\begin{theorem}\label{thm:gap}
+For every positive retained weight,
+\begin{equation}\label{eq:main-gap}
+ A(W)\ \ge\ A_{\mathrm{pt}}+K_0\frac{2560\pi}{281979}.
+\end{equation}
+The explicit excess is approximately $0.00106673$. The best row-factor weight gives an excess of approximately $0.00277672$. These bounds bracket the unrestricted infimum.
+\end{theorem}
+
+\begin{proof}
+Normalize the cross principal block of $Z$ to trace one. Write $a=R_{11}$, $b=R_{22}$ and let $d=c_Va-c_Eb$. Dropping the square of the off-diagonal entry from the determinant denominator and rationalizing gives
+\[
+ \tr(T_R C)-2\sqrt{c_Ec_V}\ \ge\
+ \frac{d^2}{\sqrt{ab}(\sqrt{c_Va}+\sqrt{c_Eb})^2}
+ \ \ge\ \frac{2d^2}{(c_E+c_V)(a+b)^2}.
+\]
+The last bound uses $\sqrt{ab}\le(a+b)/2$ and Cauchy--Schwarz on the squared sum. Conditional Cauchy--Schwarz then bounds the averaged surplus below by $2(\mathbb E_{\mathcal O}d)^2/[(c_E+c_V)\mathbb E_{\mathcal O}(a+b)^2]$.
+
+For the second moment it suffices to bound each trace-one rank-one block $Z=\operatorname{vec}(P)\operatorname{vec}(P)^T$, by the spectral decomposition and convexity of the square. Fix the left frame and let $x,y,z$ be the rows of $P$ with $z$ on the left axis. Write $\alpha_0=\|z\|^2$ and $\|x\|^2+\|y\|^2=1-\alpha_0$. Under a uniform oriented right frame $(r_1,r_2,r_3)$,
+\[
+ a=(z^Tr_3)^2,\qquad b=(x^Tr_1+y^Tr_2)^2/2 .
+\]
+The spherical fourth moments give $\mathbb E a^2=\alpha_0^2/5$. Conditional on $r_1$, the covariance of $r_2$ is $(I-r_1r_1^T)/2$, so
+\[
+ \mathbb E(x^Tr_1)^2(y^Tr_2)^2
+  =\frac{2\|x\|^2\|y\|^2-(x^Ty)^2}{15}.
+\]
+Odd cross terms vanish by a joint sign flip of two frame vectors of determinant one. With the same formula on pairs of columns this gives
+\[
+ \mathbb E b^2\le 3(1-\alpha_0)^2/40,\qquad
+ \mathbb E ab\le \alpha_0(1-\alpha_0)/15 .
+\]
+Therefore $\mathbb E(a+b)^2\le (17\alpha_0^2-2\alpha_0+9)/120$. This convex quadratic is bounded by its endpoint chord $(3+5\alpha_0)/40$. Because that chord is affine in the rank-one row energy, averaging the spectral decomposition extends the bound to arbitrary trace-one $Z$.
+
+At fixed left axis let $e=\tr[Z(\hat a\hat a^T\otimes I_B)]$ denote the axial row energy. The right-frame second moments give $\mathbb E a=e/3$ and $\mathbb E b=(1-e)/6$. At fixed $u$, the left second moment is $u jj^T+(1-u)(I-jj^T)/2$. Consequently the averaged row energy is $1/3+\tau(3u-1)$ with
+\[
+ \tau=\{3\tr[Z(jj^T\otimes I_B)]-1\}/6\ \in[-1/6,1/3].
+\]
+
+Combining these formulas gives the first moments in the mismatch and the averaged chord bound. Hence
+\[
+ \mathbb E_{\mathcal O}(a+b)^2
+ \le [14/3+5\tau(3u-1)]/40,\qquad
+ \mathbb E_{\mathcal O}d=\frac{q_\tau(u)}{1+u},\quad
+ q_\tau(u)=(6\tau-1/3)u-2\tau.
+\]
+In \eqref{eq:coef} the resulting surplus bound, divided by $K_0$, is the integral of
+\[
+ \frac{80\,q_\tau(u)^2}
+ {(8+u)\sqrt{1+u}[14/3+5\tau(3u-1)]}
+\]
+over $\theta\in[0,\pi/2]$. For an elementary bound put $h(u)=u-5/4$ and
+$D_\tau=(8+u)(1+u/2)[14/3+5\tau(3u-1)]$. The denominator is at most $D_\tau$. With normalized angular expectation $\mathbb E_\theta$, the arcsine moments
+$\mathbb E_\theta u^k=\binom{2k}{k}/4^k$ give
+\[
+ \mathbb E_\theta(h q_\tau)=\tfrac1{12},\qquad
+ \mathbb E_\theta(h^2D_\tau)=(45304-10155\tau)/1536
+                               \le 31331/1024 .
+\]
+Cauchy--Schwarz gives $\mathbb E_\theta(q_\tau^2/D_\tau)\ge (1/12)^2/(31331/1024)$. Multiplying by $80\pi/2$ proves \eqref{eq:main-gap}. The upper endpoint of the bracket follows by subtracting the pointwise trace integral from \eqref{eq:axis} at its minimizing scalar weight. The determinant term cancels in both comparisons.
+\end{proof}
+
+The proof applies on the representative and, by the signed Pauli permutations of the Clifford action, throughout its orbit. It determines the exact best fixed weight with a row factor and a strict all-weight gap from the mark-dependent optimum. The unrestricted minimizing matrix and its value remain open.
+
