@@ -6,6 +6,7 @@ Each title opens a specific version of the PDF. For revised quantum networking p
 
 ### Recent preprints
 
+- [Power-Logarithm Laws for Singular Fisher Tradeoffs](../fisher-tradeoff-rate-laws/paper/Fisher-Tradeoff-Rate-Laws.pdf) · 28 December 2026 · [Source and tests](../fisher-tradeoff-rate-laws/) · [BibTeX](cite/Fisher-Tradeoff-Rate-Laws.bib) · [RIS](cite/Fisher-Tradeoff-Rate-Laws.ris)
 - [Logarithmic Powers in Collective Quantum Tomography](../logarithmic-fisher-penalties/paper/Logarithmic-Fisher-Penalties.pdf) · 28 December 2026 · [Source and tests](../logarithmic-fisher-penalties/) · [BibTeX](cite/Logarithmic-Fisher-Penalties.bib) · [RIS](cite/Logarithmic-Fisher-Penalties.ris)
 - [The Omission Threshold for Full Qudit Tomography](../qudit-omission-threshold/paper/Qudit-Omission-Threshold.pdf) · 28 December 2026 · [Source and tests](../qudit-omission-threshold/) · [BibTeX](cite/Qudit-Omission-Threshold.bib) · [RIS](cite/Qudit-Omission-Threshold.ris)
 - [Singular Fisher Faces and the Cost of Ignoring Parameters](../singular-fisher-faces/paper/Singular-Fisher-Faces.pdf) · 28 December 2026 · [Source and tests](../singular-fisher-faces/) · [BibTeX](cite/Singular-Fisher-Faces.bib) · [RIS](cite/Singular-Fisher-Faces.ris)
