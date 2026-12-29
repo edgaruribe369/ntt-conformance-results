@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Schur Conditioning for Jacobi Phase Averages},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Schur Conditioning for Jacobi Phase Averages}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We integrate the Schur pivot and spectral scale in a Haar projector phase average, leaving a one-dimensional unbiased estimator in both real and complex critical two-plane compressions. We prove an exponential survival asymptotic with explicit rate and coefficient for constant marks. The complex circle law is independent of ambient dimension up to a scale factor and admits direct quantile evaluation. The real large-dimension law has an elementary inverse distribution for its shape variable. A four-dimensional benchmark computes the variance reduction against phase-only averaging.
+\end{abstract}
+
+\section{Model and common-axis conditioning}
+
+Let $\Pi$ be Haar of rank $k$ on $\mathbb F^n$, with $k=3<n$ over $\mathbb R$ or $k=2<n$ over $\mathbb C$. Fix an orthonormal triple $(e,v,w)$ and use $f_\psi=v\cos\psi+w\sin\psi$ for $\psi$ uniform on $[0,\pi]$. The constant mark $C=\diag(c_1,c_2)$ has $c_1,c_2\ge0$ and $c_1+c_2>0$. For $U_\psi=(e,f_\psi)$ write $R_\psi=U_\psi^*\Pi U_\psi$. Define the raw value $X_\psi=\tr(CR_\psi)/\sqrt{\det R_\psi}$ and the phase average $Y=\mathbb E_\psi[X_\psi\mid\Pi]$.
+
+Put $a=\|\Pi e\|^2$ and $S=\operatorname{ran}(\Pi)\cap e^\perp$. In the Haar decomposition,
+\[
+ \Pi=P_S+q q^*,\qquad q=\sqrt a\,e+\sqrt{1-a}\,b
+\]
+with $b$ unit perpendicular to both $e$ and $S$. Conditional on $a$, the pair $(S,b)$ has the uniform flag law by rotational or unitary invariance under the group fixing $e$. Therefore $a$ is independent of that flag, $S$ is Haar of dimension $k-1$ in $e^\perp$ and $b$ is Haar in its complement within $e^\perp$. The beta law for the squared mass of a fixed direction on a Haar $k$-plane gives
+\[
+ a\sim {\rm Beta}(3/2,(n-3)/2)\quad(\mathbb R),\qquad
+ a\sim {\rm Beta}(2,n-2)\quad(\mathbb C).
+\]
+Both parameter sets make $\mathbb E a^{-1/2}$ finite.
+
+Let $r_\psi=\|P_S f_\psi\|^2$. The Schur determinant of $R_\psi$ is $a r_\psi$, and the diagonal entries are $a$ and $r_\psi+(1-a)|\langle b,f_\psi\rangle|^2$. Since
+$\mathbb E_b|\langle b,f_\psi\rangle|^2=(1-r_\psi)/(n-k)$, averaging $a,b$ at fixed $S,\psi$ gives
+\begin{align}\label{eq:schur}
+ \mathbb E[X_\psi\mid S,\psi]&= A r_\psi^{-1/2}+B r_\psi^{1/2},\\
+ A&=c_1 m_++ c_2\frac{m_--m_+}{n-k},\quad
+ B=c_2\left(m_--\frac{m_--m_+}{n-k}\right),\quad
+ m_\pm=\mathbb E a^{\pm1/2}.
+\notag
+\end{align}
+In particular $A>0$, $B\ge0$. The finite integral of $X_\psi$ follows from the critical Jacobi law \cite{crit,edelman}. We further average the right-hand side over phase and then over the remaining spectral scale.
+
+Conditional Monte Carlo and variance contraction are standard \cite{asmussen,kawai}. Prior work treats Jacobi edge asymptotics, including recent eigenvalue-ratio results \cite{nishigaki}, and derives the power tails before this extra conditioning \cite{tail}. The contribution here is the explicit reduction to a shape variable and the resulting exponential tail constants, quantiles and real large-dimension calibration.
+
+\input{real}
+\input{complex}
+\input{anisotropic}
+\input{applications}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
