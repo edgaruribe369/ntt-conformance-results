@@ -1,0 +1,52 @@
+\section{Reduction to balanced profiles}
+For $1\le j\le d$, let $N^{(j)}$ have $d-j$ entries equal to one, with the remaining $j$ entries splitting $k+j-1$ as evenly as possible. The order of the entries is immaterial for the matrices in this section.
+
+\begin{theorem}\label{thm:profiles}
+Suppose every principal minor of a given order of $\lambda I+K$ has the same value. Then the inner maximum in \eqref{eq:spectral} is attained among $N^{(1)},\ldots,N^{(d)}$. In particular this holds for the cyclic qutrit matrices $K_\theta$ and for the ordered-phase matrices in dimension $d$ with $(K_\phi)_{ij}=e^{i\phi}$ for $i<j$ and conjugate entries for $i>j$.
+\end{theorem}
+
+\begin{proof}
+If $a_j$ is the common minor of order $j$, the weighted characteristic polynomial is
+\[
+ \det\!\left[tI-D_N^{1/2}(\lambda I+K)D_N^{1/2}\right]
+             =\sum_{j=0}^d(-1)^j t^{d-j}a_j e_j(N),
+\]
+where $a_0=1$ and $e_j$ is the elementary symmetric polynomial. This follows by summing principal minors, since a diagonal congruence multiplies each principal minor by the product of its selected occupations. For fixed remaining occupations and fixed sum of two positive entries $x,y$, every $e_j(N)$ is affine in $xy$. The two endpoint products are realized by $(1,x+y-1)$ and by the balanced integer pair. For any real $t$ strictly above the top eigenvalues of both endpoints, their characteristic polynomials are positive, hence so is the characteristic polynomial at each intermediate product. It can have no root there. Thus one endpoint attains at least the intermediate top eigenvalue.
+
+Among maximizers choose one with the most ones, and subject to this with the smallest sum of squares. If two entries greater than one differ by at least two, the endpoint with a one cannot tie it by the first criterion. The balanced endpoint must then tie or improve by the pair argument. It still has both entries greater than one and strictly lowers the sum of squares, which is impossible. The entries greater than one are therefore balanced, and the tuple is among the stated profiles. The case $k=1$ has all entries one. Cyclic qutrit minors of order two are $\lambda^2-1$, and the order-one and order-three conditions are immediate. For ordered phases every principal submatrix preserves the order pattern.
+\end{proof}
+
+For the ordered-phase matrix, let $u=e^{i\phi}$ and $v=\overline u$. Its shift by $\lambda I$ has common minor of order $j$ equal to
+\[
+ a_j=\frac{u(\lambda-v)^j-v(\lambda-u)^j}{u-v}.
+\]
+Indeed the matrix is $(\lambda-u)I+(v-u)L_j+u\mathbf1\mathbf1^T$, with $L_j$ strictly lower triangular and all lower entries one. Applying the rank-one determinant identity, the triangular solve for the inverse applied to $\mathbf1$ has components proportional to successive powers of $(\lambda-v)/(\lambda-u)$. Summing the geometric series gives the formula, initially off its poles and then by polynomial identity. For $u=v$ the minor is $(\lambda-u)^{j-1}(\lambda+(j-1)u)$. The cyclic shift $\mathsf P$ together with $Q=\diag(e^{2i\phi},1,\ldots,1)$ preserves $K_\phi$ by conjugation with $Q\mathsf P$: the wrapped row flips its ordering and the phase $e^{2i\phi}$ restores its entries. This transitive monomial symmetry gives exact uniform-return support with at most $d$ spectra. The general-dimensional objective here is the scalar witness $\mathcal W_{K_\phi}$ with wrong-symbol probabilities left free.
+
+\begin{theorem}
+Fix $d\ge 2$ and $0<\phi<\pi$. For all sufficiently large $k$, every one of the $d$ profiles is the unique maximizing profile for some return coefficient $\lambda$ of the ordered-phase witness.
+\end{theorem}
+\begin{proof}
+Let $\tau_j$ be the largest eigenvalue of the ordered-phase matrix of size $j$. The minor formula gives
+\[
+ \tau_j=-\cos\phi+\sin\phi\,\cot(\phi/j).
+\]
+In detail, at real $t$, $\det(tI-K_\phi)=(-1)^j a_j(-t)$ in size $j$. Write $\gamma(t)=\arg(t+\cos\phi+i\sin\phi)\in(0,\pi)$. The determinant vanishes exactly when $\phi-j\gamma(t)$ is a multiple of $\pi$. As $t$ decreases from infinity, $\gamma(t)$ increases from zero. Its first root occurs at $\phi/j$, giving the displayed formula, including $\tau_1=0$.
+
+On dividing the weighted matrices by $k$, the profile with $j$ surviving coordinates converges to $j^{-1}(\lambda I_j+K_\phi)$ and a zero block on the other coordinates. Define $x_j=1/j$ and
+\[
+ L_j(\lambda)=x_j\lambda+f(x_j),\qquad
+ f(x)=x[-\cos\phi+\sin\phi\,\cot(\phi x)] .
+\]
+Since $f''(x)=2\phi\sin\phi\,\csc^2(\phi x)[\phi x\cot(\phi x)-1]<0$ for $0<x\le1$, each discrete point $(x_j,f(x_j))$ lies strictly above the chords between other points on either side. The adjacent chord slopes are strictly decreasing with $x$. Hence each $L_j$ is the unique largest line on an open interval of $\lambda$, including the two exterior intervals. At an adjacent crossing with $x_a>x_b$ we have $\tau_b>\tau_a$, and the common height is $x_ax_b(\tau_b-\tau_a)/(x_a-x_b)>0$. Each interval therefore contains a point where its winning line is positive. At a fixed such point for each $j$, continuity of the top eigenvalue preserves the strictly positive gaps for all sufficiently large $k$.
+\end{proof}
+
+For qutrits put $L=k+2$ and $\chi=\cos(3\theta)$. The characteristic polynomial is
+\begin{equation}\label{eq:cubic}
+  t^3-\lambda L t^2+(\lambda^2-1)e_2(N)t
+                        -(\lambda^3-3\lambda+2\chi)e_3(N).
+\end{equation}
+Thus \eqref{eq:halfplanes} uses just three largest roots, from the wholly balanced tuple $B$, the tuple $M=(\lceil(k+1)/2\rceil,\lfloor(k+1)/2\rfloor,1)$, and $E=(k,1,1)$. These count profiles need not be distinct for small $k$. The dependence on the loop phase comes through $\chi$, and the convex region has threefold rotational symmetry and reflection symmetry in $z$.
+
+\paragraph{A limiting check.}
+Dividing the support by $k$ and sending $k$ to infinity gives the maximum of
+$0,\lambda,\lambda/2+1/2$, and $\lambda/3+(2/3)\max_{j=0,1,2}\cos(\theta+2\pi j/3)$, by taking limits of the three scaled tuples in the weighted matrices. In $(P,z)$ coordinates this is the support of the hull of $(0,0)$, $(1,0)$, the disk $P=1/2,\ |z|\le1/4$, and the triangle $P=1/3,\ z\in\operatorname{conv}\{1,\omega,\omega^2\}/3$ for $\omega=e^{2\pi i/3}$. The receiver sets are nested by discarding outputs, so their intersection has that support. Infinite output extendibility is equivalent to separability of the Choi state \cite{dps}; this recovers the corresponding entanglement-breaking locus. The same limiting support follows by restricting the Ha--Kye positive-map criterion to equal wrong-symbol entries \cite{hakye}.

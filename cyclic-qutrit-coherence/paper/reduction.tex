@@ -1,0 +1,28 @@
+\section{Occupation blocks and complex support}\label{sec:reduction}
+Let $\mathbf m\ge0$ have integer entries summing to $k-1$, put $N_i=m_i+1$, and write $D_N=\diag(N_1,\ldots,N_d)$. The occupation reduction of \cite{occupation} has one positive semidefinite block $G_N$ per tuple and nonnegative unpaired probabilities $u_{s|i}$ for $s\ne i$, with $u_{i|i}=0$. Its equations are
+\begin{equation}\label{eq:blocks}
+ W_{s|i}=k^{-1}\sum_N(m_s+\delta_{si})(G_N)_{ii}+u_{s|i},
+ \qquad
+ c_{ij}=k^{-1}\sum_N\sqrt{N_iN_j}(G_N)_{ij}\quad (i\ne j).
+\end{equation}
+To recall the proof, in a joint Stinespring isometry contract the input image of $i$ at output position $\ell$ with $\langle i|$ and group the other $k-1$ positions by occupation $\mathbf m$. Concatenate these vectors over $\ell$ and divide the vector for $i$ by $\sqrt{N_i}$. Their Gram entries in order $j,i$ give $G_N$. The diagonal counts $N_i$ identical contributions per full occupation block before division. The off-diagonal matrix element groups the same remaining words, which gives the factors in \eqref{eq:blocks}. Images with no correct symbol produce the unpaired probabilities. Conversely factor the blocks as $\langle e_{N,j}|e_{N,i}\rangle$. At shared label $N$ use the normalized symmetric word with occupations $\mathbf m+\mathbf e_i$ for input $i$, tensored with $e_{N,i}$. Use orthogonal environment labels for distinct $N$ and for each unpaired term, which sends $|s\rangle^{\otimes k}$. The inputs are orthogonal since their occupations differ at shared labels, and the column sums normalize them. A one-output trace counts the matching exterior words and gives \eqref{eq:blocks}. The constructed extension is supported on the symmetric output subspace.
+
+For a Hermitian matrix $K$ with zero diagonal define the linear coherence score
+$\mathcal W_K=d^{-1}\tr(K C_{\mathrm{off}})$, where $C_{\mathrm{off}}=(c_{ij})$ has zero diagonal. Allow uniform correct return $P$ with the wrong probabilities unconstrained for now. Write $p_*=kP$. Summing \eqref{eq:blocks}, the pair $(p_*,k\mathcal W_K)$ is a convex combination of the origin and pairs
+\[
+   \bigl(\tr D_N H,\ \tr(D_N^{1/2}K D_N^{1/2}H)\bigr),
+                         \qquad H\succeq0,\quad \tr H=1,
+\]
+with weights $\tr G_N/d$. Normalization gives the remaining weight at the origin. Thus the directional support at return coefficient $\lambda$ is bounded by
+\begin{equation}\label{eq:spectral}
+ S_k(\lambda,K)=\max\left\{0,\max_{N_i\ge1,\;\sum N_i=k+d-1}
+ \lambda_{\max}\bigl[D_N^{1/2}(\lambda I+K)D_N^{1/2}\bigr]\right\}.
+\end{equation}
+To attain a block pair with uniform correct return, it suffices that $K$ have a transitive monomial symmetry on the basis indices. Start with the single unnormalized block $dH$ and average its orbit. For a monomial $QP$ with diagonal unitary $Q$ and permutation $P$, apply the input permutation and the output monomial simultaneously in the relabeling convention: precompose by conjugation with $P^\dagger$ and postcompose each output by conjugation with $QP$. The transition probabilities are simultaneously permuted and $C_{\mathrm{off}}$ is conjugated by $QP$. The averaged block data are positive, and every input column has mass one by transitivity. They therefore give a channel by \eqref{eq:blocks}, with equal correct returns and unchanged score. The origin comes from a dephased channel that always returns a wrong symbol. Thus \eqref{eq:spectral} is exact under this symmetry.
+
+For cyclic qutrits take $K_{i,i+1}=e^{i\theta}$ and the conjugate counterclockwise entries. Then $\mathcal W_K=2\Repart(e^{-i\theta}z)$. Cyclic averaging gives one clockwise coherence. Averaging further with reflection of the basis combined with entrywise channel conjugation preserves that coherence and swaps the two wrong probabilities. Conjugation preserves complete positivity by conjugating Kraus matrices, and both operations preserve broadcast compatibility. Thus the upper bound \eqref{eq:spectral} is also attained with equal wrong-symbol probabilities. By compact convex separation the cyclic qutrit region consists exactly of $0\le P\le1$ and the inequalities
+\begin{equation}\label{eq:halfplanes}
+       \lambda kP+2 k\Repart(e^{-i\theta}z)\le S_k(\lambda,K_\theta)
+                                      \qquad\text{for all }\lambda,\theta .
+\end{equation}
+These directions include every linear functional having nonzero coherence coefficient after scaling; the pure return constraints are the given interval.
