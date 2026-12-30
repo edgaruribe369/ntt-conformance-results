@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Mean-Trace Calibration for Dilute Haar Fisher Scores},pdfauthor={Edgar Uribe}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Mean-Trace Calibration for Dilute Haar Fisher Scores}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+The conditional saddle of a real Haar compression concentrates near the exact mean trace, even when its displacement from the equal-eigenvalue saddle exceeds the required calibration precision. Evaluating the response at the mean trace gives a closed rational mark. We prove its Gaussian variance law throughout $r=o(m)$ with $r\to\infty$, extending the earlier first-order radius correction beyond its range. The first-order correction acquires an additional variance term at $r$ of order $m^{3/5}$, while the closed calibration keeps the variance at order $1/(m^3r)$. With a fixed mark sum it preserves the target mean and is asymptotically variance-optimal.
+\end{abstract}
+
+\section{Score and calibration}
+Let $\Pi$ be a real Haar projector of rank $r+1$ in $\mathbb R^{m+1}$. Fix a unit vector $e$ and draw $f$ uniformly on the unit sphere in a $p$-plane in $e^\perp$. For $R=(e,f)^T\Pi(e,f)$ and a nonnegative diagonal mark $C=\diag(c_1,c_2)$, consider the normalized score $\tr(CR)/\sqrt{\det R}$. It is exactly the normalized Fisher score of the local two-parameter quantum measurement in \cite[Sec.~5]{cubic}. We study the variance over settings, with conditional probabilities evaluated from the stated model. Randomized-measurement approaches more broadly are discussed in \cite{zhou}.
+
+Write the eigenvalues of the moving-plane compression $L$ to
+$\operatorname{ran}(\Pi)\cap e^\perp$ as $t(1+d_i)$, $1\le i\le r$, where $t=\tr L/r$. Put
+\[
+ \gamma_m=p/m,\quad \beta_m=1-\gamma_m,\quad
+ h_j=r^{-1}\sum_i d_i^j,\quad
+ a=\frac{rc_1+c_2}{r-1},\qquad b_m=c_2.
+\]
+Thus $h_1=0$. For $\omega$ uniform on the sphere in $\mathbb R^r$ let
+$J_\pm(d)=\mathbb E_\omega(1+\sum_i d_i\omega_i^2)^{\pm1/2}$. Define
+\begin{align*}
+ U_m&=(1-1/m)\frac{\Gamma(p/2)\Gamma((m-1)/2)}
+                         {\Gamma((p-1)/2)\Gamma(m/2)},\\
+ C_m&=aU_m,\qquad D_m=b_m U_m(m-1)/(p-1).
+\end{align*}
+The Schur and angular integrations give the shape estimator \cite{cubic,growing}
+\begin{equation}\label{eq:Z}
+ Z_m(d)=\mathbb E[C_m t^{-1/2}J_-(d)+D_m t^{1/2}J_+(d)\mid d],
+ \qquad
+ \mu_m=\mathbb E Z_m=(a+b_m)(1-1/m).
+\end{equation}
+
+The proposed common-axis mark $c_{1,\circ}$ is determined by
+\begin{equation}\label{eq:mark}
+ \frac{a_\circ}{b_m}=
+ \frac{\gamma_m(m-1)}{p-1}
+     \frac{2(r+2)\gamma_m+\beta_m}
+          {2(r+2)\gamma_m+3\beta_m},\qquad
+ c_{1,\circ}=\frac{(r-1)a_\circ-b_m}{r}.
+\end{equation}
+This is nonnegative for all sufficiently large $m$ under the hypotheses below. The formula uses the exact $\gamma_m$.
+
+\begin{theorem}\label{thm:main}
+Suppose $r\to\infty$, $r/m\to0$, $\gamma_m\to\gamma\in(0,1)$ and $b_m\to b>0$. Write $\beta=1-\gamma$. If $\sqrt{mr}(c_1-c_{1,\circ})\to h$, then
+\[
+ m^{3/2}\sqrt r\,(Z_m-\mu_m)
+       \ \Longrightarrow\ N\!\left(0,h^2+\frac{3b^2\beta}{2\gamma}\right).
+\]
+All fixed positive absolute moments converge.
+\end{theorem}
+
+The proof keeps the trace-centered cubic Jacobi limit already established for $r=o(m)$ in \cite{radius} and changes the expansion point for the score. Classical Jacobi tridiagonal and empirical laws \cite{killip,nagel,mamw}, and the weighted-spectral-measure limit in \cite{mamw}, provide related spectral results. The present calculation concerns the conditioned Fisher score, its explicit mark and its variance. The distinction matters at ranks where the finite balanced Hessian or its first-order correction cannot achieve cubic-scale variance.
+
+\input{concentration}
+\input{saddle}
+\input{example}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
