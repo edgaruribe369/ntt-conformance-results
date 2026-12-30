@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Exact Beta Controls for Haar Fisher Scores},pdfauthor={Edgar Uribe}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Exact Beta Controls for Haar Fisher Scores}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+The proportional-rank variance floor of a real Haar Fisher score applies to calibration by a deterministic mark. We give exact-mean conditional controls that surpass this floor while retaining the full normalized shape. The controls are powers of an auxiliary overlap with an exact scalar beta marginal. For every fixed Taylor order we derive the centered limiting law and rate, including an odd--even transition between mixed Gaussian--chi-square and Gaussian limits. Three Taylor controls give a sharp $r^{-6}$ variance law in place of the mark-only $r^{-4}$ floor. Two adjusted controls also attain the $O(r^{-6})$ rate, and reweighting the first two available controls removes the leading term at higher orders.
+\end{abstract}
+
+\section{Score and exact centering}
+Let $\Pi$ be a real Haar projector of rank $r+1$ in $\mathbb R^{m+1}$. Fix a unit vector $e$ and draw $f$ uniformly on the sphere in a $p$-plane in $e^\perp$. For the two-vector compression $R=(e,f)^T\Pi(e,f)$ and $C=\diag(c_1,c_2)\succeq0$, the marked score is $\tr(CR)/\sqrt{\det R}$. An explicit local quantum measurement gives classical Fisher matrix $4R$, realizing the same normalized Fisher score \cite{cubic}. Randomized measurements in multiparameter metrology are discussed in \cite{zhou}. Here the variance refers to modeled settings with exact conditional integrations.
+
+The moving projection compressed to $\operatorname{ran}(\Pi)\cap e^\perp$ is $L$, with eigenvalues $\lambda_i=t(1+d_i)$, $t=\tr L/r$ and $\sum_i d_i=0$. Write $\gamma_m=p/m$, $h_j=r^{-1}\sum_i d_i^j$, $a_m=(rc_1+c_2)/(r-1)$, and
+\[
+ U_m=(1-1/m)\frac{\Gamma(p/2)\Gamma((m-1)/2)}
+                         {\Gamma((p-1)/2)\Gamma(m/2)},\qquad
+ C_m=a_m U_m,\qquad D_m=c_2U_m(m-1)/(p-1).
+\]
+The prior Schur and angular reductions \cite{cubic,floor} yield
+\[
+ Z(d)=\mathbb E[F_m(Q)\mid d],\qquad
+ F_m(q)=C_m q^{-1/2}+D_m q^{1/2},\qquad
+ Q=t(1+V),\quad V=\sum_i d_i\omega_i^2,
+\]
+where $\omega$ is uniform on the sphere in $\mathbb R^r$ and independent of the radial variable at fixed shape. The exact mean is $\mu_m=(a_m+c_2)(1-1/m)$.
+
+The key finite identity is $Q\sim\mathrm{Beta}(p/2,(m-p)/2)$ marginally. Indeed, $Q$ is the overlap of a uniform direction in the residual Haar plane with a fixed $p$-plane. Without conditioning, that direction is uniform on the full unit sphere of $e^\perp$. A normalized Gaussian gives the beta law as the ratio of independent chi-square blocks. For $j\ge1$ define
+\begin{equation}\label{eq:controls}
+  M_j=\mathbb E[(Q-\gamma_m)^j\mid d],\quad
+  A_j=M_j-\sum_{\ell=0}^j \binom{j}{\ell}(-\gamma_m)^{j-\ell}
+                       \frac{(p/2)_\ell}{(m/2)_\ell}.
+\end{equation}
+The rising factorial is $(x)_j=x(x+1)\cdots(x+j-1)$, with $(x)_0=1$. Thus $A_j$ has exactly zero mean. Each $M_j$ uses the same radial integral as the score, with powers of $t$ and finite Dirichlet angular moments.
+
+Let $f_{j,m}=F_m^{(j)}(\gamma_m)/j!$ and subtract its Taylor controls,
+\begin{equation}\label{eq:ZK}
+                    Z^{[K]}=Z-\sum_{j=1}^K f_{j,m}A_j .
+\end{equation}
+All choices preserve $\mu_m$ exactly. Conditioning and Taylor controls are established variance reduction methods \cite{glynn,chen}. The contribution here is exact scalar beta centering, the shape-conditioned rate and limiting law at each order, and the lower-order reweighting allowed by those limits. The previous floor \cite{floor} concerns deterministic marks. The controls here change the returned score as a function of shape.
+
+\input{limits}
+\input{proof}
+\input{example}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
