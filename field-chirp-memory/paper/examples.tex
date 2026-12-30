@@ -1,0 +1,21 @@
+\section{Worked examples}
+For $p=3$ one can use Tao's six-by-six log-Hadamard matrix \cite{tao}
+\[
+ H=\begin{pmatrix}
+0&0&0&0&0&0\\0&0&1&1&2&2\\0&1&0&2&2&1\\
+0&1&2&0&1&2\\0&2&2&1&0&1\\0&2&1&2&1&0
+\end{pmatrix}.
+\]
+The matrix is known; the realization below uses its phases. In the row and column blocks, enumerate cells by the varying column and row respectively. In each symbol block enumerate by row. Index the three settings by $(r,h)$, $(c,j)$ and $(t,\ell)$, where the first coordinate is the block and the second the Hadamard column. Then the three exponent matrices are
+\begin{align*}
+ (L_{12})_{(r,h),(c,j)}&=H_{r,j}-H_{c,h},\\
+ (L_{13})_{(r,h),(t,\ell)}&=H_{r,\ell}-H_{t-r,h},\\
+ (L_{23})_{(c,j),(t,\ell)}&=H_{t-c,\ell}-H_{t-c,j}.
+\end{align*}
+For the cell indices, subtraction is modulo six. The exponents are in $\mathbb F_3$. For slopes $0,1$, the symmetric Gram $G$ of Theorem~\ref{thm:embed} has off-diagonal upper blocks $L_{12},L_{13},2L_{23}$. Exact congruence elimination on this $108\times108$ matrix gives 14 diagonal entries equal to one, 14 equal to two, and 80 zeros. The supplied test reconstructs every Gram entry from those coordinates. Each pair of coefficients $(1,2)$ over $\mathbb F_3$ is a split plane, so the quotient is already split with dimension 28. Therefore $k=36$ attains in Hilbert dimension $3^{28}$. This is an explicit upper bound on the ambient dimension of a realization. The cyclic prime-power criterion rules out the same memory size for cyclic chirps \cite{chirp}.
+
+At experimentally smaller dimension $d=25$, take $V=\mathbb F_5^2$ with $Q(x)=x_1^2+x_2^2$ and $s=1$. All three settings use the label line $U=\mathbb F_5\times\{0\}$. Its coordinate complement has Gauss phase one, so $k=5$ attains the fair score $(1+2/\sqrt{5})/3\approx0.63148$. On two ququints this is achieved by entangling the first ququint maximally with memory and choosing the second in the normalized sum of its three zero-label basis vectors. Their pair overlaps are real $1/\sqrt{5}$; the zero-label success probability in each setting is the stated fair score. The receiver guesses the first label using the conjugate basis and always guesses zero for the second. Cyclic chirps over $\mathbb Z/25\mathbb Z$ cannot attain that bound at $k=5$, since $a-r=1$ in their parity criterion \cite{chirp}.
+
+The affine classification also allows unequal active sets. For $p=3$ and $Q(x)=x_1^2+x_2^2-x_3^2$, use $s=1$ and $X=\{(u,u,u)\}$, $Y=\{(u,1,1)\}$, $Z=\{(u,2u,2u)\}$, each over all $u\in\mathbb F_3$. The common complement is split, and both graph images and the offset lie on its isotropic line $x_2=x_3$. Theorem~\ref{thm:affine} gives attainment at $d=27,k=3$. Replacing the offset $(0,1,1)$ by $(0,1,0)$ breaks the triangle condition.
+
+For the dimension-25 implementation a state of Schmidt number at most four has fair score at most $0.6$ by the same general comparison bound and convexity on pure Schmidt rank. In an ideal model with $6400$ independent fair trials, thresholding at the midpoint of $0.6$ and the attaining score gives each one-sided error below $5\%$ by Hoeffding's bound \cite{hoeffding}. The calculation assumes the stated bases and trial model and uses no hardware data.
