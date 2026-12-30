@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Sharp Two-Control Variance Rates for Haar Fisher Scores},pdfauthor={Edgar Uribe}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Sharp Two-Control Variance Rates for Haar Fisher Scores}
+\author{Edgar Uribe}
+\date{30 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the minimum variance achievable with the first two exactly centered beta controls for a proportional-rank real Haar Fisher score. For a generic fixed mark the sharp variance is of order $r^{-6}$, and we compute its constant. A cubic Gaussian fluctuation survives every two-control weighting. When the two effective masses have ratio $1:5$, the score's cubic Taylor coefficient vanishes and the optimal rate becomes $r^{-8}$. A fourth Gaussian fluctuation gives a matching lower bound even if one optimizes both the deterministic unit-sum mark and the two control weights. All controls preserve the finite-dimensional mean.
+\end{abstract}
+
+\section{Score and optimization problem}
+Let $\Pi$ be a real Haar projector of rank $r+1$ in $\mathbb R^{m+1}$. Fix a unit vector $e$ and sample $f$ uniformly on the sphere of a $p$-plane in $e^\perp$. For their compression $R=(e,f)^T\Pi(e,f)$ and nonnegative mark $C=\diag(c_1,c_2)$, use the score $\tr(CR)/\sqrt{\det R}$. An explicit two-parameter quantum measurement realizes Fisher matrix $4R$ \cite{cubic}. We analyze its variation across random settings under exact conditional integration. This differs from optimizing shot-based estimation in randomized metrology \cite{zhou}.
+
+Let $L$ be the moving projection compressed to the residual $r$-plane. Its eigenvalues are $t(1+d_i)$ with $t=\tr L/r$, $\sum_i d_i=0$ and $h_j=r^{-1}\sum_i d_i^j$. Write $\gamma_m=p/m$, $a_m=(rc_1+c_2)/(r-1)$, and
+\[
+ U_m=(1-1/m)\frac{\Gamma(p/2)\Gamma((m-1)/2)}
+                         {\Gamma((p-1)/2)\Gamma(m/2)},\qquad
+ C_m=a_m U_m,\qquad D_m=c_2 U_m(m-1)/(p-1).
+\]
+The conditioned score is $Z_m=\mathbb E[F_m(Q)\mid d]$, where
+$F_m(q)=C_mq^{-1/2}+D_mq^{1/2}$ and $Q=t(1+V)$ with
+$V=\sum_i d_i\omega_i^2$ for independent uniform spherical $\omega$. Its mean is $\mu_m=(a_m+c_2)(1-1/m)$ \cite{cubic,beta}. The auxiliary $Q$ has exact marginal $\mathrm{Beta}(p/2,(m-p)/2)$ by Haar invariance.
+
+Set $A_j=\mathbb E[(Q-\gamma_m)^j\mid d]-\mathbb E[(Q-\gamma_m)^j]$. Each control has the exact scalar beta mean
+$\mathbb E[(Q-\gamma_m)^j]=\sum_{\ell=0}^j\binom j\ell(-\gamma_m)^{j-\ell}(p/2)_\ell/(m/2)_\ell$ before subtraction, with $(x)_\ell$ the rising factorial. Only $A_1,A_2$ may be used in the optimization. Let
+\[
+ \mathcal V_m(c_1,c_2)=\min_{\alpha_1,\alpha_2\in\mathbb R}
+         \Var(Z_m-\alpha_1 A_1-\alpha_2 A_2).
+\]
+The weights are deterministic and may depend on the dimensions and marks. Ordinary control-variate regression and conditioning are classical \cite{avramidis,glynn}. Our contribution is the sharp minimum for these two shape features, including its change under nonnegative mark optimization. The previous $r^{-4}$ variance floor \cite{floor} applies to marks alone, and the earlier beta controls \cite{beta} identify explicit weights without a lower bound for the two-feature class.
+
+Throughout, $\gamma_m\to\gamma$, $r/m\to\rho$ and
+$0<\rho<\min(\gamma,1-\gamma)$, with $\beta=1-\gamma$.
+\input{generic}
+\input{moments}
+\input{exception}
+\input{example}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
