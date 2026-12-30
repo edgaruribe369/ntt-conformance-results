@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Variance Floors for Proportional-Rank Haar Fisher Scores},pdfauthor={Edgar Uribe}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Variance Floors for Proportional-Rank Haar Fisher Scores}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+A real Haar measurement score has a Gaussian calibrated limit when residual rank is dilute. At proportional rank we prove a different limit containing both a Gaussian term and a centered chi-square term. The latter arises from the curvature of the conditional radial score and survives every nonnegative unit-sum mark calibration. We compute the optimal mark and both contributions to the variance floor in closed form. A worked symmetric example yields an exact limiting law and a mean-preserving calibration.
+\end{abstract}
+
+\section{Score and proportional regime}
+Let $\Pi$ be a real Haar projector of rank $r+1$ in $\mathbb R^{m+1}$. Fix $e$ of unit norm and draw $f$ uniformly on the sphere in a $p$-dimensional subspace of $e^\perp$. The score for $R=(e,f)^T\Pi(e,f)$ and $C=\diag(c_1,c_2)\succeq0$ is $\tr(CR)/\sqrt{\det R}$. This is the classical determinant-normalized Fisher score of an explicit local two-parameter quantum measurement \cite[Sec.~5]{cubic}. The average over settings is a different observable from the Fisher information bounds studied for randomized measurement designs \cite{zhou}.
+
+Let $L$ be the compression of the moving-plane projector to the residual $r$-plane $\operatorname{ran}(\Pi)\cap e^\perp$. Write eigenvalues $\lambda_i=t(1+d_i)$, with $t=\tr L/r$ and $h_j=r^{-1}\sum_i d_i^j$, so $h_1=0$. Let $J_\pm(d)=\mathbb E_\omega(1+\sum_i d_i\omega_i^2)^{\pm1/2}$ for $\omega$ uniform on the real sphere in $\mathbb R^r$. For $a=(rc_1+c_2)/(r-1)$ and $b_m=c_2$, put
+\[
+ U_m=(1-1/m)\frac{\Gamma(p/2)\Gamma((m-1)/2)}
+                          {\Gamma((p-1)/2)\Gamma(m/2)},\qquad
+ C_m=aU_m,\quad D_m=b_m U_m(m-1)/(p-1).
+\]
+The Schur and angular integrations \cite{cubic,meantrace} give the shape estimator
+\begin{equation}\label{eq:score}
+ Z(d)=\mathbb E[C_m t^{-1/2}J_-(d)+D_m t^{1/2}J_+(d)\mid d],
+ \qquad
+ \mu_m=\mathbb E Z=(a+b_m)(1-1/m).
+\end{equation}
+
+Write $\gamma_m=p/m\to\gamma$, $\beta=1-\gamma$, and $r/m\to\rho$ with
+\[
+                      0<\rho<\min(\gamma,\beta).
+\]
+Both edges of the limiting Jacobi spectrum are then inside $(0,1)$. Let
+$u=C_m/\sqrt{\gamma_m}$ and $v=D_m\sqrt{\gamma_m}$ be the two effective masses at the mean trace. We keep $b_m\to b>0$ and tune near $u=v$ at order $1/r$. For the limiting Jacobi measure $\nu$, put
+\[
+ M_2=\int x^2\,d\nu(x)=\gamma^2+\rho\gamma\beta,\quad
+ J=\int\frac{x}{(1-x)^2}\,d\nu(x)=\frac{\gamma\beta(1-\rho)}{(\beta-\rho)^3},
+ \qquad H=\frac{M_2}{\gamma^2}-1 .
+\]
+Let $(X,Y)$ be the centered joint Gaussian limit of the two centered spectral sums with test functions
+\[
+ \psi(x)=x-\frac{\gamma}{J}\frac{x}{1-x},
+ \qquad
+ \eta(x)=\frac{x^2}{\gamma^2}-\frac{2M_2}{\gamma^3}x .
+\]
+Section~\ref{sec:traces} specifies their covariance. Write $V_X=\Var X$, $V_Y=\Var Y$, $K_{XY}=\Cov(X,Y)$.
+
+\begin{theorem}\label{thm:main}
+If $r(v-u)\to \theta$, then the scaled score, in law and all fixed positive absolute moments, satisfies
+\begin{equation}\label{eq:law}
+ r^2(Z-\mu_m)\ \Longrightarrow\
+  \frac{\theta-bH}{2\gamma}X+\frac b2Y+
+                     \frac{b}{4\gamma^2}(X^2-V_X).
+\end{equation}
+The optimal coefficient is $\theta_*=bH-b\gamma K_{XY}/V_X$. With total mark fixed to one, the corresponding nonnegative marks attain the leading variance minimum over all normalized nonnegative marks. The limiting minimum $r^4\Var Z$ is
+\[
+ \frac{b^2}{4}\left(V_Y-\frac{K_{XY}^2}{V_X}\right)
+                         +\frac{b^2 V_X^2}{8\gamma^4},
+\]
+where $b=1/2$ for total mark one. At this optimum the Gaussian and centered chi-square contributions are independent.
+\end{theorem}
+
+The proportional-rank Jacobi trace CLT is established \cite{dupaquette}. The new result is its effect on the conditioned score: trace normalization produces two different influence functions, and the radial Taylor square survives at the same scale. The dilute-rank calibration \cite{meantrace} gives a Gaussian limit, and the proportional minimum recovers its variance constant as $\rho$ tends to zero.
+
+\input{traces}
+\input{score}
+\input{floor}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
