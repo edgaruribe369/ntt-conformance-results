@@ -1,0 +1,30 @@
+\section{Spectral reduction for arbitrary encoders and decoders}
+We take $1\le b\le m$. If the support of the source has dimension at most $b$, transmission is perfect with one label. Otherwise we may restrict the payload space to that support and assume $p_i>0$. All channels on the support can be extended by preparation of a fixed state on the unused complement.
+\begin{theorem}\label{thm:spectral}
+Let $\mathcal H_{z,b}$ be the set of ordered spectra of $z^{-1}\sum_{s=1}^z P_s$ for rank-$b$ orthogonal projections $P_s$ on $\mathbb C^m$. Then
+\[
+ \sqrt{F_z(\rho;b)}
+        =\max_{\lambda\in\mathcal H_{z,b}}\sum_{i=1}^m p_i\sqrt{\lambda_i}.
+\]
+An equivalent expression replaces the uniform average by an arbitrary probability-weighted average of the same projections.
+\end{theorem}
+\begin{proof}
+For each sector with effect $E=\sum_k A_k^\dagger A_k$ on the input, write the encoder operators as $A_k=C_k\sqrt E$. On the positive support this uses the inverse square root; complete the $C_k$ by operators supported on $\ker E$ so their total is trace preserving. Let the trace-preserving receiver have operators $D_\ell$. Entanglement fidelity contributes $\sum_{\ell,k}|\tr(\rho D_\ell A_k)|^2$ in this sector.
+
+For coefficients $\omega_{\ell k}$ of Euclidean norm one put $T=\sum_{\ell,k}\omega_{\ell k}D_\ell C_k$. Applying vector Cauchy--Schwarz and both completeness relations gives $\|T\|_\infty\le1$. For any unitary $U$ on the source, trace Cauchy--Schwarz on the $b$-dimensional register gives
+\[
+ \sum_{\ell,k}|\tr(UD_\ell C_k)|^2
+ \le b\sum_{\ell,k}\|C_kUD_\ell\|_{\mathrm F}^2=b^2 .
+\]
+Trace-norm duality and coefficient Cauchy--Schwarz thus give $\|T\|_1\le b$. Dualizing the sector's root score over $\omega$ and using the singular-value trace inequality bounds it by the sum of the largest $b$ singular values of $\sqrt E\,\rho$. Attainment uses the paired singular spaces. For $\sqrt E\,\rho=\sum_j d_j|u_j\rangle\langle v_j|$, compress the first $b$ input vectors $u_j$ after $\sqrt E$ and decode them into the corresponding $v_j$. Send each residual $u_j$ through its own encoder operator to a fixed register state; its paired $v_j$ lies outside the decoder output space, so it contributes zero trace. This realizes the desired effect $E$ exactly, including singular effects.
+
+For each effect $E_s$ choose $A_s$ as the single principal encoder in that construction, so $A_s^\dagger A_s\preceq E_s$. The exact principal score is $\|A_s\rho\|_1^2$. Conversely, for a stack $A=(A_s)_s$ with $\|A\|_\infty\le1$, use the block Kraus $A_s$ and choose a polar isometric decoder on each register to attain $\|A_s\rho\|_1^2$ in its principal term. Fill the remaining trace budget with additional encoder operators, whose scores are nonnegative. Therefore
+\[
+ \sqrt{F_z(\rho;b)}
+   =\max_{\|A\|_\infty\le1}\Bigl(\sum_s\|A_s\rho\|_1^2\Bigr)^{1/2}.
+\]
+Dualize the block norm with a nonnegative Euclidean unit vector $w$ and dualize each nuclear norm with a coisometry $V_s:\mathbb C^m\to\mathbb C^b$. The remaining optimization over the stack $A$ is the trace norm of the stack with rows $w_sV_s\rho$. Its square Gram matrix is $\rho(\sum_s w_s^2 P_s)\rho$, for $P_s=V_s^\dagger V_s$. This yields $\max\|\sqrt T\,\rho\|_1$ with $T=\sum_s w_s^2P_s$. Applying trace-norm duality and the singular-value trace inequality once more gives $\|\sqrt T\,\rho\|_1\le\sum_i p_i\sqrt{\lambda_i(T)}$. A common ordered eigenbasis attains equality.
+
+Finally the additive Horn cone of ordered summand spectra and ordered sum spectrum is convex \cite{fulton}. For $\alpha_s P_s$ the ordered list has $b$ entries $\alpha_s=w_s^2$ and the rest zero. Permute the summand lists, preserving the sum spectrum, and average those feasible points. The new lists each contain $b$ copies of $1/z$, with the same sum spectrum. This establishes the uniform formulation.
+\end{proof}
+For any maximizing projections and weights an encoder can be obtained by taking the polar partial isometry of the stack $w_sV_s\rho$, while decoding uses $V_s^\dagger$. The principal terms attain at least the squared linear dual value by Cauchy--Schwarz, and the matching upper bound gives equality. Residual encoder operators fill the trace budget when the stack is not an isometry. The unequal-sector case uses the same weighted argument with the corresponding $b_s$ in each block and does not require uniformizing their weights.
