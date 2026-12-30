@@ -1,0 +1,48 @@
+\section{An exact variational reduction}
+Write $F_{z,b}(m)$ for the optimized entanglement fidelity. Let $A_{sk}:\mathbb C^m\to\mathbb C^b$ be encoder Kraus operators and $D_{s\ell}:\mathbb C^b\to\mathbb C^m$ be decoder Kraus operators. Its unnormalized objective is
+\[
+ m^2 F=\sum_{s,k,\ell}|\tr(D_{s\ell}A_{sk})|^2,\qquad
+ \sum_{s,k}A_{sk}^\dagger A_{sk}=I_m,\quad
+ \sum_\ell D_{s\ell}^\dagger D_{s\ell}=I_b .
+\]
+We may assume $b\le m$, since $m\le b$ can be transmitted exactly without the classical register. For a PSD matrix $E$ let $\lambda_j(E)$ list its eigenvalues in descending order.
+
+\begin{theorem}\label{thm:reduction}
+For $m\ge b$ the exact optimum is
+\begin{align}
+ m^2F_{z,b}(m)
+ &=\max_{\substack{E_s\succeq0\\\sum_s E_s=I_m}}
+                 \sum_{s=1}^z \left(\sum_{j=1}^b\sqrt{\lambda_j(E_s)}\right)^2
+ \label{eq:effects}\\
+ &=\max_{\substack{A:\mathbb C^m\to\mathbb C^{zb}\\\|A\|_\infty\le1}}
+                 \sum_{s=1}^z\|A_s\|_1^2 ,
+ \label{eq:stack}
+\end{align}
+where $A_s$ is the $s$-th block row and $\|\cdot\|_1$ is the nuclear norm. If $m\le zb$ the second maximum can be taken over isometries and is equivalently
+\begin{equation}\label{eq:projection}
+   \max_{P^2=P=P^\dagger,\;\operatorname{rank}P=m}
+                     \sum_{s=1}^z (\tr\sqrt{P_{ss}})^2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix a branch with effect $E=\sum_k A_k^\dagger A_k$. Factor $A_k=C_k\sqrt E$, extending the $C_k$ by extra Kraus operators on $\ker E$ so that $\sum_k C_k^\dagger C_k=I_m$. These extra operators yield zero encoder contributions on multiplication by $\sqrt E$. For a matrix of coefficients $\omega=(\omega_{\ell k})$ of Euclidean norm one set $T=\sum_{\ell,k}\omega_{\ell k}D_\ell C_k$. Cauchy--Schwarz on its action on each vector and the two completeness relations give $\|T\|_\infty\le1$.
+
+We also have $\|T\|_1\le b$. For any unitary $U$ on the payload, apply trace Cauchy--Schwarz to $C_k U D_\ell$, regarded as a $b$-by-$b$ operator. Summing first over $k$ gives
+\[
+ \sum_k|\tr(UD_\ell C_k)|^2
+ \le b\sum_k\|C_kUD_\ell\|_{\mathrm F}^2
+ =b\|D_\ell\|_{\mathrm F}^2 .
+\]
+Summing over $\ell$ gives $b^2$. By coefficient Cauchy--Schwarz, $|\tr(UT)|\le b$ for every $U$, and trace-norm duality gives the claim. Thus the singular values of $T$ lie in $[0,1]$ with sum at most $b$. Von Neumann's trace inequality implies
+\[
+ \left(\sum_{k,\ell}|\tr(D_\ell A_k)|^2\right)^{1/2}
+  =\max_{\|\omega\|_2=1}|\tr(T\sqrt E)|
+  \le\sum_{j=1}^b\sqrt{\lambda_j(E)} .
+\]
+Equality is attainable in the branch. Use the coherent Kraus operator that compresses the top $b$ eigenvectors of $\sqrt E$ isometrically into the register and decode by the inverse isometry. For each discarded eigenvector, use a separate encoder operator with the remaining eigenvalue weight, sending to a fixed register state. The decoded output of each such operator is orthogonal to that input eigenvector, so these operators have zero trace. The branch effect is exactly $E$ and the branch score is the squared sum in \eqref{eq:effects}. Optimizing the effects proves that equation.
+
+For \eqref{eq:stack}, retain the top $b$ spectral part of each $E_s$ and factor it as $A_s^\dagger A_s$. Their sum is at most $I_m$, and the branch nuclear norms give the objective from \eqref{eq:effects}. Conversely for any contraction stack $A$, allocate the PSD residual $I_m-A^\dagger A$ to any branch effect. Since each new effect dominates $A_s^\dagger A_s$, its ordered eigenvalues dominate the corresponding eigenvalues by the min--max principle. Its achievable score is at least that of the stack.
+
+Finally the sum of squared nuclear norms is convex in $A$. Every contraction of rectangular size is a convex combination of rectangular isometries if the target dimension is at least the source, or of coisometries in the reverse case. Indeed, keep the two singular bases fixed and independently write each singular value as a mean of $\pm1$. Hence an optimum of \eqref{eq:stack} can be taken among the appropriate partial isometries. For an isometry, $P=AA^\dagger$ is a rank-$m$ projection in the output space and the nonzero singular values of $A_s$ are the eigenvalue square roots of $P_{ss}$. Every such $P$ arises from an isometry, proving \eqref{eq:projection}.
+\end{proof}
