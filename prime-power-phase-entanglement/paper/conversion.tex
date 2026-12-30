@@ -1,0 +1,54 @@
+\section{One-shot concentration}
+For a sorted list of squared Schmidt coefficients $\lambda_i$, write $S_j=\sum_{i=1}^j\lambda_i$. The maximum heralded probability of producing an exact maximally entangled pair of rank $M$ is
+\begin{equation}\label{eq:vidal}
+ P_M=\min_{0\le j<M}\frac{1-S_j}{1-j/M}.
+\end{equation}
+The list is padded with zeros if needed. This is Vidal's conversion theorem \cite{vidal}. In particular Nielsen's deterministic criterion is $\lambda_{\max}\le1/M$ \cite{nielsen}. Using Theorem~\ref{thm:entropy}, the largest deterministic rank is $\Theta(p^{a/K}/a^{\ell-1})$ at fixed $p$ and powers.
+
+\begin{theorem}\label{thm:reliability}
+For fixed $1/K<R<1$ and $M_a=\lceil p^{aR}\rceil$, the optimal failure probability satisfies
+\[
+ 1-P_{M_a}=\Theta\!\left(a^{K(\ell-1)/(K-1)}
+                         p^{-a(1-R)/(K-1)}\right).
+\]
+For $R<1/K$ with $M_a\ge1$ the conversion is eventually deterministic.
+\end{theorem}
+\begin{proof}
+Let $\beta=(K-1)/K$ and $u_a=(a-\log_p M_a-(\ell-1)\log_p a)/\beta$. Its ratio to $a$ converges to a number strictly between zero and one. A nonzero weight at $T<a$ is at most $C a^{\ell-1}p^{-a+\beta T}$, by \eqref{eq:tails}. Filter out all outputs with valuation at least $\lfloor u_a-C_0\rfloor$, including zero. Taking the fixed $C_0$ large enough ensures every retained weight is at most $1/(2M_a)$. The lost probability is at most $C' a^{\ell-1}p^{-u_a/K}$ by the tail estimate, so the remaining mass is at least $1/2$ for large $a$. After normalization the state converts deterministically to rank $M_a$.
+
+Conversely take a multiple of $K$ in $u_a+C_1+[0,K]$, for fixed sufficiently large $C_1$. It lies below $a$ for large $a$, and its weights exceed $2/M_a$ by the lower bound in \eqref{eq:tails}; the mass in that stratum is at least $c'a^{\ell-1}p^{-u_a/K}$. Let $j$ count all weights at least $2/M_a$, so $j/M_a\le S_j/2$ and $j<M_a$. Equation \eqref{eq:vidal} gives failure at least $(S_j-j/M_a)/(1-j/M_a)\ge S_j/2$. Substitution of $u_a$ gives the stated order, with rounding of $M_a$ absorbed into constants. If $R<1/K$, the maximum-weight estimate makes $M_a\lambda_{\max}<1$ for large $a$.
+\end{proof}
+
+\paragraph{Single-power lattice prefactor.}
+Take $s=1$, rename $K=k$ and keep $1/k<R<1$. Write
+\[
+ T_0=\left\lceil\frac{a-\log_p(\kappa_\infty M_a)}{k-1}\right\rceil,
+ \qquad y=\kappa_\infty M_a p^{(k-1)T_0-a}.
+\]
+For large $a$, $1\le y<p^{k-1}$, $T_0\to\infty$, and $\lceil a/k\rceil-T_0\to\infty$. The exact failure has the expansion
+\begin{equation}\label{eq:prefix}
+ 1-P_{M_a}
+ =p^{-T_0}\!\left(1-\frac{1-1/p}{(1-p^{-k})y}\right)
+             +O(p^{-2T_0}+1/M_a).
+\end{equation}
+Indeed the atoms at or above $1/M_a$ are precisely the input valuations $v\ge T_0$ and the zero fiber. Near $T_0$ the unit-kernel factor is already stable. The finitely many strata with smaller kernel at the highest valuations are far above threshold in this rate regime. The mass of this head is $p^{-T_0}$. Its cardinality equals
+\[
+ \frac{1-1/p}{\kappa_\infty(1-p^{-k})}p^{a-kT_0}+O(1).
+\]
+This follows by summing the shell multiplicities, with only bounded image counts in the end terms where the kernel has yet to stabilize. Hence $q_0=\sum_i(\lambda_i-1/M_a)_+$ is the main term in \eqref{eq:prefix} up to $O(1/M_a)$.
+
+To compare $q_0$ to the true failure $q$, rewrite \eqref{eq:vidal} as the largest $P$ such that $\sum_i(\lambda_i-P/M_a)_+\le1-P$. The prefix constraints with $j\ge M_a$ are automatic and the largest prefix excess is the displayed sum. For $0<q<1$ equality holds by continuity at the optimum. Hence $q-q_0$ is nonnegative and at most $(q/M_a)$ times the number of weights above $(1-q)/M_a$. By Theorem~\ref{thm:reliability} $q=O(p^{-T_0})$. At the new threshold the valuation cutoff can shift by only a bounded number of steps and the total mass is $O(p^{-T_0})$, so the count divided by $M_a$ is also $O(p^{-T_0})$. This yields \eqref{eq:prefix}. Its leading bracket is positive uniformly in $y$, since $(1-1/p)/(1-p^{-k})<1$ for $k\ge2$.
+
+\paragraph{Two finite contrasts.}
+Over $d=81$, squaring and the product of two independent squares each have Schmidt rank $31$. Their respective purities are $11/243$ and $227/2187$. The first converts deterministically to rank nine; the second has optimal success $4/5$ at rank nine. Indeed the second has weights $7/27$, three $8/81$, and twenty-seven $4/243$. At $j=4$ the Vidal ratio is $(4/9)/(5/9)$, and the remaining prefix constraints give no smaller ratio.
+
+Another contrast uses single powers $10$ and $12$ over $d=155=5\cdot31$. Their spectra, with weights written as integer numerators over $155$, are
+\[
+ (20^{\times6},10^{\times3},2^{\times2},1),\qquad
+ (24^{\times5},6^{\times5},4,1).
+\]
+Both have rank $12$. The conversion probabilities are respectively $1$ and $49/62$ at rank $7$, but $10/31$ and $14/31$ at rank $10$. The reversal precludes either deterministic ordering between the two source states, by composing any presumed deterministic conversion with the optimal heralded conversion. These are exact ideal-model values.
+
+\paragraph{Fourier readout.}
+For the modeled pure preparation, an inverse Fourier transform and computational readout on $A$ samples the predicted spectrum with its output labels. The rank-nine example at $d=81$ has zero-outcome probabilities $1/9$ and $7/27$. Independently prepared pairs of outcomes give Bernoulli collision measurements of purity. At this dimension, $n$ independent pairs and the midpoint of the two purities give a per-model classification error bounded by
+$\exp[-n(128/2187)^2/2]$ under the stated preparations and measurement, by Hoeffding's inequality \cite{hoeffding}. Interpreting the histogram as an entanglement spectrum uses the pure phase-state preparation model.
