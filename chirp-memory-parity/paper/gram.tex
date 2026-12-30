@@ -1,0 +1,30 @@
+\section{A weighted bound and its exact equality conditions}
+Write $\beta=\sqrt{k/d}$ and let $w=(w_1,\ldots,w_n)$ be the basis distribution, with all entries positive. For selected basis labels of size $k$, let $W_i:\mathbb C^k\to\mathbb C^d$ have their basis vectors as columns in setting $i$. Define $M_{ij}=\beta^{-1}W_i^\dagger W_j$ for $i\ne j$.
+\begin{theorem}\label{thm:gram}
+The optimal weighted score is at most
+\begin{equation}\label{eq:bound}
+ \lambda_{\max}\bigl((1-\beta)\diag(w)+\beta\sqrt w\,\sqrt w^{\,T}\bigr),
+\end{equation}
+where $\sqrt w$ is entrywise. The bound is attained exactly when some choice of $W_i$ makes every $M_{ij}$ unitary and
+\begin{equation}\label{eq:compat}
+                 M_{ij}M_{j\ell}=M_{i\ell}
+                   \qquad(i,j,\ell\text{ distinct}).
+\end{equation}
+Then the same choice of active labels works for every positive $w$. Every attaining state for fixed memory dimension $k$ is pure and has reduced memory state $I_k/k$. If $k<d$, equality requires $nk\le d$.
+\end{theorem}
+\begin{proof}
+For receiver POVM effects $E_{i,x}$ on memory define the acceptance effect
+$A_i=\sum_x |i,x\rangle\langle i,x|\otimes E_{i,x}$. It is a positive contraction. For $i\ne j$, mutual unbiasedness and the POVM normalizations give
+$\|\sqrt{A_i}\sqrt{A_j}\|_{\mathrm F}^2=\tr(A_iA_j)=k/d$.
+The norm of $\sum_i w_i A_i$ equals the norm of the Gram matrix with diagonal blocks $w_iA_i$ and off-diagonal blocks $\sqrt{w_iw_j}\sqrt{A_i}\sqrt{A_j}$. Bound its quadratic form on a block vector by the expression on its vector of block norms using each off-diagonal operator norm at most $\beta$. This gives \eqref{eq:bound}.
+
+The real comparison matrix in \eqref{eq:bound} is entrywise strictly positive, so its top eigenvector is unique up to scale and strictly positive. At equality, write the Gram eigenvector's blocks as positive norms times unit vectors $u_i$. Equality term by term implies $A_i u_i=u_i$ and $\Re\langle u_i,\sqrt{A_i}\sqrt{A_j}u_j\rangle=\beta$. Equality in the Frobenius bound then forces $\sqrt{A_i}\sqrt{A_j}=\beta|u_i\rangle\langle u_j|$. The diagonal block in basis $i$ of $\sqrt{A_i}A_j\sqrt{A_i}$ is $E_{i,x}/d$. It follows that every nonzero $E_{i,x}$ is rank one with its range aligned with the corresponding block of $u_i$. From $A_i u_i=u_i$ its nonzero eigenvalue is one. The receiver thus uses exactly $k$ orthonormal vectors per setting.
+
+For a pair of settings the overlap matrix of their active accepted vectors is rank one; all its row and column norms are $1/\sqrt d$. Thus each $u_i$ has flat coefficient magnitudes in its accepted basis. Rephase the receiver vectors in each setting so that these coefficients are positive, once for all pairs. The overlap matrices then have constant entries $\beta/k$. Consequently the receiver basis transitions are $\overline{M_{ij}}$, which must be unitary and compose as in \eqref{eq:compat}.
+
+Conversely set the receiver basis in setting $i$ to the conjugate of $M_{1i}$, using $M_{11}=I_k$. Its transitions are the required $\overline{M_{ij}}$ by the composition law. On setting $i$ let $v_i$ be the normalized equal sum of the $k$ accepted product vectors. All accepted directions perpendicular to $v_i$ are orthogonal to every other setting's accepted space. In their principal span, $\langle v_i,v_j\rangle=\beta$ for $i\ne j$ and each $A_i$ acts as the rank-one projection onto $v_i$. The weighted sum on this span has top eigenvalue \eqref{eq:bound}, attained on a unique direction obtained from the strictly positive top Gram vector. The remaining directions contribute at most $\max_i w_i$, strictly below that value. When $\beta=1$ the principal directions coincide and the same conclusion holds.
+
+Under the standard vectorization that sends a matrix with memory-indexed columns to a bipartite vector, $v_i$ corresponds to $V_i/\sqrt k$ with $V_i=W_iM_{1i}^\dagger$. Then $V_i^\dagger V_j=\beta I_k$ for $i\ne j$ and $V_i^\dagger V_i=I_k$. Every normalized linear combination has reduced memory state $I_k/k$. Uniqueness of the top direction gives purity for any optimizing input state. For $\beta<1$, the concatenated isometries have a positive definite Gram matrix formed by tensoring $(1-\beta)I_n+\beta\mathbf1\mathbf1^T$ with $I_k$, so its rank $nk$ is at most $d$.
+\end{proof}
+
+For equal basis weights, the sum score is at most $1+(n-1)\beta$. The bound also holds for any larger receiver with a state of Schmidt number at most $k$. Decompose it into pure states of Schmidt rank at most $k$, restrict the receiver's effects to each support, and use the weighted bound on each term. We use the fixed $k$-dimensional memory assumption for the purity conclusion.
