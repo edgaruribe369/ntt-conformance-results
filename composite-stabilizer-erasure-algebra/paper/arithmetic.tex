@@ -1,0 +1,38 @@
+\section{Computing the sector dimensions}
+Let $G$ be a matrix of stabilizer generator columns in $W$, with any number of columns and with relations allowed. For a matrix $M$ over $\mathbb Z_d$ let $\nu(M)=|\im M|$ denote its cardinality as a module map. Put
+\[
+ p_E=\nu(G_E),\quad p_B=\nu(G_B),\quad s=\nu(G),\quad
+ C_E=G_E^{T} J_E G_E,\quad c=\nu(C_E),
+\]
+where $G_E,G_B$ are the row restrictions and $J_E$ is the matrix of the local alternating pairing. Since $C_B=-C_E$, either side yields the same $c$.
+
+\begin{theorem}\label{thm:smith}
+The channel block dimensions in Theorem~\ref{thm:algebra} are
+\begin{equation}\label{eq:smith}
+ z=\frac{p_E p_B}{s c},\qquad
+ a=\frac{d^{|E|}\sqrt c}{p_E},\qquad
+ b=\frac{d^{|B|}\sqrt c}{p_B}.
+\end{equation}
+Each image cardinality can be computed from the integer Smith form of any integral lift of its matrix. If that form has diagonal entries $\sigma_j$, its modular image has size $\prod_j d/\gcd(d,\sigma_j)$, with zero entries contributing one.
+\end{theorem}
+\begin{proof}
+Projection gives $|S_E|=s/p_B$ and $|S_B|=s/p_E$. The local $S^\perp\cap V_E=(\pi_E S)^\perp$ has size $d^{2|E|}/p_E$, so $|L_E|=d^{2|E|}p_B/(s p_E)$, with the analogous expression on $B$.
+
+A class localized on both sides has an erased representative $w_E$ and a surviving representative $w_B$ with $w_E-w_B\in S$. Consequently it is represented by $s_E=\pi_E s'$ for some $s'\in S$, with $s_E\perp\pi_E S$. Conversely such a projected label gives a class on both sides because $s_E+s_B=s'$ is a stabilizer and $s_B$ then commutes with $S$. The kernel of the map $\pi_E S\cap(\pi_E S)^\perp\to R$ is $S_E$. If $s_E=G_E u$, the required commutation is precisely $C_Eu=0$. Since $\ker G_E\subseteq\ker C_E$, the number of these commuting projections is $|\ker C_E|/|\ker G_E|=p_E/c$. It follows that $z=p_E/(c|S_E|)$, and taking the square roots of the two logical quotients proves \eqref{eq:smith}.
+
+For the cardinality rule, the integer unimodular multiplications giving the Smith form remain invertible modulo $d$. Each diagonal multiplication by $\sigma_j$ on $\mathbb Z_d$ has image size $d/\gcd(d,\sigma_j)$. This also establishes independence from lift and generating set.
+\end{proof}
+
+The formulas separate the marginal projection sizes, which already fix full-code fidelity, from the additional restricted commutator. Over a coprime factorization of $d$, the image cardinalities multiply by the Chinese remainder theorem. At a repeated prime one keeps the full modular diagonal factors; replacing them by field ranks can lose the sector counts.
+
+\section{Exact hybrid recovery}
+\begin{theorem}\label{thm:hybrid}
+Fix a positive integer $q$. For the known erasure, the largest number of distinct classical messages each carrying an arbitrary perfectly recoverable $q$-dimensional quantum payload is $z\lfloor b/q\rfloor$. Encoders and decoders may be arbitrary quantum channels on their specified systems, with no preshared resources. In particular the maximum quantum subcode dimension is $b$ and the maximum perfect classical alphabet has $zb$ messages.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:block-channel}, encode into an assigned sector with the lost factor fixed and choose disjoint $q$-dimensional subspaces of its $b$-dimensional retained factor. This achieves the bound.
+
+For the converse fix a classical input message and resolve the surviving direct-sum sector $\chi$. The encoded and transmitted payload yields one CP map into $\mathbb C^b$ per sector. After decoding, wrong-message outputs vanish by positivity, and the CP maps of the correct-message payload sum to the identity. Its Choi matrix has rank one, so every nonzero sector branch is a positive scalar times the identity on $\mathbb C^q$. Since the decoder preserves trace, the branch probability is constant over input payloads. Within a sector where a message occurs, $q$ orthogonal input states must give perfectly distinguishable outputs, so its support has dimension at least $q$. Supports for different messages in the same sector are orthogonal: each is perfectly identified by the decoder's classical message measurement. At most $\lfloor b/q\rfloor$ messages can occur in each sector and every message occurs in at least one. Counting proves the result.
+\end{proof}
+
+This bound concerns a classical label and a coherent payload within each message. The classical label is part of the input specification for this hybrid task.

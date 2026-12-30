@@ -1,0 +1,41 @@
+\section{Logical groups and the survivor channel}
+Let $W=(\mathbb Z_d)^{2n}$ with the alternating Pauli commutator pairing $[\cdot,\cdot]$ valued in $\mathbb Z_d$. We use the full Pauli phase convention that permits a commuting lift of each code stabilizer, including even dimensions. Let $S\le W$ be the label subgroup of a commuting stabilizer with no nontrivial scalar in its lift. Its code $\mathcal C$ is the simultaneous $+1$ eigenspace. The stabilizer average gives its projection and dimension $K=d^n/|S|$, because nonidentity Pauli labels have zero trace. The phase convention drops out of all label calculations.
+
+Write $L=S^\perp/S$. Its induced pairing is perfect by double annihilation in the perfect pairing on $W$. Logical Pauli representatives $U_\ell$ on $\mathcal C$ for $\ell\in L$ satisfy the same commutator and are trace orthogonal. Indeed every nonzero logical label has nontrivial commutator with some logical Pauli, so taking traces after conjugation gives zero; apply this to any nonidentity relative label. In particular $|L|=K^2$.
+
+For erased sites $E$ and surviving sites $B$, let $V_E,V_B$ be the supported label subgroups, $S_E=S\cap V_E$, $S_B=S\cap V_B$. Define
+\[
+ L_E=((S^\perp\cap V_E)+S)/S,\qquad L_B=((S^\perp\cap V_B)+S)/S.
+\]
+These are the logical labels with a representative entirely on one side. Disjoint support gives $L_B\subseteq L_E^\perp$. Conversely, a label in $L_E^\perp$ can be represented by $w\in S^\perp$ with $w_E$ orthogonal to $S^\perp\cap V_E=(\pi_E S)^\perp$ inside $V_E$. Double annihilation gives $w_E\in\pi_E S$. Subtract a stabilizer representative of this projection to localize the label on $B$. Thus
+\begin{equation}\label{eq:clean}
+ L_B=L_E^\perp,\qquad R=L_E\cap L_B=\rad(L_E),\qquad |L_E||L_B|=K^2 .
+\end{equation}
+
+Replace $E$ by independent maximally mixed sites, which is operationally equivalent to discarding them. This replacement is the uniform Pauli average on $V_E$. The syndrome character of a label $v$ on $S$ is its commutator with $S$. Its possible values determine orthogonal code translates, with each nonempty fiber an equally large coset of $S^\perp\cap V_E$. In each syndrome, applying the inverse of a chosen representative maps its output back to $\mathcal C$. On the code the resulting channel is the same uniform twirl
+\begin{equation}\label{eq:twirl}
+  \mathcal T_E(\rho)=\frac1{|L_E|}\sum_{\ell\in L_E} U_\ell\rho U_\ell^\dagger
+\end{equation}
+in every branch. The quotient by $S_E$ accounts for the equal repeats of logical labels. The syndrome distribution is input independent. Conversely, from $\mathcal T_E(\rho)$ sample this syndrome, encode in $\mathcal C$, apply the syndrome representative and trace out $E$. The two channels simulate each other by output processing. No input access is used in these simulations.
+
+\begin{theorem}\label{thm:algebra}
+Let $z=|R|$, $a=\sqrt{|L_E|/z}$ and $b=\sqrt{|L_B|/z}$. These are integers and $K=zab$. After a fixed identification $\mathcal C=\bigoplus_{\chi=1}^z(\mathbb C^a\otimes\mathbb C^b)$, the survivor channel is equivalent by output processing in both directions to
+\begin{equation}\label{eq:block-channel}
+   \rho\ \longmapsto\ 
+   \bigoplus_{\chi=1}^z\tr_{\mathbb C^a}(P_\chi\rho P_\chi),
+\end{equation}
+where $P_\chi$ is its sector projection. Its optimal full-code entanglement fidelity is $1/(za^2)$.
+\end{theorem}
+\begin{proof}
+The span of the $U_\ell$ for $\ell\in L_E$ is a finite-dimensional matrix algebra. Its center is the span of the unitaries for $R$, by conjugating each basis element by $L_E$ and using trace independence. These commuting unitaries can be rephased to a group representation of $R$: choose one simultaneous eigencharacter for the projective representation and divide by its eigenvalue function. The character projections $P_\chi$ then have trace $K/z$, by orthogonality of nontrivial Pauli labels to the identity. In each block, $P_\chi U_\ell$ for representatives of $L_E/R$ give a basis. Their expansions in logical Pauli labels have disjoint coset supports and each is nonzero. Each block has one-dimensional center and algebra dimension $|L_E|/z$, so it is a full matrix algebra of size $a$. Its representation on the block has multiplicity $K/(za)=b$, which also equals $\sqrt{|L_B|/z}$ by \eqref{eq:clean}. Averaging conjugation over $L_E$ deletes cross-block coherences and replaces the $a$ factor by $I_a/a$. This is the trace-preserving projection onto the commutant. Removing or regenerating $I_a/a$ proves the channel equivalence \eqref{eq:block-channel}.
+
+For the scalar fidelity, after replacing the erased sites and undoing the syndrome representative one may allow any conditional CPTP recovery with logical Kraus operators $D_j$. The Bessel bound for the trace-orthogonal $U_\ell$ gives
+\[
+ \frac1{K^2 |L_E|}\sum_{j,\ell}|\tr(D_jU_\ell)|^2
+ \ \le\ \frac{1}{K |L_E|}\sum_j\tr(D_j^\dagger D_j)
+ \ =\ \frac{1}{|L_E|}.
+\]
+The identity decoder after this syndrome step attains equality. The syndrome is a classical mixture and each branch has the same optimal bound. Equivalence to the original channel finishes the claim.
+\end{proof}
+
+The optimum half diamond distance to the logical identity is $1-1/|L_E|$. For the lower bound, prepare a maximally entangled logical input, and test its output against that same pure state. For the upper bound, the syndrome-corrected mixture \eqref{eq:twirl} contains the identity with weight $1/|L_E|$. The same mixture shows that the best worst-input entanglement fidelity is $1/|L_E|$, where the infimum is over all purifications of logical inputs. A maximally entangled input attains that worst value. These are full-code quantities.
