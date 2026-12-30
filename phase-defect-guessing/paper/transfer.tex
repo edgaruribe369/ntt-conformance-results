@@ -1,0 +1,58 @@
+\section{Transferring the score deficit to the transition matrices}
+Let $S=(1-\beta)\diag(w)+\beta\sqrt w\sqrt w^{\,T}$, with entrywise square roots. Denote its largest eigenvalue by $\lambda$, its positive unit Perron vector by $z$, and its spectral gap by $g>0$. Put $m=\min_i w_i z_i^2$ and $b=\min_i z_i^2$. Define
+\[
+ D=\min_{\{W_i\},\,U_i\in\mathsf U(k)}
+              \max_{i<j}\|M_{ij}-U_i^\dagger U_j\|_{\rm F}.
+\]
+The minima are over finite label choices and a compact set of matrices.
+\begin{theorem}\label{thm:transfer}
+If $P$ denotes the optimal score and $e=\lambda-P$, then
+\begin{equation}\label{eq:transfer}
+ \min\left\{\frac{gb}{8},\ \frac{m}{64d\beta},                  \frac{m}{d\beta}\left(\frac{\sqrt{64+2560D}-8}{1280}\right)^2\right\}
+       \ \le\ e\ \le\ \frac{\beta D^2}{k}\sum_{i<j}\sqrt{w_iw_j}\,z_i z_j.
+\end{equation}
+For any strategy with score deficit $\epsilon$ at most both cutoffs $gb/8$ and $m/(64d\beta)$, each receiver POVM can be rounded to a rank-one projective basis on $k$ active labels. Their normalized trusted transition minors are within $8\sqrt{Z}+640Z$ for $Z=d\beta\epsilon/m$, in Frobenius norm on every edge, of one consistent family of receiver unitary transitions after conjugation and rephasing.
+\end{theorem}
+
+\begin{proof}
+Use receiver effects $E_{ix}$ and acceptance contractions
+$A_i=\sum_x |i,x\rangle\langle i,x|\otimes E_{ix}$. The norm of $\sum_i w_i A_i$ equals the norm of the Gram operator with blocks $\sqrt{w_iw_j}\sqrt{A_i}\sqrt{A_j}$. Write a unit top Gram vector in blocks $a_i u_i$, $a_i\ge0$, with $u_i$ unit. Set $C_{ij}=\sqrt{A_i}\sqrt{A_j}$. Mutual unbiasedness gives $\|C_{ij}\|_{\rm F}^2=k/d$ for each $i\ne j$. If the strategy has deficit $\epsilon$, the nonnegative terms below sum to at most $\epsilon$:
+\[
+ \lambda-a^TSa +\sum_i w_i a_i^2\langle u_i,(I-A_i)u_i\rangle
+ +2\sum_{i<j}\sqrt{w_iw_j}a_i a_j
+    (\beta-\Re\langle u_i,C_{ij}u_j\rangle).
+\]
+Since $\lambda-a^TSa\ge g(1-(a^Tz)^2)\ge (g/2)\|a-z\|_2^2$, the first cutoff ensures $a_i\ge z_i/2$. It follows that
+\[
+ L_i=\langle u_i,(I-A_i)u_i\rangle\le4\epsilon/m,qquad
+ R_{ij}^2=\|C_{ij}-\beta u_i u_j^\dagger\|_{\rm F}^2
+          \le4\beta\epsilon/m .
+\]
+Here the second expression equals $2\beta(\beta-\Re\langle u_i,C_{ij}u_j\rangle)$.
+
+Fix a partner $j\ne i$. The $x$-th diagonal block of $C_{ij}C_{ij}^\dagger$ in basis $i$ is $E_{ix}/d$. Hence the total excess over the leading eigenvalue of each $E_{ix}$ is at most $dR_{ij}^2$, by taking the squared error of the rank-one approximation separately on each block row. Also
+\[
+ d^{-1}\sum_x\tr(E_{ix}-E_{ix}^2)=\|(I-A_i)^{1/2}C_{ij}\|_{\rm F}^2
+    \le 2R_{ij}^2+2\beta^2 L_i\le16\beta\epsilon/m .
+\]
+The same identities apply using the adjoint when the partner precedes $i$.
+
+Round $E_{ix}$ at eigenvalue $1/2$ to $P_{ix}$. The sum of the trace-norm errors is at most $\theta=32d\beta\epsilon/m\le1/2$, since $\min(t,1-t)\le2t(1-t)$. The total rank is then $k$ by integrality. The excess-eigenvalue bound is at most $1/16$, so each rounded projector has rank at most one. Collect their unit vectors in a square matrix $V_i$. The bound $\|V_iV_i^\dagger-I_k\|_1\le\theta$ gives an invertible matrix and a unitary polar factor $B_i$ with $\|V_i-B_i\|_{\rm F}\le\theta$. Indeed $|\sqrt t-1|\le |t-1|$ for the eigenvalues of $V_iV_i^\dagger$, and the Euclidean norm is at most the sum of the absolute deviations. In the active trusted labels let $J_i$ have columns $|i,x\rangle\otimes v_{ix}$ where $v_{ix}$ are the selected eigenvectors, and let $\Lambda_i$ be their eigenvalues. Put $H_{ij}=\sqrt d\,W_i^\dagger W_j$ and use $\odot$ for entrywise multiplication. The scaled compressed overlap is
+\[
+ \sqrt d\, J_i^\dagger C_{ij}J_j
+    =\sqrt{\Lambda_i}\,[H_{ij}\odot (V_i^\dagger V_j)]\sqrt{\Lambda_j}.
+\]
+It changes by at most $(1+3\sqrt{1+\theta})\theta\le5\theta$ in Frobenius norm when we drop the two eigenvalue factors and replace $V_i,V_j$ by $B_i,B_j$. Indeed the intermediate matrix $H_{ij}\odot(V_i^\dagger V_j)$ has row and column norms at most $\sqrt{1+\theta}$, while $\|I-\sqrt{\Lambda_i}\|_{\rm F}\le\theta$. The two scalings thus cost at most $2\sqrt{1+\theta}\,\theta$. Replacing $V_i,V_j$ costs at most $(1+\sqrt{1+\theta})\theta$ by the polar estimate and $\|V_i\|_\infty\le\sqrt{1+\theta}$.
+
+The resulting matrix $D_{ij}=H_{ij}\odot(B_i^\dagger B_j)$ has unit row and column norms. By compression of $C_{ij}-\beta u_i u_j^\dagger$ it lies within $h=2\sqrt{Z}+160Z$, $Z=d\beta\epsilon/m$, of $\sqrt k\,(J_i^\dagger u_i)(J_j^\dagger u_j)^\dagger$. Choose phases $\phi_i$ entrywise from $J_i^\dagger u_i$, arbitrarily at zeros. We claim $D_{ij}$ is within $4h$ of $\phi_i\phi_j^\dagger/\sqrt{k}$. To see this, write the rank-one approximation as $c f_i f_j^\dagger$, with $c\ge0$ and unit vectors. If it vanishes, $h\ge\sqrt{k}$ and the claim follows by the triangle inequality. Otherwise the row and column norms give
+$\|c|f_i|-\mathbf1\|_2,\|c|f_j|-\mathbf1\|_2\le h$ and $|c-\sqrt k|\le h$. Replace $cf_i$ by $\phi_i$ at cost $h$, then $f_j$ by $\phi_j/\sqrt k$ at cost at most $2h$ after multiplication by $\|\phi_i\|_2=\sqrt{k}$. Adding the initial error proves the claim. Entrywise undoing the trusted phases preserves the Frobenius norm and makes this bound the distance between $M_{ij}$ and the conjugated, consistently rephased receiver transition. The same $\phi_i$ works on every incident edge. Inverting $D\le4h$ proves the lower bound.
+
+For the upper bound choose a minimizer for $D$ and use the conjugates of the $U_i$ as receiver bases. In the Gram operator for the accepted products, test the unit block vector $z_i\mathbf1/\sqrt{k}$. The diagonal contributions match those of $S$. On edge $ij$, the real flat overlap equals $\beta[1-\|M_{ij}-U_i^\dagger U_j\|_{\rm F}^2/(2k)]$, since both matrices have squared norm $k$. This gives the right-hand side of \eqref{eq:transfer}.
+\end{proof}
+
+A certificate independent of receiver unitaries is
+\[
+ T=\min_{\{W_i\}} \max\left\{
+             \max_{i<j}\|M_{ij}^\dagger M_{ij}-I\|_{\rm F},             \max_{i<j<\ell}\|M_{ij}M_{j\ell}-M_{i\ell}\|_{\rm F}\right\},
+\]
+where the empty maximum in the two-setting case is zero. Expanding around $U_i^\dagger U_j$ shows $T\le 3D+D^2$. Two linear errors appear in the pair expression and three in the triangle expression, and the product of two errors has Frobenius norm at most $D^2$. Hence $D\ge(\sqrt{9+4T}-3)/2$. A lower bound on just the triangle defect for every label choice suffices.
