@@ -1,0 +1,30 @@
+\section{A mean-preserving calibration example}
+Normalize $c_1+c_2=1$, which fixes
+$\mu_m=\frac{r}{r-1}(1-1/m)$ for every mark. Let $c_*$ be the normalized common mark from \eqref{eq:tune}. For
+$c_1=c_*+h/\sqrt{mr}+o((mr)^{-1/2})$ and $c_2=1-c_1$, the perturbation relative to the calibration at that $c_2$ is
+$(2+o(1))(c_1-c_*)$, since the exact common mark in \eqref{eq:tune} is a linear function of $c_2$ with slope tending to one. Thus the variance constant under this mean-preserving perturbation is
+\begin{equation}\label{eq:normalized}
+        4h^2+\frac{3(1-\gamma)}{8\gamma}.
+\end{equation}
+
+For comparison, a fixed normalized common mark $c\ne1/2$ has
+$m(Z_m-\mu_m)\Rightarrow(2c-1)N_2/2$ in law and moments. In fact \eqref{eq:tay} gives
+$r g_2\to\gamma(2c-1)/(2\beta)$ and $g_3=O(r^{-1})$, so only the quadratic term survives at scale $m$. As a result, its variance is asymptotic to $(2c-1)^2/m^2$. The same expansion shows that at large $m$ the finite optimal normalized mark differs from $c_*$ by $o((mr)^{-1/2})$. To see this, let $D_m^*$ be the derivative of $Z_m$ in $c_1$ along normalized marks. The score is affine in $c_1$ and the exact mean is constant. The generic limit gives $mD_m^*\Rightarrow N_2$, jointly in mixed moments with the calibrated limit at scale $m^{3/2}\sqrt r$. Those limiting variables are independent. Therefore the unconstrained variance minimizer has offset
+$-\Cov(Z_m(c_*),D_m^*)/\Var(D_m^*)=o((mr)^{-1/2})$. It lies inside $[0,1]$ eventually, and the variance at $c_*$ and at that minimum have the same leading constant.
+
+At $\gamma=1/2$, the tuned unit-sum variance is asymptotic to $3/(8m^3r)$. A common-mark error of $1/(4\sqrt{mr})$ raises the scaled constant from $3/8$ to $5/8$ by \eqref{eq:normalized}. A fixed pure moving mark has variance asymptotic to $1/m^2$ for the same target mean. These are exact conditional setting averages. Probability-estimation noise and the cost of numerical integration are separate.
+
+\paragraph{Finite quadrature and a local simulation.}
+At $r=12$, $m=3145728$, $p=m/2$, the finite calibrated common mark is approximately $0.4363649836$. For $d=(2,-1,-1,\ldots,2,-1,-1)/\sqrt m$, the odd half-difference $[Z_m(d)-Z_m(-d)]/(2v)$ by centered beta and angular quadrature is $-1.45058646\cdot10^{-11}$, compared with $-1.45060273\cdot10^{-11}$ from the cubic coefficient \eqref{eq:cubico}. The normalization $v$ is the balanced moving contribution in Section~\ref{sec:expand}. The difference tests the cubic response separately from the even terms.
+
+A seeded simulation draws two independent Gram matrices by Bartlett's triangular factorization, hence gives Jacobi shapes directly with no ambient-dimensional arrays. With $m=16r^4$ and $p=m/2$, it estimates the standard deviation of the scaled cubic term using its exact coefficient in units of $v$ and replacing $v$ by the moving mark. This is a cubic proxy. The predicted limit is $\sqrt{3/8}\simeq0.612372$.
+\begin{center}
+\begin{tabular}{r r r}
+ $r$ & Replicates & Scaled cubic proxy SD\\ \hline
+ 8 & 6000 & $0.771363$\\
+ 16 & 6000 & $0.715109$\\
+ 24 & 6000 & $0.682224$\\
+ 32 & 6000 & $0.661644$
+\end{tabular}
+\end{center}
+The quadrature and the simulation are calculations in the modeled real Haar ensemble.

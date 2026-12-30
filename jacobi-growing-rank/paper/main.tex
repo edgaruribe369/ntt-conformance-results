@@ -1,0 +1,61 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gaussian Crossover for Growing-Rank Haar Measurement Scores},pdfauthor={Edgar Uribe}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Gaussian Crossover for Growing-Rank Haar Measurement Scores}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+A calibrated determinant-normalized Fisher score for real Haar projectors has a non-Gaussian cubic limit at fixed residual rank. We prove its Gaussian limit when the residual rank $r$ and ambient dimension parameter $m$ grow with $r^3/m\to0$. After exact finite-dimensional calibration and centering, the variance is asymptotic to $3b^2(1-\gamma)/(2\gamma m^3r)$, where $\gamma$ is the limiting moving-plane fraction and $b$ is the moving-axis mark. A local error $h/\sqrt{mr}$ in the common-axis mark adds exactly $h^2$ to the limiting scaled variance. Uniform expansion and control of the centered quartic term link the score to independent quadratic and cubic Gaussian matrix traces.
+\end{abstract}
+
+\section{Setting and statement}
+Let $\Pi$ be a real Haar projector of rank $r+1$ in $\mathbb R^{m+1}$. Fix a unit vector $e$ and let $f$ be uniform on the unit sphere of a $p$-plane in $e^\perp$. For the frame $(e,f)$ write $R=(e,f)^T\Pi(e,f)$. The marked score is $\tr(CR)/\sqrt{\det R}$ with $C=\diag(c_1,c_2)\succeq0$. An explicit local two-parameter quantum measurement realizes classical Fisher matrix $4R$ and thus this same normalized Fisher score \cite[Sec.~5]{cubic}. This connects the model to randomized-measurement approaches to metrology \cite{zhou}.
+
+The residual $r$-plane is $\operatorname{ran}(\Pi)\cap e^\perp$. Write the eigenvalues of the moving-plane compression to it as $t(1+d_i)$, with $t$ the mean eigenvalue and $\sum_i d_i=0$. Put
+\begin{align*}
+ a&=(rc_1+c_2)/(r-1),\qquad b_m=c_2,\\
+ U_m&=(1-1/m)\frac{\Gamma(p/2)\Gamma((m-1)/2)}
+                            {\Gamma((p-1)/2)\Gamma(m/2)},\\
+ C_m&=aU_m,\qquad D_m=b_mU_m(m-1)/(p-1).
+\end{align*}
+For $\omega$ uniform on the sphere in $\mathbb R^r$, let
+$J_\pm(d)=\mathbb E_\omega(1+\sum_i d_i\omega_i^2)^{\pm1/2}$.
+The estimator of interest is the Schur and angular average conditioned on the shape \cite{cubic},
+\begin{equation}\label{eq:Z}
+ Z_m(d)=\mathbb E[C_m t^{-1/2}J_-(d)+D_m t^{1/2}J_+(d)\mid d],
+ \qquad \mu_m=(a+b_m)(1-1/m).
+\end{equation}
+The mean $\mu_m$ is exact. We use the versions given by the Jacobi density at balance $d=0$.
+
+For given $m,p,r,c_2$, let $c_{1,*}$ be the finite mark canceling the coefficient of $\sum_i d_i^2$ in the Taylor expansion of $Z_m$ at balance. Section~\ref{sec:expand} gives this mark explicitly. It is nonnegative for all sufficiently large $m$ in the following regime.
+
+\begin{theorem}\label{thm:main}
+Suppose $r\to\infty$, $p/m\to\gamma\in(0,1)$, $r^3/m\to0$ and $c_2\to b>0$.
+For $\sqrt{mr}(c_1-c_{1,*})\to h\in\mathbb R$ one has
+\[
+ m^{3/2}\sqrt r\,[Z_m-\mu_m]\ \Longrightarrow\
+ N\!\left(0,h^2+\frac{3b^2(1-\gamma)}{2\gamma}\right).
+\]
+All fixed positive absolute moments converge. In particular, the stated constant gives the asymptotic variance after multiplication by $m^3r$.
+\end{theorem}
+
+The result uses established Gaussian trace fluctuations \cite{glob} and the superlinear Wishart-to-Gaussian regime \cite{bubeck,racz}. The new step is the uniform calibrated score expansion. It retains the fourth-degree contribution until centering, where its fluctuations are small enough for the $r^3/m$ condition. Related Jacobi results treat the empirical semicircle law \cite{nagel}, global fluctuations under different dimension ratios \cite{dupaquette}, and extreme eigenvalues at zero temperature \cite{hermann}. The earlier fixed-rank results, including reflection conditioning, use a different limit \cite{cubic,reflection}.
+\input{expansion}
+\input{shape}
+\input{proof}
+\input{example}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
