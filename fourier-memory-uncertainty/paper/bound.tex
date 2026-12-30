@@ -1,0 +1,37 @@
+\section{Sharp weighted bounds and equality}
+Put $\beta=\sqrt{k/d}$ and $H_{xy}=\sqrt d\,\langle x|f_y\rangle$, so all entries of $H$ have modulus one. By a Hadamard minor we mean specified row and column sets of size $k$ for which $H_{I,J}/\sqrt{k}$ is unitary.
+\begin{theorem}\label{thm:main}
+For $0<w<1$,
+\[
+ w p_X+(1-w)p_F\ \le\
+ L_w=\frac{1+\sqrt{(2w-1)^2+4w(1-w)\beta^2}}2 .
+\]
+Equality for some such $w$ is possible exactly when $H$ has a Hadamard minor of size $k$. In this case equality is possible for every $w$. In a fixed $k$-dimensional memory every attaining pair of POVMs is rank-one projective on its nonzero labels, and every attaining state is pure and maximally entangled on its support.
+\end{theorem}
+\begin{proof}
+For receiver effects $E_x,F_y$ write $A=\sum_x |x\rangle\langle x|\otimes E_x$ and $B=\sum_y |f_y\rangle\langle f_y|\otimes F_y$. The score is the expectation of $wA+(1-w)B$. Write $C=\sqrt A\sqrt B$. The operator norm of the weighted sum equals the norm of the positive Gram operator
+\[
+  \begin{pmatrix} wA&\sqrt{w(1-w)}C\\
+                 \sqrt{w(1-w)}C^\dagger&(1-w)B \end{pmatrix}.
+\]
+Replacing both diagonal effects by identities gives an upper bound of the form $L_w$ with $\|C\|_\infty$ in place of $\beta$, by singular value decomposition. Also
+\[
+ \|C\|_\infty^2\le\|C\|_{\mathrm F}^2=\tr(AB)
+   =\frac1d\sum_{x,y}\tr(E_xF_y)=k/d .
+\]
+Equality requires $C=\beta|u\rangle\langle v|$ for unit singular vectors $u,v$. The top eigenspace of the identity-diagonal upper Gram operator is one-dimensional with both block components nonzero, proportional to $u,v$. Equality in the diagonal replacement forces $Au=u$ and $Bv=v$. In the $X$ block basis, the $x$-th diagonal block of $CC^\dagger$ is $E_x/d$, since the $X$ diagonal blocks of $B$ are all $I_k/d$. Thus each nonzero $E_x$ has rank one with range along the corresponding block of $u$, and has eigenvalue one from $Au=u$. Similarly each nonzero $F_y$ is a rank-one projection. A rank-one projective resolution of the identity has exactly $k$ outcomes and its vectors are orthonormal.
+
+For these POVMs write the active receiving vectors $e_x,g_y$. The overlap of accepted product vectors is the matrix
+$D_{xy}=d^{-1/2}H_{xy}\langle e_x|g_y\rangle$.
+Each row and column has squared norm $1/d$. Rank one therefore forces $D_{xy}$ to have fixed modulus $1/\sqrt{dk}$, with phase product of a row and a column phase. Removing those phases from the receiver bases makes $D$ positive entrywise and $\langle e_x|g_y\rangle=\overline H_{xy}/\sqrt k$. That transition is unitary, giving the Hadamard minor.
+
+Conversely take any such minor and choose the two memory bases with that conjugate transition, assigning zero effects to all other labels. The overlap is $\beta/k$ in every entry. Let $u_0,v_0$ be the equal-weight normalized sums of the two sets of accepted product vectors. The two projections act on $\operatorname{span}(u_0,v_0)$ as rank-one projections with overlap $\beta$, and the top weighted score is $L_w$. The remaining accepted directions are orthogonal to the other set and contribute only $w$ or $1-w$. Thus the top eigenvector is unique (also when $\beta=1$ and $u_0=v_0$). Choose its coefficients real and nonnegative in the principal span. The two sums each have memory marginal $I_k/k$, and their cross partial trace is $\beta I_k/k$: the constant accepted overlap relation gives $\langle f_y|x\rangle=\beta\langle e_x|g_y\rangle$ and the sum over the two memory bases resolves the identity. Every normalized real linear combination then has marginal $I_k/k$. Since mixed states can attain a unique top eigenvalue only on its eigenspace, the assertion follows.
+\end{proof}
+
+If the receiver has a larger system but the state has Schmidt number at most $k$, decompose it into pure states of Schmidt rank at most $k$ and compress the POVMs onto each support. The same upper score follows by convexity. The score is attainable in this wider model exactly under the same criterion, because every positive component of a saturating mixture must itself attain the bound at rank $k$.
+
+When a minor exists, the upper tradeoff boundary on $p_X\in[\beta^2,1]$ is
+$p_F=(\beta\sqrt{p_X}+\sqrt{1-\beta^2}\sqrt{1-p_X})^2$.
+For $\beta<1$ it is obtained by rotating the state in the two-dimensional principal span. At interior points these states saturate a positive weighted support direction. The endpoints follow by continuity and by the one-sided limits of the support inequality. When $\beta=1$, both guesses can be perfect simultaneously.
+
+The two endpoint pairs $(1,\beta^2)$ and $(\beta^2,1)$ are achievable for all $d,k$. For example, maximally entangle the memory with any $k$ of the $X$ vectors. The conditional Fourier states on memory are unit vectors $\psi_y$ with uniform outcome probability $1/d$ and $\sum_y|\psi_y\rangle\langle\psi_y|=(d/k)I$. The receiver POVM $(k/d)|\psi_y\rangle\langle\psi_y|$ gives the stated second score while the first is perfect. The bounds at the endpoints also follow by taking the one-sided support limits.

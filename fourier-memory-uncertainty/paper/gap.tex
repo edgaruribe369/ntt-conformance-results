@@ -1,0 +1,48 @@
+\section{Quantitative deficit for non-Hadamard minors}
+For $2\le k\le d$ let
+\[
+ \gamma=\min_{|I|=|J|=k}\ \max_{y\ne y'\in J}
+          \left|\frac1k\sum_{x\in I}\overline H_{xy} H_{xy'}\right|.
+\]
+This is a finite orthogonality defect. Write $U=1+\beta$ for the unweighted sum bound and $U_{\mathrm{sh}}$ for the best sum when both memory POVMs are rank-one projective on their $k$ active labels.
+\begin{theorem}\label{thm:gap}
+For arbitrary receiver POVMs and arbitrary states, $p_X+p_F\le U-\varepsilon_0$, where
+\[
+ \varepsilon_0=
+  \min\left\{\frac{\beta}{4},\frac{1}{100d\beta},
+       \frac{U-U_{\mathrm{sh}}}{1+288d\beta}\right\},\qquad
+ U-U_{\mathrm{sh}}\ \ge\ \frac{\gamma^2}{128d\beta}.
+\]
+\end{theorem}
+\begin{proof}
+First fix arbitrary POVMs and let $\varepsilon=U-\|A+B\|$. Assume $\varepsilon\le\beta/4$ and $\varepsilon\le1/(100d\beta)$, since larger deficits already satisfy the claimed bound. Write a top unit Gram eigenvector as $(a u,b v)$ with $a,b\ge0$, $a^2+b^2=1$ and $u,v$ unit. The score deficit decomposes as
+\[
+ \varepsilon=\beta(1-2ab)
+    +a^2\langle u,(I-A)u\rangle+b^2\langle v,(I-B)v\rangle
+    +2ab(\beta-\Re\langle u,Cv\rangle).
+\]
+All terms are nonnegative. Thus $2ab\ge3/4$, $a^2,b^2\ge1/8$ and
+$\Re\langle u,Cv\rangle\ge\beta-2\varepsilon$. In particular
+$\|C-\beta|u\rangle\langle v|\|_{\mathrm F}^2\le4\beta\varepsilon$.
+The $X$ diagonal block identity for $CC^\dagger$ gives
+\[
+ \frac1d\sum_x\tr(E_x-E_x^2)=\|(I-A)^{1/2}C\|_{\mathrm F}^2
+      \le 8\beta\varepsilon+16\beta^2\varepsilon
+      \le24\beta\varepsilon .
+\]
+Here we used the rank-one approximation and
+$\langle u,(I-A)u\rangle\le8\varepsilon$. Also
+$\sum_x(\tr E_x-\lambda_{\max}(E_x))\le4d\beta\varepsilon$:
+the $x$-th block row of $C$ has squared singular values equal to the eigenvalues of $E_x/d$, and its squared distance to a rank-one block row bounds the sum beyond the largest. Sum these errors using the single rank-one approximation. Both estimates hold for $F_y$ by taking adjoints.
+
+Round each $E_x$ at eigenvalue $1/2$ to a projection $Q_x$. Since $\min(t,1-t)\le2t(1-t)$, the total trace-norm error is at most $\theta=48d\beta\varepsilon<1/2$. The total rounded rank equals $k$ by integrality. Each $Q_x$ has rank at most one by the non-leading eigenvalue bound. Put its $k$ unit vectors in the columns of a square matrix $V$. Then $\|VV^\dagger-I\|_\infty\le\theta$, and the unitary polar factor $W$ has $\|W-V\|_\infty\le\theta$ by the scalar square-root difference on eigenvalues. Replacing the rounded columns by those of $W$ changes each effect by at most $2\theta$ in operator norm. Together with the rounding error, this changes $A$ by at most $3\theta$. Applying the same argument to $B$ gives $\|A+B\|\le U_{\mathrm{sh}}+6\theta$. Rearranging proves the first bound.
+
+For the sharp-case gap, fix active label sets and write their overlap as $D/\sqrt d$ where $D_{xy}=H_{xy}V_{xy}$ and $V$ is the unitary transition of the memory bases. Every row and column of $D$ has norm one. Let $\sigma$ be its largest singular value and subtract its principal rank-one component, leaving Frobenius norm $h=\sqrt{k-\sigma^2}$. If $u,v$ are the principal unit vectors, orthogonality of the residual to them gives
+$\|\sigma u-\phi\|_2\le h$ and $\|\sigma v-\psi\|_2\le h$, where $\phi,\psi$ are vectors of the entrywise phases of $u,v$ (arbitrary at zero). Indeed each squared row norm is $\sigma^2|u_i|^2$ plus squared residual row norm, and $1-\sqrt{1-r^2}\le r$ for $r\in[0,1]$. Also $|\sqrt{k}-\sigma|\le h$. Replacing the principal rank-one component by $\phi\psi^\dagger/\sqrt k$ therefore costs at most $3h$ in Frobenius norm, by first replacing $\sigma u$ and then replacing $v$ by $\psi/\sqrt{k}$. Including the residual, $D$ is within $4h$ of that flat matrix.
+
+Undo multiplication by the phases $H_{xy}$. The normalized conjugate minor, with row and column phases, is within $4h$ of the unitary $V$. Every pairwise column overlap in it is at most $8h$ in magnitude by the triangle inequality and unit column norms. Removing the phases leaves the magnitude unchanged, hence $\gamma^2\le64h^2$. Finally with $s=\sigma/\sqrt d$,
+$h^2=d(\beta^2-s^2)\le2d\beta(\beta-s)$.
+The sharp strategy value is $1+s$, as follows from the two-projection Gram bound with sharp diagonal blocks. Maximizing over sharp strategies proves the second inequality.
+\end{proof}
+
+For a Fourier matrix at prime $d=p$, $1<k<p$, the defect is positive. A simple numerical-independent bound is $\gamma\ge k^{-(p-1)}$. Each unnormalized off-diagonal column sum is a nonzero algebraic integer: a nonempty proper mask cannot vanish at a primitive $p$-th root, since its degree is at most $p-1$ and it is not the full cyclotomic polynomial. The absolute values of the other $p-2$ conjugates are bounded by $k$, so its nonzero integer norm gives the lower bound after dividing by $k$.
