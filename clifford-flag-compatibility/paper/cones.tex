@@ -1,0 +1,30 @@
+\section{An exact active-set criterion}
+An active set $S\subseteq[m]$ collects the labels with a sign outcome; it is a flag pattern of the parent. Write its sign string as $\sigma\in\{-1,+1\}^S$. Norms below are real Euclidean norms.
+\begin{theorem}\label{thm:criterion}
+The effects are jointly measurable if and only if there are $u_S\ge0$ and $v_S\in\mathbb R^S$ with
+\[
+ \sum_Su_S=1,\qquad
+ \sum_{S\ni i}u_S=r_i,\qquad
+ \sum_{S\ni i}v_{S,i}=\eta_i,\qquad
+ \|v_S\|_2\le u_S .
+\]
+A realizing parent is $G_{S,\sigma}=2^{-|S|}(u_S I+\sum_{i\in S}\sigma_i v_{S,i}\Gamma_i)$.
+\end{theorem}
+\begin{proof}
+Given any parent, set $u_S=D^{-1}\sum_\sigma\tr G_{S,\sigma}$ and $v_{S,i}=D^{-1}\sum_\sigma\sigma_i\tr(\Gamma_iG_{S,\sigma})$. Marginal normalization, normalized traces of the detected effects, and the signed marginal differences give the three linear equalities. For each real $a\in\mathbb R^S$ the operator $\sum_{i\in S}a_i\sigma_i\Gamma_i$ has square $\|a\|_2^2 I$. Its absolute expectation on the positive cell is bounded by $\|a\|_2\tr G_{S,\sigma}$. Summing proves the cone constraint.
+
+Conversely the same square identity gives positivity of the stated parent. Summing over signs removes the Clifford term and gives the scalar effect $u_S I$. Restricting to sign $\pm$ at coordinate $i$ leaves $(u_S I\pm v_{S,i}\Gamma_i)/2$ for every $S\ni i$. The total and all marginals follow.
+\end{proof}
+
+Fix the activities $r$ and let $h_r(w)$ be the support of the compatible contrast region in direction $w\in\mathbb R^m$. Theorem~\ref{thm:criterion} gives the exact linear program
+\begin{equation}\label{eq:support}
+  h_r(w)=\max\left\{
+     \sum_Su_S\sqrt{\sum_{i\in S}w_i^2}:
+     u_S\ge0,\ \sum_Su_S=1,\ \sum_{S\ni i}u_S=r_i
+               \right\}.
+\end{equation}
+For fixed $u$ the feasible contrasts form the sum of the coordinate balls of radii $u_S$. Each is maximized by aligning $v_S$ with $w|_S$. The overall region is compact and convex, so the supports determine it. An extreme optimal law uses at most $m+1$ masks: if more columns of the constraint matrix were positive, they would be linearly dependent, giving a nonzero perturbation of both signs with the same constraint values.
+
+Masks may be constrained by a specified classical flag law. In that case \eqref{eq:support} uses its fixed $u$ with no maximum over laws. The model above treats the law as a choice allowed by the marginal data. If $w_i\ge0$ and $\sum r_iw_i^2=L^2>0$, Jensen gives $h_r(w)\le L$. Equality holds exactly when there is an admissible law on masks of common squared load $L^2$. It follows from the strict concavity of the square root, with the aligned vectors in Theorem~\ref{thm:criterion} giving attainment.
+
+For common activity $r$ and common contrast $\eta\ge0$, let $\mathcal L_m$ be the linear interpolation of $\sqrt{k}$ at integer $0\le k\le m$. Then $m\eta\le\mathcal L_m(mr)$ is necessary and sufficient. The sum direction in \eqref{eq:support} gives the upper bound by discrete concavity; uniformly mixing masks of sizes $\lfloor mr\rfloor$ and $\lceil mr\rceil$ with mean size $mr$ attains it with equal contrasts. Independent sign randomization gives smaller equal contrasts. This recovers the symmetric active-count interpolation familiar from loss-tolerant steering.
