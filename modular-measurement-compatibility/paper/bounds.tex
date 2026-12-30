@@ -1,0 +1,44 @@
+\section{The exact boundary}
+\begin{theorem}\label{thm:bound}
+For $a,b\mid d$ and $ab\nmid d$, the original measurements are jointly measurable exactly when
+\begin{equation}\label{eq:gcd}
+ \eta_A+\eta_B\le 1+2\sqrt{(1-\eta_A)(1-\eta_B)/g}.
+\end{equation}
+The compatible side admits the explicit sector parent below.
+\end{theorem}
+
+\begin{proof}
+Use one sector of \eqref{eq:flag-model}. Weyl conjugations act transitively on active pairs $(x,y)$, translating the active labels of each POVM and fixing the flags. Averaging a parent over conjugation and the matching relabeling yields a covariant parent. Consequently its active-active subtable is $G_{xy}=W_{xy}TW_{xy}^\dagger/n$ for a PSD seed $T$, with Weyl unitaries $W_{xy}$ that carry labels $(0,0)$ to $(x,y)$. Weyl averaging implies $\sum_{xy}G_{xy}=uI$ where $u=\tr T$. Summing a row or column uses the corresponding diagonal dephasing of $T$, shifted to its active target label. Its success entry is $\tr(p_0T)$ or $\tr(q_0T)$.
+
+Inclusion--exclusion gives $u\ge t=\max(0,r_A+r_B-1)$. The least feasible $u$ can always be used. Indeed rescale $T$ down to trace $t$, with $T=0$ available at $t=0$. This decreases every active-active effect in PSD order; single-flag effects can be set to the positive difference between each target marginal and the corresponding subtable sum. The double-flag entry is $(1-r_A-r_B+t)I$. This gives the desired marginals, and proves immediate compatibility when $t=0$.
+
+If $t>0$, write $\rho=T/t$. The tail cap $e_A$ at each of $n-1$ off-target entries requires the success probability of $\rho$ in the first basis to be at least $1-(n-1)e_A/t$. The analogous second cap uses $e_B$. Put
+\[
+ x=\max\{1/n,\ 1-(n-1)e_A/t\},\quad
+ y=\max\{1/n,\ 1-(n-1)e_B/t\},\quad c=1/\sqrt n .
+\]
+For two pure target projections with vector overlap $c$, the sharp upper bound on the second success probability at first probability $v\ge c^2$ is
+\[
+ F(v)=\left(c\sqrt v+\sqrt{(1-c^2)(1-v)}\right)^2.
+\]
+For a mixed state with first probability $v$, separate $|q_0\rangle=c|p_0\rangle+\sqrt{1-c^2}|w\rangle$ with $w$ unit and orthogonal to $p_0$. PSD implies its off-diagonal matrix entry is at most the geometric mean of the two diagonal entries, and the second diagonal entry is at most $1-v$. This proves the formula and the bound. The function decreases on $[c^2,1]$. If either unfloored success requirement is at most $c^2$, the floored pair automatically passes $y\le F(x)$, since $F(c^2)=1$ and $F(1)=c^2$. Otherwise the bound gives necessity of $y\le F(x)$.
+
+For sufficiency at these $x,y$, set $|v_x\rangle=\sqrt x\,|p_0\rangle+\sqrt{1-x}\,|w\rangle$, with target vector phases chosen so the overlap is positive. The vector has success probabilities $(x,F(x))$, and uniform off-target probabilities in each basis because it is a real linear combination of the two target vectors. Computational dephasing of its state retains the first probabilities and gives uniform second probabilities. Interpolate between these two states to get exactly $(x,y)$ while preserving the uniform tails. This yields a PSD $\rho$ whose tails times $t$ fit the caps. The success caps also hold: $t/n\le r_A/n\le\eta_A+e_A$, and $t-(n-1)e_A\le r_A-(n-1)e_A=\eta_A+e_A$. The same holds for $B$. Taking $T=t\rho$ and the positive remainders gives the promised parent.
+
+For the algebraic simplification, if $(n-1)e_A/t$ or $(n-1)e_B/t$ is at least $(n-1)/n$, the floored condition holds and so does $t\le n(e_A+e_B)+2\sqrt{n e_Ae_B}$. Otherwise put $p=(n-1)e_A/t$, $q=(n-1)e_B/t$. In this range
+\[
+ y\le F(x)\quad\Longleftrightarrow\quad
+ \sqrt{(1-p)(1-q)}-\sqrt{pq}\le c .
+\]
+This follows by writing $x=1-p$ and $y=1-q$ and adding their angles to the two targets. Squaring the inequality after moving $\sqrt{pq}$ to the right gives $t\le n(e_A+e_B)+2\sqrt{n e_Ae_B}$. It holds automatically when $t=0$. Finally $r_A+r_B-1=\eta_A+\eta_B-1+n(e_A+e_B)$, and $n/(ab)=1/g$. This yields \eqref{eq:gcd}.
+\end{proof}
+
+The algebraic curve \eqref{eq:gcd} agrees with the ordinary rank-one MUB curve in dimension $g$ \cite{deferred}. Its effective parameter here is $g$, while the quantum sector has dimension $n$. Equality of the curves follows from the inactive-label budget in the parent construction.
+
+\subsection{Biased classical replacement}
+Suppose each ideal measurement is kept with its stated visibility, and otherwise its recorded label is drawn from a fixed distribution, independent of the state. Let $w_s$ be the mass of the $A$ replacement distribution on its active labels in central residue $s$, and $z_j$ the corresponding $B$ mass. The Weyl average of any parent in sector $(s,j)$ produces uniform noise within each active alphabet, with $e_A=(1-\eta_A)w_s/n$ and $e_B=(1-\eta_B)z_j/n$. Applying the necessity proof in every sector gives
+\[
+ \eta_A+\eta_B\le
+ 1+2\sqrt{(1-\eta_A)(1-\eta_B)\min_s w_s\min_j z_j/n}.
+\]
+All pairs of central residues are present, so the minima may be simultaneous. If both replacement distributions are uniform inside each of their central residues, the same criterion is sufficient by the sector construction. Each original inactive label can be restored with its relative replacement weight; when its aggregate flag mass is zero all such effects are zero. Since $\min_s w_s\le n/a$ and $\min_j z_j\le n/b$, globally uniform replacement gives the largest compatibility region among fixed classical replacement distributions at the same visibilities.
