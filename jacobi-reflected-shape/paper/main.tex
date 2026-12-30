@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Reflection Conditioning for Haar Measurement Scores},pdfauthor={Edgar Uribe}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Reflection Conditioning for Haar Measurement Scores}
+\author{Edgar Uribe}
+\date{29 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Reflection of the trace-normalized Jacobi spectrum pairs opposite cubic fluctuations in a conditioned real Haar measurement score. The reflected shapes generally have different densities. We derive their relative weight and prove that the unbiased orbit estimator has variance of order $m^{-4}$ at calibrated marks. Its limit contains a quartic term and a sixth-degree term from the density asymmetry. For a rank-four projector, exact cancellation of the finite-dimensional quadratic response gives almost twice the variance of a pure moving-axis mark after reflection. Local adjustment of the moving dimension and a nonnegative mark attains the variance minimum in an explicit family. Conditioning further on the spectral radius removes an angular variance term with a known constant.
+\end{abstract}
+
+\section{Measurement score and the reflection orbit}
+Let $\Pi$ be a real Haar projector of rank $r+1$ in $\mathbb R^{m+1}$ with fixed $r\ge3$. Fix a unit vector $e$, and draw $f$ uniformly from the unit sphere in a $p$-plane in $e^\perp$. Set $R=(e,f)^T\Pi(e,f)$, $C=\diag(c_1,c_2)\succeq0$, and consider the score $\tr(CR)/\sqrt{\det R}$. It equals the determinant-normalized classical Fisher score for a local two-parameter quantum measurement with Fisher matrix $4R$ \cite[Sec.~5]{cubic} in the broader context of randomized metrology \cite{zhou}. The variance below is over random settings with analytically evaluated probabilities. We work with $\gamma_m=p/m\to\gamma\in(0,1)$ and $\beta_m=1-\gamma_m$.
+
+The Schur integration in \cite{cubic} gives the following shape estimator. The residual $r$-plane is $\operatorname{ran}(\Pi)\cap e^\perp$, and the compression of the moving plane to it has nonzero eigenvalues $\lambda_i=t(1+d_i)$, where $t$ is the mean eigenvalue and $\sum_i d_i=0$. With $\omega$ uniform on the unit sphere in $\mathbb R^r$, define $J(d)=\mathbb E_\omega(1+\sum_i d_i\omega_i^2)^{-1/2}$ and $Q(d)$ by the power $+1/2$. Put
+\begin{align*}
+ a&=(rc_1+c_2)/(r-1),\qquad b=c_2,\\
+ U_m&=(1-1/m)\frac{\Gamma(p/2)\Gamma((m-1)/2)}
+                         {\Gamma((p-1)/2)\Gamma(m/2)},\\
+ C_m&=aU_m,\qquad D_m=bU_m(m-1)/(p-1),\\
+ Z_m(d)&=\mathbb E[C_m t^{-1/2}J(d)+D_m t^{1/2}Q(d)\mid d].
+\end{align*}
+Its mean is $\mu_m=(a+b)(1-1/m)$, so normalizing $c_1+c_2$ fixes the target mean.
+
+Write $\rho_m$ for the shape density, with arbitrary label order and the symmetric density on $\sum_i d_i=0$. Reflection maps the unordered shape $d$ to $-d$. When both have positive density, conditioning on the two-element orbit gives
+\begin{equation}\label{eq:average}
+ Z_m^{\mathrm{ref}}(d)
+   =\frac{\rho_m(d)Z_m(d)+\rho_m(-d)Z_m(-d)}
+          {\rho_m(d)+\rho_m(-d)} .
+\end{equation}
+If only one is possible, use its estimator. The reflection preserves hyperplane volume. This is group Rao--Blackwellization \cite{kong}, using the same weights as transformation-based Monte Carlo resampling \cite{liu}. It is also related to antithetic integration \cite{antithetic}. The orbit estimator preserves $\mu_m$ and reduces variance by the conditional variance identity. The new calculation is the density correction and the first surviving fluctuation at the tuned Jacobi mark.
+\input{expansion}
+\input{limit}
+\input{example}
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
