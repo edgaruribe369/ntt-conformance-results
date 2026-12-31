@@ -1,0 +1,544 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Exact Tripartite Entanglement Laws for Random Stabilizer States}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Sp}{\mathcal S_q}
+\newcommand{\GL}{\mathcal G_q}
+\newcommand{\Iso}{\mathcal I_q}
+\newcommand{\Lag}{\mathcal L_q}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Prob}{\mathbb P}
+\title{Exact Tripartite Entanglement Laws for Random Stabilizer States}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A pure stabilizer state shared by three parties admits a local
+decomposition into unentangled qudits, EPR pairs, and GHZ blocks.
+For uniform random stabilizer states of prime local dimension,
+we give the exact joint distribution of all these counts at
+arbitrary finite party sizes. The proof counts compatible
+pair-supported stabilizers and their Lagrangian extensions.
+A ratio of successive conditional GHZ probabilities identifies
+the interior parity law and bounds its finite-size error.
+When one party's size stays within a fixed distance of half
+the system, the limiting distribution has a different form.
+Conditional on that party's local deficit, the GHZ count is
+the nullity of an explicitly sized uniform alternating matrix.
+We give the joint boundary law in closed form and verify finite
+examples by independent exact enumeration.
+\end{abstract}
+
+\section{Setup and relation to prior work}
+
+The local normal form for tripartite stabilizer states is known
+for qubits and for prime or squarefree local dimension
+\cite{bravyi,looi}. Exact counting across a single bipartition
+is classical in this setting \cite{dahlsten}, and concentration
+methods give small GHZ content for random stabilizer states
+\cite{smith}. In Clifford systems, simulations and analytical
+bounds have identified changes in GHZ content near a half-system
+partition \cite{xu}. A recent graph-state analysis derived the
+binary bulk parity effect and connected it to alternating
+matrices \cite{zhang}. We study the exact uniform stabilizer
+ensemble. The contributions here are a finite joint law for
+all tripartite factor counts, an explicit error bound for the
+interior GHZ law, and a joint limit at fixed distance from the
+half-system partition.
+
+Fix a prime \(q\), and let party \(i\in\{A,B,C\}\) hold \(n_i\)
+qudits with phase space \(V_i=\F_q^{2n_i}\) and its standard
+nondegenerate alternating form. The global space is the
+orthogonal direct sum of the \(V_i\), and \(N=n_A+n_B+n_C\).
+A pure stabilizer state is specified by a Lagrangian \(S\)
+and a choice of joint eigenvalues for the commuting Pauli
+operators on \(S\). There are \(q^N\) states per Lagrangian.
+Changing its joint eigenvalues is implemented by a Pauli
+displacement because the pairing with \(S\) gives all linear
+functionals on \(S\). The displacement is a tensor product
+over parties. Thus the uniform distribution over stabilizer
+states gives a uniform \(S\) and all the types below depend only
+on \(S\).
+
+The type is \((\ell_A,\ell_B,\ell_C;e_{AB},e_{AC},e_{BC};g)\).
+Here \(\ell_i=\dim(S\cap V_i)\) counts unentangled local
+qudits, each \(e_{ij}\) counts maximally entangled pairs
+shared by \(i,j\), and \(g\) counts GHZ blocks, one qudit
+at each party. Put \(m_i=n_i-\ell_i\). The feasible types
+are the nonnegative integers obeying
+\begin{equation}\label{eq:constraints}
+ m_i=e_{ij}+e_{ik}+g
+ \qquad (\{i,j,k\}=\{A,B,C\}),\qquad 0\le\ell_i\le n_i.
+\end{equation}
+The entropy across \(i\) versus its complement is \(m_i\)
+in units of \(\log q\). The triple entropy alone may therefore
+leave several different GHZ counts possible.
+
+For \(0\le a\le n\), the elementary counts used below are
+\begin{align*}
+ \Sp(n)&=q^{n^2}\prod_{j=1}^{n}(q^{2j}-1),
+ &\GL(a)&=q^{a(a-1)/2}\prod_{j=1}^{a}(q^j-1),\\
+ \Iso(n,a)&=\prod_{j=0}^{a-1}\frac{q^{2(n-j)}-1}{q^{a-j}-1},
+ &\Lag(n)&=\prod_{j=1}^{n}(q^j+1).
+\end{align*}
+These are the sizes of the symplectic and general linear
+groups in dimensions \(2n\) and \(a\), the number of
+isotropic \(a\)-spaces in dimension \(2n\), and the
+number of Lagrangians in dimension \(2n\), respectively.
+The symplectic group count follows by selecting a nonzero
+first vector, a partner with pairing one, and a symplectic
+basis of their orthogonal complement. The general linear
+count is the number of ordered bases. For \(\Iso(n,a)\),
+after \(j\) isotropic independent vectors have been chosen,
+there are \(q^{2n-j}-q^j\) choices for the next one.
+Divide by the number of ordered bases of an \(a\)-space.
+Taking \(a=n\) gives \(\Lag(n)\). Empty products equal one.
+
+\section{Exact finite counts}
+
+\begin{theorem}\label{thm:count}
+For any feasible type, let \(E=e_{AB}+e_{AC}+e_{BC}\).
+The number of Lagrangians of that type is
+\begin{equation}\label{eq:count}
+ \mathcal N(\ell,e,g)
+ =
+ \frac{\displaystyle\prod_i \Iso(n_i,\ell_i)\Sp(m_i)}
+      {\GL(g)\,\Sp(e_{AB})\Sp(e_{AC})\Sp(e_{BC})\,
+                         q^{\,2gE+g(g+1)}} .
+\end{equation}
+Its probability in the uniform stabilizer ensemble is
+\(\mathcal N(\ell,e,g)/\Lag(N)\).
+\end{theorem}
+
+\begin{proof}
+First choose \(K_i=S\cap V_i\) independently in
+\(\Iso(n_i,\ell_i)\) ways. Then replace each \(V_i\) by
+\(K_i^\perp/K_i\). A reduced Lagrangian with zero intersection
+with every reduced party lifts uniquely to the required
+original Lagrangian. Indeed the original \(S\) contains
+\(\bigoplus_i K_i\), hence is the preimage of its image
+under symplectic reduction. A local vector after reduction
+would lift to one after subtracting its other components
+in the \(K_i\). We now use \(V_i\) for the reduced
+spaces of size \(2m_i\), and \(S\) for the reduced
+Lagrangian of dimension \(M=\sum_i m_i\).
+
+The projection of \(S\) to each \(V_i\) is onto. Its
+orthogonal complement in \(V_i\) is \(S^\perp\cap V_i=0\).
+Consequently \(S_{ij}=S\cap(V_i\oplus V_j)\) has dimension
+\(M-2m_k\). Its projections to \(i,j\) are injective, so
+\(S_{ij}\) is the graph of a linear bijection between its
+two projected spaces \(P_{ij}\subset V_i\) and \(P_{ji}\subset V_j\).
+Isotropy makes this map an anti-isometry for the restricted forms.
+At each party the two projected spaces are orthogonal, and
+their dimensions sum to \(2m_i\). Thus
+\(P_{ik}=P_{ij}^\perp\), and their intersection \(R_i\)
+is the radical of both. The graph maps identify the
+radicals across parties, with common dimension \(g\);
+the quotient \(P_{ij}/R_i\) has dimension \(2e_{ij}\).
+This gives the constraints \eqref{eq:constraints}.
+
+Choose each \(R_i\) in \(\Iso(m_i,g)\) ways.
+The spaces \(P_{ij}\) and \(P_{ik}\) are full preimages
+of an ordered symplectic splitting in \(R_i^\perp/R_i\).
+A symplectic basis for both summands extends to one for
+their direct sum. Thus the number of splittings is
+\(\Sp(m_i-g)/[\Sp(e_{ij})\Sp(e_{ik})]\). For pair \(ij\),
+the quotient anti-isometry has \(\Sp(e_{ij})\) choices,
+since composition with one fixed anti-isometry identifies
+the possible maps with a symplectic group. Given the
+quotient map and a radical map \(f_{ij}:R_i\to R_j\),
+there are \(q^{2ge_{ij}}\) lifts, by arbitrary changes
+from a quotient basis into \(R_j\).
+
+The three radical maps satisfy
+\(f_{AC}=-f_{BC}f_{AB}\). To see this, sum the
+radical graph vectors of pairs \(AB,AC,BC\) whose \(A,A,B\)
+components are \(u,-u,-f_{AB}u\), respectively.
+Their \(A\) and \(B\) components cancel, so the remaining
+\(C\) component must vanish for every \(u\).
+The first and second maps on the path \(A,B,C\) are free,
+giving \(\GL(g)^2\) choices. With this compatibility imposed,
+the pair graphs have a sum \(H\) of dimension \(2E+2g=M-g\).
+Indeed every relation is radical because the two nondegenerate
+quotient summands at each party are disjoint. The radical
+relations have dimension \(g\) by the compatibility equation.
+The sum \(H\) is isotropic because each pair graph is isotropic
+and the projected spaces at a shared party are orthogonal.
+
+Let \(R=R_A\oplus R_B\oplus R_C\). Then \(R\subset H^\perp\)
+and \(H\cap R\) has dimension \(2g\). In \(H^\perp/H\) the
+image \(W\) of \(R\) is a Lagrangian of dimension \(g\),
+and each \(R_i\) maps isomorphically onto \(W\).
+For the last statement, choose coordinates on the \(R_i\)
+so the compatible radical graph maps are all \(-I\).
+The radical graph sum then consists of triples whose sum
+is zero. An extension whose image meets \(W\) nontrivially
+has a nonzero local vector. Conversely, a local vector
+of an extension must be orthogonal to both projected
+spaces on its party and hence lie in \(R_i\). It follows
+that the valid extension images are precisely the Lagrangians
+transverse to \(W\). Such an extension has the same pair
+graphs, because for a vector of the extension supported
+on \(i,j\), orthogonality to the other two pair graphs
+places its \(i\)-coordinate in \(P_{ij}\).
+Subtract the matching vector of \(S_{ij}\); the remaining
+vector is local and so vanishes.
+
+Fix a Lagrangian complement of \(W\). The transverse
+Lagrangians are graphs of symmetric maps from this
+complement to \(W\) under the dual pairing. Their number
+is \(q^{g(g+1)/2}\) in every characteristic.
+For completeness, the same construction identifies the
+quantum type. Split off the two nondegenerate quotient
+summands at each party by choosing a complement to the
+radical in each pair graph and projecting it to both parties.
+These complements at a shared party are orthogonal.
+The resulting symplectic graphs are the EPR blocks.
+The remaining \(2g\)-dimensional space on each party has
+radical coordinates and their symplectic duals. In the
+reduced space \(H^\perp/H\) the three dual coordinates
+coincide and the radical coordinate is the sum of the
+individual radical coordinates. A symmetric shear on one
+party cancels the map specifying the extension relative
+to the equal-dual-coordinate complement. This leaves the \(g\) canonical
+GHZ blocks with a common dual coordinate and pairwise
+differences of the radical coordinates. Symplectic basis
+changes act by local Clifford operations for prime \(q\),
+with joint eigenvalue changes handled by Pauli displacements.
+This recovers the type identification in the known normal
+form \cite{bravyi,looi}.
+
+Multiplying the choices so far gives, after selecting the
+local spaces, the reduced count
+\[
+ \left(\prod_i\Iso(m_i,g)\Sp(m_i-g)\right)
+ \frac{\GL(g)^2 q^{\,2gE+g(g+1)/2}}
+      {\Sp(e_{AB})\Sp(e_{AC})\Sp(e_{BC})}.
+\]
+The elementary products give
+\(\Iso(m,g)\Sp(m-g)=
+\Sp(m)/[\GL(g)q^{2g(m-g)+g(g+1)/2}]\).
+Using \(\sum_i(m_i-g)=2E\) yields \eqref{eq:count}.
+All chosen data can be recovered from \(S\), so the
+multiplication neither misses nor counts a Lagrangian twice.
+\end{proof}
+
+\section{Conditional ratios and the interior law}
+
+Use \(\phi_q(j)=\prod_{a=1}^{j}(1-q^{-a})\) and write
+\(\phi_q(\infty)\) for its positive infinite limit.
+Given the local counts, set \(D_i=M-2m_i\) and
+\(\epsilon=M\bmod 2\). The GHZ values are
+\(\epsilon,\epsilon+2,\ldots,\min_i D_i\) whenever this
+conditioning event is possible. For the edge \(ij\) put
+\(e_{ij}=(D_k-g)/2\). From \eqref{eq:count}, the conditional
+weights are proportional to
+\begin{equation}\label{eq:weights}
+ \frac{q^{-g(g-1)/2}}
+      {\phi_q(g)\prod_{ij}\phi_{q^2}(e_{ij})}.
+\end{equation}
+To see the power of \(q\), use
+\(\Sp(e)=q^{2e^2+e}\phi_{q^2}(e)\),
+\(\GL(g)=q^{g^2}\phi_q(g)\), and
+\(\sum_i m_i^2=E^2+\sum_{ij} e_{ij}^2+4gE+3g^2\).
+After fixing the \(m_i\), the variable part of the exponent
+is \(-g(g-1)/2\). Equivalently, for two feasible
+consecutive values the ratio is
+\begin{equation}\label{eq:ratio}
+ \frac{\Prob(G=g+2\mid\ell)}{\Prob(G=g\mid\ell)}
+ =\frac{q^2\prod_i(1-q^{-(D_i-g)})}
+        {(q^{g+1}-1)(q^{g+2}-1)} .
+\end{equation}
+Here \(G\) denotes the random GHZ count.
+The ratio strictly decreases as \(g\) advances.
+For \(q\ge3\), the mode is the first feasible value.
+For \(q=2\) and odd \(M\), it is one.
+For \(q=2\) and even \(M\), the mode is two if
+\(\min_i D_i\ge4\), and zero otherwise.
+Indeed at \(g=0\) the binary prefactor is \(4/3\).
+If one surplus is two, its product factor is \(3/4\)
+and the other factors are strictly below one.
+If every surplus is at least four, the ratio is
+at least \((4/3)(15/16)^3>1\).
+At \(g=2\) and beyond the ratio is strictly below one.
+
+For \(\epsilon\in\{0,1\}\) let \(P_{q,\epsilon}\) be
+the parity law on nonnegative \(g\equiv\epsilon\bmod2\)
+given by
+\begin{equation}\label{eq:parity}
+ P_{q,\epsilon}(g)=
+ \frac{q^{-g(g-1)/2}}{\phi_q(g)\prod_{j=1}^\infty(1+q^{-j})}.
+\end{equation}
+Uniform random alternating matrices have this limiting
+nullity law along a fixed matrix-size parity
+\cite{fulman}. To give the finite identity, let \(A_h(g)\)
+be the probability that an alternating form on \(\F_q^h\)
+has radical dimension \(g\). Alternating means zero
+diagonal as well as skew-symmetry in characteristic two.
+There are \({h\brack g}_q\) choices for the radical and
+\(\GL(2e)/\Sp(e)\) nondegenerate forms on its quotient of
+dimension \(2e=h-g\). The latter quotient counts changes
+of basis modulo its symplectic group. The Gaussian coefficient
+counts subspaces by the ordered-basis argument. Dividing by
+the \(q^{h(h-1)/2}\) forms gives
+\begin{equation}\label{eq:alt}
+ A_h(g)=
+ \frac{\phi_q(h)\,q^{-g(g-1)/2}}
+      {\phi_q(g)\phi_{q^2}((h-g)/2)}
+\end{equation}
+for \(0\le g\le h\) of parity \(h\), and zero otherwise.
+It converges pointwise to \eqref{eq:parity}, using
+\(\phi_{q^2}(\infty)=\phi_q(\infty)\prod_{j\ge1}(1+q^{-j})\).
+
+\begin{theorem}\label{thm:interior}
+Given a feasible vector of local counts, the conditional GHZ law
+satisfies
+\begin{equation}\label{eq:tv}
+ \|\mathcal L(G\mid\ell)-P_{q,\epsilon}\|_{\TV}
+ \le \frac{q+1-q^\epsilon}{q^2-1}\sum_i q^{-D_i}.
+\end{equation}
+In particular, if the physical surpluses \(B_i=N-2n_i\)
+tend to infinity at fixed parity \(\epsilon=N\bmod2\),
+then the unconditional GHZ law tends to \(P_{q,\epsilon}\).
+The unconditional distance is bounded by
+\[
+ \left(\frac{1}{q-1}+\frac{q+1-q^\epsilon}{q^2-1}\right)
+     \sum_i q^{-B_i}
+\]
+whenever the physical surpluses admit the zero-local type.
+\end{theorem}
+
+\begin{proof}
+Write \(w_g=q^{-g(g-1)/2}/\phi_q(g)\).
+The functional equation of its series
+\(F(z)=\sum_{g\ge0}w_g z^g\) is
+\(F(z)=(1+z)F(z/q)\), as seen from the coefficient recurrence.
+Iterating gives \(F(z)=\prod_{j\ge0}(1+zq^{-j})\).
+Since \(F(-1)=F(-q)=0\), each parity has mass \(F(1)/2\)
+in the weight sequence, confirming \eqref{eq:parity}.
+The mean of \(q^G\) in either parity equals
+\(F(q)/F(1)=1+q\).
+
+By \eqref{eq:ratio}, the conditional law is
+\(P_{q,\epsilon}\) weighted by the function
+\[
+ R_g=\prod_{h=\epsilon,\epsilon+2,\ldots,g-2}
+          \prod_i(1-q^{h-D_i})
+ \quad\text{for }g\le\min_i D_i,\qquad
+ R_g=0\quad\text{otherwise}.
+\]
+All weights lie in \([0,1]\), and \(R_\epsilon=1\).
+If \(Z=\mathbb E_{P_{q,\epsilon}}R_G\), then
+\(P_{q,\epsilon}\) is a mixture with weight \(Z\) on the
+conditional law and weight \(1-Z\) on the rejected part.
+Thus its total variation distance is at most \(1-Z\).
+For feasible \(g\) the product bound gives
+\[
+ 1-R_g\le\frac{q^g-q^\epsilon}{q^2-1}\sum_i q^{-D_i}.
+\]
+For \(g>\min_i D_i\) the same bound holds since the
+sum of omitted factors through \(g-2\) includes one with
+\(h=D_i\). Taking the expectation of \(q^G\) proves
+\eqref{eq:tv}. For the unconditional claim,
+the probability of a given line lying in a uniform
+Lagrangian is \(1/(q^N+1)\), by incidence and symplectic
+transitivity. A union bound for local lines gives
+\(\Prob(\exists i:\ell_i>0)\le
+\sum_i(q^{2n_i}-1)/[(q-1)(q^N+1)]\).
+Apply \eqref{eq:tv} conditional on no local qudits,
+then allow the omitted probability by a mixture bound.
+\end{proof}
+
+\section{A fixed distance from the half-system partition}
+
+\begin{theorem}\label{thm:boundary}
+Fix an integer \(\delta=n_A+n_B-n_C\) and let \(n_A,n_B\)
+tend to infinity. Write \(C_0=\ell_C\).
+In total variation the limiting joint distribution of \(C_0,G\) is
+\begin{equation}\label{eq:boundary}
+ \Prob(C_0=c,G=g)
+ =
+ \frac{\phi_q(\infty)\,q^{-c(c+\delta)-g(g-1)/2}}
+      {\phi_q(c)\phi_q(g)\phi_{q^2}((c+\delta-g)/2)}
+\end{equation}
+on \(c\ge\max(0,-\delta)\), \(0\le g\le c+\delta\), and
+\(g\equiv c+\delta\bmod2\), with zero mass elsewhere.
+Equivalently, conditional on \(C_0=c\) the GHZ count is
+the nullity of a uniform alternating matrix of size \(c+\delta\).
+For finite sizes define \(\Delta=2\min(n_A,n_B)-\delta\).
+The distance of the finite joint law to \eqref{eq:boundary} is at
+most \((q+1)(1+q^{-\delta})q^{-\Delta}\) in total variation.
+\end{theorem}
+
+\begin{proof}
+Consider the bipartition \(AB\mid C\). If the local dimension
+of the stabilizer on \(C\) is \(c\), then the shared EPR
+count across this cut is \(e=n_C-c\), and the local stabilizer
+dimension on \(AB\) is \(a=n_A+n_B-e=c+\delta\).
+For this bipartition the count is
+\(\Iso(n_C,c)\Iso(n_A+n_B,a)\Sp(e)\).
+Indeed one chooses the two local subspaces and then takes
+the graph of an anti-isometry between the two remaining
+symplectic spaces, of dimension \(2e\) each.
+This is the finite bipartite counting argument underlying
+the qubit law \cite{dahlsten}.
+
+Divide by \(\Lag(N)\) and expand the group products.
+With \(N=2e+a+c\) the power of \(q\) is \(q^{-ac}\).
+The two isotropic numerators left after extracting powers
+are products of \(1-q^{-2j}\) from \(j=e+1\) up to \(e+c\)
+and \(e+a\), respectively. The symplectic numerator has
+\(\phi_{q^2}(e)\), and the Lagrangian denominator has
+\(\prod_{j=1}^{N}(1+q^{-j})\).
+For fixed \(c\) the two tails tend to one, and the last
+ratio tends to \(\phi_q(\infty)\).
+Therefore the limiting probability of \(C_0=c\) is
+\[
+ q^{-ac}\frac{\phi_q(\infty)}{\phi_q(a)\phi_q(c)}.
+\]
+The finite probabilities are uniformly bounded by
+\(q^{-ac}\phi_q(\infty)^{-2}\), which is summable in \(c\)
+for fixed \(\delta\). This gives convergence of the marginal
+in total variation.
+
+The probability that either \(\ell_A\) or \(\ell_B\) is
+nonzero tends to zero by the local-vector bound, since their
+physical surpluses are \(2n_B-\delta\) and \(2n_A-\delta\).
+The just-derived limit at each supported \(c\) is positive.
+Conditional on \(c\) we can therefore restrict to
+\(\ell_A=\ell_B=0\) with a vanishing error.
+Here the \(AB\) surplus is \(a=c+\delta\); the other two
+surpluses tend to infinity. In \eqref{eq:weights}
+the two factors from \(AC,BC\) converge to the same
+constant for all \(0\le g\le a\). The remaining weights
+are exactly proportional to \(A_a(g)\) in
+\eqref{eq:alt}. Multiplication by the marginal mass
+cancels \(\phi_q(a)\), giving \eqref{eq:boundary}.
+To pass from pointwise to total variation on the joint
+space, first restrict to finitely many \(c\), for which
+the limiting conditional supports are finite and the
+discarded \(A,B\)-local event has vanishing probability.
+The summable bound controls the remaining \(c\) uniformly.
+
+For the explicit bound, put
+\(\psi_j=\phi_{q^2}(j)\) and
+\(\Pi_j=\prod_{k=1}^j(1+q^{-k})\), allowing \(j=\infty\).
+On each feasible \((c,g)\), the ratio of the exact
+finite probability with \(\ell_A=\ell_B=0\) to the
+limit in \eqref{eq:boundary} is
+\begin{equation}\label{eq:finiteboundary}
+ \frac{\Pi_\infty}{\Pi_N}
+ \frac{\psi_{n_C}}{\psi_\infty}
+ \frac{\psi_{n_A}}{\psi_{e_{AC}}}
+ \frac{\psi_{n_B}}{\psi_{e_{BC}}},
+ \qquad
+ e_{iC}=n_i-\frac{c+\delta+g}{2}\quad(i=A,B).
+\end{equation}
+For this identity expand \eqref{eq:count} with
+\(\ell_A=\ell_B=0,\ell_C=c\). The factor
+\(\Iso(n_C,c)\) adds the ratio
+\(\psi_{n_C}/\psi_{n_C-c}\) and the denominator \(\phi_q(c)\).
+The power of \(q\) after division by \(\Lag(N)\)
+is \(-c(c+\delta)-g(g-1)/2\), found by first normalizing
+the reduced count by \(\Lag(N-c)\).
+The \(AB\) factor, the \(c,g\) factors and that power
+cancel in the ratio with \eqref{eq:boundary}, using
+\(\phi_q(\infty)=\psi_\infty/\Pi_\infty\).
+
+The first two factors of \eqref{eq:finiteboundary} are
+at least one. The last two together are at least
+\(1-q^{c+g-\Delta}\), since the sum of their missing
+product terms is at most
+\[
+ \frac{q^{-2e_{AC}}+q^{-2e_{BC}}}{q^2-1}
+ \le q^{c+g-\Delta}.
+\]
+If a point in the limit support is infeasible at finite
+sizes, then \(c+g>\Delta\), so the same lower bound
+is trivial. Indeed \(c+g\le\Delta\) implies both
+\(e_{iC}\ge0\) and \(c\le n_C\).
+The full finite \((C_0,G)\) probability is therefore at least
+the limit mass times \(1-q^{c+g-\Delta}\).
+Summing the positive deficits against the limit law bounds
+total variation by \(q^{-\Delta}\mathbb E[q^{C_0+G}]\).
+
+For the limiting marginal \(\mu_\delta(c)\) of \(C_0\),
+the product formula gives
+\((q^c-1)\mu_\delta(c)=q^{-\delta}\mu_{\delta+1}(c-1)\)
+for \(c>0\). Hence \(\mathbb E q^{C_0}=1+q^{-\delta}\).
+For a uniform alternating matrix of size \(h\ge1\), a fixed
+nonzero vector belongs to the kernel with probability
+\(q^{-(h-1)}\) by changing basis to make it the first vector.
+Thus its expected kernel size is
+\(1+(q^h-1)q^{-(h-1)}\le q+1\).
+The same bound holds at \(h=0\). Applying it conditionally
+on \(C_0\) proves the asserted distance bound.
+\end{proof}
+
+\section{Worked examples and verification}
+
+For three one-qudit parties the finite counts are
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Type & \(q=2\) & \(q=3\)\\
+\midrule
+Three local qudits & 27 & 64\\
+One EPR pair on a specified edge and one local qudit & 18 & 96\\
+One GHZ block & 54 & 768\\
+\midrule
+Total over all types and all three edges & 135 & 1120\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the GHZ probabilities are \(2/5\) and \(24/35\).
+For three two-qubit parties, given no local stabilizers,
+the only GHZ counts are zero and two. Equation~\eqref{eq:ratio}
+gives odds \(9:16\) for two versus zero, so two GHZ blocks
+occur with conditional probability \(9/25\). Both types
+have the same three single-party entropies. A known
+partial-transpose moment diagnostic \cite{nezami} distinguishes
+them,
+\[
+ \frac{\operatorname{tr}\big[(\rho_{AB}^{T_B})^3\big]}
+      {\prod_i\operatorname{tr}(\rho_i^2)}=q^g.
+\]
+Each entangled block contributes \(q^{-2}\) to the
+numerator. For an \(AB\) pair this follows because the
+partial transpose is the swap divided by \(q\), and
+the other blocks have mixed reductions of rank \(q\).
+The denominator is \(q^{-M}\).
+
+At the binary half-system partition \(\delta=0\), the
+first two limiting probabilities of \(C_0\) are
+\(\phi_2(\infty)\) and \(2\phi_2(\infty)\) for zero and one.
+At \(C_0=0\) the GHZ count is zero, and at \(C_0=1\) it
+is one. At \(C_0=2\), the limiting count is zero or two
+with equal probability because a binary alternating
+\(2\)-by-\(2\) matrix has a single free entry.
+Thus the limiting conditional GHZ law at this boundary
+retains the local deficit information.
+
+The accompanying tests independently generate all Lagrangians
+for small party sizes by their coordinate projections and
+symmetric pairings, and recover the type from local and
+pair-supported intersections. They also check normalization,
+finite ratios and the boundary mixture using the explicit
+integer counts. A physical comparison can sample a uniform
+global Clifford on a product stabilizer state, then estimate
+the distribution of extracted block counts. The counts
+are obtainable from stabilizer generator tables by linear
+algebra, and the local normal form specifies the corresponding
+block extraction operations. The examples report exact
+ensemble calculations without laboratory data.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
