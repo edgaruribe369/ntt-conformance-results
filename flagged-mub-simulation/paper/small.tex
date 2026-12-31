@@ -1,0 +1,24 @@
+\section{Exact thresholds for one and two dimensions}
+\begin{theorem}\label{thm:small}
+For $k>1$ the dimension-one threshold is $\eta_1=1/n$. For $k>4$ the dimension-two threshold is
+\[
+                  \eta_2=\frac{2}{n(1+\sqrt{1-1/k})}.
+\]
+A threshold means exact simulation is possible at and below that efficiency.
+\end{theorem}
+\begin{proof}
+A rank-one branch supports a kept line from only one setting. Its kept trace is at most $\operatorname{tr}T$, so $n\eta\le1$. Choose one uniform setting at the encoder, measure it and send the outcome classically, erasing on other queries. This attains $1/n$.
+
+For rank two, any three distinct kept lines are independent: their Gram matrix has unit diagonal and each row's off-diagonal absolute sum is at most $2/\sqrt{k}<1$. A branch uses either one setting, or two lines $P,Q$ from distinct settings with coefficients $a,b$. In the latter case
+\[
+ \operatorname{tr}T\ \ge\ \frac{a+b+\|aP-bQ\|_1}{2}
+ \ \ge\ \frac{a+b}{2}(1+\sqrt{1-1/k}).
+\]
+The first inequality adds the traces of $T\ge aP,bQ$ on the positive and complementary spectral subspaces of $aP-bQ$. The second uses $\|aP-bQ\|_1=\sqrt{(a+b)^2-4ab/k}$. A one-setting branch has kept trace at most $\operatorname{tr}T$ and obeys the same ratio bound. Summing proves necessity.
+
+Choose an unordered pair of settings uniformly. For each outcome pair use
+\[
+ T_{xy}=\frac{P+Q+s\Pi_{xy}}{2k(1+s)},\qquad s=\sqrt{1-1/k},
+\]
+where $\Pi_{xy}$ projects onto the two lines' span. The identity $|P-Q|=s\Pi_{xy}$ gives $T_{xy}\ge P/[k(1+s)],Q/[k(1+s)]$. Since $\Pi_{xy}=(P+Q-PQ-QP)/(1-1/k)$, summing gives $\sum_{xy}\Pi_{xy}=2kI$ and $\sum T_{xy}=I$. Decode the indicated kept contribution on either selected setting and erase on others. Each setting is chosen with probability $2/n$, and each of its labels receives the sum of $k$ equal contributions, giving the threshold. Additional independent erasure gives all smaller efficiencies.
+\end{proof}
