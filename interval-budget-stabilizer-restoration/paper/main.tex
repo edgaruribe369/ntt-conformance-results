@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Interval Budgets for Stabilizer Erasure Restoration}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\title{Interval Budgets for Stabilizer Erasure Restoration}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given an erasure envelope of a random stabilizer code, we maximize the
+number of optional sites that can be left out of the erasure mask using
+at most $B$ intervals while a specified logical loss persists. Every
+feasible interval union has a single logical representative that survives
+all its coordinate constraints. At fixed budget this gives a maximum of
+sums of ordered points from independent lattice Poisson measures in the
+conditional coordinate model, even when distinct representatives share
+annihilating site maps. For a growing sublinear budget we prove a uniform
+mean-square estimate with explicit lattice centering. Fluctuations are
+Gaussian away from integer cutoffs and are Gaussian vectors with a
+one-sided correction at the cutoffs. A blocking argument yields joint
+limits across lifts. Exact finite calculations exhibit
+the bias that results from allowing the representative to change between
+intervals.
+\end{abstract}
+
+\section{The common representative}
+
+Let $S$ be a uniform isotropic Pauli label space on prime-dimensional
+qudits of local dimension $p$. For a fixed envelope $E$, let
+$H=S^\perp\cap W_E$ and $A=S\cap W_E$, where $W_E$ denotes the Pauli
+labels supported in $E$. Write $i=\dim A$, $c=\dim H/A$.
+The alternating form of $H$ descends to $H/A$, because $A$ lies in
+its radical. A nondegenerate plane describes a coherent logical
+pair and an isotropic plane a pair of commuting directions \cite{looi}.
+Fix an erased core $E_0$. Its complement in $E$ has $d$ optional
+sites in a prescribed order. A restoration is a choice of optional
+sites withheld from the erasure mask on the original code.
+
+For a union $I$ of at most $B$ disjoint intervals, the lost logical
+space after restoration is $(K_I+A)/A$, where
+\[
+ K_I=\bigcap_{j\in I}\ker G_j,\qquad
+ G_j:H\longrightarrow\F_p^2
+\]
+is the site-coordinate map, and $K_\varnothing=H$.
+Fix a family of allowed logical subspaces of positive dimension, and let
+$\mathcal U$ contain all their linear lifts $U$ transverse to $A$.
+Each logical rank-$r$ subspace has $p^{ir}$ lifts, since after
+fixing one section the others are graphs of maps into $A$.
+If the loss contains an allowed logical subspace, lifting a basis
+through $K_I$ gives one transverse lift in $K_I$. Conversely a
+transverse lift in $K_I$ suffices. The same lift must therefore
+satisfy the constraints of all restored intervals.
+
+For $U\in\mathcal U$ let $L_{U,1}\ge L_{U,2}\ge\cdots$ be the ordered
+lengths of maximal contiguous runs of sites whose maps kill $U$,
+padded by zeros. Any allowed interval killed by $U$ lies inside one
+of these runs. Using two intervals in one run cannot exceed its
+length, and a maximal run is itself allowed. Thus the optimum is exactly
+\begin{equation}\label{eq:opt}
+ S_B^*=\max_{U\in\mathcal U} S_B(U),\qquad
+ S_B(U)=\sum_{j=1}^{B} L_{U,j}
+       =\sum_{\ell\ge1}\min(B,N_{U,\ell}),
+ \quad N_{U,\ell}=\#\{j:L_{U,j}\ge\ell\}.
+\end{equation}
+The last equality counts levels in the sum of the largest $B$ lengths.
+We set the optimum to zero when the allowed family is empty.
+
+For probabilistic calculations condition on the envelope profile,
+including the form, and draw the $G_j$ independently and uniformly.
+For each nonzero mark $U$, its site successes are Bernoulli with
+$q_U=p^{-2\dim U}$. The actual stabilizer ensemble admits the
+whole-family total variation comparisons of
+\cite[Eq.~(3), Eq.~(4)]{conditioned} and \cite[Thm.~1]{joint}.
+For example, at a feasible fixed profile the cost of the independent
+substitution is at most $p^{2(i+c)-2|E_0|}/(p^2-1)$. These bounds
+transfer distributional statements about the optimized interval
+family whenever the applicable error tends to zero. Mean-square
+statements below are for the independent-coordinate model.
+
+For $B=1$, \cite{contiguous} treats the longest restoration and
+Poisson counts of starts over potentially overlapping marks.
+Scalar declumping, large run lengths, and ordinary upper order
+statistics have established theories \cite{gordon,waterman,kong,bender}.
+The intermediate-sum literature treats growing collections of upper
+order statistics \cite{mason,beirlant}, with \cite{beirlant} treating an
+external independent renewal count. Here the number of completed runs
+depends on the very lengths being ordered. The results below identify
+the shared-lift optimum, treat distinct marks with overlapping or nested
+success events at fixed budget, and give the explicit finite-lattice
+fluctuation law as the intermediate trimming level crosses an atom.
+Nonunique trimming quantiles have a classical fixed-fraction precedent
+\cite{stigler}. Recent related work covers extreme runs in random
+compositions \cite{bevan} and temporal noise bursts in circuit-level
+surface-code models \cite{tan}.
+Quantum burst-correcting constructions \cite{ong,ball} concern
+guaranteed correction on designed codes. Their observable differs from
+the loss-preserving size of a restored interval union on a random code.
+
+\section{Fixed budgets and joint marked limits}
+
+Put $m_U=\lfloor\log_{1/q_U}d\rfloor$ and
+$\theta_U(d)=d q_U^{m_U}$. Along a subsequence where
+$\theta_U(d)\to\theta_U$ for all relevant ranks, let $\Pi_U$
+be independent random point measures on $\mathbb Z$, specified by
+independent counts
+\begin{equation}\label{eq:point}
+ \Pi_U(\{z\})\ \sim\ \Pois((1-q_U)^2\theta_U q_U^z)
+ \qquad(z\in\mathbb Z).
+\end{equation}
+Each measure has finitely many points above any threshold and
+infinitely many toward $-\infty$ almost surely. Indeed the total
+mean above a threshold is a geometric sum, and as the threshold
+tends to $-\infty$ this mean tends to infinity, forcing the probability
+of fewer than any fixed number of points to zero.
+
+\begin{theorem}\label{thm:fixed}
+For fixed $B$ and fixed finite family of distinct nonzero subspaces,
+the ordered first $B$ centered run lengths $L_{U,j}-m_U$ converge
+jointly to the $B$ greatest points of $\Pi_U$, with multiplicity.
+For a family of the same rank, $S_B^*-Bm_U$ converges to the maximum
+over its marks of the sum of the $B$ greatest points of each $\Pi_U$.
+\end{theorem}
+
+\begin{proof}
+For offsets $z$ in a fixed finite band, count maximal runs of exact
+length $k=m_U+z$ by their starts. An interior start requires $k$
+successes with a failure on each side. When $k<d$, the mean count is
+\[
+ q_U^k\{(d-k-1)(1-q_U)^2+2(1-q_U)\},
+\]
+which tends to \eqref{eq:point}. The two edge terms require only one
+failure each. Use the local-dependence Poisson process theorem of
+\cite[Thm.~2]{agg} with neighborhoods of intersecting windows including
+both adjacent test sites, when present. Here $k=O(\log d)$ and each
+event has mean $O(1/d)$, so the sum of products of nearby means is
+$O(\log d/d)$. Two different exact runs of the same mark are either
+incompatible or require disjoint success windows, so their neighboring
+joint contributions sum to $O(\log d/d)$. For distinct $U,V$, ignore
+the failures. If the success windows overlap at $h_0$ sites, the
+joint probability is at most
+$q_U^k q_V^\ell p^{2\dim(U\cap V)h_0}$, since a shared row must kill
+$U+V$. At bounded offsets and with $h_0\le\min(k,\ell)$, the whole
+sum over neighboring starts is
+\[
+ O\!\left((\log d)\,d^{-\eta}\right),\qquad
+ \eta=\min_{U\ne V}\left(1-\frac{\dim(U\cap V)}
+                               {\max(\dim U,\dim V)}\right)>0.
+\]
+For one mark use $\eta=1$. Away from the neighborhoods, events depend
+on disjoint sites. The process theorem gives convergence to independent
+counts by mark and exact length throughout any fixed band.
+
+The probability of a run beyond offset $M$ is at most
+$d q_U^{m_U+M+1}$ by a union over starts, uniformly small as $M$ grows.
+The number in the band $[-M,0]$ converges to a Poisson variable with
+mean tending to infinity as $M$ grows, so the probability this band
+contains fewer than $B$ runs tends to zero in the iterated limit.
+The same tail bounds hold for the limiting measures. Thus using a fixed
+band and then increasing it gives joint convergence of the ordered
+lengths on the integer lattice. Summing and maximizing gives the last
+assertion by \eqref{eq:opt}.
+\end{proof}
+
+\section{Growing budgets and a cutoff correction}
+
+For this section fix one mark and suppress its subscript. Let
+$B=B(d)\to\infty$ and $B/d\to0$. Define
+\begin{align}
+ \alpha_\ell&=d(1-q)q^\ell,\qquad
+ k=\left\lfloor\log_{1/q}\frac{d(1-q)}{B}\right\rfloor,\qquad
+ \lambda_d=\alpha_k/B,\label{eq:k}\\
+ s_d&=Bk+d q^{k+1},\qquad
+ a_d=(\alpha_k-B)/\sqrt B,\qquad
+ b_d=(B-\alpha_{k+1})/\sqrt B. \label{eq:phase}
+\end{align}
+Thus $\lambda_d\in[1,1/q)$ and $a_d,b_d\ge0$.
+
+\begin{theorem}\label{thm:growing}
+In the conditional model, $\|S_B(U)-s_d\|_2=O_q(\sqrt B)$.
+Take any subsequence where $\lambda_d\to\lambda$,
+$a_d\to a\in[0,\infty]$, and $b_d\to b\in[0,\infty]$. Then
+\begin{equation}\label{eq:clt}
+ \frac{S_B(U)-s_d}{\sqrt B}
+ \ \Longrightarrow\ Z_T-(-a-Z_k)_+-(Z_{k+1}-b)_+ ,
+\end{equation}
+where a correction with infinite shift is zero and $(Z_T,Z_k,Z_{k+1})$
+is a centered Gaussian vector of covariance
+\begin{equation}\label{eq:matrix}
+ \lambda
+ \begin{pmatrix}
+  q(1+q)/(1-q)^2 & q/(1-q)&q/(1-q)\\
+  q/(1-q)&1&q\\
+  q/(1-q)&q&q
+ \end{pmatrix}.
+\end{equation}
+The means in \eqref{eq:clt} converge as well. If
+$1<\lambda<1/q$, both corrections vanish. If $a<\infty$,
+then $\lambda=1$ and $b=\infty$. If $b<\infty$, then
+$\lambda=1/q$ and $a=\infty$.
+\end{theorem}
+
+\begin{proof}
+Count a run of length at least $\ell$ at its leftmost start. Its mean
+count $\mu_\ell$ is $q^\ell[1+(d-\ell)(1-q)]$ for $\ell\le d$ and
+zero thereafter. Two nearby start indicators of the same mark are
+mutually exclusive because the later predecessor is inside the earlier
+required successes. Others use disjoint sites. This gives
+$\Var(N_\ell)\le\mu_\ell$. Also $\sum_{\ell\ge1}|\mu_\ell-\alpha_\ell|$
+is bounded in $d$, since up to $d$ each difference is bounded by
+$(1+\ell)q^\ell$, and the remaining geometric tail is bounded.
+
+For $\ell\ge k$ the $L^2$ difference between $\min(B,N_\ell)$ and
+$\min(B,\mu_\ell)$ is at most $\sqrt{\mu_\ell}$, by the Lipschitz
+property of the cap. Its sum over $\ell\ge k$ is $O_q(\sqrt B)$.
+For $\ell<k$ and $d$ large the mean exceeds $B$ by a fixed positive
+fraction of $\mu_\ell$, because
+$\alpha_\ell\ge B q^{\ell-k}$ and
+$\mu_\ell\ge (1-k/d)\alpha_\ell$. The $L^2$ deficit below the cap
+is bounded by $B\sqrt{\mu_\ell}/(\mu_\ell-B)$ using Chebyshev.
+Summing this bound gives $O_q(\sqrt B)$ since
+$B/\sqrt{\alpha_\ell}\le\sqrt B\,q^{(k-\ell)/2}$. The deterministic
+capped sum of $\alpha_\ell$ is $Bk+\sum_{\ell>k}\alpha_\ell=s_d$.
+The triangle inequality in $L^2$ proves the first assertion.
+
+Let $T=\sum_j(L_j-k)_+=\sum_{\ell>k}N_\ell$. Fixed geometric gaps
+at lengths $k-1$ and $k+2$, and the variance bound, give
+$N_{k-1}\ge B$ and $N_{k+2}\le B$ with probability tending to one.
+By monotonicity all levels except $k,k+1$ can then be taken on their
+respective sides of the cap, giving the exact identity on this event
+\[
+ S_B(U)=Bk+T-(B-N_k)_+-(N_{k+1}-B)_+.
+\]
+
+Generate the tape by concatenating iid geometric numbers of successes
+$X$ followed by a failure, with $\PP(X\ge \ell)=q^\ell$ for $\ell\ge0$,
+and truncate at $d$. Complete runs, including zero-length cycles,
+are counted by the number $M$ of failures in the tape. This is
+binomial with mean $d(1-q)$, although its dependence on the rewards
+cannot be discarded a priori. Put $m=\lfloor d(1-q)\rfloor$ and use
+the reward vector
+\[
+ Y=((X-k)_+,\mathbf 1_{\{X\ge k\}},\mathbf 1_{\{X\ge k+1\}}).
+\]
+Choose $h=\lceil \sqrt d(d/B)^{1/4}\rceil$.
+On $|M-m|\le h$, changing the count from $M$ to $m$ changes the
+sum of rewards by at most the sum of their norms over the fixed
+window of indices $m-h,\ldots,m+h+1$. This includes the final
+incomplete run, whose rewards are componentwise bounded by those
+of the next complete cycle. Chebyshev gives $\PP(|M-m|>h)\to0$.
+The expected sum over the fixed window is $O_q(h q^k)=o(\sqrt B)$.
+Thus the random horizon and terminal truncation cost $o_{\PP}(\sqrt B)$
+without any independence assertion for $M$.
+
+The first reward has mean $q^{k+1}/(1-q)$ and second moment
+$q^{k+1}(1+q)/(1-q)^2$, by summing its geometric tail.
+Products of this reward with either indicator equal the reward.
+The product of the indicators is the second indicator. This gives
+\eqref{eq:matrix} for the covariance of the deterministic sum divided
+by $\sqrt B$, since $m q^k/B\to\lambda$, and products of means are
+negligible. The third absolute moment of the centered reward vector
+is $O_q(q^k)$. For each linear combination the Lyapunov ratio at
+scale $\sqrt B$ is $O_q(B^{-1/2})$, so the triangular-array central
+limit theorem and Cram\'er--Wold give the stated Gaussian limit.
+The deterministic reward means differ from
+$(d q^{k+1},\alpha_k,\alpha_{k+1})$ by $O_q(q^k)$.
+Taking the positive parts in the last identity gives
+\eqref{eq:clt}; a divergent shift makes its correction vanish in
+probability by tightness. The $L^2$ bound gives uniform integrability
+and hence convergence of means. The claims about the shifts follow
+directly from $\alpha_{k+1}=q\alpha_k$.
+\end{proof}
+
+For any fixed finite family of distinct marks, the limits in
+\eqref{eq:clt} hold jointly with independent Gaussian vectors per
+mark, along a subsequence with all the required phases and shifts
+convergent. To see this, the three statistics before the cutoff
+correction are sums of indicators with short windows. In particular,
+$T$ counts all success windows of length $k+1$, since a run of
+length $L$ contains $(L-k)_+$ such windows. Partition the tape into
+successive blocks of length $D=\lfloor\sqrt{d/B}\rfloor$, allowing
+a shorter final block. Write $K=1+\max_U k_U=O(\log(d/B))$ for the
+largest required number of successes. Drop windows that meet more
+than one block, including the predecessor site in the window of a
+leftmost start. For each statistic there are $O(dK/D)$ dropped
+windows. The variance of the dropped start counts is at most
+their mean. For the dropped all-success counts, the sum of
+overlap terms for each window is $O_q(q^{k+1})$ since an additional
+shift by $t$ sites costs a factor $q^t$. Thus in either case the
+variance is $O(BK/D)=o(B)$. Centering each omitted statistic by its
+mean gives a negligible error at scale $\sqrt B$.
+
+For distinct marks $U,V$, only overlapping augmented windows
+can contribute to the covariance. With $h_{UV}=\dim(U\cap V)$,
+the shared-success estimate in the proof of Theorem~\ref{thm:fixed}
+bounds the sum of absolute covariance terms by
+\[
+ O\!\left(dK(B/d)^2 (d/B)^{h_{UV}/\max(\dim U,\dim V)}\right)=o(B).
+\]
+The same bound includes products of the individual means. Each
+single-mark block-count statistic has variance $O(B)$ after summing
+over blocks, by the same incompatibility or geometric estimates.
+For the Lyapunov condition, every single-mark statistic within
+one block is dominated by the number $J$ of all-success windows
+of length $k_U$. In a triple of ordered starts (allowing repetitions),
+group successive starts whose gaps are less than $k_U$. Every
+group begins with a window of probability $q_U^{k_U}$ and has at
+most $D$ choices of first start. Within a group a gap $t$ contributes
+$q_U^t$, summable over $t\ge0$. This gives
+$\EE J^3=O_q(\sum_{j=1}^3(Dq_U^{k_U})^j)$. After summing across all
+independent blocks it gives $O(B)$ for the sum of centered third
+absolute moments of any fixed linear combination. The block
+covariances divided by $B$ are bounded. On any subsequence where they
+converge, Lyapunov at scale $\sqrt B$ gives a Gaussian limit (with
+zero-variance components handled by Chebyshev). Its within-mark
+covariances are identified by the marginal vector limit already
+proved, and its cross-mark covariances vanish by the above estimate.
+Thus the limit is unchanged on every such subsequence and is jointly
+independent by mark. Applying the cutoff corrections completes
+the joint claim.
+
+For a nonempty fixed finite same-rank family, taking the maximum in
+the joint limit gives the corresponding optimum law. Its $L^2$ bound
+follows from $|\max_U(S_B(U)-s_d)|\le\sum_U|S_B(U)-s_d|$.
+At a macroscopic budget
+$B/d\to\beta>0$, the normalized restoration for any fixed mark
+converges in $L^1$ to
+\[
+ \sum_{\ell\ge1}\min\{\beta,(1-q)q^\ell\}.
+\]
+For each fixed $\ell$ use $\mu_\ell/d\to(1-q)q^\ell$ and
+$\Var(N_\ell)/d^2\to0$, then bound the remaining normalized expected
+sum by a geometric tail. The same limit holds for a finite same-rank
+maximum. In particular it saturates at $q$ for
+$\beta\ge(1-q)q$, the density of nonempty runs.
+
+\section{Binary examples}
+
+Take $p=2$, $i=c=1$, so there are two representatives of the logical
+line. Their generators are independent in $H$, and their success tapes
+are independent Bernoulli sequences with $q=1/4$. The weights of
+neither, first only, second only, and both are $(9,3,3,1)/16$.
+For $d=3$, $B=2$, the correct probabilities for $S_B^*=0,1,2,3$ are
+\[
+ (729,\ 2187,\ 1053,\ 127)/4096 .
+\]
+For a single tape $S_2$ is the number of successes on three sites,
+since there are at most two nonempty runs. The displayed result is
+obtained by squaring the CDF of $\mathrm{Bin}(3,1/4)$ and differencing.
+Allowing a different representative for each interval gives probabilities
+$(729,1701,1377,289)/4096$ when adjacent intervals are permitted. In this
+invalid rule two available sites can always be restored as singletons.
+Three sites are possible precisely when all are available and at least
+one of the two adjacent pairs has a common mark. Among all-available
+words the weighted count is $7^3$; the excluded words alternate the two
+singleton marks and have combined weight $2\cdot3^3$. These facts give
+the invalid distribution. The weighted count of overstatements is 648,
+all by one site. For example, a word with just the first mark, neither
+mark, then just the second mark gives valid restoration length one
+and invalid length two.
+
+At fixed budget two, along $d=4^m$, there is also a distinction after
+scaling. For one mark put $A_z=(3/4)4^{-z}$ and $\nu_z=A_z-A_{z+1}$.
+These are the mean number of limiting points at or above $z$, and
+at $z$, respectively. The probability the greatest two offsets sum
+to a negative number is
+\[
+ \sum_{j\le-1}e^{-A_{j+1}}
+ \left\{1-e^{-\nu_j}(1+\nu_j)
+       +(1-e^{-\nu_j})(A_{j+1}-A_{-j})\right\}.
+\]
+Conditioning on the second greatest offset $j$, the first term
+requires at least two points at $j$ and none above. The second
+allows exactly one point above $j$ with offset less than $-j$,
+and at least one at $j$. The probability is $0.7450742612\ldots$.
+For two lifts the legitimate probability
+$\lim\PP(S_2^*<2m)$ is its square, $0.5551356546\ldots$.
+Pooling both measures would replace $A_z$ by $2A_z$ and give
+$0.4748487394\ldots$. The omitted part of the sum below $-J$
+is at most $e^{-A_{-J}}(1+A_{-J})$.
+
+Finally take $B=3m$ and $d=4m\,4^m$, with $q=1/4$. Then $k=m$,
+$\lambda_d=1$, and $a_d=0$. For one lift the limiting normalized
+restoration in \eqref{eq:clt} is
+\[
+ \frac{Z}{3}+\frac{2W}{3}-(-Z)_+,\qquad Z,W
+ \text{ independent standard normals}.
+\]
+Its mean is $-1/\sqrt{2\pi}$, which also gives the leading bias
+relative to $s_d$ after dividing by $\sqrt B$. The two distinct
+linear slopes of the $Z$ term give a non-Gaussian variable, and
+adding independent Gaussian noise cannot turn it Gaussian
+(by dividing characteristic functions). The two-lift maximum has
+the square of the one-lift limiting CDF because the tapes are
+independent. For comparison $d=8m\,4^m$ gives an interior phase
+$\lambda_d=2$ and a normal marginal limit of variance $10/9$.
+These are conditional ensemble-model calculations with no measured
+hardware data.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
