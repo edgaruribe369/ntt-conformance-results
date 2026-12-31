@@ -1,0 +1,51 @@
+\section{A quantitative critical-window law}
+Set $s=2e+\delta$ with integer $\delta$ and assume $0\le s\le e+f$. Write $Q_j=\prod_{\ell=1}^j(1-p^{-\ell})$ and $Q_\infty=\prod_{\ell\ge1}(1-p^{-\ell})>0$. Define the probability law $\mathcal P_\delta$ by first drawing $c\ge\max(0,-\delta)$ with mass
+\begin{equation}\label{eq:rect}
+ \pi_\delta(c)=\frac{Q_\infty p^{-c(c+\delta)}}{Q_cQ_{c+\delta}},
+\end{equation}
+and then drawing $r$ as the nullity of a uniform alternating $c\times c$ matrix. Thus the conditional mass at $r$ is $A_c(r)/p^{\binom c2}$.
+
+\begin{theorem}\label{thm:critical}
+For the uniform stabilizer ensemble,
+\begin{equation}\label{eq:tv}
+\begin{split}
+ \|\mathsf{Law}(C,R)-\mathcal P_\delta\|_{\rm TV}
+ \ \le\ &\frac{p^{-2(f-e-\delta)}}{p^2-1}
+             \big(1+(p+1)p^{-\delta}+p^{-2\delta}\big)\\
+         &+\frac{1+2p^{-\delta}}{p-1}\,p^{-2e}.
+\end{split}
+\end{equation}
+In particular, for fixed $p,\delta$ this tends to zero when $e$ and $f-e$ both grow.
+\end{theorem}
+\begin{proof}
+Sample a uniform ordered isotropic $s$-frame for $S$. Its projections are matrices $X$ and $Y$ on $W_E$ and $W_B$. Compare with an independent-entry uniform $2e$-by-$s$ matrix $X$ and write $H=\operatorname{im}X$, $c=2e-\dim H$, $r=\dim\rad(H^\perp)=\dim\rad(H)$. With $Y$ injective, the ordered pair $(X,Y)$ always has full column rank. Isotropy asks that $Y$ pull back the negative of the form $X^{\mathsf T}J_E X$, where $J_E$ is the standard pairing matrix. The source form has radical dimension $d_0=\delta+c+r$ and rank $2u=s-d_0$. On this event the erasure has $(C,R)=(c,r)$, since $S_E=0$ and the localized erased space is $H^\perp$.
+
+By Lemma~\ref{lem:emb}, for each $X$ the number of such $Y$ is $p^{2fs-\binom{s}{2}}W_f(s,d_0)$. The total number of isotropic $s$-frames is
+\[
+ p^{2(e+f)s-\binom{s}{2}}\prod_{\ell=0}^{s-1}(1-p^{-2(e+f-\ell)}).
+\]
+The latter product is at most one. Thus both the actual law of $(C,R)$ and the independent-entry law of $(c,r)$ dominate the common subprobability measure obtained by weighting each independent entry matrix by $W_f(s,d_0)$ and projecting to $(c,r)$. The total variation distance is at most $\mathbb E[1-W_f(s,d_0)]$ under the independent-entry law.
+
+The finite product in Lemma~\ref{lem:emb} gives
+\[
+ 1-W_f(s,d_0)\le \frac{p^{-2(f-u-d_0)}}{p^2-1}
+ \le \frac{p^{-2(f-e-\delta)}p^{2c}}{p^2-1}.
+\]
+The first bound still holds in the infeasible case $u+d_0>f$, when its right-hand side exceeds one. The second uses $r\le c$ and $u+d_0=e+\delta+(c+r)/2$. The number $p^{2c}$ counts ordered pairs in the left kernel of $X$. Pairs spanning dimensions zero, one and two give
+\[
+ \mathbb E p^{2c}
+ =1+(p^{2e}-1)(p+1)p^{-s}
+    +(p^{2e}-1)(p^{2e}-p)p^{-2s}
+ \le1+(p+1)p^{-\delta}+p^{-2\delta}.
+\]
+For dimension one choose the line and a nonzero ordered pair of scalars on it. For dimension two choose independent ordered vectors, whose constraints on each column are independent. This proves the first term in \eqref{eq:tv}.
+
+Given $c$, the independent-entry image is a uniform $(2e-c)$-space, so $H^\perp$ is a uniform $c$-space. Sample an ordered basis of it by successively choosing a uniform vector outside the span of previous vectors. At step $j+1$ the law of the vector differs from an unrestricted uniform vector by total variation $p^{j-2e}$. The unrestricted vector has independent uniform pairings with the $j$ previous independent vectors. Coupling these successive pairings gives total variation at most $\sum_{j=0}^{c-1}p^{j-2e}$ between the form in the ordered basis and a uniform alternating matrix. On averaging over $c$, the error is at most $p^{-2e-\delta}/(p-1)$, since
+$\mathbb E(p^c-1)=(p^{2e}-1)p^{-s}\le p^{-\delta}$ by counting nonzero vectors in the left kernel.
+
+Finally the independent-entry codimension $c$ has exact mass
+\[
+ p^{-c(c+\delta)}\frac{Q_{2e}Q_s}{Q_c Q_{c+\delta}Q_{2e-c}}
+\]
+on $\max(0,-\delta)\le c\le 2e$. This follows by factoring a rank-$(2e-c)$ matrix as a full-column-rank matrix times a full-row-rank matrix and dividing by changes of the intermediate basis. The laws are tight by the bound on $\mathbb E p^c$, so their pointwise limits \eqref{eq:rect} sum to one and $\mathbb E_{\pi_\delta}p^c\le1+p^{-\delta}$. For each $c\le2e$ the finite mass is at least $\pi_\delta(c)Q_{2e}/Q_{2e-c}$, since $Q_s\ge Q_\infty$. This factor, set to zero for $c>2e$, has defect at most $p^{c-2e}/(p-1)$ by the geometric sum of the omitted factors. A common subprobability measure then bounds the codimension total variation by $(1+p^{-\delta})p^{-2e}/(p-1)$. Applying the same conditional alternating law to either codimension law cannot enlarge this distance. Adding the three errors gives \eqref{eq:tv}.
+\end{proof}
