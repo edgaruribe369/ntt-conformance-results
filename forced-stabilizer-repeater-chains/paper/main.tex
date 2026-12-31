@@ -1,0 +1,626 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Postselection Bias in Stabilizer Repeater Chains}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_q}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\NN}{\mathcal N}
+\title{Postselection Bias in Stabilizer Repeater Chains}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Place independent uniform stabilizer kets at the internal
+vertices of a line of prime-dimensional EPR bundles.
+We determine the probability of a nonzero contraction
+and its joint distribution with endpoint entanglement.
+An exact finite transform separates the neighboring-width
+factors in the contraction probability from the
+permutation-invariant conditional EPR distribution.
+When the sum of \(q^{-b}\) over link widths \(b\) has a
+positive finite limit, the endpoint law is described
+by a killed pure-death process entering from infinite rank.
+We prove that conditioning on nonzero contraction increases
+the EPR yield in stochastic order relative to Born sampling.
+A second transform gives an exact norm variance, which tends
+to \(\cosh(t)-1\) at critical exposure \(t\).
+\end{abstract}
+
+\section{Two sampling laws on the same line}
+
+Stabilizer tensor networks sample independent uniform stabilizer
+kets at internal vertices and normalize nonzero contractions
+\cite{hayden,nezami}. For a line, the tensors can also be viewed
+as measurement outcomes at repeaters between ideal EPR links.
+Random tensor and monitored circuit theory distinguishes
+forced outcomes from Born-sampled outcomes
+\cite{li,yang}. Recent work compares the critical behavior
+of the two samplings in monitored Haar circuits and
+Gaussian tensor networks \cite{nambi}. Exact survival in a line with complete
+stabilizer bases and actual Born outcomes was treated
+in \cite{born}. Here we keep the same ideal links and
+compare the two ensembles by computing the nonzero
+contraction probability, the endpoint EPR law, and the
+norm fluctuations. The results are finite and also apply
+when the number of vertices grows with the bond dimension.
+
+Fix a prime \(q\). Each edge \(i\) carries \(b_i\) ideal
+EPR pairs of local dimension \(q\), with the individual
+EPR ket \(q^{-1/2}\sum_{x\in\F}|x,x\rangle\).
+At the node between edges \(i,i+1\), sample a normalized
+uniform stabilizer ket on its \(n_i=b_i+b_{i+1}\)
+qudits. Contract its bra against those halves of the
+links. The endpoint vector is \(v\). On \(v\ne0\) its
+normalized state is a pure stabilizer state, and its
+entanglement is \(Y\) EPR pairs up to local Clifford
+operations. We use \(\dagger\) for the outcome \(v=0\).
+This sampling of ket labels uniformly, followed by
+conditioning on \(v\ne0\), is the forced ensemble.
+In the Born ensemble we sample the same Lagrangians
+as bases and draw each character by its Born probability.
+
+A uniform stabilizer ket consists of a uniform Lagrangian
+and a uniform character specifying the eigenvalues
+\cite{helper}. For \(a,b\ge0\) write \(K(a,b;x)\)
+for the number of pairs in a uniform pure stabilizer
+state on arms of sizes \(a,b\). For \(0\le x\le\min(a,b)\)
+this probability is
+\begin{equation}\label{eq:K}
+ K(a,b;x)=\frac{\mathcal I(a,a-x)\mathcal I(b,b-x)\mathcal S(x)}
+                  {\mathcal L(a+b)} .
+\end{equation}
+Here
+\[
+ \mathcal I(n,h)=\prod_{i=0}^{h-1}\frac{q^{2(n-i)}-1}{q^{h-i}-1},
+ \qquad \mathcal L(n)=\prod_{i=1}^{n}(q^i+1),
+ \qquad \mathcal S(n)=q^{n^2}\prod_{i=1}^{n}(q^{2i}-1).
+\]
+These count isotropic \(h\)-spaces, Lagrangians, and the
+symplectic group in dimension \(2n\), respectively.
+Equation~\eqref{eq:K} counts the two local stabilizer
+spaces and an anti-isometry of their symplectic quotients
+\cite{dahlsten,helper}. We extend the probability by
+zero outside the allowed ranks.
+
+\section{Local compatibility and the finite transform}
+
+At a node, suppose the two incident segments already
+have endpoint ranks \(a,b\), and their physical widths
+at that node sum to \(n\). The active helper dimension,
+in qudits, is \(m=a+b\), and the other \(n-m\) factors
+are pure local stabilizers. Let \(R\) be the phase space
+of their fixed commuting stabilizers, an isotropic
+\((n-m)\)-space, and let \(W\) be the uniform measured
+Lagrangian. Write \(H=\dim(W\cap R)\).
+
+\begin{proposition}\label{prop:step}
+Given \(W\), a uniform character is compatible with probability
+\(q^{-H}\). For a compatible character the squared contraction
+norm at that node, relative to normalized incident states,
+is \(q^{-n+H}\). The compressed active Lagrangian is uniform
+independently of \(H\). Consequently the probability of a
+nonzero local contraction and rank \(x\) equals
+\begin{equation}\label{eq:killed}
+ \frac{1+q^{-(n+1)}}{1+q^{-(a+b+1)}}\, K(a,b;x).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The helper marginal is proportional to the projector
+for its pure local factors and maximally mixed on the
+active qudits. Trace a character projector of \(W\)
+against it. In the Pauli expansion only labels in
+\(W\cap R\) survive, giving zero for a character
+that fails to match the local eigenvalues and otherwise
+\(q^{-n+H}\). Exactly \(q^{n-H}\) characters match.
+The postselected Lagrangian on the active helper is
+\(((W\cap R^\perp)+R)/R\); it is independent of \(H\)
+and uniform by covariance under all symplectic maps on
+the active quotient. The active contraction is the
+transpose of a state with that Lagrangian, so its rank
+law is \(K(a,b;\cdot)\).
+
+For the average compatibility factor, fix \(s=n-m\).
+The count of Lagrangians with \(H=h\) is
+\[
+ {s\brack h}_q \mathcal L(m)\,
+      q^{(s-h)m+(s-h)(s-h+1)/2}.
+\]
+To count them, choose the \(h\)-dimensional intersection
+inside \(R\) and reduce by it. After choosing a residual
+Lagrangian on \(m\) qudits, its lift is a graph into an
+\((s-h)\)-space, giving \(q^{(s-h)m}\) choices. Quotient
+by that lift and choose a Lagrangian complement to the
+remaining phase space in dimension \(2(s-h)\).
+Such complements are graphs of symmetric matrices, giving
+\(q^{(s-h)(s-h+1)/2}\) choices \cite{helper}.
+The finite Gaussian coefficient identity, obtained
+by splitting subsets according to whether they contain
+the last element, gives
+\[
+ \E z^H=\prod_{j=m+1}^{n}\frac{q^j+z}{q^j+1}.
+\]
+At \(z=q^{-1}\) this telescopes to
+\(\E q^{-H}=(1+q^{-(n+1)})/(1+q^{-(m+1)})\).
+This yields \eqref{eq:killed}.
+\end{proof}
+
+Put \(F(n)=1+q^{-(n+1)}\) and
+\begin{equation}\label{eq:definitions}
+ L(a,b;x)=K(a,b;x)/F(a+b),\qquad
+ \mathcal A_{\mathbf b}=\prod_{i=1}^{L_{\!e}-1}F(b_i+b_{i+1}),
+\end{equation}
+where \(L_{\!e}\) is the number of edges. The kernel \(L\)
+is substochastic, meaning that each row has nonnegative
+mass at most one. We use \(\phi_q(j)=\prod_{i=1}^j(1-q^{-i})\)
+and \(\Pi_j=\prod_{i=1}^j(1+q^{-i})\), including their
+convergent infinite limits. For \(j\ge r\ge0\) set
+\begin{equation}\label{eq:functions}
+ f_r(j)=L(r,j;r)
+       =\frac{\phi_q(j)\Pi_j}{\phi_q(j-r)\Pi_{j+r+1}} ,
+ \qquad
+ f_r(j)=0\quad (j<r).
+\end{equation}
+
+\begin{theorem}\label{thm:finite}
+In the forced ensemble the endpoint subprobability satisfies
+\begin{equation}\label{eq:transform}
+ \E[\mathbf 1_{\{v\ne0\}} f_r(Y)]
+       =\mathcal A_{\mathbf b}\prod_{i=1}^{L_{\!e}} f_r(b_i).
+\end{equation}
+For \(B=\min_i b_i\) define, for \(r\ge k\ge0\),
+\begin{align}
+ C_{r,k}
+   &=\frac{(-1)^{r-k}q^{-(r-k)(r-k-1)/2}\Pi_{r+k}(1+q^{-2r-1})}
+            {\phi_{q^2}(k)\phi_q(r-k)}, \label{eq:coeffs}\\
+ D_r&=(-1)^r q^{-r^2}(1+q^{-2r-1}). \label{eq:D}
+\end{align}
+Then
+\begin{align}
+ \Prob(v\ne0,Y=k)&=\mathcal A_{\mathbf b}
+       \sum_{r=k}^B C_{r,k}\prod_i f_r(b_i),\label{eq:mass}\\
+ \Prob(v\ne0)&=\mathcal A_{\mathbf b}
+       \sum_{r=0}^B D_r\prod_i f_r(b_i).\label{eq:nonzero}
+\end{align}
+In particular the conditional rank law is invariant under any
+permutation of the widths. The total nonzero probability
+can change with their order.
+\end{theorem}
+
+\begin{proof}
+The kernel \(L\) defines a symmetric associative composition
+of rank subprobabilities. For three physical links, the
+contracted vector is the same in either order because the
+two ket contractions act on disjoint helpers.
+By Proposition~\ref{prop:step}, either order has the
+same factor \(F(b_1+b_2)F(b_2+b_3)\) outside the
+two \(L\) transitions. Dividing proves associativity.
+For widths \(r,a,b\), an endpoint rank \(r\) in the order
+that contracts \(r,a\) first requires both transitions
+to keep all \(r\), giving \(f_r(a)f_r(b)\) in the stripped
+kernel. Starting with \(a,b\) gives
+\(\sum_x L(a,b;x)f_r(x)\). Hence the \(f_r\) are
+multiplicative, and restoring the physical factors along
+the line gives \eqref{eq:transform}.
+
+For the inversion, write \(z=q^{-j}\). Formula
+\eqref{eq:functions} is the rational function
+\[
+ f_r(z)=
+ \frac{\prod_{m=0}^{r-1}(1-q^m z)}
+      {\prod_{i=1}^{r+1}(1+q^{-i}z)}
+\]
+at the rank coordinates. For fixed \(R\), the functions
+\(f_0,\ldots,f_R\) span the rational functions with
+denominator \(\prod_{i=1}^{R+1}(1+q^{-i}z)=Q_{R+1}(z)\)
+and numerator of degree at most \(R\).
+This follows from triangular evaluations at the \(R+1\)
+points \(z=q^{-j}\) for \(0\le j\le R\).
+
+The numerator interpolating the indicator of rank \(k\)
+on these points is
+\[
+ Q_{R+1}(q^{-k})\,
+ \prod_{\substack{0\le j\le R\\ j\ne k}}
+ \frac{z-q^{-j}}{q^{-k}-q^{-j}} .
+\]
+Evaluate at \(z=-q^{R+1}\), where all terms of the
+multiplied basis \(Q_{R+1}f_r\) with \(r<R\) vanish.
+The coefficient of \(f_R\) is the displayed numerator
+at that point divided by
+\(\prod_{m=0}^{R-1}(1+q^{m+R+1})\).
+The factors with \(j<k\) in the interpolation denominator
+give
+\((-1)^k q^{-k(k-1)/2}\phi_q(k)\), those with \(j>k\)
+give \(q^{-k(R-k)}\phi_q(R-k)\), and
+\(Q_{R+1}(q^{-k})=\Pi_{R+k+1}/\Pi_k\).
+Combining the remaining positive factors yields
+\eqref{eq:coeffs} with \(r=R\).
+Earlier coefficients do not change when enlarging \(R\),
+by triangularity.
+
+For the constant one, the interpolating numerator is
+\[
+ Q_{R+1}(z)
+ -q^{-(R+1)(R+2)/2}\prod_{j=0}^R(z-q^{-j}).
+\]
+The subtracted term makes the degree at most \(R\)
+and vanishes at the interpolation points.
+Evaluating again at \(z=-q^{R+1}\) gives \eqref{eq:D}.
+Thus rank indicators and the constant one have the claimed
+finite expansions. Apply \eqref{eq:transform} to each.
+The common positive factor cancels in the conditional law.
+\end{proof}
+
+\section{Critical exposure and a killed rank process}
+
+Define the exposure \(t_{\mathbf b}=\sum_i q^{-b_i}\).
+For positive integer \(j\) set
+\[
+ \lambda_j=\frac{q^j-q^{-j}}{q-1},\qquad
+ \mu_j=\frac{q^j-q^{-j-1}}{q-1}
+      =\lambda_j+q^{-j-1},\qquad \mu_0=q^{-1}.
+\]
+Consider a process that waits an exponential time of
+rate \(\mu_j\) at rank \(j\ge1\), then moves to \(j-1\)
+with probability \(\lambda_j/\mu_j\), and to \(\dagger\)
+otherwise. At rank zero it waits at rate \(\mu_0\) and
+then moves to \(\dagger\). The clocks and departure
+choices are independent. This process has an entrance
+from infinite rank: the sum of all clock means is
+finite, and the probabilities of killing at large ranks
+sum to a finite number since \(q^{-j-1}/\mu_j=O(q^{-2j})\).
+With the same clocks and departure choices, processes
+started at successively larger finite ranks converge at
+every fixed positive time almost surely. To see this,
+there are almost surely only finitely many kill choices
+at positive ranks, and the missing high-rank holding
+times tend to zero. The fixed time is almost surely
+different from each partial or infinite hitting time,
+which has a continuous law. We denote the limiting
+process by \(R_*(t)\).
+
+\begin{theorem}\label{thm:critical}
+For arrays of widths with \(B\to\infty\) and
+\(t_{\mathbf b}\to t\in(0,\infty)\), the joint outcome
+\(\dagger\) or \(Y\) converges in total variation to
+\(R_*(t)\). Its living masses and total nonzero probability are
+\begin{equation}\label{eq:limit}
+ p_k(t)=\sum_{r\ge k} C_{r,k}e^{-\mu_r t},\qquad
+ N(t)=\sum_{r\ge0} D_r e^{-\mu_r t}.
+\end{equation}
+For fixed \(q,k\), the absolute error between
+\(\Prob(v\ne0,Y=k)/\mathcal A_{\mathbf b}\) and
+\(p_k(t_{\mathbf b})\) is at most
+\(q^{-B}\sum_{r\ge k}q^r|C_{r,k}|\).
+Replacing \(C_{r,k}\) by \(D_r\) gives the corresponding
+bound for total nonzero probability divided by
+\(\mathcal A_{\mathbf b}\).
+\end{theorem}
+
+\begin{proof}
+Use \(f_r(\dagger)=0\). For \(j\ge1\) where \(j\ge r\),
+cancellation in \eqref{eq:functions} gives
+\[
+ \frac{f_r(j-1)}{f_r(j)}
+ =\frac{(1-q^{r-j})(1+q^{-j-r-1})}{1-q^{-2j}}
+ =\frac{\mu_j-\mu_r}{\lambda_j}.
+\]
+For \(j<r\) both function values vanish. At rank zero the
+same generator eigenfunction relation holds, since the
+only departure kills at rate \(\mu_0\).
+Consequently the expectation of \(f_r\) for the chain
+started at \(M\) is \(f_r(M)e^{-\mu_r t}\), by the finite
+generator equation. Let \(M\to\infty\) and use bounded
+convergence to get expectation \(e^{-\mu_r t}\).
+The expansions in the proof of Theorem~\ref{thm:finite}
+then give \eqref{eq:limit}. The coefficients are
+absolutely summable at fixed \(k\) by their quadratic
+powers of \(q^{-1}\), and all \(f_r\) lie in \([0,1]\).
+
+For \(r\le B\), all \(u\) in the factors \(1\pm u\)
+of \(f_r(b_i)\) are at most \(1/2\).
+Their sum for edge \(i\) is \(\mu_r q^{-b_i}\).
+Each term of the negative log is at least \(u/2\)
+and differs from \(u\) by at most \(u^2\).
+Thus, with \(x=\mu_r t_{\mathbf b}\) and
+\(y=-\sum_i\log f_r(b_i)\), we have
+\(|x-y|\le q^{r-B}x\), \(y\ge x/2\).
+The exponential difference is at most
+\(q^{r-B}x e^{-x/2}\le q^{r-B}\).
+For \(r>B\) the finite transform term vanishes,
+giving the same bound. This proves the stated
+finite-width errors by \eqref{eq:mass} and \eqref{eq:nonzero}.
+Also
+\(\log\mathcal A_{\mathbf b}\le q^{-B-1}t_{\mathbf b}\).
+For bounded exposure this factor tends to one.
+Hence the masses at each finite rank and at the cemetery
+converge. Since the limiting distribution has total
+mass one, convergence is in total variation.
+\end{proof}
+
+Equivalently, take independent \(E_i\) of rates \(\mu_i\)
+for \(i\ge0\), and write the living probability at rank
+\(k\) as
+\[
+ p_k(t)=
+ \left(\prod_{i>k}\frac{\lambda_i}{\mu_i}\right)
+ \Prob\left(\sum_{i>k}E_i\le t<\sum_{i\ge k}E_i\right).
+\]
+This separates the chance of reaching \(k\) before
+killing from its holding interval.
+At long critical times, \(D_0=1+q^{-1}\) gives
+\(N(t)\sim (1+q^{-1})e^{-t/q}\).
+Similarly
+\(p_1(t)\sim [\Pi_3/\phi_{q^2}(1)]e^{-\mu_1t}\).
+The sum of the masses at ranks at least two is
+\(O(e^{-\mu_2 t})\): in \eqref{eq:coeffs},
+\(\sum_{k=2}^r |C_{r,k}|\) is uniformly bounded by
+a constant times \(\sum_{h\ge0}q^{-h(h-1)/2}\), and
+\(\mu_r\) grows geometrically. Therefore
+\[
+\Prob(R_*(t)\in\{1,2,\ldots\}\mid R_*(t)\ne\dagger)
+ \sim \frac{(1+q^{-2})(1+q^{-3})}{1-q^{-2}}\,
+               e^{-(1+q^{-2})t},
+\]
+where the event in the numerator is a positive living rank.
+The corresponding Born exponent is \(1+q^{-1}\)
+\cite{born}.
+
+\section{Direction of the selection bias}
+
+\begin{proposition}\label{prop:dominance}
+For every finite width sequence and integer \(k\ge0\),
+\[
+ \Prob_{\mathrm{forced}}(v\ne0,Y\ge k)
+ \ \le\ \Prob_{\mathrm{Born}}(Y\ge k)
+ \ \le\ \Prob_{\mathrm{forced}}(Y\ge k\mid v\ne0).
+\]
+\end{proposition}
+
+\begin{proof}
+The Born rank process composes the kernels \(K\).
+Sequentially contracting from the left, a forced step
+adds exactly the compatibility factor in \eqref{eq:killed}
+to the corresponding transition. Each factor is at most
+one, so the whole forced rank path has subprobability
+bounded by the matching Born path.
+For the other inequality, the normalized forced law at
+a preceding node is reweighted by the increasing
+function \(F(n)/F(j+b)\) of its incoming rank \(j\),
+where \(n\) is the physical helper size and \(b\) the
+next width. Reweighting a real random variable by a
+positive increasing function increases it in stochastic
+order. This follows by taking the covariance of that
+function with each increasing threshold indicator,
+or by writing this covariance with two independent copies.
+
+The kernel \(K(j,b;\cdot)\) is stochastically increasing
+in \(j\). To see this, sample a uniform bipartite pure
+stabilizer state on a larger left arm and fixed right
+arm. Measure the extra left sites in a fixed computational
+basis and discard them. The reduced stabilizer state is
+uniform by covariance on the retained sites, with actual
+outcomes. The projection acts on one side of the cut
+and cannot increase Schmidt rank. Thus it couples the
+larger and smaller kernels in the stated order.
+Apply the reweighting and then this monotone kernel,
+and induct over the nodes from the deterministic
+first width.
+\end{proof}
+
+\section{Norm moments of unnormalized contractions}
+
+For the product of normalized vertex kets and normalized
+edge EPR kets define \(Z=q^{\sum_i n_i}\|v\|^2\).
+On a nonzero path, Proposition~\ref{prop:step}
+gives \(Z=q^{\sum_i H_i}\). We treat the zero-th
+moment as the indicator of \(v\ne0\).
+The first moment is one since uniform ket
+sampling is uniform basis sampling followed by a
+uniform label, and \(Z\) is exactly its likelihood ratio
+for Born sampling. Higher moments can also be computed
+by a transform.
+
+\begin{proposition}\label{prop:moments}
+For real \(p\ge0\), put
+\[
+ D_p(n)=\prod_{j=1}^n\frac{1+q^{p-1-j}}{1+q^{-j}},
+ \quad d_p=D_p(\infty),\quad
+ f_{p,r}(j)=\frac{d_p K(r,j;r)}{D_p(r+j)} .
+\]
+Then
+\begin{equation}\label{eq:momenttransform}
+ \E[Z^p f_{p,r}(Y)\mathbf 1_{\{v\ne0\}}]
+ =\left(\prod_{\mathrm{nodes}\ i}\frac{D_p(n_i)}{d_p}\right)
+   \prod_{\mathrm{edges}\ i} f_{p,r}(b_i).
+\end{equation}
+In particular
+\begin{equation}\label{eq:variance}
+ \E Z^2=
+ \frac{\prod_i(1+q^{-b_i})+\prod_i(1-q^{-b_i})}
+      {2\prod_{\mathrm{nodes}\ i}(1+q^{-b_i-b_{i+1}})} .
+\end{equation}
+If \(B\to\infty\) and \(t_{\mathbf b}\to t<\infty\),
+then \(\operatorname{Var} Z\to\cosh(t)-1\).
+\end{proposition}
+
+\begin{proof}
+At a node, compatibility contributes \(q^{-H}\)
+and \(Z^p\) contributes \(q^{pH}\) to the moment.
+The average factor is \(D_p(n)/D_p(a+b)\) by the
+generating polynomial in Proposition~\ref{prop:step}.
+It is independent of the active rank outcome.
+The weighted transition therefore factors into a
+physical factor \(D_p(n)/d_p\) and a symmetric
+kernel \(d_p K(a,b;x)/D_p(a+b)\).
+Weighting by \(Z^p\) commutes with the contraction
+order because the final vector, and hence its norm,
+is the same. The three-link argument of
+Theorem~\ref{thm:finite} gives associativity and
+\eqref{eq:momenttransform}. For \(p=0\) this is
+\eqref{eq:transform}, and for \(p=1\) it is the
+Born transform \cite{born}.
+
+For \(p=2\), \(D_2(n)=2/(1+q^{-n})\).
+Thus \(f_{2,0}(j)=1+q^{-j}\) and
+\(f_{2,1}(j)=1-q^{-j}\), the latter also valid at zero.
+Their average is one. Average the two transforms to
+obtain \eqref{eq:variance}.
+When the minimum width diverges, the two numerator
+products tend to \(e^t,e^{-t}\), respectively, by
+their logarithmic expansions. The denominator product
+apart from its factor of two tends to one because
+\(\sum_{\mathrm{nodes}}q^{-b_i-b_{i+1}}\le q^{-B}t_{\mathbf b}\).
+Using \(\E Z=1\) gives the variance limit.
+\end{proof}
+
+\begin{proposition}\label{prop:integer}
+For positive integer \(p\), all ordinary moments
+\(\E Z^p\) can be evaluated using only the \(p\)
+terms \(r=0,\ldots,p-1\) of \eqref{eq:momenttransform}.
+In the critical regime of Theorem~\ref{thm:critical},
+\begin{equation}\label{eq:allmoments}
+ \lim \E Z^p
+ =\sum_{r=0}^{p-1} c_{p-1,r}
+       \exp\!\left(\frac{q^{p-1-r}-q^r}{q-1}\,t\right).
+\end{equation}
+The nonnegative coefficients sum to one. Start with
+\(c_{0,0}=1\). At level \(k\), distribute the coefficient
+\(c_{k-1,r}\) to positions \(r,r+1\) of level \(k\)
+with respective fractions
+\[
+ \frac{q^r}{q^r+q^{k-r-1}},\qquad
+ \frac{q^{k-r-1}}{q^r+q^{k-r-1}}.
+\]
+In particular \(\lim\E Z^3=[q+\cosh((q+1)t)]/(q+1)\).
+\end{proposition}
+
+\begin{proof}
+For integer \(p\), cancellation in \(D_p(j)\) gives
+\(D_p(j)/d_p=\prod_{i=0}^{p-2}(1+q^{i-j})^{-1}\).
+For \(0\le r\le k=p-1\), cancel the remaining factors
+of \eqref{eq:momenttransform} to get
+\[
+ f_{p,r}(j)=P_{k,r}(q^{-j}),\qquad
+ P_{k,r}(z)=
+      \prod_{u=0}^{r-1}(1-q^u z)
+      \prod_{u=0}^{k-r-1}(1+q^u z).
+\]
+The formula also vanishes when \(j<r\). Multiplying
+\(P_{k-1,r}\) by \(1+q^{k-r-1}z\) gives \(P_{k,r}\),
+and multiplying by \(1-q^rz\) gives \(P_{k,r+1}\).
+The weighted sum of these two factors with the
+displayed fractions is one. Starting at \(P_{0,0}=1\)
+therefore yields \(1=\sum_r c_{k,r}P_{k,r}\).
+This proves the finite moment formula by
+\eqref{eq:momenttransform}. In the critical limit
+the linear term of \(P_{k,r}(z)\) gives the exponential
+in \eqref{eq:allmoments}, since \(\sum_i q^{-2b_i}\to0\).
+The physical moment prefactor tends to one by the same
+adjacent-width bound as for the second moment.
+\end{proof}
+
+The weighted ensemble has a monotone dependence on the
+moment exponent. This gives a stronger comparison than
+stochastic order for the two endpoint distributions in
+Proposition~\ref{prop:dominance}.
+
+\begin{proposition}\label{prop:momentorder}
+For \(p'\ge p\ge0\), the normalized endpoint law weighted
+by \(Z^{p'}\) is smaller in likelihood-ratio order than
+the law weighted by \(Z^p\). At \(p=0\) use conditioning
+on \(v\ne0\).
+\end{proposition}
+
+\begin{proof}
+For two mass functions \(\nu,\eta\), the order used here
+is \(\nu(x)\eta(y)\ge\nu(y)\eta(x)\) for \(x<y\), with
+\(\nu\) the smaller law. The ratio of the local weights
+at \(p',p\) is a positive physical constant times
+\(D_p(j+b)/D_{p'}(j+b)\) at incoming rank \(j\).
+This decreases with \(j\), since each new factor of
+\(D_{p'}(j+b)/D_p(j+b)\) is at least one. Thus reweighting
+the two ordered laws preserves their order.
+
+For fixed \(b\), the transition matrix \(K\) preserves
+likelihood-ratio order. In fact, for adjacent incoming
+values \(a,a+1\) the ratio of the rows on their common
+support is
+\[
+ \frac{K(a+1,b;x)}{K(a,b;x)}
+ =\frac{q^{2(a+1)}-1}{(q^{a+1-x}-1)(q^{a+b+1}+1)} .
+\]
+It increases with \(x\) and any additional support is
+at the high end. Multiplying adjacent ratios proves
+nonnegative two-by-two minors for all increasing row
+and column pairs, with the same conclusion at zeros
+because the row supports are nested. The cross
+difference between two output masses at \(x<y\) is a
+sum over input pairs \(a<a'\). Each term is an input
+cross difference times the corresponding minor of \(K\),
+and is therefore nonnegative. Starting from the same
+first link rank, apply the reweighting and transition
+in order at every node.
+\end{proof}
+
+As a consequence of the second moment,
+\(\Prob(v\ne0)\ge 1/\E Z^2\) by Cauchy--Schwarz.
+In the critical limit this gives \(N(t)\ge1/\cosh(t)\).
+
+\section{Worked probabilities}
+
+For binary links of width one with two helpers,
+the first contraction is always nonzero and leaves
+one pair with probability \(2/5\).
+The second accepts every ket when one pair remains,
+and accepts with probability \(9/10\) when rank is
+zero. Thus the nonzero probability is \(47/50\),
+the joint nonzero and positive-rank probability is
+\(4/25\), and the positive-rank probability conditional
+on nonzero is \(8/47\). The normalized squared norm
+has \(\E Z^2=28/25\) from \eqref{eq:variance}.
+At binary widths \(1,1,2\) the nonzero probability is
+\(29/30\); at \(1,2,1\) it is \(493/540\). The
+conditional positive-rank probability is \(8/29\)
+in both cases, as predicted by Theorem~\ref{thm:finite}.
+
+For a homogeneous binary chain near \(2^b\) helpers
+at width \(b\to\infty\), the critical exposure is one.
+Equation~\eqref{eq:limit} gives
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Limiting probability \\
+\midrule
+Nonzero contraction & \(0.813385\) \\
+Nonzero contraction and at least one EPR pair & \(0.436858\) \\
+At least one EPR pair given a nonzero contraction & \(0.537086\) \\
+At least one EPR pair under Born sampling & \(0.508126\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row uses the Born chain law \cite{born}.
+These are ideal-model predictions. For example, an
+experimental implementation could sample a stabilizer
+basis and a uniform requested character independently, then
+record whether that character was obtained and measure
+the endpoint entanglement on the accepted runs.
+Accepted single-shot data from this protocol have the
+norm-weighted distribution. Uniform-ket statistics can
+instead be estimated by recording each requested
+character's compatibility from a calibrated stabilizer
+table, or weighting compatible outcomes by the reciprocal
+of their Born probability. The accompanying checks use
+exact amplitudes for small chains and a separate
+rank calculation for the scaling laws.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
