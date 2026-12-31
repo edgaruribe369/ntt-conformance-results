@@ -1,0 +1,465 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Parent Measurement Complexity of Binary Chirp Triples}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Parent Measurement Complexity of Binary Chirp Triples}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For three noisy mutually unbiased measurements in every binary
+hyperbolic dimension $d=4^m$, we determine the minimum number of
+outcomes of a parent POVM at every boundary point exposed by strictly
+positive weights. The tuple parent is unique and has exactly
+$d^2(d+\sqrt d)/2$ rank-one effects on distinct rays. Arbitrary
+stochastic postprocessing cannot reduce this count. The proof turns
+the three marginal equations into Walsh transform conditions.
+Two marginals leave perturbations supported on affine subspaces
+of a quadratic zero set. The third marginal imposes the opposite
+sign on those perturbations. We give their exact dimension before
+the third constraint, a quantitative stability certificate, and an
+exact example with 2560 outcomes in dimension sixteen.
+\end{abstract}
+
+\section{The boundary measurements}
+
+Let $V=\F_2^{2m}$ with $m\ge1$, $d=|V|=4^m$, and let $J$ exchange
+the two halves of each vector. Use the usual binary dot product and
+let $Q(x)=\sum_{i=1}^m x_i x_{m+i}$, so that
+\[
+ Q(x+y)+Q(x)+Q(y)=x\cdot Jy,\qquad Q(Jx)=Q(x).
+\]
+The position, Fourier and chirp basis vectors are
+\[
+ |A_x\rangle=|x\rangle,\qquad
+ |F_x\rangle=d^{-1/2}\sum_y(-1)^{x\cdot y}|y\rangle,\qquad
+ |C_x\rangle=d^{-1/2}\sum_y(-1)^{Q(y)+x\cdot y}|y\rangle.
+\]
+They form three mutually unbiased bases. The Fourier--chirp overlaps
+have modulus $d^{-1/2}$ by completing the square:
+\begin{equation}\label{eq:walshq}
+ \sum_{x\in V}(-1)^{Q(x)+c\cdot x}=\sqrt d\,(-1)^{Q(Jc)} .
+\end{equation}
+In fact shifting $x$ by $Jc$ removes the linear term, and the
+remaining quadratic sum is a product of $m$ two-variable sums equal
+to two. Adding a linear function to $Q$ only relabels the chirp.
+Any nondegenerate binary quadratic form in this dimension can first
+be put in the same polar coordinates, since nondegenerate alternating
+forms are equivalent, so the conclusions also apply after this
+change of basis and labels.
+
+Let $P_{i,x}=|i_x\rangle\langle i_x|$ for $i=A,F,C$.
+A visibility $\eta_i$ gives measurement effects
+\[
+ M_{i,x}=\eta_i P_{i,x}+(1-\eta_i)I/d,\qquad
+ q_i=\frac{1+(d-1)\eta_i}{d}.
+\]
+The number $q_i$ is the correct probability on matching basis states.
+A tuple parent has effects $G_{u,v,s}\succeq0$ summing to $I$ and
+marginals given by the three coordinate sums.
+A more general finite parent has effects $E_j$ and response probabilities
+$p_i(x\mid j)$, with $M_{i,x}=\sum_j p_i(x\mid j)E_j$.
+Its number of outcomes counts nonzero raw effects $E_j$.
+
+General parent cardinality bounds and the difference between
+deterministic and probabilistic postprocessing were studied in
+\cite{complexity}. Uniqueness of a covariant parent at the unequal-noise
+boundary for two Fourier-conjugate measurements was proved in
+\cite{carmeli}, and \cite{guerini} analyzes uniqueness and extremality
+for general measurements. Recent work gives structural criteria for
+binary qubit compatibility \cite{grinko}, higher-rank unbiased
+families \cite{recent}, and numerical approximation of
+incompatibility \cite{porto}. The prior work \cite{field} gave the
+visibility region of the binary chirp triple and its spectral
+parent construction; \cite{qutrit} proved an 18-outcome lower bound
+at one four-setting qutrit point. Here the question is the exact
+minimum for the three-setting binary family in all dimensions
+and for all strictly positive weights.
+
+For weights $w_i>0$, consider
+$H_{u,v,s}=w_A P_{A,u}+w_F P_{F,v}+w_C P_{C,s}$.
+Write $D_{u,v}=X^uZ^v$ for the Weyl operators, with
+$X^u|x\rangle=|x+u\rangle$ and $Z^v|x\rangle=(-1)^{v\cdot x}|x\rangle$.
+They carry the seed tuple $(0,0,c)$ to $(u,v,c+v+Ju)$.
+Put
+\[
+ \mathcal S=\{c:Q(Jc)=0\},\qquad n_+=|\mathcal S|=(d+\sqrt d)/2 .
+\]
+Here $n_+$ follows from \eqref{eq:walshq} at zero and $J$ invertible.
+For $c\in\mathcal S$ the three selected rays have all real positive
+pair overlaps $1/\sqrt d$. For $c\notin\mathcal S$ the cyclic
+overlap product has the opposite sign. The three-ray weighted Gram
+matrix has trace $\sum_i w_i$ and second coefficient
+$(1-1/d)\sum_{i<j}w_iw_j$, independent of $c$. Its determinant is
+$w_Aw_Fw_C(1-3/d+2d^{-3/2}(-1)^{Q(Jc)})$. Increasing the determinant
+strictly increases the largest eigenvalue, since the new
+characteristic polynomial is negative at the old top root and
+positive for large positive arguments. Thus precisely the
+tuples with invariant $c\in\mathcal S$ attain
+$h=\max_{u,v,s}\lambda_{\max}(H_{u,v,s})$.
+Their top eigenspaces are simple, by positivity of the entries
+of the weighted three-ray Gram matrix and Perron--Frobenius.
+Write the common expression for their unit top rays as
+\begin{equation}\label{eq:ray}
+ |\psi_c\rangle=\alpha |A_0\rangle+\beta |F_0\rangle+\gamma|C_c\rangle,
+ \qquad \alpha,\beta,\gamma>0,\quad c\in\mathcal S.
+\end{equation}
+The three coefficients are independent of $c$ since the three-ray
+Gram matrix is the same. Denote the displaced rank-one projector
+by $R_{c,u,v}=D_{u,v}|\psi_c\rangle\langle\psi_c|D_{u,v}^\dagger$.
+
+For any compatible tuple the weighted score is at most $h$:
+\[
+ \sum_i w_iq_i
+ =d^{-1}\sum_{u,v,s}\tr(G_{u,v,s}H_{u,v,s})\le h .
+\]
+The same bound holds for the matching success probabilities of
+arbitrary marginals. Equality requires every effect to lie in its
+corresponding top eigenspace at eigenvalue $h$. Hence at equality
+only the favorable tuples have effects, each equal to a nonnegative
+scalar times $R_{c,u,v}$.
+Every such ray has the same three matching probabilities, by
+\eqref{eq:ray} and Weyl covariance. Since the coefficient sum
+is $d$, any saturating white-noise parent has that same $q$ vector.
+
+There is a uniform parent on those rays, with tuple coefficient
+\begin{equation}\label{eq:uniform}
+ \tau=\frac{1}{d n_+}
+\end{equation}
+on each favorable tuple. Normalization follows from the Weyl
+average of a trace-one projector. For clarity, this parent gives
+white-noise marginals as follows. A Weyl orbit parent is covariant
+under translations and dephases at each label in the corresponding
+basis. Its marginal statistics depend only on the input--output
+label difference. The symplectic group of $J$ acts by changes of
+position coordinates, permutes the bases internally, and acts
+transitively on the nonzero differences in each basis
+\cite{field}. It also acts transitively on the favorable seed
+orbits. For $Q(z)=0$ the symplectic transvection
+$x\mapsto x+(x\cdot Jz)z$ changes the chirp phase by the linear
+term $(Jz)\cdot x$, reaching the favorable orbit labeled $Jz$
+from zero. Each conjugation maps top rays to top rays, by
+simplicity and invariance of the weights. Averaging a Weyl
+orbit parent over this symmetry therefore gives the uniform
+parent \eqref{eq:uniform}, with equal wrong probabilities in
+each setting. Its $q_i$ are at least $1/d$: if one were smaller,
+replacing that setting's outcome by a uniform label would strictly
+raise the already maximal weighted score. The parent thus attains
+a correctly normalized nonnegative-visibility boundary point.
+We prove that every tuple parent with these marginals equals it.
+
+\section{Walsh transform of the marginal equations}
+
+For a function $f$ on $V$ set
+$\widehat f(x)=\sum_c f(c)(-1)^{c\cdot x}$.
+For any $f$ supported on $\mathcal S$, put
+$g(x)=(-1)^{Q(x)}\widehat f(x)$. From \eqref{eq:walshq} and
+$Q(Jc)=0$ on the support,
+\begin{equation}\label{eq:walshid}
+ \widehat g(y)=\sqrt d\,(-1)^{Q(Jy)}\widehat f(Jy),\qquad
+ \sum_x g(x)=\sqrt d\,g(0).
+\end{equation}
+All zero extensions from $\mathcal S$ to $V$ in what follows
+are understood.
+
+We first isolate the condition from one basis. Consider amplitudes
+\[
+ v_c(x)=L\,\mathbf1_{\{x=0\}}+B+C(-1)^{Q(x)+c\cdot x},
+ \qquad L,B,C>0 .
+\]
+For a displacement $b\in V$ suppose
+$\sum_c f(c)v_c(x)v_c(x+b)=0$ for every $x$.
+If $b=0$, the equation at zero gives $\sum_cf(c)=0$.
+The remaining equations then give $g(x)=0$ because $2BC>0$.
+Fourier inversion gives $f=0$.
+
+If $b\ne0$, the two equations at $x=0,b$ only multiply the
+respective rows by a nonzero scalar when the $L$ term is removed,
+since $v_c(0)=L+B+C$ is constant in $c$.
+We may therefore drop $L$ from all the rows. Let $s=g(0)$
+and $t=g(b)$. Expanding the product gives
+\[
+ B^2s+BC\{g(x)+g(x+b)\}
+         +C^2(-1)^{x\cdot Jb}t=0.
+\]
+Summation over $x$ and \eqref{eq:walshid} force
+$(dB^2+2BC\sqrt d)s=0$, hence $s=0$. The row at zero
+then gives $(BC+C^2)t=0$, hence $t=0$. Thus
+$g(x+b)=-g(x)$. By \eqref{eq:walshid} this is equivalent to
+$\widehat f(y)=0$ for $y\cdot Jb=0$, which in turn gives
+\begin{equation}\label{eq:anti}
+ f(c+Jb)=-f(c).
+\end{equation}
+Conversely \eqref{eq:anti} implies these Fourier zeros, then
+$g(x+b)=-g(x)$ and $s=t=0$. It implies all the original rows.
+Thus \eqref{eq:anti} is exactly the condition at nonzero shift.
+
+Let $t_c(u,v)$ be a real perturbation of the tuple coefficient
+on the favorable ray $R_{c,u,v}$ and let
+\[
+ f_c(a,b)=\sum_{u,v}(-1)^{a\cdot u+b\cdot v}\,t_c(u,v).
+\]
+Vanishing changes in all three marginals can be tested separately
+at each $(a,b)$. In aligned basis coordinates the three seed
+amplitudes are
+\begin{align*}
+ \psi^A_c(x)&=\alpha\mathbf1_{\{x=0\}}
+           +d^{-1/2}\{\beta+\gamma(-1)^{Q(x)+c\cdot x}\},\\
+ \psi^F_c(x)&=\beta\mathbf1_{\{x=0\}}
+           +d^{-1/2}\{\alpha+\gamma(-1)^{Q(x)+(Jc)\cdot x}\},\\
+ \psi^C_c(x)&=\gamma\mathbf1_{\{x=0\}}
+           +d^{-1/2}\{\alpha+\beta(-1)^{Q(x)+(Jc)\cdot x}\}.
+\end{align*}
+The first two use seed labels zero and the third uses seed
+label $c$, so $\psi^C_c(x)=\langle C_{c+x}|\psi_c\rangle$.
+These expressions follow from \eqref{eq:walshq} and the
+mutual overlaps.
+
+At position label $u$, undo $X^u$ and take matrix entries
+with offset $b$. The modulation supplies phase $(-1)^{v\cdot b}$.
+Fourier transforming over $u$ gives rows
+$\sum_c f_c(a,b)\psi^A_c(x)\psi^A_c(x+b)$.
+In the Fourier marginal at label $v$, undo the label shift
+$v$ and use offset $a$ and phase $(-1)^{u\cdot a}$,
+then Fourier transform over $v$. This gives rows with
+$\psi^F_c(x)\psi^F_c(x+a)$.
+For the chirp marginal at label $s=c+v+Ju$, the matrix
+offset $j$ supplies phase $(-1)^{u\cdot j}$ and the Fourier
+factor over $s$ is $(-1)^{b\cdot s}$. Their product is
+$(-1)^{b\cdot c+a\cdot u+b\cdot v}$ with $j=a+Jb$.
+Thus the chirp rows use the twisted coefficient
+$(-1)^{b\cdot c}f_c(a,b)$ and offset $a+Jb$.
+These formulas cover the diagonal rows as well.
+
+\begin{theorem}\label{thm:main}
+For every strictly positive weight vector, the tuple parent at the
+exposed binary chirp boundary point is unique. Any finite parent,
+including one with stochastic responses, has at least
+$d^2(d+\sqrt d)/2$ outcomes there, and the uniform parent attains
+this number.
+\end{theorem}
+
+\begin{proof}
+To prove uniqueness, subtract \eqref{eq:uniform} from another
+saturating tuple parent. All remaining variables have the
+coefficient form above. Fix a mode $(a,b)$ and abbreviate its
+zero-extended function by $f(c)$. If $a=0$, $b=0$ or
+$a+Jb=0$, one of the three diagonal systems gives $f=0$ by the
+single-basis argument (possibly after the sign twist or $J$
+relabeling). Otherwise the position and Fourier systems give
+$f(c+Jb)=-f(c)$ and $f(c+a)=-f(c)$, respectively. Therefore
+$f(c+a+Jb)=f(c)$. The chirp condition applied to the twisted
+function gives
+\[
+ f(c+a+Jb)=-(-1)^{b\cdot(a+Jb)}f(c)
+          =-(-1)^{a\cdot b}f(c).
+\]
+For a nonzero entry this would force $a\cdot b=1$. Yet the
+same nonzero entry forces each of
+$c,c+a,c+Jb,c+a+Jb$ to lie in $\mathcal S$.
+Adding their four quadratic values gives $a\cdot b$ by the
+polar identity, so it must be zero. This contradiction
+gives $f=0$ in every mode. Inversion in $(u,v)$ proves uniqueness.
+
+The rays are distinct. In position coordinates their strictly
+largest absolute amplitude occurs at $u$, fixing the translation.
+The two distinct absolute magnitudes on the other positions,
+$(\beta+\gamma)/\sqrt d$ and $|\beta-\gamma|/\sqrt d$, encode
+the quadratic sign pattern and identify $c$. The offsets where
+the sign is positive include zero and have $n_+>d/2$ elements,
+so they span $V$. All amplitudes on these offsets are nonzero.
+The relative phases at these positions therefore distinguish
+all modulations $v$, including when $\beta=\gamma$ and the
+other amplitudes vanish.
+
+For any finite parent with stochastic responses, a tuple
+parent is obtained by assigning raw effect $E_j$ to a tuple
+with the product of its three response probabilities.
+If a nonzero $E_j$ feeds a nonzero rank-one effect under this
+refinement, positivity puts its support in that rank-one ray.
+Thus one raw effect cannot feed two distinct rays of the unique
+tuple parent. Each of the $d^2n_+$ nonzero rays needs a raw
+effect, proving the lower bound. The uniform parent is an
+attaining construction.
+\end{proof}
+
+\section{Degrees of freedom left by two marginals}
+
+The same calculation counts the kernel if only the position
+and Fourier marginals are imposed on the favorable-ray
+coefficient space. Modes with a zero coordinate vanish.
+For nonzero $a,b$ the two equations \eqref{eq:anti} are
+equivalent to $f$ alternating under translation by $a$ and
+$Jb$. Put $W=\operatorname{span}(a,Jb)$ and $s=\dim W$.
+A nonzero entry is possible on an entire favorable
+coset of $W$, with one coefficient per coset and the alternating
+signs then fixed. A full favorable coset is impossible
+unless $W$ is isotropic for the polar form of $Q(Jc)$.
+In dimension two this is the condition $a\cdot b=0$.
+
+For isotropic $W$, a coset $c+W$ is fully favorable exactly
+when $Q(Jc)=0$ and the polar pairings of $c$ with $w\in W$
+are $Q(Jw)$. The pairing equations define an affine subspace
+of size $d/2^s$, because the polar form is nondegenerate
+and $Q(Jw)$ is linear on $W$. The sum of
+$(-1)^{Q(Jc)}$ on this affine subspace is $\sqrt d$.
+Indeed, expand the affine constraint indicator as
+$2^{-s}\sum_{w\in W}(-1)^{Q(Jw)+c\cdot Jw}$.
+Each of its inner sums, after multiplication by
+$(-1)^{Q(Jc)}$ and summation in $c$, is $\sqrt d$
+by shifting $c$ by $w$. Thus the number of full favorable
+cosets is
+\[
+ \frac{d/2^s+\sqrt d}{2^{s+1}}.
+\]
+There are $d-1$ modes with $s=1$ and
+$(d-1)(d/2-2)$ isotropic modes with $s=2$.
+The latter count follows by choosing $a$ nonzero and then
+$Jb$ in its polar orthogonal space outside $\{0,a\}$.
+The dimension of the real coefficient kernel for two marginals
+is consequently
+\begin{equation}\label{eq:kernel}
+ (d-1)\big(d/8+\sqrt d/4\big)
+ +(d-1)(d/2-2)\big(d/32+\sqrt d/8\big).
+\end{equation}
+For $d=4$ the second term is zero. Around the uniform solution,
+small perturbations in this kernel are allowed by positivity
+and retain the two marginals, so the dimension is realized
+within this coefficient family.
+
+A finite change can remove some of the favorable tuple effects
+while keeping the two marginals. Pair the favorable labels
+arbitrarily, leaving at most one unpaired. For a pair
+$\{c,c+z\}$ add to their coefficient arrays equal and opposite
+perturbations $\tau(-1)^{z\cdot u+(Jz)\cdot v}$. This is the
+one-dimensional translation mode with $(a,b)=(z,Jz)$,
+so it preserves both marginals. On each paired orbit it makes
+half the coefficients zero and the rest $2\tau$. The resulting
+pair parent has $d^2\lceil n_+/2\rceil$ effects, including any
+unpaired orbit. This supplies an upper bound for the pair,
+including 1280 at $d=16$.
+
+\section{A stability certificate}
+
+Let $N=d^2n_+$ and write $P_\ell=R_{c,u,v}$ for favorable
+tuples and $P_\ell=0$ for the others. Define the following
+finite constants for a strictly positive weight vector:
+\[
+ \Delta=\min_\ell\lambda_{\min}\big((hI-H_\ell)|_{\ker P_\ell}\big),
+ \qquad
+ r=\tfrac12\left(1-\max_{\ell\ne k\ {\rm favorable}}
+                           |\langle\psi_\ell|\psi_k\rangle|\right).
+\]
+Here $\psi_\ell$ is the displaced unit ray and a zero projector
+has the whole space as its kernel. The spectral gap $\Delta$ is
+positive by the strict orbit preference and top simplicity,
+and the ray separation $r$ is positive by Theorem~\ref{thm:main}.
+Write $\mathcal A$ for the linear map from favorable coefficients
+to the three marginals. Let $\kappa$ be the norm of its inverse
+on its image when the coefficient norm is $\ell^\infty$ and
+the marginal norm is the sum of trace norms of the effects.
+The proof of Theorem~\ref{thm:main} gives $\kappa<\infty$.
+
+Let another compatible triple have distance $\delta$ from the
+target in this marginal norm, and its weighted matching-score
+loss be $\varepsilon$. If its finite parent has fewer than $N$
+raw outcomes, then
+\begin{equation}\label{eq:robust}
+ \tau \le \kappa\{\delta+6d\sqrt{\varepsilon/\Delta}\}
+            +\frac{d\varepsilon}{r\Delta},
+ \qquad
+ 0\le\varepsilon\le\frac{\max_i w_i}{d}\,\delta.
+\end{equation}
+To prove this, refine that parent to a tuple POVM $G_\ell$.
+The total off-ray mass $\sum_\ell\tr((I-P_\ell)G_\ell)$
+is at most $d\varepsilon/\Delta$ by the spectral score
+identity. Replacing each effect by $P_\ell G_\ell P_\ell$
+gives a sum of trace-norm changes of at most
+$2d\sqrt{\varepsilon/\Delta}$. In fact for a positive effect
+of trace $t$, purification followed by projection gives a
+trace-norm change at most $2\sqrt{t\,\tr((I-P_\ell)G_\ell)}$,
+by the pure-state trace-norm formula and partial trace.
+Summing uses Cauchy--Schwarz and $\sum_\ell\tr G_\ell=d$.
+Each of the three marginal sums changes by at most this
+quantity. The projected favorable coefficient vector $c$
+thus obeys
+$\|c-\tau\mathbf1\|_\infty\le
+\kappa\{\delta+6d\sqrt{\varepsilon/\Delta}\}$.
+
+A normalized raw effect has overlap above $1-r$ with at most
+one favorable ray, since the operator norm of the sum of any
+two corresponding projectors is at most $2-2r$.
+With fewer than $N$ raw effects, some favorable tuple has
+overlap at most $1-r$ with every normalized raw effect.
+The same is true of its refined effect after normalizing
+(if it is nonzero), because refinement takes positive
+combinations. Its off-ray trace is at least $r\tr G_\ell$,
+and hence its projected coefficient is at most
+$d\varepsilon/(r\Delta)$. Comparing to $\tau$ proves the
+first bound. The second follows by testing effect differences
+with the trusted basis projectors. Substituting this second
+bound into the first gives a positive tolerance around every
+exposed point in which $N$ outcomes are still necessary. For
+smaller visibilities in that neighborhood, the same $N$-effect
+parent with additional uniform output replacement suffices.
+The constants concern the fixed modeled measurements.
+
+\section{Exact worked examples}
+
+For $d=4$ at weights $(7/12,1,1)$, the seed in \eqref{eq:ray}
+is proportional to $|A_0\rangle/2+|F_0\rangle+|C_c\rangle$.
+It has top eigenvalue $7/4$ and produces
+$\eta=(19/51,32/51,32/51)$, as in \cite{field}.
+Theorem~\ref{thm:main} now certifies that all 48 effects of
+the parent are required. Formula \eqref{eq:kernel} gives a
+three-dimensional coefficient freedom before the chirp
+marginal is imposed.
+
+For this example the Gram cubic gives the two spectra
+\[
+ (7/4,1/2,1/3,0)\quad\text{and}\quad(3/2,13/12,0,0),
+\]
+respectively for favorable and other tuples.
+Thus $\Delta=1/4$. The largest absolute overlap between distinct
+rays is $16/17$, verified by integer dot products, so $r=1/34$.
+The exact tests give $\kappa\le119/12$ as follows. In each of the
+sixteen Walsh blocks use a three-row invertible minor of the
+marginal equations, selecting the one with the smallest inverse
+$\ell^\infty$ operator norm. The raw integer seed has squared
+norm 68, so multiply those inverse norms by 68 to account for
+normalization. Taking the maximum gives $119/12$. Each selected
+transformed entry of the right-hand side is bounded by the sum
+of marginal trace norms, and inverse Walsh transformation
+averages these bounds. This certifies the bound on $\kappa$.
+With $\tau=1/12$ and $\max_i w_i=1$, the right-hand side of
+\eqref{eq:robust} is at most
+$238\sqrt\delta+(1751/12)\delta$.
+It is smaller than $1/12$ for $\delta\le10^{-7}$, giving an
+explicit tolerance in the stated norm.
+
+For $d=16$ and equal weights, $\alpha=\beta=\gamma$ and the
+top eigenvalue is $1+2/\sqrt d=3/2$. The normalized sum of the
+three seed rays gives $q_i=1/2$ and $\eta_i=7/15$.
+Here $n_+=10$, so the parent has exactly 2560 nonzero effects
+with trace $1/160$ each. For an integer description, multiply
+the unnormalized sum of the three rays by $\sqrt d$.
+Its position amplitude at zero is six. Away from zero its
+amplitudes are two on the positive chirp signs and zero on
+the negative signs. Its squared norm is 72, so the parent
+matrices are outer products of translated sign-weighted
+integer vectors divided by 11520. The checks reproduce all
+48 marginal effects exactly. The two-marginal kernel has
+dimension 135. In dimension 64 the same formulas give
+147456 outcomes and a two-marginal kernel of dimension
+6300. These are exact counts and measurement-model
+calculations, without hardware data.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
