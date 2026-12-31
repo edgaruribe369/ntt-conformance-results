@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,vmargin=.65in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\hypersetup{pdftitle={Loss Calibration and Schmidt-Number Witnesses from Chirp Readouts},pdfauthor={Edgar Uribe}}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Loss Calibration and Schmidt-Number Witnesses from Chirp Readouts}
+\author{Edgar Uribe}
+\date{30 December 2026\\[3pt]\small Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+At a compatible bounded-memory guessing optimum, the trusted active readouts compress to mutually unbiased measurements with state-independent erasure. We characterize the joint setting efficiencies of isometric encodings and derive a Schmidt-number bound from the click rate for a source of unknown support. For the four-setting ternary construction, the compressed twelve-dimensional model increases the certified raw score separation against Schmidt number eleven by a factor of 31.125. We give calibrated finite-sample tests and separately quantify the effect of source leakage.
+\end{abstract}
+
+\section{Model}
+Let $n\ge2$ trusted bases in dimension $d$ be pairwise mutually unbiased. For each choose $k<d$ active labels with basis-column isometry $W_i$. Put $\beta=\sqrt{k/d}$. Assume every normalized pair transition $M_{ij}=W_i^\dagger W_j/\beta$ is unitary and $M_{ij}M_{j\ell}=M_{i\ell}$ for distinct settings. This is the comparison-bound equality criterion in \cite{chirp}, and explicit examples are given in \cite{four}. Take positive setting probabilities $w_i$ summing to one. Alice's trusted click effects are the $k$ active rank-one projections $P_{ix}$, with $P_i=\sum_x P_{ix}$ and additional erasure $I-P_i$. Bob learns the setting and guesses the label without learning Alice's outcome. An erasure earns no success. The raw score and click probability are
+\[
+ A=\sum_iw_i\sum_x P_{ix}\otimes E_{ix},\qquad
+ T=\sum_iw_iP_i,\qquad S=\operatorname{tr}(A\rho),\quad
+ \tau=\operatorname{tr}((T\otimes I)\rho),
+\]
+where $E_{ix}$ are Bob's POVM effects and $0\le A\le T\otimes I$. Bob may also decline to answer, counting that as failure.
+
+Isoclinic subspace geometry and its connection to quantum error correction are studied in \cite{kribs}. The present geometry also fixes the consistent phases of selected transitions. Related Schmidt-number and loss-tolerant steering tests appear in \cite{designolle,devicente,skr}. In our setting the trusted click effects are calibrated. We treat an explicit small implementation and an ambient implementation whose source support is inferred from clicks.
+\input{compression}
+\input{leakage}
+\input{example}
+\begingroup\footnotesize
+\let\savedbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\savedbibliography{#1}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

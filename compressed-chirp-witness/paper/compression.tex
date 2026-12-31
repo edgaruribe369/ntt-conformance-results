@@ -1,0 +1,42 @@
+\section{Optimal compression and the efficiency region}
+Let $R_1=I$, $R_i=M_{1i}$ for $i>1$, and set $V_i=W_i R_i^\dagger$. Then $V_i^\dagger V_j=G_{ij} I_k$, with
+\[
+ G=(1-\beta)I_n+\beta\mathbf1\mathbf1^T,\qquad
+ C_w=\operatorname{diag}(\sqrt w)G\operatorname{diag}(\sqrt w).
+\]
+The span of the active spaces has dimension $nk$. Let $\lambda$ and $z$ be the largest eigenvalue and positive unit Perron vector of $C_w$. The isometry
+\[
+ J=\lambda^{-1/2}\sum_i\sqrt{w_i}\,z_i V_i
+\]
+spans the top eigenspace of $T$, of dimension $k$. In fact $J^\dagger J=I_k$ by the Gram identity, and $V_i^\dagger J=\sqrt{\lambda}z_i I_k/\sqrt{w_i}$ by the Perron equation. Hence the compressed effects are
+\begin{equation}\label{eq:effects}
+ J^\dagger P_{ix}J=\eta_i R_i |x\rangle\langle x|R_i^\dagger,\qquad
+ J^\dagger P_iJ=\eta_i I_k,\qquad
+ \eta_i=\lambda z_i^2/w_i .
+\end{equation}
+In particular the erasure probability is independent of the encoded state in each basis, and the conditional setting distribution on a click is $q_i=z_i^2$. The normalized clicked bases are mutually unbiased since $R_i^\dagger R_j=M_{ij}$. The mean click probability is $\lambda$, and a maximally entangled state of local dimension $k$ with conjugate receiver bases succeeds on all clicks. Moreover $T$ has spectrum given by that of $C_w$ tensored with $I_k$ on the active span, and is zero outside. It follows that no encoding can exceed mean click probability $\lambda$, and any encoding attaining it has range $J$.
+
+The efficiency tradeoff also has an exact description away from the optimum. For $\eta_i\in[0,1]$ put $a_i=\sqrt{\eta_i}$, $u=\sum_i a_i$, $l=(2\max_i a_i-u)_+$, and $c=\beta/(1+(n-1)\beta)$. Define
+\[
+ F_-=\frac{\sum_i\eta_i-cu^2}{1-\beta},
+ \qquad F_+=\frac{\sum_i\eta_i-cl^2}{1-\beta}.
+\]
+\begin{theorem}\label{thm:region}
+There is an isometry $L:\mathbb C^k\to\mathbb C^d$ with $L^\dagger P_i L=\eta_i I_k$ for all $i$ exactly when $F_-\le1$ and either $d-nk\ge k$ or $F_+\ge1$. Each feasible vector has a realization with the original normalized clicked bases $R_i$. On the frontier $F_-=1$, all positive-efficiency bases are aligned up to one common change of encoding basis.
+\end{theorem}
+\begin{proof}
+Write $V=[V_1\ \cdots\ V_n]$ and $D=V^\dagger L$, with blocks $D_i=a_iU_i$ for unitaries $U_i$ (arbitrary when $a_i=0$). The projection $L_0$ of $L$ onto the active span is $V(G^{-1}\otimes I_k)D$. Since $G^{-1}=(I-c\mathbf1\mathbf1^T)/(1-\beta)$,
+\[
+ L_0^\dagger L_0
+   =\frac{\sum_i\eta_i\, I_k-c(\sum_i a_iU_i)^\dagger(\sum_i a_iU_i)}
+         {1-\beta}.
+\]
+On each unit input, the norm of $\sum a_iU_i$ lies between $l$ and $u$, by the triangle and reverse triangle inequalities. Thus $F_- I_k\le L_0^\dagger L_0\le F_+ I_k$ and $L_0^\dagger L_0\le I_k$. If fewer than $k$ spare dimensions are available, $I_k-L_0^\dagger L_0$ must have a zero eigenvalue, requiring $F_+\ge1$.
+
+Conversely choose scalar phases $U_i=e^{i\theta_i}I_k$. The resultant length $|\sum a_i e^{i\theta_i}|$ can take every value in $[l,u]$: the triangle bound is attained by a closed polygon or by opposing the longest segment to all the others, the maximum by alignment, and the image of the phase torus is connected. When $F_-\le1\le F_+$ choose the resultant giving $L_0^\dagger L_0=I_k$. If there are at least $k$ spare dimensions, choosing alignment instead gives $F_- I_k$ and can be completed with $\sqrt{1-F_-}$ times an isometry orthogonal to the active span. Scalar phases leave the normalized effects equal to the $R_i$ projections. If $F_-=1$, norm equality forces alignment of all positive $a_iU_i$, since
+\[
+ u^2 I_k-(\sum_i a_i U_i)^\dagger(\sum_i a_iU_i)
+       =\sum_{i<j}a_i a_j(U_i-U_j)^\dagger(U_i-U_j).
+\]
+This proves the region and frontier statement.
+\end{proof}

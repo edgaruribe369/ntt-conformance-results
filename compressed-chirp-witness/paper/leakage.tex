@@ -1,0 +1,55 @@
+\section{Schmidt number from success and clicks}
+For $1\le r\le k$, put $\nu=\sqrt{r/k}$ and define for any distribution $q$ on the settings
+\[
+ p_r(q)=\lambda_{\max}\big((1-\nu)\operatorname{diag}(q)+
+                                      \nu\sqrt q\,\sqrt q^{\,T}\big).
+\]
+For $n$ mutually unbiased bases in dimension $k$, this is a valid guessing bound for a state of Schmidt number at most $r$. A declined answer may be assigned to one active outcome for this upper bound. For a pure state restrict Bob's effects to its Schmidt support, padding to dimension $r$ if needed. The off-diagonal acceptance Gram blocks after removing the factors $\sqrt{q_iq_j}$ have Frobenius norm $\sqrt{r/k}$ by unbiasedness and POVM completeness, and the diagonal blocks are contractions. Bounding by the matrix acting on the vector of block norms gives the inequality \cite{chirp}. A mixture of pure states of Schmidt rank at most $r$ obeys it by linearity.
+
+On the Perron carrier $J$, \eqref{eq:effects} gives the raw cap $\lambda p_r(z^2)$, with $z^2$ entrywise. For any encoded MUB implementation with fair setting choice, the same Perron encoding maximizes this particular certified raw separation between the perfect-click score and its Schmidt-$r$ comparison cap. Indeed, if $\bar\eta$ is the mean click rate and $q'$ the conditional setting distribution, the separation is $\bar\eta(1-p_r(q'))$. The rate is at most $\lambda$, and testing the comparison matrix on $\sqrt{q'}$ gives
+$p_r(q')\ge \nu+(1-\nu)\sum_i(q_i')^2\ge \nu+(1-\nu)/n$.
+The fair Perron carrier attains both extremal values. An arbitrary scalar-efficiency encoding need not preserve unbiasedness; the claim concerns normalized clicked bases that are mutually unbiased.
+
+We next allow arbitrary ambient support with the original trusted active projectors. Let $\lambda_2$ be the second-largest eigenvalue of $C_w$, put $p=p_r(z^2)$, and set
+\[
+ L(\tau)=\frac{\lambda(\tau-\lambda_2)_+}{(\lambda-\lambda_2)\tau},\qquad
+ g(p,u)=
+ \begin{cases}
+ 1,&0\le u\le p,\\
+ \big(\sqrt{p u}+\sqrt{(1-p)(1-u)}\big)^2,&p<u\le1 .
+ \end{cases}
+\]
+\begin{theorem}\label{thm:leak}
+If the ambient state has Schmidt number at most $r$, and $\tau>0$, then
+\[
+                    S\le \tau\,g\big(p,L(\tau)\big).
+\]
+The right-hand side, extended by zero at $\tau=0$, is a concave function of $\tau\in[0,\lambda]$.
+\end{theorem}
+\begin{proof}
+Let $\Pi=JJ^\dagger$, and suppress tensor identities. The filtered state $\rho'=T^{1/2}\rho T^{1/2}/\tau$ still has Schmidt number at most $r$ because local filtering preserves the pure-state Schmidt-rank bound in each component. On the support of $T$, the effect $K=T^{-1/2} A T^{-1/2}$ obeys $0\le K\le I$ and $\operatorname{tr}(K\rho')=S/\tau$. For each unit pure component $\psi$ of $\rho'$, put $u=\|\Pi\psi\|^2$. If $u>0$, its normalized projected vector $\phi=\Pi\psi/\sqrt{u}$ has Schmidt rank at most $r$. The effect on this support is the calibrated carrier experiment normalized by $\lambda$, so $v=\langle\phi,K\phi\rangle\le p$. If $b=\langle\psi,K\psi\rangle$, Cauchy--Schwarz in the two outcomes of the effect gives
+\[
+         \sqrt u\le \sqrt{v b}+\sqrt{(1-v)(1-b)}.
+\]
+For $u\le p$ the trivial bound $b\le1$ suffices. For $u>p$ the inequality gives $b\le(\sqrt{u v}+\sqrt{(1-u)(1-v)})^2$, which increases with $v$ up to $u$, so $b\le g(p,u)$. One way to see this bound is to represent $(\sqrt v,\sqrt{1-v})$ and $(\sqrt b,\sqrt{1-b})$ by their angles in the positive quadrant. Their angle difference is at most $\arccos\sqrt u$. This also covers the endpoints by continuity.
+
+As a function of $u$, $g$ is concave and nonincreasing, with right derivative zero at its transition point for $0<p<1$. This follows by expanding the upper branch into affine terms and a multiple of $\sqrt{u(1-u)}$. The $p=1$ case is constant. Averaging over the pure decomposition bounds $S/\tau$ by $g(p,\operatorname{tr}(\Pi\rho'))$. Now $T\le \lambda\Pi+\lambda_2(I-\Pi)$, so $\operatorname{tr}(\Pi\rho')=\lambda\operatorname{tr}(\Pi\rho)/\tau \ge L(\tau)$. This proves the stated bound. To see joint concavity, for $L(\tau)\le p$ the bound is $\tau$; otherwise it is the square of the sum
+\[
+ \sqrt{\frac{p\lambda(\tau-\lambda_2)}{\lambda-\lambda_2}}+
+ \sqrt{\frac{(1-p)\lambda_2(\lambda-\tau)}{\lambda-\lambda_2}} .
+\]
+The square expands to affine terms and the geometric mean of two nonnegative affine terms. The derivatives meet at slope one. Thus the bound also holds on averaged probabilities when the state and receiver strategy vary among trials with the same trusted readout.
+\end{proof}
+
+\section{Calibration of a small implementation}
+Suppose an implementation of the carrier has trusted effects $F_{ix}$ with
+$\|F_{ix}-\eta_iR_i|x\rangle\langle x|R_i^\dagger\|_\infty\le\delta_i$ and
+$\|\sum_xF_{ix}-\eta_i I\|_\infty\le\epsilon_i$. Let
+$\delta=\sum_i w_i\delta_i$ and $\epsilon=\sum_iw_i\epsilon_i$.
+The raw score shifts by at most $\delta$, since subtracting the ideal effect and summing against Bob's positive POVM effects sandwiches the difference between $\pm\delta_i I$ for each setting. The click probability shifts by at most $\epsilon$. Thus for $\lambda>\epsilon$ the calibrated conditional null cap is
+\[
+    \min\{1,(\lambda p+\delta)/(\lambda-\epsilon)\}.
+\]
+For a maximally entangled carrier and conjugate receiver POVMs the modeled conditional success is at least $(\lambda-\delta)/(\lambda+\epsilon)$. These bounds use operator calibration of the click effect; arbitrary outcome-dependent erasure cannot be treated as constant attenuation. Theorem~\ref{thm:leak} is a separate guarantee for the trusted ambient projectors without the carrier assumption.
+
+For comparison, maximizing the ambient envelope over $\tau$ gives $p\lambda+(1-p)\lambda_2$. On the nontrivial branch write $\tau=\lambda u+\lambda_2(1-u)$ and apply Cauchy--Schwarz to $\sqrt{p\lambda u}+\sqrt{(1-p)\lambda_2(1-u)}$. The equality choice $u=p\lambda/[p\lambda+(1-p)\lambda_2]$ is on this branch. The other branch ends at its continuous join. For fair settings this maximum is exactly the original ambient comparison bound, $(1+(n-1)\sqrt{r/d})/n$. The improvement comes from calibrated support or the observed click rate.
