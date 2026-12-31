@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Contiguous Restoration in Random Stabilizer Codes}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\title{Contiguous Restoration in Random Stabilizer Codes}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix an erasure envelope in a uniformly random prime-qudit stabilizer code.
+We ask how long a contiguous interval of optional sites can be removed from the
+erasure mask while a specified logical loss persists. In the conditional
+independent-coordinate model, intervals are governed by runs of linear maps
+annihilating representatives of logical subspaces. We prove a quantitative
+joint Poisson approximation for the starts of long runs across distinct
+representatives, including nested representatives with different length scales.
+For nested marks the covariance of the start counts has an explicit leading
+term. Disjoint classes of coherent and commuting planes have independent lattice
+limits at a fixed envelope profile. Their optimal lengths can tie with
+positive limiting probability, even as qualifying intervals for distinct
+representatives become spatially disjoint.
+\end{abstract}
+
+\section{Erasure masks and representatives}
+
+Let $p$ be prime and $S$ a uniform isotropic stabilizer label space in the
+symplectic Pauli space on $n$ qudits. For a fixed envelope $E$ write $W_E$ for
+the subspace supported there, $H=S^\perp\cap W_E$, $A=S\cap W_E$, and $L=H/A$.
+The dimensions of $A$ and $L$ are $i$ and $c$. The alternating form on $H$
+descends to $L$ because $A$ lies in its radical. Nondegenerate two-planes in
+$L$ are logical conjugate pairs. An isotropic two-plane instead consists of
+commuting logical directions \cite{looi}. Both classifications refer to a
+lost logical subspace.
+
+The core $E_0\subset E$ remains erased. The other $d$ sites of $E$ have a
+prescribed order. A restoration interval is a contiguous block $I$ of these
+optional sites left out of the erasure mask. The remainder of $E$ is erased.
+The term refers to comparing masks on the same code. The logical loss under
+this mask is
+\begin{equation}\label{eq:loss}
+ L_I=\left(A+\bigcap_{j\in I}\ker G_j\right)/A ,
+\end{equation}
+where $G_j:H\longrightarrow\F_p^2$ is the two-component Pauli coordinate at
+site $j$. To see this, intersect $H$ with the supported Pauli space for
+$E\setminus I$ and take its image in $S^\perp/S$. The empty interval loses
+all of $L$.
+
+For the probability calculations we use the previous conditional
+independent-coordinate model \cite{conditioned,joint}. With the flagged form
+space $(H,A)$ fixed, the $G_j$ are independent uniform linear maps in this
+model. At a feasible fixed profile the comparison of the whole family of
+loss spaces with this model costs at most
+$p^{2(i+c)-2|E_0|}/(p^2-1)$ in total variation \cite[Eq.~(3)]{conditioned}.
+The prior fixed-logical and growing-logical couplings also give
+whole-family approximation bounds with their respective endpoint-profile
+models \cite[Eq.~(4)]{conditioned}\cite[Thm.~1]{joint}.
+All code-ensemble applications below use these comparisons. Contiguous
+intervals are in the fixed ordering, which can be realized as a physical
+chain, for example by taking a contiguous ordered optional region.
+
+Given any family of allowed logical $r$-spaces, let $\mathcal U$ contain all
+of their $r$-dimensional lifts in $H$ disjoint from $A$. An interval preserves
+one of the allowed spaces in $L_I$ if and only if some $U\in\mathcal U$ is killed
+by all maps in that interval. Indeed, (1) permits lifting a basis of a
+logical subspace to the common kernel. These lifts span a representative
+transverse to $A$. A transverse lift in the kernel suffices by \eqref{eq:loss}.
+Each logical $r$-space has $p^{ir}$ lifts, since the choices of a section
+differ by linear maps to $A$. We regard distinct lifts as distinct marks.
+For an individual mark $U$, let $T_U$ be the longest run of site maps killing
+$U$, with value zero if none exist. The class restoration length is
+$T_{\mathcal U}=\max_{U\in\mathcal U}T_U$, with value zero for an empty family.
+We use $r\geq1$ throughout.
+
+The scalar longest-run law and the leftmost-run Poisson method are classical
+\cite{guibas,gordon,agg}. Joint laws for pure-head stopping times and for
+disjoint letter types are studied in \cite{mori,kong}.
+Here the letters are linear maps. The acceptance sets for different
+representatives may overlap and even nest. The same-code geometry differs
+from the unrestricted support optimization in \cite{selective}.
+Quantum burst-correcting constructions \cite{ong,ball} address guaranteed
+correction on designed codes, and \cite{kuo} addresses erasure decoding.
+The results here concern counterfactual masks and the joint logical-loss
+statistics of a random code.
+
+\section{Poisson approximation for marked run starts}
+
+For each of a finite family $\mathcal U$ of distinct nonzero subspaces, let
+$r_U=\dim U$, $q_U=p^{-2r_U}$ and choose a threshold $1\leq k_U\leq d$.
+Write $a_U=q_U^{k_U}$. At $j\in[1,d-k_U+1]$ put $X_{U,j}=1$ when $G_j,\ldots,
+G_{j+k_U-1}$ kill $U$ and either $j=1$ or $G_{j-1}$ fails to kill $U$.
+There is one such start per maximal run of length at least $k_U$.
+Set $C_U=\sum_j X_{U,j}$ and $h_{UV}=\dim(U\cap V)$.
+
+\begin{theorem}\label{thm:poisson}
+Let $(Y_U)$ be independent Poisson variables of means
+\[
+ \lambda_U=a_U\{1+(d-k_U)(1-q_U)\}.
+\]
+In the convention $\TV=\sup_B|\PP(B)-\PP'(B)|$, the distance from
+$(C_U)$ to $(Y_U)$ is at most $\min\{1,2(B_1+B_2)\}$, where
+\begin{align*}
+ B_1&=d\sum_{U,V}(k_U+k_V+1)a_Ua_V,\\
+ B_2&=d\sum_{U\ne V}(k_U+k_V+1)a_Ua_V
+                    p^{2h_{UV}\min(k_U,k_V)}.
+\end{align*}
+The same bound compares the full array $(X_{U,j})$ to independent
+Poisson variables with the individual start intensities. In particular,
+the error in replacing $\PP(T_U<k_U\ \forall U)$ by
+$\exp(-\sum_U\lambda_U)$ is at most $\min\{1,B_1+B_2\}$.
+\end{theorem}
+
+\begin{proof}
+The first possible start has probability $a_U$, and all remaining
+starts have probability $(1-q_U)a_U$, giving $\lambda_U$. A start
+depends only on the sites from its predecessor, if present, through its
+last required success. Use intersection of these augmented intervals for
+a dependency neighborhood. For fixed $U,j,V$ there are at most
+$k_U+k_V+1$ neighboring starts of type $V$. The expected product of
+independent copies of neighboring indicators is at most $a_Ua_V$, yielding
+$B_1$ for the usual first sum. Distinct neighboring starts of the same
+type cannot both occur: the later predecessor is inside the earlier
+success interval. For different types with $m$ shared success sites, drop
+both predecessor constraints. At the shared sites the map must kill
+$U+V$, with probability $p^{-2(r_U+r_V-h_{UV})}$. Independence across
+sites gives an upper bound $a_Ua_Vp^{2h_{UV}m}$ on the joint probability.
+Since $m\leq\min(k_U,k_V)$, the second dependency sum is at most $B_2$.
+Each start is independent of the entire array outside its neighborhood,
+so the third sum of \cite{agg} is zero. The process bound of
+\cite[Thm.~2]{agg} gives $2(B_1+B_2)$ in our convention. Summing over
+locations gives the marked count bound. Applying the scalar void bound
+of \cite[Thm.~1]{agg} to the sum, whose zero event is exactly the stated
+joint threshold event, gives the final claim.
+\end{proof}
+
+\begin{proposition}\label{prop:cov}
+Suppose $U\subsetneq V$ with ranks $r<s$, and take $k=k_U$ and $\ell=k_V$
+at bounded integer offsets from $\log_{p^{2r}}d$ and $\log_{p^{2s}}d$,
+respectively. Write $q=q_U$, $b=q_V/q$ and $J=a_Ua_Vq^{-\ell}$.
+Then
+\[
+ \Cov(C_U,C_V)=(d-k)(k-\ell)(1-q)(1-b)J+O(dJ).
+\]
+In particular this covariance is positive for all sufficiently large $d$
+and has order $(\log d)d^{-1+r/s}$.
+\end{proposition}
+
+\begin{proof}
+For large $d$, $k>\ell$. For each $U$-start $j>1$, a $V$-start at
+$j+u$, $1\leq u\leq k-\ell$, has both its predecessor and success sites
+inside the $U$-success interval. Conditional on each site's killing $U$,
+it kills $V$ with probability $b$. The joint expectation is
+$(1-q)(1-b)J$. There are exactly $(d-k)(k-\ell)$ such pairs. The
+corresponding pairs at the boundary $j=1$ contribute at most $(k-\ell)J$.
+When the $V$-start precedes the $U$-start and the augmented intervals
+intersect, its success interval includes the $U$-predecessor, so the
+joint expectation is zero.
+For coincident starts the joint expectation is at most $J$, contributing
+at most $dJ$. For partial overlap of the two success intervals, each
+overlap length $m<\ell$ occurs at at most two relative offsets. Ignoring
+predecessors bounds the total by
+$2dJ\sum_{t\geq1}q^t$. At neighboring augmented intervals with zero
+success overlap the same argument bounds each term by $a_Ua_V$ and
+there are at most two such offsets per start. The subtracted products
+of expectations from all neighboring pairs total
+$O(d(k+\ell)a_Ua_V)=O(dJ)$ since $(k+\ell)q^\ell$ is bounded. Outside
+these neighborhoods the covariance terms vanish by independence.
+Finally $k-\ell$ grows as a positive constant times $\log d$ and
+$dJ$ has order $d^{-1+r/s}$.
+\end{proof}
+
+The covariance proposition describes the rate for a moment of the start
+counts. It makes no assertion of a matching lower bound for total variation.
+
+\section{Lattice limits and the logical content of long intervals}
+
+Take
+\[
+ k_U=m_{r_U}(d)+z_U,\qquad
+ m_r(d)=\lfloor\log_{p^{2r}}d\rfloor,\qquad
+ \theta_r(d)=d\,p^{-2r m_r(d)}.
+\]
+For fixed integer offsets, $a_U$ has order $1/d$. For distinct marks,
+$h_{UV}<\max(r_U,r_V)$ and
+\[
+ p^{2h_{UV}\min(k_U,k_V)}
+       =O\!\left(d^{h_{UV}/\max(r_U,r_V)}\right).
+\]
+Thus for a fixed family the approximation error is
+$O((\log d)d^{-\eta})$, where
+\[
+ \eta=\min_{U\ne V}(1-h_{UV}/\max(r_U,r_V))>0
+\]
+for at least two marks, and $\eta=1$ for one mark.
+Along a subsequence with $\theta_r(d)\to\theta_r$ for the
+relevant ranks, Theorem~\ref{thm:poisson} gives independent lattice
+limits $Z_U$ for the centered lengths, with
+\begin{equation}\label{eq:lattice}
+ \PP(Z_U<z)=\exp[-(1-q_U)\theta_{r_U}q_U^{z}],\qquad z\in\mathbb Z .
+\end{equation}
+This follows first for joint integer threshold probabilities and then
+for point masses by differencing. The marginal distributions in
+\eqref{eq:lattice} tend to zero and one at the two ends, so they give
+tightness and hence joint convergence on the integer lattice. The
+phases share the same $d$. For example $d=p^{2mD}$, where $D$ is a
+common multiple of the relevant ranks, gives $\theta_r=1$ for all of them.
+The full process comparison also gives Poisson limits for the counts of
+each mark starting in fixed disjoint macroscopic bins, with intensities
+given by the bin lengths times the limiting $\lambda_U$.
+
+For all ranks up to a fixed $R$ and offsets bounded by a fixed $K$, the
+proof yields a uniform bound
+\[
+ C_{p,R,K}|\mathcal U|^2(\log d)d^{-1/R}.
+\]
+At a random
+endpoint profile one may average this bound and add the appropriate
+whole-family comparison error. For the growing-logical endpoint, the
+dimension law proportional to $p^{-c(c+\delta)}$ divided by the two
+bounded-away-from-zero product factors in \cite{joint} has finite
+exponential moments, with no local stabilizer. In the fixed-logical
+endpoint $c$ is bounded and $i$ has finite exponential moments:
+substituting the fixed difference of the two local dimensions at given
+logical parameters into \cite[Thm.~1]{fixed} gives an exponent
+$-i^2+O(i)$ in the mass, with product denominators bounded below.
+The number of lifts of ranks up to $R$ is at most
+$\sum_{r=1}^R p^{r(i+c)}$, so the averaged bound has the same order.
+The independent Poisson variables in the resulting mixture are
+independent given the profile and its form.
+
+For the full family of lifts of a class of logical $r$-spaces, the
+void exponent in \eqref{eq:lattice} is multiplied by $p^{ir}$ for fixed
+quotient and form. Its real-valued location parameter therefore shifts
+by $i/2$ on the length scale, since
+$p^{ir}=(p^{2r})^{i/2}$. The integer law keeps its lattice phase.
+
+There are two consequences for the actual intervals. Fix the profile
+and a finite family. For any two distinct qualifying marks, the
+probability there exist intersecting intervals with their respective
+threshold lengths is $O((\log d)d^{-\eta})$, by the same overlapping
+success bound as for $B_2$ without predecessor requirements. Two
+intersecting longer qualifying intervals would also have threshold
+subintervals sharing a site, so the result covers longer intervals.
+Moreover, the probability that a length-$k$ interval at the rank-$r$
+scale has raw kernel dimension larger than $r$ is at most
+\[
+ d\,\#\{W\leq H:\dim W=r+1\}\,p^{-2(r+1)k}=O(d^{-1/r}).
+\]
+Here the event concerns existence of such an interval and the count is
+zero if $r=\dim H$. The bound is a union over intervals and raw
+subspaces. On its complement every interval of length at least $k$
+qualifying for an $r$-mark has raw kernel exactly that mark, with
+logical loss of dimension $r$ and the inherited form of the mark.
+There can still be ties in length between distinct spatial intervals.
+
+\section{Binary worked examples and finite recurrences}
+
+For any finite family one can calculate the exact joint void probability
+by tracking the lengths of the current terminal runs. At each site, draw
+its kernel $K_0$. Update a coordinate by incrementing it if $U\subseteq K_0$
+and resetting it to zero otherwise. Discard a state as soon as an updated
+coordinate meets its prescribed threshold. Weight the transition for a
+codimension-$b$ kernel by
+\[
+ p^{-2\dim H}\prod_{j=0}^{b-1}(p^2-p^j),\qquad 0\leq b\leq2.
+\]
+The numerator counts injective maps $H/K_0\to\F_p^2$. Starting at all
+zeros, induction over the sites shows that the remaining mass at the
+end is precisely the joint void probability. The tests compare direct
+enumeration with an independent recursion that tracks intersections of
+terminal-segment kernels.
+
+\paragraph{Effect of one local stabilizer.}
+For $p=2$, $c=1$, and $d=3$, the longest restoration preserving a
+logical line has distribution $(27,30,6,1)/64$ on $(0,1,2,3)$ if $i=0$.
+For $i=1$, the two transverse lines have independent run sequences,
+because their generators form a basis of $H$. Squaring the one-line
+CDF and differencing gives $(729,2520,720,127)/4096$. Thus the
+probability of restoring two or more contiguous sites changes from
+$7/64$ to $847/4096$ in this conditional model.
+
+\paragraph{Nested-start covariance.}
+For a binary line contained in a plane there are three site types:
+killing neither, only the line, or both, with probabilities
+$12/16,3/16,1/16$. With $d=7$ and respective thresholds $4,2$ the
+run-start covariance is $7809/4194304$. The tests obtain this fraction
+both by expanding all $3^7$ site-type sequences and by summing exact
+joint start probabilities over the intersecting neighborhoods.
+
+\paragraph{Coherent and commuting losses.}
+For $p=2$, $i=0$, $c=3$, and form rank two, four planes are
+nondegenerate and three contain the radical and are isotropic.
+Indeed a plane not containing the radical projects isomorphically
+onto the two-dimensional symplectic quotient, and there are four
+sections of that quotient. At each site the zero map kills all
+seven planes (one map), a rank-one map kills a single plane (three
+maps per plane), and the remaining 42 maps kill none.
+For three sites, one specified two-site interval has 61
+coherent successes out of $64^2$: the zero/zero pair, 24 ordered
+pairs with one zero and one single coherent mark, and 36 pairs
+with matching single coherent marks. The two overlapping
+two-site intervals are both coherent successes in $13^2+12\cdot4^2=361$
+triples, according as the middle map is zero or has a single coherent
+mark. Inclusion--exclusion gives
+$\PP(T_{\rm coh}\geq 2)=7447/262144$. The analogous commuting count
+is $5644/262144$. The joint event has count
+$127+2\cdot12\cdot9=343$: the middle map is zero, and either an endpoint
+is zero or the two endpoints have different kinds of single mark.
+
+At the phase $d=16^m$, the two class maxima after subtracting $m$
+converge to independent lattice variables with strict CDFs
+$F_4(z)$ and $F_3(z)$, where
+$F_B(z)=\exp[-B(15/16)16^{-z}]$. The limiting tie probability is
+\begin{equation}\label{eq:tie}
+ \sum_{z\in\mathbb Z}
+ [F_4(z+1)-F_4(z)] [F_3(z+1)-F_3(z)]
+ = 0.6284894\ldots .
+\end{equation}
+The limit for a strict coherent win replaces the second bracket by
+$F_3(z)$ and equals $0.2235443\ldots$. Thus the limit for existence of
+a coherent optimum, including ties, is $0.8520337\ldots$. For these
+sums, omitting $z<-20$ and $z>20$ removes at most
+$F_4(-20)+1-F_4(21)$. The convergence follows from tightness and the
+joint lattice law, so it includes the equality event. If instead a
+maximizing \emph{plane} is selected uniformly from the tied planes,
+its chance of being coherent is exactly $4/7$ at every finite $d$.
+Selection based on the site maps commutes with the action of
+$\mathrm{GL}(3,2)$, which acts transitively on the planes, while the
+form is used only to classify the selected plane. These are exact
+model probabilities or stated model limits. No hardware data enter
+the calculation.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
