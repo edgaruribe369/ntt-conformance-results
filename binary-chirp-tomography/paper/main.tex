@@ -1,0 +1,465 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Tomography with Binary Chirp Parents}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\EE}{\mathbb E}
+\title{Tomography with Binary Chirp Parents}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The raw outcomes of a binary chirp joint measurement carry more
+tomographic information than its three marginals. We compute every
+eigenvalue of its tomography frame in dimension $d=4^m$ for all
+strictly positive exposing weights. The parent reconstructs the
+real symmetric part of any state, and equal weights give the
+best-conditioned visible frame. To reconstruct a general complex
+state using recorded parity phase gates, the gate labels must
+affinely span $\F_2^{2m}$. We give the exact minimum-setting
+design and the optimal exposure allocation for a fixed parent.
+The joint optimization of weights and exposure reduces to a unique
+scalar root.
+Two arbitrary diagonal phase settings suffice for full rank,
+but for balanced parents their weakest Fisher direction has
+order $d^{-3}$. The minimal parity phase schedule improves
+that order to $1/(d\log d)$.
+\end{abstract}
+
+\section{Parent and tomography frame}
+
+Let $V=\F_2^{2m}$, $m\ge1$, $d=4^m$, $s=\sqrt d$, and let
+$J$ exchange the two halves of a vector in $V$.
+Use $Q(x)=\sum_{i=1}^m x_i x_{m+i}$, with polar form
+$Q(x+y)+Q(x)+Q(y)=x\cdot Jy$. The position and Fourier rays and
+the chirps used here are
+\[
+ |A_x\rangle=|x\rangle,\quad
+ |F_x\rangle=s^{-1}\sum_y(-1)^{x\cdot y}|y\rangle,\quad
+ |C_c\rangle=s^{-1}\sum_y(-1)^{Q(y)+c\cdot y}|y\rangle .
+\]
+The favorable chirp labels are $\mathcal C=\{c:Q(Jc)=0\}$ with
+$n_+=(d+s)/2$ elements. Set $D_{u,v}=X^uZ^v$ where $X^u$
+translates by $u$ and $Z^v|x\rangle=(-1)^{v\cdot x}|x\rangle$.
+For positive coefficients $(a,b,g)$ satisfying
+\begin{equation}\label{eq:norm}
+ N=a^2+b^2+g^2+2(ab+ag+bg)/s=1,
+\end{equation}
+let $\psi_c=a A_0+b F_0+g C_c$ and use the rank-one projectors
+$\Pi_{c,u,v}=D_{u,v}|\psi_c\rangle\langle\psi_c|D_{u,v}^\dagger$.
+The POVM effects are $G_{c,u,v}=\tau\Pi_{c,u,v}$ with
+$\tau=1/(dn_+)$. This is the unique parent at the compatible
+boundary exposed by the corresponding positive weights
+\cite{field,parent}. In particular every positive coefficient ratio
+is obtained by choosing each weight proportional to its coefficient
+divided by that coefficient plus $1/s$ times the sum of the others.
+This follows from the eigenvector equations in the three-ray span.
+The raw record consists of $d^2 n_+$ outcomes.
+
+Define the trace-normalized frame on Hermitian matrices by
+\[
+ \mathcal S(H)=\sum_{c,u,v}\tau\,\tr(\Pi_{c,u,v}H)\Pi_{c,u,v}.
+\]
+It has $\mathcal S(I)=I$ and superoperator trace $d$.
+Group-covariant frame inversion and tight rank-one frames are standard
+\cite{dariano,scott,carmeli}. The real observable sector also appears
+in orthogonal classical shadows \cite{west}. Recent high-dimensional
+photonic tomography using projective bases was demonstrated in
+\cite{photon}. The analysis here concerns a fixed joint POVM and
+recorded phase settings, with modeled probabilities.
+
+Let $W_{u,v}=i^{u\cdot v}D_{u,v}$, using the binary dot product in
+the exponent. These are Hermitian unitaries, orthogonal with
+$\tr(W_{u,v}W_{u',v'})=d\,\mathbf1_{(u,v)=(u',v')}$.
+When $u\cdot v=0$ the matrix is real symmetric, and otherwise it is
+imaginary and antisymmetric under transpose. Weyl covariance
+diagonalizes $\mathcal S$ on these operators: conjugation by Weyl
+translations supplies distinct characters to the different labels,
+so cross terms vanish on summing. The eigenvalue at $(u,v)$ is
+\begin{equation}\label{eq:eig}
+ L_{u,v}=\frac{1}{n_+}\sum_{c\in\mathcal C}
+        \langle\psi_c|W_{u,v}|\psi_c\rangle^2 .
+\end{equation}
+
+\section{The exact spectrum}
+
+Let $\mu=1/(s+1)$ and write $c_A=a,c_F=b,c_C=g$.
+For each $i\in\{A,F,C\}$ define
+\[
+ X_i=c_i^2+\frac{2c_i(c_j+c_k)}s,\qquad
+ Y_i=\frac{2c_jc_k}{s},\qquad
+ L_i=X_i^2+Y_i^2+2\mu X_iY_i ,
+\]
+where $\{j,k\}$ are the two other settings. Define also
+\begin{equation}\label{eq:bulk}
+ L_0=\frac{4}{d}
+ \left((ab)^2+(ag)^2+(bg)^2+2\mu\,abg(a+b+g)\right).
+\end{equation}
+The subscript zero in $L_0$ refers to the nonspecial even
+directions, not the identity.
+
+\begin{theorem}\label{thm:spectrum}
+The eigenvalue on the identity is one. The three nonidentity
+sets $u=0$, $v=0$, and $v=Ju$ have eigenvalues $L_A,L_F,L_C$,
+respectively, each of multiplicity $d-1$. The remaining even labels
+have eigenvalue $L_0$ and multiplicity $(d-1)(d-4)/2$.
+Every odd label has eigenvalue zero. All visible eigenvalues
+are positive, and $L_i>L_0$ at positive coefficients.
+\end{theorem}
+
+\begin{proof}
+For $c\in\mathcal C$ put $s_c(x)=(-1)^{Q(x)+c\cdot x}$.
+The favorable-set character sum follows by writing its indicator
+as $(1+(-1)^{Q(Jc)})/2$ and completing the square in the
+Walsh sum. In particular
+\begin{equation}\label{eq:moment}
+ \EE_c s_c(x)=
+ \begin{cases}1&x=0,\\ \mu&x\ne0.\end{cases}
+\end{equation}
+Also $s_c(u)s_c(Jv)=(-1)^{u\cdot v}s_c(u+Jv)$.
+For even labels, direct contraction of the three seed components gives
+\[
+ \langle\psi_c|W_{u,v}|\psi_c\rangle
+ =a^2\mathbf1_{u=0}+b^2\mathbf1_{v=0}
+  +g^2s_c(u)\mathbf1_{v=Ju}
+  +\frac{2}{s}\{ab+ag\,s_c(u)+bg\,s_c(Jv)\}.
+\]
+Indeed the diagonal terms correspond to the three line stabilizers.
+For the cross terms, the $A,F$ overlap after displacement is $1/s$,
+the $A,C$ overlap is $s_c(u)/s$, and the $F,C$ overlap follows
+from the Walsh sum at $c+v$, giving $s_c(Jv)/s$.
+The reverse cross terms agree since the Pauli is real symmetric.
+Odd labels have zero expectation in every real seed.
+
+At a remaining nonidentity even label, all three vectors
+$u,Jv,u+Jv$ are nonzero. The means of the two signs and their
+product are all $\mu$, giving \eqref{eq:bulk}.
+On each special line either one sign is identically one or the
+two signs coincide, giving $L_i$. The line value is strictly larger
+than the nonspecial value: merging the two cross terms in its $X_i$
+changes their mutual correlation factor from $\mu$ to one, and
+then adding $c_i^2$ increases the value again.
+The three nontrivial lines are disjoint. Counting the even labels
+gives $d(d+1)/2$, from $d$ choices of $v$ at $u=0$ and
+$d/2$ for every nonzero $u$. The multiplicities follow.
+\end{proof}
+
+Thus the parent is informationally complete on real symmetric
+states. More generally it reconstructs $(\rho+\bar\rho)/2$ for
+an arbitrary state $\rho$. The three marginal probability
+vectors span only the identity and the three special lines,
+so discarding the raw record loses precisely the
+$(d-1)(d-4)/2$ nonspecial visible coordinates. For example,
+one can keep only $d(d+1)/2$ bins and still retain real
+tomography: retain $d(d+1)/2-1$ outcomes whose traceless
+components form a basis and merge the rest into one bin.
+Normalization supplies the identity. This number is also a
+lower bound for a real informationally complete POVM by
+dimension. The all-three-marginal parent complexity in
+\cite{parent} is strictly larger.
+
+\paragraph{Estimation at finite sample size.}
+For a visible traceless Pauli $W$, the single-outcome estimator
+\[
+ Z_W(c,u,v)=\tr(W\Pi_{c,u,v})/L_W
+\]
+is unbiased for $\tr(\rho W)$ by the eigenvalue equation.
+The sum of effects within any seed orbit is $I/n_+$.
+Since the squared numerator is constant within that orbit
+(the labels differ only by character signs), the second moment
+is exactly $1/L_W$ for every state. Thus the variance of the
+mean of $n$ independent shots is
+$(1/L_W-\tr(\rho W)^2)/n$.
+At the maximally mixed state the classical Fisher matrix in the
+traceless Pauli expectation coordinates is diagonal with entries
+$L_W$. To see this, the outcome probability there is $\tau/d$,
+and varying the coordinate along $W/d$ gives derivative
+$\tau\tr(\Pi W)/d$. Substitution into the Fisher sum
+gives the frame eigenvalues, with off-diagonal terms zero by
+character orthogonality. The estimator attains the corresponding
+inverse Fisher variance at that state.
+
+\section{Optimal weights for the real frame}
+
+For $d\ge16$ the weakest visible direction is a nonspecial even
+label, by Theorem~\ref{thm:spectrum}. The traceless spectrum
+at equal coefficients is majorized by the traceless visible
+spectrum at every positive coefficient ratio.
+
+To prove this, temporarily allow arbitrary scale in the
+coefficients, using $N$ from \eqref{eq:norm}. Define symmetric
+monomial sums
+\[
+ m_4=\sum a_i^4,\quad m_{31}=\sum_{i\ne j}a_i^3a_j,\quad
+ m_{22}=\sum_{i<j}a_i^2a_j^2,\quad
+ m_{211}=abg(a+b+g),\qquad (a_i)=(a,b,g).
+\]
+Let $F=m_{22}+2\mu m_{211}$ so $L_0=4F/(dN^2)$, and set
+\[
+ c_*=\frac{s^2(s+3)}{3(s+1)(s+2)^2},\qquad
+ K_*=\frac{2s}{3(s+1)(s+2)}.
+\]
+Expanding the two sides gives the exact identity
+\begin{align*}
+ c_*N^2-F
+  ={}&c_*(m_4-m_{22})+\frac{4c_*}{s}(m_{31}-2m_{22})\\
+    &+K_*(m_{22}-m_{211}).
+\end{align*}
+The three differences on the right are nonnegative:
+the first is half the sum of the squared differences of $a_i^2$,
+the second is $\sum_{i<j}a_i a_j(a_i-a_j)^2$, and the third
+is half the sum of the squared differences of the three pair
+products. Thus equal coefficients uniquely maximize $L_0$.
+
+For the majorization claim, the trace identity gives
+$L_A+L_F+L_C+(d-4)L_0/2=1$. In descending order all special
+eigenvalues are above the nonspecial ones. For any prefix of
+length up to $3(d-1)$, its average is at least the average
+of the special values, which is at least the equal-weight
+special value by the trace identity. For longer prefixes,
+the omitted eigenvalues all equal $L_0$, at most the
+equal-weight nonspecial value. This proves all the partial-sum
+inequalities and equality of total trace. Equal coefficients
+therefore minimize the visible traceless condition number and
+any convex separable spectral loss, including total inverse
+Fisher variance and negative log determinant.
+For $d=4$ there are no nonspecial labels and equal coefficients
+give all nine visible traceless eigenvalues $1/3$, hence the
+same optimality by trace. Uniqueness for maximizing the weakest
+eigenvalue at $d=4$ follows from strict ordering of the line
+values with their coefficients: for $a>b$, let
+$X=X_A+X_F$ and $Y=Y_A+Y_F$ and use
+\[
+ L_A-L_F=(a-b)\{(a+b)(X+\mu Y)
+             +(2g/s)(1-\mu)(X-Y)\}>0 ,
+\]
+where $X-Y=a^2+b^2+4ab/s>0$. The other pairs are identical
+after permuting labels.
+
+\section{Completing the frame with recorded phase gates}
+
+For $a_0\in V$ use the diagonal gate
+$U_{a_0}|x\rangle=i^{a_0\cdot x}|x\rangle$, with the exponent in
+$\{0,1\}$. A shot records the chosen phase label and the parent
+outcome. On Pauli labels the gate sends
+\[
+ (u,v)\ \longmapsto\ (u,v+(a_0\cdot u)a_0)
+\]
+up to an irrelevant Pauli sign. This follows by taking the ratio
+of diagonal phases across the translation by $u$. In particular
+the even-visible condition in the conjugated frame is
+$u\cdot v=a_0\cdot u$. With the setting recorded, the Fisher
+matrices at the maximally mixed state average according to the
+setting probabilities. Equivalently the normalized tomography
+frames average, and all are Pauli diagonal.
+
+\begin{theorem}\label{thm:masks}
+Full tomography with parity phase gates is possible precisely
+when the positively sampled labels affinely span $V$.
+The minimum number of distinct gates is $k=2m+1$.
+For $d\ge16$, any affinely independent schedule of that size
+with probabilities $p_j>0$ has weakest traceless eigenvalue
+$L_0\min_j p_j$. Its optimal probabilities are uniform.
+Without the gate-count constraint, for a fixed parent with
+$d\ge16$ the optimal weakest eigenvalue is
+\begin{equation}\label{eq:opt}
+ \frac{L_0(1-L_A)}{1-L_A+d L_0/2}.
+\end{equation}
+It is attained by assigning probability
+$1-(d-1)L_0/(1-L_A+dL_0/2)$ to the zero gate and distributing
+the rest uniformly across nonzero gates.
+\end{theorem}
+
+\begin{proof}
+For each $u\ne0$, full coverage requires both values of
+$a_0\cdot u$ among the sampled labels; $u=0$ is always visible.
+This is exactly affine spanning. For an affine basis,
+each label can be isolated by a nonconstant affine linear
+functional, values at it differing from values at all others.
+Choose the Pauli parity to be visible only at that gate.
+Of the $d/2$ possible $v$ with this parity, at most two are
+mapped to the special lines $v'=0,Ju$ under that gate.
+Since $d\ge16$, there is a nonspecial direction with
+eigenvalue $p_jL_0$. Every traceless mode is visible in at
+least one frame and has average eigenvalue at least
+$L_0\min_j p_j$, so the bound is exact.
+
+For the unrestricted optimum, the real symplectic coordinate
+changes $|x\rangle\mapsto|Mx\rangle$ preserve the original frame:
+they permute its displaced favorable rays \cite{field,parent}.
+They conjugate gate $a_0$ to gate $M^{-T}a_0$, acting
+transitively on nonzero labels. The minimum eigenvalue of
+a convex combination is concave in its probabilities, so
+symmetry averaging cannot hurt it. We may take probability
+$t$ on each nonzero gate and $1-(d-1)t$ on zero.
+For even $u\ne0$, visible gates have $a_0\cdot u=0$ and
+leave the label unchanged, giving weakest even value
+$L_0(1-dt/2)$. For odd labels the $d/2$ gates with
+$a_0\cdot u=1$ map the original $v$ to each even choice once.
+The common odd eigenvalue is
+$t[L_F+L_C+(d/2-2)L_0]=t(1-L_A)$ by the trace identity.
+Traceless $u=0$ labels retain $L_A>L_0$.
+The minimum is maximized at the intersection of the increasing
+odd line and decreasing even line; this occurs before
+$t=1/(d-1)$ since
+$1-L_A>(d/2-1)L_0$. Solving gives \eqref{eq:opt}.
+\end{proof}
+
+The minimum $2m+1$ refers to this parity-gate family.
+Two unrestricted diagonal settings suffice: relative phases
+distinct modulo $\pi$ mix every real off-diagonal direction
+with its imaginary counterpart. There is a conditioning cost
+for equal-weight parents. On the two-dimensional operator
+plane of a single unordered pair of positions $x,y$, the
+real-symmetric unit direction has frame quadratic value
+\[
+ L_{\rm pair}=(1-4/d)L_0+\tfrac{2}{d}(L_F+L_C)
+\]
+for $d\ge16$: its squared overlaps with the line operators at
+$u=x+y$ for $v=0,Ju$ are $2/d$ each, and its other weight
+lies in nonspecial directions. The imaginary unit direction
+is blind. Two recorded diagonal settings restrict on this plane
+to $L_{\rm pair}$ times two rank-one real-direction projections
+separated by the relative phase difference.
+For any two diagonal settings, some relative phase gap modulo
+$\pi$ is at most $\pi/d$, by the circle pigeonhole bound.
+On that pair, even equal sampling (which maximizes the
+small eigenvalue of two weighted projections at fixed angle)
+gives an upper bound $L_{\rm pair}(1-\cos(\pi/d))/2$ on
+the overall weakest eigenvalue. Conversely relative phases
+$\pi x/d$ for any enumeration of the $d$ positions and equal
+sampling give a lower bound $L_0(1-\cos(\pi/d))/2$:
+the frame dominates $L_0$ times the real traceless
+projection and the two projected real subspaces split into
+these pair planes and the unchanged traceless diagonals.
+At equal coefficients $L_0$ and $L_{\rm pair}$ are both
+of order $1/d$, so this proves the $d^{-3}$ scaling for
+two diagonal settings. In contrast, Theorem~\ref{thm:masks}
+gives order $1/(d\log d)$ for the uniform minimal parity schedule.
+
+More generally, for support of affine dimension $j$ the rank
+is $d^2-\tfrac d2(d/2^j-1)$. For $d/2^j-1$ nonzero translations
+orthogonal to all affine differences, one parity is missing,
+each removing $d/2$ labels. All other translations and all
+$u=0$ labels are fully covered.
+
+\section{Joint optimization of weights and phase allocations}
+
+In the unrestricted parity-gate design, balanced seed coefficients
+need not be best. Optimize \eqref{eq:opt} for $s=\sqrt d\ge4$.
+With arbitrary positive coefficient scale, let
+$U$ be the numerator of $dL_0/4$ before division by $N^2$,
+and $S$ the numerator of $L_A$. Minimizing the inverse of
+\eqref{eq:opt} is equivalent to minimizing
+\begin{equation}\label{eq:jointcost}
+ F=\frac{N^2}{U}+\frac{2N^2}{N^2-S}.
+\end{equation}
+The overall inverse has the common multiplier $d/4$.
+At fixed unordered coefficients take $a$ smallest; this
+minimizes $L_A$ by the strict ordering of the line values
+and preserves $L_0$.
+
+Scale $b+g=1$, set $x=a$ and $z=bg$, and write
+$\gamma=1-1/s$. Then $0<x\le1/2$, $x(1-x)\le z\le1/4$, and
+\begin{align*}
+ N&=x^2+1+2x/s-2\gamma z,\\
+ U&=x^2+z^2-2(1-\mu)x^2z+2\mu xz,\\
+ S&=X^2+Y^2+2\mu XY,\qquad X=x^2+2x/s,\quad Y=2z/s .
+\end{align*}
+For fixed $x$, $F$ strictly decreases with $z$, so $b=g$ at
+the optimum. To show this, $N'=-2\gamma$ and $U'\ge0$ for
+derivatives in $z$, so the first term's derivative is at most
+$-4\gamma N/U$. Put $A=S/N^2=L_A$. The second term's
+derivative is $(2/N)(S'/N+4\gamma A)/(1-A)^2$. The first
+bound exceeds it in magnitude, since
+\[
+ 2\gamma(1-A)^2 > (U/N^2)(S'/N+4\gamma A).
+\]
+Indeed $A\le1/3$ by choosing the smallest line value and
+using the trace identity, $U/N^2\le1/3$ by the equal-weight
+bound, and $S'=(4/s)(Y+\mu X)\le9/40$ for $s\ge4$.
+Also $N\ge1/2$, so $S'/N\le9/20<4\gamma/3$. These give a
+left-hand side at least $8\gamma/9$ and a strictly smaller
+right-hand side.
+
+Scale $b=g=1$ and let $t=a\in(0,1]$. Define
+\[
+ A_t=st^2+4t+2s+2,\quad
+ C_t=st^2+4t+s+1,\quad
+ U_t=2(s+2)t^2+4t+s+1.
+\]
+Direct substitution in \eqref{eq:jointcost} gives
+\[
+ F=\frac{s+1}{s^2}A_t^2
+       \left\{\frac1{U_t}+\frac{s}{2(s+2)C_t}\right\}.
+\]
+For $t>0$, differentiating shows that its derivative has the sign
+of the left minus the right side of
+\begin{equation}\label{eq:bestroot}
+ \left(\frac{U_t}{C_t}\right)^2(st+2)(st+4)
+      =4(s+2)(1-t)[(s+2)t+s+5].
+\end{equation}
+Specifically $A_t'=C_t'$, $2C_t-A_t=t(st+4)$, and
+$2A_t'U_t-A_tU_t'=4st(t-1)[(s+2)t+s+5]$.
+The left side grows strictly for $0<t\le1$ since
+$U_t/C_t=1+(s+4)t^2/C_t$ is increasing, as are the other factors.
+The right side decreases strictly: the derivative of the
+two factors after the constant is $-3-2(s+2)t$.
+Their difference is negative at zero and positive at one.
+Consequently \eqref{eq:bestroot} has exactly one root in
+$(0,1)$, determining the global joint optimum together with
+the exposure allocation in Theorem~\ref{thm:masks}.
+
+Dimension four admits a separate tight full frame. Take $b=g=1$
+and $a=-1+\sqrt{(4+\sqrt{10})/3}$ before normalization.
+Then $N=a^2+2a+3=(10+\sqrt{10})/3$ and
+$L_A=1-16/(3N)+8/N^2=1/5$; by symmetry and the trace relation
+$L_F=L_C=2/5$. Sample the four parity gates uniformly.
+For $u=0$ the nonidentity modes retain $L_A$. For each
+$u\ne0$, half the gates contribute, and the two even labels
+at that translation are on the $F,C$ lines of equal
+eigenvalue. Thus all fifteen traceless Hermitian modes have
+eigenvalue $1/5$. This equals their mean by frame trace,
+so it reaches the full rank-one tight-frame limit.
+
+\section{Dimension sixteen example}
+
+For $d=16$ and equal exposing weights, the frame eigenvalues
+are listed below. The parent has 2560 effects \cite{parent}.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Direction & Multiplicity & Eigenvalue\\
+\midrule
+Identity & 1 & 1\\
+Three special lines & 45 & $31/135$\\
+Other real directions & 90 & $7/135$\\
+Imaginary directions & 120 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The visible traceless condition number is $31/7$.
+At the maximally mixed state the exact variance per shot for
+a nonspecial Pauli expectation is $135/7$. Five parity gates
+suffice and have optimal weakest eigenvalue $7/675$ with equal
+sampling within that minimal-size architecture. The best
+allocation over all sixteen gates puts $11/32$ on zero and
+attains $91/2700$. For comparison, coefficients with ratio
+$3:4:4$ give $L_0=944/18605$, $L_A=2861/18605$ and
+attain $58056/1693055>91/2700$ in \eqref{eq:opt}.
+The global optimum from \eqref{eq:bestroot} is
+$t\simeq0.7682322934$, giving eigenvalue about $0.0342946690$
+with zero-gate weight about $0.3883292480$.
+Thus balancing the original real frame and maximizing the
+weakest direction after adding phase gates are different design
+problems. These are model predictions, with exact examples
+and root brackets checked by local arithmetic.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
