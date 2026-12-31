@@ -1,0 +1,23 @@
+\section{Pair-supported efficiency regions}
+For nonnegative $x,y$ define
+\[
+ f_k(x,y)=\frac{x+y+\sqrt{(x+y)^2-4xy/k}}{2},\qquad
+ h_k(x,y)=\frac{x+y+x/2+\sqrt{(x/2+y)^2-4xy/k}}{2}.
+\]
+In $h_k$ the first setting supplies two kept lines. Denote standard coordinate vectors in efficiency space by $e_i$.
+\begin{theorem}\label{thm:pair}
+For $k>4$, the rank-two efficiency region is the convex hull of
+\[
+       \{x e_i+y e_j:x,y\ge0,\ f_k(x,y)\le1\}
+\]
+over unordered setting pairs. Here $n\ge2$. For rank-three simulation with $k>4$, the corresponding contribution from branches that use at most two settings is the convex hull of the same expression with $h_k(x,y)\le1$ over ordered pairs.
+\end{theorem}
+\begin{proof}
+For two Hermitian positive effects $A,B$, the minimum trace of a common dominator is $(\operatorname{tr}A+\operatorname{tr}B+\|A-B\|_1)/2$. The lower bound follows by splitting into the positive part and complement of the spectral decomposition of $A-B$, and the operator $(A+B+|A-B|)/2$ attains it.
+
+For $k>4$ any three distinct kept lines are independent by the Gram row-sum bound $2/\sqrt k<1$. A rank-two branch using two settings has one line each. The common dominator cost for $xP,yQ$ is $f_k(x,y)$ by the spectrum of their difference. For a fixed pair of settings and weights, form this minimal dominator over every outcome pair. Its sum is scalar: $|xP-yQ|$ on the two-line span is a fixed linear combination of $xP-yQ$ and the span projector, as the two eigenvalues depend only on $x,y,k$. The span projector equals $(P+Q-PQ-QP)/(1-1/k)$, whose sum over outcomes is $2kI$. The dominator sum is $k f_k(x,y)I$ by taking the trace. Normalize and decode, giving efficiencies $(x,y)/f_k(x,y)$, then thin if desired. The limit on each axis is one by encoding the chosen basis classically. The branch-average argument proves necessity.
+
+For any four lines in two settings, the off-diagonal block of their Gram matrix is a $p$-by-$q$ matrix with entries of modulus $1/\sqrt{k}$ and $p+q=4$. Its operator norm is at most its Frobenius norm $\sqrt{pq/k}\le2/\sqrt{k}<1$, so the Gram matrix is positive definite. A rank-three branch using exactly two settings can use two orthogonal lines in the first and one in the second. A unitary exchanges the orthogonal pair and fixes the other line, after rephasing the first two vectors to make their overlaps with it equal. Average the branch under this exchange to equalize the coefficients on the pair at fixed total $x$. Its cost is the common dominator for $(x/2)\Pi,yR$, where $\Pi$ is the pair span and $R$ the other line. The difference on a direction of $\Pi$ orthogonal to $R$ has eigenvalue $x/2$; on the two remaining directions the trace norm is $\sqrt{(x/2+y)^2-4xy/k}$ because $\operatorname{tr}(\Pi R)=2/k$. This gives $h_k$. A one-line pair has at least this cost, since $s\mapsto\sqrt{s^2-4xy/k}$ increases with derivative at least one on $[x/2+y,x+y]$. A branch using only one setting has its normalized coefficient at most one.
+
+For attainment fix the role of each setting and take every unordered pair $\Pi$ of outcome lines from the first, and every outcome $R$ from the second. Put $X=(x/2)\Pi-yR$. Its spectrum depends only on $k,x,y$, with at most three nonzero eigenvalues. Thus $|X|$ is a fixed polynomial in $X$ of degree at most three with zero constant term. The sums of $X,X^2,X^3$ over the pairs and outcomes are scalar: use $\sum\Pi=(k-1)I$, $\sum R=I$, $\Pi^2=\Pi$, $R^2=R$, and $R\Pi R=(2/k)R$. The terms $\Pi R\Pi$ also sum to a scalar by summing $R$ first. Consequently the common dominators sum to $\binom{k}{2}h_k(x,y) I$ by the trace. Each first-setting outcome appears in $k(k-1)$ tuples and receives $x/2$ per unnormalized tuple, and each second-setting outcome appears in $\binom{k}{2}$ tuples and receives $y$. Normalization gives efficiencies $(x,y)/h_k(x,y)$, with lower values by thinning. This proves the claimed two-setting contribution.
+\end{proof}
