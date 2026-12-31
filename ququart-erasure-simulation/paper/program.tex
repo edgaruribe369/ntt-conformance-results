@@ -1,0 +1,19 @@
+\section{Exact region for arbitrary efficiencies}
+Use a four-dimensional coordinate space with unit vectors $|v\rangle$ for the vertices. In this space let $L_e$ be the projection onto the unit difference $(|v\rangle-|v'\rangle)/\sqrt2$ for edge $e=\{v,v'\}$. Denote the matching containing $e$ by $i(e)$.
+
+\begin{theorem}\label{thm:sdp}
+Let $\mathcal S$ consist of the six single edges, the twelve pairs of edges meeting at a vertex, and the enabled triangles, each taken as a set of edges. An efficiency vector $\eta\in[0,1]^3$ is simulable if and only if there are positive matrices $T_S$ supported on the span of the ranges of $L_e$ for $e\in S$, and coefficients $a_{S,e}\ge0$, such that
+\begin{align}
+ T_S&\ge a_{S,e}L_e &&(e\in S),\label{eq:dom}\\
+ \sum_{S\in\mathcal S}\langle v|T_S|v\rangle&\le1 &&(\text{each vertex }v),\label{eq:budget}\\
+ \sum_{S\ni e}a_{S,e}&=2\eta_{i(e)} &&(\text{each edge }e).\label{eq:total}
+\end{align}
+All blocks in \eqref{eq:dom} have size at most two. The region depends only on the enabled triangle set, up to a permutation of the three efficiencies. In particular there are at most four regions up to setting permutation.
+\end{theorem}
+\begin{proof}
+A branch keeping multiple lines within just one setting can be split into the individual kept effects, with positive residual assigned to an erasure branch. All other branches use one line per participating setting, and no more than three such lines. A two-setting branch uses intersecting edges. A three-setting branch uses one of the dependent triples classified above. Each nontrivial branch is supported on the span of the kept lines, since two distinct such lines already span its support. A branch keeping just one line can be reduced to the kept effect, leaving positive erasure residual.
+
+For any specified branch, a diagonal unitary maps its kept lines to the standard differences on its edge set $S$. On a path of length two the endpoint rephasings can be chosen successively. On a dependent triangle the ratio condition around the cycle ensures consistency. These maps preserve the diagonal of the branch matrix. Sum the resulting matrices and coefficients for each $S$. Positivity and the outcome totals of the original instrument then give \eqref{eq:dom}--\eqref{eq:total}.
+
+Conversely choose one allowed tuple of physical lines for each $S$, and transfer $T_S$ to those lines by the inverse diagonal unitary. Average this branch and its kept contributions over the sixteen vertex sign changes, keeping the change as part of the flag. Off-diagonal effects cancel in the sum of the flag effects and the two outcomes on each edge receive $a_{S,e}/2$ each. The positive diagonal deficit in \eqref{eq:budget} can be filled by four single-vertex erasure branches. This normalizes the simulator, and \eqref{eq:total} gives the target kept effects. Vertex permutations preserve the matchings up to their relabeling. The induced action on the four triangles is the full permutation action (each triangle is identified by its missing vertex). This proves the equivalence statement.
+\end{proof}
