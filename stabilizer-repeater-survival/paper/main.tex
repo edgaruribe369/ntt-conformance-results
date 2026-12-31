@@ -1,0 +1,486 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Entanglement Survival in Random Stabilizer Repeater Chains}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_q}
+\newcommand{\I}{\mathcal I_q}
+\newcommand{\Sg}{\mathcal S_q}
+\newcommand{\Lagr}{\mathcal L_q}
+\newcommand{\Prob}{\mathbb P}
+\title{Entanglement Survival in Random Stabilizer Repeater Chains}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study a line of prime-dimensional EPR bundles. At each
+intermediate node an independent uniform complete stabilizer
+basis is measured and its actual outcome recorded. The
+endpoint EPR count evolves by a finite Markov kernel. An
+exact transform diagonalizes the composition of these
+kernels and makes the yield distribution invariant under
+permutations of the link widths. For chains of diverging
+minimum width, the critical length is controlled by the
+sum of \(q^{-b}\) over link widths \(b\). At a finite
+positive value \(t\) of this sum, the yield converges to the
+time-\(t\) law of a pure-death process entering from infinity, with rates
+\((q^j-q^{-j})/(q-1)\). We give exact survival probabilities for finite chains and the
+limit, with a uniform error bound in the minimum width. We also
+prove a limit for shorter homogeneous chains and compare
+the finite kernel with products of uniform field matrices.
+The probabilities refer to an ideal measurement model.
+\end{abstract}
+
+\section{Network and finite transition}
+
+Entanglement swapping can connect two elementary links
+by a measurement at their shared endpoint \cite{zukowski}.
+Optimized repeater protocols study the timing and ordering
+of joint measurements and account for noise, waiting and
+link generation \cite{barber}. Stabilizer tensor networks
+use closely related finite symplectic data to study
+entanglement of random contractions and to distinguish
+forced projections from Born sampling \cite{nezami,yang,li}.
+Our ensemble fixes ideal EPR links, chooses independent
+uniform local stabilizer bases, and draws and records each local
+outcome by Born sampling.
+We study the conditional entanglement left at the outer
+sites. The state is pure, and its entanglement in units
+of \(\log q\) equals its number of EPR factors under local
+Clifford operations.
+
+Fix a prime \(q\). A link of width \(b\) is a tensor
+product of \(b\) copies of
+\(q^{-1/2}\sum_{x\in\F}|x\rangle|x\rangle\).
+At an internal node, a uniform complete stabilizer basis
+is specified by a uniform Lagrangian in the symplectic
+Pauli space of its two incident bundles. Recording a
+character means recording the joint eigenvalues of a
+generating set. Changes of local Clifford coordinates
+preserve this sampling law.
+
+To state the transition, let
+\begin{align*}
+ \I(n,s)&=\prod_{i=0}^{s-1}\frac{q^{2(n-i)}-1}{q^{s-i}-1},&
+ \Lagr(n)&=\prod_{i=1}^{n}(q^i+1),&
+ \Sg(n)&=q^{n^2}\prod_{i=1}^{n}(q^{2i}-1).
+\end{align*}
+These count isotropic \(s\)-spaces in dimension \(2n\),
+Lagrangians in that dimension, and its symplectic group.
+They follow by counting ordered isotropic vectors or
+symplectic bases \cite{helper}.
+For \(j,b\ge0\) define
+\begin{equation}\label{eq:kernel}
+ K(j,b;x)=
+ \frac{\I(j,j-x)\I(b,b-x)\Sg(x)}{\Lagr(j+b)},
+ \qquad 0\le x\le\min(j,b),
+\end{equation}
+with zero mass elsewhere.
+
+\begin{proposition}\label{prop:chain}
+For links of widths \(b_1,\ldots,b_L\), the endpoint yield
+is obtained by starting at \(J_1=b_1\) and sampling
+\(J_{i+1}\) from \(K(J_i,b_{i+1};\cdot)\). For any fixed
+choice of the local bases, the endpoint EPR count is the
+same for all compatible outcome paths.
+\end{proposition}
+
+\begin{proof}
+At a given step the current left segment has \(j\) EPR
+factors after local Clifford transformations, by the
+bipartite stabilizer normal form. Pure local factors at the
+next node can be put in a fixed computational state.
+A new width-\(b\) link supplies \(b\) more helper halves.
+The uniform helper Lagrangian reduces to a uniform
+Lagrangian on the \(j+b\) active halves. This follows by
+symplectic covariance on those halves. Concretely, if \(R\)
+is the fixed local phase space and \(W\) is the measured
+Lagrangian, compression to the local state keeps the
+space \(((W\cap R^\perp)+R)/R\) on the active helper.
+The outcome character only selects the eigenvalues there
+\cite{helper}. Contraction with the two EPR bundles
+transposes the active stabilizer state and transfers
+it to the two outside arms.
+
+For a uniform Lagrangian on the \(j\) and \(b\) arms,
+yield \(x\) gives local dimensions \(j-x,b-x\).
+Choose those local isotropic spaces and reduce by them.
+The remaining Lagrangian is the graph of an anti-isometry
+between two symplectic spaces of dimension \(2x\).
+This gives \eqref{eq:kernel}, the prime-field form of the
+usual bipartite stabilizer count \cite{dahlsten,helper}.
+The preparation on the unvisited links is still an
+independent product of the original EPR bundles. Iterating
+proves the Markov description.
+
+At each step the output stabilizer \emph{subspace} is
+determined by the input subspace and measured subspace.
+The characters affect phases only, by the projector
+compression just used. Therefore the later subspaces and
+the final yield are fixed by the measurement bases.
+\end{proof}
+
+Write
+\(\phi_q(n)=\prod_{i=1}^n(1-q^{-i})\) and
+\(\Pi_n=\prod_{i=1}^n(1+q^{-i})\), using subscript
+\(\infty\) or argument \(\infty\) for convergent products.
+For \(j\le b\), the diagonal has the form
+\begin{equation}\label{eq:diagonal}
+ K(j,b;j)=
+ \frac{\prod_{i=b-j+1}^{b}(1-q^{-i})}
+      {\prod_{i=b+1}^{b+j}(1+q^{-i})}.
+\end{equation}
+This follows by substituting \(x=j\) in \eqref{eq:kernel}
+and cancelling the finite products using
+\(\phi_{q^2}(b)=\phi_q(b)\Pi_b\).
+
+\section{An exact transform for unequal widths}
+
+\begin{theorem}\label{thm:transform}
+Let \(Y\) be the final yield of the chain, and for each
+integer \(r\ge0\) define \(\chi_r(j)=K(r,j;r)\).
+Then
+\begin{equation}\label{eq:transform}
+  \mathbb E[\chi_r(Y)]=\prod_{i=1}^L\chi_r(b_i).
+\end{equation}
+In particular the law of \(Y\) depends only on the
+multiset of link widths. For \(M=\min_i b_i\), the
+\(M+1\) transform values for \(0\le r\le M\)
+recover the exact mass function by a triangular system.
+\end{theorem}
+
+\begin{proof}
+The random composition operation in \eqref{eq:kernel}
+is associative. Consider three links and two helpers.
+The projectors act at distinct sites, so either measurement
+order gives the same joint record law and endpoint
+state, for any fixed bases. Sampling the bases
+independently preserves this identity. The proof of
+Proposition~\ref{prop:chain} applies to either order, using
+a fresh projection of the uniform basis through any
+local factors. Thus the two compositions of the kernel
+agree. The kernel is also symmetric in its inputs.
+
+For widths \(r,a,b\), first collapse the first two links.
+The endpoint yield can equal \(r\) only if the first
+collapse preserves all \(r\), and then the second
+collapse must do the same. The probability is
+\(\chi_r(a)\chi_r(b)\). Collapsing \(a,b\) first gives
+\(\mathbb E_{X\sim K(a,b;\cdot)}\chi_r(X)\).
+This proves multiplicativity, and induction gives
+\eqref{eq:transform}. The matrix with row \(r\), column \(j\)
+given by \(\chi_r(j)\) vanishes when \(j<r\) and has
+positive diagonal by \eqref{eq:diagonal}. Since the
+yield is at most \(M\), triangular inversion completes
+the proof.
+\end{proof}
+
+For later use, \eqref{eq:diagonal} writes the transform
+as a rational function of \(z=q^{-j}\):
+\begin{equation}\label{eq:rational}
+ \chi_r(j)=
+ \frac{\prod_{m=0}^{r-1}(1-q^m z)}
+      {\prod_{m=1}^{r}(1+q^{-m}z)} .
+\end{equation}
+This is also zero for integer \(0\le j<r\) and extends
+continuously to \(j=\infty\), where \(z=0\).
+For fixed \(r\), expansion at zero shows
+\begin{equation}\label{eq:rates}
+ \chi_r(b)=1-\lambda_r q^{-b}+O_r(q^{-2b}),
+ \qquad
+ \lambda_r=\frac{q^r-q^{-r}}{q-1}.
+\end{equation}
+
+\section{Critical length and the entrance law}
+
+For \(\lambda_j\) from \eqref{eq:rates}, let \(E_j\) be
+independent exponential variables of rates \(\lambda_j\),
+\(j\ge1\). For \(k\ge0\) define \(T_k=\sum_{j>k} E_j\).
+The sums are finite almost surely and \(T_k\downarrow0\),
+since the means are summable. The process \(R(t)\) equals
+\(k\ge1\) when \(T_k\le t<T_{k-1}\), and is zero
+when \(t\ge T_0\). It is the pure-death process from
+infinite incoming rank. Set \(R(0)=\infty\).
+Every \(T_k\) is continuous in distribution.
+
+\begin{theorem}\label{thm:critical}
+For \(j>k\ge0\), set
+\begin{equation}\label{eq:coefficients}
+ A_{j,k}=
+ \frac{(-1)^{j-k-1}q^{-(j-k-1)(j-k)/2}\Pi_{j+k}}
+      {\phi_{q^2}(k)\phi_q(j-k-1)}
+          \frac{1+q^{-2j}}{1-q^{-2j}} .
+\end{equation}
+The finite endpoint yield \(Y\) and the entrance process obey
+\begin{align}
+ \Prob(Y>k)&=\sum_{j>k} A_{j,k}\prod_i\chi_j(b_i), \label{eq:finitetail}\\
+ \Prob(R(t)>k)&=\Prob(T_k>t)
+           =\sum_{j>k} A_{j,k}e^{-\lambda_j t}. \label{eq:series}
+\end{align}
+The first sum terminates at the minimum width \(B\).
+For the finite chain put \(t=\sum_i q^{-b_i}\). Then
+\begin{equation}\label{eq:uniform}
+ |\Prob(Y>k)-\Prob(R(t)>k)|
+ \le q^{-B}\sum_{j>k} q^j|A_{j,k}|.
+\end{equation}
+The constant is finite for every \(q,k\).
+As \(B\to\infty\), if the width sum tends to \(t\in(0,\infty)\),
+the endpoint yield tends to \(R(t)\) in total variation.
+If the sum tends to zero, the rank tends to infinity
+in probability, and if it diverges, the probability of
+zero rank tends to one.
+\end{theorem}
+
+\begin{proof}
+First consider the sum of independent exponentials of
+rates \(\lambda_{k+1},\ldots,\lambda_M\), with \(M>k\).
+Partial fractions of its Laplace transform give the
+survival coefficients
+\(\prod_{k<l\le M,\ l\ne j}\lambda_l/(\lambda_l-\lambda_j)\).
+Use
+\[
+ \lambda_l-\lambda_j
+   =\frac{(q^l-q^j)(1+q^{-l-j})}{q-1}.
+\]
+The product over \(l\ne j\) of the numerators
+\(1-q^{-2l}\) tends to
+\(\phi_{q^2}(\infty)/[\phi_{q^2}(k)(1-q^{-2j})]\).
+The minus factors in the denominator for \(l<j\)
+give the sign, the quadratic power of \(q\) and
+\(\phi_q(j-k-1)\). Those for \(l>j\) give
+\(\phi_q(\infty)\). The plus factors tend to
+\(\Pi_\infty/[\Pi_{j+k}(1+q^{-2j})]\).
+Using \(\phi_{q^2}(\infty)=\phi_q(\infty)\Pi_\infty\)
+gives \eqref{eq:coefficients}.
+The magnitudes of the finite coefficients are at most
+\(q^{-(j-k-1)(j-k)/2}/\phi_q(\infty)^2\), obtained by
+keeping the minus denominator factors and discarding
+the reducing numerator and plus factors. The bound
+is summable in \(j\). Dominated convergence gives
+\eqref{eq:series}.
+
+For integers \(l\ge j\ge1\), cancellation in
+\eqref{eq:rational} gives
+\(\chi_j(l-1)/\chi_j(l)=1-\lambda_j/\lambda_l\).
+Since \(\chi_j(l)\to1\) as \(l\to\infty\), the
+finite exponential survival coefficient at truncation
+\(M\) is exactly \(A_{j,k}\chi_j(M)\) for \(j\le M\).
+Set time to zero in the finite survival formula to get
+\(\mathbf 1_{\{M>k\}}=\sum_{j>k} A_{j,k}\chi_j(M)\).
+This holds also for \(M\le k\) since the terms all
+vanish. Take the expectation with \(M=Y\) and use
+\eqref{eq:transform} to obtain \eqref{eq:finitetail}.
+
+It remains to bound the difference of the exponential
+factors and the transform products. For \(j\le B\),
+the arguments \(u\) inside the factors \(1-u\) and
+\(1+u\) of \(\chi_j(b_i)\) are at most \(1/q\).
+Their sum is \(\lambda_j q^{-b_i}\). On
+\(0\le u\le1/2\), the deviations of
+\(-\log(1-u)\) and \(\log(1+u)\) from \(u\) are
+at most \(u^2\), and each expression is at least
+\(u/2\). Therefore, with \(x=\lambda_j t\) and
+\(y=-\sum_i\log\chi_j(b_i)\),
+\[
+ |x-y|\le q^{j-B}x,\qquad y\ge x/2 .
+\]
+The mean-value inequality gives
+\(|e^{-x}-e^{-y}|\le q^{j-B}x e^{-x/2}\le q^{j-B}\).
+For \(j>B\) the transform product vanishes and
+the same bound is trivial. Summing yields
+\eqref{eq:uniform}. This bound and continuity of
+the \(T_k\) give convergence of each tail.
+The limit for positive finite \(t\) has total mass on
+finite ranks, so pointwise mass convergence gives total
+variation convergence. The two endpoint regimes follow
+from \(T_k>0\) and \(T_k<\infty\) almost surely.
+\end{proof}
+
+The leading term in \eqref{eq:series} at \(k=0\) is
+\[
+ \Prob(T_0>t)\sim
+ \frac{1+q^{-2}}{1-q^{-1}}\,e^{-(1+q^{-1})t}
+ \qquad(t\to\infty).
+\]
+This follows by absolute summability and
+\(\lambda_2>\lambda_1=1+q^{-1}\).
+
+\section{Homogeneous chains and shorter lengths}
+
+For width \(b\) write \(J_b(n)\) for the rank after \(n\)
+helpers, with \(J_b(0)=b\). Let \(\tau_{b,k}\) be the
+first helper count at which \(J_b\le k\).
+
+\begin{proposition}\label{prop:hitting}
+For any finite set of thresholds \(k\ge0\), the scaled
+times \(q^{-b}\tau_{b,k}\) converge jointly to \(T_k\).
+The normalized mean extinction time tends to
+\(\sum_{j\ge1}\lambda_j^{-1}\).
+If \(j_b\to\infty\) and \(b-j_b\to\infty\), and
+\(n_b/q^{b-j_b}\to s\in(0,\infty)\), then for
+each integer \(z\)
+\begin{equation}\label{eq:short}
+ \lim_{b\to\infty}\Prob(J_b(n_b)-j_b\le z)
+ =\Prob\left((q-1)\sum_{i\ge1}q^{-i}\xi_i\le s q^z\right),
+\end{equation}
+where the \(\xi_i\) are independent unit-rate exponentials.
+\end{proposition}
+
+\begin{proof}
+If \(X\sim K(j,b;\cdot)\), an \(u\)-dimensional space in
+the left-local intersection can be chosen in
+\(\I(j,u)\) ways. A fixed isotropic \(u\)-space is in a uniform
+Lagrangian of dimension \(j+b\) with probability
+\(\Lagr(j+b-u)/\Lagr(j+b)\), by symplectic reduction.
+Thus for \(1\le u\le j\),
+\begin{equation}\label{eq:lossbound}
+ \Prob(j-X\ge u)\le
+ \I(j,u)\frac{\Lagr(j+b-u)}{\Lagr(j+b)}
+ \le\phi_q(\infty)^{-1}\,q^{-u(b-j+u)}.
+\end{equation}
+For the second inequality, extract the powers of \(q\)
+in each product. The residual numerator factors are at
+most one and the residual denominator factors are at
+least \(\phi_q(\infty)\).
+
+Let \(p_{b,j}=1-K(j,b;j)\) for \(1\le j\le b\).
+Equation~\eqref{eq:diagonal} gives
+\(p_{b,j}\ge q^{-(b-j+1)}\) from its first numerator
+factor. The chain never increases. Its holding time upon
+visiting \(j\) is geometric of parameter \(p_{b,j}\),
+independent of the exit destination. This follows by
+factoring the probability of any run of self-loops
+followed by a given exit. We may sample independent
+holding times and exits for each rank in advance.
+The expected scaled time to reach \(\le M\) is at
+most \(\sum_{j>M}q^{1-j}=q^{1-M}/(q-1)\).
+To skip \(M\) on first crossing from \(j>M\) requires
+a loss of at least \(u=j-M+1\). By \eqref{eq:lossbound}
+and the exit lower bound, its conditional probability
+at that rank is at most
+\[
+ \phi_q(\infty)^{-1}q^{-(j-M)(b-M+2)}.
+\]
+This uses \(u(b-j+u)-(b-j+1)=(j-M)(b-M+2)\).
+Summing over possible departing ranks gives a bound
+tending to zero for fixed \(M\), and also for moving
+\(M\) with \(b-M\to\infty\).
+
+For fixed \(M\), all finitely many levels below it are
+therefore reached in order with probability tending to
+one. At each such \(j\) the scaled geometric holding
+time converges to an exponential of rate \(\lambda_j\).
+The expected entrance time to \(M\) is uniformly small
+as \(M\to\infty\). Truncating at \(M\), taking \(b\)
+to infinity, then letting \(M\) tend to infinity proves
+joint hitting-time convergence. For means, the scaled
+extinction time is bounded above by the sum of the
+holding times including those at skipped levels.
+Each scaled holding time has \(L^2\)-norm at most
+\(\sqrt2\,q^{1-j}\), by the second moment of a geometric
+variable. The sum has uniformly bounded \(L^2\)-norm,
+which gives convergence of the means.
+
+For the moving reference \(j_b\), at each fixed offset
+\(u\) expansion of \eqref{eq:diagonal} gives
+\[
+ q^{b-j_b}p_{b,j_b+u}\longrightarrow q^u/(q-1).
+\]
+The sum of the magnitudes of the first-order numerator
+terms is
+\(q^{-(b-j_b-u)}(1-q^{-(j_b+u)})/(q-1)\).
+The denominator terms are \(O(q^{-b})\), and all
+quadratic errors after scaling tend to zero. Above
+\(M=j_b+U\), the mean entrance time in units of
+\(q^{b-j_b}\) is at most \(q^{1-U}/(q-1)\), and the
+overshoot bound still vanishes. For a fixed range of
+offsets from \(z\) to \(U\) the holding times converge
+to the independent exponential variables with the
+moving-reference rates. Letting \(U\to\infty\) gives
+\(\tau_{b,j_b+z}/q^{b-j_b}
+ \Rightarrow (q-1)\sum_{u>z} q^{-u}\xi_u\).
+The limit is continuous. The event of yield at most
+\(j_b+z\) is the event that its threshold has already
+been hit, giving \eqref{eq:short}.
+\end{proof}
+
+For example, at \(\lfloor q^{\alpha b}\rfloor\) helpers with
+\(0<\alpha<1\), choose \(j_b=b-\lfloor\alpha b\rfloor\).
+The remaining EPR count is \((1-\alpha)b+O_{\Prob}(1)\).
+Equation~\eqref{eq:short} gives its centered subsequential
+laws when the fractional part of \(\alpha b\) converges.
+Related bulk logarithmic shifts for ordinary finite-field
+matrix products were derived in \cite{vanpeski}.
+The fixed-rank rates in \eqref{eq:rates} retain a term
+that matters near extinction.
+
+\section{Comparison with uniform field matrices}
+
+There is also a finite comparison with a product of
+uniform field matrices. Let \(B(j,b;x)\) be the rank
+law of a uniform \(b\)-by-\(j\) matrix, with \(j\le b\).
+For loss \(u=j-x\), its finite formula follows by
+choosing the kernel and an injective quotient map
+\cite{kovacs,fulman}. Expanding it and \eqref{eq:kernel}
+gives
+\begin{equation}\label{eq:comparison}
+ \frac{K(j,b;j-u)}{B(j,b;j-u)}
+   =\frac{\Pi_b\Pi_j}{\Pi_{j-u}\Pi_{b+j}}.
+\end{equation}
+Both laws have positive mass for \(0\le u\le j\).
+The increasing ratio as a function of \(u\) implies
+that stabilizer swapping has stochastically greater loss:
+the difference of the mass functions changes sign at
+most once from negative to positive. For equal widths,
+the ordinary product rank process is monotone in its
+input rank by restricting a random map to nested
+subspaces. Couple each step with that process so
+the stabilizer-chain rank never exceeds the
+ordinary product rank. The latter has fixed-rank
+exit rates \((q^j-1)/(q-1)\) on the same length scale,
+by expanding its full-rank product
+\(\prod_{i=0}^{j-1}(1-q^{i-b})\).
+For one surviving pair the stabilizer rate is
+\(1+q^{-1}\), compared with rate one for the ordinary product.
+
+\section{Worked binary predictions}
+
+With \(b=2\), the first helper leaves \(0,1,2\) EPR pairs
+with probabilities \((5,30,16)/51\). The second helper
+leaves them with probabilities \((845,1500,256)/2601\).
+Indeed the one-pair branch then preserves its pair with
+probability \(2/3\), and the two-pair branch repeats the
+original kernel. For \(n\) helpers the survival probability is
+\[
+ \frac53(2/3)^n-\frac23(16/51)^n,
+\]
+by summing over the first transition from two pairs to one.
+For a heterogeneous example, widths \(1,2,3\) give
+survival probability \(\chi_1(2)\chi_1(3)=28/51\),
+in every permutation of those widths.
+At large \(b\), near \(2^b\) helpers, the binary probabilities
+of at least one and at least two pairs converge respectively
+to \(0.508126\) and \(0.073791\), rounded from
+\eqref{eq:series}. The scaled mean extinction time tends
+to approximately \(1.185597\). The series converges rapidly
+at this normalized length, and the mean has a geometric
+tail bound from \(\lambda_j^{-1}\le q^{1-j}\).
+
+The finite checks construct stabilizer measurement spaces
+and contract small chains using exact Pauli label
+arithmetic. Separate tests check the composition identity,
+the field-matrix comparison, and the survival formulas.
+The predictions refer to ideal EPR initialization and
+uniform complete stabilizer bases. A physical test can
+record intermediate results, reconstruct each endpoint
+stabilizer table and read off its EPR count through local
+commutator rank. Loss and device errors would change
+the experimental distribution.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
