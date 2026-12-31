@@ -1,0 +1,401 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sparse Phase Schedules for Binary Chirp Tomography},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\title{Sparse Phase Schedules for Binary Chirp Tomography}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A real binary chirp parent measurement can be extended to full state
+tomography by recording a randomized parity phase before each shot.
+We study the least Fisher eigenvalue at the maximally mixed state
+under a cap on the number of distinct phases, with unrestricted
+positive shot probabilities. For caps up to one quarter of the
+dimension, the objective is exactly an affine function of the
+largest absolute nontrivial Fourier coefficient of the phase
+distribution. A classical cubic graph over a binary field gives
+explicit schedules in this range. A different constraint governs
+schedules whose least Fisher eigenvalue exceeds half the real
+frame's least positive value. Their omitted labels must be
+symplectically orthogonal, and at least \(d-\sqrt d+1\) phases are
+necessary. For the balanced parent, this bound is attained in every
+dimension \(d=4^m\ge16\). We also give a construction attaining
+exactly half, and prove uniqueness and a stability estimate for
+the unrestricted allocation. All Fisher values are model predictions.
+\end{abstract}
+
+\section{Measurement and phase labels}
+
+Finite-dimensional frame methods connect informational completeness
+and statistical precision \cite{scott,nunn}. Real measurement
+ensembles can exploit structure in real observables
+\cite{west}, while laboratory tomography can also use complete
+complex measurement bases \cite{xiao}. Diagonal random unitaries
+have been studied as a source of Fisher information in tomography
+\cite{sreeram}. Here we fix the binary chirp parent and optimize
+the classical allocation of its recorded parity phases.
+
+Write \(d=4^m\ge16\), \(r=2^m\), and \(V=\F^{2m}\). Let \(J\)
+exchange the two blocks of \(m\) coordinates, and write
+\([x,y]=x\cdot Jy\) for the associated symplectic form.
+We use the real binary chirp parent and Pauli-coordinate
+normalization of \cite{uribe}. Its Fisher matrix at \(I/d\)
+is diagonal in the traceless Pauli expectation coordinates.
+Labels are pairs \((u,v)\in V^2\), with \((0,0)\) the identity,
+and the parity of the label is \(u\cdot v\).
+The three special axes are respectively \(u=0\), \(v=0\),
+and \(v=Ju\), excluding the identity. Their positive eigenvalues
+are \(\lambda_A,\lambda_F,\lambda_C\). All other even labels
+have a common eigenvalue \(L>0\) and all odd labels have
+eigenvalue zero. For the positive-coefficient parents studied
+there, each axis eigenvalue exceeds \(L\), and
+\[
+ \lambda_A+\lambda_F+\lambda_C+(d/2-2)L=1.
+\]
+For the balanced parent,
+\begin{equation}\label{eq:balanced}
+ L=\frac{4(r+3)}{3(r+1)(r+2)^2},\qquad
+ \lambda_A=\lambda_F=\lambda_C
+   =\frac{r^2+7r+18}{9(r+1)(r+2)}.
+\end{equation}
+These are the input spectral data from \cite{uribe}.
+We study the support and weights of the phase distribution
+for a fixed spectrum.
+
+For \(a\in V\), apply \(U_a|x\rangle=i^{a\cdot x}|x\rangle\)
+with the bit \(a\cdot x\) taken in \(\{0,1\}\).
+Each shot records \(a\) and the parent outcome. Write \(p_a\)
+for the probability of \(a\), and define
+\[
+ q_u=\sum_{a:\,a\cdot u=1}p_a,\qquad
+ \widehat p(u)=\sum_a p_a(-1)^{a\cdot u}=1-2q_u.
+\]
+Let \(M(p)\) be the least traceless eigenvalue of the resulting
+Fisher matrix at \(I/d\). The eigenvalue on \(u=0,v\ne0\) stays
+\(\lambda_A\). For each \(u\ne0\), the smallest even-label value
+is \(L(1-q_u)\), and the eigenvalue on each odd label \((u,v)\) is
+\begin{equation}\label{eq:odd}
+ Lq_u+\Delta_F p_v+\Delta_C p_{v+Ju},
+ \qquad \Delta_F=\lambda_F-L,\quad \Delta_C=\lambda_C-L.
+\end{equation}
+Indeed, the ratio of diagonal phases across the translation by \(u\)
+equals \(1\) if \(a\cdot u=0\), and otherwise equals
+\(i(-1)^{a\cdot x}\) up to a global sign. Therefore conjugation
+sends \((u,v)\) to \((u,v+(a\cdot u)a)\) up to Pauli sign.
+The recorded label has a state-independent distribution, so
+the resulting Fisher matrix is the probability-weighted average
+of the conjugate matrices. For even labels the contribution is
+the original eigenvalue times \(1-q_u\), and there are \(d/2-2>0\)
+ordinary even labels for each nonzero \(u\). For odd labels,
+the contributing gates are those with \(a\cdot u=1\).
+Among these the special cases \(v+a=0\) and \(v+a=Ju\)
+give the two increments in \eqref{eq:odd}.
+
+\section{Sparse schedules and binary Fourier bias}
+
+\begin{theorem}\label{thm:sparse}
+For a distribution supported on at most \(d/4\) labels, let
+\(\beta(p)=\max_{u\ne0}|\widehat p(u)|\). Then
+\[
+ M(p)=\frac L2(1-\beta(p)).
+\]
+If \(p\) has support size \(k\) and \(\beta(p)\le\varepsilon\), then
+\begin{equation}\label{eq:welch}
+ k\ge\frac{d}{1+(d-1)\varepsilon^2},\qquad
+ \binom{k+j-1}{j}\ge\frac{d}{1+(d-1)\varepsilon^{2j}}
+ \quad(j=1,2,\ldots).
+\end{equation}
+The bounds \eqref{eq:welch} on Fourier bias hold for any support size.
+\end{theorem}
+
+\begin{proof}
+The first display is always a lower bound on \(M(p)\), by the
+even branch and the nonnegative increments in \eqref{eq:odd}.
+If \(q_u=0\) or \(1\) for some \(u\ne0\), one branch vanishes
+and \(\beta(p)=1\). Otherwise every even hyperplane contains
+a supported label. At each nonzero \(u\) the odd hyperplane
+partitions into \(d/4\) disjoint pairs \(\{v,v+Ju\}\), since
+\(Ju\ne0\) and \(u\cdot Ju=0\). At most \(d/4-1\) supported
+labels lie there. An entirely omitted pair realizes \(Lq_u\).
+Taking the smallest value over both branches and all \(u\ne0\)
+proves the formula.
+
+Parseval gives \(1+(d-1)\varepsilon^2\ge d\sum_a p_a^2\ge d/k\).
+For the higher-power bound, use the \(d\) unit vectors with
+components \(\sqrt{p_a}(-1)^{u\cdot a}\) on the support, then take
+their \(j\)-fold symmetric tensor powers. Their Gram matrix \(G\)
+has diagonal entries one and off-diagonal magnitudes at most
+\(\varepsilon^j\). Cauchy--Schwarz on its eigenvalues gives
+\(\operatorname{rank}G\ge(\operatorname{tr}G)^2/\operatorname{tr}(G^2)\).
+The dimension of the symmetric power gives the upper bound on
+rank in \eqref{eq:welch}. This is the standard Welch argument
+\cite{welch} applied to weighted character vectors.
+\end{proof}
+
+Theorem~\ref{thm:sparse} converts a Fisher target
+\(M(p)\ge L(1-\varepsilon)/2\) into the classical small-bias
+condition \cite{naor,tashma} in the stated support regime.
+For example, a uniform empirical distribution on \(T\) independently
+drawn uniform masks attains the target for some draw if
+\(T\le d/4\) and \(2(d-1)\exp(-T\varepsilon^2/2)<1\).
+Each nontrivial character has an independent mean-zero sign
+across draws. Its exponential moment is bounded by
+\(\cosh t\le e^{t^2/2}\), so the two tails for its empirical
+mean are bounded by \(2e^{-T\varepsilon^2/2}\).
+A union bound gives the claim, with repeated draws combined
+into a single supported label.
+
+\begin{proposition}\label{prop:circuit}
+For \(n=2m\ge6\), the best least Fisher eigenvalue under a cap
+of \(k=n+2\) masks is \(2L/k\). A uniform schedule on
+\(\{0,e_1,\ldots,e_n,\sum_i e_i\}\) attains it.
+\end{proposition}
+
+\begin{proof}
+A support in a proper affine subspace has bias one, since a
+nonconstant character is constant on it. A support with full
+affine span and fewer than \(k\) masks is an affine basis of
+size \(n+1\). Each mask can then be singled out by an affine
+form, so the minimum mass of a nonconstant affine form is
+at most \(1/(n+1)<2/k\).
+
+For \(k=n+2\) affinely spanning masks, evaluating all affine
+forms on them gives a binary code \(C\) of dimension \(n+1\)
+and length \(k\). It contains the all-ones vector, so its
+unique nonzero dual word \(h\) has even Hamming weight \(w\).
+Let \(t\) be the minimum mass of a nonconstant codeword, where
+mass is the sum of the probabilities at its ones. This equals
+\(\min_{u\ne0}\min(q_u,1-q_u)\), since adding a constant
+complements the evaluation. Every singleton off
+\(\operatorname{supp}(h)\) and every pair inside it belongs
+to \(C=h^\perp\) and is nonconstant. The former contribute
+at least \((k-w)t\) to total mass. Averaging all pair
+constraints gives at least \(wt/2\) inside the support of \(h\).
+Thus \(t\le1/(k-w/2)\le2/k\).
+In the stated circuit the columns \((1,a)\) sum to zero, so
+\(h\) is all ones and \(C\) is exactly the even-weight code.
+Uniform weights give \(t=2/k\). As \(k\le d/4\), the result
+follows from Theorem~\ref{thm:sparse}.
+\end{proof}
+
+\begin{proposition}\label{prop:cubic}
+Let \(m\ge3\). Identify \(V\) linearly with
+\(\mathbb F_r\times\mathbb F_r\), and give each point
+\((x,x^3)\) mass \(1/r\). The exact bias is
+\(\sqrt{2/r}\) for odd \(m\) and \(2/\sqrt r\) for even \(m\).
+The least Fisher eigenvalue is \(L(1-\beta)/2\) with this bias.
+\end{proposition}
+
+\begin{proof}
+The cubic Walsh values used here are classical
+\cite{charpin}. For completeness, write a character as
+\((-1)^{\operatorname{Tr}(ax+by)}\), where \(\operatorname{Tr}\)
+is the field trace to \(\F\). When \(b=0,a\ne0\) the graph
+sum vanishes. For \(b\ne0\), the polar form of
+\(Q_b(x)=\operatorname{Tr}(bx^3)\) at \((x,z)\) is
+\(\operatorname{Tr}(b(x^2z+xz^2))\). The trace identity
+\(\operatorname{Tr}(c x^2)=\operatorname{Tr}(c^{r/2}x)\)
+and nondegeneracy of the trace pairing give radical
+\(R_b=\{z:bz^2+(bz)^{r/2}=0\}\).
+Squaring this equation gives \(z=0\) or \(z^3=b^{-1}\),
+since field squaring is bijective.
+Thus \(|R_b|=2\) for all \(b\ne0\) when \(m\) is odd.
+If \(m\) is even, \(|R_b|\le4\) with equality at \(b=1\).
+
+Square the graph sum and change the second summation variable
+to \(x+z\). The inner sum over \(x\) is zero off the radical and
+\(r\) on it. The squared sum is therefore
+\(r\sum_{z\in R_b}(-1)^{Q_b(z)+\operatorname{Tr}(az)}\).
+The exponent is linear on \(R_b\), so this expression is either
+zero or \(r|R_b|\); the latter is achieved by extending
+\(Q_b|_{R_b}\) to a linear functional on the field and using
+its trace representation. Dividing by \(r^2\) and applying
+Theorem~\ref{thm:sparse} proves the result.
+\end{proof}
+
+For \(k=r\), the Parseval lower bound on bias is \(1/\sqrt{r+1}\),
+so the graph has bias on the same scale as the best possible
+schedule at this support size. In dimension \(64\), use
+\(\mathbb F_2[x]/(x^3+x+1)\). The eight masks have bias \(1/2\).
+For the balanced parent, \(L=11/675\) and \(M(p)=11/2700\).
+A comparison with Proposition~\ref{prop:circuit} shows that
+the cubic schedule attains the global eight-mask optimum here.
+A uniform affine basis has seven masks and \(M=L/7=11/4725\)
+\cite{uribe}.
+
+\section{The half-eigenvalue threshold}
+
+\begin{theorem}\label{thm:dense}
+If \(M(p)>L/2\), at least \(d-r+1\) masks have positive
+probability. At equality the omitted labels are \(H\setminus\{0\}\)
+for a Lagrangian subspace \(H\), that is, an \(m\)-dimensional
+subspace on which \([\,\cdot,\cdot\,]\) vanishes.
+
+Write \(\Delta=\min(\Delta_F,\Delta_C)\) and
+\(B=(d-r)L/2+\Delta\). For any such \(H\), the maximum on
+its specified complement is
+\[
+ M_H=\frac{LB}{B+dL/2},\qquad
+ p_a=\frac{L}{B+dL/2}\ \ (a\notin H),\qquad
+ p_0=1-\frac{(d-r)L}{B+dL/2}.
+\]
+Consequently the lower bound on support is sharp if and only
+if \(\Delta>rL/2\). This condition holds for the balanced parent.
+\end{theorem}
+
+\begin{proof}
+If \(M(p)>L/2\), the even branch gives \(q_u<1/2\) for
+every \(u\ne0\), so Fourier inversion gives
+\(dp_0=1+\sum_{u\ne0}\widehat p(u)>1\).
+Suppose two omitted labels \(v,w\) satisfy \([v,w]=1\).
+Take \(u=J(v+w)\), so \(u\cdot v=1\) and \(v+Ju=w\).
+Their odd eigenvalue in \eqref{eq:odd} is \(Lq_u<L/2\),
+a contradiction. The span of the omitted labels is therefore
+isotropic. It lies in its symplectic orthogonal complement,
+so has dimension at most \(m\). As \(0\) is sampled, at most
+\(r-1\) labels can be omitted. Equality forces the stated
+Lagrangian complement.
+
+Write \(h=Ju\). The formulas for the least even and the odd
+eigenvalues depend on \([a,h]\), \([v,h]\), and \(v+h\),
+and hence are invariant under simultaneous symplectic
+relabeling. The stabilizer of \(H\) is transitive on \(V\setminus H\).
+In symplectic coordinates with \(H=\{(x,0)\}\), block diagonal
+maps \((x,y)\mapsto (Ax,A^{-T}y)\) can move any nonzero
+second component to any other. For a fixed nonzero \(y\),
+symmetric shears \((x,y)\mapsto(x+Sy,y)\) allow any shift in \(x\).
+To see surjectivity, choose a change of basis with \(y\) its
+first column, and prescribe the first column of the congruent
+symmetric matrix. Since \(M(p)\) is the minimum of finitely many
+linear functions, stabilizer averaging cannot decrease it.
+It suffices to give every outside label mass \(t\), and zero
+label mass \(1-(d-r)t\).
+
+For \(h\in H\setminus\{0\}\), every odd label is outside and
+\(q_u=dt/2\). For \(h\notin H\), exactly \(r/2\) of the odd
+labels lie in \(H\), so \(q_u=(d-r)t/2\). The minimum even
+eigenvalue is \(L(1-dt/2)\). When \(h\in H\setminus\{0\}\)
+both members of every odd pair are outside, so the odd
+eigenvalue is \(t(dL/2+\Delta_F+\Delta_C)\).
+When \(h\notin H\), at least one member of every pair is outside
+and at least one pair straddles \(H\). Either assignment
+of increments is achieved by selecting an endpoint as \(v\).
+The least odd eigenvalue is \(Bt\). Since \(\lambda_A>L\),
+the objective is the smaller of \(L(1-dt/2)\) and \(Bt\).
+Their crossing lies inside the feasible interval
+\([0,1/(d-r)]\) and maximizes the minimum.
+It exceeds \(L/2\) precisely when \(B>dL/2\). For the
+balanced parent \eqref{eq:balanced} gives
+\(\lambda_F/L-(1+r/2)=r(r+1)(r+2)/(12(r+3))>0\),
+so this condition holds.
+\end{proof}
+
+\begin{proposition}\label{prop:plateau}
+If \(\Delta\ge rL/2\), a schedule of \((d+r)/2\) masks attains
+\(M=L/2\). In particular, for \(d\ge16\), the best value under
+any support cap between \((d+r)/2\) and \(d-r\) is exactly \(L/2\).
+\end{proposition}
+
+\begin{proof}
+In the original split coordinates let \(Q(x,y)=x\cdot y\),
+whose polar form is \([\,\cdot,\cdot\,]\).
+Assign weight one on each \(Q=0\) label and an additional
+\(r/2\) at zero, then divide by \(Z=d/2+r\).
+In the sum of \((-1)^{Q(a)+[a,h]}\), summing over the second
+block of \(a\) fixes its first block to that of \(h\), leaving
+\(r(-1)^{Q(h)}\). Taking \(h=0\) gives \((d+r)/2\) zeros of
+\(Q\). For \(h=Ju\ne0\), the constant term in the indicator
+\((1+(-1)^Q)/2\) has zero Fourier sum. Thus \(\widehat p(u)=r/Z\)
+if \(Q(h)=0\) and zero otherwise. The even branch is at least
+\(L/2\). If \(Q(h)=1\) the odd baseline already equals \(L/2\).
+If \(Q(h)=0\) and \([v,h]=1\), then \(Q(v+h)=Q(v)+1\),
+hence precisely one member of the odd pair has probability
+\(1/Z\). The odd eigenvalue is at least
+\(L/2+(\Delta-rL/2)/Z\), which is at least \(L/2\).
+The support cap excludes strict improvement by
+Theorem~\ref{thm:dense}, since \((d+r)/2\le d-r\) for \(r\ge4\).
+\end{proof}
+
+\section{Unrestricted allocation}
+
+\begin{theorem}\label{thm:full}
+Set \(L_o=L+2(\Delta_F+\Delta_C)/d=2(1-\lambda_A)/d\),
+\(q_*=L/(L+L_o)\) and \(t_*=2q_*/d\).
+The unrestricted optimum \(M_*=LL_o/(L+L_o)\) has a unique
+allocation \(p_*\), given by \(p_{*,a}=t_*\) for \(a\ne0\)
+and \(p_{*,0}=1-(d-1)t_*\).
+If \(M(p)\ge M_*-\delta\), then
+\[
+ \|p-p_*\|_2^2\le\frac{4\delta^2(d-1)}{dL^2}.
+\]
+In particular, a schedule of \(k\) masks must satisfy
+\((d-k)t_*^2\le4\delta^2(d-1)/(dL^2)\).
+\end{theorem}
+
+\begin{proof}
+At fixed nonzero \(u\), averaging \eqref{eq:odd} over its
+\(d/2\) odd labels gives \(L_o q_u\). Therefore \(M(p)\) is
+bounded by \(L_o q_u\) and \(L(1-q_u)\) for each such \(u\).
+The two lines intersect at \(q_*\), giving the upper bound
+\(M_*\) from \cite{uribe}. Exact attainment forces \(q_u=q_*\)
+for every nonzero \(u\), and Fourier inversion then forces
+the stated allocation. Since \(L_o>L\), it has positive
+weights. Its odd spectrum at every nonzero \(u\) equals
+\(L_o q_*\) by \eqref{eq:odd}, and the least even value is
+\(L(1-q_*)\). Thus it attains the bound.
+With loss at most \(\delta\), the same two inequalities give
+\(q_*-\delta/L_o\le q_u\le q_*+\delta/L\).
+Parseval and \(\widehat p(0)=\widehat p_*(0)=1\) give the
+norm bound. Each missing label has target mass at least \(t_*\),
+since \(1-2q_*>0\).
+\end{proof}
+
+\section{Worked allocations and reproducibility}
+
+For \(d=16\), \eqref{eq:balanced} gives \(L=7/135\) and
+\(\lambda_A=\lambda_F=\lambda_C=31/135\). An explicit
+Lagrangian is \(H=\{(x,0):x\in\F^2\}\).
+Its complement schedule samples zero with probability \(19/61\)
+and the twelve outside labels with probability \(7/122\) each.
+The thresholds and attained values are summarized below.
+For the exact-half schedule, zero has mass \(3/12\) and the
+other nine zeros of \(Q\) have mass \(1/12\).
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+Schedule at \(d=16\) & Masks & Least Fisher eigenvalue \\
+\midrule
+Quadratic zeros (Proposition~\ref{prop:plateau}) &10& \(7/270\) \\
+Lagrangian complement (Theorem~\ref{thm:dense}) &13& \(77/2745\) \\
+All phases (Theorem~\ref{thm:full}) &16& \(91/2700\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In this measurement model, the reciprocal least eigenvalue is
+the largest eigenvalue of the inverse Fisher matrix in Pauli
+coordinates at \(I/d\).
+Distinct setting counts quantify the phase menu. Probabilities
+describe ideal repeated sampling, including the propensity to
+choose each gate. The predictions can be tested by calibrating
+the parent, applying the specified recorded phases at a mixed-state
+reference, and estimating outcome-probability derivatives along
+the Pauli directions. The accompanying tests enumerate the Pauli
+eigenvalues by direct gate conjugation with rational arithmetic.
+They also enumerate the cubic graph Walsh spectra in three binary
+fields and cross-check the sparse and dense regimes. The inputs
+are exact model parameters and finite-field arithmetic. No
+laboratory observations enter these calculations.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
