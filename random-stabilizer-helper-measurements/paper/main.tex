@@ -1,0 +1,575 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Entanglement Yield from Random Stabilizer Measurements}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_q}
+\newcommand{\Sp}{\mathcal S_q}
+\newcommand{\GL}{\mathcal G_q}
+\newcommand{\Iso}{\mathcal I_q}
+\newcommand{\Lag}{\mathcal L_q}
+\newcommand{\Prob}{\mathbb P}
+\title{Entanglement Yield from Random Stabilizer Measurements}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider a fixed pure stabilizer state shared by two receivers and
+a helper. We determine the distribution of the receivers' EPR
+yield when the helper measures a uniformly random commuting
+Pauli subspace of any prescribed rank and is then discarded.
+The finite law uses two symplectic reduction steps and a
+bipartite rank count. For small budgets relative to both
+arms, a rectangular rank and an alternating rank approximate
+the law with an explicit error bound. For a complete helper
+basis, the converted GHZ blocks and swapped EPR pairs
+contribute independently to the pre-existing count. The number of
+unconverted GHZ blocks is exactly a sum of independent
+Bernoulli variables. We also determine the optimal deterministic
+yield for every measurement rank and give examples for qubits
+and qutrits. The probabilities describe an ideal ensemble
+of stabilizer measurements.
+\end{abstract}
+
+\section{Model}
+
+Entanglement swapping converts two entangled links incident
+on a common site into a link between their outer sites
+\cite{zukowski}. Entanglement of assistance and localizable
+entanglement study optimized measurements for distributing
+entanglement \cite{laustsen,popp,smolin,vairogs}.
+Recent work has characterized deterministic swapping
+measurements for generic pairs of pure links \cite{alimuddin}.
+Here the tripartite state is fixed and the measurement subspace
+is sampled uniformly at a prescribed rank. We calculate the
+distribution of the resulting EPR count, including mixed
+conditional outputs from incomplete measurements.
+This observable is distinct from the logical dimension
+preserved by random Pauli measurements on stabilizer codes
+\cite{lee}.
+
+Fix a prime \(q\) and let \(A,B,C\) be the parties, with \(C\)
+the helper. The local stabilizer normal form of a pure
+tripartite state \cite{bravyi,looi} has \(d\) EPR pairs
+on \(AB\), \(a\) on \(AC\), \(b\) on \(BC\), \(g\) GHZ
+blocks, and a number of pure local factors. Let \(\ell\)
+be the number of helper-local factors. Put \(m=a+b\)
+and \(n_C=\ell+g+m\). Use the normal form as a choice
+of coordinates. A uniform isotropic measurement subspace
+is invariant under the helper's local Clifford change of
+coordinates, so the joint-measurement law depends only on these
+counts. Pure local factors of \(A,B\) have no effect on yield.
+
+A \(t\)-generator measurement, \(0\le t\le n_C\), samples a
+uniform \(t\)-dimensional isotropic subspace \(W\) of the
+symplectic Pauli label space \(\F^{2n_C}\). It measures
+a commuting generating basis and records the compatible
+outcome character on \(W\). It then discards the helper.
+Changing the generating basis relabels the outcomes.
+We sample \(W\) first and then sample an actual outcome by
+its Born probability. All nonzero-probability outcomes
+of each fixed \(W\) have the same EPR yield, as proved below.
+A complete basis means \(t=n_C\).
+
+For a mixed bipartite stabilizer state we count the EPR
+factors under local Clifford operations. If \(S\subset
+V_A\oplus V_B\) is its isotropic stabilizer subspace,
+this count is \(J(S)=\operatorname{rank}(\omega_A|_S)/2\),
+where \(\omega_A(s,s')\) means the pairing of the
+\(A\)-projections of \(s,s'\). Indeed, split the alternating
+form on \(S\) into a nondegenerate piece and a radical.
+The nondegenerate piece projects injectively to both
+parties and becomes a graph of an anti-isometry between
+nondegenerate subspaces. Local symplectic bases turn
+that piece into EPR pairs. The residual projections lie
+in their local orthogonal complements and are each
+isotropic. They can be made diagonal in product bases by
+local Clifford operations, giving a separable residual
+state. This is the mixed stabilizer normal form
+\cite{audenaert,sang}. The same count equals log negativity
+in units of \(\log q\).
+
+\section{Counting measurements through a fixed isotropic subspace}
+
+For \(0\le k\le n\) let
+\[
+ \Iso(n,k)=\prod_{i=0}^{k-1}\frac{q^{2(n-i)}-1}{q^{k-i}-1},
+ \qquad
+ \Lag(n)=\Iso(n,n)=\prod_{i=1}^n(q^i+1).
+\]
+These count isotropic \(k\)-spaces and Lagrangians in a
+\(2n\)-dimensional symplectic space. In the numerator an
+ordered extension of \(i\) isotropic basis vectors has
+\(q^{2n-i}-q^i\) choices, and division by ordered bases
+of a \(k\)-space gives the displayed quotient.
+The Gaussian coefficient \({s\brack h}_q\) counts
+\(h\)-spaces in \(\F^s\), using all ordered independent
+vectors in the numerator. We also use
+\(\Sp(n)=q^{n^2}\prod_{i=1}^n(q^{2i}-1)\) and
+\(\GL(n)=\prod_{i=0}^{n-1}(q^n-q^i)\) for the orders
+of the symplectic group in dimension \(2n\) and the
+general linear group in dimension \(n\), respectively.
+The former follows by choosing a symplectic basis one
+paired block at a time. Empty products are one.
+The count below is a version of isotropic incidence
+enumeration, related to the equal-dimension polar-space
+counts of Rieck \cite{rieck}.
+
+\begin{lemma}\label{lem:reduce}
+In symplectic dimension \(2(m_0+s)\) fix an isotropic
+\(s\)-space \(R\), and let \(W\) be uniform isotropic of
+dimension \(t\). Set
+\[
+ h=\dim(W\cap R),\quad
+ r=\operatorname{rank}(\omega:W\times R\to\F),\quad
+ k=t-h-r.
+\]
+The reduced subspace \(U=((W\cap R^\perp)+R)/R\) has
+dimension \(k\) in \(R^\perp/R\). For \(0\le h\le s\),
+\(0\le r\le s-h\), and \(0\le k\le m_0\) with
+\(h+r+k=t\), the number of \(W\) with these statistics is
+\begin{equation}\label{eq:reduce}
+ {s\brack h}_q\Iso(m_0,k){s-h\brack r}_q
+ q^{(s-h)k+r(s-h+2(m_0-k))-\binom r2}.
+\end{equation}
+Other triples have count zero. The reduced \(U\) is uniform
+over isotropic \(k\)-spaces conditional on the triple.
+\end{lemma}
+
+\begin{proof}
+Choose \(H=W\cap R\) in \({s\brack h}_q\) ways and
+reduce by \(H\). Write \(R'=R/H\) of dimension \(s-h\).
+In the reduced ambient space \(W/H\) is disjoint from
+\(R'\). Its kernel under pairing with \(R'\) is a
+\(k\)-dimensional lift of \(U\) disjoint from \(R'\).
+Since \(U\) is isotropic, its full preimage is isotropic.
+The lift is a graph into \(R'\), giving \(q^{(s-h)k}\)
+choices for each \(U\).
+
+Reduce again by this lift. The image of \(R'\) remains an
+isotropic space of dimension \(s-h\), and the ambient
+space splits into \(R'\), a dual coordinate space, and a
+symplectic residual space of dimension \(2(m_0-k)\).
+The remaining \(r\)-space of \(W/H\) must project
+injectively onto an \(r\)-space in the dual coordinates.
+There are \({s-h\brack r}_q\) choices for that image.
+For a fixed image, map its basis arbitrarily to the
+residual coordinates and to \(R'\), subject to isotropy.
+The pairings with the image give a surjective map from
+\(R'\) to the image's dual. Consequently the
+\(\binom r2\) alternating equations determine an
+antisymmetric part of those coordinates, with one
+independent equation per unordered pair of basis vectors.
+For each chosen residual map there are
+\(q^{r(s-h)-\binom r2}\) maps to \(R'\) satisfying the equations.
+This works in characteristic two since the diagonal
+pairings vanish identically. Every extension is disjoint
+from \(R'\) because its new part has injective dual
+projection. Multiplying gives \eqref{eq:reduce}.
+The number of choices for each \(U\) is constant.
+\end{proof}
+
+When \(t=m_0+s\), Lagrangian maximality forces
+\(k=m_0\) and \(r=s-h\). In this case the distribution
+in \eqref{eq:reduce} reduces to
+\begin{equation}\label{eq:lagintersection}
+ \Prob(h=j)=
+ {s\brack j}_q
+ \frac{\Lag(m_0)\,q^{(s-j)m_0+(s-j)(s-j+1)/2}}{\Lag(m_0+s)}.
+\end{equation}
+In particular this is a law of \(h\) independent of the
+reduced Lagrangian.
+
+\section{The exact law at every measurement rank}
+
+\begin{theorem}\label{thm:law}
+For the uniform \(t\)-generator helper measurement, the
+following procedure gives the exact conditional-output
+EPR count.
+
+\begin{enumerate}
+\item Use Lemma~\ref{lem:reduce} with \(s=\ell\),
+\(m_0=a+b+g\), and \(t\) the measurement rank. Write
+\((h_0,r_0,k_0)\) for the sampled triple. The output
+character is uniform over \(q^{t-h_0}\) compatible outcomes,
+and the effective measurement subspace on the active helper
+is isotropic of rank \(k_0\).
+\item Use the lemma again with \(s=g\), \(m_0=a+b\), and
+measurement rank \(k_0\). Write \((h,r,k)\) for this triple.
+Conditional on these ranks, sample uniform isotropic \(U\)
+of dimension \(k\) in the two helper arms of sizes \(a,b\).
+\item The EPR count between the receivers is
+\begin{equation}\label{eq:yield}
+ Y=d+r+J(U),\qquad J(U)=\tfrac12\operatorname{rank}(\omega_A|_U),
+\end{equation}
+where the pairing in this last expression is on the arm of
+size \(a\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Use the stabilizer normal form, placing the helper-local
+factors in a fixed product computational state. Their
+stabilizer subspace is \(R_0\) of dimension \(\ell\).
+The projector for a character of \(W\) is the average of
+its Pauli operators with the corresponding phase weights.
+Compressing the projector to the fixed helper-local state
+kills terms outside \(R_0^\perp\). Within \(W\cap R_0^\perp\),
+terms in each coset of \(W\cap R_0\) add if the character
+agrees with the fixed local eigenvalues, and otherwise
+cancel. For agreement, the compressed projector on the
+active helper is \(q^{-r_0}\) times a character projector
+for \(W_1=((W\cap R_0^\perp)+R_0)/R_0\).
+The active helper marginal is \(I/q^{a+b+g}\), so its
+trace against that projector is \(q^{-r_0-k_0}=q^{-t+h_0}\).
+The restriction to \(W\cap R_0\) imposes \(h_0\)
+independent character constraints. This proves the
+outcome count, and the first reduction proves the
+uniformity of \(W_1\) at fixed ranks.
+
+The active helper is maximally entangled with an encoded
+space of \(AB\). In computational coordinates the encoding
+is
+\[
+ D|x,y,z\rangle=|x,z\rangle_A\,|y,z\rangle_B,
+\]
+where \(x\in\F^a,y\in\F^b,z\in\F^g\).
+Tracing out the measured helper puts a normalized
+transposed character projector into this code, because
+contraction with a maximally entangled state transposes
+the operator. Transposition transports the character and
+acts by a fixed form-negating map on the Pauli labels.
+This map preserves the phase subspace on the GHZ block,
+and the ranks and uniform laws used here. We can work
+with the transposed measurement subspace \(W_1\).
+
+The code has \(g\) independent difference-phase stabilizers
+between the two copies of \(z\). Lift \(W_1\) into the code
+by mapping each shift on \(z\) to a simultaneous shift
+on the copies and each phase on \(z\) to a phase on
+the \(B\)-copy alone. Ignoring the pre-existing pairs
+and local factors, the output stabilizer is the direct
+sum of the difference-phase labels and the \(W_1\) lifts.
+In the local alternating form on \(A\), the cross pairing
+between the difference-phase labels and \(W_1\) has rank
+\(r\), where \(R=Z_{\!G}\) is the computational phase
+subspace on the GHZ helper coordinates. The kernel on
+\(W_1\) is \(W_1\cap R^\perp\).
+
+For this block alternating form the total rank is \(2r\)
+plus the rank of the \(W_1\) block restricted to that
+kernel. To see this, choose \(r\) paired generators on
+each side of the cross pairing. They form a nondegenerate
+\(2r\)-space, irrespective of the pairings among the
+\(W_1\)-generators themselves. Orthogonalizing a kernel
+vector to that space adds only difference-phase generators
+and leaves its pairing with the other kernel vectors
+unchanged. The leftover difference-phase generators are
+in the radical. On the kernel, the restricted form descends
+to the local form on
+\(U=((W_1\cap R^\perp)+R)/R\) because all \(z\)-shifts
+vanish there. Thus the EPR factor count is \(r+J(U)\),
+plus the \(d\) pre-existing factors. Only the stabilizer
+subspace entered, so the count is the same for every
+compatible character. The second application of the
+lemma gives the stated distribution.
+\end{proof}
+
+To evaluate the last step without enumerating \(U\), one
+can count directly by its local dimensions and local rank.
+
+\begin{lemma}\label{lem:rankcount}
+For an isotropic \(k\)-space \(U\) on arms of sizes \(a,b\),
+let \(u,v\) be its two local stabilizer dimensions, and
+put \(j=J(U)\), \(A_0=a-u\), \(B_0=b-v\),
+and \(\rho=k-u-v-2j\).
+The count with these values is
+\begin{equation}\label{eq:rankcount}
+ \Iso(a,u)\Iso(b,v)\Iso(A_0,\rho)\Iso(B_0,\rho)\,
+ \frac{\Sp(A_0-\rho)\Sp(B_0-\rho)\GL(\rho)q^{2j\rho}}
+      {\Sp(j)\Sp(A_0-\rho-j)\Sp(B_0-\rho-j)}.
+\end{equation}
+The formula applies when all counts and group arguments
+are nonnegative and \(u\le a,v\le b\), with zero count
+otherwise. Divide the sum over \(u,v\) by \(\Iso(a+b,k)\)
+to obtain the law of \(J(U)\).
+\end{lemma}
+
+\begin{proof}
+Choose the two local isotropic subspaces, and reduce by
+them. The reduced isotropic space has no local vectors,
+so it is the graph of an anti-isometry between the two
+projections of dimension \(2j+\rho\). Each projected
+space has radical dimension \(\rho\). On the first arm
+choose an isotropic radical in \(\Iso(A_0,\rho)\) ways.
+Then choose a nondegenerate \(2j\)-space in its symplectic
+quotient, which has
+\(\Sp(A_0-\rho)/[\Sp(j)\Sp(A_0-\rho-j)]\) choices by
+symplectic basis transitivity. The projected space is its
+full preimage inside the radical's orthogonal complement.
+The second arm has the corresponding choices.
+The anti-isometry has \(\GL(\rho)\) options on the radical,
+\(\Sp(j)\) on the quotient, and \(q^{2j\rho}\) lifts.
+Multiplication and unique preimage lifting give
+\eqref{eq:rankcount}.
+\end{proof}
+
+\section{A random-matrix approximation at small budgets}
+
+\begin{theorem}\label{thm:matrix}
+Suppose \(\ell=0\) and \(t\le\min(a,b)\). Let \(\mathcal R\)
+be the rank of a uniform \(t\)-by-\(g\) matrix over \(\F\).
+Given \(\mathcal R\), choose a uniform alternating form
+\(\mathcal A\) of dimension \(t-\mathcal R\). Then the
+total variation distance between the laws of \(Y-d\) and
+\(\mathcal R+\operatorname{rank}(\mathcal A)/2\) is at most
+\[
+ \frac{q^{-2(a+b-t)}+q^{-2(a-t)}+q^{-2(b-t)}}{q^2-1}.
+\]
+\end{theorem}
+
+\begin{proof}
+First apply \eqref{eq:reduce} to the active helper with
+\(s=g\), \(m_0=m=a+b\). In the row \(h=0\), put \(k=t-r\).
+The ratio of the joint mass at \((0,r)\) to the
+rectangular rank mass at \(r\) is
+\[
+ \frac{\prod_{i=m-k+1}^{m}(1-q^{-2i})}
+      {\prod_{i=m+g-t+1}^{m+g}(1-q^{-2i})}.
+\]
+This follows by expanding the isotropic factors in
+\eqref{eq:reduce} and using the rectangular count
+\({g\brack r}_q\prod_{i=0}^{r-1}(q^t-q^i)\), which
+chooses the row space and a spanning list of \(t\) rows.
+All rectangular ranks are feasible in this row when
+\(t\le m\). The denominator is at most one. The
+numerator is at least \(1-q^{-2(m-t)}/(q^2-1)\) by
+summing its missing product terms. Thus the joint
+rank law is within this distance of the law with \(h=0\)
+and rank \(\mathcal R\), by summing the positive
+deficits against that reference law.
+
+At fixed \(k\), choose \(k\) uniform independent draws in
+the combined phase space and condition on linear
+independence and zero combined pairing matrix. This
+gives a uniform ordered basis of an isotropic \(k\)-space.
+For a prescribed alternating matrix \(Q\), the probability
+that the \(a\)-arm columns are linearly independent and
+have pairing matrix \(Q\) is at least
+\[
+ q^{-k(k-1)/2}\prod_{i=0}^{k-1}(1-q^{2i-2a}).
+\]
+After \(i\) independent columns, the \(i\) imposed pairings
+give an affine space of size \(q^{2a-i}\), and at most
+\(q^i\) of those choices lie in the existing span.
+Independently impose \(-Q\) and linear independence in
+the \(b\)-arm. The probability of the conditioning event
+for the combined columns is
+\(q^{-k(k-1)/2}\prod_{i=0}^{k-1}(1-q^{2i-2m})\),
+by counting independent isotropic extensions. Hence
+the conditional law of the \(a\)-arm pairing matrix
+dominates the uniform alternating mass at each \(Q\)
+times \(\prod_{i=0}^{k-1}(1-q^{2i-2a})(1-q^{2i-2b})\).
+Its total variation distance from uniform is at most
+\((q^{-2(a-k)}+q^{-2(b-k)})/(q^2-1)\), again by a
+product bound. A rank map cannot increase this distance.
+Since \(k\le t\), the first rank error plus this
+conditional bound proves the theorem.
+\end{proof}
+
+\section{Deterministic optimum at a fixed generator count}
+
+\begin{theorem}\label{thm:opt}
+The largest yield over all \(t\)-generator helper groups,
+for every compatible outcome of an attaining group, is
+\begin{equation}\label{eq:opt}
+ d+\min(g,t)
+ +\min\left\{\min(a,b),
+                 \left\lfloor\frac{t-\min(g,t)}2\right\rfloor\right\}.
+\end{equation}
+In particular \(g+2\min(a,b)\) generators are necessary
+and sufficient to attain the full yield
+\(d+g+\min(a,b)\).
+\end{theorem}
+
+\begin{proof}
+For every group, Theorem~\ref{thm:law} gives
+\(r\le\min(g,t)\), \(J(U)\le\min(a,b)\), and
+\(2J(U)\le k\le t-r\). The bound
+\(r+\min\{\min(a,b),\lfloor(t-r)/2\rfloor\}\) is
+nondecreasing in \(r\), giving \eqref{eq:opt}.
+For attainment, measure a Fourier-basis generator on
+each of \(\min(g,t)\) individual GHZ helper qudits.
+Each converts one GHZ block to an EPR pair. On as many
+disjoint pairs of matched \(AC\) and \(BC\) helper halves
+as the budget allows, measure two commuting Bell
+generators to swap the links. If this uses fewer than
+\(t\) generators, extend the resulting isotropic space
+to dimension \(t\). The refined conditional output
+stabilizer contains that for the restricted outcome, as
+is seen by the compression and lifting in the proof of
+Theorem~\ref{thm:law}. A restricted alternating form
+cannot have larger rank than its extension, so refinement
+preserves the attained lower bound. The upper bound makes
+it exact. Read off the first rank reaching the full yield
+from \eqref{eq:opt}.
+\end{proof}
+
+\section{Complete helper bases}
+
+\begin{corollary}\label{cor:full}
+For a complete helper basis, put \(D=\min(a,b)-J\)
+and let \(K\) be the number of unconverted GHZ blocks.
+The yield is \(d+g+\min(a,b)-K-D\), where
+\(K,D\) are independent. The deficit \(D\) has the
+standard pure bipartite stabilizer law on \(a,b\).
+The GHZ loss \(K\) equals in distribution the sum of
+\(g\) independent Bernoulli variables with probabilities
+\[
+ p_i=\frac{1}{1+q^{a+b+i}},\qquad 1\le i\le g.
+\]
+These auxiliary variables are indexed by the factors of
+the count's generating polynomial.
+The number of allowed outcomes of the helper basis is
+\(q^{n_C-K_0}\), where \(K_0\) is independent of
+\(K,D\) and has the same Bernoulli representation using
+\(\ell\) in place of \(g\) and \(a+b+g\) in place of
+\(a+b\).
+\end{corollary}
+
+\begin{proof}
+Now both reductions are of Lagrangians, so \(r=g-h\)
+in the second step and \(U\) is a uniform Lagrangian
+independent of \(h=K\). The reduced active Lagrangian of
+the first step is independent of \(h_0=K_0\) by the lemma.
+The generating polynomial of \eqref{eq:lagintersection}
+is
+\[
+ \mathbb E[z^h]=
+ \prod_{i=1}^{s}\frac{q^{m_0+i}+z}{1+q^{m_0+i}}.
+\]
+To verify it, the coefficient of \(z^j\) in the numerator
+is the sum of \(q^{(s-j)m_0+\sum_{i\in I}i}\) over
+subsets \(I\subset\{1,\ldots,s\}\) of size \(s-j\).
+The Gaussian coefficient identity for this sum follows
+by separating subsets containing \(s\), with the same
+recursion as the Gaussian coefficients. It gives the
+coefficient in \eqref{eq:lagintersection}.
+The factored polynomial is the law of the stated
+independent Bernoulli sum. The outcome count is the
+first step of Theorem~\ref{thm:law}.
+\end{proof}
+
+For clarity put \(\phi_q(k)=\prod_{i=1}^k(1-q^{-i})\) and
+\(\Pi_n=\prod_{i=1}^n(1+q^{-i})\). The bipartite law can
+be written in terms of the smaller arm \(w=\min(a,b)\)
+and the imbalance \(\delta=|a-b|\). With \(\nu=\max(a,b)\),
+\begin{equation}\label{eq:bipartite}
+ \Prob(D=u)=
+ q^{-u(u+\delta)}
+ \frac{\phi_{q^2}(w)\phi_{q^2}(\nu)}
+      {\phi_{q^2}(w-u)\phi_q(u)\phi_q(u+\delta)\Pi_{a+b}}
+ \quad (0\le u\le w).
+\end{equation}
+Indeed the number of bipartite stabilizer Lagrangians
+with \(z=w-u\) EPR pairs is
+\(\Iso(a,a-z)\Iso(b,b-z)\Sp(z)\), by choosing the
+two local spaces and then the graph of an anti-isometry.
+This standard count generalizes the qubit formula
+\cite{dahlsten}; expansion of the products gives
+\eqref{eq:bipartite}. In particular
+\begin{equation}\label{eq:fullprob}
+ \Prob(Y=d+g+w)
+ =\frac{\phi_{q^2}(\nu)}{\phi_q(\delta)\Pi_{a+b+g}} .
+\end{equation}
+
+If \(a,b\to\infty\) with fixed imbalance \(\delta\),
+\eqref{eq:bipartite} converges to the usual rectangular
+matrix nullity law
+\(\phi_q(\infty)q^{-u(u+\delta)}/[\phi_q(u)\phi_q(u+\delta)]\)
+\cite{fulman}. The finite masses are bounded by a
+constant depending only on \(q\) times \(q^{-u(u+\delta)}\),
+since each finite product in the denominator is bounded
+away from zero. Thus this convergence holds in total
+variation. Uniformly in \(g\),
+\(\Prob(K>0)\le\sum_{i=1}^g q^{-(a+b+i)}
+\le q^{-(a+b)}/(q-1)\), by the Bernoulli representation.
+Consequently the total shortfall has the same rectangular
+limit even if \(g\) grows. The probability of achieving
+the optimum tends to \(\prod_{j=\delta+1}^\infty(1-q^{-j})\).
+If instead \(a,b\) are fixed and \(g\to\infty\), the
+GHZ loss tends to the infinite independent Bernoulli sum
+with the same probabilities \(p_i\).
+Couple the finite and infinite sums by their first \(g\)
+coordinates to bound the total variation error for the
+shortfall by \(q^{-(a+b+g)}/(q-1)\).
+
+\section{Worked schedules and experimental interpretation}
+
+Take \(a=b=g=1\), \(d=\ell=0\). With complete bases the
+GHZ loss is Bernoulli with parameter \(1/(1+q^3)\), and
+the independent swapping probability is
+\(q(q-1)/(1+q^2)\). The resulting yield distribution is
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Local dimension & \(Y=0\) & \(Y=1\) & \(Y=2\)\\
+\midrule
+\(q=2\) & \(1/15\) & \(26/45\) & \(16/45\)\\
+\(q=3\) & \(1/70\) & \(57/140\) & \(81/140\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+All two-pair yields require three measured generators
+by Theorem~\ref{thm:opt}. With one generator, \(Y=1\)
+exactly when its label contains a nonzero GHZ shift.
+For qubits this occurs for \(32\) of the \(63\) lines
+in the helper's six-dimensional phase space. The exact
+two-generator law gives a one-pair yield with probability
+\(88/105\).
+In the canonical factor coordinates, independent
+uniform single-qudit Pauli bases on the helper never
+swap the two arms. Each GHZ factor becomes an EPR pair
+with probability \(q/(q+1)\), because exactly one of the
+\(q+1\) basis lines is its computational phase line.
+The joint random basis achieves a two-pair yield with
+the probabilities above.
+
+For a partial-measurement example at a larger arm size,
+take \(q=2\) and \(g=t=2\), with no helper-local factors.
+The rectangular ranks \(0,1,2\) have probabilities
+\((1,9,6)/16\). At rank zero the remaining alternating
+form of size two has rank two with probability \(1/2\).
+At the other ranks the alternating contribution is zero.
+The predicted distribution of the gain \(0,1,2\)
+is therefore \((1,19,12)/32\). For \(a=b=8\) its error
+in total variation is less than \(0.000163\) by
+Theorem~\ref{thm:matrix}.
+
+An exact consistency check is to sample a uniform
+tripartite stabilizer input and keep a fixed complete
+helper basis. For the actual outcome, the reduced
+\(AB\) Lagrangian is uniform by covariance under the
+symplectic group on the combined receiver space.
+Averaging the fixed-type complete-basis law over the
+tripartite type distribution \cite{uribe} must therefore
+recover the bipartite law at the physical receiver sizes.
+The fixed-state predictions can also be tested on
+prepared normal-form resource states by sampling helper
+Cliffords and measuring the first \(t\) output qudits in a
+computational basis. The EPR count is obtained from the
+conditional stabilizer table, or the receiver pairs can
+be extracted by local Clifford transformations and
+checked by Pauli correlations. The provided tests
+enumerate small measurement groups by direct stabilizer
+projection. The probabilities are exact ideal-model
+predictions without laboratory observations.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
