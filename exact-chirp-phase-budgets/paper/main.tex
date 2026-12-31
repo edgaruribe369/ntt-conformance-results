@@ -1,0 +1,475 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Exact Phase Budgets for Binary Chirp Tomography}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\title{Exact Phase Budgets for Binary Chirp Tomography}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We optimize the least Fisher eigenvalue at the maximally mixed
+state for a fixed binary chirp parent with recorded random parity
+phases. For the balanced parent in dimension 16 we determine the
+optimum for every cap on the number of settings. The curve has
+plateaus at one third
+of the real frame's least positive eigenvalue for six to nine
+settings and at one half for ten to twelve settings. A graph
+argument on six vertices proves the first plateau for arbitrary
+positive parent coefficients. In all dimensions \(d=4^m\ge16\),
+we give the exact optimum when the nonzero points of a prescribed
+isotropic subspace are omitted. For equal odd-axis increments
+above a stated threshold, we also determine the best allocation
+under a cap of \(d-2\) phases. We prove that uniform sampling on
+any proper support lies strictly below half. All values refer
+to the modeled Fisher information of the specified measurement.
+\end{abstract}
+
+\section{Recorded phases and the statistical objective}
+
+Optimal experimental design for tomography can allocate samples
+to improve precision \cite{nunn}. Other setting-count results ask
+how many settings suffice to cover target observables \cite{li} or
+to attain an optimal shadow-estimation criterion \cite{yang}.
+Frame eigenvalues also control the Fisher geometry of individual
+informationally complete measurements \cite{saini}. We study a
+fixed chirp parent and optimize its worst Fisher direction subject
+to a cap on the number of recorded phase settings.
+
+Let \(d=4^m\ge16\), \(V=\F^{2m}\) and \(r=\sqrt d\). Let \(J\)
+exchange the two blocks of \(m\) coordinates. Use the alternating
+form \([v,w]=v\cdot Jw\) on \(V\) and the phase gates
+\(U_a|x\rangle=i^{a\cdot x}|x\rangle\). The exponent is the
+bit in \(\{0,1\}\). At the maximally mixed state the normalized
+Fisher matrix is diagonal in Pauli expectation coordinates.
+The real parent has least positive value \(L\) on ordinary even
+Pauli labels, higher values on three special axes, and zero
+on odd labels \cite{parent}. Write
+\(\Delta_F,\Delta_C>0\) for the amount by which the second
+and third axis values exceed \(L\).
+
+For a distribution \(p=(p_a)_{a\in V}\) on the gates, define
+\(q(h)=\sum_{[a,h]=1}p_a\). The least traceless eigenvalue
+divided by \(L\) will be denoted \(y(p)\). Its calculation uses
+the following normalized rows for each \(h\ne0\)
+\begin{align}
+ 1-q(h), & \label{eq:even}\\
+ q(h)+c_Fp_v+c_Cp_{v+h},\qquad &[v,h]=1,
+ \label{eq:odd}
+\end{align}
+where \(c_F=\Delta_F/L\), \(c_C=\Delta_C/L\).
+These formulas follow by conjugating a Pauli label \((u,v)\)
+to \((u,v+(a\cdot u)a)\) and putting \(h=Ju\)
+\cite{sparse}. On even labels the smallest row is
+\eqref{eq:even}. An odd label is visible only if \([a,h]=1\).
+The extra increments come from \(a=v\) and \(a=v+h\).
+The unchanged first axis has normalized value larger than one,
+so \(y(p)\) is exactly the minimum over the displayed rows.
+In particular it is concave in \(p\) and invariant under
+symplectic relabeling. Swapping \(v\) with \(v+h\) in an odd
+pair swaps the increments.
+
+Write \(y_k=\max\{y(p):|\operatorname{supp}(p)|\le k\}\).
+The feasible simplices for these maxima include their boundaries.
+Let \(c=\min(c_F,c_C)\). For a balanced parent \(c_F=c_C=c\)
+and the spectrum from \cite{parent} gives
+\begin{equation}\label{eq:balanced}
+  L=\frac{4(r+3)}{3(r+1)(r+2)^2},\qquad
+  c=\frac{(r+2)(r^2+7r+18)}{12(r+3)}-1 .
+\end{equation}
+In dimension 16, \(L=7/135\) and \(c=24/7\).
+
+\section{Uniform sampling and isotropic omissions}
+
+Use the symplectic Fourier transform
+\(\widehat p(h)=\sum_a p_a(-1)^{[a,h]}=1-2q(h)\).
+If \(y(p)>1/2\), \eqref{eq:even} gives strict positivity of
+all nontrivial Fourier coefficients, so inversion gives \(p_0>0\).
+Moreover, any omitted \(v,w\) with \([v,w]=1\) would give
+\(h=v+w\) and the odd row \(q(h)<1/2\). Thus the omitted
+labels are nonzero and pairwise orthogonal, and their span
+is isotropic \cite{sparse}.
+
+\begin{proposition}\label{prop:uniform}
+If a uniform schedule has \(k<d\) phases, then
+\[
+ y(p)\le
+ \begin{cases}
+ (1-1/k)/2 & k\text{ odd},\\
+ (1-2/k)/2 & k\text{ even}.
+ \end{cases}
+\]
+Uniform sampling on all \(d\) phases has \(y(p)=1/2\).
+If the \(d-k\) omitted labels span a proper subspace, then
+uniform sampling on the \(k\) remaining labels gives
+\(y(p)=(1-(d-k)/k)/2\). In particular every uniform
+schedule with \(d-1\) or \(d-2\) phases meets its parity bound.
+\end{proposition}
+
+\begin{proof}
+Suppose first all Fourier coefficients are nonnegative. Inversion
+gives \(p_0>0\), and any supported \(a\) has \(p_a=p_0\).
+An inversion sum at \(a\) can equal the sum at zero only if
+\([a,h]=0\) for every \(h\) with positive Fourier coefficient.
+Conversely, every such \(a\) has mass \(p_0\). The support
+is therefore a linear subspace. If proper, there is a nonzero
+\(h\) orthogonal to the support, with \(q(h)=0\) and all its
+odd rows zero. In the remaining case a negative Fourier
+coefficient is an integer of the same parity as \(k\) divided
+by \(k\). Applying \eqref{eq:even} to that coefficient proves
+the bounds.
+
+For nonzero \(h\), the Fourier sum of a uniform schedule
+is minus the character sum over the omitted labels divided
+by \(k\). Thus its magnitude is at most \((d-k)/k\).
+This bound is attained with negative sign by a nonzero
+\(h\) annihilating the omissions. The even row there
+attains the claimed value, and every row in \eqref{eq:even}
+and \eqref{eq:odd} is at least that value. This also covers
+full uniform sampling using the empty omission set.
+\end{proof}
+
+\begin{theorem}\label{thm:puncture}
+Let \(H\subset V\) be a prescribed nonzero isotropic subspace
+of size \(s\). Among distributions that omit \(H\setminus\{0\}\),
+the optimum is
+\begin{equation}\label{eq:puncture}
+ y_H=\frac{(d-s)/2+c}{d-s/2+c}.
+\end{equation}
+It is attained by assigning mass \(t=1/(d-s/2+c)\) to every
+\(a\notin H\) and the remaining mass to \(0\). In particular,
+\(y_{d-1}=(d/2-1+c)/(d-1+c)\) for every \(c>0\).
+\end{theorem}
+
+\begin{proof}
+Set \(Q_*=\max_{h\ne0}q(h)\). On every coset of \(H^\perp\)
+the mean of \(q\) is the same. Indeed the Fourier transform of
+\(q(h)=(1-\widehat p(h))/2\) at any nonzero \(b\in H\) equals
+\(-dp_b/2=0\). These are the nontrivial Fourier coefficients
+that can contribute to the coset means. The common mean
+is at most \((1-s/d)Q_*\) because the zero coset has size
+\(d/s\) and contains \(h=0\) with \(q(0)=0\).
+
+On each nonzero coset \(C\) choose \(b\in H\) with \([b,h]=1\)
+throughout \(C\). For each \(h\in C\), one orientation of
+the odd pair \(\{b,b+h\}\) gives \(y(p)\le q(h)+c\,p_{b+h}\).
+Since \(b\in H^\perp\), the shift by \(b\) permutes \(C\).
+Also \(q\) counts a label \(a\notin H^\perp\) exactly \(s/2\)
+times as \(h\) runs through \(H\), and other labels zero
+times. Therefore
+\[
+ \sum_{a\notin H^\perp}p_a=\frac2s\sum_{h\in H}q(h)
+ \le\frac{2(s-1)}{s}Q_*.
+\]
+Averaging the odd inequalities over \(h\notin H^\perp\)
+gives \(y(p)\le (1-s/d+2c/d)Q_*\).
+The even inequalities give \(y(p)\le1-Q_*\).
+Their crossing is \eqref{eq:puncture}.
+
+In the stated allocation, nonzero \(h\in H^\perp\) have
+\(q(h)=dt/2\) and both odd-pair entries are sampled.
+For \(h\notin H^\perp\), \(q(h)=(d-s)t/2\) and at least
+one entry is sampled because \(h\notin H\). In the latter
+case an omitted \(b\in H\) with \([b,h]=1\) realizes the
+smaller increment \(ct\). The even and odd minima thus
+give \eqref{eq:puncture}. The mass at zero is positive.
+For \(s=2\), the same bound holds for any missing nonzero
+label. If instead a distribution omits zero, then
+\(\sum_{h\ne0}\widehat p(h)=-1\) by Fourier inversion and
+one even row is at most \((d-2)/(2(d-1))\). This is below
+the value in \eqref{eq:puncture} with \(s=2\) and \(c>0\).
+Consequently the singleton formula is globally optimal
+under the \(d-1\) cap.
+\end{proof}
+
+For a prescribed Lagrangian omission, \(s=r\) recovers the
+endpoint of \cite{sparse}. For other subspace sizes the
+result concerns the specified omitted subspace. It allows any
+positive pair of axis increments.
+
+For balanced parents, \(c/d\to1/12\) by \eqref{eq:balanced}.
+The optima at caps \(d-r+1\) and \(d-1\) both tend to
+\(7/13\), by \eqref{eq:puncture} and the previously established
+minimal strict-half cap \cite{sparse}. By monotonicity this
+convergence is uniform over the whole intervening range of
+caps. The all-phase optimum from \cite{sparse} is
+\((1+4c/d)/(2+4c/d)\), which tends to \(4/7\).
+Thus the ratio of the best \(d-1\) setting value to the
+all-phase value tends to \(49/52\).
+
+\section{Exactly two omissions}
+
+\begin{theorem}\label{thm:two}
+Suppose \(c_F=c_C=c>2\). Put \(Q=d/4\), and define
+\(y_1,y_2\in(1/2,1)\) by the two scalar equations
+\begin{align}
+ 2y_1-1 &= (c-2)\left(\frac{1-y_1}{Q}
+                 -\frac{y_1}{2(Q+c)}\right), \label{eq:cut1}\\
+ 2y_2-1 &= (c-2)\left(\frac{1-y_2}{Q}
+                 -\frac{2y_2-1}{c}\right). \label{eq:cut2}
+\end{align}
+Then \(y_{d-2}=\min(y_1,y_2)\). The first equation is active
+exactly when \(c^2-2c\le 2Q\), with equality of the values
+on the boundary.
+\end{theorem}
+
+\begin{proof}
+For an allocation with \(y(p)>1/2\) and at most \(d-2\)
+sampled phases, choose two omitted labels \(t_1,t_2\).
+They are nonzero and orthogonal. Set \(H=\operatorname{span}(t_1,t_2)\)
+and \(s=t_1+t_2\). Averaging over the symplectic maps that
+preserve \(\{t_1,t_2\}\) retains those omissions and cannot
+decrease \(y(p)\). We allow all other phases when taking this
+upper bound. The averaged masses are \(p_0\) at zero, \(z\)
+at \(s\), \(a\) on \(H^\perp\setminus H\), \(b\) on labels
+with exactly one of \([v,t_1],[v,t_2]\) equal to one, and \(w\)
+on labels with both equal to one. For each parity profile,
+any two points outside \(H\) can be mapped to each other
+by extending the isometry that fixes \(H\) and maps one
+point to the other. The extension property here is the
+alternating-form case of Witt's lemma \cite{witt}. Swapping
+\(t_1,t_2\) identifies the two one-parity profiles.
+
+Write \(y=y(p)\), \(x=1-y\) and \(\eta=2y-1\) for the
+averaged allocation. Every \(q(h)\) is at most \(x\) by
+\eqref{eq:even}. In particular \(h=t_1\) gives
+\(Q(b+w)\le x\).
+For \(h\in H^\perp\setminus H\), which exists when \(Q>4\),
+the form with \(h\) splits each of the four parity classes
+in half, with all of \(H\) in its zero half. Thus
+\((Q/2)a+Qb+(Q/2)w\le x\).
+For a label \(h\) with both parities one, the odd pair
+\(\{t_1,t_1+h\}\) gives
+\[
+ y\le (Q/2-2)a+Qb+(Q/2+c)w .
+\]
+In this count, each parity class is split in half and
+the \(H\)-part of the odd slice contains \(t_1,t_2\).
+Substituting \(a\le2x/Q-2b-w\) when \(Q>4\) gives
+\(y\le (1-4/Q)x+4b+(c+2)w\).
+For \(Q=4\) the coefficient of \(a\) vanishes and the same
+inequality holds directly. Since \(Q(b+w)\le x\), we obtain
+\[
+ \eta\le(c-2)w\le(c-2)(x/Q-b).
+\]
+The odd rows at \(h=s\) have value \(2(Q+c)b\). For \(h\)
+with exactly one parity one, there is an odd pair with one
+omitted endpoint and the other of mass \(b\). That row
+has value at most \(x+cb\). The two inequalities
+\(b\ge y/[2(Q+c)]\) and \(b\ge\eta/c\) prove the upper
+bound \(\min(y_1,y_2)\) since the scalar crossings are unique.
+
+For attainment let \(y=\min(y_1,y_2)\) and take
+\begin{equation}\label{eq:twoweights}
+ b=\max\left\{\frac{y}{2(Q+c)},\frac{\eta}{c}\right\},\quad
+ w=\frac{x}{Q}-b,\quad a=w,\quad
+ z=c(w-b),\quad p_0=\eta+4w-z .
+\end{equation}
+Here \(\eta=(c-2)w>0\). At the first crossing \(w/b=(Q+2c)/(Q+c-2)\).
+The condition \(b\ge\eta/c\) there is \(c^2-2c\le2Q\).
+In that branch \(1<w/b\le2\) follows from \(Q\ge4\), and
+\(z\le2w\) is equivalent to the branch condition.
+In the second branch \(w/b=c/(c-2)\), \(z=2w\), and
+\(1<w/b\le2\) since \(c^2-2c>2Q\) implies \(c>4\).
+The stated masses are positive and sum to one after the two
+omissions, because the total away from zero is
+\(2Qb+(2Q-4)w+z=2x-4w+z\).
+
+For clarity, the following rows give the exposure and a
+lower bound on the total mass of the two endpoints of any
+odd pair at that \(h\). Empty classes are ignored.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Direction \(h\) & \(q(h)\) & Odd pair mass at least \\
+\midrule
+\(t_1,t_2\) & \(x\) & \(2b\)\\
+\(s\) & \(2Qb\) & \(2b\)\\
+\(H^\perp\setminus H\) & \(x\) & \(w\)\\
+Exactly one parity one & \(x-2w+z\) & \(b\)\\
+Both parities one & \(x-2w\) & \(w\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The endpoint bounds follow by shifting \(v\) by \(h\).
+For \(h\in H\), odd endpoints share a parity profile and
+are outside \(H\). For \(h\in H^\perp\setminus H\) the
+pair also shares a profile, with no omitted endpoint, and
+\(2b\ge w\). For \(h\notin H^\perp\) the shift changes
+the profile by that of \(h\). If it is the both-one profile,
+pairs connect zero parity to both-one or connect the two
+one-parity profiles, giving mass at least \(\min(w,2b)=w\).
+In the exactly-one case, an endpoint in \(H\) is paired with
+a label of mass \(b\). With both endpoints outside \(H\),
+both have mass at least \(b\).
+The displayed exposures are at most \(x\).
+The odd bounds give at least \(y\), using
+\(\eta=(c-2)w\), \(y\le2(Q+c)b\), and \(z=c(w-b)\).
+The even row at \(t_1\) equals \(y\), proving attainment
+and the theorem.
+\end{proof}
+
+\section{A six-vertex proof for nine settings}
+
+\begin{lemma}\label{lem:flat}
+If the omitted labels contain an affine two-flat \(A=f+U\)
+in \(V\), set \(W=U^\perp\). In dimension 16, suppose that
+for every \(h\ne0\) in \(W\) with \([f,h]=1\), the omitted
+labels contain a pair \(\{v,v+h\}\) with \([v,h]=1\).
+Then \(y(p)\le1/3\).
+\end{lemma}
+
+\begin{proof}
+There are three nonzero \(h\) in \(W\). Choose the even row
+for \([f,h]=0\) and the odd row of the omitted pair for
+\([f,h]=1\). The chosen row equals the probability of
+\([a,h]=[f,h]\). On the support \(a\notin A\), the map
+\(h\mapsto[a-f,h]\) is a nonzero functional on the
+two-dimensional space \(W\). It vanishes on exactly one
+of the three nonzero directions. The three probabilities
+sum to one, so their minimum is at most \(1/3\).
+\end{proof}
+
+\begin{theorem}\label{thm:nine}
+In dimension 16, \(y_k=1/3\) for \(6\le k\le9\) for every
+positive binary chirp parent with the spectrum above.
+\end{theorem}
+
+\begin{proof}
+Use the standard six-point representation of the four-dimensional
+binary symplectic space \cite{doily}. Take even subsets of
+six vertices modulo the full set, with symmetric difference
+as addition and intersection parity as the form. The form
+on even subsets has radical spanned by the full set. The
+15 pairs of vertices give distinct nonzero classes, so they
+label the edges of \(K_6\). For \(h=ij\), an omitted odd
+pair \(\{v,v+h\}\) exists exactly when vertices \(i,j\)
+have a common neighbor in the graph of omitted edges.
+
+With a cap of nine we can choose seven omitted labels.
+Let \(G\) be their edge graph, with six edges if zero is
+among the omissions and seven otherwise. We exhibit a flat
+satisfying Lemma~\ref{lem:flat}.
+\begin{itemize}
+\item If \(G\) has a four-cycle, its four edges are a flat.
+The two opposite diagonals and their sum span its direction
+annihilator. Each diagonal pairs to one with all four
+cycle edges and its endpoints have a common neighbor on
+the cycle. The sum pairs to zero.
+\item If zero is omitted and \(G\) has a triangle or a
+perfect matching, include zero and the three edges.
+Their sum vanishes in the quotient, so this is a linear
+two-flat and all required parities are zero. If there is no
+triangle or four-cycle, a six-edge graph still has a cycle.
+A six-cycle gives a perfect matching. A five-cycle uses
+all but one vertex, and the sixth edge must attach that
+vertex to the cycle, since a chord would give a triangle.
+Removing the attachment vertex from the cycle leaves a path
+on four vertices, giving a matching together with the
+attachment edge.
+\item It remains to consider seven edges without a four-cycle.
+Let \(s\) have maximum degree, at least three. The subgraph
+on its neighbors is a matching, since a two-edge path there
+would form a four-cycle through \(s\). Each nonneighbor
+other than \(s\) has at most one neighbor among the neighbors
+of \(s\), for the same four-cycle reason. We choose an edge
+\(ij\) away from \(s\) such that the other three vertices
+form a set \(B\) of neighbors of \(s\), and \(s\) shares
+a neighbor with each of \(i,j\). If the degree is three,
+the seven edges must exhaust the bound consisting of three
+incident edges, one among the neighbors, two attachments
+from the outsiders, and one joining the outsiders.
+Take the two outsiders as \(i,j\). If the degree is four,
+the seven edges must comprise the four incident edges, two
+matching edges among the neighbors, and one from the sole
+outsider to a neighbor. Take that last edge as \(ij\).
+The outsider shares its attachment neighbor with \(s\),
+and the attachment neighbor shares its matching partner
+with \(s\). If the degree is five, the two edges among
+neighbors form a matching. Take either edge as \(ij\).
+Then each of \(i,j\) shares the other with \(s\).
+
+The edge set \(\{ij\}\cup\{sb:b\in B\}\) is a flat since
+its four elements sum to the full set, hence to zero.
+Its direction annihilator has nonzero points \(si,sj,ij\).
+The first two pair to one with all members of the flat,
+and the last pairs to zero. The common-neighbor property
+supplies the two required odd omitted pairs.
+\end{itemize}
+This proves the upper bound for every support of size at
+most nine. For attainment, use zero and the five edges
+incident to one vertex, with equal masses. An incident
+direction has four odd supported labels and a nonincident
+direction has two. Thus every \(q(h)\) is \(2/3\) or \(1/3\).
+Equations \eqref{eq:even} and \eqref{eq:odd} give exactly \(1/3\).
+\end{proof}
+
+\section{Complete dimension-16 curve}
+
+For the balanced parent the exact support-cap curve is
+\begin{center}
+\begin{tabular}{lcccccccc}
+\toprule
+Cap \(k\) & \(1\)--\(4\) & \(5\) & \(6\)--\(9\) & \(10\)--\(12\)
+          & \(13\) & \(14\) & \(15\) & \(16\) \\
+\midrule
+\(y_k\) & \(0\) & \(1/5\) & \(1/3\) & \(1/2\)
+        & \(33/61\) & \(26/47\) & \(73/129\) & \(13/20\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The units are \(L=7/135\). At most four supported labels
+cannot affinely span \(\F^4\), so some \(q(h)\) is zero or
+one and \(y=0\). For a five-point affine basis every singleton
+is cut out by an affine form. The corresponding least branch
+has value at most the singleton's mass. If the singleton is
+odd, at least one odd pair misses it and supplies the base
+value, and if it is even the least even row gives the bound.
+Uniform weights attain \(1/5\) since each nonzero \(h\)
+has both parities represented. Theorem~\ref{thm:nine}
+gives the next plateau.
+
+The quadratic-zero construction from \cite{sparse} gives
+\(y=1/2\) at ten settings. In the same work, strict improvement
+in dimension 16 forces a sample at zero and at most three
+nonzero omissions. For cap 13 the omissions are therefore
+the nonzero points of a Lagrangian, and
+Theorem~\ref{thm:puncture} gives \(33/61\).
+Theorems~\ref{thm:two} and~\ref{thm:puncture} give the next
+two values. The final full-support value \(13/20\) is the
+previous unrestricted optimum \cite{sparse}. It also follows
+by averaging the odd rows for each \(h\), which gives
+\((1+4c/d)q(h)\), and intersecting with \(1-q(h)\).
+Equal masses on all nonzero labels, with the remaining
+mass at zero, attain this intersection.
+
+For a worked cap-14 design, take \(t_1,t_2\) to be the first
+two coordinate vectors in the first block. Formula
+\eqref{eq:twoweights} gives \(p_0=13/47\),
+\(p_{t_1+t_2}=6/47\), \(b=7/188\), and \(w=7/94\).
+The first branch is active, and \(t_1,t_2\) are exactly the
+two omitted phases. In dimension 64, \eqref{eq:balanced}
+puts the cap-62 optimum in the second branch with \(y_{62}=2579/4625\).
+These examples exhibit both constraints in Theorem~\ref{thm:two}.
+
+A physical test can compare the predicted weakest Fisher
+directions by calibrating the fixed parent and estimating
+its probability derivatives at \(I/d\) with each recorded
+allocation. Setting counts refer to the prescribed gate family.
+The accompanying local tests use integer and rational arithmetic
+to check every seven-label omission in dimension 16, directly
+enumerate modeled Pauli spectra for the displayed schedules,
+and test both branches of the two-omission result. All inputs
+are explicit finite symplectic labels and theoretical spectral
+data. No experimental observations are used.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
