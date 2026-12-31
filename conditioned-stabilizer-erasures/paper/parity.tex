@@ -1,0 +1,24 @@
+\section{A direct coherent loss at one logical qudit}
+Fix $k=1$, and erase sites in a specified order one at a time. The lost dimension $C$ is nondecreasing from zero to two. A direct transition $0\to2$ means the code loses its coherent qudit in that step without passing through a shared classical line. There can be at most one such transition. Write $D_\infty=\prod_{j\ge1}(1-x^{2j})$ and $Q_j=\prod_{a=1}^j(1-x^a)$ as above, with $x=1/p$.
+
+\begin{theorem}\label{thm:skip}
+As $n\to\infty$ along a fixed parity of $s=n-1$, the probability of a direct transition tends to
+\begin{equation}\label{eq:parity}
+ \frac{(1-x)^2+(-1)^s(1+x)^2Q_\infty^4/D_\infty^2}
+      {2(1-x^3)} .
+\end{equation}
+The absolute error is $O_p(p^{-n/4})$. For qubits the limits are $0.161720$ for even $s$ and $0.123994$ for odd $s$.
+\end{theorem}
+\begin{proof}
+At the larger erased support of the transition, put $L=f-e$. The endpoint must have two nondegenerately paired lost dimensions, since $k=1$ and $C=2$. In the notation of \cite{fixed} this is $a=1,b=r=0$. Its joint law with the local size $i$ is $x^{2(L+1)}\pi_{L+1}(i)x^{2i}$. Given this endpoint, the preceding lost dimension is zero precisely when both reverse rows vanish on the marked subspace and their $2$-by-$2$ logical block is invertible. Its probability is $\lambda x^{2i}$ with $\lambda=(1-x)(1-x^2)$. Thus the limiting mass of a direct jump at this endpoint is $\lambda x^{2(L+1)}M_{L+1}(4)$.
+
+Sum over $L$ of parity $n$, so $\Delta=L+1$ has parity $s$. With $j=i+\Delta$, the exponent in the sum becomes $ij+2i+2j$. The parity restriction is equivalent to $i+j\equiv s\bmod 2$. Therefore the mass of all direct jumps equals the half parity sum of $\lambda Q_\infty B(z)$ at $z=x^2,-x^2$, where
+\[
+ B(z)=\sum_{i,j\ge0}\frac{x^{ij}z^{i+j}}{Q_iQ_j}
+     =\frac{(z^2;x)_\infty}{(z;x)_\infty^2},
+ \qquad (a;x)_m=\prod_{h=0}^{m-1}(1-a x^h).
+\]
+To see the identity, first sum over $j$ using $\sum_j t^j/Q_j=(t;x)_\infty^{-1}$. The remaining series is $(z;x)_\infty^{-1}\sum_i(z;x)_i z^i/Q_i$. In general $F(t)=\sum_i(a;x)_i t^i/Q_i$ obeys $(1-t)F(t)=(1-at)F(xt)$ by comparing coefficients. Iterating gives the series identity $(at;x)_\infty/(t;x)_\infty$ \cite{dlmf}, which also gives the first summation at $a=0$. At $z=x^2,-x^2$ the double sum is absolutely convergent. Evaluation of the half parity sum now gives \eqref{eq:parity}, since $(x^4;x)_\infty=Q_\infty/Q_3$ and $\prod_{h\ge1}(1+x^h)=D_\infty/Q_\infty$.
+
+For the error, the limit on each fixed finite interval of imbalances is unique by \eqref{eq:avgtv}, so the interval laws are consistent under restriction. In a finite code choose a moving window from imbalance $+M$ to $-M$, with $M$ of parity $n$ and $M=n/4+O(1)$. Its core size is $(n-M)/2$ and it has $M$ optional sites. With $k=1$ and envelope imbalance $-M$, \eqref{eq:avgtv} gives error $O_p(p^{-n}+p^{-n+3M})$ for the whole window. A direct jump outside the window requires a nonzero lost dimension at the early endpoint or a zero lost dimension at the late endpoint. Under the consistent limiting laws the first event has probability $1-M_{M-1}(2)=O_p(p^{-M})$ and the second has probability $M_{-M-1}(2)=O_p(p^{-2M})$, using reflection and the large-imbalance expansion of \cite{fixed}. The finite endpoint probabilities differ by at most the window error. These tails also bound the omitted limiting jump masses by monotonicity. Combining the estimates proves the claimed order. These probabilities refer to the stated uniform-code model.
+\end{proof}
