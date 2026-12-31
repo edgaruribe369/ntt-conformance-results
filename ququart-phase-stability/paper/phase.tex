@@ -1,0 +1,50 @@
+\section{Tight order on the ququart phase path}
+Use the position basis and the following ququart columns (each displayed vector is divided by two):
+\[
+\begin{array}{ll}
+ F_{0,s}=(1,1,s,s),&F_{1,s}=(1,-1,si,-si),\\
+ H_{0,t}=(1,1,-t e^{i\delta},t e^{i\delta}),&
+ H_{1,t}=(1,-1,t e^{i\pi/4},t e^{i\pi/4}),
+\end{array}\qquad s,t\in\{-1,1\}.
+\]
+At $\delta=0$ one triangle is enabled in the edge representation of \cite{ququart}, and common efficiency $5/12$ is attainable. For $0<|\delta|<\pi/4$ there are no dependent triples and the exact common threshold is
+\[
+ \eta_0=\frac{2}{3(1+\sqrt3/2)}=\frac{1}{3h}
+ \quad\text{with } k=4.
+\]
+
+For three lines from distinct settings, let $e^{i\theta}$ be the normalized cyclic product of their overlaps, with $\theta\in[-\pi,\pi]$. Equal-modulus overlaps allow rephasing their Gram matrix to a circulant with forward entries $e^{i\theta/3}/2$. Its eigenvalues are $1+\cos((\theta+2\pi j)/3)$, $j=0,1,2$, with smallest $1-\cos((\pi-|\theta|)/3)$. Multiplying the overlaps of the displayed columns with the position rays gives the possible normalized products
+\[
+ 1,\quad \pm e^{-i\delta},\quad \pm e^{i\pi/4},
+ \quad \pm e^{i(\delta-\pi/2)} .
+\]
+For example, each fixed pair of $F_0,H_0$ labels gives $1$ on the first two position rays, and opposite values $\pm e^{-i\delta}$ on the other two. The $F_0,H_1$ and $F_1,H_1$ blocks give opposite values $\pm e^{i\pi/4}$ and $1$, and the $F_1,H_0$ block gives the fourth phase pair and $1$. Thus the nearest angular distance to $-1$ is $|\delta|$. With two rays from one setting the minimum is $1-1/\sqrt2$, from the two overlap entries of modulus $1/2$. With three from one setting it is one. Hence the overall gap is
+\begin{equation}\label{eq:gap}
+ \lambda=1-\cos(\delta/3).
+\end{equation}
+
+\begin{theorem}\label{thm:phase}
+Let $\epsilon_*(\eta,\delta)$ be the optimal uniform total variation error at common efficiency $\eta$. For $0<|\delta|<\pi/4$ and $0\le\eta\le5/12$,
+\begin{equation}\label{eq:sandwich}
+ \tau[\eta-D/3]_+\ \le\ \epsilon_*(\eta,\delta)\
+ \le\ \frac{2\eta\lambda}{1+\lambda},\qquad \tau=\lambda/3.
+\end{equation}
+The same bounds hold for the infimum of the largest half-diamond distance over settings. For every fixed $\eta\in(\eta_0,5/12]$, both errors are $\Theta(\delta^2)$ as $\delta\to0$.
+\end{theorem}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:witness}, also valid against the diamond error since it permits unentangled inputs. For the upper bound start at efficiency $5/12$. In the basis $(e_0\pm e_1)/\sqrt2,(e_2\pm e_3)/\sqrt2$, the three measurements lie on the three perfect matchings of four vertices, with two labels on each edge \cite{ququart}. Let $a,b,c$ denote the vertices of the enabled triangle and $o$ the remaining vertex. The reference simulator uses one triangle effect $(5/6)\Pi$ on the plane of the three triangle rays, with coefficient $5/6$ per line. The other three branch types keep pairs of edges incident to $o$ with coefficients $5/12$ on each. Their effects sum after sign averaging to diagonal $(4/9,4/9,4/9,1)$ in order $(a,b,c,o)$, while the triangle contributes diagonal $(5/9,5/9,5/9,0)$. The star branches and their physical lines are unchanged as $\delta$ varies.
+
+Orient the three triangle edges around the cycle. Their chosen target rays, relative to the vertex vectors, have the form $(e_j-e^{i\theta_j}e_{j+1})/\sqrt2$ with total phase $\theta_1+\theta_2+\theta_3=\varphi=\pm\delta$ modulo $2\pi$. Choose rephased vertex vectors $f_j=e^{i\alpha_j}e_j$ so $\alpha_{j+1}-\alpha_j=\theta_j-\varphi/3$ modulo $2\pi$, which is consistent around the cycle. The target rays in this gauge are $u_j=(f_j-e^{i\varphi/3}f_{j+1})/\sqrt2$. Replace the triangle plane by the plane orthogonal to $f_1+f_2+f_3$ within their span, leaving the triangle effect diagonal unchanged. In the new plane take the unit ray
+\[
+ v_j=\frac{u_j+(e^{i\varphi/3}-1)f_{j+2}/\sqrt2}{\sqrt{1+\lambda}} .
+\]
+The added coefficient makes the coordinate sum zero and has squared modulus $\lambda$. The triangle effect dominates $(5/6)|v_j\rangle\langle v_j|$ for every $j$.
+
+Average over vertex sign changes, retaining the sign as part of the classical flag just as at the reference point. Conditional on either label of the edge, the sign on its third vertex cancels the cross terms. Thus the two triangle-edge effects in a setting become
+\[
+ E_\pm=\frac{\eta}{1+\lambda}\big(P_\pm+\lambda P_{\mathrm{third}}\big).
+\]
+The other edge in each setting remains exact and the erasure effect is the remainder. The formula first holds at $\eta=5/12$ and follows for smaller $\eta$ by a common independent discard of clicks.
+
+For the error with a reference, let $C$ be the positive reference operator from the third-vertex projection on any joint input, and $A_\pm$ those from $P_\pm$. The differences of the two affected output blocks are $t(C-A_\pm)$ and the erasure difference is $t(A_++A_--2C)$, where $t=\eta\lambda/(1+\lambda)$. Their half trace norm is at most $t(2\operatorname{tr}C+\operatorname{tr}A_++\operatorname{tr}A_-)\le2t$, since the three input projections are orthogonal. The third-vertex input without a reference attains $2t$. Finally $D\to1/h$ and $\lambda=\delta^2/18+O(\delta^4)$, so the bounds have the asserted order.
+\end{proof}

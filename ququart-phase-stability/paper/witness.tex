@@ -1,0 +1,32 @@
+\section{A witness from correct and wrong clicks}
+Let $\lambda>0$ be the minimum, over triples of distinct outcome lines, of the smallest eigenvalue of their three-by-three Gram matrix. Take $k\ge3$, $n\ge2$, and write
+\[
+ \tau=\lambda/3,\qquad h=\frac{1+\sqrt{1-1/k}}2,\qquad
+ D=\frac{1-\tau}{h-\tau},\qquad K=\frac{1-\tau}{\tau}.
+\]
+Here $\lambda\le1$ by the Gram trace, so $h>\tau$. For each $(i,y)$ prepare $P_{i,y}$ and request setting $i$. Let $c,w$ be the correct-click and wrong-click probabilities averaged uniformly over these $nk$ choices. Equivalently,
+\[
+ nkc=\sum_{i,x}\operatorname{tr}(P_{i,x}E_{i,x}),\qquad
+ nkw=\sum_{i,x}\operatorname{tr}((I-P_{i,x})E_{i,x}).
+\]
+\begin{theorem}\label{thm:witness}
+Every qubit simulator satisfies $c-Kw\le D/n$. Consequently a uniform error $\epsilon$ for the erasure target satisfies
+\begin{equation}\label{eq:lower}
+ \epsilon\ge\tau\left[\frac{1}{n}\sum_i\eta_i-\frac{D}{n}\right]_+,
+ \qquad [x]_+=\max\{0,x\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For a branch support projector $R$, call a line near if its projection deficit $1-\operatorname{tr}(RP)$ is less than $\tau$. There are at most two near lines. In fact, for any three lines, the sum of deficits is at least their smallest Gram eigenvalue. To see this, the sum of their projectors has the same nonzero eigenvalues as their Gram matrix. Its trace against a rank-at-most-two projector is at most the two largest eigenvalues, by the spectral decomposition.
+
+For a far line and a positive kept contribution $B$ supported on $R$, set $m=\operatorname{tr}(PB)$ and $\ell=\operatorname{tr}((I-P)B)$. The largest eigenvalue of $RPR$ is at most $1-\tau$, giving $m\le K\ell$. Far contributions can therefore be dropped from an upper bound on $nk(c-Kw)$.
+
+A pair of near lines from different bases has squared overlap $1/k$. On their span, the spectral projectors onto the positive and negative directions of $P-Q$ give the equal-prior Helstrom measurement \cite{helstrom}. Denote them by $A$ and $A'$ and extend both by zero on the orthogonal complement. The probability of the correct outcome on either line is $h$; this follows from $(P-Q)^2=(1-1/k)I$ on their span. In coordinates adapted to $P$, the diagonal of $A$ is $(h,1-h)$ and its off-diagonal has squared modulus $h(1-h)$. The matrix $DA-P+K(I-P)$ has determinant $D[hK-(1-h)]-K=0$ on the span, nonnegative diagonal, and equals $K I$ on its complement. It is positive. The same holds with $A',Q$. Thus the two near contributions $B,B'$ obey
+\[
+ m+m'-K(\ell+\ell')\le D\operatorname{tr}(AB+A'B')
+ \le D\operatorname{tr}T_b .
+\]
+For near lines from one setting the sum of their contributions is at most $T_b$, so the bound follows from $D\ge1$. This also treats a single near line. Sum over branches using $\sum_b\operatorname{tr}T_b=k$. For a target basis-state preparation the wrong-click event has target probability zero, and the correct-click event has probability $\eta_i$. Thus $w\le\epsilon$ and $c\ge n^{-1}\sum_i\eta_i-\epsilon$. Since $1+K=1/\tau$, the result follows.
+\end{proof}
+
+For independent repetitions there is also a simple ideal-target test. Use uniformly random setting-matched basis preparations. At common efficiency $\eta$, put $\Delta=\eta-D/n>0$. Accept the target if there are no wrong clicks and the observed correct frequency is at least $\eta-\Delta/4$. The ideal target is rejected with probability at most $\exp(-N\Delta^2/8)$ after $N$ trials by Hoeffding's inequality \cite{hoeffding}. Under any fixed qubit simulator either $c\le\eta-\Delta/2$, giving the same bound on acceptance, or $w>\Delta/(2K)$, giving acceptance probability at most $\exp(-N\Delta/(2K))$. This uses only trusted basis-state preparations and outcome counts.

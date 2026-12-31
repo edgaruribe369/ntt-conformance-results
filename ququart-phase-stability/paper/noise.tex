@@ -1,0 +1,25 @@
+\section{Fixed-erasure white noise}
+Replace the kept effects by $\eta[(1-\nu)P_{i,x}+\nu I/4]$, leaving the erasure effect $(1-\eta)I$. Here $\nu$ is the white-noise fraction within the kept outcomes. Let $\nu_*$ be the infimum of fractions for exact qubit simulation along the same phase path.
+
+\begin{theorem}\label{thm:noise}
+For $0<\eta\le5/12$ and $0<|\delta|<\pi/4$,
+\[
+ \frac{4\tau}{3\eta}[\eta-D/3]_+\ \le\ \nu_*\ \le\
+ \frac{4\lambda}{1+4\lambda}.
+\]
+In particular $\nu_*=\Theta(\delta^2)$ at each fixed $\eta\in(\eta_0,5/12]$.
+\end{theorem}
+\begin{proof}
+For the noisy target the basis-state test has $c=\eta(1-3\nu/4)$ and $w=3\eta\nu/4$. Substituting these into Theorem~\ref{thm:witness} gives the lower bound.
+
+Use the approximate simulator of Theorem~\ref{thm:phase}, and thin only the outer-edge clicks by $1/(1+\lambda)$. The effects are now $\eta P_x/(1+\lambda)$ on every label, plus $\eta\lambda P_{\mathrm{third}}/(1+\lambda)$ on each of the two inner labels in each setting. Set $\nu=4\lambda/(1+4\lambda)$ and choose this simulator with probability $p=(1-\nu)(1+\lambda)$. After subtracting its kept effects from the target, the remaining kept effects are diagonal: $\eta\nu I/4$ at all labels minus $\eta(1-\nu)\lambda P_{\mathrm{third}}$ at each of the two inner labels. They are positive since $(1-\nu)\lambda=\nu/4$. Their sum is at most $\eta\nu I\le(1-p)I$, since $1-p=3\nu/4$ and $\eta\le5/12$. After division by $1-p$ these effects and their erasure remainder can be implemented by measuring the vertex basis and using a classical setting-dependent output. Mixing the two branches gives exactly the white-noise model. Larger fractions follow by mixing further with the setting-independent uniform kept distribution at the same efficiency.
+\end{proof}
+
+\paragraph{Worked phase and statistical consequence.}
+Take $g=(899+60i)/901$ and $\delta=3\arg g=6\arctan(1/30)$. It lies in $(0,\pi/4)$ and $\lambda=2/901$. At $\eta=5/12$, the inequality $D\le10/9$ follows from $h\ge9/10+\tau/10$. The resulting rational certificates are
+\[
+ \frac5{145962}\le\epsilon_*\le\frac5{2709},
+ \qquad
+ \frac8{72981}\le\nu_*\le\frac8{909}.
+\]
+The upper error is attained by the constructed simulator on a third-vertex input. The lower error is a bound on every simulator. In the fixed-efficiency limit near the phase boundary, the basis-state test requires $O(\lambda^{-1}\log(1/\alpha))$ independent trials for both error probabilities at most $\alpha$. For fixed error probabilities with sum less than one, $\Omega(\lambda^{-1})$ trials are necessary in any sequential test using fresh unentangled inputs against the constructed simulator. Indeed, before the first discrepant outcome the two experiments can be coupled using the same chosen settings and states, with disagreement probability at most $2\eta\lambda/(1+\lambda)$ per step. The total variation distance of transcripts is at most the sum of these conditional bounds. The rates refer to the ideal preparation and measurement model.
