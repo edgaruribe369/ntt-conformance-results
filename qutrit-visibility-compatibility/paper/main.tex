@@ -1,0 +1,399 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Exact Visibility Tradeoffs for Four Qutrit Measurements}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Exact Visibility Tradeoffs for Four Qutrit Measurements}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize joint measurability of the four Weyl mutually unbiased
+qutrit measurements when each setting has its own visibility. The exact
+support function is the largest root of a cubic whose determinant
+coefficient comes from the concurrency pattern of four affine lines
+over $\mathbb F_3$. For nonnegative witness weights, an optimal parent
+uses an outcome tuple for which the sole concurrent triple excludes a
+setting of largest weight. The construction also gives the full signed
+visibility region. For positive weights we determine the exposed faces,
+including a tetrahedral facet at the common-visibility bound, and give
+a closed tradeoff for one more precise setting against three equally
+noisy settings. An exact rational example requires only a nine-element
+covariant POVM and its parity reflection.
+\end{abstract}
+
+\section{Measurements and the support function}
+
+Let $\omega=\exp(2\pi i/3)$ and write $A,F,C_+,C_-$ for the position,
+Fourier and two quadratic-chirp bases, respectively. The vectors are
+$|a\rangle$ for $A$, and
+\[
+ |m,b\rangle=3^{-1/2}\sum_{x\in\F_3}\omega^{m x^2+b x}|x\rangle
+ \qquad(m=0,1,-1)
+\]
+for $F,C_+,C_-$. Write $P_{i,a}$ for the corresponding projectors.
+Distinct bases have squared overlap $1/3$. We study
+\begin{equation}\label{eq:visibility}
+ M_{i,a}(\eta_i)=\eta_i P_{i,a}+(1-\eta_i)I/3,\quad
+ q_i=(1+2\eta_i)/3,\qquad -1/2\le \eta_i\le1.
+\end{equation}
+Here $q_i$ is the probability of the correct outcome on the matching
+basis-state input. The full interval in \eqref{eq:visibility} makes
+the two wrong-label probabilities $(1-q_i)/2$ nonnegative. The
+usual white-noise setting uses $0\le\eta_i\le1$.
+Joint measurability means a single POVM $G_{\ell}$ indexed by tuples
+of four outcomes, with the specified four marginals \cite{review}.
+
+The finite-field bases and the affine Weyl geometry are standard
+\cite{wootters,gibbons}. The classification in \cite{brierley}
+identifies complete qutrit families up to equivalence, so the
+visibility region also applies after unitary conjugation and relabeling.
+Appleby, Bengtsson and Chaturvedi gave the
+two qutrit spectra of equal-weight phase-point operators
+\cite[Sec.~5]{appleby}. Designolle et al.\ obtained common-visibility
+bounds and optimal parents, including the complete qutrit family
+\cite{designolle}. Carmeli, Heinosaari and Toigo derived the exact
+asymmetric two-basis boundary by using covariant POVMs
+\cite[Prop.~5]{carmeli}. Related work gives asymmetric cloning
+bounds in higher-dimensional compatibility regions \cite{loulidi}
+and recent universal incompatibility bounds by sum-of-squares methods
+\cite{recent}. The contribution here is a closed support function
+for four independent visibilities of this fixed qutrit family, with
+its exposed faces and exact anisotropic constructions.
+
+For real witness weights $w=(w_A,w_F,w_+,w_-)$, let
+\[
+ S_1=\sum_i w_i,\qquad S_2=\sum_{i<j}w_i w_j,\qquad
+ S_3=\sum_{i<j<k}w_iw_jw_k,\qquad B_i=\prod_{j\ne i}w_j .
+\]
+Define
+\[
+ D(w)=\tfrac13\max\{0,S_3-\min_i B_i\}
+\]
+and let $h(w)$ denote the largest real root of
+\begin{equation}\label{eq:cubic}
+ \lambda^3-S_1\lambda^2+\tfrac23 S_2\lambda-D(w)=0 .
+\end{equation}
+
+\begin{theorem}\label{thm:support}
+The four measurements in \eqref{eq:visibility} are jointly measurable
+exactly when
+\begin{equation}\label{eq:support}
+ \sum_i w_i q_i\ \le\ h(w)\qquad\text{for every }w\in\mathbb R^4 .
+\end{equation}
+In the nonnegative visibility region, it is enough to use $w\ge0$.
+For $w\ge0$ a maximizing tuple can be chosen so that its only
+concurrent triple omits a largest-weight setting. Here concurrency
+means that the three labels correspond to affine lines through a
+single phase-space point. Setting unused weights to zero gives the
+exact projected support for fewer settings.
+\end{theorem}
+
+\begin{proof}
+For an arbitrary joint POVM, define its score vector by
+\[
+ q_i=\tfrac13\sum_\ell\tr(G_\ell P_{i,\ell_i}).
+\]
+This is the success rate on uniformly sampled matching basis states.
+For the marginals in \eqref{eq:visibility} it equals the stated $q_i$.
+For any real weights, define $H_\ell=\sum_i w_iP_{i,\ell_i}$.
+Since $\sum_\ell G_\ell=I$, positivity gives
+\[
+ \sum_iw_i q_i
+ \le \max_\ell \lambda_{\max}(H_\ell).
+\]
+
+Use Weyl translations $D_{u,v}=X^uZ^v$ with
+$X|x\rangle=|x+1\rangle$ and $Z|x\rangle=\omega^x|x\rangle$.
+Their action on labels is the affine translation
+$\Delta(u,v)=(u,v,v-2u,v+2u)$, so each tuple orbit has a
+representative $\ell=(0,0,t,s)$. For any seed density matrix $\rho$,
+\begin{equation}\label{eq:parent}
+ G_{\ell+\Delta(u,v)}=\tfrac13D_{u,v}\rho D_{u,v}^\dagger
+ \qquad ((u,v)\in\F_3^2)
+\end{equation}
+gives a POVM, with other effects zero. In fact the Weyl sum of $\rho$
+equals $3I$: the sum over $v$ dephases in position and the sum
+over $u$ makes the diagonal uniform. For the marginal at seed label
+$\ell_i$, the sum over the three Weyl shifts preserving that label
+dephases in basis $i$. The nontrivial preserving Weyl generator
+has trace zero and order three up to phase, so its three eigenvalues
+are distinct, and its eigenvectors are the three invariant rays of
+that basis. The other outcomes of this marginal are the shifted
+copies by covariance. Thus the correct rate is $\tr(\rho P_{i,\ell_i})$,
+while the wrong rates may differ. Average with the parent obtained
+by conjugating by the parity $|x\rangle\mapsto|-x\rangle$ and
+negating all output labels. It exchanges the two wrong shifts and
+preserves the correct rate, giving precisely \eqref{eq:visibility}.
+When $\rho$ projects onto a top eigenvector of $H_\ell$, the
+weighted score attains $\lambda_{\max}(H_\ell)$. Therefore the signed
+compatibility body in $q$ coordinates has exactly this support
+function. It is compact and convex by the finite-dimensional parent
+constraints, so its supporting inequalities are sufficient.
+
+To evaluate the spectrum, the four triple cyclic products of
+overlaps for the tuples $(A,F,C_+)$, $(A,F,C_-)$,
+$(A,C_+,C_-)$ and $(F,C_+,C_-)$, in that order, are
+\[
+ \frac{1}{3\sqrt3}
+ \left(i\omega^{-t^2},\ -i\omega^{s^2},\
+       i\omega^{-(s-t)^2},\ -i\omega^{(s+t)^2}\right).
+\]
+Here $i$ in the products denotes the imaginary unit.
+Complete the square in each inner product using
+$\sum_x\omega^{x^2}=i\sqrt3$ and its conjugate. For the final
+triple the exponent before reduction gives
+$t^2+s^2+(s-t)^2=-(s+t)^2$ over $\F_3$. The Gram determinant of a
+triple is twice the real part of its cyclic product, since all
+three squared pair overlaps are $1/3$. It is zero exactly when,
+respectively, $t=0$, $s=0$, $t=s$ or $t=-s$, and is $1/3$ otherwise.
+These are precisely the concurrence relations from the four label
+projections in $\Delta$. The four equations are the four lines
+through the origin in the $(t,s)$-plane. The zero orbit has all
+four triples concurrent, while each nonzero orbit has exactly
+one concurrent triple.
+
+The trace and second spectral coefficient of $H_\ell$ are $S_1$
+and $2S_2/3$. Expansion of the determinant by Cauchy--Binet gives
+the sum of the triple Gram determinants times their weight products,
+including for signed real weights. Consequently the determinant is
+$0$ on the zero orbit and $(S_3-B_i)/3$ when the unique concurrent
+triple omits $i$. The largest root increases strictly with the
+determinant when the other coefficients are fixed and the determinant
+changes: the new cubic is negative at the old largest root and
+positive at large positive $\lambda$. Maximizing therefore gives
+\eqref{eq:cubic}. For nonnegative weights the largest determinant is
+realized by omitting a largest weight, including the limiting cases
+with zero weights.
+
+For the positive-support restriction, let $C$ be the full signed
+body in $q$ coordinates. The set $C-\mathbb R_+^4$ is closed and
+convex, since $C$ is compact. A separating direction for this set
+must have nonnegative coordinates, and its support bound in those
+directions is that of $C$. Hence the inequalities for $w\ge0$
+give a vector in the downward closure of $C$. If all $q_i\ge1/3$,
+take a compatible vector above it and independently replace each
+setting's output by a uniform random label with the appropriate
+probability to reach the target. Conversely $C$ satisfies the
+inequalities. Finally, deleting settings projects this body, since
+any parent for a subfamily extends by attaching independent
+uniform outcomes for the unused settings.
+\end{proof}
+
+\section{A single matrix inequality and exposed faces}
+
+For a nonnegative target, order the four coordinates
+$q_A\ge q_F\ge q_+\ge q_-$, just for the purpose of testing.
+The support function \eqref{eq:cubic} is permutation invariant.
+Rearrangement then shows that only weights
+$w_A\ge w_F\ge w_+\ge w_-\ge0$ are needed. Throughout this ordered
+cone the fixed tuple $\ell_*=(0,0,1,-1)$ attains the support,
+because it omits $A$ from the concurrent triple.
+Equivalently the target is compatible if and only if the
+following single-matrix optimization has value at most one:
+\begin{equation}\label{eq:lmi}
+ \max_w\, w\cdot q\quad\text{subject to}\quad
+ w_A\ge w_F\ge w_+\ge w_-\ge0,\qquad
+ I-\sum_i w_i P_{i,\ell_{*,i}}\succeq0 .
+\end{equation}
+For a nonzero ordered weight the largest eigenvalue is positive,
+so the homogeneous support condition and \eqref{eq:lmi} are
+equivalent by scaling. Each weight is at most one by taking the
+expectation of the matrix inequality in its own ray, so this is a
+maximum over a compact set. For a scalar polynomial version, put
+$D=(S_3-B_A)/3$ in that cone and impose
+\[
+ 3-S_1\ge0,\qquad 3-2S_1+\tfrac23 S_2\ge0,\qquad
+ 1-S_1+\tfrac23 S_2-D\ge0 .
+\]
+These are precisely the nonnegativity conditions on the elementary
+symmetric coefficients of the three eigenvalues of $I-H_{\ell_*}$.
+For real eigenvalues, nonnegative coefficients preclude a positive
+root of $\det(xI+I-H_{\ell_*})$, hence preclude a negative eigenvalue.
+
+\begin{theorem}\label{thm:faces}
+For strictly positive weights, let $J$ be the set of settings tied
+for largest weight and $h=h(w)$. The exposed face in the $q$ body
+is the simplex on $|J|$ points, one from the maximizing orbit type
+omitting each $j\in J$. Its dimension is $|J|-1$ and it lies in
+$q_i\ge1/3$. The simplex vertex for type $j$ is the gradient of
+the largest root of the cubic with determinant $(S_3-B_j)/3$.
+\end{theorem}
+
+\begin{proof}
+For the tuple $\ell_*$ and a positive weight $w_A=a$, use the
+orthonormal basis $(|0\rangle-|2\rangle)/\sqrt2$,
+$(|0\rangle+|2\rangle)/\sqrt2$, $|1\rangle$.
+The low three seed rays are proportional to $(1,1,1)$,
+$(1,\omega^2,1)$, $(1,\omega,1)$ in the position basis. In the
+new basis $H_{\ell_*}$ is tridiagonal with first off-diagonal
+$a/2$, second off-diagonal of modulus
+$\sqrt2|w_F+w_+\omega+w_-\omega^2|/3$, and diagonal
+\[
+ \left(a/2,\ a/2+2(w_F+w_++w_-)/3,\ (w_F+w_++w_-)/3\right).
+\]
+If the second off-diagonal is nonzero, the tridiagonal eigenvector
+recursion determines each eigenvector from its first component,
+so every eigenvalue is simple. If it is zero, the top eigenvalue of
+the leading block is simple and larger than the final diagonal
+entry. Permuting weights shows the same top-root simplicity for
+each orbit type, since its cubic is the corresponding permutation.
+The two opposite orbit representatives of a type yield the same
+score vector. In either representative the vector is the spectral
+gradient by differentiating the simple eigenvalue in each weight.
+
+For positive weights only the orbit types indexed by $J$ maximize
+the spectral bound. On the support face any nonzero parent effect
+must be supported on a top eigenspace of a maximizing tuple,
+by the trace inequality in the first proof. These eigenspaces are
+one-dimensional, so taking their trace weights yields a convex
+combination of the claimed vertices. Conversely each vertex is
+attained by the parity-averaged parent. If some coordinate were
+below $1/3$, uniform output replacement for that setting would
+increase the positive weighted score, a contradiction.
+
+For two distinct tied indices $j,k$, their products $B_j=B_k=B>0$.
+Write $W$ for their common maximal weight and
+$D_\lambda=3h^2-2S_1h+2S_2/3>0$ for the cubic's derivative
+at the simple top root. The difference of the two gradients is
+$B(e_j-e_k)/(3WD_\lambda)$, because the derivatives of the
+omitted monomials differ only in coordinates $j,k$. Thus these
+vertices are affinely independent.
+\end{proof}
+
+\section{A closed slice and worked witnesses}
+
+Let $x=\eta_A$ and set the other three visibilities to $y$.
+For weights $(a,b,b,b)$ with $a\ge b>0$ the optimal tuple is
+$\ell_*$. In the position basis the weighted matrix is
+\[
+ \begin{pmatrix}a+b&0&b\\0&b&0\\b&0&b\end{pmatrix}
+\]
+so its top eigenvalue is $(a+2b+\sqrt{a^2+4b^2})/2$.
+The top vector is supported on $|0\rangle,|2\rangle$ with positive
+components. Its position success probability is
+$(1+a/\sqrt{a^2+4b^2})/2$; its other three success probabilities
+are each $(1+2b/\sqrt{a^2+4b^2})/3$. Thus as $a/b$ increases
+from one to infinity, these parents give the exposed ellipse arc
+\[
+ x=\frac{1+3a/\sqrt{a^2+4b^2}}{4},\qquad
+ y=\frac{b}{\sqrt{a^2+4b^2}} .
+\]
+Each corresponding support inequality certifies maximal $y$
+at fixed $x$, since its coefficient on $y$ is positive. The endpoint
+$x=1$ follows as a limit of the inequalities and is realized by the
+sharp position measurement with uniform outcomes for the other settings.
+
+At $a=b=1$, the support plane in visibility coordinates is
+$\sum_i\eta_i=C$ with
+$C=(1+3\sqrt5)/4$. Theorem~\ref{thm:faces} identifies its tetrahedral
+facet as the convex hull of the four placements of
+\[
+ x_0=(1+3/\sqrt5)/4,\qquad y_0=1/\sqrt5
+ \quad\text{in }(x_0,y_0,y_0,y_0).
+\]
+Its barycenter gives the established common threshold
+$\eta_*=C/4$ \cite{designolle}. Averaging the three other vertices
+gives a point with $x=y_0$ and equal remaining coordinates.
+The segment from that point to the position vertex attains the
+best $y$ for $y_0\le x\le x_0$. In total the upper boundary in
+this slice for $y_0\le x\le1$ is
+\[
+ y_{\max}(x)=
+ \begin{cases}
+ (C-x)/3,&y_0\le x\le x_0,\\[2pt]
+ \frac12\sqrt{1-(4x-1)^2/9},&x_0\le x\le1 .
+ \end{cases}
+\]
+At lower $y\ge0$, independent uniform replacement of the three
+requested outcomes gives compatibility.
+
+For $0\le x\le y_0$ the remaining boundary has a rational
+parametrization in a spectral variable. Use weights $(a,1,1,1)$
+with $0\le a\le1$ and put $u=h-1$. The maximizing orbit omits
+one of the three settings of weight one. Its cubic reduces to
+$(u^3-u-1/3)-a(u^2-1/3)=0$. Define
+\[
+ a(u)=\frac{u^3-u-1/3}{u^2-1/3},\qquad
+ p(u)=\frac{(u^2-1/3)^2}{u^4+(2/3)u+1/3}.
+\]
+Here $u$ ranges from $2\cos(\pi/18)/\sqrt3$ to
+$(1+\sqrt5)/2$, the top spectral values minus one at $a=0,1$.
+Differentiation gives $p=1/a'(u)>0$. The branch gradient gives
+$q_A=p$, and averaging over permutations of the three other
+settings gives the boundary parametrization
+\[
+ x=\frac{3p(u)-1}{2},\qquad y_{\max}(x)=\frac{u-a(u)p(u)}{2}.
+\]
+Permutation symmetry of the region follows from
+\eqref{eq:cubic}, and the same weighted support plane certifies
+optimality after averaging. The formula gives $x=0$ at $a=0$
+and $x=y_0$ at $a=1$. It covers the interval once: $p'(u)$ is
+positive, since its sign for these $u$ reduces to the sign of
+$4u^3/3+2u^2+4u/3+2/9$. The endpoint at zero is also obtained
+as a limit of the positive-weight parents. The signed body
+contains $(-1/2,-1/2,-1/2,-1/2)$: use the all-concurrent tuple
+and parity-odd seed $(|1\rangle-|2\rangle)/\sqrt2$, which has
+zero correct probability in all four settings.
+
+\paragraph{Rational boundary point.}
+For $(a,b)=(3,2)$ the largest eigenvalue is $6$ and the seed
+$(2|0\rangle+|2\rangle)/\sqrt5$ has correct probabilities
+$(4/5,3/5,3/5,3/5)$. Its parity-averaged orbit parent implements
+$\eta=(7/10,2/5,2/5,2/5)$ exactly. To test the weighted witness,
+choose the settings with probabilities $(3,2,2,2)/9$ and choose
+a uniform basis state in the selected setting. Across compatible
+measurements the average probability of returning that label is
+at most $2/3$. Raising the three low visibilities to $41/100$
+would give $151/225>2/3$ on the depolarizing model.
+
+This boundary point needs at least eighteen outcomes in any
+finite parent, even if classical postprocessing is stochastic.
+Indeed the saturated spectral witness allows only the two orbits
+represented by $(0,0,1,-1)$ and $(0,0,-1,1)$, the two
+opposite representatives with the same omitted setting.
+Every nonzero tuple effect is supported on the translated
+top ray of the seed or its parity reflection. At fixed position
+output $u$, conjugate by $X^{-u}$. In the first orbit each
+rank-one effect has an off-diagonal entry only in the
+$(0,2)$ pair, and in the second only in the $(0,1)$ pair.
+Each vanishing off-diagonal marginal entry therefore requires
+the three real effect coefficients of its orbit to have zero
+nontrivial Fourier coefficient over the modulations $v$.
+The three coefficients are equal. The two wrong diagonal
+entries of the position marginal are $1/10$ each, fixing the
+sum of coefficients in each orbit at $1/2$ because the
+corresponding seed entry has squared magnitude $1/5$. Thus each
+tuple coefficient is $1/6$. The resulting eighteen rays are distinct:
+the largest magnitude determines the translation, the smaller
+nonzero entry determines the parity orbit, and the relative
+phase determines the modulation. Any parent with stochastic
+postprocessing refines to a tuple parent by multiplying its
+four conditional response probabilities. Positivity then implies a
+nonzero raw effect can feed only one of the distinct rank-one rays.
+The displayed construction attains the lower bound.
+
+\paragraph{Triple checks do not suffice.}
+With one weight zero and the other three equal, the favorable
+triple Gram matrix has cyclic phase $\pm\pi/6$. Rephase its equal
+magnitude off-diagonal entries around the cycle to share that phase
+equally. The resulting circulant has largest eigenvalue
+$1+2\cos(\pi/18)/\sqrt3$. The three-setting region is symmetric
+by Theorem~\ref{thm:support}, so averaging an optimizer across
+permutations attains the equal visibility $\cos(\pi/18)/\sqrt3$.
+Every triple of the unequal visibility vector
+$(11/20,47/100,47/100,47/100)$ is thus compatible, since all
+coordinates are at most $11/20$ and one can independently lower
+visibilities. Its total visibility is $49/25>C$, excluding a
+parent for all four. Both examples concern modeled measurement
+probabilities, with no hardware data.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
