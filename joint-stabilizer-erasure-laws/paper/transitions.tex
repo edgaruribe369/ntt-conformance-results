@@ -1,0 +1,54 @@
+\section{Transitions along nested erasures}
+Order the optional sites, and read $(C,R)$ in the model along cumulative inclusion. In reverse order, removing one site imposes two fresh independent uniform covectors, restricted to the current space. The single-covector transition from $(c,r)$ is
+\[
+\begin{array}{c|c|l}
+ \text{new state}&\text{probability}&\text{covector}\\ \hline
+ (c,r)&p^{-c}&\text{zero}\\
+ (c-1,r-1)&1-p^{-r}&\text{nonzero on the radical}\\
+ (c-1,r+1)&p^{-r}-p^{-c}&\text{nonzero, vanishing on the radical}.
+\end{array}
+\]
+Terms of probability zero are omitted. In the second case the kernel projects onto the full nondegenerate quotient and meets the radical in codimension one. In the third case it contains the radical and projects to a hyperplane in the symplectic quotient, whose restricted pairing has radical dimension one. Every unused covector is independent of the previous restrictions, and its restriction to the current space is uniform. Thus the reverse one-site transition is the composition of two such steps, and depends only on $(c,r)$.
+
+In forward order, at current offset $\ell=s-2|E_J|$ and state $(c,r)$, append one erased site. Let $H$ be a uniform $(\ell+c)$-by-$2$ matrix. Increase the dimension by $m=2-\operatorname{rank}H$. For each of these $m$ new dimensions, update the radical size by
+\begin{equation}\label{eq:forward}
+        r\longmapsto
+       \begin{cases}
+       r+1 &\text{with probability }p^{-r},\\
+       r-1 &\text{with probability }1-p^{-r}.
+       \end{cases}
+\end{equation}
+Here $\ell+c\ge0$ on the support. To justify the dimension step consider the independent-entry check matrix with one column per symplectic coordinate of the current erased space. Its column span has codimension $\ell+c$ in $\mathbb F_p^s$. The next two columns project independently and uniformly to this quotient. For a fixed-width family this rank process converges jointly to the model dimension process by the frame argument in Theorem~\ref{thm:family}. Its initial marginal is the rectangular law at the core offset. The rank transition depends only on the offset and the current codimension and is independent of finite block size. This identifies the dimension kernel of the model, for every finite width.
+
+Given the entire nested family of subspaces in the model, choose a basis adapted to the flag without using $\Omega$. In that basis $\Omega$ is still uniform alternating, so the induced forms are principal corners of one such matrix. Adding one dimension gives fresh uniform pairings with the earlier basis. If they vanish on the old radical, eliminate the pairings on the nondegenerate part to leave a new radical vector. Otherwise the new column pairs with an old radical direction and increases rank by two. This proves \eqref{eq:forward} and the Markov description. The alternating border step itself is standard \cite{gerth,koenig}. Here it is driven by the same-code dimension growth, with the alternating matrix independent of the dimension path in a flag-adapted basis.
+
+\section{First failure and its mark}
+Consider a fixed ordering of the $n$ sites and let $T$ be the length of the first erased prefix for which $C>0$. Let $\ell=s-2(T-1)$ be the previous offset. For fixed prime $p$, suppose $s\to\infty$, $k=n-s\to\infty$, and the parity $\beta=s\bmod2$ is fixed. Write $D_\infty=\prod_{j\ge1}(1-p^{-2j})$ and $x=1/p$.
+
+\begin{theorem}\label{thm:first}
+The law of the previous offset $\ell$ and the mark $(C_T,R_T)$ converges to the following masses, on nonnegative $\ell\equiv\beta\bmod2$:
+\[
+\begin{array}{c|c}
+ \text{mark}&\text{mass at }\ell\\ \hline
+ (1,1)&(Q_\infty/Q_\ell)\,p^{-2\ell}(p+1)(p^\ell-1)\\
+ (2,0)&(Q_\infty/Q_\ell)\,p^{-2\ell}(1-1/p)\\
+ (2,2)&(Q_\infty/Q_\ell)\,p^{-2\ell}/p .
+\end{array}
+\]
+The error is $O_p(p^{-2k}+p^{-s/2})$ in total variation. The limiting probability of a two-dimensional jump is
+\begin{equation}\label{eq:parity}
+           \frac{1-x}{2}
+          +(-1)^\beta\,\frac{(1+x)Q_\infty^2}{2D_\infty}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+At the previous offset $\ell$, perfection has probability $\pi_\ell(0)=Q_\infty/Q_\ell$ if $\ell\ge0$, and zero otherwise. By inclusion of lost label spaces, a transition from zero to positive is the first failure. From zero, the next step adds the nullity of a uniform $\ell$-by-$2$ matrix. Its rank-zero count is one and its rank-one count is $(p^\ell-1)(p+1)$, by choosing its column line and a nonzero two-entry row. A one-dimensional alternating form is zero. A two-dimensional one is zero with probability $1/p$ and nondegenerate otherwise. This gives the marks. The total mass at offset $\ell$ is $\pi_\ell(0)-\pi_{\ell-2}(0)$, since the one-site probability of remaining perfect is the full-column-rank probability of the $\ell$-by-$2$ matrix. The masses telescope to one along the parity class.
+
+For a finite-size comparison take the core prefix of size $\lfloor s/4\rfloor$ and envelope prefix of size $\lfloor s/2\rfloor+1$. Their offsets are respectively $\ell_0=s-2\lfloor s/4\rfloor$ and $\delta\in\{-2,-1\}$. Theorem~\ref{thm:family} couples the entire window in total variation with error $O_p(p^{-2k}+p^{-s/2})$. In the model the envelope is imperfect with probability one. If the core is perfect, the coupled path determines the first failure within the window. The limiting mass of failure at or before the core is $1-Q_\infty/Q_{\ell_0}\le p^{-\ell_0}/(p-1)$, by telescoping and the product tail. Mapping both paths to their first marks in the window, with sentinels if outside it, and then allowing any actual mark at those sentinels adds at most the limiting outside mass to the comparison. This proves the stated error.
+
+Summing the two-dimensional mark over the parity class gives
+\[
+ \frac{Q_\infty}{2}\sum_{\ell\ge0}\frac{x^{2\ell}\big(1+(-1)^{\ell+\beta}\big)}{Q_\ell}.
+\]
+For $|z|<1$ the identity $\sum_{\ell\ge0}z^\ell/Q_\ell=\prod_{j\ge0}(1-zx^j)^{-1}$ follows by multiplying the series by $1-z$ and replacing $z$ by $xz$, then iterating. This is an Euler series identity \cite{dlmf}. Substituting $z=x^2,-x^2$ and using $\prod_{j\ge1}(1+x^j)=D_\infty/Q_\infty$ gives \eqref{eq:parity}.
+\end{proof}
