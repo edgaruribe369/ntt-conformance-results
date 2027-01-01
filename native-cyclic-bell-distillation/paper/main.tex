@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Native Bell-Pair Distillation from Cyclic Stabilizers}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Alt}{Alt}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Sp}{Sp}
+\title{Native Bell-Pair Distillation from Cyclic Stabilizers}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the exact number of full-dimension Bell pairs
+extractable from a mixed cyclic stabilizer on \(p^s\)-level qudits
+using local same-dimension Clifford operations, local Weyl
+measurements, and classical communication. The answer is half the
+rank modulo \(p\) of the local commutator form, and local Cliffords
+alone attain it. No measurement branch can increase any cyclic
+layer of the commutator image. We give a target-fidelity bound
+and an exact asymptotic law for the native yield after random
+stabilizer erasure. At the binary half-system cut, the probability
+of a native pair is asymptotic to \((35/32)2^{-4s}\) when both retained
+registers grow, with relative finite-width error. This is a
+different scale from nonzero logarithmic negativity.
+\end{abstract}
+
+\section{Operation model and deterministic yield}
+
+Let \(p\) be prime, \(s\ge1\), \(d=p^s\), and \(R=\Z/p^s\Z\).
+For local cyclic Weyls, the commutator is the phase
+\(\exp(2\pi i\,\omega/d)\) for the alternating label pairing
+\(\omega\) over \(R\). A bipartite mixed stabilizer
+state is the normalized projector of an isotropic label
+module \(K\subset V_A\oplus V_B\) with specified phases.
+It has density \(d^{-n}\sum_{u\in K}S(u)\) on \(n\) sites,
+where the \(S(u)\) form a true unitary representation.
+Write \(\omega_A\) for the pairing of its projected labels
+on \(A\). A native Bell pair is
+\(d^{-1/2}\sum_{x\in R}|x,x\rangle\) on two physical
+cyclic qudits of the original dimension \(d\).
+
+Allowed operations are local cyclic Cliffords, local
+preparation of uncorrelated same-\(d\) stabilizer ancillas,
+local projective Weyl measurements, local discarding,
+and classical communication and feedforward. The Weyl
+measurements may have any additive order dividing \(d\).
+The model permits postselection and use of several copies.
+Exact extraction means the designated output qudits
+are the given pure native Bell pairs. Other outputs can
+be discarded. In particular this model keeps the
+same cyclic Weyl structure even when \(d\) is a prime power.
+
+The cyclic stabilizer and measurement rules are standard
+\citep{hostens,debeaudrap,bermejo}. Qubit local-Clifford
+normal forms already isolate Bell factors
+\citep{audenaert,sang}, and prime or squarefree pure
+tripartite cases were studied by \citet{looi}.
+Adaptive stabilizer conversions have also been analyzed
+by commutation-form constraints on pure qubit states
+\citep{nilsson}. Recent qudit distillation work treats
+prime-dimensional noisy recurrence protocols \citep{popp}.
+Arbitrary integer local dimension admits deterministic
+local-unitary decompositions with smaller entangled factors
+\citep{wong}. The restricted commutator is also used for
+recoverable composite-code algebras \citep{erasure}.
+Here the same-dimension native yield is an operational
+quantity. Its obstruction is the reduction of the
+commutator, and its random law uses the longest cyclic
+lengths of a rectangular arithmetic model.
+
+Define \(I_K\) to be the image of the map
+\(K\to\operatorname{Hom}_R(K,R)\) given by \(\omega_A\).
+Its abstract group is \(K/\rad\omega_A\).
+Let \(\bar\omega_A\) be the form on \(K/pK\) obtained
+by reducing its values modulo \(p\). Set
+\[
+ t(K)=\tfrac12\rank_{\F_p}(\bar\omega_A).
+\]
+Reduction modulo \(p\) on the functional image kills
+exactly \(I_K[p^{s-1}]\), the functionals whose values are
+divisible by \(p\). Therefore \(2t(K)\) is the number of
+cyclic factors of length \(s\) in \(I_K\).
+
+\begin{theorem}\label{thm:extract}
+The number of cyclic factors of length at least \(j\) in \(I_K\)
+cannot increase in any nonzero branch of the allowed operations,
+for \(1\le j\le s\).
+No branch can extract more than \(t(K)\) native Bell pairs,
+and a deterministic local Clifford procedure attains this
+yield. On independent copies it is additive.
+
+Write the cyclic lengths of \(I_K\) in pairs
+\(e_1,e_1,e_2,e_2,\ldots\), in decreasing order and padded
+with zeros as needed. For \(m\) native target pairs, the
+overlap in any branch is at most
+\[
+ p^{\sum_{i=1}^m e_i-sm}.
+\]
+This bound is sharp given the paired lengths. In particular
+if \(m>t(K)\), the overlap is at most \(p^{-(m-t(K))}\).
+The overlap denotes the expectation of the pure target
+projector on the designated output qudits.
+\end{theorem}
+
+\begin{proof}
+First consider restriction of the form to any submodule
+\(H\subset K\). Its image is a subquotient of \(I_K\):
+restrict the domain to \(H\) and restrict each resulting
+functional to \(H\). For a finite Abelian \(p\)-group
+\(G\), the number of cyclic factors of length at least \(j\)
+is \(\dim_{\F_p}p^{j-1}G[p^j]\), where \(G[p^j]\) is
+the subgroup killed by \(p^j\). This quantity is
+monotone for subgroups by inclusion and for quotients
+by finite character duality. Thus it is monotone for
+subquotients.
+
+Local Clifford changes preserve the form. A local
+uncorrelated stabilizer ancilla adds a direct summand
+with zero form, and local discard restricts to the
+members with zero label on the discarded sites.
+When measuring a local Weyl with label \(w\), the
+nonzero outcome update is
+\[
+ H=K\cap w^\perp,\qquad K'=H+Rw .
+\]
+For this rule, compress the stabilizer average by the
+spectral projector of the measured Weyl. A term
+outside the centralizer changes its eigenvalue and
+compresses to zero. Inside the centralizer the product
+with the measured projector is a phased sum on \(H+Rw\).
+The phase on the intersection must agree for a nonzero
+outcome, and after normalization the surviving labels
+have equal weight. This argument holds at every
+label order, using a phase choice making the measured
+generator have its additive order.
+The added label \(w\) is radical for the local form:
+on the measured party the old members commute with it
+and on the other party its projection is zero.
+Hence \(I_{K'}\) is isomorphic to the image of the
+restricted form on \(H\). This proves the branchwise
+monotonicity, including adaptive choices.
+
+A native Bell pair has a primitive two-generator
+stabilizer with unit local pairing. To attain the upper
+bound, if \(t(K)>0\), choose \(u,v\in K\) whose local
+pairing is a unit and rescale one to a chosen unit
+normalization. The opposite pairing on \(B\) follows
+from isotropy of \(K\). The local projections of
+the pair give nondegenerate symplectic planes on
+both parties. A unimodular pair splits off over \(R\),
+so it extends to a symplectic basis. Independent local
+Cliffords put the generators into the standard Bell
+form \(X_AX_B,\ Z_AZ_B^{-1}\) on one pair of sites.
+For each remaining label, subtract a unique linear
+combination of these two generators to kill its
+coordinates on the paired plane on \(A\).
+Global isotropy then kills its paired coordinates on
+\(B\) as well. Thus the label module splits off the
+Bell pair, with correctable phases by local
+displacements. Repeating extracts every unit
+pair. Direct products add ranks, so copies with zero unit
+rank still have zero unit rank when combined.
+
+A finite module with a perfect alternating form has paired
+cyclic lengths \citep{symplectic}. To see this, choose a
+maximum-order element and, by perfection, a partner with
+pairing of that order. Their two cyclic factors split off
+by subtracting the coordinates measured by the pairings.
+Iterate in the orthogonal complement. This applies to the
+commutator image, with its induced perfect form.
+
+For the fidelity bound, let \(T_0\) be the label module
+of the \(m\)-pair target and \(H_0=K_{\rm out}\cap T_0\).
+By Weyl trace orthogonality the overlap is \(|H_0|/d^{2m}\)
+if the two phases agree on \(H_0\), and zero otherwise.
+The local form on \(T_0\cong R^{2m}\) is perfect.
+Thus the radical of \(H_0\) is contained in
+\(H_0^\perp\), of size \(|T_0|/|H_0|\) by character
+duality. It follows that
+\[
+ |H_0|^2\le |T_0|\,|I_{H_0}|.
+\]
+The group \(I_{H_0}\) is a subquotient of \(I_K\).
+It has at most \(2m\) generators, since \(H_0\) is
+a submodule of \(R^{2m}\), and its cyclic factors are
+paired. The layer bounds already proved then give
+\(|I_{H_0}|\le p^{2\sum_{i=1}^m e_i}\).
+Dividing the resulting bound on \(|H_0|\) by \(|T_0|\)
+gives the overlap. Since exactly \(t(K)\) paired
+lengths equal \(s\), each further length contributes
+at most \(s-1\), proving the weaker bound. Forgetting or coarsening
+measurement records preserves these overlap bounds by linearity.
+
+For sharpness of the full bound, let \(K_e\) on one
+pair of sites have generators
+\(X_AX_B,\ Z_A^{p^{s-e}}Z_B^{-p^{s-e}}\), allowing
+the latter to be the identity at \(e=0\).
+This module lies in the native Bell stabilizer and
+has size \(p^{s+e}\), with compatible positive phases.
+Its local form has paired length \(e\), since the
+commutator has order \(p^e\). Its overlap with
+one native pair is \(p^{e-s}\).
+Take the product of these states for the paired
+lengths \(e_i\), and keep the \(m\) largest, padding
+with \(K_0\) if necessary. This attains the bound.
+\end{proof}
+
+On one cyclic ququart per party, the rank-two encoded pair
+\((|00\rangle+|22\rangle)/\sqrt2\) has one bit of
+logarithmic negativity and native yield zero.
+Two such pairs have unrestricted Schmidt rank four
+and can be mapped to a full ququart Bell state by
+local basis relabeling with general unitaries.
+Under the same-\(4\) operations of Theorem \ref{thm:extract},
+they still have native yield zero, and every branch
+has overlap at most \(1/2\) with a full ququart Bell pair.
+A single full ququart Bell pair has the same total
+logarithmic negativity and native yield one.
+For comparison, the local commutator identity
+\(\|\rho^{T_A}\|_1=\sqrt{|I_K|}\)
+\citep{cyclicneg} uses all of the cyclic lengths of \(I_K\).
+
+\section{Random erasure and the deepest cyclic layer}
+
+Consider a uniform free cyclic stabilizer and trace out
+a bath \(C\). The retained widths are \(a,b\), with
+\(M=a+b\), and the bath has \(c=M+\delta\) sites for
+\(\delta\ge0\). The state is the normalized stabilizer
+projector with label module \(K=L\cap(V_A\oplus V_B)\).
+Conditional on its positive cyclic lengths \(v_i\), the
+generator labels have form \(p^{s-v_i}u_i\), with a
+uniform primitive isotropic frame \((u_i)\) on \(AB\)
+\citep{cyclicpure,cyclicneg}. Hence the pairings are
+the local alternating Gram entries multiplied by
+\(p^{2s-v_i-v_j}\).
+Reducing modulo \(p\) leaves just the submatrix indexed
+by lengths equal to \(s\).
+
+Put \(q=p^{-1}\), \(\Phi_n=\prod_{i=1}^n(1-q^i)\),
+and \(c_\delta=\Phi_\infty/\Phi_\delta\).
+Write \(\mu_\delta(U)=c_\delta/(|U|^\delta|\Aut U|)\)
+for the rectangular Haar cokernel law
+\citep{fulman}. Its positive lengths are
+\(\lambda_i\) and \(r_s=\#\{i:\lambda_i\ge s\}\).
+The cyclic profile is approximated in total variation
+by \(v_i=\min(s,\lambda_i)\) in the width limit,
+uniformly in depth \citep[Theorem 2]{cyclicpure}.
+When both parties grow, the Gram model is uniform
+alternating over \(R\); when \(a\) is fixed the model is
+\(F^TJ_AF\) with \(F\) an iid uniform \(2a\)-row matrix
+and \(J_A\) the receiver's symplectic matrix
+\citep{cyclicneg,fixed}.
+In particular when both parties grow the limiting native yield is
+half the rank of a uniform alternating \(r_s\times r_s\)
+matrix over \(\F_p\). In the fixed-receiver width limit
+it is half the rank of the Gram of an iid
+\(2a\times r_s\) field matrix.
+
+\begin{lemma}\label{lem:height}
+For every \(r,s\), with \(r\ge0,\ s\ge1\),
+\begin{equation}\label{eq:height}
+ \Prb_{\mu_\delta}(r_s=r)=
+ q^{r(r+\delta)s}\frac{\Phi_{\delta+2r}}{\Phi_r\Phi_{\delta+r}}
+ \Prb_{V\sim\mu_{\delta+2r}}\bigl(\lambda_{\max}(V)<s\bigr),
+\end{equation}
+where the trivial group has maximum length zero.
+\end{lemma}
+
+\begin{proof}
+Split a partition with \(r_s=r\) into the \(r\) long
+lengths \(s+u_i\) with \(u_i\ge0\) and a short partition
+\(V\) with maximal length less than \(s\).
+The positive \(u_i\)'s form a partition \(W\) of rank
+at most \(r\). The automorphism factor for lengths
+\(\lambda\) is
+\(p^{\sum_i (\lambda'_i)^2}\prod_v\Phi_{m_v}\),
+where \(\lambda'_i\) are column heights and \(m_v\)
+the length multiplicities. The first \(s\) heights
+in the split are \(r+\lambda'_i(V)\), with
+\(\lambda'_s(V)=0\); later ones are the heights of
+\(W\). The extra multiplicity of length \(s\) contributes
+\(\Phi_{r-\rank_p W}\), with \(\rank_p\) the number of
+positive cyclic factors. Therefore the mass factors as
+\[
+ c_\delta q^{r(r+\delta)s}
+ \frac{1}{|V|^{\delta+2r}|\Aut V|}
+ \frac{1}{|W|^\delta|\Aut W|\Phi_{r-\rank_p W}}.
+\]
+Summing over \(W\) gives
+\(\Phi_\delta/(\Phi_r\Phi_{r+\delta})\).
+This is the normalization of the finite
+\(r\times(r+\delta)\) Haar cokernel distribution
+\citep[Eq.~(3)]{fulman}. It can also be obtained
+by multiplying the successive rectangular nullity
+transitions, whose ratio of finite products telescopes.
+Summing over short \(V\) gives its probability under
+\(\mu_{\delta+2r}\) divided by \(c_{\delta+2r}\).
+These factors give \eqref{eq:height}.
+\end{proof}
+
+\begin{theorem}\label{thm:rare}
+Fix \(j\ge1\), put \(t=2j\), and denote by \(Y_{a,b,s}\)
+the optimal native yield after random erasure.
+For two growing retained parties,
+\begin{equation}\label{eq:main}
+ \Prb(Y_{a,b,s}\ge j)
+ = q^{t(t+\delta)s}
+ \left[
+ \frac{\Phi_{\delta+2t}}
+      {\Phi_{\delta+t}\prod_{i=1}^j(1-q^{2i})}
+ + O_{p,\delta,j}\bigl(q^{(\delta+2t+1)s}+q^{2a}+q^{2b}\bigr)
+ \right].
+\end{equation}
+For fixed \(a\ge j\), multiply the leading coefficient
+by \(\prod_{i=0}^{j-1}(1-q^{2(a-i)})\) and replace the
+width errors by \(O_{p,\delta,j,a}(q^{2b})\).
+For \(a<j\) the yield event is impossible.
+\end{theorem}
+
+\begin{proof}
+In the width model, \(r_s<t\) cannot yield \(j\) pairs.
+At \(r_s=t\), the uniform alternating form is
+nonsingular with probability \(\prod_{i=1}^j(1-q^{2i-1})\).
+Indeed divide the orbit size
+\(|\GL(2j,\F_p)|/|\Sp(2j,\F_p)|\) by
+the number of alternating matrices. The symplectic
+group count follows by choosing successive ordered
+symplectic pairs in their complements.
+For a fixed receiver, the same probability is
+multiplied by \(\prod_{i=0}^{j-1}(1-q^{2(a-i)})\).
+To see this, for each nonsingular prescribed Gram
+choose its sequence of symplectic pairs in the receiver.
+Relative to the unconstrained affine pairing count,
+each step costs \(1-q^{2(a-i)}\); the two columns have
+\(p^{2(a-i)}-1\) and \(p^{2(a-i)-1}\) choices before
+the next complement. The product is zero if \(a<j\).
+Combining with \eqref{eq:height} at \(t\) gives the
+leading coefficients. The missing short probability
+under \(\mu_{\delta+2t}\) is \(O_{p,\delta,j}(q^{(\delta+2t+1)s})\)
+by its total-valuation tail \citep[Theorem 2.4]{fulman}.
+The terms \(r_s>t\) are bounded by summing
+\eqref{eq:height} and have the same relative order.
+
+We show that the finite-width errors hold on the rare
+scale. Let \(r\) denote the total number of positive
+cyclic lengths. The clipped cyclic profile density
+relative to the Haar profile is
+\(C P_M/P_{M-r}\) for \(r\le M\) and zero otherwise,
+where \(P_u=\prod_{i=1}^u(1-q^{2i})\) and
+\(C-1=O_p(q^{M+c})\) \citep{cyclicpure}.
+It is bounded by a constant and differs from one by
+at most \(C_pq^{2M}p^{2r}\).
+Given the profile, the total variation error in the
+Gram law is at most \(C_p p^{2r}(q^{2a}+q^{2b})\)
+for two wide parties \citep[Lemma 1]{cyclicneg}.
+For a fixed receiver it is
+\(C_p p^{2r}q^{2b}\) \citep{fixed}.
+These bounds follow by counting primitive projected
+frames and their prescribed Gram lifts, with the
+nonprimitive projection probability bounded by a
+union over field frame combinations.
+
+Both actual and model events vanish for \(r_s<t\).
+In the split used for \eqref{eq:height}, the total
+rank is \(r=r_s+\rank_p V\).
+The \(\mu_\gamma\) rank has a bounded \(p^{2\rank_p V}\)
+moment uniformly for \(\gamma\ge0\), by the residue
+nullity mass bound \(C_pq^{u(u+\gamma)}\) at rank \(u\).
+Thus
+\[
+ \Ex_{\mu_\delta}[p^{2r}\mathbf 1_{r_s\ge t}]
+ \le C_p\sum_{\ell=t}^\infty
+             p^{2\ell} q^{\ell(\ell+\delta)s}
+ \le C_{p,\delta,j}q^{t(t+\delta)s}.
+\]
+Averaging the profile and Gram errors over this
+event proves the relative finite-width bounds,
+and completes the proof.
+\end{proof}
+
+For a finite example take \(p=2,s=2,a=b=1,c=2\).
+The first field deficiency is two with probability \(5/51\)
+by the bipartite stabilizer count \citep{cyclicpure}.
+The subsequent \(2\times2\) binary residual matrix
+must be zero, with probability \(1/16\), for both
+surviving lengths to reach two.
+Among the \(90\) ordered isotropic two-frames in the
+four-dimensional residue space, \(36\) have nonzero
+local pairing, since each of the two projected symplectic
+bases has six choices. A nonzero local pairing yields
+one native ququart Bell pair. Thus the probability
+of native yield one is \((5/51)(1/16)(2/5)=1/408\).
+
+For a binary bath at \(\delta=0\) and \(j=1\),
+\eqref{eq:main} gives \((35/32)2^{-4s}\) as the
+leading native-pair probability. With one fixed
+receiver site its coefficient is \(105/128\).
+By comparison, the one-site-receiver probability
+of nonzero logarithmic negativity is asymptotic
+to \((21/124)2^{-s}\) \citep{fixed}. Output fidelity
+to a native target or the residue commutator thus
+tests a different operational quantity from
+partial-transpose negativity.
+The companion tests check exact Weyl updates,
+finite frame and matrix counts, and rational
+enclosures of the arithmetic predictions. All
+examples and probabilities are from the ideal model.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
