@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Joint Norm and Entanglement Laws for Stabilizer Repeater Chains}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\mathrm{TV}}
+\title{Joint Norm and Entanglement Laws for Stabilizer Repeater Chains}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compute the joint distribution of contraction norm and
+endpoint EPR rank for a line of uniformly sampled stabilizer
+tensors. The finite law has an explicit probability-generating
+transform for heterogeneous link widths. In the critical
+length regime the logarithm of the positive norm has a
+mixed Poisson law driven by the occupation times of the
+limiting rank process. The joint approximation in total
+variation has error of order \(q^{-B}\) for minimum link
+width \(B\) and bounded positive exposure. We quantify how
+large norms favor low endpoint rank, show that all integer
+norm moments and the rank marginal still leave the joint law
+undetermined, and give a long-exposure normal limit for the
+norm exponent among nonzero contractions.
+\end{abstract}
+
+\section{Setting and the exact local mark law}
+
+Uniform stabilizer tensors conditioned on nonzero contraction
+form a standard random tensor ensemble \cite{hayden,nezami}.
+Forced and Born-sampled trajectories have also been compared
+in monitored quantum dynamics \cite{li,nambi}.
+For a line of ideal EPR bundles, the Born endpoint rank and
+its critical survival laws were obtained in \cite{born}.
+The forced endpoint law and all integer norm moments were
+computed in \cite{forced}. We study the full joint law of
+the norm and rank, at finite width and in the critical regime.
+
+Fix a prime \(q\). A link of width \(b\) carries \(b\)
+copies of \(q^{-1/2}\sum_{x\in\mathbb F_q}|x,x\rangle\).
+For widths \(\mathbf b=(b_1,\ldots,b_L)\) the helper at
+node \(i\) acts on \(n_i=b_i+b_{i+1}\) qudits. In the
+uniform-ket ensemble, denoted by \(\Prob_F\), each helper
+provides a normalized uniform stabilizer bra on its
+incident halves. Let \(v\) be the resulting vector at
+the two endpoints, and set
+\[
+ Z=q^{\sum_{i=1}^{L-1}n_i}\|v\|^2.
+\]
+When \(v\ne0\) the normalized endpoint is a stabilizer state,
+with EPR rank \(Y\). When \(v=0\) we use the outcome
+\((Z,Y)=(0,\dagger)\). In the Born ensemble,
+denoted by \(\Prob_B\), the same uniform stabilizer bases
+are sampled and each outcome is recorded according to its
+Born probability. Under \(\Prob_B\) the rank after a
+step is the inherited number of EPR pairs, and \(H\) is
+the exponent satisfying \(Z=q^H\) on the recorded path.
+
+For a step with incoming rank \(j\), previous physical
+width \(a\), and new width \(b\), the helper has
+\(a-j\) local pure factors and \(j+b\) active qudits.
+Its basis is a uniform Lagrangian \(W\). If \(R\) is
+the fixed local stabilizer subspace, let
+\(H_i=\dim(W\cap R)\). A compatible character has
+Born probability \(q^{-(a+b)+H_i}\).
+This follows by expanding its projector in Pauli labels:
+only the intersection with the local stabilizers survives
+the trace against the helper marginal. The other
+characters have zero probability. The Lagrangian
+on the active helper is the image of \(W\cap R^\perp\)
+in \(R^\perp/R\). It is uniform independently of \(H_i\)
+by symplectic covariance on the quotient.
+Its rank distribution is the known bipartite pure
+stabilizer law \cite{dahlsten,helper}
+\[
+ K(j,b;k)=
+ \frac{\mathcal I(j,j-k)\mathcal I(b,b-k)\mathcal S(k)}
+      {\mathcal L(j+b)}
+ \quad(0\le k\le\min(j,b)),
+\]
+where \(\mathcal I(n,s)=\prod_{u=0}^{s-1}
+(q^{2(n-u)}-1)/(q^{s-u}-1)\) counts isotropic subspaces,
+\(\mathcal L(n)=\prod_{u=1}^n(q^u+1)\) counts
+Lagrangians, and
+\(\mathcal S(n)=q^{n^2}\prod_{u=1}^n(q^{2u}-1)\) is the
+symplectic group order. In the formula one chooses the
+two local stabilizers and then an anti-isometry of their
+symplectic quotients.
+
+The count of Lagrangians by dimension of intersection
+with an isotropic subspace gives \cite{helper,forced}
+\begin{equation}\label{eq:step}
+ \E_B[z^{H_i}\mid j,a,b]
+  =\prod_{u=j+b+1}^{a+b}\frac{1+zq^{-u}}{1+q^{-u}} .
+\end{equation}
+For example, to count intersection dimension \(h\) with
+an \(s\)-space in dimension \(2(m+s)\), choose its
+\(h\)-space in \({s\brack h}_q\) ways and reduce.
+The active Lagrangian has \(\mathcal L(m)\) choices,
+its graph lift \(q^{(s-h)m}\) choices, and the remaining
+symmetric graph \(q^{(s-h)(s-h+1)/2}\) choices.
+Dividing by \(\mathcal L(m+s)\) and the finite
+Gaussian coefficient identity give \eqref{eq:step} with
+\(s=a-j,m=j+b\).
+In particular the mark \(H_i\) is conditionally independent
+of the outgoing rank given the incoming rank and widths.
+
+Multiply the relative contraction probabilities through
+the line. On a nonzero tuple \(H=\sum_i H_i\) and \(Z=q^H\).
+The Born probability of a basis and character tuple is
+\(Z\) times its probability under uniform-ket sampling.
+Consequently, for \(h,k\ge0\),
+\begin{align}
+ \Prob_F(Z=q^h,Y=k)&=q^{-h}\Prob_B(H=h,Y=k), \label{eq:change}\\
+ \Prob_F(Z=0)&=1-\E_B q^{-H}. \label{eq:fail}
+\end{align}
+Thus computing the joint Born mark law determines the
+entire forced law, including the zero atom.
+
+\section{A finite generating transform and its limit}
+
+For a complex mark parameter \(|z|<q\), define
+\[
+ \Pi_z(n)=\prod_{i=1}^n(1+zq^{-i}),\quad
+ \phi_q(n)=\prod_{i=1}^n(1-q^{-i}),\quad
+ D_z(n)=\Pi_z(n)/\Pi_1(n),\quad d_z=D_z(\infty).
+\]
+Infinite products are defined by their convergent limits.
+For \(j\ge r\) set
+\[
+ f_r(z,j)=\frac{d_z K(r,j;r)}{D_z(r+j)},
+ \qquad f_r(z,j)=0\quad(j<r),
+ \qquad
+ A_{\mathbf b}(z)=\prod_{i=1}^{L-1}D_z(b_i+b_{i+1})/d_z.
+\]
+The values of \(f_r(z,j)\) tend to one as \(j\to\infty\).
+
+Let \(R(t)\) be the pure-death rank process started
+from infinity, with rate
+\(\lambda_j=(q^j-q^{-j})/(q-1)\) for \(j\ge1\) and
+absorbing state zero. Its independent exponential holds
+have summable means, so it is finite at every \(t>0\)
+\cite{born}. Put
+\[
+ c_j=q^{-j}/(q-1),\qquad
+ \Lambda_t=\int_0^t c_{R(s)}\,ds,\qquad
+ \nu_j(z)=\frac{q^j-zq^{-j}}{q-1}.
+\]
+The integral is bounded by \(t/(q-1)\) and is positive
+almost surely for \(t>0\). The exponent \(H(t)\) of
+the limiting Born norm, conditional on the rank path,
+is Poisson with mean \(\Lambda_t\).
+
+\begin{theorem}\label{thm:pgf}
+For \(r\ge k\ge0\) and \(h=r-k\), put
+\begin{equation}\label{eq:coeff}
+ C_{r,k}(z)=
+ \frac{(-1)^h q^{-h(h-1)/2}\Pi_1(\infty)}
+      {\phi_q(h)\phi_{q^2}(k)}
+ \prod_{\substack{l\ge k\\ l\ne r}}(1+z q^{-l-r})^{-1}.
+\end{equation}
+The finite and limiting joint generating functions for
+rank \(k\) are
+\begin{align}
+ G_{\mathbf b,k}(z)
+  &=\E_B[\mathbf 1_{\{Y=k\}}z^H]
+    = A_{\mathbf b}(z)\sum_{r=k}^{B} C_{r,k}(z)\prod_i f_r(z,b_i),
+       \label{eq:finite}\\
+ G_k(z,t)
+  &=\E[\mathbf1_{\{R(t)=k\}}e^{(z-1)\Lambda_t}]
+    =\sum_{r\ge k} C_{r,k}(z)e^{-\nu_r(z)t}, \label{eq:limit}
+\end{align}
+where \(B=\min_i b_i\). The series converges absolutely
+and locally uniformly on \(|z|<q\) and compact time intervals.
+The limiting forced mass at \((q^m,k)\) is
+\begin{equation}\label{eq:joint}
+ \E\left[\mathbf1_{\{R(t)=k\}} e^{-\Lambda_t}
+                          \frac{(\Lambda_t/q)^m}{m!}\right].
+\end{equation}
+The zero atom is \(1-\E e^{-(1-1/q)\Lambda_t}\).
+\end{theorem}
+
+\begin{proof}
+The direct transform is
+\begin{equation}\label{eq:product}
+ \E_B[z^H f_r(z,Y)]=A_{\mathbf b}(z)\prod_i f_r(z,b_i).
+\end{equation}
+To verify it, give a nonzero ket tuple the weight
+\((qz)^H\) relative to uniform ket sampling. By
+\eqref{eq:change} this is the Born measure with
+mark weight \(z^H\). The per-node factor from
+\eqref{eq:step} is \(D_z(n_i)/D_z(j+b)\), with
+\(j,b\) the active arm sizes. With a partially contracted
+segment on either side, the denominator uses the sum
+of the two active ranks. Strip the physical factor
+\(D_z(n_i)/d_z\) to obtain the symmetric kernel
+\(d_z K(j,b;k)/D_z(j+b)\).
+This composition is associative because disjoint vertex
+contractions commute, and their product of relative norms
+and total \(H\) are properties of the same final vector.
+The physical factors are also the same in both orders.
+In composing widths \(r,a,b\), ending at rank \(r\)
+requires retaining it in both steps if \(r,a\) are
+collapsed first. This gives the product \(f_r(z,a)f_r(z,b)\).
+Collapsing \(a,b\) first gives the same product as the
+expectation of \(f_r\) in the stripped kernel. This proves
+\eqref{eq:product}. All denominators used are nonzero on
+the stated disk.
+
+Next start the continuous rank process at a finite \(M\).
+Conditional Poisson marking at rate \(c_j\) contributes
+the potential \((z-1)c_j\) to its rank-\(j\) holding state.
+Equivalently, while it holds at \(j\), the weighted
+diagonal rate is \(-\nu_j(z)\); the downward off-diagonal
+rate remains \(\lambda_j\). This is the finite-state
+Feynman--Kac construction \cite{fitz}.
+The Laplace transform in time of the rank-\(k\)
+weighted occupancy, for \(k\le M\), is
+\(\prod_{l=k+1}^M\lambda_l/\prod_{l=k}^M(s+\nu_l(z))\).
+This follows by convolution of the weighted holds and
+their departure densities. At distinct rates its residue
+multiplying \(e^{-\nu_r(z)t}\) is
+\[
+ \frac{\prod_{l=k+1}^M\lambda_l}
+      {\prod_{l=k,\,l\ne r}^{M}(\nu_l(z)-\nu_r(z))}.
+\]
+The rates are distinct on \(|z|<q\), since
+\(\nu_l-\nu_r=(q^l-q^r)(1+zq^{-l-r})/(q-1)\) and
+\(l+r\ge1\) for distinct nonnegative indices.
+Extracting the powers of \(q\) gives
+\((-1)^h q^{-h(h-1)/2}\). The negative-index minus factors
+give \(\phi_q(h)\); the positive-index minus factors
+in the denominator converge to \(\phi_q(\infty)\).
+The numerator product of \(1-q^{-2l}\) tends to
+\(\phi_{q^2}(\infty)/\phi_{q^2}(k)\).
+Their ratio is \(\Pi_1(\infty)/\phi_{q^2}(k)\), giving
+\eqref{eq:coeff}.
+
+More directly, for each \(r\le M\) the ratio of its finite
+residue to its limiting residue equals
+\[
+ \prod_{l>M}\frac{\nu_l(z)-\nu_r(z)}{\lambda_l}
+ = f_r(z,M).
+\]
+To see this, use the same factorization of differences:
+the minus factors give \(\phi_q(\infty)/\phi_q(M-r)\),
+the numerator normalization gives
+\(\phi_{q^2}(M)/\phi_{q^2}(\infty)\), and the plus factors
+give \(\Pi_z(\infty)/\Pi_z(M+r)\).
+These simplify to the displayed \(f_r(z,M)\).
+On a closed disk of radius \(\rho<q\) the residues
+are bounded in modulus by
+\(C_{q,\rho}q^{-h(h-1)/2}\): the minus denominator
+products are bounded below by \(\phi_q(\infty)^2\),
+and the plus denominator product is bounded below by
+\(\prod_{i\ge1}(1-\rho q^{-i})>0\).
+The powers from the exponential terms are uniformly
+bounded on compact time sets. The coupled finite-start
+rank paths converge to the entrance process at fixed
+positive time and at almost every earlier time.
+Boundedness of \(c_j\) gives convergence of the integrals
+by dominated convergence. This proves the limiting series
+with its residues. At time zero the finite occupancy is
+\(\mathbf1_{\{M=k\}}\). Using the finite-to-infinite
+residue ratio gives the expansion of that indicator in
+the \(f_r(z,M)\). Apply \eqref{eq:product} to obtain
+the finite generating function. Finally thinning the
+Born masses by \(q^{-m}\) gives \eqref{eq:joint}
+and the zero atom.
+\end{proof}
+
+For exact finite arithmetic, all infinite products
+cancel in \eqref{eq:finite}. Replace \(f_r(z,j)\) by
+\(f_r(z,j)/d_z\), \(A_{\mathbf b}(z)\) by the product of
+the \(D_z(n_i)\), and \(C_{r,k}(z)\) by \(d_zC_{r,k}(z)\).
+The latter is
+\[
+ \frac{(-1)^h q^{-h(h-1)/2}\Pi_z(k+r-1)(1+zq^{-2r})}
+      {\phi_q(h)\phi_{q^2}(k)}
+ \quad (k+r\ge1),
+\]
+and is one when \(k=r=0\).
+
+\section{A uniform error for the joint law}
+
+\begin{theorem}\label{thm:tv}
+Fix \(0<\varepsilon\le T<\infty\), and put
+\(t_{\mathbf b}=\sum_i q^{-b_i}\). For
+\(\varepsilon\le t_{\mathbf b}\le T\), the total variation
+distance between the finite Born law of \((H,Y)\) and
+the limiting marked process at time \(t_{\mathbf b}\)
+is at most \(C_{q,\varepsilon,T}q^{-B}\).
+The same order holds for the corresponding forced joint
+law of \((Z,Y)\), with the zero atom included, and
+for that law conditional on \(Z>0\).
+\end{theorem}
+
+\begin{proof}
+Fix \(1<\rho<q\) and use \(|z|\le\rho\).
+For \(r\le B\) the transform from the finite formula can
+be written
+\[
+ f_r(z,b)=K(r,b;r)
+    \prod_{i>b+r}\frac{1+zq^{-i}}{1+q^{-i}}.
+\]
+In \(K(r,b;r)\) the numerator factors are
+\(1-q^{u-b}\) for \(u=0,\ldots,r-1\) and the denominator
+factors are \(1+q^{-b-u}\) for \(u=1,\ldots,r\)
+\cite{born}. Expanding logarithms gives uniformly
+\[
+ -\log f_r(z,b)=\nu_r(z)q^{-b}
+                         +O_{q,\rho}(q^{2r-2b}).
+\]
+Indeed the first-order coefficient from \(K\)
+is \((q^r-q^{-r})/(q-1)\) and the tail modifies it
+by \((1-z)q^{-r}/(q-1)\).
+Each logarithmic remainder is bounded by a constant times
+the squared argument on the stated disk.
+Summing the geometric series of those squares gives
+the displayed error. Use logarithms defined by their
+series for the individual factors.
+
+For \(r\ge1\) the real part of this negative log is
+at least \(c q^{r-b}\) for a constant \(c>0\) depending
+only on \(q,\rho\). In fact the minus factors alone
+contribute \(q^{-b}(q^r-1)/(q-1)\).
+The real part of the tail log is at most
+\((\rho-1)q^{-b-r}/(q-1)\), since
+\(\log(1+\rho u)-\log(1+u)\le(\rho-1)u\).
+As \(q^r\ge q\) their difference is at least
+\(q^{r-b}(1-1/q)^2/(q-1)\).
+Also \(\operatorname{Re}\nu_r(z)\ge c q^r\) for
+\(r\ge1\), reducing \(c\) if needed.
+For \(r=0\) the corresponding exponentials are bounded
+by a constant on \(0\le t_{\mathbf b}\le T\).
+
+Put \(t=t_{\mathbf b}\). The sum of log errors is
+\(O_{q,\rho}(q^{2r-B}t)\). By integrating the derivative
+of the exponential along the line between the two
+exponents, for \(1\le r\le B\) the product error is
+\(O_{q,\rho}(q^{2r-B} t e^{-c q^r t})\).
+This is at most \(C_{q,\rho}q^{r-B}e^{-c q^r t/2}\).
+For \(r>B\) the product vanishes and the same
+bound holds after increasing the constant.
+The \(r=0\) error is \(O_{q,\rho,T}(q^{-B})\).
+Moreover
+\(\log A_{\mathbf b}(z)=O_{q,\rho}
+(\sum_i q^{-b_i-b_{i+1}})=O_{q,\rho}(q^{-B}t)\).
+Hence the physical factor contributes another
+\(O(q^{-B})\) error, with the same real-part damping
+for \(r\ge1\).
+
+The bound on the residues in Theorem~\ref{thm:pgf}
+is summable over \(k\le r\) uniformly in \(r\).
+Since \(t\ge\varepsilon\), summing the error bounds
+gives
+\[
+ \sum_{k\ge0}\sup_{|z|=\rho}
+    |G_{\mathbf b,k}(z)-G_k(z,t)|
+                 \le C_{q,\rho,\varepsilon,T}q^{-B}.
+\]
+Cauchy's coefficient estimate and
+\(\sum_{h\ge0}\rho^{-h}<\infty\) yield the claimed
+total variation bound. Equations~\eqref{eq:change}
+and \eqref{eq:fail} are a stochastic thinning map
+from the Born law to the forced law, so total
+variation cannot increase. In the limit the mass of
+\(Z>0\) is at least \(e^{-T/q}\) because
+\(\Lambda_t\le T/(q-1)\). Normalizing on \(Z>0\)
+therefore preserves the order of the error.
+\end{proof}
+
+\begin{proposition}\label{prop:stopping}
+In the limiting Born marked process, let \(T_k\) be the
+first time the rank reaches \(k\). The number of marks
+by that time has the law
+\[
+ \Prob(H(T_k)=h)
+ =\frac{\phi_{q^2}(\infty)}{\phi_{q^2}(k)}
+     \frac{q^{-2(k+1)h}}{\phi_{q^2}(h)},
+ \qquad h=0,1,\ldots.
+\]
+\end{proposition}
+
+\begin{proof}
+At each visited rank \(j>k\), a Poisson count with
+rate \(c_j\) over an independent exponential holding
+time of rate \(\lambda_j\) has geometric mass
+\((1-q^{-2j})q^{-2jm}\) at count \(m\). This follows
+by integrating the Poisson mass against the exponential
+density. The per-rank counts are independent, and
+their means are summable. Their sum has generating
+product
+\(\prod_{j>k}(1-q^{-2j})/(1-zq^{-2j})\).
+For \(Q=q^{-2}\), the reciprocal product
+\(F(x)=\prod_{u\ge0}(1-xQ^u)^{-1}\) satisfies
+\(F(Qx)=(1-x)F(x)\). The coefficient recurrence gives
+\([x^h]F(x)=1/\phi_{q^2}(h)\). Use
+\(x=zq^{-2(k+1)}\) to obtain the mass.
+\end{proof}
+
+\section{Norm selection and identifiability}
+
+\begin{proposition}\label{prop:tail}
+At fixed positive exposure \(t\), for each \(k\ge0\)
+in the limiting uniform-ket ensemble,
+\[
+ \lim_{m\to\infty}
+    \big(m!\,\Prob_F(Z=q^m,Y\ge k)\big)^{1/m}
+       =\frac{tq^{-k}}{q(q-1)}.
+\]
+Consequently
+\(\lim_{m\to\infty}\Prob_F(Y\ge k\mid Z=q^m)^{1/m}=q^{-k}\).
+\end{proposition}
+
+\begin{proof}
+On \(R(t)\ge k\), monotonicity of the path gives
+\(\Lambda_t\le t q^{-k}/(q-1)\).
+The upper endpoint is the essential supremum on this
+event. Indeed the process can reach \(k\) by any fixed
+\(\delta>0\) with positive probability: choose a sufficiently
+small high-rank tail of its summable holding times,
+then require the remaining finite independent times
+to be small. A positive-probability hold until \(t\)
+at \(k\) then gives
+\(\Lambda_t\ge(t-\delta)q^{-k}/(q-1)\).
+For \(k=0\) the hold is infinite. The \(m\)-th
+root of the integral in \eqref{eq:joint}, after
+multiplication by \(m!\) and summation over ranks
+at least \(k\), converges to the essential supremum of
+\(\Lambda_t/q\). The weight \(e^{-\Lambda_t}\) is bounded
+away from zero at fixed \(t\). Taking the quotient with
+the same result at \(k=0\) proves the conditional limit.
+\end{proof}
+
+\begin{proposition}\label{prop:indeterminate}
+At every \(t>0\), the limiting joint norm law of
+\((Z,Y)\) in the forced ensemble is moment-indeterminate
+even with the rank marginal and the zero atom fixed.
+There are distinct laws on the same support that preserve
+\(\E[Z^p\mathbf1_{\{Y=k\}}]\) for every nonnegative
+integer \(p\) and each endpoint rank \(k\).
+\end{proposition}
+
+\begin{proof}
+Fix a rank \(k\) of positive mass. The mixed Poisson
+formula implies that the masses \(a_m\) at \((q^m,k)\)
+are bounded below by \(c d^m/m!\) with \(c,d>0\).
+Indeed \(\Lambda_t\) is positive there, and we can
+restrict to an event of positive probability on which
+it is at least a fixed positive number.
+The classical log-Poisson Stieltjes construction
+\cite{ostrovska} uses the entire Euler product
+\[
+ \prod_{i=0}^\infty(1-z q^{-i})
+   = \sum_{m\ge0}d_m z^m,\qquad
+ d_m=\frac{(-1)^m q^{-m(m-1)/2}}{\phi_q(m)}.
+\]
+The coefficient formula follows by comparing
+coefficients in \(F(z)=(1-z)F(z/q)\).
+Since \(F(q^p)=0\) for integer \(p\ge0\), each
+\(\sum_m d_m q^{pm}\) vanishes, with absolute convergence.
+The ratio \(|d_m|/a_m\) is bounded, because the quadratic
+decay in \(m\) outpaces the reciprocal factorial lower
+bound. For sufficiently small \(\eta>0\),
+replacing the \(a_m\) by \(a_m+\eta d_m\) or
+\(a_m-\eta d_m\) gives two positive laws with
+identical integer moments at this rank.
+Normalization at this rank uses \(F(1)=0\).
+All other ranks and the zero atom stay fixed.
+\end{proof}
+
+A finite version of the norm selection direction holds
+for Born records. At each step \(K(j,b;\cdot)\) is
+stochastically increasing in \(j\). This follows by
+projecting additional qudits on the current left arm,
+which preserves uniformity on the reduced system and
+cannot increase its Schmidt rank \cite{forced}.
+Couple rank transitions by independent inverse-CDF
+uniforms, so that the final rank is increasing in
+all those uniforms. Realize \eqref{eq:step} by independent
+Bernoulli variables indexed by \(u\), with probabilities
+\((1+q^u)^{-1}\). As the incoming \(j\) increases, the
+available index interval shrinks. For fixed mark coins
+the total \(H\) is therefore decreasing in the same
+rank uniforms. The product association inequality
+\cite{harris} for opposite monotonicities and then
+averaging over mark coins give
+\[
+ \Prob_B(Y\ge k,H\ge h)
+ \le \Prob_B(Y\ge k)\Prob_B(H\ge h).
+\]
+The limiting Born joint law inherits these inequalities.
+
+\section{Norm fluctuations at long exposure}
+
+\begin{proposition}\label{prop:long}
+In the limiting forced ensemble conditional on \(Z>0\),
+let \(H_t=\log_q Z\). As \(t\to\infty\),
+\[
+ \frac{H_t-t/[q(q-1)]}{\sqrt{t/[q(q-1)]}}
+       \ \Rightarrow\ \mathcal N(0,1).
+\]
+The probability-generating function has the more precise
+asymptotic, locally uniformly for \(z\) near one,
+\[
+ \E_F[z^{H_t}\mid Z>0]\,
+ e^{-(z-1)t/[q(q-1)]}
+ \ \longrightarrow\
+ \prod_{j=1}^\infty
+       \frac{q^j+q^{-1}}{q^j+z/q}.
+\]
+\end{proposition}
+
+\begin{proof}
+Write \(A_t=t/(q-1)-\Lambda_t\). It increases to a
+finite random variable \(A\) because the rank reaches
+zero in finite expected time. More explicitly
+\[
+ A=\sum_{j\ge1}(c_0-c_j)E_j,
+ \qquad E_j\sim\operatorname{Exp}(\lambda_j)
+ \ \text{independent}.
+\]
+Since \((c_0-c_j)/\lambda_j=1/(q^j+1)\), the
+summands are independent exponentials with rates
+\(q^j+1\). Their moment-generating product is
+\(\E e^{sA}=\prod_{j\ge1}(q^j+1)/(q^j+1-s)\) for
+\(\operatorname{Re}s<q+1\).
+By \eqref{eq:joint}, the left side of the generating
+function limit is
+\[
+ \frac{\E e^{(1-z/q)A_t}}{\E e^{(1-1/q)A_t}} .
+\]
+Dominated convergence is locally uniform near one,
+using the finite exponential moments of \(A\).
+Insert the product for \(A\) to get the ratio.
+To obtain the normal limit, take \(z=\exp(iu/\sqrt{t/[q(q-1)]})\).
+The displayed ratio tends to one, and the centered
+Poisson characteristic factor tends to \(e^{-u^2/2}\).
+\end{proof}
+
+\section{Worked distributions}
+
+For binary widths \(1,2,1\) and \(1,1,2\), the nonzero
+rank distributions agree after conditioning \cite{forced}.
+The norm atoms retain information about which widths
+are adjacent. Exact amplitude enumeration gives the
+following unconditional probabilities.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Outcome & Widths \(1,2,1\) & Widths \(1,1,2\)\\
+\midrule
+\(Z=0\) & \(47/540\) & \(1/30\)\\
+\(Z=1,\ Y=0\) & \(16/27\) & \(2/3\)\\
+\(Z=1,\ Y=1\) & \(32/135\) & \(4/15\)\\
+\(Z=2,\ Y=0\) & \(1/15\) & \(1/30\)\\
+\(Z=2,\ Y=1\) & \(2/135\) & \(0\)\\
+\(Z=4,\ Y=0\) & \(1/540\) & \(0\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+At binary critical exposure one, the limiting masses
+of \(Z=1\) and \(Z=2\) are \(0.665875\) and
+\(0.131173\), respectively, rounded to six decimals.
+The joint mass of \(Z=1\) and positive EPR rank
+is \(0.376187\). These values can be recovered by
+the constant and linear terms of \(G_k(z,t)\) and the
+factor \(q^{-m}\) in \eqref{eq:change}.
+In the binary Born process, the probability of zero
+marks before the last EPR pair is lost is
+\(\phi_4(\infty)\simeq0.688538\) by
+Proposition~\ref{prop:stopping}.
+
+The local checks use Gaussian or Eisenstein integer
+amplitudes for small contractions and independent
+coefficient calculations for the generating laws.
+In an ideal sampled-basis experiment one can record
+the dimension of the helper-local intersection at
+each step and read endpoint EPR rank from the
+conditional stabilizer table. Reweighting each
+record by \(q^{-H}\) implements \eqref{eq:change}.
+The reported values are modeled probabilities.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
