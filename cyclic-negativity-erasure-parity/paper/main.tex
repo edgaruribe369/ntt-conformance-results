@@ -1,0 +1,542 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Parity Laws for Negativity below Half-System Erasure}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Alt}{Alt}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\TV}{d_{\mathrm{TV}}}
+\title{Parity Laws for Negativity below Half-System Erasure}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Erase a register of a uniform free cyclic Clifford stabilizer with
+local dimension \(p^s\), leaving two registers whose combined
+width exceeds the erased width by a fixed \(\Delta>0\).
+After centering the base-\(p\) logarithmic negativity at
+\(\lfloor\Delta/2\rfloor s\), we obtain explicit limiting laws.
+When \(\Delta\) is even, the correction is the negative valuation
+of a Haar alternating Pfaffian. When it is odd, a single free
+radical direction adds an independent geometric contribution
+from a rectangular \(p\)-adic cokernel. We prove finite-width
+and finite-depth error bounds that allow both limits to be
+taken jointly. We also compute the law when one party has
+fixed width and the surplus saturates its local symplectic
+space, and derive the rare probability of positive partial
+transpose in the two-wide model. Exact binary examples illustrate
+both types of limit.
+\end{abstract}
+
+\section{Setting and main results}
+
+Let the two retained registers \(A,B\) have \(a,b\ge1\) sites,
+let \(M=a+b\), and let the erased register \(C\) have
+\(c=M-\Delta\ge1\) sites. The integer \(\Delta>0\) is fixed.
+Each site is a cyclic \(p^s\)-level qudit, with Weyl labels
+over \(R=\Z/p^s\Z\), and we put \(q=p^{-1}\).
+A pure input is sampled uniformly from the cyclic Clifford
+orbit of a product stabilizer. Its label module is a
+uniform free Lagrangian, an isotropic direct summand of
+maximal rank. If \(\rho_{AB}\) is the state after tracing out
+\(C\), we use
+\[
+ E_{a,b,s}=\log_p\|\rho_{AB}^{T_A}\|_1 .
+\]
+For each positive integer \(j\), \(G_j\) denotes a
+nonnegative geometric random variable with
+\(\Prb(G_j\ge h)=q^{jh}\) for integers \(h\ge0\).
+Every geometric variable in each displayed sum or difference
+below is taken independently.
+
+The cyclic Weyl formalism and deterministic stabilizer
+negativity are established \citep{hostens,sang,cyclicneg}.
+Arbitrary cyclic dimensions also admit deterministic
+local-unitary decompositions \citep{wong}.
+Prime-field random tripartite stabilizers already have a
+half-system boundary law in terms of alternating nullity
+\citep{tripartite}; recent qubit work also relates negativity
+to Bell-pair content \citep{jin}. Haar \(p\)-adic alternating
+and rectangular cokernels are classical arithmetic models
+\citep{igusa,bklpr,fulman}. Our result identifies the
+correction to the below-half cyclic negativity from these
+ingredients. In particular it isolates the odd free radical
+as a source of an independent positive correction and gives
+bounds that hold jointly as the widths and cyclic depth grow.
+
+\begin{theorem}\label{thm:parity}
+Put \(k=\lfloor\Delta/2\rfloor\). At fixed \(p,\Delta\),
+the following approximations hold in total variation:
+\[
+ E_{a,b,s}-ks \quad \longrightarrow \quad
+ \begin{cases}
+   -\displaystyle\sum_{j=1}^{k}G_{2j-1},&\Delta=2k,\\[4pt]
+   G_{\Delta+1}-\displaystyle\sum_{j=1}^{k}G_{2j+1},
+        &\Delta=2k+1.
+ \end{cases}
+\]
+More precisely, the distance to the stated law is
+\begin{equation}\label{eq:mainerror}
+ O_{p,\Delta}\bigl(q^{2a}+q^{2b}+q^{\eta_\Delta s}\bigr),
+ \qquad
+ \eta_\Delta=
+ \begin{cases}
+  1,&\Delta\ \text{even},\\
+  2,&\Delta=1,\\
+  3,&\Delta\ge3\ \text{odd}.
+ \end{cases}
+\end{equation}
+\end{theorem}
+
+There is also a distinct limit when one party is small.
+The other party can be arbitrarily wide, but the smaller
+party then has only \(2a\) symplectic coordinates.
+
+\begin{theorem}\label{thm:one}
+Keep \(a\) fixed. For \(\Delta\ge2a\),
+\begin{equation}\label{eq:saturation}
+ E_{a,b,s}-as\quad\longrightarrow\quad
+ -\sum_{j=\Delta-2a+1}^{\Delta}G_j,
+\end{equation}
+with total variation error
+\(O_{p,\Delta,a}(q^{2b}+q^{(\Delta-2a+1)s})\).
+For even \(\Delta=2k\le2a\), the distance between
+\(E_{a,b,s}-ks\) and the law of
+\begin{equation}\label{eq:oneshort}
+ -\sum_{j=1}^{k}G_{2j-1}
+ -\sum_{i=0}^{k-1}G_{2a-2i}
+\end{equation}
+is \(O_{p,\Delta,a}(q^{2b}+q^s)\).
+The formulas agree at \(\Delta=2a\).
+For \(\Delta=1\), the limiting uncentered negativity is
+\((G_2-G_{2a})_+\), with error \(O_{p,a}(q^{2b}+q^{2s})\).
+\end{theorem}
+
+\section{Finite-depth reduction and the width estimates}
+
+Write \(K=L\cap(V_A\oplus V_B)\) for the retained
+stabilizer label module. Its cyclic generators can be written
+\(p^{s-v_i}u_i\), where \(1\le v_i\le s\) are the positive
+cyclic lengths and the \(u_i\) form a primitive isotropic
+frame on \(AB\). Primitive means independent modulo \(p\).
+To see this form, treat \(AB:C\) as a single bipartition.
+The bipartite graph chart and Smith reduction
+\citep{cyclicpure} put the \(AB\)-local label module into the
+kernel of a cross matrix in an \(AB\) coordinate Lagrangian.
+Smith operations put this kernel into the stated form.
+The \(AB\)-Clifford action is transitive on the frames
+because they extend to symplectic bases. Covariance of
+the ensemble then implies that for each profile, a uniform
+primitive isotropic frame samples the correct conditional
+module distribution.
+
+Let \(r\) be the number of generator lengths and let \(G\)
+be the local alternating Gram of the \(u_i\) on \(A\).
+For \(P=\operatorname{diag}(p^{s-v_i})\), the negativity is
+\begin{equation}\label{eq:weighted}
+ E_{a,b,s}=\tfrac12\log_p|\im(PGP)| .
+\end{equation}
+This follows from the cyclic partial-transpose identity
+\(\|\rho_{AB}^{T_A}\|_1=\sqrt{|K|/|\rad\omega_A|}\)
+\citep{cyclicneg}. Briefly, transposing the phased Weyl on
+\(A\) reverses its local multiplication. The product of two
+transposed stabilizers acquires the character of minus the
+local commutator. Squaring their sum kills all labels outside
+the radical by character orthogonality, and yields a scalar
+times the radical average projector. Taking its trace and
+square root gives the identity. The kernel of \(PGP\) on
+the generator coordinate module is the preimage of that
+radical, so the ratio equals the image size. This reasoning
+also works at \(p=2\).
+
+Let \(U\) have the rectangular Haar cokernel law at imbalance
+\(\Delta\), with cyclic lengths \(\lambda_1,\lambda_2,\ldots\).
+This is the large-row limit of the cokernel of an
+\(n\times(n+\Delta)\) Haar matrix over \(\Z_p\), and has mass
+\[
+ \mu_\Delta(U)=
+ \frac{\prod_{j>\Delta}(1-q^j)}
+      {|U|^\Delta|\operatorname{Aut}U|}
+\]
+on finite Abelian \(p\)-groups \citep{fulman}. Here
+\(\operatorname{Aut}U\) is its automorphism group.
+The retained profile converges to \(\Delta\) lengths \(s\)
+followed by the positive lengths \(\min(s,\lambda_i)\).
+Indeed the smaller side \(C\) has \(c\) columns in the
+\(AB:C\) cross matrix and the opposite side has \(M=c+\Delta\).
+In Smith coordinates the larger-side cross kernel has
+\(\Delta\) surplus free coordinates, and the other lengths
+are the clipped Smith valuations. The free-stabilizer
+bipartite profile law \citep[Theorems 1--2]{cyclicpure}
+compares the latter vector to the Haar cokernel profile
+with error \(O_p(q^{M+c})\), uniform in depth.
+The exact field deficiency distribution also gives
+\(\Ex[p^{2r}]\le C_{p,\Delta}\), since \(r-\Delta\)
+has masses bounded by \(C_p q^{j(j+\Delta)}\) at \(j\).
+
+\begin{lemma}\label{lem:width}
+For the approximating profile just described, the following
+Gram models can be substituted in \eqref{eq:weighted}.
+\begin{enumerate}
+\item When both parties grow, take \(G\) uniform in \(\Alt_r(R)\),
+the alternating matrices with independent uniform upper entries.
+The approximation error is \(O_{p,\Delta}(q^{2a}+q^{2b})\).
+\item When \(a\) is fixed, take \(G=F^TJ_AF\), where \(J_A\)
+is the standard symplectic matrix and \(F\) is an independent
+uniform \(2a\times r\) matrix over \(R\).
+The approximation error is \(O_{p,\Delta,a}(q^{2b})\).
+\end{enumerate}
+Both estimates are in total variation and uniform in \(s\).
+\end{lemma}
+
+\begin{proof}
+For the first assertion use the exact frame Gram estimate
+\citep[Lemma 1]{cyclicneg}: conditional on \(r\), the bound
+is \(C_p p^{2r}(q^{2a}+q^{2b})\). Averaging with the rank
+moment and adding the profile error proves the estimate.
+
+For the second assertion condition only on the \(B\) projection
+of the global frame being primitive. The failure probability
+is at most \(q^{2b}(p^r-1)/(p-1)\), by summing over
+projective field combinations, each uniform nonzero globally.
+For a fixed arbitrary \(A\) matrix \(F\), count primitive
+\(B\) frames with Gram \(-F^T J_A F\).
+If the field Gram has rank \(2t\), the count is proportional
+to \(\prod_{i=0}^{r-t-1}(1-q^{2(b-i)})\), zero when this
+embedding is impossible. This is obtained by choosing \(t\)
+symplectic pairs and then an isotropic radical frame in their
+orthogonal complement. Each field embedding lifts to any
+prescribed ring Gram in an equal number of ways by
+surjective pairing equations for each new column
+\citep[Lemma 1]{cyclicneg}. The normalized count is a
+likelihood tilt of iid \(F\), bounded below by
+\(\prod_{i=0}^{r-1}(1-q^{2(b-i)})\) when \(r\le b\),
+since the unnormalized count is at most one after removal
+of its common scale. The resulting distance is at most
+\(C_p p^{2r}q^{2b}\), including the bad projection.
+When \(r>b\) this bound can be taken to exceed one.
+Averaging and adding \(O_p(q^{M+c})\) gives the claim.
+\end{proof}
+
+\section{Depth reduction to a free block and a uniform mark}
+
+Couple all depths using a common Haar lift for \(G\) in the
+both-wide model. In the one-sided model use a common Haar
+lift for \(F\). Put \(D=\sum_i\lambda_i=\log_p|U|\).
+In either model concentrate first on the \(\Delta\)
+unweighted coordinates, called the free block.
+
+An integral alternating matrix over \(\Z_p\) is congruent
+to paired blocks \(p^{e_i}\begin{pmatrix}0&1\\-1&0\end{pmatrix}\)
+and a zero part. This follows by taking a least-valuation
+nonzero off-diagonal entry and clearing the rest of its
+two rows and columns by divisibility. Let \(S=\sum_i e_i\)
+over the paired free blocks. At depth \(s\), on the event
+\begin{equation}\label{eq:good}
+ S+D<s ,
+\end{equation}
+there is no clipping of the \(\lambda_i\)'s. The cross
+entries into a torsion coordinate \(i\) are divisible by
+\(p^{s-\lambda_i}\) and can be cleared from each paired
+block, since \(s-\lambda_i>S\ge e_j\).
+The induced alternating correction between distinct
+torsion coordinates \(i,j\) is divisible by
+\(p^{2s-\lambda_i-\lambda_j-e_\ell}\) for a pivot
+\(p^{e_\ell}\). It vanishes modulo \(p^s\) because
+\(\lambda_i+\lambda_j\le D\). The original torsion
+block vanishes by the same bound. Diagonals of the
+correction are zero by alternation. Thus the paired free
+blocks contribute \(\sum_i(s-e_i)\), and only their
+free radical can still couple to the torsion coordinates.
+
+For the both-wide model the free block is Haar alternating
+of size \(\Delta\). It has full rank over \(\Q_p\) for even
+\(\Delta\), and rank \(\Delta-1\) for odd \(\Delta\),
+almost surely. For example, a maximal Pfaffian polynomial
+is nonzero and its zero set in independent Haar coordinates
+has measure zero by induction and the finite number of roots
+of a nonzero univariate polynomial.
+For odd \(\Delta\) there is exactly one free radical line.
+The unweighted entries of its cross row, after the
+free-coordinate congruence, are still independent Haar:
+conditional on the free block, the congruence is invertible
+and the original cross entries are independent. They can
+be sampled independently of the pivots and of \(U\).
+The surviving star (one row and column) contributes
+\[
+ J=\max_i(\lambda_i-\nu_p(g_i))_+,
+\]
+where \(g_i\) are those independent Haar entries and the
+maximum over an empty set is zero. This is the order
+exponent of the uniform element obtained by reducing the
+\(g_i\)'s in the cyclic factors of \(U\). Thus on \eqref{eq:good}
+the negativity equals \(ks-S\) if even and \(ks-S+J\)
+if odd. Independence of \(S,J\) holds for the coupled
+variables before restricting to \eqref{eq:good}.
+
+\begin{lemma}\label{lem:arith}
+For a Haar alternating free block of size \(2k\),
+\(S\) has law \(\sum_{j=1}^kG_{2j-1}\). For size
+\(2k+1\), it has law \(\sum_{j=1}^kG_{2j+1}\).
+A uniform mark in \(U\sim\mu_\Delta\) has order exponent
+\(G_{\Delta+1}\). Also \(D\) has the law of the infinite
+sum \(\sum_{j=\Delta+1}^\infty G_j\).
+\end{lemma}
+
+\begin{proof}
+The alternating arithmetic products are classical
+\citep[Lemmas 3.12--3.13]{bklpr}. An elementary derivation
+uses the Pfaffian. At even size \(2k\), the minimum
+valuation in the first row is \(G_{2k-1}\).
+An invertible change on the other coordinates takes that
+row to a single nonzero coordinate. Conditional on the
+original row, the alternating matrix on the other
+coordinates is still Haar after the change. Expanding
+the Pfaffian along the first row gives the row minimum
+plus the independent valuation for a Haar alternating
+matrix of size \(2k-2\). Iterate.
+
+At odd size \(2k+1\), the ideal of maximal principal
+Pfaffians has valuation \(S\). The ideal is preserved
+under integral congruence, by the expansion of each
+transformed Pfaffian minor into old Pfaffian minors
+with determinant coefficients and by applying the inverse
+change. In the paired normal form its generator is
+\(\prod_i p^{e_i}\). Append one independent Haar column
+and its alternating row. Conditional on the original
+matrix, the new Pfaffian is a linear combination of
+these maximal minors with independent Haar coefficients,
+so its valuation is \(S+G_1\), with independent \(G_1\).
+The even-size product for the augmented matrix, divided
+by the generating function of \(G_1\), gives the odd product.
+
+For the uniform mark, use a finite \(n\times(n+\Delta)\)
+Haar presentation of \(U\) and an independent Haar target
+vector. The vector is primitive with probability \(1-q^n\).
+Conditional on a primitive vector, an integral row change
+takes it to the first coordinate, preserving the matrix law.
+The bottom \(n-1\) rows have a free saturated kernel of
+rank \(\Delta+1\), since their quotient embeds into a
+free module and they have full row rank over \(\Q_p\)
+almost surely. The coefficients from the first row
+restricted to this kernel are independent Haar scalars.
+Their minimum valuation is the order exponent of the
+marked class. This is \(G_{\Delta+1}\); the nonprimitive
+mark probability vanishes as \(n\to\infty\). The coker
+law converges by \citet{fulman}, and the conditional Haar
+mark projects to the uniform element of every finite
+cokernel, giving the result.
+
+The total valuation formula also follows directly from
+maximal minors of a rectangular matrix
+\citep[Theorem 2.4]{fulman}.
+In an \((n+\Delta)\times n\) Haar matrix, make its first
+column \(p^v\) times the first basis vector by invertible
+row operations. The minimum \(v\) is \(G_{n+\Delta}\).
+All maximal minors then expand along that vector and
+the remaining rectangular matrix underneath is independent
+Haar, since the row operation depended only on the first
+column. This gives the finite sum with rates
+\(\Delta+1,\ldots,n+\Delta\), and the infinite sum
+converges almost surely because the means are summable.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:parity}]
+The coupled equality on \eqref{eq:good} and
+Lemma \ref{lem:arith} identify the candidate laws.
+If \(\Delta=1\), \(S=0\). The tail of \(D\)
+is \(O_p(q^{2s})\) at \(s\), because \(G_2\) is the
+slowest term and the remaining independent sum has a
+finite \(q^{-2D}\) moment. For even \(\Delta\), the
+slowest term in \(S\) is \(G_1\), so
+\(\Prb(S\ge t)\le C_{p,\Delta}q^t\).
+For odd \(\Delta\ge3\) the smallest rate is three, giving
+\(\Prb(S\ge t)\le C_{p,\Delta}q^{3t}\).
+These bounds follow by taking the exponential moment of
+the faster terms. Since the smallest rate in \(D\) is
+\(\Delta+1\), strictly greater than the relevant rate
+in \(S\), the corresponding exponential moment of \(D\)
+is finite. Independence then gives
+\(\Prb(S+D\ge s)=O_{p,\Delta}(q^{\eta_\Delta s})\).
+This couples the centered observables with the stated
+depth error. Add the first width error in
+Lemma \ref{lem:width}.
+\end{proof}
+
+\begin{proposition}\label{prop:ppt}
+In the both-wide model, the probability at depth \(s\)
+of positive partial transpose is
+\begin{equation}\label{eq:ppt}
+ q^{s\binom{\Delta}{2}}\left[
+ \prod_{j=\Delta+1}^{2\Delta}(1-q^j)
+ +O_{p,\Delta}\bigl(q^{(2\Delta+1)s}\bigr)\right].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:weighted}, this happens precisely when all
+weighted entries vanish. Conditional on \(U\) it has
+probability \(q^{s\binom{\Delta}{2}}\) times
+\[
+ q^{\Delta\sum_i v_i+\sum_{i<j}(v_i+v_j-s)_+},
+ \qquad v_i=\min(s,\lambda_i).
+\]
+Here the first factor counts free--free entries, the
+\(\Delta\sum_i v_i\) term counts free--torsion entries
+and the remaining term counts pairs of torsion coordinates.
+If there is no clipping, dropping the last sum in the
+exponent changes the expectation by at most the
+\(q^{\Delta D}\)-weighted probability that \(D>s\).
+Multiplying \(\mu_\Delta\) by \(q^{\Delta D}\)
+gives \(\mu_{2\Delta}\) times the product in
+\eqref{eq:ppt}. Its tail at \(s\) is \(O_{p,\Delta}(q^{(2\Delta+1)s})\)
+by Lemma \ref{lem:arith}. If a length exceeds \(s\),
+both the clipped and unmodified integrands are at
+most \(q^{\Delta s}\), and the event has
+\(\mu_\Delta\)-probability \(O_{p,\Delta}(q^{(\Delta+1)s})\).
+Together these give the stated error.
+\end{proof}
+
+\section{A fixed-width receiving party}
+
+\begin{proof}[Proof of Theorem \ref{thm:one}]
+In the one-sided model of Lemma \ref{lem:width},
+the free block is the Gram \(F_0^T J_A F_0\) of the
+\(\Delta\) free columns of an iid Haar
+\(2a\times\Delta\) matrix \(F_0\).
+Suppose first that \(\Delta\ge2a\). Its image is a full
+lattice in \(\Z_p^{2a}\) almost surely.
+The map onto that image splits, since the image is free.
+In a domain basis it has the form \((M_0,0)\), where
+\(M_0\) is a basis of the image. Thus the free block is
+\(M_0^TJ_AM_0\) and zero directions, and the latter
+have no couplings with the torsion coordinates because
+the original columns there are exactly zero.
+The Pfaffian of the nondegenerate block has valuation
+\(S=\nu_p(\det M_0)\), the log-index of the image.
+The rectangular maximal-minor argument of
+Lemma \ref{lem:arith} gives rates
+\(\Delta-2a+1,\ldots,\Delta\) for this sum.
+On \eqref{eq:good} the same paired elimination applies,
+so the negativity is \(as-S\). Its depth coupling error
+has rate \(\Delta-2a+1\), since \(D\) has smallest rate
+\(\Delta+1\) and remains independent of \(S\).
+
+Now let \(\Delta=2k\le 2a\).
+The Pfaffian valuation of the free Gram can be computed
+recursively. The first column of \(F_0\) has minimum
+valuation \(g\) with law \(G_{2a}\).
+A symplectic change of ambient coordinates carries its
+primitive part to the first \(X\)-axis without changing
+the independent Haar law of the other columns. Its pairings
+with the remaining columns are \(p^g\) times their
+first \(Z\)-coordinates, up to a common sign.
+The minimum valuation of those coordinates has law
+\(G_{2k-1}\). Conditional on that row, an integral change
+among the remaining columns puts those coordinates
+in a single column. The other coordinates stay iid Haar
+conditional on the row. Expand the Pfaffian along the
+first column. The remaining \(2k-2\) columns have zero
+first \(Z\)-coordinate, so their pairings use only the
+\(2a-2\) symplectic complement. This gives the two added
+geometric variables and the independent recursion on
+\(k-1,a-1\), establishing the distribution of \(S\)
+in \eqref{eq:oneshort}.
+
+The paired elimination again applies on \eqref{eq:good}
+and there is no free radical in this even case.
+The slowest rate in \(S\) is one, giving depth error
+\(O_{p,\Delta,a}(q^s)\). In both cases add the second
+width error in Lemma \ref{lem:width}.
+
+Finally at \(\Delta=1\), the sole free column of \(F_0\)
+has minimum valuation \(e\) with law \(G_{2a}\).
+Conditional on this column, rotate its primitive part
+to an \(X\)-axis. Its pairings with the remaining columns
+are \(p^e\) times independent Haar scalars. On \(D<s\)
+the nontrivial part of the weighted matrix is a star
+as in the both-wide odd calculation, now with its entries
+multiplied by \(p^e\). It contributes \((J-e)_+\),
+with independent \(J\sim G_2\).
+The complement of \(D<s\) has probability \(O_p(q^{2s})\),
+giving the last assertion.
+\end{proof}
+
+\section{Binary examples and readout}
+
+For \(p=2\) and both parties wide, \(\Delta=1\) gives
+\(\Prb(E_{a,b,s}=0)\to3/4\). At \(\Delta=2\) the probability
+of exactly the centered value \(E_{a,b,s}=s\) tends to
+\(1/2\). At \(\Delta=3\) the correction is \(G_4-G_3\).
+In particular its zero probability is
+\[
+ \frac{(1-2^{-4})(1-2^{-3})}{1-2^{-7}}=\frac{105}{127}.
+\]
+In contrast, if \(a=1,\Delta=2\) and only \(B\) grows,
+\(\Prb(E_{a,b,s}=s)\to(1-2^{-1})(1-2^{-2})=3/8\).
+The fixed party saturates its two local symplectic dimensions.
+At \(\Delta=1,a=1\), the limiting positive-negativity
+probability is \(1/5\), since
+\(\Prb(G_2>G_2')=2^{-2}(1-2^{-2})/(1-2^{-4})\) for
+independent copies. At \(\Delta=2\) and both parties wide,
+Proposition \ref{prop:ppt} gives a positive-partial-transpose
+probability asymptotic to \((105/128)2^{-s}\).
+
+For a finite example let \(p=2,s=2\), \(a=b=c=1\).
+The \(AB:C\) field deficiency is zero with probability \(2/3\).
+Otherwise the \(2\times1\) residual cross block has rank
+one with probability \(3/4\). Hence the \(AB\) cyclic
+lengths are \((2),(2,1),(2,2)\) with probabilities
+\(2/3,1/4,1/12\), respectively.
+With one generator, negativity is zero. For two, the
+local scalar Gram over \(\Z/4\Z\) has probabilities
+\(3/10,1/5,3/10,1/5\) at \(0,1,2,3\).
+Indeed the 90 ordered isotropic residue frames have
+36 with odd local pairing. The projection of any such
+frame to either party is nonzero. If one were zero,
+the other would be an independent isotropic two-frame
+on a single qubit, which is impossible. The order-two
+lift of the pairing on each side therefore depends
+surjectively on its local lift digits: variation of the
+other column pairs nontrivially with a nonzero residue
+column. The one global isotropy constraint is the sum
+of those two local equations. As a result every residue
+frame has \(2^7\) lifts and its two possible local
+pairings over \(\Z/4\Z\) occur equally often.
+For \((2,1)\) the two odd entries give one bit.
+For \((2,2)\) the odd entries give two bits and entry
+two gives one bit. Combining the profiles gives the
+exact probabilities
+\[
+ \Prb(E=0)=\frac{101}{120},\qquad
+ \Prb(E=1)=\frac18,\qquad
+ \Prb(E=2)=\frac1{30}.
+\]
+
+The limiting probabilities can be tested on repeated
+ideal preparations, using the partial-transpose moment
+diagnostic for stabilizers \citep{carrasco,cyclicneg}.
+For fixed preparation, the ratio of ordinary purity to
+the square root of the third partial-transpose moment
+equals the partial-transpose trace norm. Measuring
+these moments across repeated draws requires matched
+copies within each draw. The companion scripts verify
+finite frame and stabilizer counts and depth coupling
+fixtures by exact local arithmetic. No hardware observations
+are reported.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
