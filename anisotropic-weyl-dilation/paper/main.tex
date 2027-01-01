@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Anisotropic Weyl Dilation and Stabilizer-Assisted Entanglement},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\F}{\mathbb F}
+\title{Anisotropic Weyl Dilation and Stabilizer-Assisted Entanglement}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a tripartite mixed stabilizer family, an invertible matrix \(T\) over an odd prime field controls the partial-transpose spectrum after a helper measurement. The spectrum is obtained by acting with \(T\) on the half-difference of the indices of a helper density matrix. When \(T\pm I\) are invertible, we characterize exactly which pure helper effects produce separable outputs. They must be stabilizer states whose affine support direction is \(T\)-invariant and whose quadratic phase is compatible with \(T\). For any pure stabilizer effect, its logarithmic negativity is an explicit sum of a subspace intersection defect and half the rank of an alternating form on that intersection, in units of \(\log_2 p\). A quantitative bound places pure effects with sufficiently small negativity near a compatible stabilizer, uniformly in the number of sites. We give two five-level examples that isolate the two contributions and distinguish them from the scalar setting.
+\end{abstract}
+
+\section{Tripartite model and the dilation spectrum}
+
+Let \(p\) be an odd prime, \(X=\F_p^n\), \(d=p^n\), and \(\omega=\exp(2\pi \mathrm{i}/p)\). Position and momentum labels are in \(X\), paired by the coordinate dot product. Define
+\[
+ D(x,z)|j\rangle=\omega^{z\cdot(j+x/2)}|j+x\rangle,
+ \qquad
+ [(x,z),(y,w)]=z\cdot y-w\cdot x.
+\]
+Then \(D(x,z)^T=D(-x,z)\) and the product multiplier is \(\omega^{[(x,z),(y,w)]/2}\). For \(T:X\to X\), set \(M=(T^{\mathsf T}-I)/2\) and use three parties \(A,B,C\), with \(C\) the helper. Their mixed stabilizer state is
+\begin{equation}
+ \rho_T=d^{-3}\sum_{x,z}D_A(x,Mz)\otimes
+            D_B(x,-(I+M)z)\otimes D_C(x,z).
+ \label{eq:rho}
+\end{equation}
+The three multipliers cancel. The product representation has trace \(d^3\) only at the zero label, so the group average is a projector of rank \(d\), and \eqref{eq:rho} is that projector divided by its rank. The marginal on \(C\) is \(I/d\). A nonzero helper effect \(E\) has probability \(\tr(E)/d\), and its normalized effect is \(\tau=E/\tr E\). Write \(\sigma_T(\tau)\) for the normalized state at \(AB\).
+
+Scalar choices of \(T\) recover a spectrum formula relating Wigner negativity, matrix dilation and assistance \cite{prior}; independently, Luo obtains the balanced Wigner spectrum via a bipartite Clifford encoding \cite[Appendix S7]{luo}. The pure-state argument below is related to finite-group independence theorems \cite{feldman} and to scalar discrete quantum convolution \cite[Definition 40 and Theorem 74]{bu}. We give a direct proof for matrix mixing, including the extra compatibility conditions for stabilizer states. With Pauli measurements the conditional Bell count can already be computed from local commutator forms \cite{pauli,audenaert}. The intersection formula below expresses that count directly in computational support and phase data, and the pure-state criterion also handles arbitrary rank-one effects.
+
+\begin{theorem}\label{thm:spectrum}
+For invertible \(T\), define a linear map on matrix units by
+\begin{equation}
+ \Lambda_T\bigl(|m+a\rangle\langle m-a|\bigr)
+       =|m+Ta\rangle\langle m-Ta|.
+ \label{eq:dilation}
+\end{equation}
+Then \(\sigma_T(\tau)^{\Gamma_B}\) is unitarily equivalent to \(\Lambda_T(\tau)\otimes I/d\). In particular its trace norm is \(\|\Lambda_T(\tau)\|_1\). Before partial transposition, \(\sigma_T(\tau)\) has rank \(d\,\rk\tau\). If \(T\pm I\) are both invertible, both receiver marginals are maximally mixed.
+\end{theorem}
+\begin{proof}
+Conditioning on \(E\) and transposing on \(B\) gives
+\[
+ \sigma_T(\tau)^{\Gamma_B}
+   =\frac{1}{d^2}\sum_{x,z}\tr(\tau D(x,z))\,
+       D_A(x,Mz)\otimes D_B(-x,-(I+M)z).
+\]
+The operators on the right have the multiplier of \(D(Tx,z)\). Invertibility of \(T\) makes these \(d^2\) Weyls a basis of the full matrix algebra. The receiver representation is consequently equivalent to \(D(Tx,z)\otimes I_d\), since a representation of the full matrix algebra is a multiple of its defining representation. Fourier expansion in \(z\) sends \(D(x,z)\) to \(D(Tx,z)\) under \eqref{eq:dilation}. The expansion coefficients \(\tr(\tau D(x,z))\) correspond to the parity conjugate of \(\tau\): the usual expansion has \(D(x,z)^\dagger\) in the trace, and parity reverses both labels. Parity commutes with the map and can be absorbed in the unitary equivalence. Without transposing on \(B\) the two receiver factors have the multiplier of \(D(-x,z)=D(x,z)^T\), which yields the same argument with the ordinary matrix transpose in place of the dilation. Finally tracing out one receiver kills each nonidentity label if its \(x\) coefficient is nonzero or its clock coefficient is invertible. Both clock maps \(M\) and \(I+M\) are invertible under the stated assumptions.
+\end{proof}
+
+Every tested seed can be implemented on all measurement branches. Weyl averaging makes the orbit of effects \(E_{u,v}=D(u,v)\tau D(u,v)^\dagger/d\) a POVM. Translation of the two input indices by \(u\) translates both output indices by \(u\); multiplication by the input clock changes the output clock to \(T^{-\mathsf T}v\). Thus all outcomes have the same spectrum by Weyl covariance. For a pure stabilizer seed the distinct orbit projectors are the \(d\) joint eigenspaces of its maximal commuting Weyl group. They therefore implement the spectrum with a projective measurement.
+
+\section{Pure-state criterion}
+
+An affine quadratic state has a wave function supported on \(a+V\), for a subspace \(V\subseteq X\), with
+\begin{equation}
+ \psi(a+x)=|V|^{-1/2}\omega^{Q(x)},\qquad
+ Q(x)=\tfrac12 H(x,x)+\ell(x)\quad(x\in V),
+ \label{eq:quad}
+\end{equation}
+up to a global phase. Here \(H\) is a symmetric bilinear form on \(V\), and \(\ell\) is linear. These are precisely the pure stabilizer states \cite{gross,hostens}. To see this directly, the diagonal Weyl subgroup fixes the affine support. The remaining labels project onto its translation space \(V\). On that coset their eigenvalue equations set the first phase differences to linear functions plus constants. Commutativity makes the bilinear form of those linear functions symmetric, and subtracting its quadratic primitive leaves an affine linear phase. Conversely on \eqref{eq:quad}, for every translation in \(V\) choose a clock extending the corresponding phase gradient, and include all clocks in \(V^\perp\); this yields a commuting group with \(d\) labels and a one-dimensional joint eigenspace.
+
+\begin{theorem}\label{thm:pure}
+Suppose \(T,I+T,I-T\) are invertible. For pure \(\tau=|\psi\rangle\langle\psi|\), the conditional state is PPT if and only if \(\psi\) has form \eqref{eq:quad} with \(TV=V\) and
+\begin{equation}
+ H(x,T^{-1}y)=H(y,T^{-1}x)\qquad(x,y\in V).
+ \label{eq:compat}
+\end{equation}
+The PPT cases are separable. Every other pure effect gives a one-copy-distillable conditional state.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:spectrum}, PPT means that \(\Lambda_T(\tau)\) is positive. The map permutes matrix units and fixes all diagonal entries. It preserves trace and Hilbert--Schmidt norm, so a positive image of a pure state is rank one, say \(|\varphi\rangle\langle\varphi|\). In particular \(\psi\) and \(\varphi\) have the same moduli. Let their common support be \(S\). Put \(C_+=(I+T)/2\), \(C_-=(I-T)/2\). Matrix entries satisfy, for all \(x,y\in X\),
+\begin{equation}
+ \psi(x)\overline{\psi(y)}
+ =\varphi(C_+x+C_-y)\overline{\varphi(C_-x+C_+y)} .
+ \label{eq:separate}
+\end{equation}
+The pair map is invertible because it fixes the midpoint and applies \(T\) to the half-difference. Translate both wave functions by a support point to take \(0\in S\); the pair map respects this translation. The equality implies \(C_+S+C_-S\subseteq S\). Each \(C_\pm\) is invertible, so setting one summand to zero gives \(C_+S=C_-S=S\). Thus \(S+S\subseteq S\), and finiteness makes \(S\) an \(\F_p\)-subspace \(V\). Also \(TV\subseteq V\) by subtraction and therefore \(TV=V\). Taking log moduli and summing over \(y\in V\), both maps of \(y\) on the right permute \(V\). Consequently \(|V|\log|\psi(x)|=\sum_y\log|\psi(y)|\), proving flat moduli.
+
+Write the phases of \(\psi,\varphi\) on \(V\) as \(f,g:V\to\mathbb R/\mathbb Z\), respectively. Apply a difference of step \(h\) in \(x\) and a difference of step \(k\) in \(y\) to the phases in \eqref{eq:separate}. With \(u=C_+x+C_-y\), \(v=C_-x+C_+y\), this gives
+\[
+ \Delta_{C_+h}\Delta_{C_-k}g(u)=\Delta_{C_-h}\Delta_{C_+k}g(v).
+\]
+The points \(u,v\) vary independently, and \(C_\pm\) are bijections on \(V\). Thus every second difference of \(g\) is constant in its base point. These constants form a symmetric biadditive map, by the rule for the difference of a sum of shifts. Its values have order dividing \(p\), and so belong to the subgroup \((1/p)\mathbb Z/\mathbb Z\). Subtracting half of that form evaluated twice on the same argument leaves an affine additive function. This function also takes values in \((1/p)\mathbb Z/\mathbb Z\) after a constant is removed. Here division by two is in that odd-order subgroup. Setting \(y=0\) in the phase equation gives \(f(x)-f(0)=g(C_+x)-g(C_-x)\), so \(f\) is quadratic as well.
+
+To determine exactly which such phases work, let \(m,a\in V\) be the output midpoint and half-difference. The output phase from \eqref{eq:quad} is \(2H(m,T^{-1}a)+2\ell(T^{-1}a)\). A quadratic state with symmetric Hessian \(H'\) and linear part \(\ell'\) has entry phase \(2H'(m,a)+2\ell'(a)\). Equality for every \(m,a\) holds exactly when \(H'=H(\cdot,T^{-1}\cdot)\) is symmetric and \(\ell'=\ell\circ T^{-1}\). This proves the criterion in both directions. In the PPT case, the conditional sharp stabilizer has no Bell factors by the bipartite stabilizer normal form \cite{pauli}. In all other cases the rank and both local ranks are \(d\) by Theorem~\ref{thm:spectrum}. The one-copy consequence of the low-rank NPT theorem therefore applies \cite[Theorem 10 and end of Section II]{chen,correction}. This means a local projection to two-qubit subspaces can produce an entangled state with positive probability.
+\end{proof}
+
+\section{Exact logarithmic negativity of every pure stabilizer effect}
+
+\begin{theorem}\label{thm:norm}
+Let \(T\) be invertible, with no assumption on \(T\pm I\). For a pure stabilizer seed as in \eqref{eq:quad}, set
+\[
+ k=\dim V,\quad R=V\cap TV,\quad t=\dim R,\quad
+ A_R(x,y)=\tfrac12\bigl(H(x,T^{-1}y)-H(y,T^{-1}x)\bigr)
+ \quad (x,y\in R).
+\]
+Write \(2r=\rk A_R\). Its assisted partial-transpose trace norm and logarithmic negativity are
+\[
+ \|\sigma_T(\tau)^{\Gamma_B}\|_1=p^{k-t+r},
+ \qquad E_{\mathcal N}= (k-t+r)\log_2 p .
+\]
+For \(e=k-t+r\), the nonzero eigenvalues of \(\Lambda_T(\tau)\) are \(\pm p^{-e}\), with respective multiplicities \((p^{2e}\pm p^e)/2\); the remaining eigenvalues are zero. The conditional stabilizer state contains exactly \(e\) Bell factors.
+\end{theorem}
+\begin{proof}
+Translate the affine support to \(V\), using Weyl covariance. The \((u,v)\) entry of \(\Lambda_T(\tau)\) is supported precisely when \(u+v\in V\) and \(u-v\in TV\). It follows that \(u,v\) belong to \(W=V+TV\). In \(W/R=(V/R)\oplus(TV/R)\), if the row has coordinates \((w,z)\) then its unique allowed column coset has coordinates \((w,-z)\). Every row and column within this pair of cosets is allowed, since \(R\subseteq V,TV\). Thus a column permutation gives independent blocks indexed by the \(p^{2(k-t)}\) cosets of \(R\) in \(W\).
+
+Within one such block write \(u=u_0+x\), \(v=v_0+y\), \(x,y\in R\), where the representatives satisfy the support conditions. The input phase difference in output coordinates is \(H((u+v)/2,T^{-1}(u-v))+\ell(T^{-1}(u-v))\). Upon substituting the coset representatives, the only term involving both \(x\) and \(y\) is \(-A_R(x,y)\). All remaining phases are products of row and column phases and do not affect singular values. Each block is therefore unitarily equivalent for singular values to \(p^{-k} B\), with \(B_{xy}=\omega^{-A_R(x,y)}\). By summing characters,
+\[
+ (BB^\dagger)_{xx'}=p^t\,\mathbf 1_{x-x'\in\operatorname{rad}(A_R)}.
+\]
+The radical has dimension \(t-2r\); each of its \(p^{2r}\) cosets yields one eigenvalue \(p^{2t-2r}\) of this Gram matrix. Each block contributes \(p^{t+r-k}\) to the trace norm. All nonzero singular values are \(p^{-e}\), with total multiplicity \(p^{2e}\). Hermiticity and trace one give the stated positive and negative multiplicities. Multiply the block norm by the number of cosets and apply Theorem~\ref{thm:spectrum} to get the result. A pure helper stabilizer selects a character of a commuting Weyl subgroup, so the output on the receivers is a sharp stabilizer state. In its bipartite normal form, each Bell factor contributes \(\log_2 p\) and the separable part contributes zero \cite{pauli,audenaert,vidal}; the computed exponent gives the factor count.
+\end{proof}
+
+\section{Stability of the pure-state criterion}
+
+\begin{theorem}\label{thm:robust}
+Suppose \(T,I+T,I-T\) are invertible, and for a pure helper effect let \(q=\|\Lambda_T(|\psi\rangle\langle\psi|)\|_1\) and \(\delta=1-q^{-2}\). There is a pure stabilizer \(\eta\) with \(|\langle\eta|\psi\rangle|^2\ge 1-4p^2\delta\). If additionally
+\[
+ \delta < \frac{1-1/p}{(2p+1)^2},
+\]
+then this stabilizer is compatible with \(T\) in the sense of Theorem~\ref{thm:pure}. These bounds hold for every number of sites.
+\end{theorem}
+\begin{proof}
+Vectorize the midpoint-dilated projector with the two indices as computational registers. The normalized vector is \(U|\psi\rangle|\overline{\psi}\rangle\), where the permutation unitary \(U\) applies the linear pair map from \eqref{eq:separate}. Its Schmidt coefficients are the singular values \(s_i\) of \(\Lambda_T(|\psi\rangle\langle\psi|)\). By interpolation, \(1=\|s\|_2^3\le\|s\|_1\|s\|_4^2\), so the first marginal has purity \(\sum_i s_i^4\ge q^{-2}\).
+
+If a computational linear permutation applies \(L\) to positions, conjugating a Weyl by that permutation's adjoint sends its position shift to \(L^{-1}x\) and clock to \(L^\mathsf{T}z\). For the pair map in \eqref{eq:separate}, both outputs of a shift supported on the first register are given by the invertible maps \((I+T^{-1})/2\) and \((I-T^{-1})/2\). The two clock maps are \(C_+^{\mathsf T},C_-^{\mathsf T}\), also invertible. Accordingly the first marginal's Weyl coefficient factors as \(\chi_\psi(Fu)\chi_{\overline\psi}(Gu)\), where \(\chi_\psi(u)=\langle\psi|D(u)|\psi\rangle\) and \(F,G\) are bijections of label space. Weyl orthogonality computes its purity as a sum of squared moduli divided by \(d\). Cauchy--Schwarz and the fact that complex conjugation permutes the label moduli imply
+\[
+ q^{-2}\le \frac1d\sum_u|\chi_\psi(Fu)|^2|\chi_{\overline\psi}(Gu)|^2
+             \le \frac1d\sum_u|\chi_\psi(u)|^4.
+\]
+
+For clarity we give the commuting-label step of the argument (compare \cite[Lemma 3.10 and Theorem 3.11]{gnw}). Put \(\mu(u)=|\chi_\psi(u)|^2/d\), a probability distribution. Labels with \(|\chi_\psi(u)|^2>1-1/(4p^2)\) carry at least \(1-4p^2\delta\) of its mass. At each such label the Weyl acts on \(\psi\) within Euclidean distance \(1/(\sqrt2 p)\) of multiplication by a unit scalar, since the squared distance to the best phase is \(2(1-|\chi_\psi(u)|)\). Acting in either order with two such Weyls therefore gives vectors at distance less than \(2\sqrt{2}/p\) from each other. Noncommuting Weyls give vectors differing by a nonidentity \(p\)-th root of unity, at distance at least \(2\sin(\pi/p)\ge4/p\). The good labels are consequently pairwise commuting. Their span extends to a maximal isotropic subspace \(L_0\). Weyl character orthogonality on \(L_0\) gives \(\sum_{u\in L_0}\mu(u)=\sum_j b_j^2\), where \(b_j\) are the probabilities of its joint eigenbasis. Hence some \(b_j\) is at least \(1-4p^2\delta\), proving the fidelity bound.
+
+Finally the vectorized dilation of \(|\psi\rangle\langle\psi|\) is within \(\sqrt{2\delta}\) of a unit product vector: \(s_{\max}\ge 1/q\) follows from \(\sum_i s_i^2\le s_{\max}\sum_i s_i\). The vectorized dilation of \(|\eta\rangle\langle\eta|\) is within \(2p\sqrt{2\delta}\) of that of \(|\psi\rangle\langle\psi|\), by preservation of Hilbert--Schmidt distance and the fidelity bound. If \(\eta\) were incompatible, Theorem~\ref{thm:norm} would give maximum Schmidt coefficient at most \(1/p\). Its distance from every unit product vector would be at least \(\sqrt{2(1-1/p)}\), contradicting the triangle inequality under the displayed strict threshold.
+\end{proof}
+
+\section{Worked five-level examples}
+
+Take \(p=5\), \(n=2\), \(T=\operatorname{diag}(2,3)\). The uniform seed on \(V=\langle(1,1)\rangle\) has \(H=0\) and \(R=0\), hence \(k-t+r=1\) entirely from support motion. For the full-support seed \(\psi(x_1,x_2)=5^{-1}\omega^{x_1x_2}\), one has \(R=V=\F_5^2\). In standard coordinates,
+\[
+ H(\cdot,T^{-1}\cdot)=
+ \begin{pmatrix}0&2\\3&0\end{pmatrix},
+ \qquad
+ A_R=\begin{pmatrix}0&2\\-2&0\end{pmatrix}.
+\]
+Thus \(r=1\) and the exponent comes entirely from the phase. In both cases the two receivers have partial-transpose eigenvalues \(+1/125\) and \(-1/125\) with multiplicities \(375\) and \(250\), respectively, and obtain one Bell pair of local dimension five on every outcome in a Pauli measurement basis. With the same \(T\), a full-support product chirp such as \(5^{-1}\omega^{x_1^2+x_2^2}\) has diagonal Hessian, so is compatible and yields a separable receiver state. A scalar \(T\) has neither obstruction for any stabilizer seed. Conversely any nonscalar \(T\) moves some one-dimensional subspace, since an operator that fixes every line acts with the same eigenvalue on the basis vectors and their pairwise sums. A flat seed on a moved line always gives one Bell factor. More generally \(k-t+r\le\lfloor n/2\rfloor\): use \(2r\le t\) and \(2k-t\le n\). Repeating the five-level full-support example on independent two-site blocks attains this bound (an extra site can have a scalar block and a product seed). At fixed \(T\), the earlier alternating-pencil optimum \cite{pauli} specializes to \(\min\{\lfloor n/2\rfloor,\min_{a\in\F_p}\rk(T-aI)\}\). Indeed the helper form is nondegenerate, and the receiver--helper pencil at parameter \(\lambda\) has rank \(2\rk(M-\lambda I)\); translation and scaling of the parameter give the displayed form. Theorem~\ref{thm:norm} resolves the spectrum for an individual seed.
+
+These are ideal finite-dimensional predictions. The accompanying tests use synthesized matrices and finite-field arithmetic, and compare the receiver's partial-transpose spectrum directly with the dilation spectrum. No measured data are used.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
