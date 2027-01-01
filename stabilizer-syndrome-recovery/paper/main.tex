@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal Recovery of Noisy Stabilizer Syndromes},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Res}[2]{#1|_{#2}}
+\newcommand{\one}{\mathbb I}
+\title{Optimal Recovery of Noisy Stabilizer Syndromes}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider recovery of an erased subsystem \(C\) using \(B\), with \(A\) untouched, when the target is a mixture of syndrome sectors of a commuting Weyl group. We characterize all attainable syndrome distributions after a twirl that can itself be implemented by a channel on \(B\). The feasible set is a polytope built from the syndrome of \(B\) and translations of the remaining input syndrome. A constructive converse realizes its vertices by a syndrome measurement, a Weyl correction, and a normalized projector map. The result applies to composite cyclic dimensions. It gives an exact classical optimization for arbitrary input syndrome weights, and eigenvalue and convex-hull formulas for average and worst-case squared fidelity when the input occupies a single syndrome sector. In a cyclic repetition example the optimum for reconstructing a copied noisy syndrome is its largest input probability, even though all target weights are uniform over the globally inaccessible labels.
+\end{abstract}
+
+\section{Setup}
+
+Erasure of \(C\) leaves \(\rho_{AB}\). Recovery applies a completely positive trace-preserving (CPTP) map \(\mathcal R:B\to BC\). We use squared fidelity \(F(\rho,\sigma)=\|\sqrt\rho\sqrt\sigma\|_1^2\). General recovery is related to conditional mutual information by Fawzi and Renner \cite{fawzi}, and a universal map exists for a fixed \(BC\) marginal \cite{sutter}. There is a general semidefinite formulation and a product theorem due to Berta and Tomamichel \cite{berta}. The exact-recovery condition is the quantum Markov condition \cite{petz,hayden}. In the stabilizer setting Hu and Zou \cite[Theorem 1]{hu} evaluate all rotated Petz maps for qubit stabilizer projectors. Hsieh, Kim, Sang, and Song \cite[Appendices C and D]{hsieh} optimize over arbitrary recovery maps for single prime-dimensional stabilizer sectors and evaluate a noisy thermal toric-code example. Here the target may have arbitrary weights across syndrome sectors and a single channel may have to serve a family of targets. We characterize the entire set of attainable retained syndrome distributions after a common twirl. The sharp-sector fidelity law is a special case.
+
+Each site is a cyclic qudit, with \(X|i\rangle=|i+1\rangle\), \(Z|i\rangle=e^{2\pi \mathrm{i} i/d}|i\rangle\) in local dimension \(d\). We allow different dimensions at different sites. The Weyl labels form the direct sum of the site groups \(\mathbb Z_d^2\), with a perfect commutator pairing valued in the circle group \cite{hostens}. In particular every character on a label subgroup extends to the ambient group and can be realized by conjugation by a Weyl operator. For completeness, a character of a subgroup of a finite abelian group extends one generator at a time: on adding a generator having order \(k\) modulo the current subgroup, choose a \(k\)-th root of the character value on its \(k\)-fold multiple. Perfection of the pairing follows by testing on the two coordinate generators at each site.
+
+Let \(G\) be an isotropic subgroup of the total label group, so its Weyl operators commute. Choose an exact unitary representation \(g\mapsto W_g\) by Weyl lifts: take phases on a set of cyclic direct-sum generators of \(G\) so that each lift has the order of its generator. This also fixes compatible lifts of subgroups. Write
+\[
+H=G_{AB},\qquad J=G_{BC},\qquad L=G_B,\qquad M=G_A,\qquad S=H+J,\qquad n=|G|/|S|,
+\]
+where a subscript restricts support. Thus \(H\cap J=L\). For a subgroup \(T\), \(\widehat T\) denotes its characters. The projector and normalized sector state on a subsystem \(U\) containing its support are
+\[
+ P^U_{T,t}=\frac1{|T|}\sum_{g\in T}\overline{t(g)} W_g^{U},
+ \quad r^U_T=\dim(U)/|T|,
+ \quad \rho^U_{T,t}=P^U_{T,t}/r^U_T.
+\]
+These are joint eigenprojectors of rank \(r^U_T\) by character orthogonality and tracelessness of nonidentity Weyls. Taking partial traces drops terms whose label acts on the traced subsystem. All characters of a subgroup have equally many extensions to a larger subgroup. This follows from extension and the fact that the kernel of the restriction map is the dual of the quotient.
+
+A target \(\rho(p)=\sum_{g\in\widehat G}p_g\rho^{ABC}_{G,g}\) has input \(\rho_{AB}(u)=\sum_{h\in\widehat H}u_h\rho^{AB}_{H,h}\), with \(u_h=\sum_{g|_H=h}p_g\). Where no confusion arises, \(g\) in a subscript of \(p\) denotes a character.
+
+\section{Attainable syndrome distributions}
+
+For each \(\beta\in\widehat L\), fix an extension \(h_\beta\in\widehat H\). For \(h|_L=\beta\), let \(\Delta_h\in\widehat S\) be the unique character extending \(h/h_\beta\) on \(H\) and trivial on \(J\). The characters agree on \(L\), so this extension exists by the product rule on \(H+J\). Write
+\[
+ \mathcal T_\beta=\{s\in\widehat S:s|_M=h_\beta|_M\}.
+\]
+For probabilities \(v_\beta\) on \(\mathcal T_\beta\), interpret them as zero elsewhere on \(\widehat S\). Define
+\begin{equation}
+ \mathcal Q(u)=
+ \left\{q:q_s=\sum_{h\in\widehat H}u_h
+                 v_{h|_L}(s/\Delta_h),\
+                 v_\beta\in\mathcal P(\mathcal T_\beta)\right\},
+ \label{eq:poly}
+\end{equation}
+where \(\mathcal P\) is the probability simplex. Choices on input syndromes of zero probability contribute nothing.
+
+\begin{theorem}[Recovery polytope]\label{thm:poly}
+The twirl over Weyl labels in \(G^\perp\) transforms any recovered state into
+\[
+ \sum_{s\in\widehat S} q_s\,\rho^{ABC}_{S,s},\qquad q\in\mathcal Q(u).
+\]
+The twirled state is itself reachable by recovery on \(B\). Conversely every \(q\in\mathcal Q(u)\) is reachable in this form without applying the global twirl. The same twirl increases or preserves the fidelity to every \(\rho(p)\) with the fixed input \(u\).
+\end{theorem}
+
+\begin{proof}
+The double annihilator of \(G\) for the perfect pairing is \(G\), so twirling retains precisely the Weyl modes in \(G\). For a centralizing Weyl \(V_A\otimes V_B\otimes V_C\), its \(AB\) factor preserves each input \(H\) sector. Its output conjugation can therefore be implemented by conjugating the input of \(\mathcal R\) by \(V_B^\dagger\) and its output by \(V_B\otimes V_C\). Averaging these channel conjugates implements the twirl for all input sectors. Fidelity monotonicity under the twirl, which fixes the targets, proves the last assertion.
+
+The expansion of each \(AB\) input uses only \(A\) labels in the projection of \(H\) to \(A\). A channel on \(B\) leaves this restriction on the expansion of the full output. A label in \(G\) meets this restriction exactly when it is in \(S\): subtract a matching element of \(H\) and the remainder has support in \(BC\). Thus the twirled output lies in the algebra spanned by \(\{W_s:s\in S\}\) and is a mixture of its normalized projectors. This reasoning applies separately to each input sector \(h\).
+
+On input \(h_\beta\), the probabilities \(v_\beta\) of the output \(S\) sectors must retain the \(M\) syndrome because recovery acts only on \(B\). The character \(h/h_\beta\) is trivial on the kernel \(L\) of the projection \(H\to A\). It can therefore be realized as the shift in syndrome induced by an \(A\) Weyl. This Weyl acts trivially on \(J\), so it shifts the \(S\) syndrome by exactly \(\Delta_h\). Locality of every recovery on \(B\) implies that changing input \(h_\beta\) to \(h\) shifts the output syndromes by \(\Delta_h\). This proves necessity of~\eqref{eq:poly}.
+
+To implement the converse, measure the \(L\) syndrome on \(B\). It reports \(\beta\) on input \(h_\beta\) without disturbing the sector. Sample \(s\) with law \(v_\beta\). The character \((s|_H)/h_\beta\) is trivial on \(M\), the kernel of the projection \(H\to B\); a \(B\) Weyl shifts the \(H\) syndrome to \(s|_H\). Next let \(Q=P^{BC}_{J,s|_J}\) and \(Q_B=P^B_{L,s|_L}\). The map on the \(Q_B\) support is
+\[
+ X\longmapsto \frac{r^B_L}{r^{BC}_J}\,Q(X\otimes \one_C)Q.
+\]
+Since \(\tr_C Q=(r^{BC}_J/r^B_L)Q_B\), this map is trace preserving on that support and can be completed to a channel by projecting out the complementary block and preparing any fixed state there. The embedded projectors of \(H\) and \(J\) commute and their product is the projector of \(S,s\). Consequently this channel maps \(\rho^{AB}_{H,s|_H}\) to \(\rho^{ABC}_{S,s}\); the normalization follows from trace preservation. For input \(h\) with \(h|_L=\beta\), covariance of a local channel with the same \(A\) Weyl yields sector \(s\Delta_h\). The construction realizes~\eqref{eq:poly}.
+\end{proof}
+
+When \(L=M=0\), an \(S\) syndrome is a pair of independent character
+indices \((h,j)\) on \(H\) and \(J\). For each fixed \(j\), the feasible
+unnormalized column \(q_j\) is a convolution \(u*v_j\) on \(\widehat H\).
+In its finite Fourier transform, \(\widehat q_j=\widehat u\,\widehat v_j\).
+Thus no channel can restore a column with a nonzero coefficient at
+a zero of \(\widehat u\). If \(\widehat u\) never vanishes, the unique
+candidate kernels are the inverse transforms of
+\(\widehat q_j/\widehat u\); their entrywise nonnegativity is necessary
+and sufficient, since the column masses sum to one. If \(u\) is uniform
+on a coset of a subgroup, the feasible columns are exactly the
+nonnegative columns invariant under translations by that subgroup,
+with total mass one. Necessity follows by convolving with the coset
+uniform law; sufficiency follows by translating invariant columns
+back by the coset representative before applying that convolution.
+
+\section{Fidelity, exact recovery, and uncertainty about the target}
+
+For each target define
+\[
+ a_s(p)=\frac{1}{\sqrt n}\sum_{g|_S=s}\sqrt{p_g}.
+\]
+The twirled state has mass \(q_s/n\) in each \(G\) sector over \(s\). Since states within a common \(G\) block are normalized multiples of the same projector, their root fidelity is the classical square-root affinity. Theorem~\ref{thm:poly} gives
+\begin{equation}
+ \max_{\mathcal R} F(\rho(p),(\id_A\otimes\mathcal R)\rho_{AB}(u))
+ = \max_{q\in\mathcal Q(u)}\left(\sum_s a_s(p)\sqrt{q_s}\right)^2.
+ \label{eq:fidelity}
+\end{equation}
+The root objective is concave in the polytope variables. It also gives a finite conic optimization: introduce \(x_s\ge 0\) and \(x_s^2\le q_s\) and maximize \(\sum_s a_s x_s\). The least favorable target of a finite family with the same \(u\) can be optimized by maximizing the common lower bound on these root affinities. A test for perfect recovery is that \(p\) be uniform in each \(S\) fiber and that its \(S\) marginal belong to \(\mathcal Q(u)\), a linear feasibility condition once fiber uniformity is checked.
+
+There is also an explicit entropy check for perfect recovery. Let \(Y\) be the random full character under \(p\) and use subscripts for its restrictions. With base-two entropies, the orthogonal sector ranks give
+\[
+ I(A:C|B)_{\rho(p)}=\log_2 n-\mathsf H(Y\mid Y_S)+I(Y_H:Y_J\mid Y_L).
+\]
+Indeed the sector contributions to the four quantum entropies are \(\mathsf H(Y_H)+\mathsf H(Y_J)-\mathsf H(Y_L)-\mathsf H(Y)\). The joint \((Y_H,Y_J)\) identifies \(Y_S\), yielding the formula. Each displayed term of the resulting decomposition is nonnegative. If exact recovery exists, data processing of \(I(A:B)\) under the recovery gives \(I(A:BC)\le I(A:B)\) on the target and hence zero conditional mutual information. If both terms vanish, measure \(Y_L\) on \(B\), preserve the \(H\) sector, sample \(Y_J\) from its conditional law on \(Y_L\), and apply the projector channel of Theorem~\ref{thm:poly}. Independence and fiber uniformity then reproduce \(p\).
+
+For sharp input \(u=\delta_h\), the feasible set is the whole simplex on \(\mathcal S_h=\{s:s|_M=h|_M\}\). For targets whose marginal is \(h\), coordinates with \(s|_H\ne h\) give zero affinity, so one can optimize on \(\mathcal U_h=\{s:s|_H=h\}\). The single-target optimum is \(\sum_{s\in\mathcal U_h} a_s^2\), via Cauchy--Schwarz; in particular it is \(1/n=2^{-I(A:C|B)}\) for a sharp target.
+
+\begin{corollary}[A common recovery channel]\label{cor:ensemble}
+Let \(p^{(1)},\ldots,p^{(k)}\) share the same sharp input \(h\), and take \(a_j=a(p^{(j)})\) on \(\mathcal U_h\). With prior weights \(w_j\), the optimal mean squared fidelity is
+\[
+ \lambda_{\max}\!\left(\sum_j w_j a_ja_j^{\mathsf T}\right).
+\]
+The best guaranteed squared fidelity over the family is
+\[
+ \min_{v\in\operatorname{conv}\{a_1,\ldots,a_k\}}\|v\|_2^2.
+\]
+Both values can be attained by the channel construction in Theorem~\ref{thm:poly}.
+\end{corollary}
+\begin{proof}
+Put \(x_s=\sqrt{q_s}\), a nonnegative unit vector. The mean squared fidelity is the Rayleigh quotient for the stated matrix. This matrix is entrywise nonnegative, so replacing any maximizing eigenvector by its coordinatewise absolute value is also optimal. For the guarantee, let \(v_*\) be the nearest convex-hull point to zero. For any nonnegative unit \(x\), \(\min_j x\cdot a_j\le x\cdot v_*\le\|v_*\|_2\). If \(v_*\ne0\), the projection inequality gives \(v_*\cdot(a_j-v_*)\ge0\) for each \(j\), so \(x=v_*/\|v_*\|_2\) is feasible and attains the bound. If \(v_*=0\), the bound already forces value zero. Squaring is valid because all affinities are nonnegative.
+\end{proof}
+
+If the target may be any syndrome law with a given \(H\) marginal \(u\), the
+optimal guarantee is \(|H|/|G|\) even for noisy \(u\). To prove this, let
+\(m_0=|G|/|H|\). In a twirled output, the smallest full-sector mass over
+\(h\) is at most the output \(H\) mass divided by \(m_0\). Concentrating
+the input weight \(u_h\) on that sector for each \(h\) gives a root
+affinity at most \(1/\sqrt{m_0}\) by Cauchy--Schwarz. Appending the
+maximally mixed \(C\) gives full-sector mass \(u_h/m_0\) on each such
+extension. Its root affinity to every allowed target is at least
+\(1/\sqrt{m_0}\) because \(\sum_{g|_H=h}\sqrt{p_g}\ge\sqrt{u_h}\).
+
+\section{Worked ququart examples}
+
+\paragraph{A hidden target index.}
+Take one dimension-four site in each party. The generators for \(G\) are
+\[
+ Z_A^2 Z_B^2,\qquad Z_B^2 Z_C^2,\qquad X_A^2 X_B^2 X_C^2.
+\] Their commuting independent involutions give \(G\simeq\mathbb Z_2^3\). The first generates \(H\), the second \(J\), and the third doubles the number of \(G\) sectors over \(S\). With \(H\) fixed to \(+1\), target 1 has both remaining signs \(+1\). Target 2 fixes the \(J\) sign to \(-1\) and makes the third sign unbiased. Thus \(a_1=(1/\sqrt2,0)\), \(a_2=(0,1)\). With equal priors, always selecting the negative \(J\) sign yields optimal mean \(1/2\) but gives target 1 zero fidelity. The optimal guarantee is \(1/3\), attained by \(q_+=2/3\), \(q_-=1/3\). To implement either policy, draw the chosen sign and apply \(X\mapsto Q_\pm(X\otimes\one_4)Q_\pm/2\), where \(Q_\pm=(\one\pm Z_B^2Z_C^2)/2\).
+
+\paragraph{Copying a noisy input syndrome.}
+Use any common cyclic dimension \(d\ge2\) and generators \(Z_AZ_B^{-1}\), \(Z_BZ_C^{-1}\), \(X_AX_BX_C\), which commute and have independent exponents. Write their characters as \(a,b,c\in\mathbb Z_d\), respectively. The first generates \(H\), the second \(J\), and \(L=M=0\). Consider \(p(a,b,c)=u(a)\mathbf1_{b=a}/d\); the third label is uniform, while the \(BC\) syndrome copies the noisy \(AB\) syndrome. Equation~\eqref{eq:poly} now reads
+\[
+ q(a,b)=\sum_{\delta\in\mathbb Z_d}u(a-\delta)v(\delta,b).
+\]
+Put \(m=\max_a u(a)\) and \(v_b=\sum_\delta v(\delta,b)\). Since \(q(a,a)\le m v_a\), the squared affinity to the target is at most
+\(\big(\sum_a\sqrt{u(a)m v_a}\big)^2\le m\).
+Choose \(a_*\) with \(u(a_*)=m\), draw \(b\) with law \(u\), and set \(\delta=b-a_*\). This attains \(q(a,a)=m u(a)\) for every \(a\) and achieves \(F=m\). It is a \(B\)-local policy: use a Weyl shift realizing \(\delta\), then prepare the selected \(J\) sign by the projector channel. For \(d=4\), \(u(0)=u(2)=1/2\), the optimum is \(1/2\).
+
+If the final \(AB\) marginal must equal the input, its syndrome law
+\(u\) is a mixture of the translates of \(u\) used by the recovery.
+Every translate has the same Euclidean norm, so strict convexity of
+the squared norm implies that every translate of positive weight
+equals \(u\). The twirl preserves the prescribed \(AB\) marginal.
+Consequently feasible twirled outputs under this constraint are
+\(q(a,b)=u(a)v_b\), attainable without applying a shift. Optimizing the
+affinity to the copied syndrome yields \(\sum_a u(a)^2\) by
+Cauchy--Schwarz, attained at \(v_b\) proportional to \(u(b)^2\).
+For example \(u=(1/2,1/6,1/6,1/6)\) gives \(1/2\) unrestricted and
+\(1/3\) with the \(AB\) marginal preserved. The argument applies also
+to collective recovery on \(N\) copies: the syndrome alphabets are
+\(\mathbb Z_d^N\), formula~\eqref{eq:poly} gives translations of
+\(u^{\otimes N}\), and the two values are
+\((\max_a u(a))^N\) and \((\sum_a u(a)^2)^N\), respectively.
+All numerical values are predictions of the ideal model.
+
+\paragraph{Reproduction.}
+The accompanying local checks build finite syndrome distributions and cyclic Weyl operators, verify the explicit channels on finite matrices, and test the predicted syndrome distributions and fidelity bounds for sampled CPTP maps. The data are generated from the stated generators and probabilities.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
