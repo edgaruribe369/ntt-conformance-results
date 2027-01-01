@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Jordan Blocks and Separable Outcomes in Weyl Assistance},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Nspace}{\mathcal V}
+\title{Jordan Blocks and Separable Outcomes in Weyl Assistance}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We classify the pure helper effects that leave two receivers separable in an odd-prime mixed-stabilizer model with an arbitrary invertible Weyl midpoint matrix \(T\). The effects factor across the generalized \(+1\), generalized \(-1\), and remaining sectors. In each sign sector, positivity is equivalent to an inclusion involving the helper state's exact Weyl symmetries. This condition allows nonstabilizer states in qualifying stabilizer codes, including for nontrivial Jordan blocks. The largest complex linear subspace whose pure effects all leave the receivers separable has dimension \(p^{\max\{\dim\ker(T-I),\dim\ker(T+I)\}}\). The proof uses a fixed-point identity for squared Weyl coefficients. A constructive readout also distributes arbitrary joint logical states carried by the two sign codes, including entangled mixed states.
+\end{abstract}
+
+\section{Model and relation to prior work}
+
+Let \(X=\F_p^n\) for an odd prime \(p\), and let \(d=p^n\), \(\omega=e^{2\pi\mathrm{i}/p}\). We use Weyl operators
+\[
+ D(x,z)|j\rangle=\omega^{z\cdot(j+x/2)}|j+x\rangle,
+ \qquad [(x,z),(y,w)]=z\cdot y-w\cdot x.
+\]
+A position basis change on \(X\) is accompanied by the dual basis change on clock coordinates. Put \(M=(T^{\mathsf T}-I)/2\) for \(T\in\mathrm{GL}(X)\). The tripartite state and the helper-conditioned receiver state are
+\begin{align}
+ \rho_T&=d^{-3}\sum_{x,z}D_A(x,Mz)\otimes D_B(x,-(I+M)z)\otimes D_C(x,z),\\
+ \sigma_T(\tau)&=d^{-2}\sum_{x,z}\tr(\tau D(x,z))D_A(x,Mz)\otimes D_B(x,-(I+M)z).
+ \label{eq:sigma}
+\end{align}
+Here \(\tau\) is a normalized nonzero helper effect, with outcome probability equal to the effect's trace divided by \(d\). The prior spectrum theorem \cite[Theorem 1]{prior} identifies the partial transpose of \(\sigma_T(\tau)\) with \(\Lambda_T(\tau)\otimes I/d\) up to a unitary, where
+\[
+ \Lambda_T(|m+a\rangle\langle m-a|)=|m+Ta\rangle\langle m-Ta|.
+\]
+In particular \(\Lambda_T\) preserves trace, Hermiticity and Hilbert--Schmidt norm. Every pure seed is implementable as a complete helper POVM using its Weyl orbit; the prior covariance argument shows that the partial-transpose spectra agree on all its nonzero outcomes. For \(T\pm I\) invertible, the prior criterion requires the seed to be a stabilizer with compatible affine support and phase. We resolve the complementary case where one or both of those two matrices is singular.
+
+The fixed-point argument is related to classical independence of finite-group linear forms \cite{feldman} and to discrete quantum convolution \cite{bu}. Feldman's result assumes automorphisms as coefficients. The scalar quantum convolution theorem of Bu, Gu, and Jaffe also assumes nonzero entries in the mixing matrix \cite[Theorem 74]{bu}. Their separate qubit controlled-operation example has singular coefficients \cite[Section 4.6.4]{bu}. We use a criterion specific to Weyl midpoint dilation which works when the coefficient maps are singular and the Jordan blocks have arbitrary lengths. We use standard Weyl and stabilizer-code conventions \cite{gross,hostens}. The pure helper analysis concerns arbitrary effects in this model, alongside the known commutator method for Pauli settings \cite{pauli}.
+
+\section{A fixed-point criterion for purity after dilation}
+
+For a pure helper \(P=|\psi\rangle\langle\psi|\), we use squared Weyl coefficients as in \cite[Section 2]{gnw}. Set
+\[
+ f(v)=|\tr(PD(v))|^2,\qquad K=\{v\in\Nspace:f(v)=1\},\qquad \Nspace=X\oplus X^*.
+\]
+Here \(K\) is exactly the isotropic subspace of labels for which \(\psi\) is a Weyl eigenvector. On label space write
+\[
+ \mathcal T=\operatorname{diag}(T,T^{\mathsf T}),\qquad
+ C_+=(I+\mathcal T)/2,\qquad C_-=(I-\mathcal T)/2.
+\]
+The use of \(T^{\mathsf T}\) in \(\mathcal T\) describes the midpoint dilation's coefficient maps; it does not assert that \(\mathcal T\) is a symplectic transformation.
+
+\begin{proposition}\label{prop:fixed}
+The receiver state is PPT if and only if
+\begin{equation}
+ f(v)=f(C_+v)f(C_-v)\quad\text{for every }v.
+ \label{eq:fixed}
+\end{equation}
+For any pure seed, \(f\) is invariant under translations by \(K\), and \(\operatorname{span}\{v:f(v)>0\}=K^\perp\) for symplectic orthogonality.
+\end{proposition}
+\begin{proof}
+Let \(Q=\Lambda_T(P)\). With matrix indices as two computational registers, \(\operatorname{vec}(Q)\) is the unit vector obtained from \(\psi\otimes\overline\psi\) by the linear permutation
+\[
+ (x,y)\longmapsto (Ax+By,Bx+Ay),\qquad A=(I+T)/2,\quad B=(I-T)/2 .
+\]
+The first marginal is \(Q Q^\dagger\). The inverse pair map has blocks \(A'=(I+T^{-1})/2\), \(B'=(I-T^{-1})/2\), so conjugating the first-output Weyl \(D(Tx,z)\) back to the input gives Weyls
+\[
+ D(A'x_T,A^{\mathsf T}z)\otimes D(B'x_T,B^{\mathsf T}z),
+ \qquad x_T=Tx.
+\]
+This follows from the inverse action on shifts and the dual action on clock coordinates. Now \(A'T=A\) and \(B'T=-B\). Complex conjugation on the second seed flips its clock label in the squared modulus, and \(f(-v)=f(v)\). Thus the squared expectation on the first marginal at \((Tx,z)\) equals \(f(C_+v)f(C_-v)\).
+
+If \(Q\ge0\), unit trace and unit Hilbert--Schmidt norm imply that \(Q\) is a projector and equals \(Q Q^\dagger\). Also \(\Lambda_T\) sends \(D(x,z)\) to \(D(Tx,z)\), by expanding the Weyl in midpoint matrix units. The squared Weyl expectation for \(Q\) at \((Tx,z)\) therefore equals \(f(v)\), proving the identity. Conversely the identity gives \(\tr((Q Q^\dagger)^2)=d^{-1}\sum_v f(v)=1\) by Weyl orthogonality. Then \(Q\) has rank one and its Hermiticity and unit trace give positivity.
+
+The equality case of Cauchy--Schwarz identifies \(K\) as the eigenvector labels. Their Weyl operators commute because a common eigenvector cannot support a nontrivial scalar commutator, and closure under products makes \(K\) linear over \(\F_p\). Multiplying by a Weyl from \(K\) on a seed matrix element does not change the modulus. Conjugating the seed by such a Weyl shows that its coefficient support lies in \(K^\perp\). Conversely a label orthogonal to that entire support commutes with \(P\), by Weyl expansion, so is in \(K\). Taking symplectic annihilators proves the span identity.
+\end{proof}
+
+\section{All sign sectors, including Jordan blocks}
+
+Write \(X=X_+\oplus X_-\oplus X_0\) for the generalized \(+1\), generalized \(-1\), and remaining primary subspaces of \(T\). For instance \(X_+=\ker(T-I)^n\), \(X_-=\ker(T+I)^n\), and \(X_0\) is the image of a sufficiently high power of \(T^2-I\). Let \(T_j=T|_{X_j}\), let \(\mathcal T_j=\operatorname{diag}(T_j,T_j^{\mathsf T})\) in the position and dual coordinates of that block, and allow empty blocks.
+
+\begin{theorem}\label{thm:class}
+A pure seed gives a PPT receiver state exactly when \(\psi=\psi_+\otimes\psi_-\otimes\psi_0\) up to phase, with the following properties.
+\begin{itemize}
+ \item On each sign block \(\epsilon\in\{+1,-1\}\), the pure seed's exact Weyl eigenvector labels \(K_\epsilon\) obey
+ \[
+ (\mathcal T_\epsilon-\epsilon I)K_\epsilon^\perp\subseteq K_\epsilon .
+ \]
+ \item On the remaining block, the seed is a pure stabilizer with Lagrangian label subspace \(K_0\) invariant under \(\mathcal T_0\).
+\end{itemize}
+For all these cases the receiver state is separable. This criterion allows arbitrary pure factors on semisimple sign blocks.
+\end{theorem}
+\begin{proof}
+Suppose \eqref{eq:fixed} holds. Both the support of \(f\) and \(K\) are closed under \(C_+,C_-\), since their values lie in \([0,1]\). On the sign blocks one of the coefficient maps is invertible and the other is nilpotent. On the remaining block both are invertible. Choose a common integer power \(m\) large enough to kill the nilpotent restrictions and divisible by the orders of all invertible restrictions. Then \(C_+^m,C_-^m\) act as projections onto \(+\oplus0\) and \(-\oplus0\), respectively. Their product projects onto the remaining block.
+
+On the remaining block, if \(f(v_0)>0\), iterate the identity in the invertible \(C_+\) direction until the label returns. The product relation forces every intervening \(f(C_- C_+^j v_0)\) to equal one, starting with \(f(C_-v_0)\). Invertibility of \(C_-\) on the invariant finite set \(K\cap\Nspace_0\) gives \(v_0\in K\cap\Nspace_0\). On the plus block the same cycle argument gives \(C_-v_+\in K\) whenever \(f(v_+)>0\), and on the minus block it gives \(C_+v_-\in K\) whenever \(f(v_-)>0\).
+
+Now if \(f(v)>0\), the projections first give \(f(v_0)>0\). Subtract \(v_0\in K\) without changing \(f\), then project again to see \(f(v_+),f(v_-)>0\). In \eqref{eq:fixed}, \(C_+v\) differs from \(v_+\) by elements of \(K\) using the three block conditions just proved, and \(C_-v\) differs from \(v_-\) in the same way. Thus \(f(v)=f(v_+)f(v_-)\). Conversely if both factors are nonzero and \(v_0\in K\cap\Nspace_0\), the same substitutions into \eqref{eq:fixed} give this equality directly. Hence for all labels
+\[
+ f(v)=f(v_+)f(v_-)f(v_0),\qquad f(v_0)=\mathbf 1_{v_0\in K\cap\Nspace_0}.
+\]
+Each restricted \(f\) is the squared Weyl function of the corresponding reduced seed. If its dimension is \(d_j=p^{\dim X_j}\), its sum equals \(d_j\) times the purity of that reduction. Since the full sum is \(d=\prod_j d_j\), the product of the three purities is one. Each reduction is pure, which proves tensor factorization.
+
+On a sign block, take the span of the support and use Proposition~\ref{prop:fixed}; the cycle criterion gives the asserted inclusion because the singular coefficient is a nonzero scalar multiple of \(\mathcal T_\epsilon-\epsilon I\). Conversely under that inclusion, for a supported label the singular coefficient lies in \(K_\epsilon\), while the other coefficient differs from the label by an element of \(K_\epsilon\), giving \eqref{eq:fixed}. If an unsupported label had a nonzero product, apply the singular coefficient to the other coefficient image. This lies in \(K_\epsilon\) by the inclusion, and invertibility of the other coefficient on the whole block and on \(K_\epsilon\) gives that the singular coefficient of the original label lies in \(K_\epsilon\) as well. Translation invariance would then make the label supported, a contradiction. The invertible coefficient preserves \(K_\epsilon\) because the singular one sends \(K_\epsilon\) into itself and the coefficients sum to the identity. On the remaining block an indicator of the eigenvector labels sums to \(d_0\) for a pure seed, making those labels Lagrangian. Invariance under \(\mathcal T_0\) follows from invariance under both coefficients; conversely the two coefficient images of a label are in \(K_0\) exactly when the original label is. This proves sufficiency there and on the product.
+
+Finally the physical model factors under the matching local coordinate choices. The only contributing Weyl labels in \eqref{eq:sigma} belong to the support of \(f\), contained in \(K_j^\perp\) on block \(j\). The Alice commutator form on labels \(v,w\) is \([ (\mathcal T_j-I)v,w]/2\), and Bob's is \(-[(\mathcal T_j+I)v,w]/2\). Thus on the plus block Alice's factors all commute, and on the minus block Bob's factors all commute. The same holds on the remaining block by invariance of the Lagrangian subspace. A commuting local family of Weyl operators has a common eigenbasis. In this basis the positive conditional state is a sum of product operators with one-dimensional positive projectors on that receiver and positive diagonal blocks on the other receiver. Hence each block is separable, as is their product. The converse separable implies PPT for every bipartite state.
+\end{proof}
+
+\section{How much arbitrary input freedom survives}
+
+For a sign block fix an isotropic label subspace \(S\). Its joint Weyl eigenspace for any allowed character is a stabilizer code of dimension \(p^{n_\epsilon-\dim S}\), where \(n_\epsilon=\dim X_\epsilon\). If \((\mathcal T_\epsilon-\epsilon I)S^\perp\subseteq S\), every unit vector in the code satisfies Theorem~\ref{thm:class}: its exact eigenvector space contains \(S\) and has a smaller annihilator. Conversely every compatible vector belongs to such a code by taking its exact label space. There are finitely many qualifying codes.
+
+\begin{theorem}\label{thm:capacity}
+The largest dimension of a complex linear subspace of helper vectors such that every nonzero vector, after normalization, gives a separable output is
+\[
+ p^{\max\{\dim\ker(T-I),\dim\ker(T+I)\}}.
+\]
+In a sign block the maximizing code can be the simultaneous \(+1\) eigenspace of position shifts in \(\operatorname{im}(T_\epsilon-\epsilon I)\).
+\end{theorem}
+\begin{proof}
+Let \(N=T_\epsilon-\epsilon I\), \(k=\dim S\). Since \(S^\perp\) has codimension \(k\), the rank of \(\operatorname{diag}(N,N^{\mathsf T})\) is at most \(k+k\) under the qualifying inclusion. Its rank is \(2\rk N\), so \(k\ge\rk N\). Equality is attained by \(S=\operatorname{im}N\oplus\{0\}\): on its annihilator the clock coordinate satisfies \(N^{\mathsf T}z=0\), and the image of the position coordinate is in \(\operatorname{im}N\). Rank--nullity gives a code of dimension \(p^{\dim\ker N}\). Every linear subspace of compatible vectors on that block is contained in some qualifying code, since a finite union of proper complex subspaces cannot cover a complex vector space. For example, if all intersections were proper, a product of nonzero linear forms vanishing on the respective intersections would be a nonzero polynomial vanishing on the whole space.
+
+For the combined three blocks use the following elementary fact. A linear space whose nonzero vectors are simple tensors can vary at most one tensor factor, with the other factor rays fixed throughout. For two simple tensors differing in at least two factor rays, the sum has rank two across the cut at one of these factors, because the two left vectors and the two remaining simple tensors are both linearly independent. Fixing a reference simple tensor, every noncollinear tensor in the space can thus differ in one factor only. If two choices differed from the reference in distinct factors, their sum would violate the same rank test. This proves the fact. Since the remaining sector supplies only finitely many stabilizer rays, any higher-dimensional space must vary within a single sign factor. Fix compatible vectors on the other factors to attain the largest of the dimensions just found; each factor admits the computational zero seed. If there are no sign blocks only a line is possible, as the formula states.
+\end{proof}
+
+\section{Constructive readout of joint logical states}
+
+Let \(J_\epsilon\) be the isometry from the quotient \(X_\epsilon/\operatorname{im}(T_\epsilon-\epsilon I)\) that sends each computational basis vector to the normalized uniform superposition on its coset. Write \(J=J_+\otimes J_-\). The code in Theorem~\ref{thm:capacity} fixes the other sectors, whereas the following result allows coherent use of both sign codes together.
+
+\begin{theorem}\label{thm:transport}
+For any joint logical density operator \(\eta\) on the two quotient spaces, prepare the normalized helper effect \(J\eta^{\mathsf T}J^\dagger\) on the sign blocks and \(|0\rangle\langle0|\) on the remaining block. A measurement in local Fourier bases, followed by communicated outcomes and local clock corrections, recovers \(\eta\) exactly, with the plus logical register at Bob and the minus logical register at Alice. The statement concerns every nonzero helper outcome of the Weyl orbit, after the corresponding local Weyl corrections.
+\end{theorem}
+\begin{proof}
+Put \(L=(T-I)/2=M^{\mathsf T}\) and define \(V_r|j\rangle=|j+(L+I)r\rangle_A|j+Lr\rangle_B\). Equation~\eqref{eq:sigma} becomes
+\[
+ \sigma_T(\tau)=d^{-1}\sum_{r\in X}V_r\tau^{\mathsf T}V_r^\dagger .
+\]
+Indeed the two receiver position shifts in each Weyl term agree, so their difference \(r\) is fixed. For input receiver positions \(a,b\), summing over the clock label leaves the helper index \(j=b-Lr\). The coefficient contributing to output positions \(a+x,b+x\) is \(\tau_{j,j+x}/d\), which gives the displayed transpose.
+
+Discard the independent remaining block. On the plus block Bob's shift \(L_+r_+\) lies in \(\operatorname{im}(T_+-I)\), so it acts trivially on every uniform quotient codeword after projecting the copied Alice register. On the minus block Alice's shift \((L_-+I)r_-\) similarly lies in \(\operatorname{im}(T_-+I)\). Concretely project Alice's plus register and Bob's minus register onto Fourier labels \(k_+,k_-\). Their overlaps with a computational basis vector \(|u\rangle\) are \(d_j^{-1/2}\omega^{-k_j\cdot u}\). For each fixed \(r\), the dependence on the shifted parts of the measured coordinates is only a global phase in the conditional operator. The dependence on the original coordinates is a clock factor \(Z^{-k_+}\) or \(Z^{-k_-}\). A potentially nontrivial character on the uniform fibers causes no loss: for example \(X^{L_+r_+}Z^{-k_+}J_+=\omega^{k_+\cdot L_+r_+}Z^{-k_+}J_+\), since the shift acts trivially on \(J_+\). The identical relation holds on the minus block. Thus each flag pair has probability \(1/(d_+d_-)\), and applying the inverse clocks on the two retained registers recovers \(J\eta J^\dagger\) there, in the stated receiver order. The calculation applies to mixed inputs by linearity.
+
+A helper Weyl conjugation by \(D(u,v)\) multiplies the coefficient \(\tr(\tau D(x,z))\) in \eqref{eq:sigma} by a character of \((x,z)\). Every such character is implemented by a conjugation with local receiver Weyls jointly: they supply arbitrary coefficients of \(x\) through their clocks, and arbitrary coefficients of \(z\) through their position shifts because \(M^{\mathsf T}\) and \((I+M)^{\mathsf T}\) have images whose sum spans \(X\). Hence all Weyl-orbit helper flags can be corrected before the readout.
+\end{proof}
+
+For mixed inputs there is also a direct positivity relation. Entries of \(J\eta J^\dagger\) are constant on each pair of physical cosets. On the plus quotient the midpoint pair map is the identity, and on the minus quotient it swaps the two indices. Consequently \(\Lambda_T(J\eta J^\dagger)=J\eta^{\Gamma_-}J^\dagger\) on the sign blocks. If both quotient dimensions are at least three, take for \(\eta\) the normalized orthogonal complement of the real two-qutrit Tiles unextendible product basis \cite{tiles}, padded by zeros if needed. This state is PPT and entangled. The helper seed in Theorem~\ref{thm:transport} then gives a PPT receiver state by the dilation identity, and that receiver state is entangled because local readout recovers the entangled \(\eta\). This gives mixed helper effects that distribute PPT entanglement.
+
+\section{Worked qutrit Jordan example}
+
+Use two qutrits per party and let \(T=I+N\), with \(Ne_2=e_1\), \(Ne_1=0\). Its plus block has \(\dim\ker N=1\). The shifts on the first site give a three-dimensional code consisting of \(|+\rangle_1\otimes\eta_2\), with \(|+\rangle=3^{-1/2}\sum_{j=0}^2|j\rangle\) and arbitrary qutrit \(\eta\). Every vector in the code gives a separable receiver state. For example \(\eta=(\sqrt3|0\rangle+|1\rangle)/2\) is a nonstabilizer, as the support of a pure qutrit stabilizer has size one or three. This separability persists on every outcome of its Weyl-orbit measurement.
+
+In the same model take the uniform state on the line \(\F_3e_2\) with the first site fixed to zero. Its support direction moves to a transverse line, so Theorem 3 of \cite{prior} gives one three-level Bell factor with partial-transpose trace norm three. This value is also obtained directly: each of the nine input matrix entries of magnitude \(1/3\) is sent to an isolated row and column. The coordinate map \((x,y)\mapsto Ax+By\) on that input line squared is injective because \(x+y\in\F_3 e_2\), \(T(x-y)\in T\F_3 e_2\), and those lines intersect only at zero. For a joint example take two such length-two sign blocks, one with eigenvalue \(+1\), the other with eigenvalue \(-1\). Each quotient has dimension three. A maximally entangled state of the two logical trits, chosen as \(\eta\) in Theorem~\ref{thm:transport}, is recovered as an exact Bell pair at the receivers after the local readout. All these receiver behaviors are predictions for ideal states and effects. The reproduction scripts use synthetic states and finite-field label calculations and compare the predicted PPT status with dense matrix spectra.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
