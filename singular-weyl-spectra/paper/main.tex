@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Partial Wigner Spectra and Coherent Readout at Singular Weyl Slopes},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\F}{\mathbb F}
+\title{Partial Wigner Spectra and Coherent Readout at Singular Weyl Slopes}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An odd-prime mixed-stabilizer model transfers a helper effect to two receivers. We compute its partial-transpose spectrum for every midpoint matrix \(T\) from blocks of size \(p^{\operatorname{rank}T}\). For pure effects, positivity of the partial transpose forces each unscaled block to be a projector. The projector equation gives an exact classification of separable outcomes, including matrices with both nilpotent and sign Jordan blocks. For a cyclic matrix we count compatible stabilizers by a product over irreducible polynomial factors. Local coset flags recover the maximally correlated encoding of any effect supported on \(a+V\) with \(V\cap T^{-1}V=0\). A two-site nilpotent qutrit has exactly 117 pure rays with separable output and supports exact readout of a nonstabilizer effect.
+\end{abstract}
+
+\section{Model and spectrum}
+Let \(X=\F_p^n\) for an odd prime \(p\), \(d=p^n\), and \(\omega=e^{2\pi\mathrm{i}/p}\). Use \(D(x,z)|j\rangle=\omega^{z\cdot(j+x/2)}|j+x\rangle\), with label form \([(x,z),(y,w)]=z\cdot y-w\cdot x\). For any linear \(T:X\to X\) set \(M=(T^{\mathsf T}-I)/2\), \(C=(I+T)/2\), \(B=(I-T)/2\). The three-party state and the receiver state after conditioning on a normalized helper effect \(\tau\) are
+\begin{equation}
+\begin{aligned}
+ \rho_T &=d^{-3}\sum_{x,z}D_A(x,Mz)\otimes D_B(x,-(I+M)z)\otimes D_C(x,z),\\
+ \sigma_T(\tau)&=d^{-2}\sum_{x,z}\tr(\tau D(x,z))\,D_A(x,Mz)\otimes D_B(x,-(I+M)z).
+\end{aligned}
+\label{eq:model}
+\end{equation}
+The three multipliers cancel. The helper marginal is \(I/d\), so an effect of trace \(w\) has probability \(w/d\).
+
+The balanced spectrum is the finite Wigner function \cite{scalar,luo}; the full-rank spectrum is a Weyl dilation \cite{anisotropic}. The earlier Jordan classification assumed invertible \(T\) \cite{jordan}. We extend it by constructing radical-character blocks and using their projector identity at PPT pure effects. Radical-character decompositions of twisted abelian algebras are standard \cite{twisted}. Our pure-state proof relates to finite quantum convolution \cite{bu} and classical product rigidity for automorphism-valued linear forms \cite{feldman}, while allowing singular matrix coefficients.
+
+Set \(L=(T-I)/2\) and \(V_r|j\rangle=|j+(I+L)r\rangle_A|j+Lr\rangle_B\). In \eqref{eq:model} the original receiver position difference \(r\) is preserved. Summing over clock labels selects the helper coefficient \(\tau_{j,j+x}\) with \(j=b-Lr\) for input Bob position \(b\). Thus \cite{jordan}
+\begin{equation}
+ \sigma_T(\tau)=d^{-1}\sum_{r\in X}V_r\tau^{\mathsf T}V_r^\dagger.
+ \label{eq:ensemble}
+\end{equation}
+The isometries have orthogonal ranges, giving rank \(d\,\rk\tau\) and, for a pure seed, squared Hilbert--Schmidt norm \(1/d\).
+
+\begin{theorem}\label{thm:blocks}
+For \(H=\ker T\), \(r_T=\rk T\), and \(c\) representing \(X/\operatorname{im}T\), let
+\[
+ R_c(u,v)=\tau_{c+C u-Bv,\,c-Bu+C v}.
+\]
+For each character \(\chi\) of \(H\), use a fixed complement of \(H\) to index the \(p^{r_T}\)-by-\(p^{r_T}\) matrix \(K_{c,\chi}(u,v)=\sum_{h\in H}\chi(h)R_c(u,v+h)\). The spectrum of \(\sigma_T(\tau)^{\Gamma_B}\) is the union of the spectra of \(K_{c,\chi}/d\), each repeated \(p^{r_T}\) times.
+\end{theorem}
+\begin{proof}
+Partial transposition in \eqref{eq:ensemble} preserves the receiver position sum \(s\). In that block use Alice row position \(-u\) and column position \(-v\), giving \(R_{Cs}/d\). Simultaneous \(H\)-shifts of the two indices leave entries fixed. The normalized vectors \(|H|^{-1/2}\sum_{h\in H}\chi(h)|u+h\rangle\) give the stated character sum. Simultaneous translation by \(w\in X\) shifts \(c\) by \(Tw\), so spectra are constant on each quotient class. On \(X/\operatorname{im}T\), \(C\) acts by \(1/2\), so each class occurs \(|\operatorname{im}T|\) times among the \(s\)-blocks.
+\end{proof}
+At \(T=0\) these are scalar Gross Wigner values \cite{gross}. If \(T\) is invertible, reindexing \(R_0\) by \(Tu,Tv\) gives the previous dilation. The logarithmic negativity is \(\log_2\|\sigma_T(\tau)^{\Gamma_B}\|_1\) \cite{vidal}.
+
+\section{Projector rigidity for arbitrary midpoint matrices}
+On Weyl label space set \(\mathcal T=\operatorname{diag}(T,T^{\mathsf T})\), \(\mathcal C=(I+\mathcal T)/2\), and \(\mathcal B=(I-\mathcal T)/2\). For a pure seed \(P=|\psi\rangle\langle\psi|\), let \(f(v)=|\tr(PD(v))|^2\) and \(K=\{v:f(v)=1\}\). The label space \(K\) is isotropic by the Weyl commutator rule. The function \(f\) is invariant under translation by \(K\), and its support spans \(K^\perp\): a Weyl commuting with every supported label commutes with \(P\) by expansion, so has \(\psi\) as an eigenvector, and conversely.
+
+\begin{theorem}\label{thm:rigid}
+For every \(T\), a pure effect is PPT exactly when its receiver state is separable. These cases are precisely the product seeds on the generalized \(+1\), generalized \(-1\), and remaining position sectors of \(T\) with the following properties. On sign sector \(\epsilon\), the exact Weyl eigenvector space satisfies \((\mathcal T_\epsilon-\epsilon I)K_\epsilon^\perp\subseteq K_\epsilon\). On the remaining sector the seed is a pure stabilizer with \(\mathcal T_0\)-invariant Lagrangian label space. In each PPT case every \(R_c\) is a projector.
+\end{theorem}
+\begin{proof}
+First bound \(\|R_c\|_\infty\le1\) for pure seeds, where \(\|\cdot\|_\infty\) is the operator norm. Split into nilpotent zero-primary and invertible position sectors, writing \(\psi_j\) for the vector fiber on the invertible part at zero-sector position \(j\). The small \((u,v)\)-block of \(R_c\) in the zero-sector row and column labels is the invertible-sector \(R\) map applied to \(|\psi_x\rangle\langle\psi_y|\), where \(x=c+C_zu-B_zv\), \(y=c-B_zu+C_zv\) in the zero-primary coordinates. The invertible-sector map permutes matrix entries, so the small block's operator norm is bounded by its Hilbert--Schmidt norm \(\|\psi_x\|\|\psi_y\|\). On the nilpotent sector \(B_z,C_z\) are invertible, so both \(x,y\) range bijectively along each fixed row or column. The sum of bounds along each is at most one by Cauchy--Schwarz and \(\sum_j\|\psi_j\|^2=1\). Applying the scalar row and column sum bound to the matrix of block norms gives the contraction.
+
+If PPT, the eigenvalues of \(d\sigma_T(P)^{\Gamma_B}\) lie in \([0,1]\) and their sum and squared sum both equal \(d\) by \eqref{eq:ensemble}. Every eigenvalue is therefore zero or one, and every \(R_c\) is a projector. In \(R_c^2=R_c\), use row \(u=m+a\), column \(w=m-a\), index \(v=m+h\), and let \(z=c+Tm\). Rearranging the four amplitudes of \(P\) yields
+\begin{equation}
+ P_{z+a,z-a}
+   =\sum_{h\in X}P_{z-Bh+Ca,z-Bh-Ca}\,P_{z+Ch+Ba,z+Ch-Ba}.
+ \label{eq:proj}
+\end{equation}
+All \(z\) occur. Fourier transform in \(z\) with character \(\omega^{\xi\cdot z}\). The change \(z_1=z-Bh,\ z_2=z+Ch\) is bijective and \(z=Cz_1+Bz_2\). The transform thus factors at Weyl labels \((-2Ca,C^{\mathsf T}\xi)\), \((-2Ba,B^{\mathsf T}\xi)\), relative to \((-2a,\xi)\) on the left. Squared moduli give
+\begin{equation}
+ f(v)=f(\mathcal C v)f(\mathcal B v).
+ \label{eq:fixed}
+\end{equation}
+
+Both \(K\) and the support of \(f\) are closed under the two coefficient maps. Large common powers of the maps project onto \(+\oplus0\) and \(-\oplus0\), since on each sign sector one map is nilpotent and the other invertible, and both are invertible on the remaining sector. On the remaining sector, if \(f(v_0)>0\), cycling \(\mathcal C\) in \eqref{eq:fixed} makes \(f(\mathcal B v_0)=1\). Invertibility of \(\mathcal B\) on the invariant \(K\) intersection there gives \(v_0\in K\). On the sign sectors the same cycle argument gives \(\mathcal Bv_+\in K\) and \(\mathcal Cv_-\in K\) whenever the corresponding \(f\) is nonzero.
+
+If \(f(v)>0\), composing the power projections gives \(v_0\) in the support and hence in \(K\). Subtract it without changing \(f\), then project to see \(f(v_+),f(v_-)>0\). Conversely if these two values are nonzero and \(v_0\in K\), then \(\mathcal C v\) differs from \(v_+\) by \(K\), and \(\mathcal B v\) differs from \(v_-\) in the same way. Substitution into \eqref{eq:fixed} proves \(f(v)=f(v_+)f(v_-)f(v_0)\) everywhere, with \(f(v_0)=\mathbf 1_{v_0\in K}\). Each restricted sum equals the sector dimension times the purity of the seed reduction by Weyl orthogonality. Their product equals \(d\), so every reduction is pure and the seed factors. Taking the span of the supports gives the sign inclusions. On the remaining sector the indicator has support size equal to the sector dimension, so its isotropic \(K_0\) is Lagrangian and is \(\mathcal T_0\)-invariant.
+
+For sufficiency the model factors across the position and dual primary sectors. On a plus sector the nonzero helper coefficients only use \(K_+^\perp\). The Alice form there is \([(\mathcal T_+-I)v,w]/2\) and vanishes by the inclusion. Likewise Bob's form on the minus sector is \(-[(\mathcal T_-+I)v,w]/2\) and vanishes. On the remaining sector both vanish by Lagrangian invariance. A commuting family gives a common local eigenbasis and the positive receiver state is a sum of product operators with positive diagonal blocks. The factors are therefore separable, as is their product.
+\end{proof}
+
+With \(I\pm T\) invertible there are no sign sectors. The criterion then means flat amplitudes on an affine \(T\)-invariant support \(a+V\) and a quadratic Hessian satisfying \(Q(Tx,y)=Q(x,Ty)\) on \(V\), by the stabilizer wave-function representation \cite{gross,hostens,anisotropic}. In that regime the pure receiver state and both marginals have rank \(d\), by \eqref{eq:ensemble} and invertibility of the clock coefficients in \eqref{eq:model}. NPT gives one-copy distillability by the low-rank theorem \cite[Theorem 10 and end of Section II]{chen,correction}.
+
+\section{Counting compatible effects for cyclic matrices}
+\begin{theorem}\label{thm:count}
+Suppose \(T\) is cyclic with characteristic polynomial \(f(t)=\prod_i g_i(t)^{e_i}\) for distinct monic irreducibles \(g_i\), and put \(q_i=p^{\deg g_i}\). The number of pure stabilizer rays giving separable receivers is
+\[
+ p^n\prod_i(1+q_i+\cdots+q_i^{e_i}).
+\]
+If \(I\pm T\) are invertible this counts all compatible pure rays. A single nilpotent Jordan block has \(1+p+\cdots+p^n\) compatible Lagrangians.
+\end{theorem}
+\begin{proof}
+For pure stabilizer seeds the criterion is \(\mathcal T K\subseteq K\) independently of \(T\): the Alice local commutator form is \([(\mathcal T-I)v,w]/2\) on \(K=K^\perp\), and the stabilizer Bell count is half its rank \cite{pauli}. Realize the position space by \(R=\F_p[t]/(f)\) with \(T\) acting by multiplication by \(t\). The bilinear form \(\lambda(ab)\), where \(\lambda\) extracts the coefficient of \(t^{n-1}\) in the degree-bounded representative, is nondegenerate: for a nonzero polynomial of degree \(j\), multiply by \(t^{n-1-j}\). It identifies the dual with \(R\) and \(T^{\mathsf T}\) with multiplication by \(t\). On \(R^2\) the alternating form is \(\lambda\) applied to a signed determinant. The invariant spaces are exactly \(R\)-submodules. Chinese remaindering splits every submodule into the components over \(R_i=\F_p[t]/(g_i^{e_i})\). The components are symplectically orthogonal (the product of distinct components is zero), and nondegeneracy of the whole form gives nondegeneracy on each. A Lagrangian must be half-dimensional in each component.
+
+For a component \(g=g_i\), \(e=e_i\), localize \(\F_p[t]\) at \((g)\) to obtain a discrete valuation ring \(\mathcal O\) with uniformizer \(g\) and residue size \(q_i\). Submodules of the required dimension correspond to lattices in \(\mathcal O^2\) of colength \(e\): each residue composition factor contributes \(\deg g\) to the \(\F_p\)-dimension. Every colength-\(e\) lattice contains \(g^e\mathcal O^2\), since multiplication by \(g^e\) kills a module of length \(e\). A triangular basis has form \((g^a,0),(c,g^b)\), with \(a+b=e\) and \(c\) unique modulo \(g^a\). Indeed the intersection with the first coordinate and the projection to the second fix the two ideals, and their quotient lengths sum to the lattice colength. Its determinant is \(g^e\), so every pair of vectors has determinant zero in \(R_i\), giving isotropy. There are \(q_i^a\) choices of \(c\), which yields the factor in the count. Multiplying across components and then by the \(p^n\) Weyl eigencharacters gives the result. The maximal eigenvector label space of each pure stabilizer is unique.
+\end{proof}
+
+\section{Coherent local readout on an affine support}
+\begin{theorem}\label{thm:read}
+Let \(\tau\) be any effect of trace one supported on positions in \(a+V\), and let \(W=V\cap T^{-1}V\). The two local position coset measurements modulo \(V\) in \eqref{eq:ensemble} identify \(r\) modulo \(W\) without resolving the amplitude within each coset. After communicating the flags and undoing the translations for one representative, every outcome gives the same uniform \(W\)-shift mixture of the maximally correlated encoding of \(\tau^{\mathsf T}\). If \(W=0\) this readout recovers the maximally correlated state itself and
+\[
+ \|\sigma_T(\tau)^{\Gamma_B}\|_1=\sum_{j,k\in a+V}|\tau_{jk}|.
+\]
+\end{theorem}
+\begin{proof}
+The flags on \(V_r\) are \(a+(I+L)r+V\) and \(a+Lr+V\). Two choices of \(r\) give the same flags exactly when their difference \(w\) has \((I+L)w,Lw\in V\), equivalently \(w,Tw\in V\). Thus conditioning picks a single coset of \(W\) in the uniform ensemble. Undo its representative using the two local shifts, leaving precisely the stated mixture.
+
+For \(W=0\), distinct \(r\) give distinct pairs of receiver cosets. These product subspaces are orthogonal and remain so after partial transpose, since their position projectors are diagonal. Each block is unitarily equivalent via local translations to the partial transpose of \(\sum_{j,k}\tau^{\mathsf T}_{jk}|j,j\rangle\langle k,k|\), scaled by \(1/d\). This has diagonal entries \(\tau_{jj}/d\) and eigenvalues \(\pm|\tau_{jk}|/d\) for each unordered pair of distinct indices. Add the norms of the \(d\) blocks.
+\end{proof}
+
+A seed is implementable in a complete measurement by Weyl averaging: the \(d^2\) effects \(D(u,v)\tau D(u,v)^\dagger/d\) sum to identity. In \eqref{eq:model} this only changes the coefficients by a character. Receiver clocks give arbitrary character coefficients of \(x\), and their shifts give arbitrary coefficients of \(z\) because \(M^{\mathsf T}\) and \((I+M)^{\mathsf T}\) have images whose sum spans \(X\). Thus Weyl corrections restore the seed output on every outcome.
+
+\section{Worked nilpotent examples}
+Take \(Te_2=e_1,\ Te_1=0\) at \(p=3\). The characteristic polynomial \(t^2\) gives \(1+3+9=13\) compatible Lagrangian label spaces and 117 pure rays. These are all the separable pure effects since \(I\pm T\) are invertible. A flat seed on \(\F_3e_1\) is compatible. For \(V=\F_3e_2\) the readout condition holds, and \(\psi=(\sqrt3|0\rangle+|e_2\rangle)/2\) gives deterministic recovery of the state with the same two Schmidt amplitudes. This helper is a nonstabilizer and gives trace norm \(1+\sqrt3/2\) after partial transpose. A flat seed along the same line recovers a qutrit Bell pair.
+
+For a single nilpotent chain of even length \(n=2m\), the span of \(e_2,e_4,\ldots,e_{2m}\) has trivial \(V\cap T^{-1}V\). Its flat seed produces \(m\) Bell pairs. This saturates the global partial-transpose norm bound \(\|\sigma_T(\tau)^{\Gamma_B}\|_1\le d\|\sigma_T(\tau)\|_2=\sqrt{d\,\tr(\tau^2)}\le\sqrt d\), using \eqref{eq:ensemble}. These predictions are for ideal states and effects. The local tests use synthetic matrix spectra, exact finite-field subspace counts and numerical receiver readout, with no measured data.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
