@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Native Clifford Recovery in Prime and Square Cyclic Dimensions},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\one}{\mathbb I}
+\title{Native Clifford Recovery in Prime and Square Cyclic Dimensions}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare unrestricted and Clifford-isometric recovery of sharp cyclic stabilizer states when the number of discarded qudits is fixed. In prime local dimension, a Clifford circuit initialized with computational-basis ancillas reaches the unrestricted optimum at every whole-qudit budget. In any perfect-square cyclic dimension \(d=t^2\), we exhibit a family with unrestricted exact recovery without a discarded system, but with optimal native Clifford squared fidelity \(d^{-\max(n-q,0)}\) for \(n\) copies and \(q\) discarded qudits. The latter converse allows arbitrary pure stabilizer ancillas and collective Clifford operations. It follows from lifting stabilizer labels through reduction modulo \(t\). A divisibility invariant gives a second family in every repeated-prime dimension, where even increasing the discard budget cannot close the gap. In squarefree dimensions the native fidelity instead factors over the primes.
+\end{abstract}
+
+\section{Model and prior work}
+
+A sharp stabilizer state is the normalized projector onto a single character sector of an isotropic cyclic Weyl subgroup \(G\). A native dimension-\(d\) site has Weyl labels \(\mathbb Z_d^2\), with shift \(X|j\rangle=|j+1\rangle\) and clock \(Z|j\rangle=e^{2\pi\mathrm{i}j/d}|j\rangle\) \cite{hostens,gheorghiu}. Native Clifford unitaries normalize these Weyls up to phases. In particular, the cyclic model at \(d=p^2\) differs from grouping two \(p\)-dimensional sites and using the Pauli group of those sites. We call a recovery Clifford-isometric if it appends a pure stabilizer ancilla, uses a native Clifford unitary on the recovery input and ancillary qudits, and discards \(q\) qudits. No supplied classical randomness or measurement feed-forward is included. The remaining output is \(BC\), and recovery acts only on \(B\) of the \(AB\) input. Pure computational-basis ancillas suffice for every achievability below unless indicated otherwise. Nonadaptive Clifford channels have an established structural characterization in the qubit model \cite{yashin}; composite stabilizer normal forms, pure-state Clifford orbits, and prime stabilizer overlaps are also established \cite{gheorghiu,feng,audenaert}. Related recent work relates stabilizer logical operators and Clifford operations to phase-space symmetries \cite{chakraborty}. Unrestricted stabilizer recovery is related to Petz maps \cite{hu,hsieh}. Recent work in this series determined the unrestricted finite-environment fidelity \cite{finite}. Here we constrain its implementation and compare the optimal recoveries at identical physical discard budgets.
+
+Write \(H=G_{AB}\), \(J=G_{BC}\), \(L=G_B=H\cap J\), \(S=H+J\); subscripts restrict support. Denote the signed sector projectors on \(ABC\), \(ABC\), \(AB\), \(BC\), and \(B\) by \(P_G,P_S,P_H,Q,P\), of ranks \(r_G,r_S,r_H,r_{BC},r_B\), respectively. With exact commuting Weyl lifts the projector is the character-weighted average over its labels. Orthogonality gives rank \(\dim(X)/|M|\) for subgroup \(M\) on \(X\); taking a partial trace keeps only terms supported on the untraced system. All fidelities \(F\) are squared. Set \(c=|S|/|G|\).
+
+\section{Prime dimensions}
+
+\begin{theorem}\label{thm:prime}
+For prime \(d=p\), the optimum at \(q\) discarded qudits is the same for unrestricted and Clifford-isometric recovery:
+\[
+ F_q=c\min\left\{1,\ p^q\,\frac{r_{BC}}{r_B},\
+                           p^q\,\frac{r_H}{r_G}\right\}.
+\]
+It is attained with pure computational-basis ancillas and native Clifford gates.
+\end{theorem}
+
+\begin{proof}[Unrestricted upper bound]
+For any recovered output \(\sigma\), \(\tr P_G\sigma=c\tr P_S\sigma\): in the Weyl expansion an \(A\) label not present in the input has zero expectation, and the admissible elements of \(G\) are precisely those in \(H+J\). With \(R=p^q\), the output rank is at most \(Rr_H\), because the pre-discard output has rank \(r_H\). Cauchy--Schwarz on the eigenvalues of \(P_G\sigma P_G\) gives
+\[
+ F(P_G/r_G,\sigma)\le
+ \min(1,Rr_H/r_G)\,\tr(P_G\sigma).
+\]
+Also \(\sigma_{BC}=\tr_E(VPV^\dagger)/r_B\le R\one/r_B\) for an isometry \(V\), and \(P_S\le\one_A\otimes Q\). Thus \(\tr P_S\sigma\le\min(1,Rr_{BC}/r_B)\). These imply the bound. The two ratios can never both give simultaneous losses, since
+\((r_B/r_{BC})(r_G/r_H)=c\le1\).
+\end{proof}
+
+\begin{proof}[Clifford construction]
+Decode the computational syndrome spaces of \(L\) on \(B\) and \(J\) on \(BC\). In prime dimension this uses a Clifford taking an isotropic basis to coordinate clock labels, followed by shifts to make the syndrome zero. The logical Weyl spaces are the symplectic reductions \(L^\perp/L\) and \(J^\perp/J\). The protected label space \(U=\operatorname{proj}_B H/L\) embeds in \(K=\operatorname{proj}_{BC} G/J\) on the output; a \(B\) factor maps to zero in \(K\) precisely if it belongs to \(L\). Use a symplectic basis adapted to \(U\subset K\). To construct it, first split the nondegenerate part of \(U\) off \(K\). The radical of \(U\) intersects the radical of \(K\) in a shared central space. Its remaining directions admit symplectic partners in \(K\), because the form on \(K/\operatorname{rad}(K)\) is perfect. Choose partners dual to these isotropic directions and adjust their pairings by adding linear combinations of the original directions to make the partners mutually isotropic. This splits hyperbolic pairs; split off the remaining nondegenerate pairs of \(K\) and its remaining central axes. Extend to an ambient symplectic basis. The corresponding input basis preserves the same \(U\) labels; phases of matching generators can be aligned by Pauli translations, since any character on the subgroup extends to the ambient label space. These basis changes are implemented by Clifford unitaries over the prime field \cite{hostens}.
+
+In the resulting coordinates, \(U\) acts as a full Pauli algebra on protected quantum registers, and by clocks on two protected classical registers. One of those classical registers is central also for \(K\); the other has \(M\) qudits whose clock directions become pairs in \(K\). The input also has \(E_0\) disposable qudits, flat and independent of the protected factors, because the \(B\) coefficients of \(P_H\) lie in the \(U\)-algebra. In the output the \(U\)-multiplicity space has \(K_0\) qudits on which \(K\) acts by clocks, \(S_0\) qudits on which it acts fully, and \(F_0\) qudits on which it acts trivially. Averaging conjugation by \(K\) pinches its clock coordinates, averages the \(M\) protected classical indices over their values, and depolarizes the \(S_0\) coordinates. The other protected factors are unchanged for the discussion below. Put \(W=S_0+q\).
+
+In these coordinates \(r_{BC}/r_B=p^{K_0+S_0+F_0-E_0}\) by the support dimensions. Also
+\[
+ r_G/r_H = (r_{BC}/r_B)|U|/|K|
+         = p^{F_0-E_0-M-S_0}.
+\]
+The second identity uses the sizes \(|U|=|H|/(|G_A||L|)\), \(|K|=|G|/(|G_A||J|)\) and the ranks of the four projectors. In the basis, passing from \(U\) to \(K\) adds \(M\) partners, \(K_0\) clock axes and \(2S_0\) hidden axes.
+
+Here is the compression calculation used for the construction. A recovery isometry that preserves the protected \(U\) labels and has image in \(Q\) on the input support sends the unnormalized input projector \(P\) to \(Y=\tr_E(VPV^\dagger)\). The recovered state then equals \(P_S(\one_A\otimes Y)/r_H\). This follows by applying the intertwiner to each \(B\) coefficient of \(P_H\), and multiplying the lifted \(H\) and \(J\) projectors. Inside the compression to \(P_G\), one may replace \(Y\) by its \(K\) conjugation average \(\mathcal E_K(Y)\), since \(G\) acts by scalars there and its \(A\) factors commute with \(Y\). The averaged matrix commutes with \(P_G\), and \(\tr_A P_G=(r_G/r_{BC})Q\) gives
+\begin{equation}
+ \frac{F}{c}=\frac{\bigl(\tr_{Q(BC)}\sqrt{\mathcal E_K(Y)}\bigr)^2}{r_B r_{BC}}.
+ \label{eq:compression}
+\end{equation}
+The same calculation applies to the contraction obtained by projecting an isometry onto \(Q\) when this projection still intertwines \(U\). Only that part contributes to the \(P_G\) compression.
+
+First suppose \(E_0\le K_0+F_0+W\). Preserve the protected coordinates. If \(E_0\ge F_0\), route \(F_0\) disposable input qudits to the retained \(F_0\) output coordinates. Put the surplus in the \(K_0\) clock coordinates, the \(S_0\) twirled coordinates or the discarded environment. Initialize any unused clock coordinate in \(|+\rangle=p^{-1/2}\sum_j|j\rangle\); it is uniform after pinching. Other unused slots may be pure. The output after the average is flat on \(Q\). If \(E_0<F_0\), route all \(E_0\) input qudits into the retained coordinates, coherently copy up to \(M\) protected clock values into distinct retained coordinates using controlled-SUM, and fill as many remaining retained coordinates as possible with halves of Bell pairs. Partners of those halves use the \(W\) available twirled or discarded slots. Pinch the \(K_0\) coordinates initialized in \(|+\rangle\). The \(K\) average makes the copied coordinates independent and uniform by averaging all \(M\) classical labels, and the twirl or discard makes the Bell halves uniform. Any still unfilled retained coordinates stay in \(|0\rangle\). The averaged operator now has a flat spectrum on fraction \(p^{-\max(F_0-E_0-M-W,0)}\) of \(Q\) and trace \(r_B\). Equation~\eqref{eq:compression} yields this fraction of \(c\).
+
+If \(E_0>K_0+F_0+W\), fill all \(K_0+F_0+W\) slots with disposable input qudits and route the excess to the physical \(J\)-syndrome wires in the \(BC\) decoder. The full output and environment dimension is at least \(\dim B\), so enough such wires exist even after preserving all protected coordinates. For the \(P_G\) compression the excess wires are projected onto zero syndrome. The remaining map fills \(Q\otimes E\) on the accepted input subspace, so \(Y=p^q Q\). Equation~\eqref{eq:compression} gives \(F/c=p^{K_0+F_0+W-E_0}\). All routes use wire permutations, Fourier gates, SUM gates, and Bell preparation on fresh computational-basis wires. The fixed input and output syndrome wires can be placed or permuted by the same Clifford on the full space, without conditioning on their values. This attains the bound in all cases.
+\end{proof}
+
+For example, take a prime-dimensional GHZ state on \(ABC_0\) and a free \(p^2\)-dimensional factor on \(C\), represented by two \(p\)-level sites. The unrestricted cap is \(1/p\), and the optimum with no discard is \(1/p^2\). The recovery copies the \(B\) value into \(C_0\) and one of the free output coordinates. It leaves the other free coordinate pure. With one discarded site, preparing a Bell pair between that site and the remaining free coordinate attains \(1/p\).
+
+\section{Exact separation in perfect-square cyclic dimensions}
+
+Consider \(d=t^2\), where \(t\ge2\) is any integer. Let \(A\) be trivial and \(B,C\) have \(n\) sites each. Define the target by the \(2n\) commuting checks with \(+1\) eigenvalues
+\[
+ (X_{B_i}X_{C_i})^t,\qquad
+ (Z_{B_i}Z_{C_i}^{-1})^t,\qquad i=1,\ldots,n.
+\]
+They generate an order-\(d^n\) subgroup, denoted \(G\) in this example. Its projector has rank \(d^n\), with flat full \(B\) marginal of the same rank, since no nontrivial check is supported on \(B\) alone.
+
+\begin{theorem}\label{thm:square}
+Unrestricted recovery is exact with \(q=0\) for the above target. At a native Clifford discard budget \(q\), the optimum squared fidelity is
+\[
+ F^{\mathrm{Cl}}_q=d^{-\max(n-q,0)} .
+\]
+The converse permits arbitrary pure stabilizer ancillas, including entanglement across the ancillary sites, and arbitrary collective native Clifford unitaries.
+\end{theorem}
+
+\begin{proof}
+An unrestricted isometry can map the full input basis of \(B\) to an orthonormal basis of the \(d^n\)-dimensional target support, proving the unrestricted claim.
+
+For stabilizer sector projectors with label groups \(G,T'\) on the same space, put \(N=T'\cap G^\perp\). Their squared fidelity equals \(|G\cap T'|^2/(|G|\,|N|)\) when the signs on the common group agree, and is zero if they disagree. Indeed sandwich the Weyl expansion of \(P_{T'}\) by \(P_G\): only \(N\) survives and the product is \((|N|/|T'|)P_{G+N}\) for compatible signs. The rank formula and the square-root trace give the identity. This stabilizer overlap calculation applies to nonfree cyclic groups as well.
+
+Write the full output space in Weyl labels over \(\mathbb Z_{t^2}\). Before tracing its \(q\) environment sites, its stabilizer group \(T\) is a transported pure ancillary subgroup, as \(B\) starts maximally mixed. Therefore \(T\) is supported in a symplectic direct summand whose reduction modulo \(t\) we denote by \(\mathcal A\), of cardinality \(t^{2(n+q)}\). Let \(P_0\) be the image of \(T\) modulo \(t\), and define \(D=\{v:t v\in T\}\) in the reduced label space over \(\mathbb Z_t\), where \(t v\) is the canonical map into \(t\)-multiples over \(\mathbb Z_{t^2}\). Both \(P_0,D\) lie in \(\mathcal A\); for \(D\), use the direct summand complement before reduction, since a vector whose \(t\)-multiple vanishes on the complement must reduce there to zero. Commutation gives \(D\subset P_0^\perp\) in \(\mathcal A\); purity and the kernel of reduction give \(|D|\,|P_0|=|T|=t^{2(n+q)}\), implying equality by the perfect pairing. Likewise \(P_0\) is isotropic, so \(P_0\subset D\). These cardinality facts do not require a field.
+
+Let \(\mathcal W\) be the reduced \(BC\) label space and \(U\) its diagonal Bell Lagrangian subgroup generated by the primitive Bell labels modulo \(t\); it equals its annihilator in \(\mathcal W\). Thus \(G=tU\). The actual output group is \(T'=T\cap BC\). Its \(t\)-torsion labels are \(t(D\cap\mathcal W)\). The intersection \(G\cap T'=tI\), where \(I=D\cap U\). For \(N=T'\cap G^\perp\), the reduction modulo \(t\) has image \(P_W\cap U\), where \(P_W=T'\bmod t\), since commuting with every \(t U\) is precisely the reduced annihilator condition. Hence
+\[
+ |N|=|D\cap\mathcal W|\,|P_W\cap U|.
+\]
+To bound this product, both \(I\) and \(P_0\) lie in \(I^\perp\) inside \(\mathcal A\): \(I\) is isotropic and \(I\subset P_0^\perp\). Therefore the subgroup sum bound gives
+\[
+ |P_0\cap I|\ \ge\ |P_0|\,|I|^2/|\mathcal A|.
+\]
+For each \(v\in P_0\cap I\), lift it to \(T\). Its environment component is divisible by \(t\), since \(v\) is supported on \(BC\). Dividing that component by \(t\), modulo \(\pi_E D\) where \(\pi_E\) is the coordinate projection to the reduced environment labels, defines a homomorphism to \((\mathbb Z_t)^{2q}/\pi_E D\). Differences between lifts are \(tD\), which proves well-definedness. Its kernel is precisely \(P_W\cap U\): exactly in that kernel one can correct the lift by \(tD\) to erase the environment component. Thus
+\[
+ |P_W\cap U|\ge |P_0\cap I|\frac{|\pi_E D|}{t^{2q}},\qquad
+ |D\cap\mathcal W|=\frac{|D|}{|\pi_E D|}.
+\]
+Multiplying and using \(|D|\,|P_0|=|\mathcal A|\) gives \(|N|\ge |I|^2/t^{2q}\). The stabilizer fidelity identity yields \(F\le t^{2q}/|G|=d^{q-n}\), along with the upper bound one.
+
+To attain the bound on one copy without a discard, append \(|+\rangle_d\) and use SUM from \(C\) to \(B\). The output has label group generated by \(X_BX_C\). It commutes with \(G\), and its intersection with \(G\) has order \(t\). Thus \(F=1/d\). With one environment site, swap the mixed input into it and prepare a \(d\)-dimensional Bell pair on \(BC\) from pure computational-basis ancillas. Apply SUM from \(B\) to the environment with coefficient \(t\), then SUM from the environment to \(B\) with coefficient \(-t\). Conjugation maps the Bell checks to \((X_BX_C)X_E^t\) and \((Z_BZ_C^{-1})Z_E^t\). These commute; \(t^2=d\) makes the cross terms from the second SUM vanish. A product of these generators has trivial environment label exactly when both exponents are multiples of \(t\). Tracing the environment leaves precisely the target checks with the requested signs. On \(n\) copies apply this exact circuit to \(\min(n,q)\) copies and the discard-free circuit to the rest, with unused discard slots left pure. Fidelity multiplies, attaining the upper bound.
+\end{proof}
+
+\section{A permanent obstruction from divisibility}
+
+Let \(d=p^a\) with \(a\ge2\), choose \(\nu=p^v\) with \(1\le v<a\), and write \(g=d/\nu\). Use one native site in each of \(A,B,C\), and put
+\[
+ |\psi_j\rangle=g^{-1/2}\sum_{\ell=0}^{g-1}|j+\nu\ell\rangle,\qquad
+ \rho=\frac1\nu\sum_{j=0}^{\nu-1}
+ |-gj,gj\rangle\langle-gj,gj|_{AB}\otimes
+ |\psi_j\rangle\langle\psi_j|_{C}.
+\]
+This is the sharp sector generated by
+\(Z_A Z_B,\ Z_B^\nu,\ Z_B Z_C^{-g},\ X_C^\nu\), all with positive character.
+They commute because \(g\nu=d\); their subgroup has order \(d^2 g\) (the only overlap of the \(AB\) and \(BC\) subgroups is \(\langle Z_B^\nu\rangle\)).
+Thus the sector rank is \(\nu\), and the displayed orthogonal states span it.
+An unrestricted isometry recovers exactly by mapping
+\(|gj\rangle_B\mapsto|gj\rangle_B|\psi_j\rangle_C\) and extending to the unused input basis.
+
+For every \(q\), the optimal native Clifford squared fidelity is \(1/\nu\). To prove the upper bound, consider the target element \(Z_A Z_C^g\) and one of its powers \((Z_A Z_C^g)^h\) with \(\nu\nmid h\). Modulo \(d\), write \(h=p^w h_0\) with \(p\nmid h_0\) and \(w<v\). Its \(BC\) label is divisible by \(p^{w+1}\). If this power belonged to the output stabilizer, then the corresponding full output Pauli, with identity on the discarded system, would pull back through the Clifford to an input stabilizer label. Divisibility on \(BC\) together with the zero environment label is preserved by this inverse label automorphism and by projection onto input \(B\). But every \(AB\) input stabilizer with \(A\)-exponent \(h\) has \(B\) clock exponent \(h+\nu j'\) for some \(j'\), which is not divisible by \(p^{w+1}\). The ancillary label cannot change the \(B\) projection. This contradiction excludes all those powers, so the intersection of the target and output label groups has index at least \(\nu\) in the target. Orthogonality of Weyls gives \(\tr(P_G\sigma)\le1/\nu\), which upper-bounds squared fidelity by Cauchy--Schwarz. Appending \(|+\rangle_d\) and leaving \(AB\) untouched attains \(1/\nu\), since \(|\langle+_d|\psi_j\rangle|^2=1/\nu\) in every orthogonal \(AB\) branch. Extra pure wires can be discarded. Even convex mixtures of fixed Clifford circuits obey the same upper bound by linearity of projector overlap.
+
+This obstruction persists under collective recovery of \(N\) copies at any discard budget. Apply the same divisibility test to products of the \(N\) target witness generators \(Z_{A_i}Z_{C_i}^g\). If the exponent vector is not componentwise divisible by \(\nu\), choose its smallest \(p\)-adic valuation \(w<v\). All \(BC\) components of the target label are divisible by \(p^{w+1}\), but some \(A\)-matching input \(B\) exponent still has valuation \(w\). Thus the intersection with the \(N\)-generator witness subgroup has index at least \(\nu^N\). The projector bound gives fidelity at most \(\nu^{-N}\), attained by appending \(|+\rangle_d\) independently to each copy.
+
+For comparison, the state obtained by replacing each \(\psi_j\) by \(|gj\rangle_C\) has the same \(AB\) input and the same entropy for each nonempty marginal: each has \(\nu\) orthogonal equiprobable branches. It is recovered exactly by native SUM from \(B\) to a computational-basis ancilla. Thus the marginal entropies alone cannot distinguish native recoverability in this family. For \(d=4\) and \(\nu=2\), the obstruction persists at fidelity \(1/2\) even with extra discarded sites, whereas Theorem~\ref{thm:square}'s different ququart target reaches one after a single discard.
+
+\section{Squarefree dimensions}
+
+If \(d\) is squarefree, the Chinese remainder basis identifies a native site with prime factors and the Weyl operators factor, up to invertible clock relabelings. A native Clifford preserves each primary label subgroup and therefore normalizes the full matrix algebra on each corresponding prime factor. Each such automorphism is inner; after choosing the implementing unitary for each factor, their product differs from the original Clifford by an operator commuting with the full algebra, hence by a scalar. Thus native Cliffords factor across primes, and conversely a product of primary Cliffords normalizes the native Weyls. Signed stabilizer projectors factor as well, because the label subgroup splits into its primary components (the projection to a component is an integer multiple of the label). A pure stabilizer ancilla has pure factors. Consequently for \(q\) discarded native sites the optimal Clifford fidelity is the product of the prime laws in Theorem~\ref{thm:prime}, with \(q\) discarded sites in each factor.
+
+For example at \(d=6\), take \(B\) trivial and one site each on \(A,C\). On the two-dimensional factors use \(|0\rangle\langle0|_{A_2}\otimes\one_{C_2}/2\); on the three-dimensional factors use a Bell pair \(\Phi_3(A_3,C_3)\). At \(q=0\) a native Clifford preparation is a product of pure states on \(C_2,C_3\), and gives squared fidelity \(1/18\). An unrestricted pure preparation \((|0\rangle_{C_2}|0\rangle_{C_3}+|1\rangle_{C_2}|1\rangle_{C_3})/\sqrt2\) gives \(1/9\). Indeed Bell compression leaves the \(C_2\) marginal multiplied by \(1/9\), so fidelity is that factor times the fidelity of the \(C_2\) marginal to \(\one/2\), and no preparation exceeds \(1/9\).
+
+The universal equality of the two recovery optima at every native budget therefore holds exactly at prime dimensions. For a composite with a repeated prime, embed the permanent obstruction into its corresponding primary factor, keeping other factors pure, and use the same factorization argument as in the squarefree case. For a squarefree composite use any two distinct primes \(u<v\) and the displayed construction with \(u\) entangled levels inside the \(v\)-dimensional factor. All examples are ideal circuit predictions. The local tests generate their own Weyl checks, states, and circuits.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
