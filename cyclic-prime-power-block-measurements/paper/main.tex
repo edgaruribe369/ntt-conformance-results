@@ -1,0 +1,528 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Measurement Records and Survivor Types over Cyclic Prime Powers}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\mathQ}{\mathbb Q}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\title{Measurement Records and Survivor Types\\over Cyclic Prime Powers}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a block measurement of a uniform free cyclic stabilizer on
+\(p^s\)-level qudits, we give the joint law of the survivor type and
+the supported measurement records. The survivor types are recovered
+from weighted symmetric and rectangular kernel counts. The subgroup
+that determines the record support has a separate closed type law.
+The same model gives sharp feasibility bounds, a depth limit with
+an explicit total variation error, and a collision measurement
+that reads the survivor type layer by layer. In local dimension
+16, two block preparations with identical measured subgroup type
+produce different survivor types and distinguishable collision
+probabilities.
+\end{abstract}
+
+\section{Ensemble and measurement}
+
+Let \(p\) be prime, \(s\ge2\), \(R=\Z/p^s\Z\), and
+\(R_d=\Z/p^d\Z\) for \(d=s-1\). The Weyl labels of \(n=m+h\)
+cyclic qudits form \(V=R^{2n}\), with alternating pairing
+\(\langle(x,z),(x',z')\rangle=x^Tz'-z^Tx'\).
+We keep \(m\ge1\) qudits and measure \(h\) in the computational
+basis. Their commuting \(Z\)-labels span the rank-\(h\) free
+isotropic module \(W\). The input label module \(L\) is uniform
+among free isotropic rank-\(n\) direct summands of \(V\), the
+label ensemble of a cyclic Clifford orbit of a product stabilizer.
+A survivor label module \(N\) is self-dual in \(W^\perp/W\).
+Its type consists of \(m\) integers \(0\le t_i\le\lfloor s/2\rfloor\).
+In a symplectic basis its mode \(i\) is
+\(p^{t_i}R X_i\oplus p^{s-t_i}R Z_i\), of cyclic lengths
+\(s-t_i,t_i\); a length zero is trivial.
+Write \(H=L\cap W\) and \(J=\log_p|H|\).
+
+The deterministic cyclic Clifford and measurement formalisms
+are standard \citep{hostens,debeaudrap,bermejo}.
+Recent exact composite computational measurement sampling uses
+Smith normal form \citep[Sec.~3.2]{brandl}. We use symplectic
+module classification \citep{albouy} and finite-field rank
+counts \citep{fulman}; symmetric \(p\)-adic matrix laws provide
+related arithmetic context \citep{clancy}. Previous work gives
+the free-input single-site law at arbitrary depth and the block
+law at depth two \citep{single,square}. Our results concern the
+joint law at arbitrary depth, the exact distribution of the
+record subgroup, and the depth coupling. All label calculations
+use the cyclic ring, including at \(p=2\).
+
+The standard measurement update is
+\[
+ N=\im(L\cap W^\perp\longrightarrow W^\perp/W),\qquad
+ S=p^{sh-J},
+\]
+where \(S\) is the number of supported outcomes.
+To see the support statement, Fourier expand the measurement
+projector in the measured Weyls. Only labels in \(H\) have
+nonzero expectation, and their eigenvalues specify a character
+of \(H\). Its extensions to \(W\) have uniform probability and
+all other characters have probability zero. The induced
+stabilizers from the centralizer give the claimed label image.
+Indeed the pairing map from \(L\) to characters of \(W\) has
+annihilator \(W\cap L^\perp=H\) on the \(W\) side, so the
+image of \(L\cap W^\perp\) in the quotient has order
+\(|L|/|W|=p^{sm}\). This establishes self-duality and shows
+that the label update is independent of the supported outcome.
+Averaging the input eigencharacter uniformly at each fixed \(L\)
+makes any named full record equiprobable with probability \(p^{-sh}\);
+conditioning on it then leaves the input label law unchanged.
+
+For completeness, the plane decomposition above follows by
+moving an element of minimum valuation \(t\) to \(p^t X_1\)
+using a symplectic change of coordinates for its primitive part.
+Isotropy forces the corresponding \(Z\)-coordinate of every
+label to be divisible by \(p^{s-t}\). Also \(p^{s-t}Z_1\)
+pairs trivially with all labels, whose coordinates are divisible
+by \(p^t\), so it belongs to the module by self-duality.
+Subtracting the two coordinate parts splits off a plane.
+Minimality implies \(t\le s/2\). Induction in the remaining
+complement proves the decomposition. The cyclic lengths, or the
+torsion counts below, determine the multiset of \(t_i\)'s.
+
+\section{Joint type and record sampler}
+
+\begin{theorem}\label{thm:sampler}
+Draw \(\ell=\sum_{a=m+1}^{n}Y_a\), where \(Y_a\) are independent
+Bernoulli variables of probabilities \((p^a+1)^{-1}\).
+Conditional on \(\ell\), draw a uniform symmetric
+\(\ell\times\ell\) matrix \(A\) and an independent uniform
+\(\ell\times m\) matrix \(B\) over \(R_d\). Put
+\[
+ C=\begin{pmatrix}A\\B^T\end{pmatrix},\quad X=\ker C,\qquad
+ F_j=\begin{pmatrix}A&p^{s-j}B\\p^j B^T&0\end{pmatrix}\quad
+ (0\le j\le \lfloor s/2\rfloor).
+\]
+All matrix kernels in these expressions are over \(R_d\).
+Then \(J=\ell+\log_p|X|\), and the torsion sizes in the
+survivor module satisfy
+\begin{equation}\label{eq:torsion}
+ |N[p^j]|=\frac{|\ker F_j|}{p^{(d-j)m}|X|},\qquad
+ \log_p|N[p^j]|-mj=\sum_{i=1}^m\min(j,t_i).
+\end{equation}
+The successive differences of the second quantity give the
+number of \(i\)'s with \(t_i\ge j\). The type of \(H\) is
+also obtained from \(C\): for its \(\ell\) Smith valuations \(e_i\),
+capped at \(d\), the cyclic lengths of \(H\) are \(1+e_i\).
+\end{theorem}
+
+\begin{proof}
+We first verify the residue draw. For a field Lagrangian and a
+fixed \(h\)-space of isotropic measured labels, let \(\ell\) be
+their intersection dimension. There are \(\genfrac{[}{]}{0pt}{}{h}{l}_p\)
+choices for an intersection of dimension \(l\); here brackets
+denote the number of field subspaces of the given dimensions.
+The probability of containing a fixed such subspace is
+\(\prod_{a=n-l+1}^n(p^a+1)^{-1}\), by counting Lagrangians
+in its symplectic quotient. In rank \(u\), the probability of
+disjointness from an isotropic \(v\)-space is
+\(\prod_{i=u-v+1}^u(1+p^{-i})^{-1}\). Indeed by symplectic
+invariance one can fix the Lagrangian instead. A disjoint
+\(v\)-space projects injectively to its coordinate complement,
+giving \(\genfrac{[}{]}{0pt}{}{u}{v}_p\) projections. Each has
+\(p^{v(u-v)+v(v+1)/2}\) graph maps satisfying isotropy.
+Divide by the count of all isotropic \(v\)-spaces, obtained by
+successively choosing an isotropic frame and dividing by the
+number of its bases. Applying this disjointness formula in the
+quotient by the proposed intersection gives
+\begin{equation}\label{eq:ell}
+ \Prb(\ell=l)=\frac{\Pi_m}{\Pi_n}\,\genfrac{[}{]}{0pt}{}{h}{l}_p
+             p^{-nl+l(l-1)/2},\qquad
+ \Pi_u=\prod_{a=1}^u(1+p^{-a}).
+\end{equation}
+Expansion of the finite Gaussian binomial product gives
+the generating function \(\prod_{a=m+1}^n(1+zp^{-a})/(1+p^{-a})\).
+
+For a fixed residue pair, choose a symplectic field basis
+with \(\bar L\) the \(x\)-space and \(\bar W\) the \(X\)-axes
+on the common coordinates \(U\) of size \(\ell\) and the
+\(Z\)-axes on the other measured coordinates \(P\).
+To construct it, pair a complement of the intersection in
+\(\bar W\) with dual vectors of \(\bar L\), split those
+planes, and extend a basis of the common axes to the
+remaining Lagrangian. To lift the basis, use exact basis members
+of \(W\) for its prescribed axes. Lift their partners and normalize
+the pairing matrix by an inverse, which preserves all residues.
+Adding suitable multiples of the \(W\)-members to these partners
+kills partner--partner pairings, one entry per unordered pair.
+This leaves the chosen \(W\)-members fixed. Project the remaining
+lifts to the orthogonal complement and use symplectic
+Gram--Schmidt there. The construction requires no division by two.
+
+Every lift \(L\) of this residue is the graph \(z=pMx\) for a
+unique symmetric \(M\) over \(R_d\), by invertibility of the
+\(x\)-projection modulo \(p\). There are \(p^{d n(n+1)/2}\)
+lifts for every residue. This proves the uniform field reduction
+and makes \(M\) uniform conditional on the residue.
+Take \(A=M_{UU}\) and \(B=M_{UQ}\), with \(Q\) denoting the
+surviving modes. Removing the \(Q,Q\) block by a survivor
+symplectic shear, the image of \(L\cap W^\perp\) has the form
+\begin{equation}\label{eq:module}
+ N=\{(x,p B^Tu): u\in R_d^\ell,\ x\in R^m,\
+                     Au+B\bar x=0\text{ in }R_d^\ell\},
+\end{equation}
+where \(\bar x\) here is reduction modulo \(p^d\).
+Indeed the measured \(P\)-coordinates have \(x_P=0\), and the
+measured \(U\)-coordinates require \(z_U=0\).
+The intersection with \(W\) additionally sets \(x=0\)
+and \(B^Tu=0\), retaining \(p^\ell\) lifts of \(u\).
+Smith diagonalization of \(C\) gives a preimage in \(R^\ell\)
+with cyclic lengths \(1+e_i\).
+
+For the torsion count write \(x=p^{s-j}v\) with \(v\in R_d^m\).
+There are \(p^{(d-j)m}\) choices for \(v\) per \(x\).
+The condition \(p B^Tu\in p^{s-j}R^m\) is exactly
+\(p^jB^Tu=0\) modulo \(p^d\), so the two equations for
+\((u,v)\) constitute \(F_j\). For a fixed \((x,pB^Tu)\)
+the fiber in \(u\) has size \(|X|\). This proves the first
+formula. In a canonical output plane the torsion size is
+\(p^{\min(j,t_i)+\min(j,s-t_i)}\), which equals
+\(p^{j+\min(j,t_i)}\) for the stipulated \(j\)'s.
+\end{proof}
+
+At \(s=2\) only \(j=1\) is needed. If \(A\) has nullity \(r\) and
+\(B\) has rank \(k\) into its cokernel, then \(J=\ell+r-k\)
+and \(k\) planes have depth one. Thus Theorem \ref{thm:sampler}
+recovers the prime-square block law \citep{square}. At any depth,
+conditional on \(H\)'s type and the survivor type, the latter is
+uniform on its symplectic orbit, by covariance under retained
+Cliffords and the plane decomposition. The proof applies even
+after conditioning on the precise \(H\) because those Cliffords
+leave all measured labels fixed.
+
+\section{Closed law of the measured subgroup}
+
+For \(b\ge0\), let \(u_{m,b}\) be the probability that stacking
+a uniform symmetric \(b\times b\) matrix over \(\F_p\) above
+an independent uniform \(m\times b\) matrix gives column rank \(b\).
+This is an ordinary finite-field matrix statistic. For example,
+conditional on the symmetric matrix having nullity \(r\), the
+full-rank probability is \(\prod_{i=0}^{r-1}(1-p^{i-m})\)
+for \(r\le m\) and zero otherwise, by injection on its kernel.
+The symmetric nullities can be counted by choosing the kernel
+and a nonsingular symmetric form on the quotient \citep{fulman}.
+
+\begin{theorem}\label{thm:shape}
+Fix a subgroup \(H_0\subset W\) with sorted nonzero cyclic
+lengths \(\lambda_1\ge\cdots\ge\lambda_r\). Let \(b_v\) be
+the number of lengths equal to \(v\).
+Then
+\begin{equation}\label{eq:fixedh}
+ \Prb(H=H_0)
+ =
+ \frac{\Pi_m}{\Pi_{n-r}}
+ \prod_{i=1}^{r}\frac{p^{-(n-i+1)(\lambda_i-1)}}{p^{n-i+1}+1}
+ \prod_{v=1}^{s-1}u_{m,b_v}.
+\end{equation}
+To get the probability of the type alone, multiply by
+\begin{equation}\label{eq:subcount}
+ \frac{p^{h\sum_i(\lambda_i-1)}
+           \prod_{i=0}^{r-1}(p^h-p^i)}
+      {p^{\sum_{j=1}^{s}(\lambda'_j)^2}
+           \prod_{v=1}^{s}\prod_{i=1}^{b_v}(1-p^{-i})},
+ \qquad \lambda'_j=\#\{i:\lambda_i\ge j\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By choosing a basis of \(W\), put \(H_0\) on the first \(r\) axes as
+\(\bigoplus_i p^{s-\lambda_i} R X_i\). Since \(L\) is a direct
+summand, membership of the order-\(p\) multiples of these
+generators requires the \(r\) axes in its residue. This has
+probability \(\prod_{i=1}^r(p^{n-i+1}+1)^{-1}\) by the field
+quotient count. At each such residue choose a graph chart
+with the exact \(H_0\) axes anchored in its \(x\)-space,
+using the lifting argument above. Containment of \(H_0\)
+requires each entry of column \(i\) of the symmetric lift
+matrix to be divisible by \(p^{\lambda_i-1}\).
+The shared \((i,j)\) entry takes the larger of the two
+requirements. With sorted lengths, the joint probability is
+\(p^{-\sum_{i=1}^r(n-i+1)(\lambda_i-1)}\), independent of the
+field residue. Thus conditional on containment the residue remains
+uniform among those containing the first \(r\) axes. Exact equality
+requires \(\ell=r\), because the \(p\)-torsion subgroup
+of \(L\cap W\) identifies, by multiplication by \(p^{s-1}\),
+with \(\bar L\cap\bar W\). The conditional probability of this
+event is \(\Pi_m/\Pi_{n-r}\) by disjointness in the quotient.
+
+In a chart at \(\ell=r\), the stack \(C\) has its \(i\)-th
+column divisible by \(p^{\lambda_i-1}\). Exact equality now
+means the induced map from
+\[
+ R_d^r\big/\bigoplus_i p^{s-\lambda_i}R_d X_i
+ \ \longrightarrow\ R_d^{r+m}
+\]
+has trivial kernel. This holds precisely when the map is
+injective on the \(p\)-torsion of the domain, since every
+nonzero finite \(p\)-group has a nonzero element of order \(p\).
+For \(\lambda_i<s\), its \(i\)-th torsion column is
+\(C_i/p^{\lambda_i-1}\bmod p\) under identification of the
+target torsion with the field. The \(\lambda_i=s\) columns
+have zero domain and the corresponding symmetric rows
+vanish in all the active torsion columns.
+A row in a larger length group than the column is zero.
+Within an equal-length group the block is uniform symmetric.
+The entries in rows of smaller length and in the last \(m\)
+rows are uniform and independent of the equal-length blocks
+and the other active groups. These facts follow by dividing
+independent uniform entries by the required powers of \(p\).
+
+Test the torsion columns starting at the smallest lengths.
+Conditional on earlier tested columns being independent, their
+span lies in rows of those earlier groups and the \(m\) extra
+rows. Going to the quotient removes exactly the number of
+earlier columns from those rows, leaving \(m\) extra dimensions.
+Uniform independent entries in the newly tested columns stay
+uniform under projection to this quotient. Hence the success
+probability at a block of size \(b_v\) is \(u_{m,b_v}\),
+independent of the earlier span. Multiplying the factors
+proves \eqref{eq:fixedh}.
+
+For \eqref{eq:subcount}, count embeddings of the group of type
+\(\lambda\) into \(R^h\). Injectivity is equivalent to
+independent images of its order-\(p\) basis vectors; choose
+these in \(\prod_{i=0}^{r-1}(p^h-p^i)\) ways, then choose all
+higher digits in \(p^{h\sum_i(\lambda_i-1)}\) ways.
+Divide by the order of its automorphism group. The endomorphism
+count is \(p^{\sum_{i,k}\min(\lambda_i,\lambda_k)}=
+p^{\sum_j(\lambda'_j)^2}\). The reduction on the quotient
+by \(p\) is block triangular in the length groups, and an
+endomorphism is invertible exactly when this reduction is
+invertible, by finite iteration modulo \(p\).
+The equal-length diagonal blocks are uniform matrices;
+their invertibility probabilities give the remaining product.
+\end{proof}
+
+\section{Sharp support constraints and collision tests}
+
+\begin{proposition}\label{prop:support}
+Write \(k=\#\{i:t_i>0\}\) and \(T=\sum_i t_i\).
+A profile and an integer \(J\) occur together exactly when
+\[
+ k\le \min(m,h),\qquad T\le J\le sh-T .
+\]
+\end{proposition}
+
+\begin{proof}
+By column operations on \(B\), liftable to a symplectic
+coordinate change of the surviving modes, \(B\) has at most
+\(\ell\) nonzero columns. The remaining coordinate axes in
+\eqref{eq:module} split as free lines. This bounds \(k\).
+In the plane form of \(N\), the product of the largest \(m\)
+cyclic factors is \(p^{sm-T}\).
+This is an upper bound for the orders of all subgroups
+and quotients generated by at most \(m\) elements. For
+quotients, sum the dimensions of the successive \(p\)-layers,
+each capped at \(m\); for subgroups, apply the quotient bound
+to the finite character dual.
+
+The map pairing \(L\) with \(W\) has at most \(h\) Smith
+pivots, so its kernel contains a free \(R^m\).
+Its image in \(N\) is a subgroup of order at least
+\(p^{sm-J}\) generated by at most \(m\) elements, because the
+measurement removes \(H\). Therefore \(T\le J\).
+For the other side, the \(x\)-projection in \eqref{eq:module}
+has a vertical kernel of order \(|\ker A|/|X|\).
+The quotient in the \(x\)-coordinates is an \(m\)-generated
+submodule of \(R^m\), so this kernel has log-size at least \(T\).
+Its log-size is at most \(d\ell-(J-\ell)=s\ell-J\),
+which is at most \(sh-J\).
+
+For attainment, realize each positive \(t_i\) in an independent
+measured and retained pair with one common field axis.
+Choose an integer \(J_i\in[t_i,s-t_i]\), and scalars
+\(A=p^{v+t_i}\), \(B=p^v\) with \(v=J_i-1\) in \(R_d\)
+(the first scalar may be zero).
+The condition in \eqref{eq:module} forces \(x\) divisible
+by \(p^{t_i}\), and \(pB^Tu\) divisible by \(p^{v+1}\).
+The least coordinate valuation is \(t_i\), attained by
+an \(x\)-coordinate of valuation \(t_i\). The common kernel
+has size \(p^v\), giving the stated \(J_i\).
+Each remaining measured-only site independently supplies
+any contribution \(0,\ldots,s\): use a transverse residue
+for zero and a single common axis with \(A\) of valuation
+\(J_i-1\), \(B=0\), for positive contributions.
+The unused survivor modes stay free. Sums of these integer
+intervals give the entire asserted range.
+\end{proof}
+
+To measure a profile, fix \(1\le j\le\lfloor s/2\rfloor\)
+and jointly measure \(X_i^{p^{s-j}},Z_i^{p^{s-j}}\) on each
+survivor. Their Weyls commute with trivial multiplication
+phase because \(2(s-j)\ge s\). They generate the ambient
+\(p^j\)-torsion of size \(p^{2mj}\). The same Fourier argument
+as for the measured record gives the collision probability
+between two matched output preparations as
+\begin{equation}\label{eq:diagnostic}
+ p^{-mj+\sum_i\min(j,t_i)} .
+\end{equation}
+Log differences across the settings identify the profile in
+the ideal probability model. The mean collision of the original
+record itself has the simpler closed form
+\begin{equation}\label{eq:moment}
+ \Ex[S^{-1}]=p^{-sh}
+    \left[1+\frac{p^h-1}{1+p^n}\sum_{a=0}^{s-1}p^{-ma}\right].
+\end{equation}
+Indeed \(S^{-1}=p^{-sh}|H|\). Symplectic transitivity on
+labels of additive order \(p^b\) follows by choosing a primitive
+representative and extending it to a symplectic basis.
+A fixed label of that order is included in a uniform free \(L\)
+with probability
+\((p^{nb}-p^{n(b-1)})/(p^{2nb}-p^{2n(b-1)})\).
+The \(W\)-order stratum has \(p^{hb}-p^{h(b-1)}\) labels.
+Summing and adding the identity proves \eqref{eq:moment}.
+
+\section{Coupling the depth and width limits}
+
+\begin{theorem}\label{thm:limit}
+For fixed \(n,m\), the joint law of the survivor type and \(J\)
+has a \(p\)-adic limit as \(s\to\infty\). Under a common lift
+coupling, the two agree at depth \(s\ge2\) with probability
+at least \(1-p^{-(\lfloor s/2\rfloor+1)}/(1-p^{-1})\),
+uniformly over \(n,m\).
+
+For each \(s\), at fixed \(m\) the \(n\to\infty\) width limit
+can be obtained by extending the overlap Bernoulli sum in
+Theorem \ref{thm:sampler} to all \(a\ge m+1\).
+The total variation distance of the joint law of the survivor
+type and \(J\) from this width limit is exactly
+\(\Pi_m/\Pi_n-\Pi_m/\Pi_\infty\). The same distance holds
+for \(J\) alone.
+\end{theorem}
+
+\begin{proof}
+For the depth claim, draw independent Haar entries of \(A,B\)
+over \(\Z_p\), with \(A\) symmetric, and reduce at each depth.
+An empty \(A\) gives the free type and \(J=0\).
+Otherwise let \(c\) be the largest Smith valuation of \(A\).
+For any positive integer \(q\), the event \(c\ge q\)
+is equivalent to having a primitive kernel vector modulo \(p^q\)
+(by Smith form, including the singular case). Each such vector
+has uniform image under \(A\bmod p^q\) by congruence and the
+uniform first column. Thus the expected number of primitive
+kernel vectors is \(1-p^{-\ell}\). If there is one, its unit
+multiples supply \(p^q-p^{q-1}\) distinct vectors.
+Consequently \(\Prb(c\ge q)\le p^{-q}/(1-p^{-1})\).
+This also proves that \(A\) is nonsingular almost surely.
+
+For a nonsingular draw define lattices
+\[
+ \Lambda=\{x\in\Z_p^m:A^{-1}Bx\in\Z_p^\ell\},\qquad
+ G=\{(x,-p B^TA^{-1}Bx):x\in\Lambda\}.
+\]
+Let \(G_{\mathrm{sat}}=(G\otimes\mathQ_p)\cap\Z_p^{2m}\).
+This is a free isotropic summand of rank \(m\) by saturation
+and symmetry of \(B^TA^{-1}B\). The Smith lengths \(\tau_i\)
+of the inclusion \(G\subset G_{\mathrm{sat}}\) are at most
+\(c\), because multiplication by \(p^c\) sends every \(x\)
+in \(\Z_p^m\) into \(\Lambda\), and every corresponding
+point in \(G_{\mathrm{sat}}\) into \(G\).
+
+When \(s-1\ge c\), an integral lift of an \(x\) satisfying
+\eqref{eq:module} must lie in \(\Lambda\).
+Replacing its approximate \(u\) by \(-A^{-1}Bx\) changes
+the output label by a vector divisible by \(p^{s-c}\).
+Conversely reduction of every point of \(G\) belongs to
+\(N\). Thus the reductions of \(N\) and \(G\) coincide
+modulo \(p^j\) for \(j\le s-c\).
+At \(s=2c\ge2\), compare through \(j=c\). In the survivor
+plane form the complementary lengths have generator valuations
+\(s-t_i\ge c\), so these reductions see only \(t_i<c\).
+They determine these depths, and the remaining depths equal
+\(c\) on both sides. At \(s\ge2c+1\), comparison through
+\(j=c+1\) sees only the generator valuations \(t_i\) below
+\(c+1\), since \(s-t_i\ge c+1\). The corresponding lengths
+of the images of \(G\) modulo \(p^j\) identify all its
+\(\tau_i\le c\), so no other \(t_i\)'s occur. This argument
+also applies when \(c=0\).
+The stack \(C\) has Smith valuations at most \(c\), because
+its first block is \(A\). Its reduction has kernel log-size
+the sum of those valuations as soon as \(s-1\ge c\).
+Thus \(J\) also agrees with its limiting value
+\(\ell\) plus this sum. Only \(c>\lfloor s/2\rfloor\)
+can cause disagreement, with the advertised bound.
+
+For the width claim, let \(\Phi_u=\prod_{a=1}^u(1-p^{-a})\).
+The extended overlap sum is finite almost surely, since the
+Bernoulli probabilities are summable. From \eqref{eq:ell}
+the ratio of the finite overlap mass to the infinite overlap
+mass at \(l\le h\) is
+\((\Phi_h/\Phi_{h-l})(\Pi_\infty/\Pi_n)\); it is zero beyond
+\(h\). It exceeds one only at \(l=0\).
+Indeed for \(l>0\) the first factor is at most \(1-p^{-h}\),
+while the second is at most
+\((1-p^{-n}/(p-1))^{-1}\), by bounding each elementary
+symmetric sum by a power of \(\sum_{a>n}p^{-a}\).
+Their product is less than one for \(m\ge1\).
+The conditional matrix draws agree and \(J=0\) holds exactly
+at \(l=0\), so all positive mass discrepancy remains at
+that atom in either requested marginal. Its difference is
+the stated total variation distance.
+\end{proof}
+
+\paragraph{Paired cokernel description.}
+The limiting arithmetic sampler can be written using
+\(\Gamma=\Z_p^\ell/A\Z_p^\ell\) with symmetric pairing
+\(\delta([u],[v])=u^TA^{-1}v\bmod\Z_p\), the paired
+cokernel studied by \citet{clancy}. The columns of \(B\)
+give independent uniform marks in \(\Gamma\).
+Let \(\beta:\Z_p^m\to\Gamma\) send the coordinate generators
+to the marks and \(D=\im\beta\).
+Then \(J_\infty=\ell+\log_p|\Gamma/D|\), by transposing the
+stack \(C\). The positive limiting depths \(\tau_i\) are
+the nonzero cyclic lengths of \(E=D\cap(pD)^\perp\).
+To verify this, a point of \(G\cap p^j\Z_p^{2m}\) must have
+\(x=p^j y\). Its \(x\)-condition is \(p^j\beta(y)=0\).
+The \(z\)-condition is
+\(\delta(pD,\beta(y))=0\). Thus \(y\) ranges over
+\(\beta^{-1}(E[p^j])\). Since \([\Z_p^m:\Lambda]=|D|\),
+the image of \(G\) modulo \(p^j\) has size
+\(p^{mj}/|E[p^j]|\).
+The same size from Smith form is
+\(p^{mj-\sum_i\min(j,\tau_i)}\), identifying the cyclic lengths.
+This description and the uniform depth bound also give a
+simultaneous width and depth limit at fixed \(m\), by combining
+the two errors in Theorem \ref{thm:limit}.
+
+\section{Worked depth-four distinction}
+
+Take \(p=2,s=4\), two measured sites, one survivor, and field
+overlap \(\ell=2\). Write the reduced matrices over \(\Z/8\Z\).
+Choose \(A=4I_2\) and compare \(B=(1,0)^T\) with \(B=(1,1)^T\).
+The two stacks \(C\) both have Smith valuations \(0,2\):
+there is a unit entry and the minimal valuation of a
+nonzero two-row minor is two. Hence the measured subgroup
+has the same lengths \(3,1\) and \(J=4\) in both cases.
+There are 16 supported joint outcomes in each preparation.
+
+With the first \(B\), one may take \(u_1=1,u_2=0\),
+\(x=4\), giving \(z=2\). All permitted \(x,z\) are even,
+so the survivor has depth one. With the second \(B\),
+the two equations force \(x\) divisible by four and
+\(u_1,u_2\) of the same parity. Hence \(z=2(u_1+u_2)\)
+is divisible by four. The image is all \(4R^2\) by its
+order, yielding depth two. The \(j=2\) collision test of
+\eqref{eq:diagnostic} gives \(1/2\) and \(1\), respectively.
+These are ideal-model predictions for repeated preparations.
+The companion tests use exact finite-ring calculations and
+generated populations. No hardware measurements are reported.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
