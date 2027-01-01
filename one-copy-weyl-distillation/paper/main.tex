@@ -1,0 +1,116 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={One-Copy Distillation in Weyl Assistance},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\F}{\mathbb F}
+\title{One-Copy Distillation in Weyl Assistance}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every entangled receiver state produced by a pure effect in an odd-prime Weyl assistance model admits a one-copy local filter to an entangled two-qubit state, for every midpoint matrix. Local Fourier flags implement symplectic basis changes even with simultaneous opposite-sign Jordan sectors. A nonzero Weyl moment defect then gives a computational probability inequality that selects two local levels. A singular midpoint requires a fiber argument because its position pair map is singular. In a three-qutrit-per-party example, both local ranks are below the global rank and the original computational minors are nonnegative. A change of basis and local filtering recover an exact Bell pair with probability \(2/81\).
+\end{abstract}
+
+\section{Model and result}
+Let \(X=\F_p^n\) for an odd prime \(p\), \(d=p^n\), and \(\omega=\exp(2\pi\mathrm{i}/p)\). Use Weyls \(D(x,z)|j\rangle=\omega^{z\cdot(j+x/2)}|j+x\rangle\), with label form \([(x,z),(y,w)]=z\cdot y-w\cdot x\). For any midpoint matrix \(T:X\to X\), put \(C=(I+T)/2,\ B=(I-T)/2,\ M=(T^{\mathsf T}-I)/2\). If \(\tau\) is the normalized helper effect, the mixed-stabilizer model gives \cite{singular}
+\begin{equation}
+ \begin{aligned}
+ \sigma_T(\tau)&=d^{-2}\sum_{x,z}\chi_\tau(x,z)\,F_A(x,z)\otimes F_B(x,z),\\
+ F_A(x,z)&=D_A(x,Mz),\quad F_B(x,z)=D_B(x,-(I+M)z),\\
+ \chi_\tau(v)&=\tr(\tau D(v)).
+ \end{aligned}
+ \label{eq:model}
+\end{equation}
+An equivalent receiver encoding \cite{jordan,singular} is
+\begin{equation}
+ \sigma_T(\tau)=d^{-1}\sum_{r\in X}V_r\tau^{\mathsf T}V_r^\dagger,\qquad
+ V_r|j\rangle=|j+Cr\rangle_A|j-Br\rangle_B.
+ \label{eq:ensemble}
+\end{equation}
+The images of \(V_r\) have distinct receiver position differences, so a pure effect gives a rank-\(d\) state. One-copy distillability means that a local filter on one copy outputs an NPT two-qubit state with positive probability \cite{hhh}. When one local rank is \(d\), the low-rank theorem already applies to NPT states \cite[Theorem 10 and end of Section II]{chen,correction}. Rank inequalities and local-direct-sum reductions are established tools for distillation \cite{ranktwo,ding}. Both receiver marginals can have rank strictly below \(d\) here. We prove a basis-covariant filtering theorem covering that case.
+
+\begin{theorem}\label{thm:main}
+For every \(T\) and pure normalized effect, the receiver state is either separable or one-copy distillable. A nonzero complex Weyl defect selects a basis change and then a two-level projection on each receiver. If \(T\) is invertible and the selected defect has magnitude \(\delta_*>0\), simultaneous filter success can be at least \(2\delta_*/(s_p d^3)\), with \(s_p=2\cos(\pi/(2p))\).
+\end{theorem}
+
+Use the exact pure-effect criterion of \cite{defect,singular}. Put \(\mathcal T=\operatorname{diag}(T,T^{\mathsf T})\) on phase space, \(\mathcal C=(I+\mathcal T)/2,\ \mathcal B=(I-\mathcal T)/2\), and
+\begin{equation}
+ \delta_\tau(v)=\chi_\tau(v)-\chi_\tau(\mathcal C v)\chi_\tau(\mathcal B v).
+ \label{eq:defect}
+\end{equation}
+For pure \(\tau\), all defects vanish exactly when the output is PPT, and every such output is separable. Its scaled partial transpose satisfies \(\|d\sigma_T(\tau)^{\Gamma_B}\|_\infty\le1\) \cite{singular}, where \(\|\cdot\|_\infty\) is operator norm.
+
+\section{Fourier flags and local covariance}
+\begin{lemma}\label{lem:local}
+Let a symplectic \(S\) on phase space commute with \(\mathcal T\), and let \(U_S D(v)U_S^\dagger=D(Sv)\). The receiver states for \(\tau\) and \(U_S\tau U_S^\dagger\) can be converted into each other by deterministic local operations and classical communication.
+\end{lemma}
+\begin{proof}
+Put \(H_\pm=\ker(T\mp I)\) on positions. Alice's shifts \(X^h\) for \(h\in H_+\) commute with her Weyls in \eqref{eq:model}; Bob's shifts for \(h\in H_-\) commute with his. Measuring the two Fourier characters gives an orthogonal block decomposition. Every flag pair is locally equivalent to the trivial pair. Indeed \(Z_A(w)\otimes Z_B(-w)\) acts as a scalar \(\omega^{w\cdot r}\) on each \(V_r\) of \eqref{eq:ensemble}, so preserves the state. It shifts the Fourier characters by restrictions of \(w\) and \(-w\). The restrictions can be prescribed independently since \(H_+\cap H_-=0\), making all flag probabilities uniform and nonzero.
+
+The two local alternating forms on labels are respectively
+\[
+ \tfrac12[(\mathcal T-I)v,w],\qquad -\tfrac12[(\mathcal T+I)v,w].
+\]
+Their radicals are \(E_\pm=\ker(\mathcal T\mp I)\). On the respective trivial flag spaces the radicals act identically: their shifts lie in the trivial Fourier flag and their clocks in the kernel of the local clock map. Thus the local Weyls descend to the nondegenerate quotients by \(E_\pm\). Each flag Hilbert space has dimension \(d/|H_\pm|\), whose square is the size of its quotient. Conjugation by a Weyl with a noncommuting label shows that every nonidentity quotient Weyl has zero trace. Hence these Weyls are an orthogonal basis of the full matrix algebra on that flag space. Since \(S\) commutes with \(\mathcal T\), it preserves each local form and radical. Relabeling by \(S\) on the quotient is a unital star automorphism, implemented by a local unitary. These unitaries implement the helper conjugation on the normalized trivial block, by reindexing \eqref{eq:model}. In either direction, measure and translate the flags to trivial, apply the quotient unitaries, then sample shared uniform flags and insert them with local clocks.
+\end{proof}
+
+\begin{lemma}\label{lem:clock}
+Every phase-space label can be sent to a pure-clock label by a symplectic \(S\) commuting with \(\mathcal T\).
+\end{lemma}
+\begin{proof}
+Decompose the \(\F_p[t]\)-module on positions with \(t=T\) into primary cyclic summands \(R=\F_p[t]/(g^e)\), \(g\) monic irreducible. Use the corresponding dual decomposition on clocks. On a summand of dimension \(m=e\deg g\), the pairing \(\lambda(ab)\), with \(\lambda\) the coefficient of \(t^{m-1}\) in the degree-bounded representative, identifies \(R\) with its dual. It is nondegenerate because a nonzero polynomial of degree \(j\) pairs against \(t^{m-1-j}\). Multiplication by \(t\) is self-adjoint for this pairing. Thus the paired phase-space summand is \(R^2\), with alternating form \(\lambda\) of the signed determinant. Every matrix of \(\mathrm{SL}_2(R)\) preserves it and commutes with multiplication by \(t\).
+
+Write a nonzero label component as \(g^k(a,b)\) with at least one of \(a,b\) a unit. Choose \(u,w\) with \(ua+wb=1\). The matrix with rows \((b,-a)\), \((u,w)\) has determinant one and sends this component to \((0,g^k)\). Use the identity on zero components and combine the summands. The resulting Weyl relabeling has a helper unitary implementer because it preserves all Weyl products and adjoints, and thus extends to a star automorphism of the helper matrix algebra \cite{hostens}.
+\end{proof}
+
+\section{A probability inequality that selects two levels}
+Write \(\mu(x)=\tau_{x,x}\). For \(x\ne y\), the partial-transpose principal minor on \(|y,x\rangle,|x,y\rangle\) has diagonals \(\mu(Cx+By)/d,\mu(Bx+Cy)/d\) and off-diagonal modulus \(|\tau_{x,y}|/d\), by \eqref{eq:ensemble}. For a pure effect it is negative in determinant precisely when
+\begin{equation}
+ \mu(x)\mu(y)>\mu(Cx+By)\mu(Bx+Cy).
+ \label{eq:violation}
+\end{equation}
+Projecting both receivers to positions \(x,y\) then gives an NPT two-qubit output.
+
+\begin{lemma}\label{lem:prob}
+For any \(T\), if no pair satisfies \eqref{eq:violation}, then \(\mu\) is the law of \(C J+B J'\) for independent \(J,J'\) of law \(\mu\). Hence all pure-clock defects vanish.
+\end{lemma}
+\begin{proof}
+Split \(X=X_z\oplus X_i\) into nilpotent zero-primary and invertible parts; use subscripts \(z,i\) on the coefficient maps. Both \(C_z,B_z\) are invertible. At each active invertible position \(a\), let \(S_a\) be the support of its fiber on \(X_z\), \(k_a=|S_a|\), and let \(m_a\) be its mass. In the inequality opposite to \eqref{eq:violation}, take the two invertible positions both equal to \(a\); the output invertible positions are also \(a\). Thus \(C_zS_a+B_zS_a\subseteq S_a\). Translate the support to contain zero. The coefficient maps permute its finite support, and closure under addition makes it a subspace. Taking log probabilities on the support and summing the inequality over the second zero-sector position bounds every log probability above by the mean. The fiber is therefore uniform on an affine subspace, with value \(m_a/k_a\) at every point.
+
+For any active pair the two output positions \((a',b')=(C_i a+B_i b,B_i a+C_i b)\) are active by the assumed inequality. This map permutes the full pair space because its midpoint is unchanged and \(T_i\) is invertible, so it permutes the active pairs. Each output fiber contains the corresponding sum of images of both input supports under invertible zero-sector coefficients. Hence \(k_{a'},k_{b'}\ge\max(k_a,k_b)\). The product of fiber sizes cannot increase around a finite cycle, so all four sizes agree on each pair. Each sum of image supports is consequently the whole target coset, with the two input image supports having the same direction. Convolution of their uniform laws gives the uniform target law. Flatness now makes the original inequality \(m_a m_b\le m_{a'}m_{b'}\); cycling again gives equality. Thus the output first position has the original invertible-sector masses and uniform conditional fibers. This proves the law, with an empty sector allowed. Taking a clock character yields \(\chi_\tau(0,z)=\chi_\tau(0,C^{\mathsf T}z)\chi_\tau(0,B^{\mathsf T}z)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+An entangled pure-effect receiver state has a nonzero defect. Send that label to a clock by Lemma~\ref{lem:clock}. Weyl covariance and commutation with \(\mathcal T\) give \(\delta_{U_S\tau U_S^\dagger}(Sv)=\delta_\tau(v)\). Lemma~\ref{lem:local} lets the receivers work on that transformed state by local operations and classical communication. Lemma~\ref{lem:prob} guarantees a violation \eqref{eq:violation}, which selects the local filter.
+
+When \(T\) is invertible, let \(P(x,y)=\mu(x)\mu(y)\) in the rotated basis. The pair map \(\Phi(x,y)=(Cx+By,Bx+Cy)\) is bijective. The total positive excess of \(P-P\circ\Phi\) equals the total negative excess in modulus. Its first-output marginal has a clock coefficient difference of modulus \(\delta_*\). A signed measure of equal positive and negative mass \(b\) on \(p\)-th roots of unity has first moment of modulus at most \(s_p b\) by the polygon diameter. Applying this to the clock pushforward of the joint-law difference shows that some pair has excess \(g\ge\delta_*/(s_p d^2)\). The unscaled principal minor has determinant \(-g\) and positive eigenvalue at most one by the contraction, so its negative eigenvalue is at most \(-g\). The projected unnormalized state has negativity at least \(g/d\). A normalized two-qubit state has negativity at most \(1/2\) by convexity and the pure-state Schmidt formula \cite{vidal}, giving success at least \(2g/d\).
+\end{proof}
+
+\section{Worked phase-only examples}
+Use \(p=3\), \(T=J_2(+1)\oplus(-1)\) with \(J_2(+1)=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\). Label a helper basis vector \((a,b,c)\) and prepare
+\[
+ \psi(a,b,c)=12^{-1/2}\omega^{ac}\,\mathbf1_{b,c\in\{0,1\}}.
+\]
+The receiver marginals are diagonal by \eqref{eq:ensemble}. Their support sets are the helper support plus \(\operatorname{im}C\) and plus \(\operatorname{im}B\), respectively. Both have size \(18\): \(\operatorname{im}C\) is the plus plane and \(\operatorname{im}B\) comprises its first coordinate and the minus line. The joint rank is \(27\). Uniform probabilities on the original support are invariant under the pair map, which keeps the \(b\) values in place and swaps the \(c\) values, while shifting unrestricted \(a\)'s. Hence no pair satisfies \eqref{eq:violation} in the original coordinates.
+
+On the plus block take a positive Fourier transform after reversing its two position coordinates. Its symplectic map is \((x,z)\mapsto(-Pz,Px)\) with \(P\) the reversal matrix, and it commutes with \(\mathcal T\) because \(P J_2 P=J_2^{\mathsf T}\). Leave the minus block alone. This sends the label with shift on \(a\) and clock on \(c\), with defect \(3/4\), to a clock. Indeed that original Weyl has expectation one, and the shift and clock separately have conjugate expectations of modulus \(1/2\). The transformed wave function is
+\[
+ \psi'(u,v,c)=12^{-1/2}(1+\omega^{u})\,\mathbf1_{v=-c,\ c\in\{0,1\}}.
+\]
+Now choose \(x=(0,0,0), y=(0,2,1)\). Both have probability \(1/3\), while the two pair images have probability zero. The physical projections to \(\{x,y\}\) leave the coherent \(r=0\) branch on \(|x,x\rangle,|y,y\rangle\). The other two computational positions have zero diagonal weights, so positivity gives zero contribution on their rows and columns. The normalized result is a Bell pair with conditional success \(2/81\).
+
+A singular example uses four qutrit coordinates with \(Te_1=e_2,\ Te_2=0,\ Te_3=e_3,\ Te_4=-e_4\). The flat seed with phase \(\omega^{j_2j_3+j_3j_4}\) has no original computational violation. Fourier transformation on the last coordinate gives amplitudes of modulus \(1/\sqrt{27}\) on \(j_4=-j_3\), with phase \(\omega^{j_2j_3}\). The positions \(0,e_3-e_4\) are supported, and their pair images \(e_3,-e_4\) are outside support. The same two-level projection produces an exact Bell pair with probability \(2/2187\). These are predictions for ideal states, flags and local filters. The reproduction tests use synthetic matrices.
+
+\clearpage
+\setlength{\bibsep}{4pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
