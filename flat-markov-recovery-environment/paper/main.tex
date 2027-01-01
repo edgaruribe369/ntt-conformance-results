@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Minimum Environment for Flat-Marginal Quantum Markov Recovery},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\one}{\mathbb I}
+\title{Minimum Environment for Flat-Marginal Quantum Markov Recovery}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For exact recovery of \(ABC\) from \(AB\) by acting on \(B\), we determine the minimum dimension of a discarded Stinespring environment when the \(B\) and \(BC\) marginals are each flat on their support. The answer depends only on the ratio of those ranks. We prove that every exact recovery intertwines the algebra of correlations visible in \(AB\). Its remaining task in each sector is the same rectangular uniform-state conversion, with one environment reusable across all sectors. An elementary complement recursion gives the exact threshold and a constructive implementation. For cyclic stabilizers this yields explicit formulas from Weyl restrictions and a cost gap between joint recovery and product recovery in Chinese-remainder factors. We also give the full environment--fidelity tradeoff for pure cyclic stabilizer targets and a closed two-dimensional-environment fidelity formula for a Bell-protected replacement. A qubit--qutrit--ququint example needs three environment dimensions for exact recovery although the dimension bound only gives two.
+\end{abstract}
+
+\section{Model and prior work}
+
+All Hilbert spaces are finite dimensional. A recovery is a completely positive trace-preserving map \(\mathcal R:B\to BC\) with
+\((\id_A\otimes\mathcal R)(\rho_{AB})=\rho_{ABC}\). An exact recovery exists precisely for quantum Markov states, equivalently \(I(A:C|B)=0\), by Petz and the Markov structure theorem \cite{petz,hayden}. We count the dimension of the discarded factor \(E\) in an isometry \(V:B\to BC\otimes E\), with no other discarded systems or supplied randomness. This dimension, minimized for a fixed channel, is its Kraus rank \cite{stinespring,choi}. The construction below extends to all of \(B\), including the complement of the input support. All logarithms in entropies and rates are base two.
+
+The preservation of a correlation algebra is related to the Koashi--Imoto decomposition for operations leaving a family invariant \cite{koashi}, also used in recent work on preparation without disturbance \cite{costa}. For uniform input and prescribed output, the possible Choi ranks were characterized by Li, Poon, and Wang through the ranks of bipartite states with fixed marginals \cite[Proposition 3.2]{li}. Geometric invariant theory gives a related complement recursion when \emph{all three} marginals of a pure state are flat \cite{bryan,bryan2}; here the environment marginal is unrestricted. The equivalent quadratic feasibility criterion occurs in Kronecker-quiver semistability \cite{drezet,derksen,amendola}. The contribution is the exact recovery resource characterization, including the collapse to a rank ratio, the prime-factor resource comparison, and the two-dimensional-environment fidelity formula in Section~\ref{sec:fidelity}. For stabilizers, prior Petz and optimal-fidelity results \cite{hu,hsieh} optimize fidelity without an environment bound. The syndrome-distribution approach \cite{uribe} likewise allows arbitrary recovery channel rank.
+
+\section{Rectangular conversion}
+
+Let \(b(e,t)\) be the least number of Kraus operators of a channel mapping
+\(\one_e/e\) to \(\one_t/t\). We state an elementary decision rule for this special case of the prescribed-marginal problem.
+
+\begin{proposition}\label{prop:rectangle}
+For a candidate integer \(r\ge1\), put the smaller of \(e,t\) first. For \(r=1\), accept exactly when \(e=t\). For \(r\ge2\), accept when \(e=t\) or \(t=re\), and reject when \(t>re\). If \(r\ge3\) also accept when \(e\le t\le re/2\). In the remaining cases replace \((e,t)\) by \((e,re-t)\), sort, and repeat. The algorithm decides \(b(e,t)\le r\); it is unchanged if both dimensions are scaled by a common positive factor that keeps them integral. In particular, with \(x=\max(e,t)/\min(e,t)\),
+\[
+ \lceil x\rceil\le b(e,t)\le\lceil x\rceil+1,
+\]
+and for integer \(x\) the lower bound is attained. At budget \(r=2\), an unequal ordered pair is feasible exactly when \((t-e)\) divides \(e\). With \(u=e/\gcd(e,t)\) and \(v=t/\gcd(e,t)\), the closed form is
+\begin{equation}
+ b(e,t)=\left\lceil \frac{u^2+v^2-1}{uv}\right\rceil .
+ \label{eq:integer}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Applying a channel's isometry to half of a maximally entangled pair gives a pure state on dimensions \((e,t,r)\) with its first two marginals maximally mixed. Conversely such a pure state gives the isometry by its Schmidt decomposition at the \(e\) factor. This proves symmetry. Across the \(t\) factor the same construction is equivalent to a rank-\(t\) orthogonal projector \(P\) in \(\mathbb C^e\otimes\mathbb C^r\) with \(\tr_r P=(t/e)\one_e\). This gives the upper bound \(t\le re\), feasibility at \(t=re\), and feasibility equivalence on replacing \(P\) by \(\one-P\) when \(0<t<re\). Each recursive operation reduces the sum of dimensions because \(t>re/2\), so it terminates. Equality of dimensions permits an isometry with \(r=1\). When \(r=2\) and \(t=e+d\), complementation and sorting subtract \(d\) from both dimensions whenever \(0<d<e\). This terminates at \(t=2e\) or \(t>2e\), proving the divisibility rule.
+
+For \(r\ge3\), in the region \(e\le t\le re/2\) partition \([0,e]\) into \(e\) intervals of length one and, separately, \(t\) intervals of length \(e/t\). Nonzero overlaps form a bipartite graph of degree at most \(\lceil t/e\rceil+1\le r\) on the first side and at most two on the second. Edge colors can be assigned greedily in source-interval order: at most the first target interval meeting a source interval also meets an earlier source interval. Color that edge avoiding the preceding color, then color remaining edges of that source with distinct unused colors. For each color form a Kraus matrix with entries equal to square roots of the overlap lengths at its edges. Within a color the rows and columns are distinct. The resulting sum of \(K^\dagger K\) is \(\one_e\), and the sum of \(KK^\dagger\) is \((e/t)\one_t\) by the two length sums. This proves the core feasibility. The same transport works with \(\lceil x\rceil+1\) colors for every ordered pair. For integer \(x>1\), feasibility at budget \(x\) is the full-projector case. Every branch of the algorithm uses homogeneous comparisons and operations, which proves scale invariance. In primitive dimensions the integer \(u^2+v^2-ruv\) is invariant under the swap and complement operations. At a rejected pair \(v>ru\) it exceeds one; at a full-space boundary \(v=ru\) it is one because then \(u=1\). At an accepted core with \(u\le v\le ru/2\) it is at most \(u^2-v^2\le0\); at equality of dimensions it is \(2-r\le1\). These are all terminal cases for \(r\ge2\), with coprimality preserved. For \(r=1\), \(u^2+v^2-uv=(u-v)^2+uv\le1\) holds exactly when \(u=v=1\). This proves~\eqref{eq:integer}.
+\end{proof}
+
+At fixed \(r\ge3\), this rule also describes the accepted rational ratios directly. Ratios at most \(r-1\) are feasible, and in \((r-1,r)\) the next ratio is \(1/(r-x)\). Let \(\alpha_r=(r+\sqrt{r^2-4})/2\). A rational ratio below \(\alpha_r\) in this interval decreases until it reaches at most \(r-1\), since an infinite decreasing orbit would converge to a fixed point in \([r-1,\alpha_r)\). A ratio above \(\alpha_r\) increases until it reaches at least \(r\); an infinite orbit bounded away from \(r\) would converge to a fixed point, and one converging to \(r\) would have unbounded next iterate. It is therefore accepted above the threshold precisely when it is \(r\) or lies in the inverse orbit \(x\mapsto r-1/x\) of \(r\); ratios larger than \(r\) always fail. The fixed point itself is irrational.
+
+\section{Exact recovery with two flat marginals}
+
+\begin{theorem}\label{thm:flat}
+Let \(\rho_{ABC}\) be an exact quantum Markov state with \(\rho_B=P/r_B\) and \(\rho_{BC}=Q/r_{BC}\), where \(P,Q\) are orthogonal projectors and the denominators are their ranks. The minimum environment dimension for exact recovery is \(b(r_B,r_{BC})\). This holds even when \(\rho_{AB}\) or \(\rho_{ABC}\) is nonflat.
+\end{theorem}
+
+\begin{proof}
+For any exact channel, \(\mathcal R(P)=(r_B/r_{BC})Q\). Positivity implies that each of its Kraus matrices maps the support \(P B\) into \(Q(BC)\). The reduced channel \(T=\tr_C\mathcal R\) on \(P B\) is unital and trace preserving. Choose a Hermitian operator basis on \(A\), and let \(\mathcal A\) be the unital complex algebra generated by the corresponding Hermitian \(B\) coefficients of \(\rho_{AB}\) on \(P B\). Since \(T\) fixes each coefficient \(X\), its Kraus operators \(K_i\) satisfy
+\[
+ \sum_i\|K_iX-XK_i\|_2^2
+ =2\tr X^2-2\operatorname{Re}\tr[X T(X)]=0.
+\]
+Here \(\|\cdot\|_2\) is the Hilbert--Schmidt norm, and the two quadratic terms use trace preservation and unitality. Slicing a Stinespring isometry of \(\mathcal R\) in a basis of \(C\) and the environment gives such Kraus matrices for \(T\). Therefore the isometry intertwines every \(X\in\mathcal A\) on input with \(X\otimes \one_C\) on output (and identity on the environment). This also implies \(Q\) commutes with \(X\otimes\one_C\), by evaluating \(\mathcal R(P)\). These facts hold in particular for one exact channel \(\mathcal R_0\), whose existence is assumed.
+
+A finite-dimensional unital \(*\)-algebra has a direct-sum matrix representation. Write
+\[
+ P B=\bigoplus_j(\mathbb C^{a_j}\otimes\mathbb C^{e_j}),\qquad
+ Q(BC)=\bigoplus_j(\mathbb C^{a_j}\otimes\mathbb C^{t_j}),
+\]
+where the algebra acts by the full \(a_j\)-matrix block. If \(P_j\) is its central block projection on \(P B\), the corresponding projection on \(Q(BC)\) is \(Q(P_j\otimes\one_C)\). Since \(\tr_C Q=(r_{BC}/r_B) P\), both have nonzero rank and
+\[
+ a_j t_j=\frac{r_{BC}}{r_B}a_j e_j.
+\]
+An intertwining isometry on these supports must be the direct sum of \(\one_{a_j}\otimes V_j\), with \(V_j:\mathbb C^{e_j}\to\mathbb C^{t_j}\otimes E\). This follows by commuting with the central projections and then the matrix units in each block. Its output on \(P\) is \((r_B/r_{BC})Q\) exactly when each \(V_j\) realizes the uniform conversion \(e_j\to t_j\). Thus every exact recovery uses at least \(\max_j b(e_j,t_j)=b(r_B,r_{BC})\) environment dimensions, by Proposition~\ref{prop:rectangle} and equality of ratios.
+
+Conversely choose the isometries \(V_j\) for their respective conversions in one shared environment of that dimension. The direct sum is an isometry because the output blocks are orthogonal. Extend it to all of \(B\) by choosing an orthonormal image for a basis of \(P^\perp B\) in the unused part of \(BC\otimes E\), which has enough dimension. On the input support the channel obeys
+\(\mathcal R(X)=(X\otimes\one_C)\mathcal R(P)\) for every \(X\in\mathcal A\) by intertwining. The same holds for \(\mathcal R_0\), and their images of \(P\) coincide. They agree on every coefficient of \(\rho_{AB}\), so the constructed channel recovers the joint state.
+\end{proof}
+
+\begin{corollary}
+For \(N\) identical copies the exact minimum is \(b(r_B^N,r_{BC}^N)\), even for collective recovery. Its logarithm divided by \(N\) converges to \(\lvert S(BC)-S(B)\rvert\).
+\end{corollary}
+The proof is to apply Theorem~\ref{thm:flat} to the tensor-product state and squeeze with the dimension bounds in Proposition~\ref{prop:rectangle}. Both entropies are logs of their flat ranks.
+
+\section{Cyclic stabilizer arithmetic}
+
+Let \(G\) be the isotropic Weyl label subgroup of a sharp stabilizer sector, with exact commuting lifts and a fixed character. Use arbitrary finite cyclic site dimensions, and let \(H=G_{AB}\), \(J=G_{BC}\), and \(L=G_B=H\cap J\). A support subscript restricts labels to that subsystem. Orthogonality of the Weyl operators gives reduced projectors of ranks \(r_B=\dim(B)/|L|\) and \(r_{BC}=\dim(BC)/|J|\), by discarding terms with nontrivial label on the traced subsystem \cite{hostens}. The entropy formula for the four flat marginals gives \(I(A:C|B)=\log_2(|G|/|H+J|)\). Thus exact recovery is possible precisely when \(G=H+J\). In that case the required ratio is \(\dim(C)|L|/|J|\).
+
+The protected algebra can also be identified directly from labels. On the \(L\)-syndrome support, the \(B\) coefficient span is the algebra of the restricted Weyls with labels in \(U=\operatorname{proj}_B H\), indexed up to phase by \(W=U/L\). Indeed \(H\) elements with the same \(A\) label differ by \(L\). Summing the corresponding terms in the \(AB\) projector gives the \(B\) Weyl restricted to the \(L\)-syndrome support. Products are closed because the labels add and the \(B\) restrictions commute with \(L\). Distinct \(W\) cosets are orthogonal on that support, by expanding \(P\) in \(L\) labels and taking the trace. Let \(D\) be the radical of the commutator pairing on \(W\). Conjugation by the \(W\)-indexed Weyls shows individually that precisely the \(D\)-indexed basis elements span the center. These commuting center elements can be rephased to exact lifts (choose root phases on cyclic direct-sum generators). Their nontrivial labels have zero trace on the support. Therefore the \(|D|\) central character projections have equal rank \(r_B/|D|\). In a fixed center sector the Weyl span has one independent vector per \(W/D\) coset: multiply the center projector by coset lifts, and use its disjoint label supports to see independence. Each full matrix block therefore has side \(a=\sqrt{|W|/|D|}\). This yields \(e=r_B/(|D|a)\) and \(t=r_{BC}/(|D|a)\) in every sector, along with an explicit decomposition for the construction.
+
+If all sites have dimensions that are powers of the same prime, the ranks are powers of that prime, so the dimension lower bound is exact. More generally the Chinese remainder theorem splits each site into its prime-power factors, and the Weyl group and stabilizer projectors split across these factors. To see the label splitting, the primary part of each label is an integer multiple of it by the Chinese remainder identities, so a label subgroup contains every primary component of its elements. Commuting lifts and characters can be chosen as tensor products across the resulting factors. Let \(x_p=r_{BC,p}/r_{B,p}\). Each primary state is Markov when the whole state is Markov: \(I(A:C|B)\) is additive and nonnegative. If the recovery is required to be a tensor product across these prime factors, each channel must recover its factor and the Kraus ranks multiply (the Choi matrix is a tensor product). Its minimum environment dimension is therefore \(\prod_p\max(x_p,x_p^{-1})\). Joint recovery uses \(b(r_B,r_{BC})\), and for repeated copies its log rate is \(\lvert\sum_p\log_2 x_p\rvert\) instead of the product-recovery rate \(\sum_p|\log_2 x_p|\). The rates are strictly separated when some \(x_p>1\) and others \(x_p<1\).
+
+\begin{theorem}[Pure stabilizer fidelity at environment budget \(r\)]\label{thm:pure}
+For a pure cyclic stabilizer target with label subgroup \(G\), let \(S=H+J\). The optimal squared fidelity using at most \(r\) environment dimensions is
+\[
+ \frac{|S|}{|G|}\min\!\left(1,\frac{r\,r_{BC}}{r_B}\right).
+\]
+In particular the least environment dimension attaining the unrestricted fidelity is \(\lceil r_B/r_{BC}\rceil\).
+\end{theorem}
+
+\begin{proof}
+Let \(P_G,P_S,P_H\) be the projectors of the stated subgroups with the target's fixed sign. For every recovered state \(\sigma\), purity gives
+\(F(\rho_{ABC},\sigma)=\tr(P_G\sigma)=(|S|/|G|)\tr(P_S\sigma)\).
+Indeed a Weyl term outside \(S\) has its \(A\) label absent from the \(AB\) input: any element with a matching \(A\) label can differ from an element of \(H\) only by an element of \(J\). So those terms have zero expectation.
+
+For an isometry \(V\) into \(BC\otimes E\), let \(P=P^B_L\) and \(Q=P^{BC}_J\) denote the marginal support projectors. On \(P B\) set
+\[
+ \overline V=\frac1{|H|}\sum_{h\in H}
+ (Q W_{h,B}\otimes\one_E)\,V W_{h,B}^\dagger ,
+\]
+where \(W_{h,B}\) is the \(B\) factor of the Weyl lift of \(h\) and on the left it acts on output \(B\). The lift of \(h\) lies in the \(H\) projector with its target eigenvalue. Expanding the output \(H\) projector and using
+\((W_{h,A}\otimes \one)P_H=\chi(h)(\one\otimes W_{h,B}^{\dagger})P_H\)
+on the input gives
+\((P_S\otimes\one_E)(\one_A\otimes V)P_H=(\one_A\otimes\overline V)P_H\).
+Here the \(H\) and \(J\) projectors commute and multiply to \(P_S\). As the \(B\) marginal is \(P/r_B\), taking a squared Hilbert--Schmidt norm against the normalized input projector gives
+\(\tr(P_S\sigma)=\|\overline V\|_2^2/r_B\).
+
+The \(B\) Weyls of \(H\) preserve \(P\) and commute with \(Q\) on output. Their conjugation on maps from \(P B\) to \(Q(BC)\otimes E\) is an ordinary unitary group action, since the matching projective phases cancel. Thus \(\overline V\) is an intertwiner and a contraction, being an average of contractions. The Markov state on \(S\) has the same \(AB, B, BC\) marginals as the target, so the protected representations are those used in Theorem~\ref{thm:flat}. In block \(j\), \(\overline V\) consists of \(\one_{a_j}\) times a contraction from dimension \(e_j\) to \(t_j r\). Its squared Hilbert--Schmidt norm is bounded by \(a_j\min(e_j,t_j r)\), and \(t_j/e_j=r_{BC}/r_B\). The bound is attained by a blockwise partial isometry saturating each minimum. If \(t_jr\ge e_j\) for every \(j\), it is already an isometry on \(P B\). Otherwise it fills all of \(Q(BC)\otimes E\); complete the remaining basis vectors of \(P B\) into its orthogonal complement. That complement has enough space because \(\dim(BC\otimes E)\ge\dim(B)\), and these added columns vanish under the \(Q\) projection in the average. The resulting isometry can also be extended off \(P\). This proves attainability and the formula.
+\end{proof}
+
+For instance a \(d\)-level GHZ state on \(A,B_0,C_0\), tensored with an \(e\)-level Bell pair on \(B_1,C_1\), has \(r_B=de\), \(r_{BC}=d\), and \(|S|/|G|=1/d\) (the GHZ \(X\)-shift generator is the only nonlocal generator modulo \(S\)). Its exact budget curve is \((1/d)\min(1,r/e)\).
+
+\section{Fidelity with a two-dimensional environment}\label{sec:fidelity}
+
+We first consider the rectangular task and fixed target \(\one_t/t\), using squared fidelity \(F(\sigma,\tau)=\|\sqrt{\sigma}\sqrt{\tau}\|_1^2\). Let \(t>e\), put \(k=t-e\), and for \(j=1,\ldots,k\) let \(m_j\) count the indices \(j,j+k,j+2k,\ldots\) at most \(e\). Then the best squared fidelity at environment budget two is
+\begin{equation}
+ \frac{1}{et}\left(\sum_{j=1}^k\sqrt{m_j(m_j+1)}\right)^2 .
+ \label{eq:ranktwo}
+\end{equation}
+For \(t=e\) the fidelity is one. To prove~\eqref{eq:ranktwo}, write an isometry in two Kraus slices \(K_0,K_1\). Their two input Gram matrices sum to \(\one_e\). If \(\lambda_1\ge\cdots\ge\lambda_e\) are eigenvalues of \(K_0^\dagger K_0\), the spectra of \(K_0K_0^\dagger\) in descending order and of \(K_1K_1^\dagger\) in ascending order are respectively
+\[
+ (\lambda_1,\ldots,\lambda_e,\underbrace{0,\ldots,0}_k),
+ \quad
+ (\underbrace{0,\ldots,0}_k,1-\lambda_1,\ldots,1-\lambda_e).
+\]
+The lower majorization bound of Lidskii \cite{bhatia} and concavity of square root give the largest possible sum of square roots of the eigenvalues of the Kraus output sum at the opposite-order commuting pairing. This arrangement is attained by choosing output singular vectors independently and the same input eigenbasis for the two slices. In each residue chain \(j,j+k,\ldots\) among the \(t\) output indices, the sum of the paired eigenvalues telescopes to \(m_j\) over \(m_j+1\) positions. Cauchy--Schwarz bounds its sum of square roots by \(\sqrt{m_j(m_j+1)}\). The choices
+\(\lambda_{j+ak}=(m_j-a)/(m_j+1)\) for \(a=0,\ldots,m_j-1\) make every chain constant. They are nonincreasing in input-index order: chain lengths \(m_j\) are nonincreasing and differ by at most one, so within a layer the entries decrease; between adjacent layers the first entry in the next layer is at most the last in the preceding layer. Explicitly for lengths \(m,m+1\) the cross-layer comparison is \((m-a)/(m+2)\le(m-a)/(m+1)\); equal lengths decrease directly. Chains of length zero contribute nothing. Dividing the squared sum by \(et\) gives~\eqref{eq:ranktwo}.
+
+The formula also gives the optimal fidelity for a Bell-protected replacement task. Take input \(\Phi_a(A,B_0)\otimes \one_e/e\) with \(\Phi_a\) a normalized maximally entangled state, and target \(\Phi_a(A,B_0)\otimes P_t/t\) with \(P_t\) any rank-\(t\) projector on the other output factors. An arbitrary recovery isometry can change \(B_0\). Nevertheless, project its output on the target Bell state and the \(P_t\) support, leaving the environment. Applied to the fixed Bell input this defines a contraction \(W:\mathbb C^e\to\mathbb C^t\otimes E\). The compressed output is \(\tr_E(WW^\dagger)/e\) on the rank-\(t\) factor. This compression determines fidelity because the target is supported there. For \(t\ge e\), the range of \(W\) can be extended to an \(e\)-dimensional subspace of \(\mathbb C^t\otimes E\). Its projector dominates \(WW^\dagger\), since \(W\) is a contraction. Replacing \(W\) by an isometric embedding onto that subspace increases or preserves the fidelity, by positivity of the partial trace and monotonicity of the trace of the square root. The resulting rectangular channel is implementable while preserving the Bell pair, so unrestricted changes to \(B_0\) cannot improve the optimum.
+
+\section{Worked recovery}
+
+Consider
+\[
+ \rho_{ABC}=\Phi_2(A,B_0)\otimes\Phi_3(B_1,C_0)\otimes\one_5(C_1)/5.
+\]
+Erasing \(C\) leaves \(\Phi_2(A,B_0)\otimes\one_3(B_1)/3\); the \(BC\) support has rank \(10\), whereas the \(B\) support has rank \(6\). It is a sharp stabilizer state on qubit, qutrit and ququint sites. The protected factor has dimension two and the balanced conversion is \(3\to5\). A two-dimensional environment would require the complement of a rank-five projector on \(\mathbb C^3\otimes\mathbb C^2\) to have rank one and to be maximally mixed on \(\mathbb C^3\) after reduction. This violates the Schmidt-rank bound. Three dimensions suffice by the interval construction. Explicit Kraus matrices of size \(5\) by \(3\) have the following nonzero entries, with first coordinate the zero-based row and second the column:
+\begin{align*}
+ K_0 &: (0,0):\sqrt{3/5},\quad (1,1):\sqrt{1/5},\quad (3,2):\sqrt{2/5},\\
+ K_1 &: (1,0):\sqrt{2/5},\quad (2,1):\sqrt{3/5},\quad (4,2):\sqrt{3/5},\\
+ K_2 &: (3,1):\sqrt{1/5}.
+\end{align*}
+They give column squared-norm sums one and row sums \(3/5\), with no off-diagonal Gram entries. Keep \(B_0\), append the fixed \(\Phi_3\) on \(B_1C_0\), and use this transport for the \(C_1\) factor. With two environment dimensions the best squared fidelity is \((8+4\sqrt3)/15\), from chains of lengths two and one. Product recovery by prime requires environment dimension \(3\cdot5=15\), more than the joint optimum of three. For \(N\) copies the two per-copy log rates are \(\log_2(5/3)\) and \(\log_2 15\), respectively. These results are ideal-channel predictions.
+
+The reproducibility scripts construct isometries using the rank decision rule, check the dimensions and fidelities on finite matrices, and generate all inputs locally.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
