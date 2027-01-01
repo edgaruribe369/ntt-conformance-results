@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Nonfree Stabilizers from Cyclic Qudit Measurements}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\title{Nonfree Stabilizers from Cyclic Qudit Measurements}
+\author{Edgar Uribe}
+\date{31 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We measure one cyclic qudit of local dimension \(p^s\) in a uniform
+free Clifford stabilizer state and determine the distribution of the
+remaining stabilizer. The output has at most one nonfree cyclic mode
+up to a Clifford transformation. We give the joint law of this
+mode's two elementary divisors and the number of supported
+measurement outcomes. Conditional on the module type, the output
+labels are uniform on the corresponding symplectic orbit.
+This yields an exact increase in mean subsystem purity relative
+to a free output of the same size. For two cyclic ququarts, the
+nonfree output probability is \(1/20\), rising to \(1/3\) among inputs
+with exactly two supported outcomes. Exact local enumeration verifies
+these probabilities and the measurement predictions.
+\end{abstract}
+
+\section{Measurement ensemble}
+
+Let \(R=\Z/p^s\Z\), \(d=p^s\), and \(n\ge2\). On \(n\) cyclic
+qudits the Weyl labels are \(V=R^{2n}\), with the perfect
+alternating pairing
+\(\langle(x,z),(x',z')\rangle=x^T z'-z^T x'\).
+We allow scalar phases in the cyclic Weyl normalizer. A pure
+stabilizer label module is a self-dual isotropic submodule
+\(L=L^\perp\) of order \(d^n\). The input draws \(L\) uniformly
+among free isotropic rank-\(n\) direct summands, with a uniform
+joint eigencharacter conditional on \(L\). This is the uniform
+Clifford orbit of a product stabilizer. We measure the complete
+computational-basis outcome on one qudit and retain the other
+\(m=n-1\) qudits. For this measurement let \(w\) be the primitive
+\(Z\)-label of that qudit. A vector is primitive when at least
+one coordinate is a unit in \(R\).
+
+The modular Clifford formalism and its phases are described in
+\citet{hostens}. The stabilizer update for finite Abelian groups
+is due to \citet[Theorem 5]{bermejo}. Recent exact computational
+measurement sampling for cyclic composite qudits uses Smith normal
+form \citep[Sec.~3.2]{brandl}. Symplectic normal forms for
+self-dual modules over \(\Z/d\Z\) were classified by
+\citet[Theorem 7]{albouy}; the single-plane count is studied in
+\citet{lines}.
+Previous work on uniform free cyclic entanglement treats unmeasured
+input states \citep{uribe}, and random helper measurements
+over prime fields address a different ensemble \citep{helper}.
+Here the known measurement update and module types are used to
+derive exact orbit weights, the outcome-support correlation, and
+a subsystem purity law.
+
+Write \(\nu(u)\) for the \(p\)-valuation in \(R\), capped at \(s\)
+so that \(\nu(0)=s\). Define \(r\) by \(|L\cap Rw|=p^r\).
+The output type is a number \(T=t\) in
+\(\{0,\ldots,\lfloor s/2\rfloor\}\), with label module of abstract type
+\begin{equation}\label{eq:type}
+ R^{m-1}\oplus \Z/p^t\Z\oplus\Z/p^{s-t}\Z.
+\end{equation}
+The case \(t=0\) has a trivial first cyclic factor and gives a free
+output. One nonfree mode refers to a symplectic normal form on the
+remaining qudits, which may require a Clifford acting jointly on them.
+
+\begin{theorem}\label{thm:law}
+The measurement has \(p^{s-r}\) supported outcomes, each with
+probability \(p^{r-s}\) conditional on the input state.
+Put \(q=p^{-n}\). The law of \(r\) is
+\begin{equation}\label{eq:r}
+ \Prb(r=0)=\frac{1}{1+q},\qquad
+ \Prb(r=j)=\frac{(1-q)q^j}{1+q}\quad(0<j<s),\qquad
+ \Prb(r=s)=\frac{q^s}{1+q}.
+\end{equation}
+The output has type \eqref{eq:type} and \(T=0\) at \(r=0,s\).
+For \(0<r<s\) and \(1\le h\le\min(r,s-r)\),
+\begin{equation}\label{eq:cond}
+ \Prb(T\ge h\mid r)=
+ p^{-h}\frac{1-p^{-(n-1)}}{1-p^{-n}} .
+\end{equation}
+The conditional tail is zero for larger \(h\). In particular,
+for \(1\le h\le\lfloor s/2\rfloor\),
+\begin{equation}\label{eq:tail}
+ \Prb(T\ge h)=\frac{1-p^{-(n-1)}}{1-p^{-2n}}
+ \left(p^{-(n+1)h}-p^{-n(s-h+1)-h}\right).
+\end{equation}
+Conditional on \(r,T\), the output label module is uniform on
+one symplectic orbit. The same statements hold when conditioning
+on any one fixed named measurement outcome with the stipulated
+uniform input eigencharacters.
+\end{theorem}
+
+\begin{proof}
+For a state with label module \(L\), a Weyl expectation vanishes
+outside \(L\) and has modulus one on \(L\). This follows from
+orthogonality of Weyls and the stabilizer projector, which is
+the average of the phased Weyls in \(L\). It applies to nonfree
+modules as well \citep{grosswalter}. The spectral projector for
+outcome \(\ell\bmod d\) of the measured \(Z\) is the normalized
+Fourier sum of its powers. Only the powers with label in
+\(H=L\cap Rw\) contribute. Their eigenvalues form a character of
+that subgroup, so Fourier orthogonality gives \(1/p^{s-r}\) on
+the extensions of this character and zero elsewhere.
+The allowed outcomes form one residue class modulo \(p^r\).
+
+Set \(K=L\cap w^\perp\). On every supported outcome the commuting
+stabilizers in \(K\) retain their eigenvalues. Project their labels
+to \(w^\perp/Rw\), the Weyl label space of the remaining qudits.
+The image is \(K/H\). To verify that it is the full output module,
+the map \(L\to R\) given by pairing with \(w\) has image of size
+\(p^{s-r}\). Indeed \(L\) is a direct summand and equals \(L^\perp\),
+so the annihilator of the image in the cyclic ring comprises
+the multiples \(u\) with \(uw\in L\).
+Consequently \(|K/H|=d^{n-1}\), the size of a self-dual isotropic
+module in the quotient. Its joint eigenspace with the retained
+eigenvalues is one-dimensional, by the stabilizer projector
+trace argument. Thus the output module is independent of which
+supported outcome was obtained.
+
+For the count, transport \(L\) to the fixed product module
+\(L_0=\{(0,z)\}\). A uniform symplectic transformation does this
+in distribution with \(w\) replaced by a uniform primitive vector
+\(w'=(x,z)\). The symplectic group is transitive on the free input
+summands by extension to symplectic bases. It is also transitive
+on primitive vectors, since such a vector admits a partner with
+pairing one and the resulting pair splits off a free symplectic
+complement. By a change \((x,z)\mapsto(Ax,A^{-T}z)\) preserving
+\(L_0\), bring \(x\) to \(p^r e_1\), or to zero at \(r=s\).
+Here the valuation of \(x\) indeed equals \(r\), since \(uw'\in L_0\)
+holds for exactly the \(p^r\) scalars \(u\) that annihilate \(x\).
+Conditional on \(x\), the corresponding bijection on \(z\) preserves
+the uniform law, over all \(z\) when \(r=0\) and over primitive
+\(z\)'s otherwise.
+
+At \(r=0\), the first \(z\)-coordinate of \(K\) is zero and \(H\)
+is trivial, giving a free output. At \(r=s\), \(K=L_0\) and
+quotienting by the primitive line \(Rw'\subset L_0\) also gives
+a free output. In the interior let \(k=s-r\). In the \(z\)-coordinates
+of \(L_0\),
+\[
+ K=p^k R e_1\oplus\bigoplus_{i=2}^n R e_i,\qquad
+ H=R(p^k z).
+\]
+If \(f=p^k e_1\), then \(f\) has order \(p^r\) and the generator
+of \(H\) is \(z_1 f+p^k \sum_{i=2}^n z_i e_i\).
+When \(z_1\) is a unit, eliminate \(f\). Its order relation
+adds no constraint because \(p^r p^k=0\) in \(R\).
+This gives a free output. Otherwise the tail of \(z\) is primitive.
+Choose its direction as the second coordinate, leaving \(n-2\)
+free coordinates. The two remaining coordinates are the quotient
+of \(\Z/p^r\Z\oplus R\) by the relation \((z_1,p^k)\).
+Over the \(p\)-adic integers the presentation has rows
+\((p^r,0),(0,p^s),(z_1,p^k)\). The minimum valuation among its
+entries is \(t=\min(r,k,\nu(z_1))\), and the minimum valuation
+among its maximal minors is \(s\). The two Smith exponents are
+therefore \(t,s-t\), proving \eqref{eq:type}.
+
+For uniform primitive \((x,z)\), the fraction of all pairs
+that are primitive is \(1-p^{-2n}\).
+A uniform \(x\) has valuation \(j<s\) with mass
+\((1-p^{-n})p^{-nj}\), and \(x=0\) has mass \(p^{-ns}\).
+At positive valuations, the primitivity constraint imposes
+the factor \(1-p^{-n}\) on \(z\). This gives \eqref{eq:r}.
+In the interior \(T\ge h\) requires \(h\le r,s-r\) and
+\(p^h\mid z_1\). Since the tail of \(z\) must then be primitive,
+among primitive \(z\)'s the last condition holds with probability
+\(p^{-h}(1-p^{-(n-1)})/(1-p^{-n})\). This gives \eqref{eq:cond};
+summing the truncated geometric series in \(r\) gives \eqref{eq:tail}.
+
+For the orbit statement, split off a primitive generator of the
+output label module at a time. Move it to a \(Z\)-coordinate by
+a symplectic change of basis. Isotropy forces the paired
+\(X\)-coordinate to vanish and the \(Z\)-component can be subtracted
+using the generator. Thus a free cyclic summand splits off in
+an orthogonal symplectic pair. The module type permits \(m-1\)
+such steps. In the final symplectic plane the greatest element
+order is \(p^{s-t}\). Move an element of that order to \(p^t Z\).
+Its orthogonal labels have \(X\)-coordinate divisible by \(p^{s-t}\).
+The order bound on all labels also forces every \(Z\)-coordinate to
+be divisible by \(p^t\). The resulting containing module
+\(p^t R Z\oplus p^{s-t}R X\) has size \(d\), hence is equal to the final
+label module. This proves the single orbit claim constructively.
+The distribution of output labels is invariant under Clifford
+operations on the retained qudits, which commute with the
+measurement on the deleted qudit. The conditioning events \(r,T\)
+are invariant as well, so orbit invariance implies uniformity.
+
+Finally averaging the input projector over eigencharacters at a
+fixed \(L\) gives the maximally mixed state. Each fixed named outcome
+then has probability \(1/d\) for every input \(L\). When conditioning
+on that outcome the input label ensemble therefore remains uniform,
+and the outcome-independent label update gives the same result.
+\end{proof}
+
+The phase choices in this proof are available at \(p=2\). In
+particular a primitive measured Weyl can be phased to have order
+\(d\) and interpreted as the \(Z\) of one symplectic pair.
+For the output, each allowed character of a self-dual label module
+can be changed by a Weyl displacement. The pairing maps the full
+label space onto the dual of the module because its kernel is the
+module itself. Consequently the single-plane normal form above
+has a state representative
+\[
+  p^{-t/2}\sum_{j=0}^{p^t-1}\bigl|j p^{s-t}\bigr\rangle .
+\]
+The other \(m-1\) modes can be computational-basis product factors.
+For \(s=1\) every output is free. For any fixed \(p\) and
+\(s\ge2\), \(\Prb(T>0)\sim p^{-(n+1)}\) as \(n\to\infty\),
+directly from \eqref{eq:tail}. By the orbit statement, this
+probability is exactly the total variation distance of the output
+label distribution from the uniform free distribution on \(m\)
+sites. At \(T=0\) the two laws agree and all other outputs are
+outside the free orbit.
+
+\section{Purity of the retained state}
+
+Let \(A\) contain \(a\) of the \(m\) surviving sites, where \(1\le a<m\).
+Put
+\[
+ f_t(j)=\min(t,j,s-j),\qquad A_t(j)=p^{mj+f_t(j)}
+ \quad (0\le j\le s),\qquad
+ \gamma=\frac{p^{2a}-1}{p^{2m}-1}.
+\]
+Here \(A_t(j)\) counts the labels in the output module annihilated
+by \(p^j\). This follows from \eqref{eq:type} since the two short
+factors contribute \(p^{\min(j,t)+\min(j,s-t)}\).
+
+\begin{proposition}\label{prop:purity}
+The mean purity at a fixed output type, conditional on any
+compatible \(r\), is
+\begin{equation}\label{eq:purity}
+ p^{sa}\Ex[\operatorname{Tr}(\rho_A^2)\mid T=t,r]
+ =1+\gamma\sum_{j=1}^s p^{-2(m-a)(j-1)}
+      (A_t(j)-A_t(j-1)).
+\end{equation}
+It increases strictly with \(t\) across the attainable types.
+For a balanced cut \(m=2a\), the mean over the measured output
+ensemble satisfies
+\begin{equation}\label{eq:balanced}
+ p^{sa}\Ex\operatorname{Tr}(\rho_A^2)
+ =1+\frac{p^m-1}{p^m+1}
+ \left[s+\sum_{h=1}^{\lfloor s/2\rfloor}
+         (s-2h+1)(p^h-p^{h-1})\Prb(T\ge h)\right].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Partial trace and Weyl orthogonality give
+\(\operatorname{Tr}(\rho_A^2)=p^{-sa}|L_{\mathrm{out}}\cap V_A|\),
+where \(V_A\) is the label space of the subsystem. By the
+orbit statement and symplectic transitivity on each additive
+order stratum, a label of order \(p^j\) belongs to the output
+module with probability
+\((A_t(j)-A_t(j-1))/(p^{2mj}-p^{2m(j-1)})\).
+Transitivity follows by writing a vector of order \(p^j\) as
+\(p^{s-j}\) times a primitive vector. There are
+\(p^{2aj}-p^{2a(j-1)}\) such local labels, giving \eqref{eq:purity}.
+The endpoint counts \(A_t(0),A_t(s)\) are fixed across types.
+The summation weights in \eqref{eq:purity} are strictly decreasing.
+Summation by parts then gives positive weights on the intermediate
+\(A_t(j)\). Each is nondecreasing in \(t\), with at least one strict
+increase for each increment of \(t\), by the formula for \(f_t(j)\).
+
+At \(m=2a\), the summands reduce to
+\(p^m p^{f_t(j)}-p^{f_t(j-1)}\). Since the endpoint factors are
+both one, the sum is \((p^m-1)\sum_{j=1}^s p^{f_t(j)}\).
+In this last sum, the increment \(p^h-p^{h-1}\) occurs for exactly
+\(s-2h+1\) values of \(j\) when \(T\ge h\), and for none otherwise.
+Averaging gives \eqref{eq:balanced}.
+\end{proof}
+
+
+\begin{proposition}\label{prop:balanced_rank}
+For a balanced cut of the survivors into \(m=2a\) sites, the maximum
+Schmidt rank attainable at a fixed \(T=t\) is \(p^{sa-t}\).
+\end{proposition}
+
+\begin{proof}
+Projection of the stabilizer label module to the \(B\)-labels
+is a quotient with at most \(m\) cyclic generators because it
+embeds in \(R^{m}\). For every \(j\ge1\), its
+\(p^{j-1}/p^j\) layer is a quotient of the corresponding layer
+of the label module. Its layer dimension is therefore at most \(m\)
+and at most the number of cyclic summands of the label module of
+length at least \(j\). Summing these bounds over \(j\) gives a log-size
+bound of \(s(m-1)+(s-t)=sm-t\) on the projection. Its kernel
+\(L_{\mathrm{out}}\cap V_A\) thus has size at least \(p^t\).
+The subsystem reduction is flat with rank
+\(p^{sa}/|L_{\mathrm{out}}\cap V_A|\), since its stabilizer average is
+a scalar times a projector. This gives the upper bound.
+
+To attain it, put \(a-1\) full cyclic Bell pairs across the cut.
+For the last pair Fourier-transform the single-mode type-\(t\)
+state to the uniform superposition on \(p^t R\), and use it to
+control modular addition into a basis-state target on the
+other side. The resulting pair has rank \(p^{s-t}\).
+All these operations are Clifford and the state has type \(t\).
+\end{proof}
+
+\section{Worked examples and observable consequences}
+
+For two cyclic ququarts, \(p=2,s=2,n=2\). There are 120 free
+input label modules. The probabilities from Theorem \ref{thm:law}
+give the following counts, confirmed by direct enumeration.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Number of supported outcomes & 1 & 2 & 4\\
+\midrule
+Free output & 6 & 12 & 96\\
+Nonfree output & 0 & 6 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the nonfree output rate is \(6/120=1/20\), and the
+conditional rate at two supported outcomes is \(6/18=1/3\).
+For a specific input, take
+\(\frac12\sum_{x=0}^3 |x\rangle|2x\bmod 4\rangle\).
+Its labels include those of \(X_A X_B^2\) and \(Z_A^2 Z_B^{-1}\),
+which are independent modulo two and span a free rank-two summand.
+Measuring \(B\) yields 0 or 2 with equal probability.
+At outcome zero the surviving state is
+\((|0\rangle+|2\rangle)/\sqrt{2}\), stabilized by \(X^2\) and \(Z^2\).
+Its label module has no order-four element.
+
+For three cyclic ququarts, measuring one leaves a nonfree
+type with probability \(1/24\). Equation \eqref{eq:purity}
+gives one-survivor mean purity \(11/20\) for \(T=0\) and \(7/10\)
+for \(T=1\), with mean \(89/160\) across both types.
+At \(T=1\), Proposition \ref{prop:balanced_rank} allows only ranks
+one and two. The conditional purity then gives their probabilities
+\(2/5\) and \(3/5\). Combining this with the free law
+\citep{uribe} gives unconditional probabilities \(73/240,5/16,23/60\)
+for ranks one, two, and four.
+
+A two-copy subsystem SWAP test on matched preparations and
+measurement outcomes estimates purity. There is also a fixed local
+measurement to distinguish the type. Set \(j=\lfloor s/2\rfloor\)
+and simultaneously measure the commuting powers \(X_i^{p^{s-j}}\)
+and \(Z_i^{p^{s-j}}\) on every survivor. Their label group \(U\)
+is the full \(p^j\)-torsion of the ambient module, of size \(p^{2mj}\).
+The Weyls commute with no residual multiplication phase because
+\(2(s-j)\ge s\). Fourier orthogonality on \(U\) gives an outcome law
+uniform on a coset of size \(|U|/|U\cap L_{\mathrm{out}}|\).
+The intersection has size \(A_t(j)=p^{mj+t}\). Two independent
+shots on identical output preparations therefore collide with
+probability \(p^{t-mj}\), equal to \(1/4\) or \(1/2\) for the
+two three-ququart output types. These are ideal-model predictions.
+
+\paragraph{Reproducibility.}
+The companion code directly enumerates free two-ququart
+modules, verifies state projections over the exact cyclotomic
+ring, and counts quotient torsion for several other small
+prime powers. A second check enumerates three-ququart
+symplectic lifts and compares the measured-output purity with
+the order-stratified formulas. All computations are local,
+use only the Python standard library, and generate their own
+data. No hardware measurements are reported.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
