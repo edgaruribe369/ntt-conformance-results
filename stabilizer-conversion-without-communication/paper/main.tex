@@ -1,0 +1,480 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Stabilizer Conversion without Communication}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rad}{\operatorname{rad}}
+\title{Stabilizer Conversion without Communication}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A bipartite cyclic stabilizer projector has two joint resources
+under product local channels. Its local commutator determines a
+maximally entangled rank, and its radical determines the size of a
+uniform shared classical register. We give an exact formula for the
+success probability of transforming one such resource into another
+with perfectly matching local heralds and no communication or supplied
+shared randomness. The formula gives prime-by-prime divisibility
+criteria for exact conversion. With vanishing error, the criterion
+becomes two entropy ratios, with an exact strong-converse exponent.
+We also give the exact deterministic fidelity as an integer allocation
+of Schmidt blocks. Two ququart examples illustrate the
+difference between entanglement and shared classical data.
+\end{abstract}
+
+\section{Model and related results}
+
+A product local channel is a channel \(\mathcal A\otimes\mathcal B\)
+with arbitrary local operations, private ancillas and private
+randomness. There is no exchanged message and no supplied common
+randomness. The source state itself can include correlated classical
+data. Target and local environment dimensions may differ from the
+input dimensions. For a conclusive conversion, each party produces
+a local success bit, with equality of these bits with probability
+one. The conditional joint state on success must equal the target.
+Both parties therefore know success locally without comparing
+outcomes. Deterministic conversion is the case of success
+probability one.
+
+Write \(\Phi_D=|\Phi_D\rangle\langle\Phi_D|\), where
+\(|\Phi_D\rangle=D^{-1/2}\sum_{x=1}^D|x,x\rangle\).
+Write \(\Gamma_f=f^{-1}\sum_{i=1}^f|i,i\rangle\langle i,i|\)
+for a uniform shared classical register. Rank or size one denotes
+a trivial factor. We use squared fidelity
+\(F(\rho,\sigma)=(\Tr\sqrt{\sqrt{\sigma}\rho\sqrt{\sigma}})^2\).
+
+Pure-state zero-communication transformations and their fidelity
+are established \citep{schmid,george}. Classical perfect common
+data originates in \citet{gacs}; quantum local extraction of common
+data is studied by \citet{beigi}. One-sided postselection in
+pure entanglement concentration, such as \citet{he}, uses a success
+condition different from the matched local heralds here. Mixed
+qubit stabilizer normal forms were obtained by \citet{audenaert}.
+General cyclic stabilizers and tripartite local-unitary decompositions
+provide established structural background \citep{hostens,wong}.
+Purifying the mixed stabilizer and tracing its purifying party
+in the decomposition of \citet[Corollary 1]{wong} already gives
+the qualitative Bell and shared-register form. Our proof
+computes both sizes directly from the mixed label group.
+Distillation of shared randomness and entanglement with communication
+has also been studied by \citet{salek}.
+The recent same-dimension native Bell problem uses local cyclic
+Cliffords and communication \citep{native}. The present problem
+instead allows arbitrary product local channels and keeps track
+of a shared classical register as part of the output. Our results
+give its size explicitly from the stabilizer and determine the
+joint conversion law with matched local heralds.
+
+\section{The Bell rank and classical register of a stabilizer}
+
+Let the local cyclic dimension be an integer \(d\ge2\).
+Write \(d_A,d_B\) for the two full local Hilbert-space dimensions.
+A bipartite mixed stabilizer state is the normalized projector
+of an isotropic label group \(K\subset V_A\oplus V_B\) over
+\(\Z/d\Z\), with specified eigenphases.
+Write \(H=\rad\omega_A\) for the radical of its projected
+local commutation form on \(A\), so that \(u\in H\) pairs
+trivially with every element of \(K\) on \(A\).
+Put \(H_A=K\cap V_A,\ H_B=K\cap V_B\).
+They lie in \(H\) by global isotropy and have trivial
+intersection. Set
+\begin{equation}\label{eq:parameters}
+ D=\sqrt{|K|/|H|},\qquad
+ f=\frac{|H|}{|H_A||H_B|}.
+\end{equation}
+
+\begin{theorem}\label{thm:normal}
+On its local supports the state is locally isometric to
+\[
+ \Phi_D\otimes\Gamma_f\otimes
+       \frac{I_{m_A}}{m_A}\otimes\frac{I_{m_B}}{m_B},
+ \qquad
+ m_A=\frac{d_A|H_B|}{D|H|},\quad
+ m_B=\frac{d_B|H_A|}{D|H|}.
+\]
+Consequently it is reversibly convertible by product local
+channels to \(\Phi_D\otimes\Gamma_f\).
+\end{theorem}
+
+\begin{proof}
+Choose local phases so that the global stabilizer representation
+has \(S(u)=U_A(u)\otimes U_B(u)\) for \(u\in K\).
+Its average is the projector onto the invariant subspace.
+The two local projective representations have inverse
+multipliers. On the radical their operators commute.
+By dividing \(U_A\) on the radical by the eigenvalues on a
+common eigenvector, and \(U_B\) by the inverse phase, the
+radical restrictions are honest representations. Equivalent
+phase choices on the other labels preserve the inverse multipliers.
+
+Consider the twisted group algebra of \(K\) for the
+\(A\) multiplier, with basis \(U_u\) indexed by the labels.
+It is a finite-dimensional \(C^*\)-algebra by the twisted
+regular representation. Its center is the span of labels
+in \(H\): conjugation by each basis element acts on a label
+through its commutator character, so linear combinations
+can be central only on the radical. Fourier idempotents
+of the radical give the central sectors indexed by its
+characters \(\chi\). Each central ideal has dimension
+\(|K|/|H|\), since multiplying its central idempotent by
+one label from each coset of \(H\) gives independent
+vectors with disjoint coset supports. Its center is
+one-dimensional, so it is a full matrix algebra of size
+\(D\). Thus each supported local \(A\)-sector has an irrep
+of dimension \(D\) tensored with a multiplicity space.
+The \(B\) representation uses the inverse multiplier.
+
+The \(A\)-sector projector for \(\chi\) is the Fourier
+projector over \(H\). Its trace is zero unless \(\chi\)
+agrees with the scalar action on \(H_B\), since only
+labels whose \(A\) projection is zero have nonzero
+Weyl trace on \(A\). In the agreeing case the trace is
+\(d_A|H_B|/|H|\). Likewise the \(B\)-sector for
+\(\bar\chi\) has trace \(d_B|H_A|/|H|\) when
+its scalar restriction agrees on \(H_A\). Both
+restrictions on \(\chi\) can be imposed independently
+because \(H_A\cap H_B=0\), and they extend to \(H\)
+by finite character duality. Their joint extension
+count is \(f\).
+
+An invariant vector of \(S\) can use only opposite
+central characters. In a matching pair of sectors, the
+two irreps are dual by uniqueness in the corresponding
+twisted matrix-algebra ideal. Their tensor product has
+one invariant line, spanned by a \(D\)-dimensional
+maximally entangled vector, by Schur's lemma.
+The stabilizer projector is the projector onto that
+line tensored with identities on the multiplicities.
+The multiplicities are constant by the trace counts,
+so normalizing gives equal sector weights. Local bases
+can align each of the \(f\) matching sectors and use its
+character as the common label. This proves the stated
+isometry. Discarding the private mixed factors and
+preparing them again are product local operations.
+\end{proof}
+
+\section{Exact synchronized conversion}
+
+Let the input resource be \(\Phi_D\otimes\Gamma_f\),
+and the target be \(\Phi_E\otimes\Gamma_h\).
+
+\begin{theorem}\label{thm:conversion}
+The optimal exact success probability with matching local
+heralds is
+\begin{equation}\label{eq:success}
+ P_{\rm exact}=
+ \frac{Eh}{fD}\left\lfloor
+       \frac{f\lfloor D/E\rfloor}{h}\right\rfloor .
+\end{equation}
+Deterministic exact conversion holds precisely when
+\(E\mid D\) and \(h\mid fD/E\).
+A catalyst of the form \(\Phi_C\otimes\Gamma_g\), returned
+in its original state and uncorrelated with the output on
+success, cannot improve \eqref{eq:success}.
+\end{theorem}
+
+\begin{proof}
+Dephase the target classical registers on successful
+outputs, which preserves the exact target. Combine the
+local label \(j\in\{1,\ldots,h\}\) with success, and
+use label zero for failure. These two local labels
+agree with probability one. Conditional on each source
+label \(i\in\{1,\ldots,f\}\), the source quantum state
+is \(\Phi_D\). The local instruments have effects
+\(A_{ij},B_{ij}\) on its two \(D\)-dimensional factors.
+They are positive and sum to identity on either side.
+For \(j\ne l\), the disagreement probability
+\(D^{-1}\Tr(A_{ij}^{T}B_{il})\) vanishes by positivity
+and the perfect agreement of the overall protocol.
+Here the transpose is in the Schmidt basis.
+
+For fixed \(i\), dropping that index, positivity gives
+\(A_j^T B_l=0\) for \(j\ne l\).
+Summing on both sides gives \(A_j^T=A_j^TB_j=B_j\).
+It follows that these matching effects are orthogonal
+projectors. Let \(d_{ij}\) be the rank of the
+projector in a successful output \(j\).
+Conditioned on the matching label, the instrument
+acts on a maximally entangled pair of rank \(d_{ij}\).
+Indeed each Kraus operator of the branch has support
+in its local effect projector, since its squared
+adjoint product sums to that projector. Restricting
+to that support yields trace-preserving local channels.
+
+Whenever \(d_{ij}>0\), the quantum target conditional
+on \((i,j)\) is \(\Phi_E\), because the mixture on
+output \(j\) has pure quantum marginal.
+Dilate the two restricted channels separately.
+Their joint pure output must be \(\Phi_E\)'s ket
+tensored with a pure environment state. Local
+isometries preserve the nonzero Schmidt coefficients,
+so the environment has \(d_{ij}/E\) equal nonzero
+Schmidt coefficients. In particular \(d_{ij}=E n_{ij}\)
+for some integer \(n_{ij}\ge0\). The projectors in
+each row \(i\) give capacity
+\(\sum_{j=1}^h n_{ij}\le\lfloor D/E\rfloor\).
+Uniformity of the successful target register requires
+all column sums to equal a common integer \(t\),
+since the success weight of \((i,j)\) is
+\(E n_{ij}/(fD)\). Hence
+\(t\le\lfloor f\lfloor D/E\rfloor/h\rfloor\).
+
+This bound is attained by assigning \(ht\) blocks of
+size \(E\) among \(f\) source rows, each of capacity
+\(\lfloor D/E\rfloor\), with \(t\) blocks assigned
+to each of \(h\) output labels. Fill the rows in
+order until these integer demands are met.
+Both parties measure identical local Schmidt-block
+partitions according to the input label \(i\), map
+each successful block to an \(E\)-Bell pair and
+output its prescribed label. All unused basis
+vectors give failure. The block indices agree
+perfectly and the assigned labels are uniform on
+success. This proves \eqref{eq:success}.
+
+Success probability one requires no incomplete
+Schmidt block and no unused row capacity, equivalent
+to the two divisibility conditions.
+For a catalyst apply the formula with
+\((D,f,E,h)\) replaced by \((DC,fg,EC,hg)\).
+All factors cancel, so the optimum is unchanged.
+\end{proof}
+
+For two stabilizer projectors, Theorem \ref{thm:normal}
+gives their source and target pairs \((D,f),(E,h)\).
+The reversible local channels before and after conversion
+preserve the exact success criterion and its probability.
+They also preserve optimal approximate conversion
+fidelity by data processing in either direction.
+In particular the divisibility invariants are complete
+for deterministic exact convertibility of these states.
+For \(n\) input and \(m\) output copies, they give the
+conditions
+\[
+ m\,\nu_\ell(E)\le n\,\nu_\ell(D),\qquad
+ m\,\nu_\ell(Eh)\le n\,\nu_\ell(Df)
+ \quad\text{for every prime }\ell,
+\]
+where \(\nu_\ell\) is the integer prime valuation.
+
+\section{Approximation and rates}
+
+\begin{theorem}\label{thm:fidelity}
+Let \(D=uE+r\) with \(0\le r<E\). The optimal squared
+fidelity of deterministic product local conversion is
+\begin{equation}\label{eq:exact-fidelity}
+ F_*=\max_{\substack{k_j,l_j\in\Z_{\ge0}\\
+                    \sum_j k_j=fu,\ \sum_j l_j=f}}
+      \frac{\bigl(\sum_{j=1}^h\sqrt{k_jE^2+l_jr^2}\bigr)^2}
+           {hfDE}.
+\end{equation}
+In particular, for \(h=1\) the optimum is
+\begin{equation}\label{eq:pure}
+ F_{\rm Bell}=\frac{uE^2+r^2}{DE}.
+\end{equation}
+For \(E=1\), writing \(fD=uh+r\) with \(0\le r<h\),
+the optimum is
+\begin{equation}\label{eq:classical}
+ F_{\rm class}=
+ \frac{((h-r)\sqrt{u}+r\sqrt{u+1})^2}{hfD}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Dephase the output flags, which can only improve fidelity
+to the target. For input label \(i\) and output flag \(j\),
+let \(C_{ij}\) and \(B_{ij}\) be the Choi matrices of
+the completely positive branches of the two local
+channels, using unnormalized vectorized Kraus operators.
+They act on \(\mathbb C^E\otimes\mathbb C^D\).
+The \(\Phi_E\) overlap in the subnormalized output
+block with matching flags \(j,j\) is
+\[
+ w_j=\frac{1}{fDE}\sum_i\Tr(C_{ij}^TB_{ij}).
+\]
+Indeed each Kraus pair has amplitude given by the
+entrywise pairing of its vectors divided by \(\sqrt{DE}\).
+The fidelity is \(h^{-1}(\sum_j\sqrt{w_j})^2\).
+Hilbert--Schmidt Cauchy--Schwarz for each \(j\) across
+the direct sum over \(i\), followed by Cauchy--Schwarz
+over \(j\), shows that
+\[
+ \sum_j\sqrt{fDE\,w_j}\le
+ \left[\sum_j\sqrt{\sum_i\Tr C_{ij}^2}\,
+             \sum_j\sqrt{\sum_i\Tr B_{ij}^2}\right]^{1/2}.
+\]
+Thus it suffices to maximize either single-side
+expression. Equality in this reduction is available
+by choosing the other side's Kraus operators to be
+the complex conjugates of those on the first side.
+
+Each branch has \(\Tr_{\mathbb C^E} C_{ij}\le I_D\).
+A normalized eigenvector of \(C_{ij}\) has a reduced
+eigenvalue at least \(1/E\), because its Schmidt rank
+is at most \(E\). By taking the partial trace of its
+eigenprojector times its eigenvalue, one gets
+\(\lambda_{\max}(C_{ij})\le E\).
+Put \(x_{ij}=\Tr C_{ij}\), with \(\sum_j x_{ij}=D\).
+For fixed \(x_{ij}\), the sum of squares of eigenvalues
+in \([0,E]\) is at most
+\[
+ E^2\left\lfloor\frac{x_{ij}}{E}\right\rfloor
+ +\left(x_{ij}-E\left\lfloor\frac{x_{ij}}{E}\right\rfloor\right)^2.
+\]
+This follows by moving two nonendpoint eigenvalues
+toward the endpoints with their sum fixed.
+For the resulting upper objective on the \(x_{ij}\),
+keep all rows except one fixed. On any product
+of length-\(E\) intervals in that row, the objective
+is convex, since each variable appears as
+\(\sqrt{\text{constant}+(x_{ij}\bmod E)^2}\),
+using the continuous values at interval endpoints.
+If two row entries are nonmultiples of \(E\), vary
+them with fixed sum until one is an endpoint, without
+lowering the objective. Iterate for each row.
+The row constraint then leaves \(u\) blocks of size
+\(E\) and one remainder of size \(r\), assigned to
+arbitrary output labels. Across all rows, their counts
+are \(k_j,l_j\) in \eqref{eq:exact-fidelity}.
+
+To attain every such allocation, both sides use the
+same local computational block partition for each
+input label. Every block of size \(d_0\le E\) is
+isometrically mapped into the \(E\)-dimensional target
+and given its assigned output label. The blocks'
+vectorized Kraus operators are orthogonal within
+that label because their input supports are disjoint.
+Each has squared norm \(d_0\), so its contribution to
+the sum of squares of Choi eigenvalues is \(d_0^2\).
+All integer allocations are feasible because the
+\(fu\) full blocks and \(f\) residual blocks can be
+assigned independently. This proves equality.
+
+The pure Bell case follows by collecting all blocks
+under one label, giving the specialization of the
+pure-state fidelity framework of \citet{george}.
+For \(E=1\) the maximization groups \(fD\) equal
+blocks. Concavity of the square root balances
+the integer group sizes, which yields
+\eqref{eq:classical}.
+\end{proof}
+
+\begin{proposition}\label{prop:rate}
+Put \(B=\min(1,D/E,fD/(hE))\). Then
+\(B/4\le F_*\le B\).
+For \(m=\lfloor Rn\rfloor\), the optimal deterministic
+fidelity from \(n\) input copies to \(m\) target
+copies satisfies
+\begin{equation}\label{eq:exponent}
+ \lim_{n\to\infty}-\frac1n\log F_*^{(n,m)}
+ =\max\{0,R\log E-\log D,R\log(Eh)-\log(fD)\}.
+\end{equation}
+The supremal output-to-input copy ratio at vanishing
+error is
+\[
+ \min\left\{\frac{\log D}{\log E},
+              \frac{\log(fD)}{\log(hE)}\right\},
+\]
+omitting a constraint with zero denominator. A trivial
+target has unlimited rate.
+\end{proposition}
+
+\begin{proof}
+Fidelity is at most one. In \eqref{eq:exact-fidelity},
+the sum of square roots is at most the sum of the
+individual block sizes \(fD\), which gives
+the \(fD/(hE)\) bound. If \(D<E\), there are only
+\(f\) blocks of size \(D\). Cauchy--Schwarz over
+the \(h\) output labels then gives the \(D/E\) bound.
+
+For \(D\ge E\), let \(L=f\lfloor D/E\rfloor\),
+so \(L\ge fD/(2E)\). If \(h\le L\), balancing the
+full blocks alone gives each label at least
+\(L/(2h)\) full blocks, hence fidelity at least
+\(EL/(2fD)\ge1/4\).
+If \(h>L\), assign the \(L\) full blocks to distinct
+labels; their contribution is at least
+\(E L^2/(hfD)\ge fD/(4hE)\).
+For \(D<E\) balance the \(f\) blocks of size \(D\),
+or use distinct labels if \(h>f\).
+The same bounds give at least
+\(\tfrac12(D/E)\min(1,f/h)\).
+Together these prove the constant-factor bounds.
+
+Products of Bell states and shared uniform registers
+multiply their ranks and sizes. For \(n,m\) copies,
+the upper and lower bounds differ by at most the
+factor four, proving \eqref{eq:exponent}.
+For vanishing error below the stated rate, apply
+\eqref{eq:success}. If \(E>1\) and the rate is
+strictly below the bound, \(D^n/E^m\) diverges,
+so the first floor loses negligible relative mass.
+If \(E=1\) it is exact. The joint ratio
+\((fD)^n/(hE)^m\) diverges below the rate for a
+nontrivial target, so the second floor is negligible
+as well. Fill failure branches with arbitrary local
+outputs to obtain fidelity tending to one.
+Above the rate \eqref{eq:exponent} is positive.
+\end{proof}
+
+\section{Examples and measurable invariants}
+
+Take two cyclic ququarts and
+\(K_1=\langle X_AX_B,Z_A^2Z_B^{-2}\rangle\).
+Its size is eight, radical size two, and its two local
+subgroups are trivial. Thus \(D=2,f=2\).
+For an independent pure example set
+\(K_2=\langle X_AX_B^2,Z_A^2Z_B^{-1}\rangle\).
+This stabilizes \(\tfrac12\sum_{x=0}^{3}|x,2x\bmod4\rangle\).
+It has size sixteen, radical size four, and each local
+subgroup has order two. Thus \(D=2,f=1\).
+Both states contain one ebit in the normal form.
+The first can be converted to the second deterministically,
+while the reverse success probability is zero even with
+matched heralds, by \eqref{eq:success}.
+The reverse approximate fidelity is at most \(1/2\)
+by Proposition \ref{prop:rate}, achieved by outputting one fixed
+shared label and the Bell pair.
+
+For a dimension change, \(\Phi_4\) to \(\Phi_3\)
+has exact success \(3/4\) and optimum deterministic
+fidelity \(5/6\) under product channels. Appending a
+uniform shared bit to the \(\Phi_3\) target gives exact
+success zero, but fidelity \(2/3\) by assigning
+the blocks of sizes three and one to distinct flags
+in \eqref{eq:exact-fidelity}.
+No positive integral copy conversion is exactly
+deterministic because \(3^m\nmid4^n\).
+With vanishing error the rate is \(\log4/\log3\).
+For a purely classical output, \(\Phi_3\) to \(\Gamma_2\)
+has deterministic fidelity \((3+2\sqrt2)/6\),
+attained by grouping the three Schmidt labels into
+a singleton and a pair.
+
+The parameters can also be inferred from matched-copy
+moments. From Theorem \ref{thm:normal},
+\[
+ f=\frac{\Tr\rho^2}{D^2\,\Tr\rho_A^2\,\Tr\rho_B^2}
+  =\frac{\Tr[(\rho^{T_A})^3]}
+          {\Tr\rho^2\,\Tr\rho_A^2\,\Tr\rho_B^2}.
+\]
+The trace norm of the partial transpose is \(D\)
+\citep{cyclicneg}; it is also the purity divided by the
+square root of the third partial-transpose moment
+in this stabilizer ensemble. These are ideal-model
+predictions from ordinary subsystem SWAP and
+partial-transpose moment readouts \citep{carrasco}.
+The companion tests check finite block allocations,
+stabilizer groups and density matrices by exact local
+arithmetic. No hardware observations are reported.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
