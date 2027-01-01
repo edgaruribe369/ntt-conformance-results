@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Finite-Environment Fidelity of Mixed Stabilizer Recovery},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\one}{\mathbb I}
+\title{Finite-Environment Fidelity of Mixed Stabilizer Recovery}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the optimal squared fidelity for recovering a sharp cyclic stabilizer state with a fixed discarded environment dimension. The result applies to mixed and pure targets. Below the dimension required to reach the recoverable support, fidelity grows linearly. Above that threshold an exact spectral reduction replaces recovery channels by a rational polytope given by Horn inequalities on linked input and output Gram matrices. An optimizer has output eigenvalues that are ratios of integer multiplicities, giving a finite exact evaluation by linear feasibility and radicals. For every block system, the full fidelity curve in the support regime is a linear interpolation of square roots at adjacent admissible rational slopes followed by squaring and normalization. A three-projection example gives a second analytic curve. Both examples exhibit explicit suboptimality gaps even when simple dimension bounds permit the desired marginal.
+\end{abstract}
+
+\section{Setup and prior work}
+
+All systems are finite dimensional. The target is a normalized projector onto a single joint character sector of an isotropic Weyl label subgroup \(G\), with arbitrary finite cyclic site dimensions \cite{hostens}. Write \(H=G_{AB}\), \(J=G_{BC}\), \(L=G_B\), \(S=H+J\), where subscripts restrict support. Let \(P_G,P_S,P_H,Q,P\) denote the signed projectors of \(G,S,H,J,L\) on \(ABC,ABC,AB,BC,B\), respectively, and \(r_G,r_S,r_H,r_{BC},r_B\) their ranks. The Weyl expansion implies rank \(\dim X/|M|\) for a subgroup \(M\) supported on \(X\), and taking a partial trace drops terms with labels on the removed subsystem. A recovery acts on \(B\) in the \(AB\) input \(P_H/r_H\) by an isometry \(V:B\to BC\otimes E\) and discards \(E\). We count \(r=\dim E\); there is no additional supplied randomness or discarded system. Write \(F_r\) for the maximum squared fidelity \(\|\sqrt\rho\sqrt\sigma\|_1^2\) under this budget and \(c=|S|/|G|\).
+
+Unrestricted quantum recovery is related to conditional mutual information \cite{fawzi}. Hu and Zou computed the stabilizer Petz fidelity \cite{hu}; Hsieh et al.\ gave the unrestricted optimum for sharp prime-dimensional sectors \cite{hsieh}. Fixed environment size is a separate constraint. Related work on per-outcome Kraus bounds in worst-input decoding \cite{picozzi} uses a different fidelity objective. Previous papers give the pure cyclic fidelity curve and exact flat-marginal resource \cite{flat}, and the minimum budget attaining \(c\) for mixed targets \cite{mixed}. Here we determine the fidelity at all budgets, including budgets below that saturation threshold. The link to spectral inequalities uses the established Horn--Klyachko theorem \cite{horn,klyachko,fulton} and the quiver moment-cone and hive characterizations \cite{baldoni,chindris}; the ingredients for the scalar projection example have prior art in sums of projections and fusion-frame potentials \cite{krs,massey}.
+
+We use the branching data of \cite[Sections 2--3]{mixed}, recalled here. On \(P B\) the Weyl labels from the \(B\) parts of \(H\) form \(U=\operatorname{proj}_B H/L\). On \(Q(BC)\), the \(BC\) parts of \(G\) form \(K=\operatorname{proj}_{BC}G/J\), with \(U\subset K\). Each label space carries its commutator pairing. Let \(D_U,D_K\) be its radicals on \(U,K\) and \(D_0=D_U\cap D_K\). Set
+\[
+ \begin{gathered}
+ a=\sqrt{|U|/|D_U|},\quad b=\sqrt{|K|/|D_K|},\quad
+ m=|D_U|/|D_0|,\quad k=|D_K|/|D_0|,\\
+ s=b/(am),\quad e=r_B/(a|D_U|),\quad
+ f=r_{BC}/(b|D_K|),\quad t=ksf.
+ \end{gathered}
+\]
+There are \(|D_U|\) input \(U\)-types of irrep dimension \(a\) and multiplicity \(e\). Each output \(U\)-type has the same irrep dimension \(a\) and multiplicity \(t\). The \(K\)-types have irrep dimension \(b\) and multiplicity \(f\). For each \(D_0\) character, the \(m\) input types branch into all \(k\) output types, with multiplicity \(s\) for each pair. These dimensions follow from Weyl trace orthogonality on the signed supports. In a \(K\)-type, the trace of a \(U\)-central projector is \(b/m\) if its restricted \(D_0\) character agrees, and is zero otherwise. Indeed the trace of a Weyl off \(D_K\) vanishes by conjugation by a Weyl with nontrivial commutator, and the central projector is a character average. This proves the branching multiplicity after dividing by \(a\). We use \(t/e=r_{BC}/r_B\).
+
+\section{From budgeted recovery to Gram matrices}
+
+\begin{theorem}\label{thm:budget}
+Let \(p=sr\). If \(e>kpf\), then \(F_r=c\,kpf/e\). If \(e\le kpf\), then
+\begin{equation}
+ \frac{F_r}{c}=
+ \frac{1}{mkef}
+ \max \left(\sum_{\kappa=1}^{k}\tr\sqrt{B_\kappa}\right)^2,
+ \qquad
+ B_\kappa=\sum_{j,\ell}M_{\kappa j\ell}M_{\kappa j\ell}^\dagger ,
+ \label{eq:budget}
+\end{equation}
+where the maximum is over \(f\)-by-\(e\) matrices \(M_{\kappa j\ell}\), \(1\le j\le m\), \(1\le\ell\le p\), with \(\sum_{\kappa,\ell}M_{\kappa j\ell}^\dagger M_{\kappa j\ell}=\one_e\) for every \(j\).
+\end{theorem}
+
+\begin{proof}
+For \(V\) restricted to \(P B\), define its averaged contraction
+\[
+ V_0=\frac1{|H|}\sum_{h\in H}
+ (Q W_{h,B}\otimes\one_E)\,V W_{h,B}^\dagger.
+\]
+The left \(B\) factor acts on the output \(B\). The \(B\) Weyls in this formula preserve \(P B\) and commute with \(Q\). Expanding the \(H\) projector on the output and using its eigenvalue on the input gives
+\[
+ (P_S\otimes\one_E)(\one_A\otimes V)P_H
+       =(\one_A\otimes V_0)P_H .
+\]
+Indeed the \(A\) factor transfers across \(P_H\) as the inverse \(B\) factor times the character, which cancels the phase in the output average. The remaining projector is \(Q\). The group average projects onto intertwiners between the \(U\)-representations: the projective Weyl phases cancel in the induced action on maps. In the \(j\)th protected block \(V_0\) has form \(\one_a\otimes V_{0j}\) for a contraction \(V_{0j}:\mathbb C^e\to\mathbb C^t\otimes E\). This follows by intertwining the central projections and matrix units.
+
+Put \(Y=\tr_E(V_0V_0^\dagger)\) on \(\mathcal W=Q(BC)\). Fidelity uses only the compression of the recovered output to \(P_G\), contained in \(P_S\). The \(P_S\) compression equals \(P_S(\one_A\otimes Y)/r_H\). To see this, the intertwining compressed map sends every \(U\)-coefficient \(X\) of \(P_H\) to \((X\otimes\one_C)Y\). Multiplying by \(Q\) on the output restricts the lifted \(P_H\) to \(P_S\). Inside the \(P_G\) compression one can replace \(Y\) by \(\mathcal E_K(Y)\), the average of conjugation by the \(K\) Weyls, because full \(G\) operators are scalars on \(P_G\) and their \(A\) factors commute with \(Y\). The averaged operator then commutes with \(P_G\). Using \(\tr_A P_G=(r_G/r_{BC})Q\) gives
+\begin{equation}
+ \frac{F}{c}=\frac{(\tr_{\mathcal W}\sqrt{\mathcal E_K(Y)})^2}{r_B r_{BC}},
+ \label{eq:compression}
+\end{equation}
+where \(r_H/r_S=r_B/r_{BC}\) by the subgroup sizes.
+
+If \(e>tr\), then \(V_{0j}V_{0j}^\dagger\le\one_{\mathbb C^t\otimes E}\), giving \(Y\le r\one_{\mathcal W}\). The inequality in~\eqref{eq:compression} is attained using a partial isometry that fills all of \(\mathcal W\otimes E\) in each block. Embed its unused input directions isometrically into the orthogonal complement in \(BC\otimes E\), which has sufficient dimension. Those added columns are removed by \(Q\) in the group average. This gives \(F/c=r\,r_{BC}/r_B=kpf/e\).
+
+If \(e\le tr\), extend the range of each contraction \(V_{0j}\) to an \(e\)-dimensional range. The projector onto that range dominates \(V_{0j}V_{0j}^\dagger\). Realize it using a block isometry; the common environment can be reused because protected block outputs are orthogonal. Extend the resulting isometry off \(P B\) if necessary. Positivity of the partial trace and monotonicity of \(\tr\sqrt{\cdot}\) in~\eqref{eq:compression} show no loss from this restriction.
+
+Now stack the matrices \(M_{\kappa j\ell}\) of each block isometry, where \(\ell\) labels the \(s\) branching coordinates and the \(r\)-dimensional environment. Averaging by \(K\) removes cross terms between its types and depolarizes its irrep factor, giving \(\mathcal E_K(Y)_\kappa=(a/b)\one_b\otimes B_\kappa\) in each common-character component. There are \(|D_0|\) identical independent components, so one can choose a maximizing construction in each. Substitution of \(r_B=|D_0|mae\), \(r_{BC}=|D_0|kbf\) into~\eqref{eq:compression} gives~\eqref{eq:budget}.
+\end{proof}
+
+\paragraph{Output-rank regime.}
+If \(f\ge mpe\), then \(F_r/c=mpe/f\). In this regime \(e\le kpf\),
+and the rank of each \(B_\kappa\) is at most \(mpe\). Its trace summed over all
+sinks is \(me\). Cauchy--Schwarz in~\eqref{eq:budget} gives the bound.
+For equality, place \(mp\) mutually orthogonal \(e\)-dimensional ranges in
+each output type and let its incoming edge matrices be isometries onto them
+scaled by \(1/\sqrt{kp}\). Their input Grams sum to identity for each source.
+
+\section{Exact spectral optimization}
+
+\begin{theorem}\label{thm:horn}
+In~\eqref{eq:budget}, the attainable joint sorted spectra of \(B_1,\ldots,B_k\) form a rational polytope, a fixed-source section of the complete bipartite quiver moment cone \cite{chindris}. A linear lift, and hence a second-order cone optimization for their square-root sum, is given by Horn inequalities on the Gram spectra at each source and sink. Moreover, there is an optimizer whose output eigenvalues have the form \(n/d\) with \(0\le n\le me\) and \(1\le d\le kf\). Thus exact fidelity can also be computed by finitely many linear feasibility tests and comparison of sums of square roots of rationals.
+\end{theorem}
+
+\begin{proof}
+Assign each edge matrix a descending list of \(\min(e,f)\) nonnegative squared singular values and pad it with zeros to dimension \(e\) at its source and \(f\) at its sink. At each source require that Hermitian matrices with these padded spectra sum to spectrum \((1,\ldots,1)\); at each sink require their sum to have the candidate spectrum of \(B_\kappa\). These conditions are necessary. Conversely choose input and output Gram matrices witnessing the respective conditions independently. Those on a given edge are paired by the singular value decomposition, since they share the same nonzero eigenvalues. This gives actual matrices for~\eqref{eq:budget}.
+
+For completeness, for two descending \(n_0\)-tuples \(\alpha,\beta\) of Hermitian spectra, a descending sum spectrum \(\gamma\) is possible exactly when the traces match and
+\[
+ \sum_{z\in K'}\gamma_z\le
+ \sum_{x\in I'}\alpha_x+\sum_{y\in J'}\beta_y
+\]
+for equally sized \(I',J',K'\subset\{1,\ldots,n_0\}\) with
+\(c_{\lambda(I'),\lambda(J')}^{\lambda(K')}>0\). Here \(c^\nu_{\lambda,\mu}\) is the Littlewood--Richardson coefficient and \(\lambda(\{i_1<\cdots<i_d\})=(i_d-d,\ldots,i_1-1)\) \cite{fulton}. Iterating with auxiliary intermediate spectra imposes the conditions for every multi-summand sum. All resulting constraints are rational linear inequalities or equalities. All spectra are bounded since the source Gram sums equal identity. Eliminating the edge and intermediate variables gives the rational polytope. Introduce variables \(w_{\kappa i}\ge0\), \(w_{\kappa i}^2\le (B_\kappa)_i^{\downarrow}\), and maximize their sum for the conic formulation.
+
+For the exact finite alternative, write each source stack as an isometry onto a rank-\(e\) projector \(R_j\) in \(\bigoplus_{\kappa=1}^k(\mathbb C^f\otimes\mathbb C^p)\). The sink matrices are the sums of its diagonal-block partial traces. For \(\varepsilon>0\), maximize \(\sum_\kappa\tr\sqrt{B_\kappa+\varepsilon\one_f}\) on the compact product of projector manifolds. Varying any \(R_j\) by arbitrary unitary conjugation gives
+\[
+ [R_j,\Omega]=0,\qquad
+ \Omega=\bigoplus_\kappa
+       (B_\kappa+\varepsilon\one_f)^{-1/2}\otimes\one_p .
+\]
+Indeed the trace derivative is proportional to \(\tr(\Omega\,i[D,R_j])\) for arbitrary Hermitian \(D\). The inverse square root is injective as a function of the sink eigenvalue, so every \(R_j\) splits over the common eigenvalue levels \(\lambda\) across the sinks, tensored with the \(p\)-factor. If \(d_\lambda\) is the total sink dimension at that level and \(n_\lambda\) the total rank of all corresponding \(R_j\) blocks, the diagonal-block partial trace implies \(\lambda d_\lambda=n_\lambda\). This also holds at a zero eigenvalue level. The list of candidate joint spectra is finite and independent of \(\varepsilon\). Along a sequence \(\varepsilon\downarrow0\) one such maximizing spectrum recurs, and the regularized objectives converge uniformly to the square-root sum (the per-eigenvalue error is at most \(\sqrt\varepsilon\)). Therefore some feasible rational spectrum on the list optimizes the original objective. Test membership of each candidate by the linear lift, then compare their square-root sums exactly.
+\end{proof}
+
+\begin{corollary}[Symmetric spectral reduction]\label{cor:square}
+The fraction \(F_r/c\) depends on \(m,k,p\) only through the two degrees \(kp,mp\) and the dimensions \(e,f\). For any square system \(m=k=d\) it equals the ordinary rectangular optimum for converting \(\one_e/e\) toward \(\one_f/f\) with environment dimension \(q=dp\), when \(e\le q f\). For \(e>qf\) the fraction is \(qf/e\).
+\end{corollary}
+\begin{proof}
+In the support regime, retain edge and sink spectra in the Horn lift. Its projection onto those variables is convex and is invariant under independent permutations of sources, sinks, and parallel edges within each pair. Average a maximizing spectral point over the permutations. Concavity of the square-root sum makes the averaged point optimal. Thus all edges can use a single common squared singular-value list and all sinks a single common spectrum \(g\). Each source's feasibility depends only on summing \(kp\) copies of that list padded to \(e\) into identity. Each sink's feasibility depends only on summing \(mp\) copies padded to \(f\) into \(g\). The normalized objective is \((k/m)(\sum_i\sqrt{g_i})^2/(ef)\); the factor \(k/m\) is the ratio of degrees. This also gives degree dependence in the other regimes by their dimension formulas. With equal degrees \(q\), the feasibility conditions on this symmetrized point give \(q\) actual rectangular Kraus matrices by independent singular-value alignment on the two sides. Conversely any rectangular list \(A_0,\ldots,A_{dp-1}\) can be used on a square system: assign \(A_{p((\kappa-j)\bmod d)+\ell}\) to edge \((\kappa,j,\ell)\) with indices starting at zero. Each source and sink uses every matrix exactly once.
+\end{proof}
+
+\section{Exact interpolation at arbitrary budget}
+
+Let \(A_*=kp\) and \(B_*=mp\) be the two degrees, and put \(\rho=e/f\). Call slope zero admissible. Call a positive rational \(x=u/v\le A_*\) with coprime positive \(u,v\) admissible if the uniform block balance at these dimensions exists. By the exact criterion in \cite{mixed}, this is equivalent to
+\begin{equation}
+ m u^2+k v^2-mkp\,uv\le\max(m,k).
+ \label{eq:allowed}
+\end{equation}
+In particular an admissible slope has a constructive matrix realization.
+
+\begin{theorem}\label{thm:interpolate}
+If \(\rho>A_*\), the fraction \(F_r/c\) is \(A_*/\rho\). For an admissible positive \(\rho\) the fraction is one. In every other case let \(x<\rho<y\) be the neighboring admissible slopes in \([0,A_*]\). Then
+\[
+ \frac{F_r}{c}=\frac{1}{\rho}
+ \left(\frac{y-\rho}{y-x}\sqrt{x}
+               +\frac{\rho-x}{y-x}\sqrt{y}\right)^2 .
+\]
+\end{theorem}
+
+\begin{proof}
+The exterior and admissible cases already follow from Theorem~\ref{thm:budget} and uniform balance. In the remaining support regime the strictly concave regularized root objective of Theorem~\ref{thm:horn} has a unique maximizing tuple of joint sorted sink spectra, because the feasible spectral set is convex. Sink permutation invariance makes the spectra identical. As in that theorem, we can choose an unregularized optimum attained by a subsequential limit of the regularized spectra and having a stationary block decomposition from a recurring spectrum. More precisely, the recurring spectrum and a channel at one of the regularized maxima already give the required decomposition and achieve the unregularized optimum.
+
+Consider one eigenvalue level \(\lambda\) with dimension \(d\) in each sink and source ranks \(a_1,\ldots,a_m\) on that level. The associated edge matrices give input Gram identities of dimensions \(a_j\) and output sums \(\lambda\one_d\) at all sinks. Take block direct sums of \(m\) copies of this level, cyclically permuting source indices between copies. Every resulting source has the same rank \(a'=\sum_j a_j\), every sink has dimension \(md\), and its Gram sum is \(\lambda\one_{md}\). Thus the normalized level \(x'=(k/m)\lambda=a'/(md)\) is an admissible slope by~\eqref{eq:allowed}; zero levels are allowed. Conversely any admissible level block of uniform source dimension \(u\) and sink dimension \(v\) produces \(v\) entries of value \((m/k)(u/v)\) in every sink. For zero use no source coordinates and assign the corresponding output coordinates zero matrices.
+
+It remains to show that consecutive admissible slope vectors have determinant of absolute value one about every forbidden rational slope. The balance problem has the two complement symmetries \(e\mapsto A_*f-e\) and \(f\mapsto B_*e-f\) when the new dimension is positive, with infeasible dimensions beyond the corresponding rank bounds \cite{mixed}. Suppose \(A_*B_*\ge4\) and let \(a\le A_*/2\) be the smaller root of \(z(A_*-z)=A_*/B_*\). Equation~\eqref{eq:allowed} admits all rational slopes in the central interval \([a,A_*-a]\), since the quadratic form is nonpositive there. For \(z<a\), \(0\) and \(1/B_*\) are admissible, with all slopes strictly between them infeasible by the output rank bound. Applying the output complement at \(1/B_*<z<A_*/(A_*B_*-1)\) gives a ratio larger than \(A_*\), so the interval is forbidden. At its right endpoint the reflected ratio is \(A_*\), which is admissible. Above this endpoint and below \(a\), the output and then the input complement combine to
+\[
+ T(z)=A_*-\frac{z}{B_*z-1}.
+\]
+It preserves admissibility and is strictly increasing. The left endpoint \(z_*=A_*/(A_*B_*-1)\) lies below \(a\), since \(a>1/B_*\), \(T(a)=a>0\), and \(T(z_*)=0\). On \((z_*,a)\), \(T(z)-z=[B_*z(A_*-z)-A_*]/(B_*z-1)<0\). Iteration must eventually leave this interval: otherwise it would decrease to a fixed point there or at the lower endpoint, neither of which is fixed. The lower admissible slopes, in increasing order, are consequently the interleaving of \(T^{-n}(0)\) and \(T^{-n}(1/B_*)\), for \(n\ge0\). The first two adjacent pairs have determinant of absolute value one, from primitive vectors \((0,1),(1,B_*),(A_*,A_*B_*-1)\). Every successive pair is the image of one of these under a power of the integral determinant-one inverse of \(T\), whose matrix is
+\(\begin{pmatrix}A_*B_*-1&-A_*\\ B_*&-1\end{pmatrix}\) before inversion. The upper tail follows by the input reflection \(z\mapsto A_*-z\), also unimodular. When \(A_*B_*<4\), one degree is one. For \(A_*=1,\ B_*=1,2,3\), respectively, \eqref{eq:allowed} gives the lists
+\(\{0,1\}\), \(\{0,1/2,1\}\), and \(\{0,1/3,1/2,2/3,1\}\). One can read these by reducing with the two complements, or by testing the primitive inequality; for the last list the quadratic \(3u^2+v^2-3uv\le3\) completes the square and forces \(u\le2\). Swapping the degrees reciprocates the positive slopes and retains zero. All consecutive primitive pairs in these lists have determinant of absolute value one.
+
+In particular \((e,f)\) is a nonnegative integer combination of the two primitive vectors for \(x,y\) bracketing a forbidden \(\rho\). The secant of square root through \(x,y\), extended as a line, bounds \(\sqrt{z}\) from above at every admissible slope \(z\), because no slope lies inside the gap. The normalized levels in each optimal sink have mean \(\rho\), so their square-root sum is at most \(f\) times that secant evaluated at \(\rho\). A direct sum of balanced blocks at the bracketing slopes attains the bound using the integer combination just proved. In~\eqref{eq:budget} the \(k\) sink lists are identical and their unnormalized eigenvalues are \((m/k)\) times the slopes. This gives the stated normalization.
+\end{proof}
+
+For example \(e=4,f=11\) and \(m=k=1,p=3\) has \(\rho=4/11\) strictly between \(1/3\) and \(3/8\). The optimal projector has blocks of ranks \(1,3\) in output dimensions \(3,8\), respectively. Its fraction of the cap is \((\sqrt3+\sqrt{24})^2/44=(27+12\sqrt2)/44\). A physical realization is \(\Phi_4(BC_0)\otimes\Phi_3(AC_1)\otimes\one_{11}(C_2)/11\) with \(r=1\). Here \(\Phi_d\) denotes a maximally entangled state of dimension \(d\), the hidden Bell algebra supplies \(s=3\), and the absolute cap is \(1/9\).
+For \(m=k=2,e=3,f=5\), and \(s=r=1\), the slopes bracketing \(3/5\) are \(1/2,2/3\), with primitive dimensions \((1,2),(2,3)\). Thus \(F_r/c=(8+4\sqrt3)/15\). In the GHZ and shared-bit model of \cite{mixed}, \(c=1/4\), so the best recovery with no discarded system has squared fidelity \((8+4\sqrt3)/60\).
+
+A nonsquare instance takes \(m=3,k=2,p=1,e=3,f=8\), realizable using a qutrit GHZ, a diagonal shared \(AC\) bit, a dimension-three Bell pair on \(BC\), and a free dimension-eight site on \(C\). The slopes \(1/3,2/5\) give the primitive blocks \((1,3)+(2,5)=(3,8)\). The resulting absolute optimum is \((13+2\sqrt{30})/144\), below the cap \(1/6\); a two-dimensional environment reaches the cap.
+
+\section{Three input types and one output type}
+
+Take \(m=3,k=1,p=1\), \(e\le f\), and \(\mu=3e/f\). The possible output operators are sums of three rank-\(e\) projections on \(f\) dimensions. At the stationary optimum in Theorem~\ref{thm:horn}, these projections preserve each spectral level. A scalar sum of three projections has possible scalars only in \(\{0,1,3/2,2,3\}\) \cite{krs}. For a direct proof, a value strictly between zero and one is impossible since a nonzero projector has norm one; complementation excludes values strictly between two and three. In the interval \((1,2)\), subtract the third projection \(R\), giving a two-projection sum \(P_1+P_2=\lambda I-R\). If \(A=P_1+P_2-I\), \(D=P_1-P_2\), then \(AD=-DA\) and \(D^2=I-A^2\). All eigenvalues of \(A\) have modulus less than one, and \(D\) pairs their positive and negative values. The only possible pair is \(\lambda-1,\lambda-2\), forcing \(\lambda=3/2\).
+
+Let \(L_3\) interpolate square root linearly on these five values. Since \(L_3\) is concave, it bounds the maximum square-root sum by \(f L_3(\mu)\). The bound is attainable at every \(e\le f\). For \(\mu\le1\) use mutually orthogonal rank-\(e\) ranges; for \(1\le\mu\le3/2\), use \(3e-f\) copies of the three planar rank-one projections at angles \(0,2\pi/3,4\pi/3\), whose sum is \(3I_2/2\), together with three mutually orthogonal ranges of dimension \(f-2e\) on the remaining space. For \(\mu\ge3/2\), complement each projection of a construction at \(3-\mu\); this takes the two adjacent scalar levels to the two adjacent levels bracketing \(\mu\). The full fraction is \(L_3(\mu)^2/\mu\) at \(p=1\). For physical \(s=1\) and \(e\le f\le3e\), every \(r\ge2\) attains the cap by the two core bounds of \cite{mixed}. At \(e>f\) with \(p=1\), Theorem~\ref{thm:budget} gives \(f/e\).
+
+As a worked instance, take a qutrit GHZ and tensor it with a Bell pair of dimension \(2\) across \(BC\) and a free dimension-five site on \(C\). Then \(e=2,f=5,m=3,k=s=1\), and \(c=1/3\). At \(r=1\) the optimal spectrum is \((3/2,3/2,1,1,1)\), giving absolute fidelity \((15+6\sqrt6)/90\). At \(r=2\) the fidelity is \(1/3\). These are ideal-model predictions, and the accompanying scripts construct the matrices and run checks without experimental data.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
