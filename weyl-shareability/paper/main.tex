@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Symmetric Extensions and Directional Distillation in Weyl Assistance},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\F}{\mathbb F}
+\title{Symmetric Extensions and Directional Distillation in Weyl Assistance}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize symmetric extension of pure-effect receiver states in an odd-prime Weyl assistance model when both receiver clock maps are invertible. The test uses the support of the Weyl expectations, a restricted alternating form and an additive-character condition. Entangled outputs can be two-extendible on a receiver but never three-extendible there. At midpoint slope three over each prime field of order at least five, a two-position parity seed gives zero one-way distillation from Alice to Bob, at least half an ebit per copy from Bob to Alice, and an exact Bell projection of probability \(1/p\). For arbitrary midpoint matrices, a linear intersection of support spaces decides extension to any given number of copies.
+\end{abstract}
+
+\section{Model and prior results}
+Let \(X=\F_p^n\) for odd prime \(p\), \(d=p^n\), and \(\omega=e^{2\pi\mathrm{i}/p}\). Use \(D(x,z)|j\rangle=\omega^{z\cdot(j+x/2)}|j+x\rangle\), with label form \([(x,z),(y,w)]=z\cdot y-w\cdot x\). For midpoint matrix \(T\) put \(C=(I+T)/2\) and \(B=(I-T)/2\). The letter \(B\) in a matrix expression denotes this coefficient; the corresponding receiver is Bob. The position representation of Weyl assistance \cite{jordan,singular} gives, for normalized pure helper effect \(|\overline\psi\rangle\langle\overline\psi|\),
+\begin{equation}
+ \rho_{AB}=\tr_E|\Psi\rangle\langle\Psi|,\qquad
+ |\Psi\rangle=d^{-1/2}\sum_{j,r}\psi_j
+       |j+Cr\rangle_A|j-Br\rangle_B|r\rangle_E .
+ \label{eq:pur}
+\end{equation}
+The encoding takes the transpose of the effect. We call \(\psi\) the logical seed. An extension on Bob to \(k\) copies is a state on \(A B_1\cdots B_k\) with each \(AB_i\) marginal equal to \(\rho_{AB}\). It can be made permutation symmetric by averaging.
+
+Symmetric extensions obstruct one-way entanglement distillation toward the extended receiver \cite{myhr}. Earlier exact calculations cover Werner and isotropic states and some other qudit families \cite{johnson,ranade}. Every entangled pure-effect Weyl output admits a one-copy filter \cite{onecopy}; that operation permits two-way communication. The channel formulation of extensions and multiplicative domains of completely positive maps are standard \cite{myhr,choi}. We determine their implications for the Weyl position encoding.
+
+\section{An exact Weyl test}
+Assume in this section that \(B,C\) are both invertible. Write
+\[
+ \chi(v)=\langle\psi|D(v)|\psi\rangle,\qquad
+ W=\operatorname{span}_{\F_p}\{v:\chi(v)\ne0\},\qquad
+ \mathcal B=\operatorname{diag}(B,B^{\mathsf T}),\quad
+ \mathcal C=\operatorname{diag}(C,C^{\mathsf T}).
+\]
+These maps are self-adjoint for the alternating form. The exact Weyl eigenvector label space is \(K=W^\perp\): conjugating the pure projector by a Weyl multiplies each supported coefficient by its commutator phase, so preserving the projector is equivalent to commuting with every supported Weyl. The common eigenvector condition makes \(K\) isotropic.
+
+\begin{theorem}\label{thm:test}
+The receiver state is two-extendible on Bob exactly when
+\begin{align}
+ |\chi(v)|&=|\chi(\mathcal Bv)| &&\text{for every }v,\label{eq:mod}\\
+ [(I-\mathcal B^2)v,w]&=0 &&\text{for all }v,w\in W,\label{eq:form}\\
+ \chi(v)/\chi(\mathcal Bv)&=\gamma(v)
+   &&\text{where }\chi(v)\ne0,\label{eq:character}
+\end{align}
+for some additive character \(\gamma\) on \(W\). Extension on Alice uses \(C\) in place of \(B\).
+\end{theorem}
+\begin{proof}
+An extension on Bob exists exactly when a channel \(\Lambda:E\to B'\) applied to \eqref{eq:pur} gives \(AB'\) marginal \(\rho_{AB}\). To see necessity, realize a purification of the extension by an isometry on \(E\) and trace out unused registers. Conversely the channel leaves \(AB\) unchanged, and the equal marginals can be symmetrized. The \(E\) and Bob marginals are \(I/d\): the difference of receiver positions distinguishes \(r\), and for Bob, tracing \(A,E\) kills off-diagonal terms while invertibility of \(B\) makes the distribution uniform. Thus the channel is trace-preserving and unital.
+
+For \(v=(x,z)\) put \(\beta(v)=(x,C^{\mathsf T}z)\), \(\eta(v)=(x,-B^{\mathsf T}C^{\mathsf T}z)\). Both maps are bijective. Partial trace against an Alice Weyl gives
+\begin{align}
+ \tr_A[(D_A(x,B^{\mathsf T}z)\otimes I)\rho_{AB}]
+     &=d^{-1}\chi(v)D_B(-\beta(v)),\label{eq:co1}\\
+ \tr_A[(D_A(x,B^{\mathsf T}z)\otimes I)\rho_{AE}]
+     &=d^{-1}\chi(\mathcal Bv)D_E(-\eta(v)).\label{eq:co2}
+\end{align}
+For the first identity, the paired Bob shift must be \(x\) to keep \(r\) unchanged. Summing over \(r\) imposes the Bob clock \(C^{\mathsf T}z\), leaving logical shift \(x\) and clock \(z\). For the second identity the paired shift on \(E\) must be \(x\) to keep Bob fixed. The logical shift is then \(Bx\); the sum over \(r\) imposes clock \(-B^{\mathsf T}C^{\mathsf T}z\) on \(E\), leaving logical clock \(B^{\mathsf T}z\). Weyl orthogonality gives the two operator coefficients. The tests exhaust the Alice Weyl basis.
+
+By contractivity, matching the coefficients gives \(|\chi(v)|\le|\chi(\mathcal Bv)|\); cycling the invertible map \(\mathcal B\) gives equality. On the support, \(\Lambda\) takes \(D_E(-\eta(v))\) to \(D_B(-\beta(v))\) times the ratio in \eqref{eq:character}. A unital CP map taking a unitary to a unitary is multiplicative on that unitary and its adjoint. This follows by writing the map as a Stinespring compression: equality of norms makes the isometry range invariant under both operators. The multiplicative domain thus contains the Weyls on \(\eta(W)\). Their commutators match those on \(\beta(W)\). The difference of their forms is
+\[
+ [\beta(v),\beta(w)]-[\eta(v),\eta(w)]
+ =[\mathcal C(I+\mathcal B)v,w]=[(I-\mathcal B^2)v,w].
+\]
+This gives \eqref{eq:form}. The Weyl multiplication phases now agree on \(W\), so the scalar ratios extend to a character.
+
+Conversely, the last two conditions define a trace-preserving star isomorphism between the Weyl spans on \(\eta(W)\) and \(\beta(W)\), with \(D_E(-\eta(v))\mapsto\gamma(v)D_B(-\beta(v))\). Precede it by the trace-preserving conditional expectation onto the input span, obtained by averaging Weyl conjugations over its symplectic annihilator. The channel matches \eqref{eq:co1}--\eqref{eq:co2} on \(W\); outside \(W\) both coefficients vanish. Exchange the receivers and replace \(r\) by \(-r\) in \eqref{eq:pur} for the other direction.
+\end{proof}
+
+\section{Consequences for extension depth and direction}
+
+Condition \eqref{eq:mod} makes \(W\) invariant under \(\mathcal B\), hence \(K=W^\perp\) invariant by self-adjointness. Both subspaces are also invariant under \(\mathcal C=I-\mathcal B\); each restriction is bijective. Accordingly \eqref{eq:form} is equivalent to \((I+\mathcal B)W\subseteq K\). In particular, extension on Bob requires the induced midpoint action on the logical phase space \(W/K\) to be \(3I\), while extension on Alice requires \(-3I\). When \(p\ne3\), extendibility in both directions forces \(W=K\), since adding \((I+\mathcal B)W\subseteq K\) and \((I+\mathcal C)W\subseteq K\) gives \(3W\subseteq K\). Then the seed is stabilizer, and invariance gives separable output by the earlier compatibility criterion \cite{singular}. For a scalar midpoint with \(B,C\ne0\), extension on Bob away from \(B=-I\) similarly forces a stabilizer seed. At \(B=-I\) the test reduces to \(\chi(v)=\gamma(v)\chi(-v)\) on its support. Extending the character to the entire label space realizes it by a Weyl displacement, making this exactly displaced parity symmetry of the logical ray.
+
+\begin{theorem}\label{thm:three}
+If \(B,C\) are invertible and a pure-effect receiver state is entangled, it has no three-copy extension on either receiver.
+\end{theorem}
+\begin{proof}
+Suppose a Bob extension to three existed. The purification argument gives a joint channel from \(E\) to the two extra outputs. Each marginal channel obeys the necessity proof of Theorem~\ref{thm:test}, sending \(D_E(-\eta(v))\) to a unit scalar times \(D_B(-\beta(v))\) for each supported \(v\). The adjoint returns the corresponding Bob Weyl to the environment Weyl with the conjugate scalar. Indeed Hilbert--Schmidt duality gives overlap of modulus \(d\) with the environment unitary, and the adjoint, also unital, has Hilbert--Schmidt norm at most \(\sqrt d\) on that test unitary. Equality in Cauchy--Schwarz gives the assertion. The two marginal adjoints are restrictions of the joint unital adjoint. Their test unitaries on different outputs commute and have unitary images, so by multiplicative-domain preservation the two environment images commute. The supported labels span \(W\), hence the form vanishes on \(\eta(W)\). This form is \(-[\mathcal C\mathcal B v,w]\) on \(W\). Both maps preserve \(W\) bijectively, hence \(W\) is isotropic. Since \(K=W^\perp\subseteq W\) is isotropic, this implies \(W=K\) is Lagrangian. The seed is a stabilizer invariant in labels under \(\mathcal B\) and therefore under the midpoint action. Its receiver state is separable \cite{singular}, a contradiction. The other direction follows by exchanging the receivers.
+\end{proof}
+
+\section{A support test with arbitrary clock maps}
+The output \(\rho_{AB}\) is uniform on the span \(S\) of the \(d\) orthonormal vectors \(\sum_j\psi_j|j+Cr\rangle_A|j-Br\rangle_B\), indexed by \(r\). The following criterion includes singular \(B\) or \(C\).
+\begin{theorem}
+An extension on Bob to \(k\) copies exists exactly when the intersection
+\[
+ \bigcap_{i=1}^k \bigl(S_{AB_i}\otimes\mathcal H_{\{B_1,\ldots,B_k\}\setminus\{B_i\}}\bigr)
+\]
+is nonzero.
+\end{theorem}
+\begin{proof}
+Any positive extension is supported in each indicated space since its corresponding marginal vanishes on the orthogonal complement of \(S\). Conversely take a unit vector in the intersection. Average its projector by the products of \(X_A(Cu)\) and \(X_{B_i}(-Bu)\) on all \(i\), and by \(Z_A(w)\) and all \(Z_{B_i}(-w)\). On each \(AB_i\) the shifts translate \(r\) by \(u\) and the clocks multiply that branch by \(\omega^{w\cdot r}\). Thus every pair support is preserved, its \(r\) coherences vanish under the clock average, and its diagonal becomes uniform under the shift average. The marginal is exactly \(\rho_{AB}\) for every \(i\). Averaging permutations produces symmetry. The same test applies to Alice upon swapping the receivers.
+\end{proof}
+
+\section{Directional rates for a parity seed}
+Take \(n=1,\ p\ge5,\ T=3I\), so \(B=-I\) and \(C=2I\), and let \(\psi=(|1\rangle+|-1\rangle)/\sqrt2\). For these coefficients the swap of Bob and \(E\) in \eqref{eq:pur} sends \(j\) to \(-j\), \(r\) to \(j+r\), and leaves Alice unchanged. The parity-even seed gives an explicit symmetric extension. Therefore the one-way distillable rate from Alice to Bob is zero. One-way distillation toward Bob preserves his two-extension by applying Bob's conditioned operations to both replicas, and tensor products preserve extension. A two-extendible state has overlap with a maximally entangled state of local dimension \(m\) at most \((1+1/m)/2\): the sum of the two overlap projectors has norm \(1+1/m\), from the overlap \(1/m\) of their ranges after projection. Thus such states cannot converge to maximally entangled pairs at positive rate \cite{myhr,johnson}.
+
+Bob can distill at a positive one-way rate in the reverse direction. He uses the complete measurement with effects \(\tfrac12 P_{\{t-1,t+1\}}\) for \(t\in\F_p\), where \(P\) projects onto the indicated computational positions, and Kraus operators \(P/\sqrt2\). Each position is covered twice. The outcomes are uniform since Bob's marginal is \(I/p\). The receiver can be corrected to the \(t=0\) branch by communicating \(t\) and using position shifts \(-2t,-t\) on Alice and Bob. In that branch, \(r=0\) gives a Bell state on \(\{\pm1\}\), and \(r=2,-2\) give one product state each on Alice positions \(3,-3\), respectively. The normalized weights are \(1/2,1/4,1/4\). The three Alice sectors are orthogonal. Hence \(S(A)-S(AB)=1/2\) bit: the classical flag entropies cancel, and only the Bell block contributes. The one-way hashing inequality \cite{dw} achieves at least \(1/2\) ebit per initial receiver copy from Bob to Alice. If Alice and Bob both project to \(\{\pm1\}\) before this measurement, the two product branches are removed and \(r=0\) gives an exact Bell pair with probability \(1/p\).
+
+As a two-direction check, at \(p=3,T=0\) the parity-odd seed \((|1\rangle-|-1\rangle)/\sqrt2\) extends on both receivers. After a local parity its receiver is the normalized antisymmetric qutrit projector, the familiar two-extension case \cite{johnson}. Its partial transpose has negativity \(1/3\) \cite{scalar}. The entangled outputs in the examples have no three-extension by Theorem~\ref{thm:three}. The rate and filter probabilities are ideal-model predictions; the accompanying local tests use synthetic states.
+
+\clearpage
+\setlength{\bibsep}{3pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
