@@ -1,0 +1,148 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Weyl Moment Defects as Witnesses of Assisted Entanglement},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\negat}{\mathcal N}
+\title{Weyl Moment Defects as Witnesses of Assisted Entanglement}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an odd-prime tripartite Weyl assistance model, two-copy helper moments are Fourier coefficients of a quadratic polynomial in the receivers' partial transpose. This identity gives negativity lower bounds from one commuting Weyl setting and a purity estimate, and a complete mixed-effect positive-partial-transpose test through a twisted Gram matrix. A balanced qutrit Strange seed attains the sharp mean-square bound. For pure effects without sign eigenvalues in the midpoint matrix, small receiver negativity forces proximity to a compatible stabilizer with constants independent of the number of sites. The bounds include finite-sample certification and a depolarized qutrit example.
+\end{abstract}
+
+\section{Model and observables}
+Let \(p\) be odd prime, \(X=\F_p^n\), \(d=p^n\), and \(\omega=e^{2\pi\mathrm{i}/p}\). Use \(D(x,z)|j\rangle=\omega^{z\cdot(j+x/2)}|j+x\rangle\) and \([(x,z),(y,w)]=z\cdot y-w\cdot x\). Given a position midpoint matrix \(T\), set \(M=(T^{\mathsf T}-I)/2\) and \(\mathcal T=\operatorname{diag}(T,T^{\mathsf T})\) on label space. The mixed-stabilizer model conditioned on normalized helper effect \(\tau\) gives \cite{singular}
+\[
+ \sigma_T(\tau)=d^{-2}\sum_{x,z}\chi(x,z)
+    D_A(x,Mz)\otimes D_B(x,-(I+M)z),\qquad \chi(v)=\tr(\tau D(v)).
+\]
+Write \(\Gamma=\sigma_T(\tau)^{\Gamma_B}\), \(R=d\Gamma\), \(\epsilon=1-\tr\tau^2\) and \(\negat=(\|\Gamma\|_1-1)/2\) \cite{vidal}. Let
+\[
+ \mathcal C=(I+\mathcal T)/2,\quad \mathcal B=(I-\mathcal T)/2,\quad
+ U_v=D(\mathcal C v),\quad V_v=D(\mathcal B v).
+\]
+The maps \(\mathcal C,\mathcal B\) commute and are self-adjoint for the alternating form. Thus \([\mathcal C v,\mathcal B v]=0\), so \(U_v,V_v\) commute and \(U_vV_v=D(v)\). Define the two defects
+\[
+ \Delta(v)=\chi(v)-\tr(\tau U_v\tau V_v),\qquad
+ \delta(v)=\chi(v)-\chi(\mathcal C v)\chi(\mathcal B v).
+\]
+They agree for pure effects.
+
+Partial-transpose moments give established entanglement criteria \cite{elben,yu}; nonlinear witnesses and projective quantum Bochner tests supply related tools \cite{guhne,bochner}. A continuous-variable characteristic-function witness is studied in \cite{zaw}. Scalar quantum convolution multiplies characteristic functions \cite[Proposition 48]{bu}, and stabilizer tests use related Fourier statistics \cite{gnw}. The prior exact pure-state fixed point \cite{singular} becomes a quantitative and mixed-effect receiver witness here. The key step identifies the measured defect with \(R-R^2\) for every midpoint matrix, including singular matrices. We apply Bochner positivity to this polynomial of the receiver operator.
+
+\section{Exact defect and moment identities}
+Let \(L_v=D_A(x,Mz)\otimes D_B(-x,-(I+M)z)\). Its multiplier is \(\omega^{[\mathcal T u,v]/2}\). A nonzero label has zero trace because either the shifts are nonzero or at least one of the two clock factors has nonzero label. Thus \(\tr(L_u^\dagger L_v)=d^2\mathbf1_{u=v}\).
+
+\begin{theorem}\label{thm:identity}
+For every \(T,\tau\), with \(S=R-R^2\),
+\[
+ \Delta(v)=d^{-1}\tr(SL_{-v}),\qquad
+ \frac1d\sum_v|\Delta(v)|^2
+   =d^3\tr\Gamma^4-2d^2\tr\Gamma^3+d\tr\Gamma^2 .
+\]
+Also \(\Delta(0)=\epsilon\), and \(S\ge0\) exactly when the receiver state is PPT.
+\end{theorem}
+\begin{proof}
+Expanding \(R=d^{-1}\sum_u\chi(u)L_u\) gives the coefficient of \(R^2\) at \(v\):
+\[
+ d^{-1}\sum_u\chi(u)\chi(v-u)\omega^{[\mathcal T u,v]/2}.
+\] Expanding \(\tau=d^{-1}\sum_u\chi(u)D(-u)\) in \(\tr(\tau U_v\tau V_v)\), the surviving label pairs are \(u,v-u\). Multiplying the four Weyls gives the same phase with sign reversed, absorbed by exchanging the summation labels. Orthogonality in the span of the \(L_v\) gives \(\sum_v|\Delta(v)|^2=\tr S^2\). Substitute \(R=d\Gamma\). Likewise \(\tr R^2=d\tr\tau^2\), so \(\tr S=d\epsilon\).
+
+For a pure effect the singular-slope blocks satisfy \(\|R\|_\infty\le1\) \cite[Theorem 2, proof]{singular}. In outline, in each fixed receiver position-sum block split the coordinates into zero-primary and invertible sectors. A small block indexed by two zero-sector positions is an entry permutation on the invertible part applied to \(|\psi_x\rangle\langle\psi_y|\), where \(\psi_x,\psi_y\) are vector fibers of the pure seed. Its norm is at most \(\|\psi_x\|\|\psi_y\|\). In each fixed row or column the two fiber indices range bijectively because \((I\pm T)/2\) are invertible on the nilpotent sector. Cauchy--Schwarz bounds both sums of block norms by one, giving the contraction. Convexity extends it to mixed effects. Each eigenvalue \(\lambda\in[-1,1]\) of \(R\) gives \(\lambda(1-\lambda)\) for \(S\), nonnegative exactly when \(\lambda\ge0\).
+\end{proof}
+
+\section{Quantitative witnesses}
+Put \(s_p=2\cos(\pi/(2p))\) and \(\negat_2=d^{-1}\sum_{\lambda(R)<0}\lambda^2\). Then \(\negat_2\le\negat\). Also \(\negat_2\le |\ker T|\negat^2\) because the compressed block spectra occur \(d/|\ker T|\) times \cite{singular}.
+\begin{theorem}\label{thm:bounds}
+For arbitrary mixed effects and each \(v\),
+\[
+ |\Delta(v)|\le\epsilon+s_p(\negat+\negat_2),\qquad
+ |\delta(v)|\le s_p(\epsilon+\negat+\negat_2).
+\]
+The squared two-copy defect satisfies
+\[
+ \frac1d\sum_v|\Delta(v)|^2\le\frac{\epsilon}{4}+\frac92\negat .
+\]
+The coefficient \(9/2\) is sharp for pure effects.
+\end{theorem}
+\begin{proof}
+The negative part of \(S\) has trace \(d b\), and its positive part has trace \(d(\epsilon+b)\), where \(b=\negat+\negat_2\). Expectations of \(L_{-v}\) in normalized positive operators lie in the convex hull of the \(p\)-th roots of unity, of diameter \(s_p\). Hence \(\Delta=(\epsilon+b)a-b a'\) for points \(a,a'\) of that polygon. This gives the first bound. If \(F\) swaps the helper copies, then
+\[
+ \Delta(v)-\delta(v)=\tr\big[(\tau\otimes\tau)(I-F)(U_v\otimes V_v)\big].
+\]
+The operator before \(U_v\otimes V_v\) is positive since \(\tau\otimes\tau\) commutes with swap, and has trace \(\epsilon\). Because the tensor Weyl also has \(p\)-th root eigenvalues, the correction is \(\epsilon a''\) for a third polygon point. Bounding the two differences proves the second inequality.
+
+For nonnegative \(\lambda\), \(0\le \lambda(1-\lambda)\le1/4\), hence its square is at most a quarter of its positive contribution to \(\tr S\). For \(\lambda=-u<0\), \((u+u^2)^2\le4u\). Summing gives the mean-square bound. At \(T=0,p=3\), the Strange seed has Wigner values \(-1/3\) and eight \(1/6\) \cite{veitch}. Its \(R\) values are \(-1,1/2\) in the Wigner blocks, giving equality in the scalar bounds. Here \(\negat=1/3\) and the squared defect is \(3/2\).
+\end{proof}
+
+The data therefore give the respective lower bounds \((|\Delta|-\epsilon)_+/(2s_p)\) and \((|\delta|-s_p\epsilon)_+/(2s_p)\); \(y_+=\max(0,y)\). Substitution of \(\negat_2\le|\ker T|\negat^2\) gives a stronger small-negativity bound at fixed nullity. A purity correction for \(\delta\) is necessary: take \(T=0\) and \(\tau=a|0\rangle\langle0|+(1-a)|1\rangle\langle1|\) on one site. The receiver is separable for each computational seed and hence for its mixture. For a clock label whose half-label phase is \(\theta=e^{\mathrm{i}(\pi-\pi/p)}\), \(\delta=a(1-a)(1-\theta)^2\). The ratio \(|\delta|/\epsilon=1+\cos(\pi/p)\) tends to two.
+
+\section{A complete mixed-effect Gram test}
+\begin{theorem}\label{thm:gram}
+For a list \(v_1,\ldots,v_m\) form \(G_{ij}=\omega^{-[\mathcal T v_i,v_j]/2}\Delta(v_i-v_j)\). The receiver is PPT exactly when \(G\) on all labels is positive semidefinite. For any nonzero coefficient vector \(b\), with \(A=\sum_j b_jL_{v_j}\),
+\[
+ \negat\ge\frac{(-b^\dagger G b)_+}{2\|b\|_1^2}.
+\]
+When \(A\ne0\) the denominator can instead be \(2\|A\|_\infty^2\).
+\end{theorem}
+\begin{proof}
+The multiplier gives \(b^\dagger G b=\tr(SA^\dagger A)/d\). For the full label list the span is a unital algebra closed under adjoint. It contains \(S\) and the negative spectral projector of \(S\) by polynomial interpolation. If \(S\) has a negative part, choosing \(A\) equal to that projector gives a strict violation. If \(S\ge0\) every Gram matrix is positive. Finally \(\tr S_-/d=\negat+\negat_2\le2\negat\), so every negative value has magnitude at most \(2\negat\|A\|_\infty^2\), and \(\|A\|_\infty\le\|b\|_1\).
+\end{proof}
+For pure effects the zero Gram diagonal makes the complete test equivalent to \(\delta\equiv0\), and pure-effect PPT implies separability \cite{singular}. Mixed PPT entangled outputs occur in the assistance model \cite{jordan}.
+
+\section{Robust compatibility for pure effects}
+
+\begin{theorem}\label{thm:robust}
+Assume \(I\pm T\) are invertible and let \(\tau=|\psi\rangle\langle\psi|\). Put \(q=1+2\negat\). Some pure stabilizer \(\phi\) has fidelity
+\[
+ F=|\langle\phi|\psi\rangle|^2\ge 1-4p^2(1-q^{-2}).
+\]
+If the displayed lower bound is strictly bigger than \(q/p\), this stabilizer is compatible with \(T\), meaning it yields separable receivers.
+\end{theorem}
+\begin{proof}
+Use orthogonality on the coefficients of \(R^2\) from Theorem~\ref{thm:identity}. Since \(\tau\) is pure and \(\mathcal C,\mathcal B\) are bijections,
+\[
+ \frac1d\tr R^4
+ =\frac1d\sum_v|\chi(\mathcal C v)\chi(\mathcal B v)|^2
+ \le\frac1d\sum_v|\chi(v)|^4
+\]
+by Cauchy--Schwarz. Since \(\tr R^2/d=1\) and \(\tr|R|/d=q\), Hölder with trace normalized by \(1/d\) gives \(1\le q(\tr R^4/d)^{1/2}\). Thus the fourth Weyl moment is at least \(q^{-2}\).
+
+The probabilities \(\mu(v)=|\chi(v)|^2/d\) sum to one. By Markov's inequality, labels with \(|\chi(v)|^2>1-1/(4p^2)\) carry mass at least \(1-4p^2(1-q^{-2})\). These labels commute by the discrete Weyl uncertainty lemma \cite[Lemma 3.10]{gnw}. Extend their span to a Lagrangian. By Weyl character orthogonality on that space, the mass there equals the sum of squared probabilities in its stabilizer eigenbasis, itself bounded by the largest basis probability. This gives the fidelity.
+
+For an incompatible pure stabilizer \(\phi\), the receiver state has \(e\ge1\) Bell factors and a separable flat stabilizer remainder, by the bipartite commutator normal form \cite{pauli}. Its rank is \(d\), so the nonzero eigenvalues of \(R_\phi\) have modulus \(p^{-e}\), including for singular \(T\), by the spectrum of a Bell partial transpose. Hilbert--Schmidt orthogonality of the receiver label expansion gives \(F=d^{-1}\tr(R_\psi R_\phi)\le q\|R_\phi\|_\infty\le q/p\). The strict condition excludes that case.
+\end{proof}
+
+The fidelity constant agrees with the earlier invertible-matrix bound \cite{anisotropic}. Here the moment identity extends it to singular matrices satisfying \(I\pm T\) invertible, and the normal-form overlap gives the compatibility condition. For a known pure stabilizer label group \(K\), there is a simpler calibration. Within \(K\), the defect modulus is one exactly where \(\mathcal T v\notin K\), and zero otherwise; outside \(K\) it is zero because \(\mathcal C v,\mathcal B v\) cannot both belong to \(K\). If the receiver Bell count is \(e\), the form \([\mathcal T v,w]\) on \(K\) has rank \(2e\). Its radical is \(K\cap\mathcal T^{-1}K\), so a uniform trial on \(K\) detects a nonzero defect with probability \(1-p^{-2e}\).
+
+\section{Measurements and a qutrit noise example}
+The helper input to these tests is the normalized effect. To prepare it operationally, apply the helper POVM to one half of a calibrated maximally entangled pair. Conditioning on that outcome gives \(\tau^{\mathsf T}\) on the other half with probability \(\tr(E)/d\) for effect \(E\). Transposed Weyl labels recover the desired expectations, and purity is unchanged.
+
+One joint measurement of commuting \(U_v,V_v\) returns unit phases \(X,Y\), so the three one-copy means are those of \(XY,X,Y\). Purity can be estimated separately by a two-copy swap. For \(\Delta(v)\) directly, measure swap on two prepared copies before measuring both Weyls on each copy. Let \(s=\pm1\) be its outcome and \(X_i,Y_i\) the Weyl phases on copy \(i\). Then \(X_1Y_1-sX_1Y_2\) is an unbiased estimator for \(\Delta\): the input commutes with swap, so averaging the first term gives \(\chi(v)\), and the signed second gives \(\tr[(\tau\otimes\tau)F(U_v\otimes V_v)]\). The complex sample modulus is at most two.
+
+For \(m\) predeclared labels and \(s_0\) independent conditional pairs per label, Hoeffding's inequality on real and imaginary parts gives probability at most \(4m\exp(-s_0 a^2/16)\) that any mean error exceeds \(a\). A separate confidence upper bound \(\bar\epsilon\) on impurity gives a lower confidence bound
+\[
+ \frac{(\max_v|\widehat\Delta(v)|-a-\bar\epsilon)_+}{2s_p}
+\]
+on that joint confidence event. For a Gram list use all its queried differences; a fixed quadratic-form estimate has error at most \(a\|b\|_1^2\) on the same event. Counts refer to successful conditional preparations. Completeness uses the full label family; a small prescribed subset provides an entanglement certificate when its inequality is violated.
+
+For \(T=0\) on a qutrit let \(\tau=tP_{\rm S}+(1-t)I/3\), where \(P_{\rm S}\) is the Strange projector. At every nonzero label the ideal expectations give
+\[
+ \negat=(4t-1)_+/9,\quad \epsilon=2(1-t^2)/3,\quad
+ |\delta(v)|=t/2+t^2/4,\quad |\Delta(v)|=t/2+t^2/4-t(1-t)/3.
+\]
+The first identity follows from the Wigner eigenvalues. The others follow by expanding the two-copy trace and using \(\chi_{\rm S}(v)=-1/2\) for nonzero labels and \(\tr D(v)=0\). The two-copy witness certifies positivity of \(\negat\) for \(t>2/3\); the Wigner spectrum gives the exact transition at \(t=1/4\). At \(t=1\) the sharp mean-square bound recovers the exact negativity \(1/3\). The checks use synthetic effects and ideal measurements.
+
+\clearpage
+\setlength{\bibsep}{3pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
