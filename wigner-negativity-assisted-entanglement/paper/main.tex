@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Wigner Negativity and Assisted Entanglement in Mixed Stabilizer States},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\one}{\mathbb I}
+\title{Wigner Negativity and Assisted Entanglement in Mixed Stabilizer States}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a family of mixed tripartite stabilizer states on parties of odd prime-power dimension, a helper's positive measurement effect determines the partial-transpose spectrum at the two receivers. In the balanced case its eigenvalues are exactly the discrete Wigner values of the normalized effect. In the qutrit case the optimal average negativity is \(1/3\); reaching it requires five outcomes, and an explicit five-outcome POVM attains it. Binary measurements have optimal average negativity \(1/9\). A Strange-state outcome produces the normalized qutrit antisymmetric projector, from which one exact Bell qubit can be extracted with heralded probability \(1/2\), optimal even for separable instruments. Away from balance the spectrum is controlled by a Weyl dilation. A cubic finite-field construction gives logarithmic negativity growing linearly in the number of helper sites despite the absence of Bell localization by commuting Pauli measurements.
+\end{abstract}
+
+\section{Setup and prior work}
+
+For an odd prime \(p\) and \(n\) sites per party, write \(d=p^n\) and \(\omega=\exp(2\pi\mathrm{i}/p)\). A site basis of each party is indexed together by \(j\in\mathbb F_p^n\); \(X^x\) adds \(x\) and \(Z^z|j\rangle=\omega^{z\cdot j}|j\rangle\). Set \(D(x,z)=\omega^{x\cdot z/2}X^xZ^z\). Thus \(D(u)D(v)=\omega^{[u,v]/2}D(u+v)\) for the alternating form \([(x,z),(y,w)]=z\cdot y-x\cdot w\), and \(D(x,z)^T=D(-x,z)\). The Gross phase-point operators and Wigner values are \cite{gross}
+\[
+ A_{q,r}=\frac1d\sum_{x,z}\omega^{r\cdot x-q\cdot z}D(x,z),
+ \qquad W_\tau(q,r)=\frac1d\tr(\tau A_{q,r}).
+\]
+In the computational basis their entries are
+\((A_{q,r})_{j,k}=\mathbf1_{j+k=2q}\omega^{r\cdot(j-k)}\).
+In particular \(A_{q,r}\) are Hermitian involutions of trace one and form a trace-orthogonal basis. For a bipartite state \(\sigma\), its negativity and logarithmic negativity are \(\mathcal N(\sigma)=(\|\sigma^{\Gamma_B}\|_1-1)/2\) and \(E_{\mathcal N}(\sigma)=\log_2\|\sigma^{\Gamma_B}\|_1\) \cite{vidal}. We report probability-weighted averages of these measures separately when optimizing a helper measurement.
+
+For \(\lambda\in\mathbb F_p\), define
+\[
+ \rho_\lambda=\frac1{d^3}\sum_{x,z}
+ D_A(x,\lambda z)\otimes D_B(x,-(1+\lambda)z)\otimes D_C(x,z).
+\]
+The combined multiplier vanishes, so this is a normalized sharp stabilizer projector of rank \(d\). Its helper marginal is \(\one/d\). For an isotropic Pauli helper measurement, the conditional \(AB\) local form is \(\lambda\) times the helper form on the selected labels, hence zero. Such outcomes are separable by the bipartite stabilizer normal form \cite{pauli}. Here we allow general POVM effects on \(C\), including effects that cannot be prepared as stabilizer states. Entanglement of assistance and localization by general measurements have a long history \cite{divincenzo,verstraete,vairogs}. Wigner negativity as a magic resource, including maximum qutrit mana and the Strange and Norrell states, is established \cite{veitch,gross}. Luo derived the same balanced Wigner spectrum by a bipartite Clifford encoding \cite[Appendix~S7]{luo}. Here it arises from conditioning on a measurement, which lets us optimize over complete POVMs and compare different slopes. Our main results are the exact qutrit outcome budget, the optimum for binary qutrit measurements, and the unbalanced dilation and finite-field construction. A continuous-variable phase-space criterion using partial transposition appears in Ref.~\cite{liu}.
+
+\section{The effect-to-spectrum map}
+
+For a nonzero POVM effect \(E\), let \(\tau=E/\tr E\). Its outcome probability is \(\tr E/d\), and partial tracing the helper yields
+\begin{equation}
+ \sigma_E^{\Gamma_B}=\frac1{d^2}\sum_{x,z}
+ \tr(\tau D(x,z))\, L_{x,z},
+ \qquad
+ L_{x,z}=D_A(x,\lambda z)\otimes D_B(-x,-(1+\lambda)z).
+ \label{eq:conditioned}
+\end{equation}
+The multiplier on \(L\) is \(s[(x,z),(y,w)]/2\), where \(s=2\lambda+1\). The trace of \(L_{x,z}\) is zero at nonzero labels: if \(x=0,z\ne0\), at least one of the two clock coefficients is nonzero.
+
+\begin{theorem}\label{thm:spectrum}
+For the balanced slope \(\lambda=-1/2\), the eigenvalues of \(\sigma_E^{\Gamma_B}\) are the \(d^2\) values \(W_\tau(q,r)\). For \(s\ne0\), its spectrum consists of the eigenvalues of \(\Lambda_s(\tau)/d\), each repeated \(d\) times, where
+\begin{equation}
+ \Lambda_s\bigl(|m+a\rangle\langle m-a|\bigr)
+       =|m+sa\rangle\langle m-sa|.
+ \label{eq:lambda}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+When \(s=0\), \(L\) is an ordinary representation of the additive label group. Its character is \(d^2\) at identity and zero otherwise, so every group character occurs exactly once. On the character \(\omega^{r\cdot x-q\cdot z}\), the eigenvalue in~\eqref{eq:conditioned} is \(W_\tau(q,r)\). For \(s\ne0\), the operators \(D(sx,z)\) have precisely the required nondegenerate Weyl multiplier. Every representation of this twisted matrix algebra is a direct sum of its \(d\)-dimensional irrep: the \(d^2\) Weyls furnish a basis of \(M_d\), and representations of a full matrix algebra have this form. Hence \(L_{x,z}\) is unitarily equivalent to \(D(sx,z)\otimes\one_d\). The expansion with coefficients \(\tr(\tau D(x,z))\), rather than their labels reversed, replaces \(\tau\) by its parity conjugate. The map sending \(D(x,z)\) to \(D(sx,z)\) is precisely~\eqref{eq:lambda} by Fourier inversion in \(z\), as \(z\) is the phase of the matrix midpoint \(m\). It commutes with parity, so the parity conjugation does not alter the spectrum.
+\end{proof}
+
+In balance, \(E_{\mathcal N}(\sigma_E)=\log_2\sum_u|W_\tau(u)|\), the mana of \(\tau\) \cite{veitch}. In particular the conditional state is NPT exactly when the effect has negative Wigner entries. For a rank-one effect this is equivalent to its state being nonstabilizer by the discrete Hudson theorem \cite{gross}. The largest average log-negativity over POVMs is the largest mana of a \(d\)-dimensional state. To attain it, for any maximizing \(\tau\) use \(E_u=D(u)\tau D(u)^\dagger/d\); these sum to identity by Weyl orthogonality, and Wigner translations preserve the norm. The same orbit gives the maximum negativity in every outcome. This result does not assume that maximal mana is additive over sites.
+
+\section{An exact qutrit outcome budget}
+
+We derive the normalized qutrit Wigner patterns at maximum negativity, to make the outcome bound independent of numerical optimization. Use \(d=3\). Each phase-point operator has eigenvalues \(1,1,-1\); put \(P_u=(\one-A_u)/2\), the rank-one Strange projector at \(u\). For distinct \(u,v\), trace orthogonality gives \(\tr(P_uP_v)=1/4\). Let \(k\) Wigner entries of a state be negative with total magnitude \(N\). Then
+\[
+ \frac{N^2}{k}+\frac{(1+N)^2}{9-k}\le\sum_u W_\tau(u)^2
+   =\frac{\tr\tau^2}{3}\le\frac13
+\]
+when \(k>0\). At \(N=1/3\) the left inequality can hold only for \(k=1,2,3\), and it rules out \(N>1/3\) for \(k=1,3\). For \(k=2\), the two phase-point operators sum to \(2\one-2(P_u+P_v)\), of minimum eigenvalue \(-1\), so \(N\le1/3\) also.
+
+For \(k=3\), a collinear triple has positive phase-point sum (three times its line projector, by the displayed matrix or Weyl covariance). For a noncollinear triple translate one point to zero and use an affine symplectic change of coordinates to obtain \((0,0),(0,1),(1,0)\). In \(\mathbb F_3\), if the orientation determinant is \(-1\) one can first exchange two points; symplectic coordinate changes are implemented by Clifford conjugation of phase-point operators \cite{gross}. For the representative triple the matrix \(I+\sum A_u\) is
+\[
+ \begin{pmatrix}3&0&1\\0&2&1+\omega^2\\1&1+\omega&1\end{pmatrix}
+\]
+up to complex conjugation. Its leading principal minors are \(3,6,1\), so its minimum is strictly positive and \(k=3\) cannot attain \(N=1/3\). For \(k=1\), equality needs the unique negative eigenspace, giving one entry \(-1/3\) and eight \(1/6\). For \(k=2\), equality needs the simple top eigenspace of \(P_u+P_v\). Send its two points to \((0,0),(0,1)\). The sum of phase points has diagonal \((2,0,0)\) and off-diagonal pair \(1+\omega^2,1+\omega\) on the last two coordinates. Its minimum eigenvector gives two entries \(-1/6\), a \(1/3\) at the third point of that line, and \(1/6\) elsewhere by direct use of the matrix entries of \(A_{q,r}\). This is a Norrell state. In both equality cases the relevant extremal eigenvalue is simple, so mixed states introduce no further maximizers. This recovers the known Strange and Norrell maximum \cite{veitch}.
+
+\begin{theorem}\label{thm:five}
+A balanced qutrit sector has maximum average negativity \(1/3\) and maximum average log-negativity \(\log_2(5/3)\); five outcomes are necessary and sufficient for either maximum. With a binary helper POVM the optimal average negativity is \(1/9\).
+\end{theorem}
+
+\begin{proof}
+If an average reaches either unrestricted maximum, every nonzero effect after normalization is a Strange or Norrell state. Relative to \(1/6\), its Wigner entries are below baseline only at its one or two negative points. The trace weights of the effects sum to three and the Wigner values of the identity are \(1/3\) at every point. Hence each point must be below baseline for at least one effect, as otherwise the sum would be at least \(3/6=1/2\) there. Covering nine points with at most two per effect requires five effects.
+
+Choose a center \(u_0\). Use its Strange projector with trace weight one. On each of the four lines through \(u_0\), use a Norrell projector with positive center \(u_0\) and negatives on the two other points, with trace weight \(1/2\). At the center the weighted Wigner sum is \(-1/3+4(1/2)(1/3)=1/3\). At any other point the Strange contributes \(1/6\), one Norrell contributes \(-1/12\), and three contribute \(1/12\) each, also giving \(1/3\). Invertibility of the Wigner representation proves completeness. The effects are positive and attain the maxima. The four Norrell states lie in the two-dimensional \(+1\) eigenspace of \(A_{u_0}\), since \(W(u_0)=1/3\). For two distinct lines their normalized Wigner patterns give squared overlap \(3\sum_u W(u)W^{\prime}(u)=1/3\). Hence the geometry is a qubit tetrahedral SIC with an orthogonal flag, a qutrit POVM already used in work on projective simulability \cite[Eq.~(10)]{cobucci}. Here the placement of those projectors in the qutrit phase space makes each effect a maximizer.
+
+For a binary effect pair \(E,I-E\), average negativity equals \(1/3\) times the sum of the negative masses of their unnormalized Wigner functions. This is convex in \(E\), so some maximizer is an orthogonal projector (decompose the effect into a convex combination of its spectral threshold projectors). The nontrivial case is one rank-one projector \(P'\) and its rank-two complement. Each Wigner entry of \(P'\) is at most \(1/3\) because \(A_u\le I\), so the complement has no negative entries. A Strange projector realizes negative mass \(1/3\) for the rank-one outcome, giving the claimed average. This binary optimization is for negativity; it does not use convexity of average log-negativity.
+\end{proof}
+
+\section{From a helper outcome to a heralded Bell qubit}
+
+For \(d=3\), the Strange state at the origin has Wigner value \(-1/3\) on the trivial character of \(L\) and \(1/6\) elsewhere. At balance \(L=D(x,\lambda z)\otimes D(x,\lambda z)^T\). Conjugating its second factor by parity gives \(D(x,\lambda z)\otimes\overline{D(x,\lambda z)}\), whose fixed vector is the standard maximally entangled vector \(\Phi_3\). In these locally corrected coordinates the partial transpose is \((I-3|\Phi_3\rangle\langle\Phi_3|)/6\). Undoing the partial transpose gives \(\alpha_3=(I-\mathsf{Swap})/6\), the normalized antisymmetric projector. Other Strange outcomes are related by local Weyl corrections, since those translate the Bell character. One can therefore prepare the same antisymmetric resource on every outcome using the nine-outcome Strange orbit. Applying the established exact Bell extraction probability for antisymmetric states \cite[Sections O.2 and Q.2]{akibue} gives success probability \(1/2\) for this helper protocol. We give a direct proof of that downstream probability.
+
+\begin{proposition}\label{prop:herald}
+For the normalized antisymmetric projector \(\alpha_D=P_-/\binom D2\) on two \(D\)-dimensional parties, \(D\ge2\), the optimal one-copy heralded probability of an exact Bell qubit is \(1/(D-1)\). One-way LOCC attains it; even a separable instrument with a separable failure operation cannot do better.
+\end{proposition}
+
+\begin{proof}
+Let \(P_{ij}\) project onto the coordinate plane spanned by \(i,j\). Alice measures with Kraus operators \(P_{ij}/\sqrt{D-1}\), which are complete since each coordinate appears in \(D-1\) planes. Bob tests \(P_{ij}\) for the reported pair. On success the joint state is the antisymmetric Bell vector in that plane. There are \(\binom D2\) branches, each with success probability \(1/[(D-1)\binom D2]\).
+
+For the converse, refine successful operations into product Kraus matrices \(A\otimes B\) with two-dimensional outputs, using the successful branch's fixed local corrections to align their Bell ray. Each such matrix must map the whole antisymmetric subspace into that ray or annihilate it, by positivity and purity of the successful state. Discard annihilating matrices from the success list and include them in failure. The other matrices have rank two on both sides and the same kernel: if \(x\in\ker A\) but \(Bx\ne0\), choose \(y\) with \(Ay\ne0\). The antisymmetric input on \(x,y\) has a nonzero product output, impossible in a Bell ray. The reverse inclusion is symmetric. On the common two-plane, \(B=C A\) with \(C\) invertible, and \(A\otimes A\) takes the antisymmetric vector into the singlet ray. Its image under \(I\otimes C\) is maximally entangled only if \(C\) is proportional to a unitary. Thus the success effect of this matrix is \(t H\otimes H\) for \(H=A^\dagger A\) of rank two and \(t>0\).
+
+Let \(h_1,h_2\) be the two positive eigenvalues of \(H\). Its contribution to the successful probability is \(t h_1h_2/\binom D2\). Its partially transposed effect has expectation \(t\tr H^2/D\ge2t h_1h_2/D\) in the maximally entangled \(D\)-dimensional state. The failure effect is PPT, since it is separable and equals identity minus total success effect. Therefore the sum of these expectations is at most one. The sum of success probabilities is at most \(D/[2\binom D2]=1/(D-1)\), as required.
+\end{proof}
+
+\section{Unbalanced sectors and a finite-field construction}
+
+For \(s=1\) or \(-1\), the map in~\eqref{eq:lambda} is identity or transposition, so every conditional state is PPT. If \(s\ne0,\pm1\), a two-point equal superposition \(\tau\) gives two unchanged diagonal entries \(1/2\) and an off-diagonal \(2\)-by-\(2\) block on two disjoint additional endpoints. Its trace norm after \(\Lambda_s\) is two. The translated Weyl orbit preserves this norm: on matrix units, shifting both input labels shifts both output labels, and an input clock conjugation changes phases according to the output coordinate difference scaled by \(s^{-1}\). Thus the orbit POVM gives one bit of log-negativity in every outcome. For example this applies at \(p=5,\lambda=1\).
+
+The construction scales beyond a two-point witness. Let \(n=3m\) and write the additive label-index space as \(\mathbb F_{p^m}^3\); this uses a choice of vector-space coordinates, with \(s\in\mathbb F_p\). Take the equal superposition over the \(P=p^m\) points \(\phi(x)=(x,x^2,x^3)\), \(x\in\mathbb F_{p^m}\). For \(s\ne0,\pm1\) put \(c=(1+s)/2,\ b=(1-s)/2\). The first output index under~\eqref{eq:lambda} for an ordered pair \((\phi(x),\phi(y))\) is \(c\phi(x)+b\phi(y)\). This map of ordered pairs is injective: its first coordinate is \(\mu=cx+by\); subtracting \(\mu^2\) from its second coordinate gives \(cb(x-y)^2\), and its centered third coordinate gives \(cb(b-c)(x-y)^3\). When the second centered coordinate is zero, \(x=y=\mu\). Otherwise their ratio recovers \(x-y\) after division by \(b-c\), and hence recovers both inputs. These operations are valid because \(c,b,b-c\) are nonzero. Thus each diagonal has its own endpoint and each unordered off-diagonal pair occupies a disjoint two-dimensional block with eigenvalues \(\pm1/P\). The trace norm is exactly \(P\). The orbit POVM therefore gives \(m\log_2 p\) of log-negativity per outcome on \(3m\) helper sites, while any commuting Pauli setting yields a separable state for this equal-slope family.
+
+These examples are ideal measurement and channel predictions. The reproducibility scripts verify the Wigner identities and qutrit outcome constructions using exact arithmetic, and compare the modeled spectra and Bell extraction probabilities with numerical matrix calculations.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
