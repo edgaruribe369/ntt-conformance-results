@@ -1,0 +1,470 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Negativity after Erasure in Cyclic Prime-Power Stabilizers}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Alt}{Alt}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Sur}{Sur}
+\title{Negativity after Erasure in Cyclic Prime-Power Stabilizers}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the logarithmic negativity of two retained registers
+of a uniform free cyclic Clifford stabilizer after tracing out
+a third register. At the critical cut, the limiting law is a
+weighted alternating form on a rectangular \(p\)-adic cokernel.
+An exact local frame count gives a finite-width error uniform
+in the local dimension \(p^s\). At fixed erasure imbalance
+\(\delta\ge0\), the large-\(s\) positive-negativity probability
+in the width limit decays as \(p^{-(\delta+1)s}\), with a closed
+leading coefficient. Conditional on positive negativity, the
+limiting log-negativity has a geometric tail of ratio
+\(p^{-(\delta+3)}\). We also give a prime-square rank sampler
+and a finite ququart example checked by exact arithmetic.
+\end{abstract}
+
+\section{Ensemble and stabilizer reduction}
+
+Let \(p\) be prime, \(s\ge1\), \(R=\Z/p^s\Z\), and \(d=p^s\).
+The three registers \(A,B,C\) have \(a,b,c\) sites. Put \(M=a+b\)
+and take \(c=M+\delta\) for integer \(\delta\ge0\).
+The full pure state lies in the uniform cyclic Clifford orbit
+of a product stabilizer. Its Weyl label module \(L\) is uniform
+over the free isotropic direct summands of maximal rank in the
+full symplectic module. The phase eigencharacters do not affect
+the negativity on \(A:B\). The retained state is \(\rho_{AB}\)
+and \(K=L\cap(V_A\oplus V_B)\) is its label module. We use base
+\(p\) for logarithms, writing
+\(\mathcal N=\log_p\|\rho_{AB}^{T_A}\|_1\).
+For an alternating form on \(K\), its radical is the set of
+labels pairing to zero with every label of \(K\).
+
+The cyclic Weyl convention is as in \citet{hostens}.
+For qubits, mixed stabilizer normal forms and the restricted
+commutator formula are established \citep{audenaert,sang}.
+Deterministic restricted commutators of composite cyclic
+codes have also been used in erasure algebra \citep{erasure}.
+Local commutator witnesses and recent multipartite criteria
+have been studied in prime-dimensional and qubit settings
+\citep{szczepaniak,jin}. In prime dimension the
+critical random tripartite law already gives the alternating
+rank controlling negativity \citep{tripartite}; related
+random stabilizer entanglement results appear in
+\citet{nezami}. The new laws here use the higher cyclic
+Smith lengths jointly with the alternating form. The
+arithmetic width limit uses the rectangular \(p\)-adic
+cokernel law \citep{fulman} and the cyclic free-stabilizer
+profile comparison \citep{cyclic}.
+
+\begin{proposition}\label{prop:pt}
+Let \(\omega_A\) be the local Weyl pairing on the projections
+of \(K\) to \(A\), valued in \(R\), and let \(D=d^M\).
+Then
+\begin{equation}\label{eq:pt}
+ \|\rho_{AB}^{T_A}\|_1
+ =\sqrt{|K|/|\rad\omega_A|}.
+\end{equation}
+All nonzero eigenvalues of the partial transpose have magnitude
+\(\sqrt{|K||\rad\omega_A|}/D\).
+In this ensemble positivity of the partial transpose is equivalent
+to separability across \(A:B\).
+\end{proposition}
+
+\begin{proof}
+Write \(\chi(x)=\exp(2\pi i x/d)\) and use the convention that
+local Weyls commute up to \(\chi(\omega_A)\).
+The projected stabilizer representation is
+\(S(u)=U_A(u)\otimes U_B(u)\), \(u\in K\), with
+\(S(u)S(v)=S(u+v)\) and \(\rho_{AB}=D^{-1}\sum_{u\in K}S(u)\).
+The two local projective multipliers are inverse.
+Transposition on \(A\) reverses local multiplication,
+so \(T(u)=S(u)^{T_A}\) obeys
+\[
+ T(u)T(v)=\chi(-\omega_A(u,v))T(u+v).
+\]
+Putting \(X=\sum_{u\in K}T(u)\) and summing the character over
+the first summand of a fixed total label gives
+\[
+ X^2=|K|\sum_{w\in\rad\omega_A} T(w)
+    =|K||\rad\omega_A|P .
+\]
+Here \(P\) is the group-average projector for the radical,
+with trace \(D/|\rad\omega_A|\) because only the zero
+label has nonzero trace. The trace norm of the Hermitian
+\(D^{-1}X\) is therefore \eqref{eq:pt}.
+The calculation uses the alternating character, valid at \(p=2\).
+
+A trace-one Hermitian operator has trace norm one exactly
+when positive. By the formula this occurs when the local
+form vanishes. The local operators of the stabilizer then
+commute on each party and are diagonalizable in local
+orthonormal bases, yielding a density matrix diagonal in
+a product basis. Conversely a separable state has positive
+partial transpose.
+\end{proof}
+
+The ordinary purity is \(|K|/D\). The proposition also gives
+\(\operatorname{Tr}[(\rho_{AB}^{T_A})^3]=|K||\rad\omega_A|/D^2\),
+by multiplying the trace by the common nonzero squared
+eigenvalue. Thus the trace norm is ordinary purity divided
+by the square root of this third moment. A two-copy SWAP
+and opposite three-copy cyclic permutations on \(A\) and \(B\)
+measure the two respective moments. The latter identity
+follows by contracting three density matrices with the
+cyclic permutation on the untransposed side and its inverse
+on the transposed side. The purity and third-moment formula
+extends the qubit stabilizer diagnostic of \citet{carrasco};
+partial-transpose moments can also be obtained using randomized
+measurements \citep{elben}. These diagnostics use matched
+independent preparations of the same state.
+
+\section{An alternating form with cyclic weights}
+
+A primitive frame of \(r\) vectors over \(R\) means an ordered
+set whose field reductions are independent. Write the nonzero
+cyclic lengths of \(K\) as \(v_1,\ldots,v_r\), between one and \(s\).
+Conditional on these lengths, \(K\) can be sampled as the
+module spanned by \(p^{s-v_i}u_i\) for a uniform primitive
+isotropic frame \((u_i)\) on \(AB\).
+Indeed, for the \(AB:C\) cut the symmetric graph chart
+of \citet{cyclic} puts \(L\) in the form \(z=Sx\) after
+separate symplectic changes on \(AB\) and \(C\).
+The local diagonal blocks can be removed by shears, and
+the \(C,AB\) cross matrix reduced by Smith operations.
+Then \(K\) is the kernel of the cross matrix in the
+\(AB\) coordinate Lagrangian and has the stated embedded form.
+Each such frame extends to a symplectic basis.
+Conditional uniformity of \(K\) on its orbit follows
+from \(AB\)-Clifford covariance, and uniform primitive isotropic
+frames produce this same orbit law.
+
+Write \(G_{ij}=\omega_A(u_i,u_j)\), \(P=\operatorname{diag}(p^{s-v_i})\),
+and \(H=PGP\) over \(R\). The alternating form on \(K\) has
+matrix \(H\) on the generating coordinate module \(R^r\).
+The map from generator coordinates to \(K\) has kernel
+contained in \(\ker H\); the preimage of the radical is
+exactly \(\ker H\). Consequently
+\begin{equation}\label{eq:weighted}
+ \mathcal N=\tfrac12\log_p|\im H|.
+\end{equation}
+This quantity is integral: an alternating matrix over \(R\)
+splits into \(2\times2\) blocks with equal Smith valuations
+per block and a zero part. Choose a nonzero off-diagonal
+entry of minimum valuation, then clear its two cross rows
+and columns by congruence using divisibility by that entry.
+Repeating proves the block statement without dividing by two.
+
+\begin{lemma}\label{lem:frame}
+For a uniform primitive isotropic \(r\)-frame on \(AB\), the
+local Gram law differs from the uniform alternating law on
+\(\Alt_r(R)\) by total variation at most
+\begin{equation}\label{eq:grambound}
+ (p^{-2a}+p^{-2b})
+ \left(\frac{p^r-1}{p-1}+\frac{p^{2r}}{p^2-1}\right).
+\end{equation}
+The bound is uniform in \(s\). Conditional on both projected
+frames being primitive, the exact likelihood relative to
+uniform alternating entries is proportional to
+\(P_a(r-t)P_b(r-t)\), where \(2t=\rank(G\bmod p)\) and
+\[
+ P_j(l)=\prod_{i=0}^{l-1}(1-p^{-2(j-i)})\quad(0\le l\le j),
+ \qquad P_j(l)=0\quad(l>j).
+\]
+\end{lemma}
+
+\begin{proof}
+A nonzero field combination of a uniform isotropic frame is
+a uniform nonzero vector in the full field symplectic space.
+Its projection to \(A\) is zero with probability
+\((p^{2b}-1)/(p^{2M}-1)\le p^{-2a}\).
+Use the analogous bound for \(B\) and sum over the
+\((p^r-1)/(p-1)\) projective combinations. This bounds
+the probability that either local projection is nonprimitive.
+
+To count primitive local frames in \(2a\) dimensions with
+a prescribed field Gram of rank \(2t\), change the domain
+basis to \(t\) symplectic pairs followed by \(r-2t\)
+radical vectors. Choose the ordered pairs in successive
+symplectic complements, then choose an ordered isotropic
+radical frame in the last complement. The factors are
+\[
+ \prod_{i=0}^{t-1}(p^{2(a-i)}-1)p^{2(a-i)-1}
+ \cdot
+ \prod_{i=0}^{r-2t-1}(p^{2(a-t)-i}-p^i).
+\]
+They multiply to \(p^{2ar-r(r-1)/2}P_a(r-t)\), with zero
+when the domain cannot embed. Each field frame lifts to
+any prescribed Gram with that residue with the same
+number \(p^{(s-1)(2ar-r(r-1)/2)}\) of lifts.
+In choosing the columns in order, the \(i\) independent
+earlier columns prescribe \(i\) surjective pairing equations
+for the next column's lifted digits. Their independence
+modulo \(p\) guarantees the same number of solutions at
+every level. On \(B\) the Gram must be \(-G\), which has
+the same rank. Multiplying the two local counts proves
+the likelihood statement.
+
+If \(r\le\min(a,b)\), each unnormalized weight lies between
+\(P_a(r)P_b(r)\) and one, so the normalized likelihood is
+at least \(P_a(r)P_b(r)\). The conditional distance is at
+most \(1-P_a(r)P_b(r)\), bounded by
+\((p^{-2a}+p^{-2b})(p^{2r}-1)/(p^2-1)\) by summing
+the removed powers. Adding the bad-projection bound proves
+\eqref{eq:grambound}. For larger \(r\), its right side
+already exceeds one.
+\end{proof}
+
+\section{The critical width law}
+
+Set \(q=1/p\), \(\Phi_j=\prod_{i=1}^j(1-q^i)\),
+and \(c_\delta=\Phi_\infty/\Phi_\delta\).
+Let \(\mu_\delta\) be the rectangular Haar cokernel law,
+\begin{equation}\label{eq:CL}
+ \mu_\delta(U)=\frac{c_\delta}{|U|^\delta|\Aut U|}.
+\end{equation}
+This law is on finite Abelian \(p\)-groups. It is the width
+limit of the cokernel of an \(M\times(M+\delta)\) matrix
+with independent Haar \(\Z_p\) entries \citep{fulman}.
+The notation includes the trivial group.
+
+\begin{theorem}\label{thm:width}
+Draw \(U\sim\mu_\delta\), with positive cyclic lengths
+\(\lambda_i\). Put \(v_i=\min(s,\lambda_i)\), draw a uniform
+alternating \(G\) over \(R\) independently, and output
+\(\mathcal N_s^\infty=\tfrac12\log_p|\im(PGP)|\).
+The joint law of the lengths and \(\mathcal N\) for the
+stabilizer experiment is within
+\[
+ O_p(p^{-2a}+p^{-2b})
+\]
+in total variation of this model, uniformly in \(s\) and
+\(\delta\ge0\).
+In the model, conditional on \(v\), the probability of
+positive partial transpose is
+\begin{equation}\label{eq:ppt}
+ p^{-\sum_{i<j}(v_i+v_j-s)_+}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By the cyclic bipartite law \citep[Theorems 1--2]{cyclic},
+the \(AB:C\) cross kernel lengths converge to the clipped
+rectangular Haar cokernel lengths with total variation error
+\(O_p(p^{-(2M+\delta)})\), uniformly in \(s\).
+In that result the rectangular profile is generated by the
+field nullity followed by the same independent Smith residual
+transitions, and the initial rank law supplies the bound
+for the full clipped profile. For use in averaging
+\eqref{eq:grambound}, the exact field deficiency law has
+mass at \(r\) bounded by \(C_p p^{-r(r+\delta)}\).
+For example the product formula in \citet{cyclic} expresses
+this mass as \(p^{-r(r+\delta)}\) times
+\[
+ \frac{\Phi_{p^2}(M)\Phi_{p^2}(c)}
+      {\Phi_{p^2}(M-r)\Phi_r\Phi_{r+\delta}\Pi_{M+c}},
+ \qquad
+ \Phi_{p^2}(u)=\prod_{i=1}^u(1-p^{-2i}),\quad
+ \Pi_u=\prod_{i=1}^u(1+p^{-i}).
+\]
+All factors are bounded by positive infinite products.
+In particular \(\Ex[p^{2r}]\) is bounded in terms of \(p\)
+alone. Average \eqref{eq:grambound} over this initial \(r\),
+then replace the length law by the Haar limit.
+Finally \(PGP=0\) requires each independent entry to have
+valuation at least \((v_i+v_j-s)_+\). This gives
+\eqref{eq:ppt} and Proposition \ref{prop:pt} gives its
+interpretation.
+\end{proof}
+
+\paragraph{Prime-square conditional sampler.}
+At \(s=2\), let \(u\) and \(t\) count the lengths two and one.
+In the model the weighted matrix is
+\(\begin{pmatrix} A&pB\\-pB^T&0\end{pmatrix}\),
+where \(A\) is uniform alternating over \(\Z/p^2\Z\)
+and \(B\) is uniform rectangular over \(\F_p\).
+Draw \(2e=\rank(A\bmod p)\) and eliminate the unit \(2e\)-block.
+The remainder is \(p\) times a field matrix of the same form
+with independent uniform alternating and cross blocks on
+\(u-2e\) long and \(t\) short coordinates. To see this, field
+congruence isolates the unit block and lifts to the ring;
+its cross couplings to the remaining long block are divisible
+by \(p\), so their squared Schur correction vanishes.
+The same holds for the couplings to the short coordinates.
+If \(k\) is the rank of the remaining field cross block,
+its \(k\) dual pairs contribute \(k\) to \(\mathcal N_s^\infty\).
+The last field alternating form is the long block restricted
+to the kernel of the transposed cross block. In bases
+normalizing that cross block, the associated pairs eliminate
+without changing this restriction. It is independent uniform
+on \(u-2e-k\) coordinates. With \(\widetilde G\) denoting
+that last form, the total is \(2e+k+\tfrac12\rank\widetilde G\).
+
+\section{Sharp depth tail in the width limit}
+
+\begin{theorem}\label{thm:tail}
+Fix \(p,\delta\), and a positive integer \(j\).
+As \(s\to\infty\),
+\begin{equation}\label{eq:constant}
+ \Prb(\mathcal N_s^\infty\ge j)
+ =
+ q^{(\delta+1)s}
+ \frac{q^{(\delta+3)j}(1-q^{\delta+2})(1-q^{\delta+3})}
+      {(1-q)(1-q^2)}
+ + O_{p,\delta}(q^{(\delta+2)s}).
+\end{equation}
+Conditional on \(\mathcal N_s^\infty>0\), the limiting law
+on positive integers has tail \(q^{(\delta+3)(j-1)}\)
+at \(j\).
+\end{theorem}
+
+\begin{proof}
+Write the largest cyclic length of \(U\) as \(L\)
+and let \(V\) be the group left after deleting it. The trivial
+group contributes no positive negativity. Write
+\(h_i\) for the remaining lengths, \(h=\max_i h_i\), with
+\(h=0\) when \(V\) is trivial, and set \(z=\delta+1\).
+On \(2h<s\), every entry of \(H\) within the remaining
+coordinates vanishes, so only entries in the first row and
+column can contribute. Put \(b=s-\min(s,L)\).
+Clearing that row by the alternating pivot rule, the
+probability of \(\mathcal N_s^\infty\ge j\) conditional on
+the group is
+\begin{equation}\label{eq:tailf}
+ F_V(b)=1-q^{\sum_i(h_i-b-j+1)_+}.
+\end{equation}
+Indeed the available nonzero block is the smallest
+valuation among the entries in that row. Independence of the
+entries gives the displayed probability. Any contributing
+group here has \(L>h\).
+
+The automorphism count of a group with lengths \(\lambda\)
+is \(p^{\sum_i(\lambda_i')^2}\prod_{v}\Phi_{m_v}\), with
+\(m_v\) the multiplicity of length \(v\) and
+\(\lambda_i'\) the number of lengths at least \(i\).
+This follows by counting homomorphisms between cyclic factors
+and requiring the diagonal equal-length blocks modulo \(p\)
+to be invertible. Thus adjoining a unique longest factor of
+length \(L\) multiplies the count by
+\(p^{L}|V|^2(1-q)\). A tied longest factor gives at least
+this multiplier. For \(L>h\), the mass in \eqref{eq:CL} is
+\[
+ \mu_\delta(V)\frac{|V|^{-2}}{1-q}\,q^{zL}.
+\]
+Sum first at \(L\ge s\), for which \(b=0\), and then at
+\(L=s-b<s\). For \(2h<s\), \eqref{eq:tailf} vanishes
+before \(L\) could be at most \(h\). The scaled probability
+\(q^{-zs}\Prb(\mathcal N_s^\infty\ge j)\) from \(2h<s\)
+is therefore the expectation over \(\mu_\delta(V)\) of
+\begin{equation}\label{eq:coef}
+ \mathbf 1_{2h<s}\frac{|V|^{-2}}{1-q}
+ \left(\frac{F_V(0)}{1-q^z}
+       +\sum_{b\ge1}q^{-zb}F_V(b)\right).
+\end{equation}
+The sum is finite at fixed \(V\).
+
+We control both truncations before evaluating the expectation.
+If \(h\ge s/2\), delete the largest two factors of \(U\) and
+write the residual group as \(V'\). Applying the automorphism
+inequality twice, its mass is bounded by
+\[
+ (1-q)^{-2}\mu_\delta(V')\,|V'|^{-4}
+            q^{zL+(\delta+3)h}.
+\]
+Summing over \(L\ge h\ge s/2\) and \(V'\) gives
+\(O_{p,\delta}(q^{(\delta+2)s})\).
+Separately the density-weighted expression in \eqref{eq:coef}
+without its indicator is at most \(C_{p,\delta}\mu_1(V)\),
+because the sum in brackets is at most \(C_{p,\delta}q^{-zh}\)
+and \((\delta+2)\log_p|V|-zh\ge\log_p|V|\).
+Under \(\mu_1\) the maximum length is at least \(s/2\) with
+probability \(O_p(q^s)\), by deleting its top factor and
+summing the bound with \(\delta=1\). This proves that removing
+the indicator in \eqref{eq:coef} costs \(O_{p,\delta}(q^s)\).
+
+To evaluate the full expectation, use the order of a uniform
+mark in a rectangular Haar cokernel. For excess columns
+\(\gamma\), take an \(n\times(n+\gamma)\) Haar matrix and
+an independent Haar target vector. Its class is uniform in
+the cokernel conditional on the matrix. The vector has minimum
+coordinate valuation \(v\), with \(\Prb(v\ge k)=q^{nk}\).
+Rotate its primitive part to the first coordinate, keeping
+the independent conditional matrix Haar by left invariance.
+The bottom \(n-1\) rows almost surely have full row rank over
+\(\Q_p\). Their integral kernel is a free direct
+summand of rank \(\gamma+1\), since the quotient embeds
+into a free module over the \(p\)-adic integers.
+Conditional on these rows, the first row restricted to a
+basis of this kernel consists of \(\gamma+1\) independent
+Haar scalars. A multiple of the first coordinate is in the
+image exactly when it belongs to the ideal generated by
+these scalars. Their minimum valuation \(G_0\) has tail
+\(q^{(\gamma+1)k}\) and is independent of \(v\).
+The mark order exponent is \((G_0-v)_+\).
+Hence for \(k\ge1\) its tail is
+\(q^{(\gamma+1)k}(1-q^n)/(1-q^{n+\gamma+1})\).
+Taking \(n\to\infty\) gives \(q^{(\gamma+1)k}\) under
+\(\mu_\gamma\), since conditional uniform marks are a
+fixed kernel from the group law to the order law.
+
+For a fixed group \(V\), \(F_V(b)\) in \eqref{eq:tailf}
+is exactly the probability that a uniform element has
+log-order at least \(b+j\). Also
+\(\mu_\delta(V)|V|^{-2}=(1-q^{\delta+1})(1-q^{\delta+2})
+\mu_{\delta+2}(V)\).
+Thus \(\Ex_{\mu_{\delta+2}}F_V(b)=q^{(\delta+3)(b+j)}\).
+Substitute in \eqref{eq:coef} and sum the resulting geometric
+series, whose nonconstant ratio is \(q^2\). The constant is
+the one in \eqref{eq:constant}. The conditional law follows
+by dividing by the expression at \(j=1\).
+\end{proof}
+
+For \(p=2\), \(\delta=0\), the positive-negativity probability
+in the width limit is \(\frac{7}{32}2^{-s}+O(2^{-2s})\).
+The conditional depth tail ratio is \(1/8\). Theorem
+\ref{thm:width} gives the additional finite-width error;
+the stated coefficient is for the width limit before depth tends
+to infinity.
+
+\section{Finite ququart check}
+
+For \(p=2,s=2\), take \(a=b=1,c=2\) and condition on
+cyclic lengths \((2,1)\) for \(K\). Then \(H_{12}=2G_{12}\).
+Among the \(15\cdot6=90\) primitive ordered isotropic residue
+frames on \(AB\), 36 have nonzero local Gram: both parties
+then have an ordered symplectic basis, with six choices each.
+Therefore \(\Prb(\mathcal N=1\mid v=(2,1))=2/5\).
+The length profile itself has probability \(15/272\) by the
+field deficiency-two probability \(5/51\) and the residual
+binary matrix rank-one probability \(9/16\).
+The joint probability of this profile and \(\mathcal N=1\)
+is \(3/136\).
+
+For a representative with nonzero local pairing use
+the commuting generators \(X_AX_B\) and \(Z_A^2Z_B^{-2}\).
+Here \(|K|=8\), \(|\rad\omega_A|=2\), and the nonzero
+partial-transpose spectrum consists of six \(+1/4\) and two
+\(-1/4\) eigenvalues by Proposition \ref{prop:pt} and trace one.
+
+The companion tests use exact generated Weyl matrices,
+ordered-frame counts, and finite arithmetic checks of
+the rank sampler and depth coefficient. These are model
+predictions. No hardware observations are reported.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
