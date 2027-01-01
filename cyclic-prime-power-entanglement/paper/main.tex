@@ -1,0 +1,466 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools,microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Edgar Uribe},pdftitle={Entanglement Laws for Cyclic Prime-Power Stabilizer States}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\title{Entanglement Laws for Cyclic Prime-Power\\Stabilizer States}
+\author{Edgar Uribe}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the full bipartite Schmidt-factor profile of a uniform cyclic Clifford
+orbit on local dimension \(p^s\). Conditional on \(e\) entangled pairs in the
+modulo-\(p\) stabilizer, the cross block has \(e\) unit Smith entries and an
+independent residual Smith law from a uniform rectangular matrix modulo
+\(p^{s-1}\). This gives an exact sampling law for the ranks of the extracted
+entangled factors and an exact total variation discrepancy from a uniform
+finite-ring matrix. A comparison with a limiting rank process gives an error
+of order \(p^{-(a+b)}\) for register sizes \(a\le b\), uniformly in \(s\).
+At fixed imbalance, as width and depth grow, the entropy deficit approaches
+the rectangular matrix limit, a sum of
+independent geometric variables with ratios \(p^{-(b-a+1)},p^{-(b-a+2)},\ldots\).
+We also compute the mean subsystem purity. For two cyclic ququarts, exact
+enumeration and reduced-matrix arithmetic verify Schmidt ranks \(1,2,4\) with
+probabilities \(3/10,3/10,2/5\).
+\end{abstract}
+
+\section{Ensemble and scope}
+
+Fix a prime \(p\), an integer \(s\ge1\), and party sizes \(1\le a\le b\).
+Write \(R_s=\Z/p^s\Z\), \(d=p^s\), \(N=a+b\), and \(\delta=b-a\).
+The cyclic Weyl operators have labels \((x,z)\in R_s^{2N}\) with alternating
+pairing \(x^{T}z'-z^{T}x'\). We allow scalar phases in the Weyl normalizer.
+The ensemble chooses a uniform rank-\(N\) isotropic direct summand \(L\).
+One may sample a joint eigenstate of its Weyl operators by choosing each
+allowed eigencharacter uniformly. The conclusions hold for any choice of
+the eigencharacter conditional on \(L\). This is the label ensemble of a
+uniform cyclic Clifford orbit of a product stabilizer.
+
+The modular formalism for cyclic Clifford operators is due to
+\citet{hostens}. It also accommodates stabilizers whose label modules are
+nonfree. Here the direct-summand assumption comes from the orbit of a
+product stabilizer. A stabilizer defined using the field \(\F_{p^s}\), as in
+prime-power graph-state settings such as \citet{romanova}, uses different
+labels. The qubit entanglement count of \citet{dahlsten} underlies the first
+residue layer, and prime-field stabilizer counts also appear in
+\citet{uribe-field}. The flat reduced spectrum in terms of local label counts is also standard
+\citep{grosswalter}. The phase-matrix reductions of \citet{wong} describe
+deterministic entanglement structure, including states outside the free
+orbit. The uniform finite-ring matrix shapes and their \(p\)-adic limits
+have been studied by \citet{feng,wang,fulman}. The initial comparison with a rectangular field matrix already appears in
+\citet{uribe-repeater}. The contribution here is the
+conditional passage from the symplectic ensemble to a fresh uniform
+rectangular matrix, with the resulting exact finite-width correction,
+uniform-in-depth comparison, and purity prediction for the cyclic orbit.
+
+Use \(\Phi_m=\prod_{j=1}^m(1-p^{-j})\),
+\(\Pi_m=\prod_{j=1}^m(1+p^{-j})\), and \(P_m=\Phi_m\Pi_m\).
+A subscript \(\infty\) denotes the corresponding infinite product.
+Empty products are one. We measure the entropy \(E_s\) in units of
+\(\log p\), so one unit is one bit when \(p=2\).
+
+\section{The conditional Smith law}
+
+\begin{theorem}\label{thm:profile}
+Let \(e_0\) be the number of entangled pairs of the field stabilizer
+\(L\bmod p\) across the cut. Then
+\begin{equation}\label{eq:field}
+ \Prb(e_0=e)=
+ \frac{I_p(a,a-e) I_p(b,b-e) S_p(e)}
+ {\prod_{i=1}^{a+b}(p^i+1)},\quad
+ I_p(n,k)=\prod_{i=0}^{k-1}\frac{p^{2(n-i)}-1}{p^{k-i}-1},
+ \quad S_p(e)=p^{e^2}\prod_{j=1}^{e}(p^{2j}-1).
+\end{equation}
+Conditional on \(e_0=e\), the cross matrix in local graph coordinates has
+\(e\) unit Smith entries. Its other entries have the Smith law of \(pM\)
+with \(M\) a uniform \((b-e)\times(a-e)\) matrix over \(R_{s-1}\).
+For \(s=1\) the remaining entries are zero.
+
+For the entire profile, set \(m_0=a\) and \(m_1=a-e_0\). For \(i=1,\dots,s-1\),
+draw \(m_{i+1}\in\{0,\ldots,m_i\}\) conditional on \(m_i=m\) from
+\begin{equation}\label{eq:rank}
+ Q_{m,\delta}(r)=p^{-r(r+\delta)}
+ \frac{\Phi_m\Phi_{m+\delta}}
+      {\Phi_{m-r}\Phi_r\Phi_{r+\delta}}.
+\end{equation}
+For \(v=0,\ldots,s-1\), the state is locally unitarily equivalent to
+\(m_v-m_{v+1}\) maximally entangled pairs of Schmidt rank \(p^{s-v}\),
+tensored over all \(v\) with local pure factors. The reduced state is flat
+on its support and
+\begin{equation}\label{eq:entropy}
+ E_s=\sum_{v=0}^{s-1}(s-v)(m_v-m_{v+1}),\qquad
+ D_s=sa-E_s=\sum_{i=1}^{s}m_i .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first record why the Weyl labels give the stated state ensemble.
+Every free isotropic summand of rank \(N\) extends to a symplectic basis.
+Given a basis \(u_i\) of the summand, choose vectors \(v_j\) with
+\(\langle u_i,v_j\rangle=\delta_{ij}\), using the direct summand and the
+perfect form. Adding linear combinations of the \(u_i\) to the \(v_j\)
+kills the pairings among the \(v_j\), one coefficient per unordered pair.
+The resulting vectors form a basis since their pairing matrix is
+invertible. The construction works in characteristic two. The symplectic
+action on Weyl labels is implemented by Clifford operators, with phases
+on individual generators allowed \citep{hostens}. In particular the
+Clifford image of the computational-basis stabilizer ranges over all
+the specified summands. Uniformity follows by transitivity. Each
+summand gives commuting generators. Rephase them to have \(d\)-th power
+one and choose a character. The average of the phased stabilizers is a
+projector of trace one, since only the identity label has nonzero trace.
+A Weyl displacement realizes any change of character because a
+functional on the summand extends to the full label space and the form
+is perfect. These displacements are products across the cut.
+
+Over the field, write \(U=(L\bmod p)\cap V_A\) and \(W=(L\bmod p)\cap V_B\)
+for the local intersections. The reduced Lagrangian is contained in
+\(U^\perp\oplus W^\perp\). After quotienting by \(U\oplus W\), its two
+projections are injective, since a local component in \(U\) or \(W\)
+can be subtracted using a vector in the Lagrangian. Its dimension is
+half the dimension of the two quotient spaces combined, so each
+projection is bijective. Consequently the two spaces have the same
+dimension \(2e\), and the quotient Lagrangian is the graph of an
+anti-isometry between them. Conversely every such anti-isometry gives a
+unique Lagrangian with the prescribed intersections. This also gives
+the local symplectic normal form with \(e\) maximally entangled pairs and
+local product states.
+
+To count the intersections, an ordered isotropic \(k\)-frame in
+dimension \(2n\) extends after \(i\) entries in \(p^{2n-i}-p^i\) ways.
+Division by the number of ordered \(k\)-bases gives \(I_p(n,k)\).
+The count of anti-isometries between the two quotient spaces equals the
+number of symplectic bases there. The successive first paired vectors
+in dimension \(2j\) have \(p^{2j}-1\) choices for the first vector and
+\(p^{2j-1}\) choices for the second. The complement gives the recursion
+and hence \(S_p(e)\). In particular the count of all field Lagrangians
+is \(I_p(N,N)=\prod_{i=1}^N(p^i+1)\).
+
+Local field symplectic changes of basis lift to \(R_s\). To see this,
+take arbitrary lifts of the field symplectic pairs, normalize the first
+pairing by a unit, and project the other lifts to the orthogonal
+complement of that pair. These corrections preserve their residues.
+Repeat in the complement. With such local changes and a single-party
+Fourier change on one member of each field pair, the field stabilizer
+becomes the graph \(z=S_0 x\), where \(S_0\) is symmetric and its
+\(B,A\) cross block is \(\operatorname{diag}(I_e,0)\) of size \(b\times a\).
+In this chart every lift has invertible projection on \(x\), because
+the matrix of that projection in a basis is invertible modulo \(p\).
+It is the graph of a symmetric \(S\) with \(S\bmod p=S_0\).
+Conversely all such graphs are free isotropic summands. Thus every
+field Lagrangian has \(p^{(s-1)N(N+1)/2}\) lifts and the field reduction
+is uniform. Conditional on a fixed field Lagrangian, the upper
+triangular entries of \(S\) are independent uniform in their residue
+classes.
+
+Let \(C=S_{B,A}\). Local symplectic shears remove the diagonal blocks
+of \(S\). A representative state of the remaining graph is
+\[
+ d^{-N/2}\sum_{x\in R_s^a,\ y\in R_s^b}
+      \exp(2\pi i y^T C x/d)\,|x\rangle|y\rangle.
+\]
+A shift of \(x\) or \(y\), together with the cross-block Weyl phase,
+fixes these amplitudes, so it is a joint eigenstate with the
+required label graph at every prime. Invertible coordinate changes
+on the two parties implement arbitrary invertible row and column
+operations on \(C\). Diagonalization by Smith form now factors this
+state. For an entry \(p^v\), a Fourier transform on the second party
+and a choice of sign give
+\(d^{-1/2}\sum_x |x\rangle|p^v x\rangle\).
+Each value of \(p^v x\) has \(p^v\) preimages. Normalized sums over the
+preimages are orthogonal, giving flat Schmidt rank \(p^{s-v}\).
+We use \(v=s\) for a zero Smith entry. This proves the interpretation of
+the profile. It also determines the local Clifford orbit in this
+ensemble. Row and column changes and removal of the local blocks
+are Clifford operations and give the Smith representative.
+Conversely \(L\cap V_A\) is invariant up to module isomorphism under
+local Cliffords. In graph coordinates this intersection is isomorphic
+to \(\ker C\), whose nonzero cyclic summands have lengths \(v\), including
+\(v=s\) for zero Smith entries. The count \(a\) recovers any omitted unit
+entries. The valuation profile thus gives information beyond the
+ordinary flat Schmidt spectrum.
+
+The conditional cross block is uniform in the indicated residue class
+and can be written as blocks \(C_{ij}\) with \(C_{11}\equiv I_e\bmod p\).
+Invertible row and column operations replace the cross block by
+\(\operatorname{diag}(I_e,C_{22}-C_{21}C_{11}^{-1}C_{12})\).
+Conditional on the other three blocks, \(C_{22}\) is uniform in
+\(pR_s^{(b-e)\times(a-e)}\), and the correction is in the same module.
+Division by \(p\) identifies the complement with a uniform matrix
+over \(R_{s-1}\). Its law depends only on \(e\), so averaging over
+the residue Lagrangian preserves the conditional statement.
+The same argument applies to a uniform rectangular matrix at the
+next layer. Conditional on its exact residue, use field row and
+column operations to bring it to the unit block form and lift those
+operations by unit determinants. The resulting complementary matrix
+is uniform over the next ring. For \(e=0\) the complementary block
+is the whole matrix. Empty blocks cause no change to the argument.
+
+A uniform \((m+\delta)\times m\) field matrix of nullity \(r\)
+is counted by choosing its \(r\)-dimensional kernel and then an injective
+map from the quotient. The count is
+\(\prod_{i=0}^{r-1}(p^m-p^i)/(p^r-p^i)\) times
+\(\prod_{i=0}^{m-r-1}(p^{m+\delta}-p^i)\). Division by \(p^{m(m+\delta)}\)
+gives \eqref{eq:rank}. At depth \(v\), \(m_v-m_{v+1}\) is the number of
+Smith valuations equal to \(v\). Summing the corresponding entropies,
+or counting each valuation once for every layer it survives, proves
+\eqref{eq:entropy}.
+\end{proof}
+
+\section{Exact comparison and a width limit}
+
+A matrix with independent uniform entries over \(R_s\) has the same
+conditional transitions after the first residue. Let \(\nu_s\) denote
+its profile law with dimensions \(b\times a\) and let \(\mu_s\) denote
+the cyclic Clifford profile law. Their entropy-deficit laws use
+\eqref{eq:entropy}.
+
+\begin{theorem}\label{thm:comparison}
+For \(r=m_1\), the likelihood ratio of the two full profile laws is
+\begin{equation}\label{eq:ratio}
+ \frac{\mu_s}{\nu_s}=\frac{\Pi_a\Pi_b}{\Pi_{a-r}\Pi_{a+b}} .
+\end{equation}
+The total variation distance for the full profile and for the deficit
+marginal both equal
+\begin{equation}\label{eq:tv}
+ \frac{\Phi_b}{\Phi_\delta}
+ \left(1-\frac{\Pi_b}{\Pi_{a+b}}\right)
+ \ \le\ \frac{p^{-b}}{p-1}.
+\end{equation}
+There is a coupling in which every \(m_i\) of the cyclic Clifford
+profile is at least its uniform matrix counterpart.
+In particular the probability of maximal entropy is
+\begin{equation}\label{eq:max}
+ \Prb(E_s=sa)=\frac{P_b}{\Phi_\delta\Pi_{a+b}}.
+\end{equation}
+
+The limiting rectangular rank process is the infinite-width case of
+the chain of \citet[Theorem 2.2 and Corollary 2.3]{fulman}.
+Start this comparison at \(m_1\) with
+\begin{equation}\label{eq:pi}
+ \pi_\delta(r)=
+ \frac{\Phi_\infty\,p^{-r(r+\delta)}}{\Phi_r\Phi_{r+\delta}},
+ \qquad r\ge0 ,
+\end{equation}
+then applying the same transitions for \(s-1\) steps. For this
+comparison use the profile \((m_1,\ldots,m_s)\) and its sum, allowing
+initial values above \(a\). The total variation distance from
+\(\mu_s\), for either observable, is between
+\begin{equation}\label{eq:bounds}
+ \pi_\delta(0)(C-1)
+ \quad\text{and}\quad
+ C-1,\qquad
+ C=\frac{P_b}{P_\infty}\frac{\Pi_\infty}{\Pi_{a+b}}.
+\end{equation}
+In particular both distances are of order \(p^{-(a+b)}\), with constants
+depending only on \(p\), uniformly in \(s\) and \(1\le a\le b\).
+\end{theorem}
+
+\begin{proof}
+Write \(e=a-r\). Expanding \eqref{eq:field} in products gives
+\[
+ \Prb(m_1=r)=p^{-r(r+\delta)}
+ \frac{P_aP_b}{P_e\Phi_r\Phi_{r+\delta}\Pi_{a+b}}.
+\]
+Division by \eqref{eq:rank} with \(m=a\) gives \eqref{eq:ratio}.
+At \(r=0\) the likelihood is \(\Pi_b/\Pi_{a+b}<1\).
+For \(r\ge1\), put \(x=p^{-a}\) and
+\(t=\sum_{j=b+1}^{a+b}p^{-j}\le x(1-x)\). Expanding the product and
+bounding its elementary symmetric sums by powers of \(t\) gives
+\[
+ \frac{\Pi_{a+b}}{\Pi_b}\le \frac{1}{1-t}
+ \le \frac{1}{1-x+x^2}<1+x\le \frac{\Pi_a}{\Pi_{a-r}} .
+\]
+The only region of negative discrepancy is \(m_1=0\).
+It is exactly the atom \(D_s=0\) in the marginal. Subtracting its two
+probabilities gives \eqref{eq:tv}, with the bound following from
+\(1-\prod_j(1+p^{-j})^{-1}\le\sum_j p^{-j}\) for \(j>b\).
+The same first atom gives \eqref{eq:max}.
+For the coupling, \eqref{eq:ratio} is increasing in \(r\).
+The transition has likelihood ratio
+\[
+ \frac{Q_{m+1,\delta}(r)}{Q_{m,\delta}(r)}
+ =\frac{(1-p^{-(m+1)})(1-p^{-(m+\delta+1)})}
+        {1-p^{-(m+1-r)}}\qquad(0\le r\le m),
+\]
+increasing in \(r\), with the additional atom at \(m+1\).
+An increasing likelihood ratio on the common support, with any new
+atoms above it, gives stochastic dominance by the single sign change
+of the probability difference. Coupling by common quantiles first
+at \(m_1\) and then at each step proves the assertion.
+
+The limit of \(Q_{m,\delta}(r)\) at fixed \(r,\delta\) is
+\eqref{eq:pi}. The terms are bounded by
+\(p^{-r(r+\delta)}/\Phi_\infty^3\), a summable bound, which also proves
+normalization. The cyclic Clifford likelihood relative to this new
+initial law is \(CP_a/P_{a-r}\) for \(0\le r\le a\) and zero beyond.
+It is at most \(C\), so its positive excess integrates to at most
+\(C-1\) for the profiles and their sums. The excess at the atom
+\(m_1=0\), equivalently at sum zero, gives the lower bound.
+For the order estimate,
+\[
+ p^{-(a+b+1)}\le C-1,\qquad
+ \log C\le p^{-(a+b)}
+ \left(\frac{1}{p-1}+\frac{p^2}{(p^2-1)^2}\right).
+\]
+The lower bound keeps the first factor of \(\Pi_\infty/\Pi_{a+b}\).
+For the upper bound use \(\log(1+u)\le u\) in that product and
+\(-\log(1-u)\le u/(1-u)\) in \(P_b/P_\infty\), with \(2b\ge a+b\).
+Finally \(\pi_\delta(0)\ge\Phi_\infty>0\).
+\end{proof}
+
+\section{The \texorpdfstring{\(p\)}{p}-adic entropy deficit}
+
+\begin{theorem}\label{thm:limit}
+For \(j\ge1\), let \(G_j\) be independent nonnegative integer variables
+with \(\Prb(G_j\ge h)=p^{-jh}\) for \(h\ge0\). Define
+\(H_\delta=\sum_{j=\delta+1}^\infty G_j\). The sum is finite almost surely,
+and for \(h\ge0\),
+\begin{equation}\label{eq:pgf}
+ \Prb(H_\delta=h)=
+ \frac{\Phi_\infty}{\Phi_\delta\Phi_h}p^{-(\delta+1)h}.
+\end{equation}
+The entropy deficit of the cyclic Clifford ensemble satisfies
+\begin{equation}\label{eq:total}
+ \TV(D_s,H_\delta)
+ \le (C-1)+
+ \frac{p^{-(s+1)(\delta+1)}}
+      {\Phi_\delta(1-p^{-(\delta+1)})},
+\end{equation}
+with \(C\) as in \eqref{eq:bounds}. At fixed \(a,b\) and conditional on
+\(e_0=e\), the deficit converges as \(s\to\infty\) to
+\[
+ a-e+\sum_{j=\delta+1}^{b-e}G_j .
+\]
+\end{theorem}
+
+\begin{proof}
+The total valuation law is the partition-size distribution in
+\citet[Theorem 2.4]{fulman} with parameter \(u=p^{-\delta}\).
+For the square case, see also \citet[Secs. 3--4]{evans}.
+We give a matrix proof to make the clipping argument explicit.
+For an independent Haar-entry \(b\times a\) matrix over \(\Z_p\), the
+valuation of its first column is the minimum of \(b\) coordinate
+valuations and has law \(G_b\). Conditional on the column, invertible
+row operations put it in the first coordinate with that valuation.
+One can choose these operations by using the first coordinate of
+minimum valuation as pivot. The remaining columns stay independent Haar
+conditional on this choice. Every nonzero maximal minor includes the
+pivot row and expands on it. Thus the valuation of the ideal of maximal
+minors is \(G_b\) plus the corresponding valuation for the independent
+\((b-1)\times(a-1)\) lower-right matrix. The zero-column event has
+probability zero at each step, also proving full column rank almost
+surely. By the Smith form, this valuation is the sum of the Smith
+valuations, and so has law \(\sum_{j=\delta+1}^{b}G_j\).
+Reduction modulo \(p^s\) clips each valuation at \(s\).
+At fixed finite size this also proves the conditional limit after the
+first step of Theorem \ref{thm:profile}.
+
+For an unbounded width at fixed \(\delta\), the finite sums couple to
+\(H_\delta\) by inclusion. Indeed \(\sum_j\Ex G_j
+=\sum_j(p^j-1)^{-1}<\infty\). For fixed \(s\), their clipped Smith sums
+converge in law to the sum of the \(s\)-step process started from
+\(\pi_\delta\), by total variation convergence of the first residue
+nullity and equality of the subsequent transitions. In each finite
+width the clipped sum differs from the unclipped sum on the same matrix
+only if some valuation exceeds \(s\). Its probability is at most
+\(\Prb(\sum_{j=\delta+1}^b G_j\ge s+1)\) by the law of the total valuation. The limiting
+sum of the \(s\)-step process therefore has distance at most
+\(\Prb(H_\delta\ge s+1)\) from \(H_\delta\).
+
+The generating function is
+\(\prod_{j\ge\delta+1}(1-p^{-j})/(1-zp^{-j})\).
+For \(q=p^{-1}\), the reciprocal product
+\(F(x)=\prod_{i\ge0}(1-xq^i)^{-1}\) obeys
+\(F(qx)=(1-x)F(x)\). Its coefficient of \(x^h\) is \(1/\Phi_h\)
+by comparison of coefficients, starting at the constant term one.
+This yields \eqref{eq:pgf}. Bounding \(\Phi_\infty/\Phi_h\le1\) and
+summing the geometric tail gives the second term of \eqref{eq:total}.
+The first term comes from \eqref{eq:bounds}.
+\end{proof}
+
+\section{Purity and exact small-register checks}
+
+\begin{proposition}\label{prop:purity}
+For the same ensemble,
+\begin{equation}\label{eq:purity}
+ p^{sa}\,\Ex\operatorname{Tr}(\rho_A^2)
+ =1+\frac{p^{2a}-1}{1+p^{a+b}}\sum_{j=0}^{s-1}p^{-\delta j}.
+\end{equation}
+At \(a=b\to\infty\) with fixed \(s\) the scaled mean tends to \(1+s\).
+\end{proposition}
+
+\begin{proof}
+Partial trace of the stabilizer average retains precisely the labels in
+\(L\cap V_A\). Orthogonality of distinct cyclic Weyl operators gives
+\(\operatorname{Tr}(\rho_A^2)=p^{-sa}|L\cap V_A|\).
+The order strata are the cyclic Clifford Pauli orbits, as in the
+single-qudit description of \citet[Sec. III.B]{anand}. In the present
+label space the symplectic group is transitive on labels of each
+nonzero additive order \(p^k\). Write an order-\(p^k\) vector as \(p^{s-k}\) times a
+primitive vector and extend a primitive vector to a symplectic pair
+and then a basis. A free \(L\) has \(p^{Nk}-p^{N(k-1)}\) vectors of
+that order, out of \(p^{2Nk}-p^{2N(k-1)}\) vectors in the full space.
+Their ratio is \(p^{-N(k-1)}/(1+p^N)\), the probability that any fixed
+order-\(p^k\) label belongs to \(L\). The local order-\(p^k\) count is
+\((p^{2a}-1)p^{2a(k-1)}\). Summing these probabilities and adding the
+identity gives the formula and the limit.
+\end{proof}
+
+For two cyclic ququarts (\(p=2,s=2,a=b=1\)), there are nine product
+and six entangled field Lagrangians. Each has eight lifts. In an
+entangled residue fiber all lifts have rank four. In a product
+fiber the uniform residual scalar is zero or one with equal
+probability, giving Schmidt ranks one or two.
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+Schmidt rank & 1 & 2 & 4\\
+\midrule
+Free label summands & 36 & 36 & 48\\
+Probability & \(3/10\) & \(3/10\) & \(2/5\)\\
+Subsystem purity & \(1\) & \(1/2\) & \(1/4\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The mean purity is \(11/20\). The purity distribution can be tested
+with a two-copy subsystem SWAP measurement. To estimate its
+distribution, draw a Clifford, repeat the same preparation for
+multiple SWAP shots on identical pairs, and then sample a new
+Clifford. Drawing a new Clifford for every shot estimates the
+ensemble mean. A separate test of the Schmidt ranks can use
+reduced-state tomography on the same input ensemble. These predictions concern ideal
+preparations. We report exact local computations and no
+hardware measurements.
+
+The companion scripts enumerate isotropic generator pairs directly
+modulo four and verify the reduced projectors using exact
+cyclotomic arithmetic. Additional symplectic-chart enumerations
+check two cyclic octits and a \(1\)-by-\(2\) cyclic ququart cut,
+with the predictions computed by independently counting rectangular
+matrix images. A separate rational-arithmetic script checks the
+comparison, purity, and limiting-deficit formulas.
+\par\medskip
+\noindent\textbf{Reproducibility.}
+The scripts use only the Python standard library. All data are
+generated from the stated finite modules or computed from exact
+probability formulas. The project folder contains the build
+script and source for this preprint.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
