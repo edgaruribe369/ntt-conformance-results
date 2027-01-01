@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal Pauli Assistance for Mixed Stabilizer Entanglement},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\title{Optimal Pauli Assistance for Mixed Stabilizer Entanglement}
+\author{Edgar Uribe}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A helper holding \(C\) can make one joint commuting Pauli measurement to localize Bell pairs between \(A\) and \(B\). We determine the optimal deterministic Bell yield for any number of measured generators and any sharp mixed tripartite stabilizer over a prime field. Two quantities suffice: the unrestricted gain and the maximum rank of a cross-pairing with the previously local radical. A rank-one symplectic transformation proves that both maxima can be attained by the same setting, even for qubits. The unrestricted gain has a closed formula from ranks in a one-parameter alternating pencil and a cross-pairing on the helper radical. An elementary finite-field proof covers characteristic two and degenerate helper pairings. Worked examples include two different rank-five sectors that yield a Bell pair under a joint measurement, although neither sector or its identical tensor powers can do so alone.
+\end{abstract}
+
+\section{Model and related work}
+
+All sites are \(p\)-dimensional, with \(p\) prime. Pauli/Weyl labels on each party form a finite-dimensional symplectic vector space over \(\mathbb F_p\) \cite{hostens}. Write \(G\) for the isotropic global label space of a sharp stabilizer sector, the normalized projector with a prescribed common character. Pull the local commutator forms back to \(G\). We use \(\alpha=\omega_A\) and \(\gamma=\omega_C\), with \(\omega_B=-\alpha-\gamma\). Let \(H=\ker(\pi_C:G\to V_C)\) and \(U=\pi_C(G)\). The form \(\gamma\) descends to \(U\); we use the same letter there. A helper setting consists of one commuting Weyl measurement on \(C\) of at most \(b\) independent generators with full outcome information. There is no postselection. After the outcome, \(A\) and \(B\) may apply local Clifford corrections and retain their Bell factors. We optimize the number of standard \(p\)-dimensional Bell pairs, not entanglement under an arbitrary helper POVM.
+
+Entanglement of assistance and localizable entanglement were formulated for more general quantum measurements \cite{divincenzo,verstraete}. Pure stabilizer tripartite normal forms give GHZ and EPR factors \cite{bravyi,looi}, and previous work in this repository determines random helper yields and measurement-budget optima for \emph{pure} stabilizers \cite{pure}. Mixed unlockable states, notably the Smolin state, show that a helper can activate entanglement through joint measurements \cite{smolin,wang}. Recent work treats noisy stabilizer localizable entanglement under local measurements, multipartite localization on pure states, and Pauli updates in monitored codes \cite{pal,vairogs,lee}. Here a single helper may measure commuting nonlocal Pauli operators within its own part of a general sharp mixed stabilizer, and the number of generators is a resource.
+
+\section{From measurement to two ranks}
+
+If the helper measures an isotropic label space \(M\subseteq V_C\), put \(L=M\cap U\). For every allowed outcome the conditional \(AB\) stabilizer labels are the \(AB\) projections of
+\[
+ G_L=\pi_C^{-1}(L).
+\]
+Indeed tracing against the helper outcome projector kills precisely the Weyl terms with \(C\) labels outside \(M\). Among surviving terms with the same \(AB\) projection, differences belong to the helper-only subgroup; an allowed outcome agrees with its sign, so the terms combine to the normalized sector with the stated labels. Different outcomes can change its signs, but not the labels or the Bell yield. Conversely every \(\gamma\)-isotropic \(L\subseteq U\) is itself a legitimate helper measurement, at a cost of \(\dim L\) generators. Hence extraneous helper labels cannot improve a budget. For a setting \(M\), allowed outcomes are uniform over \(p^{\dim M-\dim(M\cap G_C)}\) characters, by taking the trace of the helper outcome projector against the helper marginal, where \(G_C\) uses only labels on \(C\). One may omit the deterministic axes in \(M\cap G_C\) without changing conditional output labels: subtract that helper-only component from a preimage in \(G\) and its \(AB\) projection is unchanged. The budget formula also applies when counting unpredictable outcome dits.
+
+For a sharp bipartite stabilizer the number of Bell factors is half the rank of its local form on either side. Indeed symplectic elimination pairs up nonzero local commutator directions; the same partners have opposite form on the other side, so local bases and phase corrections turn each pair into Bell checks. The remaining labels commute separately on the two parties, giving a separable component diagonal in a product basis \cite{audenaert,native}. No extra Bell pairs can be extracted from the remainder by LOCC, since the original product of Bell pairs and a separable state has log-negativity equal to the Bell count times \(\log_2 p\), an LOCC upper bound \cite{vidal}. In our case \(\alpha\) vanishes on the kernel of the \(AB\) projection, so the conditional Bell count is \(\rank(\alpha|_{G_L})/2\).
+
+Put \(r_0=\rank(\alpha|_H)/2\), the yield without assistance, and let \(R_H=\rad(\alpha|_H)\). Split a symplectic part of \(\alpha|_H\) off \(G\), by taking its \(\alpha\)-orthogonal complement. Lifts \(\widetilde u\) of \(u\in U\) may then be taken in this complement, where their ambiguity is addition of \(R_H\). Define \(T:U\to R_H^*\) by \(T(u)(z)=\alpha(\widetilde u,z)\). This is independent of the lift. On \(B_0=\ker T\) define the induced alternating form \(\alpha_0(u,v)=\alpha(\widetilde u,\widetilde v)\). The two ambiguities are paired trivially with the two lifts by definition of \(B_0\).
+
+\begin{lemma}\label{lem:local}
+For every isotropic \(L\subseteq U\), write \(d(L)=\rank(T|_L)\). Its gain above \(r_0\) is
+\[
+ g(L)=d(L)+\tfrac12\rank(\alpha_0|_{L\cap B_0}).
+\]
+For a fixed maximal setting \(L\), the best gain using at most \(b\) subchecks from it is
+\[
+ \min\{g(L),\,b,\,\lfloor(b+d(L))/2\rfloor\}.
+\]
+\end{lemma}
+\begin{proof}
+After stripping the \(r_0\) pairs in \(H\), the remaining matrix is an alternating block matrix on \(R_H\) and lifts of \(L\), with zero \(R_H\) block and cross block of rank \(d(L)\). Pair independent cross directions with \(d(L)\) axes in \(R_H\). Orthogonally subtract their pairings from the kernel lifts by shifting those lifts inside \(R_H\); this does not change the form on kernel lifts. The remaining nonzero block is the form on \(L\cap B_0\), proving the formula. For subchecks \(L'\subseteq L\), an image dimension \(j\le d(L)\) costs \(j\) directions and yields \(j\) Bell pairs, and \(l\) nondegenerate pairs in \(L'\cap B_0\) cost at least \(2l\) more directions. Conversely choose \(j\) independent image directions and any \(l\) symplectic pairs of \(\alpha_0|_{L\cap B_0}\). These directions are independent and lie in the isotropic \(L\). Maximizing \(j+l\) gives the formula by first using as many image directions as the budget permits.
+\end{proof}
+
+\section{One setting maximizes both ranks}
+
+Let \(Z=\rad(\gamma|_U)\), \(s=\rank(\gamma|_U)/2\), \(q_Z=\rank(T|_Z)\), and
+\[
+ D=q_Z+\min\{s,\rank T-q_Z\},\qquad
+ G_*=\max_{L\text{ maximal }\gamma\text{-isotropic}}g(L).
+\]
+Every maximal isotropic setting contains \(Z\) and has dimension \(\dim Z+s\). Thus \(D\) is an upper bound on its cross rank.
+
+\begin{theorem}\label{thm:budget}
+One maximal setting has both \(d(L)=D\) and \(g(L)=G_*\), over every prime field. With \(b\) measured generators the optimal number of Bell pairs is
+\[
+ r_0+\min\{G_*,\,b,\,\lfloor(b+D)/2\rfloor\}.
+\]
+\end{theorem}
+\begin{proof}
+Suppose a maximal \(L\) has \(d(L)<D\) and put \(N=L\cap B_0\). The dimension of \(N/(N\cap Z)\) is \(s-(d(L)-q_Z)>0\), so \(N^{\perp_\gamma}\) is a proper subspace of \(U\). Also \(T^{-1}(T(L))\) is proper, since \(d(L)<\rank T\). The union of two proper subspaces never covers a vector space, including over \(\mathbb F_2\): if neither contains the other, the sum of an element in each exclusive part lies outside both. Choose a vector \(w\) outside their union. Let \(L_0=L\cap w^{\perp_\gamma}\). This is a hyperplane, and cutting \(L\) to \(L_0\) removes one dimension from \(N\); hence \(\rank(T|_{L_0})=d(L)\). The transvection \(u\mapsto u+\gamma(w,u)w\) preserves \(\gamma\) and fixes \(L_0\). An \(n\in N\) with \(\gamma(w,n)\ne0\) is mapped to a direction with \(T\)-value outside \(T(L)\). The new maximal setting \(L_1\) thus has cross rank \(d(L)+1\) and \(L_1\cap B_0=N\cap L_0\), by dimension. Restricting an alternating form to a hyperplane lowers rank by at most two. Lemma~\ref{lem:local} gives \(g(L_1)\ge g(L)\).
+
+Start from a \(G_*\)-maximizer and repeat until the cross rank is \(D\). This proves joint attainment without a field-size assumption. Every isotropic subcheck set extends to a maximal setting, so Lemma~\ref{lem:local} gives both the universal budget bound and its attainability in the joint setting.
+\end{proof}
+
+Thus one check can give a new Bell pair exactly when \(T\ne0\). When \(T=0\), each additional pair costs two checks up to the cap. In the mixed case the two mechanisms can coexist within a single optimum, so independent choices of complete setting for different budgets are unnecessary.
+
+\section{Closed alternating-pencil formula}
+
+Here the radical on the full label space matters. Write
+\[
+ \begin{gathered}
+ Z_G=\rad(\gamma|_G),\qquad
+ r_Z=\tfrac12\rank(\alpha|_{Z_G}),\qquad R_Z=\rad(\alpha|_{Z_G}),\\
+ Q_Z=\rank\bigl(G\longrightarrow R_Z^*,\ x\mapsto\alpha(x,\cdot)|_{R_Z}\bigr).
+ \end{gathered}
+\]
+As before \(s=\rank(\gamma)/2\). These quantities use only the global stabilizer labels. In particular \(Z_G\) contains \(H\).
+
+\begin{theorem}\label{thm:pencil}
+The unrestricted Bell count \(r_\infty=r_0+G_*\) is
+\begin{equation}
+ r_\infty=\min\left\{
+ r_Z+\left\lfloor\frac{s+\min(s,Q_Z)}2\right\rfloor,\quad
+ \frac12\min_{\lambda\in\mathbb F_p}\rank(\alpha-\lambda\gamma)
+ \right\}.
+ \label{eq:pencil}
+\end{equation}
+Combined with Theorem~\ref{thm:budget}, this gives the optimal yield at every budget using finite matrix rank calculations.
+\end{theorem}
+
+\begin{proof}
+The settings can be viewed as maximal \(\gamma\)-isotropic subspaces of \(G\), all containing \(Z_G\), since their helper projections are isotropic and \(H\subseteq Z_G\). Split off an \(\alpha\)-nondegenerate part of \(Z_G\), which contributes \(r_Z\) to every restricted half-rank and to each pencil member's half-rank. On its \(\alpha\)-orthogonal complement the remaining \(\gamma\) radical is \(R_Z\), on which \(\alpha\) vanishes. Quotient out its intersection with the radical of the full remaining \(\alpha\), a common radical that affects none of these ranks. In the resulting space \(V\), the \(\gamma\) radical \(Z'\) has dimension \(q=Q_Z\), is \(\alpha\)-isotropic, and has no nonzero vector in \(\rad\alpha\). The \(\gamma\) quotient has dimension \(2s\). Any optimal reduced rank lifts to the original model by including the stripped symplectic part and the common radical.
+
+Every maximal \(\gamma\)-isotropic \(L\) in \(V\) has dimension \(s+q\); its cross rank \(d\) between \(Z'\) and \(L\) is at most \(\min(s,q)\). The rank splitting of Lemma~\ref{lem:local}, applied now with base \(Z'\), gives half-rank at most \(d+\lfloor(s-d)/2\rfloor\). Also \(\alpha|_L=(\alpha-\lambda\gamma)|_L\) for every \(\lambda\). This proves both upper bounds in the reduced case. The monotone-transvection argument of Theorem~\ref{thm:budget} can be applied with base \(Z'\) and helper space \(V/Z'\), so a rank maximizer has the largest possible cross rank \(\min(s,q)\). If \(q\ge s\), such a setting already attains half-rank \(s\) by its cross block, proving the formula. Hence assume \(q<s\), and choose a maximizing \(L\) with cross rank \(q\).
+
+Write \(r=\rank(\alpha|_L)/2\). If \(r=\lfloor(s+q)/2\rfloor\), we have attained the first bound. Otherwise \(R_L=\rad(\alpha|_L)\) has dimension at least two. It meets \(Z'\) trivially because the cross rank is \(q\). Hence \(w\mapsto\gamma(w,\cdot)|_{R_L}\) is onto \(R_L^*\). Consider a transvection \(\tau_w x=x+\gamma(w,x)w\) on \(V\). On the original \(L\), the pulled-back \(\alpha\) changes by the exterior product of the two functionals \(\gamma(w,\cdot)\) and \(\alpha(w,\cdot)\). If their restrictions to \(R_L\) are independent, choose a two-plane there where that exterior product is nondegenerate, and choose a complementary subspace of \(L\) in the common kernel of the two functionals. On that complement the old rank \(2r\) is preserved, since the removed plane was in \(R_L\); the new plane adds two to the rank. This contradicts maximality. Therefore the two functionals are dependent on \(R_L\) for every \(w\).
+
+Two linear maps to a space of dimension at least two with pointwise dependent values must be proportional if the first is onto. Indeed for any vector in the first map's kernel, add vectors with two independent first-map values; dependence forces its second-map value into the intersection of two lines, hence to zero. The second map then factors through the first by an operator preserving every line. Applying this to basis vectors and their pairwise sums gives a scalar operator over any field. Consequently for some \(\lambda\in\mathbb F_p\),
+\(\alpha(w,z)=\lambda\gamma(w,z)\) for all \(w\in V,z\in R_L\). With \(E=\ker(\alpha-\lambda\gamma)\) this gives \(R_L=L\cap E\), since the reverse inclusion follows from isotropy of \(L\).
+
+If \(\rank(\alpha-\lambda\gamma)>2r\), the image of \(L\) in \(V/E\) is a proper subspace of that quotient. Choose \(w\) outside both its preimage and \(R_L^{\perp_\gamma}\), two proper subspaces. Then \(L_0=L\cap w^{\perp_\gamma}\) cuts one radical direction, so \(L_0\) retains \(\alpha\)-rank \(2r\) and cross rank \(q\) with \(Z'\). The transvection fixes \(L_0\), and sends a vector of \(R_L\) with nonzero pairing to a vector with a new \(V/E\) image. Thus \(L_1=\tau_w L\) is maximizing, still has cross rank \(q\), and has smaller intersection with \(E\). But a nonzero \(z\in R_L\cap L_0\) remains in the radical of \(\alpha|_{L_1}\), since \(\alpha(w,z)=\lambda\gamma(w,z)=0\). Applying the same dependence argument to \(L_1\) gives a pencil parameter that must be \(\lambda\): a nonzero common vector in two different pencil kernels would be in the common radical, which was removed. Hence the radical of \(\alpha|_{L_1}\) is \(L_1\cap E\), contradicting its smaller dimension at the same rank. It follows that \(2r=\rank(\alpha-\lambda\gamma)\) and that the second bound is achieved. Restoring \(r_Z\) proves~\eqref{eq:pencil}.
+\end{proof}
+
+When \(\gamma\) is nondegenerate we have \(r_Z=Q_Z=0\), \(H=0\), and the unrestricted formula reduces to
+\[
+ \min\{\lfloor s/2\rfloor,\ \tfrac12\min_\lambda\rank(\alpha-\lambda\gamma)\}.
+\]
+The budget clips the result at \(\lfloor b/2\rfloor\). This is consistent with the simultaneous polarization of alternating pencils and anti-invariant subspace results \cite{waterhouse,sanabria,sourour,knuppel}; the transvection argument also supplies the degenerate and binary cases without needing a pencil normal form.
+
+\section{Worked examples}
+
+As a physical example, over \(p=5\) take two independent mixed sectors, each on one site per party, generated by
+\[
+ X_{A_i}X_{B_i}X_{C_i},\qquad
+ Z_{A_i}^{\lambda_i}Z_{B_i}^{-1-\lambda_i}Z_{C_i}.
+\]
+These are rank-five sharp sectors with fully mixed two-party marginals when \(\lambda_i=1\) or \(2\). Each helper projection has a two-dimensional nondegenerate form and slope \(\lambda_i\). Individually each sector yields zero Bell pairs, and tensor powers of a single slope remain useless under the allowed measurements since \(\alpha=\lambda_i\gamma\). With \(\lambda_1=1,\lambda_2=2\), the two helper checks \(X_{C_1}X_{C_2}\) and \(Z_{C_1}Z_{C_2}^{-1}\) commute and yield one Bell pair at every allowed outcome, because the resulting local form is their slope difference. More generally \(n_\lambda\) sectors of slope \(\lambda\), with \(n=\sum_\lambda n_\lambda\), give optimal gain \(\min(\lfloor b/2\rfloor,\lfloor n/2\rfloor,n-\max_\lambda n_\lambda)\). Tensoring the two-slope example with an independent pure GHZ gives \(D=1,G_*=2,r_0=0\); the optimal counts with zero through three helper generators are \(0,1,1,2\).
+
+When \(\gamma\) is degenerate the analogous rank-pencil and isotropic-dimension upper bounds can fail to be tight. For instance on a five-dimensional label space take \(\gamma=e_1^*\wedge e_2^*\), \(\alpha=e_1^*\wedge e_4^*+e_2^*\wedge e_3^*\). The maximal isotropic dimension is four and every \(\alpha-\lambda\gamma\) has rank four. Yet every maximal \(\gamma\)-isotropic subspace contains the three-dimensional radical and only one additional direction, and \(\alpha\) pairs only that direction with the radical. The resulting rank is two, as captured by \(s=1,Q_Z=2,r_Z=0\) in~\eqref{eq:pencil}. Such a label example is physically realizable: embed each of the alternating spaces with forms \(\alpha,-\alpha-\gamma,\gamma\) into a symplectic space by adding partners to its radical, then take the diagonal graph of these three embeddings. The graph is globally isotropic. All worked values are ideal stabilizer predictions, and the accompanying local tests start from the stated label spaces or their explicit density matrices.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
