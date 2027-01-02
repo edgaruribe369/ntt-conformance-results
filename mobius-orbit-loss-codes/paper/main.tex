@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Rational Orbit Quadratures for Bosonic Loss Codes},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\title{Rational Orbit Quadratures for Bosonic Loss Codes}
+\author{Edgar Uribe}
+\date{2 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct two-mode, fixed-total-photon loss codes from rational orbits of finite-order fractional linear maps. The orbit sum defines positive quadrature rules with common moments through degree \(2r-2\) for an orbit of size \(r\). Orders four and six give growing families of six- and ten-loss codes, respectively. Counting reduced orbit denominators gives explicit logarithmic-squared dimension lower bounds. A complementary upper bound holds for every fixed number of occupations per word. The quadrature transform identifies the first occupation moment that distinguishes the orbit words.
+\end{abstract}
+
+\section{Occupation moments and loss correction}
+Write \(\ket n=\ket{n,N-n}\) in the two-mode space of total photon number \(N\). Correcting the span of \(a^u b^v\) with \(u+v\le d\) requires scalar error-product compressions \cite{kl}. For disjoint occupation supports separated globally by at least \(d+1\), agreement in moments through degree \(d\) suffices. Different total losses have orthogonal output number sectors, and distinct first-mode losses at fixed order shift occupation by at most \(d\). Equal-pattern norm tests are falling factorial products \((n)_u(N-n)_v\). This reduction is standard in constant-excitation coding \cite{cly,oc,convex,abc}. Previous work used the classical order-three cubic family \cite{prior,shanks}. Here we derive a positive-residue formula for general finite rational orbits, count the order-four and order-six families, and bound dimension for fixed sparse supports without assuming separation.
+
+\section{Rational orbit quadratures}
+Let \(T\) have finite order \(r\ge2\) in \(\mathrm{PGL}_2(\mathbb Q)\) with positive determinant. Set \(F(x)=\sum_{j=0}^{r-1}T^j(x)\). No nonidentity power fixes a real projective point: a positive-determinant real matrix with a real eigenline has positive real eigenvalue ratio, necessarily one at finite projective order, and a nontrivial Jordan block has infinite order. Hence infinity has \(r\) distinct orbit points. Every nonidentity summand has a distinct finite simple pole \(a_i\) and a negative residue \(-b_i\), \(b_i>0\), by positive determinant. Therefore
+\[
+ F(x)=x+\alpha-\sum_{i=1}^{r-1}\frac{b_i}{x-a_i}.
+\]
+It is strictly increasing onto \(\mathbb R\) on each of the \(r\) pole intervals. Every finite fiber is an orbit, one point per interval, since \(F\) is invariant and each orbit has \(r\) points.
+
+\begin{theorem}\label{thm:orbit}
+Let \(Q(x)=\prod_i(x-a_i)\), \(P_t(x)=(F(x)-t)Q(x)\), and put
+\[
+ \rho_i=\frac1{b_i Q'(a_i)^2},\qquad H=\sum_i\rho_i .
+\]
+The roots \(\xi\) of \(P_t\) with weights \(w_t(\xi)=1/[H Q(\xi)P_t'(\xi)]\) form a positive probability law. Its moments through degree \(2r-2\) are independent of \(t\). The degree \(2r-1\) moment at \(t\) minus that at \(s\) is \((t-s)/H\).
+\end{theorem}
+\begin{proof}
+At a root, \(P_t'(\xi)=F'(\xi)Q(\xi)\), giving positivity. At a pole \(a_i\), \(P_t(a_i)=-b_iQ'(a_i)\). Simple-pole decomposition now gives the Stieltjes transform
+\[
+ G_t(z):=\sum_{\xi}\frac{w_t(\xi)}{z-\xi}
+ =\frac1H\left(\frac1{Q(z)P_t(z)}+\sum_i\frac{\rho_i}{z-a_i}\right).
+\]
+The coefficient at \(z^{-1}\) is one. The term containing \(P_t\) starts at \(z^{-(2r-1)}\) with coefficient \(1/H\), by monicity. Thus all moments through degree \(2r-2\) are constant. Moreover,
+\[
+ G_t(z)-G_s(z)=\frac{t-s}{H P_t(z)P_s(z)} ,
+\]
+whose first coefficient is \((t-s)/H\) at \(z^{-2r}\). For rational input \(x\), all roots and weights are rational. This uses positive quasi-orthogonal quadrature \cite{xu}, with the displayed transform obtained directly from the real poles.
+\end{proof}
+
+\begin{proposition}\label{prop:orders}
+The possible nontrivial orders of positive-determinant finite-order maps in \(\mathrm{PGL}_2(\mathbb Q)\) are \(2,3,4,6\). More generally, a rational map of the form \(x+\alpha-\sum_i b_i/(x-a_i)\) with positive \(b_i\) and distinct real poles has a cyclic group of rational fractional linear symmetries. Its order divides the fiber size, and full symmetry of a fiber of size \(r>1\) by such maps is possible only at those four orders.
+\end{proposition}
+\begin{proof}
+For a rational representative matrix \(M\) with primitive \(r\)-th root of unity \(\zeta\) as eigenvalue ratio, \((\operatorname{tr} M)^2/\det M=2+\zeta+\zeta^{-1}\) is a rational algebraic integer in \([0,4)\). The values \(0,1,2,3\) correspond exactly to orders \(2,3,4,6\). This restriction is also a special case of the finite-subgroup classification \cite{beauville}. These occur via \(x\mapsto-1/x,\ -1/(x+1),\ (x-1)/(x+1),\ -1/[3(x+1)]\), respectively. For the symmetry statement, a rational map commuting in the sense \(F\circ T=F\) must have \(T'>0\) at regular real points by the strict positive derivative of \(F\). Such a symmetry preserves cyclic order on each real fiber. Its permutation is therefore a cyclic rotation. The action is faithful: if a symmetry fixes a real fiber point, continuity and local injectivity of \(F\) give \(T(y)=y\) throughout a neighborhood. That forces the fractional linear map to be the identity. Thus the group embeds in the cyclic rotation group of a fiber, and the order restriction applies to full symmetry. The order restriction applies to fractional linear symmetries of the rational map.
+\end{proof}
+
+\section{Denominator counts at orders four and six}
+For an orbit define its denominator bound to be the maximum of its reduced positive denominators. At order four choose \(T_4(x)=(x-1)/(x+1)\) and the representative \(x=a/b>1\), with \(a,b\) positive coprime integers. At order six choose \(T_6(x)=-1/[3(x+1)]\) and the representative \(x=a/b>0\). These are the rightmost pole intervals, so each count records distinct orbits. Finite cyclic rational functions of these types are classical \cite{gras}. Here we count bounded denominators to obtain integer occupations on a common grid.
+
+\begin{theorem}\label{thm:counts}
+The numbers \(A_4(B),A_6(B)\) of the indicated orbits of denominator bound at most \(B\) obey
+\[
+ A_4(B)=\frac{2}{\pi^2}B^2+O(B\log B),\qquad
+ A_6(B)=\frac{1}{4\pi^2}B^2+O(B\log B).
+\]
+Consequently, writing \(D_r(N)\) for the largest dimension of a two-mode fixed-\(N\) code correcting \(2r-2\) losses with at most \(r\) occupations per logical word,
+\[
+ \liminf_{N\to\infty}\frac{D_4(N)}{(\log N)^2}\ge\frac{2}{\pi^2},
+ \qquad
+ \liminf_{N\to\infty}\frac{D_6(N)}{(\log N)^2}\ge\frac{3}{4\pi^2}.
+\]
+The order-six liminf uses the conjugate \(U_6(x)=(x-1)/(x+2)\), whose count is \(3B^2/(4\pi^2)+O(B\log B)\). The lower bounds hold with separated occupations.
+\end{theorem}
+\begin{proof}
+For \(T_4\), the raw denominators in orbit order are \(b,a+b,a,a-b\). Only the second and fourth may reduce, by two exactly when both \(a,b\) are odd. The maximum reduced denominator is \(a\) in the odd-odd class and \(a+b\) otherwise. The regions \(0<b<a\le B\) and \(0<b<a,\ a+b\le B\) have areas \(B^2/2\) and \(B^2/4\), respectively.
+
+For \(T_6\), primitive matrix representatives for the six powers have denominator rows
+\[
+ (0,1),(3,3),(3,2),(6,3),(3,1),(3,0).
+\]
+Their determinants are \(1,3,1,3,1,3\). The numerator rows for the determinant-three powers are \((0,-1),(-3,-2),(-3,-1)\). Thus reduction by three occurs in all three exactly when \(3\mid b\), with no other reductions for primitive \(a,b\). The maximum is \(3a+2b\) when \(3\mid b\) and \(6a+3b\) otherwise. The associated positive triangles have areas \(B^2/12\) and \(B^2/36\).
+
+For any fixed nonzero residue pair modulo prime \(p\), the density of primitive pairs in that class in a dilated polygon is
+\[
+ \frac1{p^2}\prod_{\ell\ne p}(1-\ell^{-2})=\frac6{\pi^2(p^2-1)}.
+\]
+Indeed inclusion--exclusion over common divisors \(d\) coprime to \(p\) leaves one lattice class for each such \(d\), with error \(O(B/d+1)\) per summand, since all regions are fixed polygons dilated by \(B\). Summing errors up to \(O(B)\) and bounding the tail of the main term gives \(O(B\log B)\). For \(p=2\) the odd-odd density is \(2/\pi^2\) and the mixed density \(4/\pi^2\). For \(p=3\) the \(b=0\) density is \(3/(2\pi^2)\) and the other density \(9/(2\pi^2)\). Multiplying by their respective areas gives the exact leading counts.
+
+The conjugate \(U_6\) is obtained from \(T_6\) by \(x\mapsto3x+1\). In its rightmost interval take \(a>b>0\). The raw denominator list is \(b,a+2b,a+b,2a+b,a,a-b\). The second, fourth, and sixth entries reduce by three exactly when \(a\equiv b\pmod3\), as follows from the primitive numerator rows \((1,-1),(-1,-2),(-2,-1)\). The largest denominator is then \(a+b\), and otherwise \(2a+b\). On the wedge \(0<b<a\), the corresponding areas are \(B^2/4\) and \(B^2/12\). The reduction class comprises two of the eight nonzero residues modulo three, so the densities are the same as for \(T_6\), yielding \(3/(4\pi^2)\). Thus a rational conjugation can improve denominator efficiency.
+
+Write \(J_B=\operatorname{lcm}(1,\ldots,B)\). Every selected orbit node has reduced denominator dividing \(J_B\). Its numerator, before reduction, is \(O(B)\), since the triangular bounds force \(a,b=O(B)\) and all matrix coefficients are fixed. The absolute node value is then \(O(B)\). Shifting by a common integer of size \(O(B)\), scaling by \(J_B\), and multiplying by \(2r-1\) gives a single separated code at total photon number \(O(BJ_B)\), by Theorem~\ref{thm:orbit}. We can pad to any larger total number while keeping the same first-mode occupations and moment identities. The prime number theorem gives \(\log J_B\sim B\) \cite{pnt}. Choosing \(B=\lfloor(1-\epsilon)\log N\rfloor\) and then letting \(\epsilon\downarrow0\) proves the liminf bounds.
+\end{proof}
+
+\section{Upper bound for sparse supports}
+\begin{theorem}\label{thm:upper}
+For each fixed \(r\ge2\), including unspaced supports,
+\[
+ \log D_r(N)\le
+ \big((r^2+1)\log 2+o(1)\big)\frac{\log N}{\log\log N}.
+\]
+\end{theorem}
+\begin{proof}
+The number tests in one mode give scalar compression for every polynomial through degree \(2r-2\). If two words shared occupations, a polynomial of degree at most \(r-1\) isolating one shared occupation would contradict zero off-diagonal compression. A word with at most \(r-1\) nodes would force all others onto its support by testing its squared nodal polynomial. Thus all words in dimension at least two have disjoint \(r\)-element supports. Their common moment functional \(L\) is positive definite on squares of polynomials of degree at most \(r-1\).
+
+Every monic node polynomial \(P\) of degree \(r\) has \(L(x^jP)=0\) for \(0\le j\le r-2\). Differences are multiples of the unique monic degree-\((r-1)\) polynomial \(Q_0\) orthogonal to these tests. At reference roots \(x_i\) of \(P\), the vector \(w_iQ_0(x_i)\) is proportional to \(1/P'(x_i)\) by interpolation and orthogonality. Testing \(x^{r-1}\) gives positive proportionality \(L(Q_0^2)\). The alternating signs strictly interlace the roots of \(Q_0\) with those of \(P\). Thus each polynomial \(P-\lambda Q_0\) has a root in each pole interval by the sign test, and no common root with \(Q_0\).
+
+Choose \(Q=dQ_0\) primitive integral from the difference of \(P\) and another code polynomial \(P_1\), with positive leading coefficient \(1\le d\le rN\). At any code node \(n\), \(Q(n)\mid dP(n)\) since \(\lambda\) is integral by the monic root sums. The resultant \(R=\operatorname{Res}(P,Q)\ne0\) equals \(\prod_{P(x)=0}Q(x)\). Each factor has magnitude at most \(N^r\) since \(Q\) is the primitive reduction of \(P-P_1\). The integral polynomial identity for the resultant gives \(Q(n)\mid dR\). The first-interval node from each word yields a divisor of one fixed sign, with at most \(r-1\) nodes per possible value. Thus \(D_r(N)\le(r-1)\tau(|dR|)\) for any such optimal code with at least two words, where \(0<|dR|\le r N^{r^2+1}\). The maximal-order divisor bound \cite{ramanujan} gives the estimate. This uses necessary conditions even if phases cancel overlapping error outputs.
+\end{proof}
+
+\section{Worked codes and a loss statistic}
+For \(T_4\), the orbit sum is \(F(x)=x-2/(x+1)-1/x-2/(x-1)\), giving \(H=5/4\). Bare moments through degree six are \((1,0,1/5,0,1/5,0,1)\). The seeds \(2,3\), mapped by \(n=42(x+3)\), yield two words at \(N=252\):
+\[
+ (0,105,140,210),\qquad (42,112,147,252).
+\]
+The weights are \((1,512,729,8)/1250\) and their reversal, with fiber parameters \(-7/6,7/6\). The minimum occupation gap is seven, so the code corrects six losses.
+
+For \(T_6\), the poles and residues in increasing pole order are
+\[
+ (a_i)=(-1,-2/3,-1/2,-1/3,0),\qquad
+ (b_i)=(1/3,1/9,1/12,1/9,1/3),\qquad H=367416 .
+\]
+Seeds \(1,1/3\), under \(n=360(x+2)\), give
+\[
+ (240,450,520,576,660,1080),\qquad (0,420,504,560,630,840).
+\]
+The minimum gap is \(16\), so \(N=1080\) suffices for ten-loss correction. The weights from Theorem~\ref{thm:orbit} are exact rationals and checked by the accompanying code.
+
+For independent pure-loss channels of equal transmissivity \(\eta\), put \(q=2r-1\). The probabilities of losing \(q\) photons entirely from mode one on fiber words \(t\) and \(s\) differ by
+\[
+ \eta^{N-q}(1-\eta)^q\,\frac{B_0^q(t-s)}{Hq!},
+ \qquad n=A+B_0x .
+\]
+The squared Kraus norm is a common factor times the expectation of \(\binom n q\), whose leading coefficient in \(x\) is \(B_0^q/q!\). All lower moments agree. This first-mode event is therefore a diagnostic for the first failed error-product test, accessible in the model via mode-resolved loss records. These predictions use the pure-loss model and no hardware data.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
