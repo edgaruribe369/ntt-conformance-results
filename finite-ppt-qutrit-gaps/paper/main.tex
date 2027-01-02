@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\title{Finite PPT Extension Gaps with Rank-One Matched Qutrits}
+\author{Edgar Uribe}
+\hypersetup{pdftitle={Finite PPT Extension Gaps with Rank-One Matched Qutrits},pdfauthor={Edgar Uribe}}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every finite receiver count we construct rational entangled states of two qutrits whose matched block is proportional to the all-ones matrix and which have a Bose extension positive under partial transpose across every cut. A parity-indexed moment representation gives an exact test. Validity of a weighted cyclic witness on the extension cone is equivalent to a ternary polynomial being a sum of squares. An explicit rational moment lift constructs examples without semidefinite optimization, and the directed mismatch cycle ratio can approach zero at every finite level.
+\end{abstract}
+
+\section{Setting}
+Use qutrit labels \(0,1,2\) and unnormalized states
+\begin{equation}
+ \rho=m\sum_{i,j=0}^2\ket{ii}\langle jj|+
+                \sum_{i\ne j}D_{ij}\ket{ij}\langle ij|,\qquad
+ m\ge0,\quad D_{ij}\ge0 .
+ \label{eq:state}
+\end{equation}
+When \(m>0\) the matched block is rank one with full support. A Bose \(k\)-extension is a positive operator on \(AB_1\cdots B_k\) with marginal \(\rho\), supported on the symmetric subspace of the receivers. Fully PPT means positive under partial transpose on every subset of parties. Normalize by the trace at the end.
+
+The PPT extension hierarchy of Doherty, Parrilo and Spedalieri converges to separability \cite{dps}. Fawzi's nonrepresentability theorem implies that no finite level describes the full two-qutrit separable set \cite{fawzi}; this does not imply gaps on \eqref{eq:state}. Gulati, Nechita and Park give explicit arbitrary-level gaps for bipartite Dicke mixtures in dimension at least five in their complete-graph hierarchy \cite{gulati}. Gulati, Nechita and Pellegrini give fully PPT entangled multipartite Dicke mixtures \cite{gnp}. Diagonal-unitary reductions of the Bose hierarchy are studied by Britz and Laurent \cite{britz}. The rank-one tests in \cite{previous} include a two-receiver example with full PPT. The parity test and rational moment lift below give gaps at every finite receiver count in a fixed two-qutrit slice.
+
+\section{Exact parity moment test}
+For an ordered basis string \(b=(a,b_1,\ldots,b_k)\), let \(n(b)=h(b)-e_a\), with \(h(b)\) the receiver histogram and \(e_a\) the coordinate unit vector. Put \(u(b)=n(b)+\mathbf1\). It is nonnegative, has degree \(|u|=k+2\), and has at least two nonzero entries. Conversely each such \(u\) occurs by choosing Alice's label as its sole zero coordinate if present, otherwise arbitrarily; the histogram is \(u-\mathbf1+e_a\). Denote this index set by \(\mathcal U\).
+
+\begin{theorem}\label{thm:parity}
+Every state \eqref{eq:state} with a fully PPT Bose \(k\)-extension, \(k\ge2\), has one of the form
+\begin{equation}
+ R_{b,b'}=\begin{cases}a_{u(b)}&n(b)=n(b'),\\0&\text{otherwise},\end{cases}
+ \label{eq:R}
+\end{equation}
+with real coefficients \(a_u\) indexed by \(\mathcal U\). For this form, positivity and full PPT are equivalent to positivity of the matrices
+\begin{equation}
+ G_\pi=\big[a_{(u+v)/2}\big]_{u,v\in\mathcal U,\ u\equiv v\equiv\pi\ {\rm mod}\ 2}
+ \qquad(\pi\in\{0,1\}^3).
+ \label{eq:gram}
+\end{equation}
+Writing \(N_l=(k-1)!/\prod_i l_i!\) for nonnegative \(|l|=k-1\), the marginal is
+\begin{equation}
+ m=\sum_l N_l a_{l+\mathbf1},\qquad
+ D_{ij}=\sum_l N_l a_{l+\mathbf1+e_j-e_i}.
+ \label{eq:marg}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Twirl a Bose extension under \(U\otimes\bar U^{\otimes k}\) with \(U\) diagonal. This preserves the marginal and PPT and splits the operator by \(n(b)\). Rows and columns within a receiver histogram are constant by Bose support. When \(n\ge0\), the charge has one histogram \(n+e_a\) per Alice label. Taking one ordered basis vector per label defines a positive principal matrix. The matched marginal sums these positive matrices with multiplicities \(N_n\) and has range in the span of the all-ones vector. Therefore each raw block is a scalar all-ones matrix. When \(n\) has a negative coordinate, it is \(-1\) and identifies Alice's only possible label. Bose support again makes the raw block constant. Conversely \eqref{eq:R} has Bose support by its identical rows and columns under receiver permutations. Tracing \(k-1\) receivers groups residual strings into histograms \(l\), giving \eqref{eq:marg}.
+
+Under transpose on receiver subset \(S\), let \(h_+\) be its histogram and \(h_-\) that of the other receivers. The flipped charge can be taken as \(c=e_a+h_+-h_-\). Swapping the transposed entries between row and column gives zero unless their flipped charges agree. When they agree, the original charge of the swapped strings is the average of their original charges before swapping, so the entry becomes \(a_{(u+v)/2}\). Parities agree within a flipped charge. Every block is a principal submatrix of one \(G_\pi\), with possible repeated indices. This includes the empty cut. Cuts containing Alice follow by complement and total transpose.
+
+For necessity fix a nonempty parity class. Put \(j=(k+2-|\pi|)/2\), an integer in \([0,k]\) for \(k\ge2\). Transpose \(j\) receivers and use charge \(c=\mathbf1-\pi\). For each \(u\) in the class choose Alice's label as above and put
+\[
+ h_+=(u-\pi)/2,\qquad h_-=(u+\pi-2\mathbf1)/2+e_a .
+\]
+These are nonnegative histograms of sizes \(j,k-j\), and give \(n+\mathbf1=u\) and charge \(c\). Selecting one ordered basis string for each \(u\) gives \(G_\pi\) as a principal block, proving necessity.
+\end{proof}
+
+\section{A cyclic population witness and its polynomial}
+Let \(w_i>0\) with \(\prod_i w_i=1\); index \(i+1\) cyclically. The inequality
+\begin{equation}
+ \sum_i w_iD_{i,i+1}\ge3m
+ \label{eq:cycle}
+\end{equation}
+holds on separable states of \eqref{eq:state}. Each pure product's matched vector is proportional to the all-ones vector or zero, because positive matched contributions sum to rank one. A nonzero matched term of weight \(\lambda\) gives \(\lambda r_{i+1}/r_i\) along the edge \(i\to i+1\), with \(r_i>0\) the receiver's squared amplitudes. The three weighted ratios have product 1, so their sum is at least 3. Sum over those terms, whose matched weights total \(m\). All other mismatch contributions are nonnegative. In particular a cycle product below \(m^3\) certifies entanglement \cite{previous,pcp}.
+
+For \(Y=(Y_0,Y_1,Y_2)\) and \(Y^v=\prod Y_i^{v_i}\), define
+\begin{equation}
+ P_w(Y)=(Y_0^2+Y_1^2+Y_2^2)^{k-1}
+ \left[\sum_i w_i Y^{2(\mathbf1+e_{i+1}-e_i)}-3Y^{2\mathbf1}\right].
+ \label{eq:poly}
+\end{equation}
+\begin{proposition}\label{prop:sos}
+At level \(k\ge2\), \eqref{eq:cycle} holds for every fully PPT Bose extension marginal in \eqref{eq:state} if and only if \(P_w\) is a sum of squares of real forms of degree \(k+2\).
+\end{proposition}
+\begin{proof}
+Identify \(a_u\) with a linear functional's value at \(Y^{2u}\). By \eqref{eq:marg}, evaluation at \(P_w\) gives the left side of \eqref{eq:cycle} minus the right. The polynomial vanishes on the coordinate axes. If it is SOS, each summand form therefore contains no pure power. Averaging under coordinate sign flips splits the squares by parity without changing \(P_w\), so \eqref{eq:gram} implies a nonnegative value.
+
+Conversely the homogeneous SOS cone at fixed degree is closed. For a convergent sequence of SOS forms, integrate positive Gram representations of the forms on the unit sphere. The full monomial moment matrix of this integration is positive definite since a nonzero homogeneous polynomial cannot vanish everywhere on the sphere. Bounded integrals thus bound the traces of the positive Gram matrices, which have a convergent subsequence. If \(P_w\) lies outside the cone, separate it by a linear functional nonnegative on squares with negative value at \(P_w\), and sign-average the functional. Its values on \(Y^{2u}\) give positive parity matrices and hence a fully PPT Bose extension by Theorem~\ref{thm:parity}. Its matched mass is positive because \(D_{ij}\ge0\) and the witness is negative.
+\end{proof}
+
+\section{Rational moment lift at every level}
+Denote the cyclic Choi--Lam sextic by
+\[
+ F(Y)=Y_1^4Y_2^2+Y_2^4Y_0^2+Y_0^4Y_1^2-3Y_0^2Y_1^2Y_2^2
+ \quad\text{\cite{choilam,clr}}.
+\]
+For \(\mu=(1,\epsilon,\epsilon)\) and \(w_i=\mu_i/\mu_{i+1}\), substituting \(Y_i\mapsto\sqrt{\mu_i}Y_i\) in \(P_w\) gives \((\prod_i\mu_i)(\sum_i\mu_i Y_i^2)^{k-1}F(Y)\). This connects Proposition~\ref{prop:sos} to Reznick's denominator argument \cite{reznick}. In particular at \(k=2\), the weighted witness is valid exactly if \(\epsilon\ge1/4\), by Reznick's triangle condition for quadratic multipliers of this sextic. The following rational construction gives explicit certificates at arbitrary \(k\).
+
+\begin{theorem}\label{thm:lift}
+For every finite \(k\ge2\) and every \(\delta>0\), there is a rational state of the form \eqref{eq:state} with \(m>0\) and a rational fully PPT Bose \(k\)-extension such that
+\[
+ \frac{D_{01}D_{12}D_{20}}{m^3}<\delta .
+\]
+In particular each finite level contains entangled states in this fixed qutrit class.
+\end{theorem}
+\begin{proof}
+Choose an integer \(M\ge2\) and construct a rational functional \(L\) on bivariate polynomials in \(y,z\) through degree \(2(k+2)\), strictly positive on squares of nonzero polynomials through degree \(k+2\). Declare moments with any odd exponent to be zero. Through total degree six write \(m_{ab}=L(y^{2a}z^{2b})\), and assign
+\begin{align*}
+ m_{00}=m_{30}=m_{03}=64M^4,&\qquad m_{10}=m_{21}=m_{02}=1,\\
+ m_{01}=m_{20}=m_{12}=4M^2,&\qquad m_{11}=M .
+\end{align*}
+The order-three moment matrix on all monomials of degree at most three splits by parity. Three blocks are, up to simultaneous index permutations,
+\[
+ \begin{pmatrix}
+ 1&M&4M^2\\ M&4M^2&1\\4M^2&1&64M^4
+ \end{pmatrix}
+\]
+and the fourth is \([M]\). The Schur complement of the first entry in each of the larger blocks has positive leading diagonal \(3M^2\) and determinant \(144M^6-(1-4M^3)^2>0\). This proves strict positivity at order three. Also \(L(F(1,y,z))=3-3M\).
+
+To extend from order \(j-1\) to \(j\ge4\), put total-degree \(2j-1\) moments to zero. For the homogeneous moments of total degree \(2j\) use \(T_j\) times the sign-averaged evaluation sum on \((1,t)\), \(t=1,\ldots,j+1\). This bottom moment block on homogeneous monomials of degree \(j\) is positive definite: if a homogeneous degree-\(j\) polynomial vanished on those \(j+1\) points, its dehomogenization would be a univariate polynomial of degree at most \(j\) with \(j+1\) distinct roots. Sign averaging includes these points with positive weights. The old block is positive definite and the cross block fixed. Hence doubling the positive integer \(T_j\) from 1 eventually makes the enlarged matrix positive definite by the Schur complement. This gives an exact terminating construction through order \(k+2\).
+
+For a rational \(\epsilon>0\) set
+\[
+ a_u=\epsilon^{u_1+u_2-2} L(y^{2u_1}z^{2u_2}).
+\]
+Each \(G_\pi\) is a positive diagonal congruence of a Gram matrix for monomials \(y^{u_1}z^{u_2}\) under \(L\). Theorem~\ref{thm:parity} makes \eqref{eq:R} a full-PPT Bose extension. Let \(A_i(\epsilon)=w_i D_{i,i+1}\), with \(w=(1/\epsilon,1,\epsilon)\). Equation~\eqref{eq:marg} shows that \(m(\epsilon)\) and \(A_i(\epsilon)\) are polynomials with nonnegative rational coefficients. Explicitly, with \(U_\epsilon=1+\epsilon(y^2+z^2)\),
+\[
+ m=L(U_\epsilon^{k-1}y^2z^2),\quad
+ (A_0,A_1,A_2)=
+ \bigl(L(U_\epsilon^{k-1}y^4z^2),\,L(U_\epsilon^{k-1}z^4),\,L(U_\epsilon^{k-1}y^2)\bigr).
+\]
+The values at zero are \(m(0)=M\) and \(A_i(0)=1\). In particular the ratio tends to \(1/M^3\) as \(\epsilon\downarrow0\). More explicitly, let \(B\) be the largest sum of nonconstant coefficients among the three \(A_i\). The rational choice \(0<\epsilon\le 1/[2(1+B)]\) gives \(A_i\le3/2\) and \(m\ge M\), hence
+\(\prod_i D_{i,i+1}/m^3\le (3/(2M))^3\).
+First take \(M\) large enough to make this upper bound below \(\min(1,\delta)\). Then normalize by the positive trace. The cycle criterion proves entanglement, with rational entries throughout.
+\end{proof}
+
+The construction changes with \(k\). The ratio can be small even when the absolute witness violation after normalization is small, since the tilt can put most trace weight into mismatch populations.
+
+\section{Exact three-receiver instance}
+Set \(k=3\), \(M=2\), \(T_4=2^{17}\), \(T_5=2^{41}\), and \(\epsilon=10^{-10}\). These two scales give positive definite rational moment matrices at orders four and five, as checked by exact Schur elimination in the companion code. The polynomials specifying the relevant marginal entries are
+\[
+\begin{array}{c|r|r|r}
+ &1&\epsilon&\epsilon^2\\ \hline
+ m   &2&34&2952790016\\
+ A_0 &1&271056896&157916258027700224\\
+ A_1 &1&2080&66189787136\\
+ A_2 &1&36&1042
+\end{array}
+\]
+and the extension itself is specified by \eqref{eq:R} and these moments. The ratio \(A_0A_1A_2/m^3\) is about \(0.128586\), strictly below 1 in rational arithmetic. The accompanying checks reconstruct the ordered \(81\times81\) matrices, verify Bose support and the complete marginal, and verify positivity of all representative partial transposes in exact arithmetic. Independent occupation-block tests also cover two and four receivers. Basis measurements give the three directed populations; estimates of the matched block can use coherences and basis counts. The cycle test concerns ideal modeled states. Neither the ratio nor the rational certificates are hardware measurements.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
