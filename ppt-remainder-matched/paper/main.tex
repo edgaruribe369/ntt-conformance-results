@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={PPT-Preserving Separable Approximation of Rank-One Matched States},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sep}{\mathrm{Sep}}
+\title{PPT-Preserving Separable Approximation of Rank-One Matched States}
+\author{Edgar Uribe}
+\date{2 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute the best separable approximation with a positive-partial-transpose remainder for diagonal-unitary invariant states with a full-support rank-one matched block. A directed-cycle test characterizes feasible coherence removal. The invariant optimum is unique, and optima outside the symmetry can form a continuum. The weight multiplies on ordinary tensor products, by factorization of product vectors in tensor products of the matched support spaces. The exact phase diagram for cyclic qutrits has two branches on the Horodecki line and a region where removing matched coherence decreases the achievable separable weight.
+\end{abstract}
+
+\section{Setting}
+Write \(\Gamma\) for transposition on the second party in the computational basis. For a positive operator \(\rho\) with \(\rho^\Gamma\succeq0\), let
+\[
+ W(\rho)=\max\{\tr S:S\in\sep,\ \rho-S\succeq0,\ (\rho-S)^\Gamma\succeq0\},
+\]
+where \(\sep\) is the closed cone of separable positive operators. The definition is homogeneous. We use
+\begin{equation}\label{eq:state}
+ \rho=\ket s\bra s+\sum_{i\ne j}D_{ij}\ket{ij}\bra{ij},\qquad
+ \ket s=\sum_{i=0}^{d-1}s_i\ket{ii},\quad p_i=|s_i|^2>0,\quad m=\sum_i p_i .
+\end{equation}
+We assume \(d\ge2\), \(D_{ij}\ge0\), and \(D_{ij}D_{ji}\ge p_i p_j\) for each pair, which is precisely the PPT condition. All mismatch populations are positive. Their values after normalization, together with the \(p_i\), are computational-basis probabilities for this model.
+
+Lewenstein and Sanpera introduced best separable approximation with a positive remainder \cite{ls}. Karnas and Lewenstein developed the PPT-preserving version and its relation to edge states \cite{kl}. Johnston and MacLean \cite{pcp}, Singh and Nechita \cite{sn}, and Britz and Laurent \cite{bl} treat diagonal-unitary invariant separability. The previous matched-state tensor laws allow an arbitrary positive remainder \cite{prior}. The PPT constraint on the remainder changes the objective, including on the Horodecki family \cite{horodecki}, where an earlier same-family decomposition used an NPT remainder \cite[Sec.~4.9]{akhtar}. Saturated cyclic remainders below belong to the family of St\o rmer \cite{stormer,kye}.
+
+\section{Pair reduction and cycle feasibility}
+The conjugate diagonal twirl averages conjugation by \(U\otimes\bar U\) for diagonal unitary \(U\). Its sectors are the matched span and each one-dimensional mismatch. It preserves separability and PPT. The twirl of a feasible \(S\) is dominated by \(\rho\) and has matched block \(t\ket s\bra s\) with \(0\le t\le1\). Write \(r=1-t\) and \(q_{ij}=\sqrt{p_i p_j}\).
+
+The following rank-one separability test is recalled from \cite{prior}.
+\begin{lemma}\label{lem:sep}
+An invariant operator with matched block \(t\ket s\bra s\) and mismatch populations \(M_{ij}\ge0\) is separable at \(t=0\). For \(t>0\) it is separable exactly when some \(z_i>0\) satisfy \(M_{ij}\ge t q_{ij} z_i/z_j\) for all \(i\ne j\).
+\end{lemma}
+\begin{proof}
+A product with matched vector \(\sqrt{t}\,s\) gives the stated populations after twirling by taking first-party squared coordinate moduli \(\sqrt{p_i}z_i\) and fixing the other coordinates via the matched vector. Fill excess by basis product projectors. Conversely, rank one forces each matched vector in a pure-product decomposition to be proportional to \(s\) or zero. The nonzero terms contribute fractions \(t\lambda_\ell\) where \(\sum_\ell\lambda_\ell=1\). Their populations sum to \(t q_{ij}\sum_\ell \lambda_\ell z_{\ell,i}/z_{\ell,j}\). Weighted arithmetic--geometric mean proves the claim with \(z_i=\prod_\ell z_{\ell,i}^{\lambda_\ell}\). At \(t=0\) the operator is diagonal.
+\end{proof}
+
+For an oriented pair put \(a_{ij}=D_{ij}/q_{ij}\) and \(u_i=\log z_i\). Its normalized residual populations have upper bounds \(A=a_{ij}-te^{u_i-u_j}\) and \(B=a_{ji}-te^{u_j-u_i}\).
+\begin{theorem}\label{thm:reduction}
+For \(0\le t<1\), the feasible potentials satisfy \(A,B>0\) and \(AB\ge r^2\) on every pair. At fixed feasible potentials the minimum remainder trace is
+\begin{equation}\label{eq:trace}
+ mr+\sum_{i<j}q_{ij}(x_{ij}+y_{ij}),\qquad
+ x_{ij}=\min\{A,\max\{r,r^2/B\}\},\qquad y_{ij}=r^2/x_{ij}.
+\end{equation}
+Optimize this trace over feasible \(t,u\) and subtract from \(\tr\rho\) to obtain \(W\). At \(t=0\) use \(A=a_{ij}, B=a_{ji}\), and at feasible \(t=1\) the minimum remainder is zero. The minimization in \(u\) at fixed \(t\), and the minimized trace as a function of \(t\), are convex.
+\end{theorem}
+\begin{proof}
+The residual pair constraints reduce to \(0\le x\le A\), \(0\le y\le B\), and \(xy\ge r^2\), by Lemma~\ref{lem:sep} and partial transpose. If \(r>0\), optimality forces \(xy=r^2\); minimize \(x+r^2/x\) on \([r^2/B,A]\). At \(r=0\) any remaining mismatch population can be reassigned to \(S\). For fixed \(0<t<1\) the potentials are constrained by linear differences (Proposition~\ref{prop:cycle}). Define \(f_r(v)=v+r^2/v\) for \(0<v<r\), extended by \(2r\) for \(v\ge r\). This is convex and nonincreasing, and \(x+y=f_r(A)+f_r(B)-2r\). The caps are concave in \(u\), giving convexity. Convexity in \(t\) after minimizing follows by taking convex combinations of feasible \((S,\rho-S)\), since the matched fraction and residual trace are linear. The feasible slice is compact since \(0\preceq S\preceq\rho\).
+\end{proof}
+
+\begin{proposition}\label{prop:cycle}
+For \(0<t\le1\), put \(H_{ij}=2+(a_{ij}a_{ji}-1)/t\) and
+\[
+ L_{ij}(t)=\frac{H_{ij}+\sqrt{H_{ij}^2-4a_{ij}a_{ji}}}{2a_{ji}}.
+\]
+A matched fraction \(t\) is feasible precisely when \(\prod_{(i,j)\in C}L_{ij}(t)\ge1\) on every simple directed cycle \(C\). Some positive \(t\) is feasible precisely when every cycle of tight pairs \(a_{ij}a_{ji}=1\) has \(\prod_{(i,j)\in C}a_{ij}=1\).
+\end{proposition}
+\begin{proof}
+Expanding \(AB\ge(1-t)^2\) gives \(a_{ji}v+a_{ij}/v\le H_{ij}\), where \(v=e^{u_i-u_j}\). Both caps cannot be negative since \(t^2\le1\le a_{ij}a_{ji}\). At \(t<1\) zero caps are excluded; at \(t=1\) a zero cap forces the other to be nonnegative by the input pair inequality. The roots are real since \(H_{ij}\ge1+a_{ij}a_{ji}\). The interval is encoded by \(v\le L_{ij}(t)\), \(v^{-1}\le L_{ji}(t)\). Logarithms give difference constraints, feasible exactly when no directed cycle has negative length, by shortest paths from an extra vertex with zero-length edges to all labels. On tight pairs \(L_{ij}=a_{ij}\) and both orientations of a tight cycle force balance. On strict pairs \(L_{ij}\) diverges as \(t\downarrow0\). Every simple cycle with a strict pair therefore passes for all sufficiently small \(t\), since the collection is finite.
+\end{proof}
+
+The bounds \(L_{ij}\) are nonincreasing in \(t\). The trace optimization also has a joint conic formulation of quadratic size. Put \(v_i=tu_i\), impose \(M_{ij}/q_{ij}\ge t\exp((v_i-v_j)/t)\) by closed perspective exponential cones, and impose \(0\le M_{ij}\le D_{ij}\) and one rotated second-order cone for each residual pair. At \(t=0\) the closed cones force all differences \(v_i-v_j=0\) and allow every nonnegative \(M_{ij}\). The separable trace \(tm+\sum M_{ij}\) is linear.
+
+\section{Uniqueness and edge remainders}
+\begin{theorem}\label{thm:unique}
+For a PPT-entangled input of the form \eqref{eq:state}, the invariant optimum is unique. Its remainder has \(r>0\) and saturates every PPT pair constraint. A PPT-entangled input of this form is a PPT edge operator exactly when all its pair constraints are already saturated. If the invariant optimum has \(t>0\), there is a \(d(d-1)\)-real-dimensional family of optima without the invariance restriction.
+\end{theorem}
+\begin{proof}
+A residual with \(r=0\) would be diagonal and separable, contradicting entanglement of the input. A strict pair determinant allows transferring a positive amount of one mismatch to \(S\). The average of two optimal invariant remainders is also optimal, so its partial-transpose pair blocks have rank one. Each summand is proportional to the average on each block, with the relative scale fixed by the nonzero matched coherence \(r s_i\bar s_j\). The same scale relates the matched blocks, so the original remainders are proportional. Equal trace gives equality.
+
+An edge operator allows no nonzero separable subtraction that leaves a PPT remainder \cite{kl}. Strict pair slack permits a basis product subtraction. When all pairs are tight, twirl any feasible extraction. Each partial-transpose pair block of the input has rank one, so the corresponding block of the extraction is proportional to it. The fixed matched block sets the factor to \(t\). Thus \(S=t\rho\), and entanglement forces \(t=0\). Trace preservation excludes a nonzero extraction before twirling.
+
+For \(t>0\), take the orbit of the full-support product from Lemma~\ref{lem:sep}, together with the diagonal fillers. Change only the orbit density, to \(1+2\Re\sum_{i<j} c_{ij}e^{-2i(\theta_i-\theta_j)}\), with the complex \(c_{ij}\) small enough that the density stays positive. Under the orbit action the character \(2(e_i-e_j)\) is carried only by \(\ket{ij}\bra{ji}\). Hence the perturbation changes each such matrix element by an independently adjustable complex value and makes the conjugate change at its adjoint. The unperturbed remainder is positive definite on the mismatch span. After \(\Gamma\), the whole perturbation lies in the matched span, where the remainder has positive diagonal \(rp_i\). Both positivity conditions persist on a neighborhood of zero. The trace is fixed, and all the perturbed substates are separable by construction.
+\end{proof}
+
+\section{Multiplicativity on the ordinary tensor product}
+
+\begin{theorem}\label{thm:tensor}
+For any finite list of operators \(\rho_k\) of the form \eqref{eq:state} satisfying the PPT assumption,
+\[
+ W\Big(\bigotimes_k\rho_k\Big)=\prod_k W(\rho_k)
+\]
+across the bipartition grouping the first parties and the second parties. No twirl of the input on the composite labels is needed.
+\end{theorem}
+\begin{proof}
+Let \(V_k=\operatorname{span}\{\ket{s_k},\ket{ij}:i\ne j\}\), the support of \(\rho_k\). On the tensor product twirl each site independently. Invariant Hermitian operators supported in \(\bigotimes_k V_k\) are diagonal in the one-dimensional sectors obtained by choosing the matched vector or a single mismatch at each site. Each sector has disjoint computational support. Therefore nonnegativity of the computational diagonal implies positivity for these operators. In particular, for an invariant \(S\) supported there, \((\rho-S)^\Gamma\succeq0\) implies \(\rho-S\succeq0\).
+
+We show that after the independent twirls, the separable cone supported in \(\bigotimes_k V_k\) is generated by tensor products of the local invariant separable cones supported in \(V_k\). In a separable decomposition every product vector lies in the prescribed support, because all terms are positive. Consider one product vector \(x\otimes y\) across the grouped cut. At site \(k\), fix the other coordinates on each side and view the unfixed coordinates as slices \(x_I,y_J\). Every componentwise product \(x_I\circ y_J\) is proportional to the full-support vector of matched amplitudes at site \(k\). If some such product is nonzero, its two slices are full support. Comparing all nonzero \(x\) slices with that full-support \(y\) slice forces those \(x\) slices to be proportional. The reverse comparison gives the same statement for \(y\). Both vectors then factor at site \(k\), with their site product in \(V_k\). Factor each site with this property out. On the remaining sites, the union of nonzero slices' coordinate supports on Alice's side is disjoint from the corresponding union on Bob's side, site by site. Consequently only mismatches occur there. Independent twirls leave only diagonal populations on those sites, and each diagonal projector is a tensor product of local basis product projectors. Twirling the factored sites gives the desired conic representation. Conversely every such tensor product is separable across the grouped cut and invariant.
+
+Let \(C_k\) denote the local supported invariant separable cone. The single-site optimization can thus use only \(S\in C_k\) and \(S^\Gamma\preceq\rho_k^\Gamma\), and the dual is
+\[
+ \inf\{\tr(Y\rho_k^\Gamma):Y\succeq0,\quad \tr(Y S^\Gamma)\ge\tr S\quad(S\in C_k)\}.
+\]
+There is zero duality gap. The primal is feasible and bounded, \(C_k\) is closed, and \(Y=2I\) is strictly dual feasible: the difference functional is \(\tr S\ge\|S\|_{\rm F}\) on \(C_k\), which places it in the interior of the dual cone. The tensor product of feasible single-site duals is positive. Its inequality on elementary tensors follows by multiplying the nonnegative single-site trace bounds, and extends by conic linearity to the full invariant cone just identified. It therefore upper bounds the joint primal; taking single-site infimizing sequences gives the product bound. For the reverse inequality, tensor the optimal separable parts. The remaining operator expands as a sum of tensor products of the local separable parts and PPT remainders, each positive and PPT. This realizes the product weight.
+\end{proof}
+
+\section{Balanced orientations and a qutrit phase diagram}
+
+Take \(p_i=1\), \(s_i=1\), and a simple oriented graph on \(d\) labels with each indegree and outdegree \(k\ge1\). There is at most one arc on an unordered pair. Put \(D_{ij}=a>1\) along every arc and \(D_{ji}=b\in(0,1)\) in its reverse direction, with \(ab\ge1\). Assign population \(K\ge1\) in both directions of every unused pair. Define
+\[
+ h=1-b,\qquad u=a-1,\qquad
+ r_0=\frac{uh}{u-h},\qquad
+ Z=1+k(a+b)+(d-1-2k)K.
+\]
+Here \(u-h>0\) since \(ab\ge1\) and \(b<1\). The input trace is \(dZ\).
+\begin{proposition}\label{prop:regular}
+The optimal residual matched fraction and the normalized separable weight are
+\[
+ r_*=\min\{1,\max\{r_0,h(1+\sqrt{k/d})\}\},\qquad
+ \frac{W(\rho)}{dZ}=1-\frac{d r_*+k h^2/(r_*-h)}{Z}.
+\]
+The oriented residual populations on each arc pair are \(r_*^2/(r_*-h)\) and \(r_*-h\). On unused pairs both populations equal \(r_*\).
+\end{proposition}
+\begin{proof}
+Regularity implies \(\prod_{i\to j}z_i/z_j=1\). The arithmetic--geometric mean in Lemma~\ref{lem:sep} bounds each orientation's average separable population below by \(t\), including trivially at \(t=0\). Averaging the PPT \(2\times2\) residual blocks along arc orientations preserves PPT and trace. Thus their mean residual entries satisfy \(x\le r+u\), \(y\le r-h<r\), and \(xy\ge r^2\). The minimum sum uses \(y=r-h\), \(x=r^2/(r-h)\), since \(y+r^2/y\) decreases for \(0<y<r\). It is feasible exactly when \(r\ge r_0\). Each unused pair contributes at least \(2r\) by the arithmetic--geometric mean. These bounds are jointly attained with constant potentials, because each separable mismatch population is then at least \(t\). There are \(dk\) arc pairs and \(d(d-1)/2-dk\) unused pairs. The residual trace divided by \(d\) is \(d r+k h^2/(r-h)\); its derivative is \(d-k h^2/(r-h)^2\). Minimize on \([r_0,1]\) to obtain the formula.
+\end{proof}
+
+The Horodecki family \cite{horodecki} corresponds to \(d=3,k=1\), \(a=\alpha/2\) and \(b=(5-\alpha)/2\), with \(3<\alpha\le4\). Now \(Z=7/2\) and \(r_0=(\alpha-2)h\). The lower clamp takes over at \(\alpha=3+1/\sqrt 3\). At \(\alpha=15/4\), \(r_*=21/32\), \(x=49/32\), \(y=9/32\), and the separable weight is \(33/112\). At \(\alpha=4\) the weight vanishes. In both branches the remainder is proportional to a saturated cyclic St\o rmer operator. For comparison, the unconstrained separable weight at \(\alpha=15/4\) is \(25/28\) \cite{prior}. For \(a=4,b=1/3\), \(r_0=6/7\) and \(r_*=1\). Up to \(1/7\) of the matched coherence can be removed, while the trace optimum removes only mismatch populations and has normalized weight \(3/16\).
+
+At the separable cyclic point \(a=b=1\), the normalized weight is one. Every number in \([0,1]\) occurs as a one-sided limit along entangled qutrits with strictly positive partial transpose. For a target limit \(1-R\) with \(0<R<1\), take \(h\downarrow0\) and \(u=Rh/(R-h)\), so \(r_0=R\) and \(r_*=R\) for small \(h\). The pair slack is \(ab-1=h^2(1-R)/(R-h)>0\). The reverse cycle with \(b<1\) violates Lemma~\ref{lem:sep} at \(t=1\). For a zero limit take \(R=1-h\); for a unit limit take \(u=2h\), so \(r_0=2h\). In all cases the normalized operators converge in trace norm to the same separable point, and the formula gives the asserted limits.
+
+For \(\alpha=15/4\), a dual certificate for Theorem~\ref{thm:tensor} has zero matched block and, on each oriented pair, the block \((3/16)\bigl(\begin{smallmatrix}9&-21\\-21&49\end{smallmatrix}\bigr)\). This is positive semidefinite and annihilates the optimal residual's partial-transpose pair block. For an invariant separable substate of matched fraction \(t\), Lemma~\ref{lem:sep} bounds the sum of the populations in each orientation by at least \(3t\). The diagonal excesses of the dual above one are \(11/16\) and \(131/16\). Their contribution at populations \(t\) cancels the sum of the matched cost and off-diagonal contribution, since \(16(3/16)=3\). The dual bound is therefore exact on this state and its ordinary square, where the weight is \(1089/12544\).
+
+\paragraph{An asymmetric qutrit.}
+Take \(p=(1,2,3)\) and index the forward pairs by \(i\to j=i+1\) modulo 3. For this example normalize the forward and reverse populations by \(p_i\) and \(p_j\), respectively. Set \(\eta=(3/2,2,5/2)\), and input populations \((1+\eta_i)/2,(1+1/\eta_i)/2\) in this normalization. At \(r=1/2\), the residual entries \(x_i^*=\eta_i/2,\ y_i^*=1/(2\eta_i)\) leave all normalized separable entries equal to \(1/2\), feasible by Lemma~\ref{lem:sep} with \(z_i=\sqrt{p_i}\). For an arbitrary feasible invariant decomposition write \(\delta=r-1/2\), \(\Delta x_i=x_i-x_i^*,\Delta y_i=y_i-y_i^*\). The PPT product bound and the separable two-cycle and reverse three-cycle bounds give
+\[
+ \Delta x_i+\eta_i^2\Delta y_i\ge2\eta_i\delta,\qquad
+ \Delta x_i+\Delta y_i\le2\delta,\qquad
+ \sum_i\Delta y_i\le3\delta .
+\]
+The first two imply \(\Delta y_i\ge 2\delta/(\eta_i+1)\), hence \(\delta\ge0\) since \(\sum_i2/(\eta_i+1)<3\). Put \(\lambda=(14,17/4,0)\) and \(\beta=71/4\). Multiply the first inequalities by \(p_i+\lambda_i\), subtract the second upper bounds with weights \(\lambda_i\), and subtract the third upper bound with weight \(\beta\). Since \(\eta_i^2(p_i+\lambda_i)-\lambda_i-\beta=p_j\), adding \(m\delta\) gives a lower bound \((5/4)\delta\) on the residual trace change. Thus the stated candidate is optimal. Its trace is \(667/60\), the input trace is \(1207/60\), and the normalized weight is \(540/1207\).
+
+All examples use exact model populations. The accompanying tests compare the closed form against independent numerical optimization, check an asymmetric rational certificate, and verify a phase perturbation of the optimum.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
