@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimal Weak-Dephasing Recovery for Occupation Codes},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Optimal Weak-Dephasing Recovery for Occupation Codes}
+\author{Edgar Uribe}
+\date{2 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the leading optimal entanglement infidelity under weak random phase noise for disjoint occupation words with \(r\) sites each and common moments through degree \(2r-2\). The coefficient factors into a squared orthogonal-polynomial norm of the noise law and a variance across the logical words. One recovery attains the coefficient simultaneously for all diagonal input weights. For Gaussian phase variance \(\gamma\), the leading order is \(\gamma^r\). A phase law on exactly \(r\) points suppresses this term. Worked bosonic qubit and qutrit codes illustrate the predicted sensitivities.
+\end{abstract}
+
+\section{Encoding and channel}
+In a fixed-total-photon two-mode space write \(\ket n=\ket{n,N-n}\). We allow any finite occupation range. Logical words \(j=1,\ldots,k\) have pairwise disjoint supports \(A_j\) of size \(r\ge2\), with positive occupation probabilities \(\mu_j(n)\). Assume their moments through degree \(2r-2\) coincide, defining a common functional \(L\) on those polynomial degrees. Relative phases may be removed by diagonal unitaries that commute with the noise. Take \(k\ge2\).
+
+Write the random phase as \(\epsilon Z\), with \(Z\) real of law \(\nu\), at least \(r\) support points, and \(\mathbb E|Z|^{2r+2}<\infty\). Thus an occupation entry \(n,m\) is multiplied by \(\mathbb E[e^{i\epsilon(n-m)Z}]\). For standard Gaussian \(Z\) set \(\gamma=\epsilon^2\), giving multiplier \(e^{-\gamma(n-m)^2/2}\). We optimize entanglement fidelity with recovery to the logical space.
+
+Moment matching for polynomial phase errors is standard in bosonic codes \cite{binomial}. Finite-noise converses and recovery optimization have been studied in \cite{ouyang,leviant,ahmed}. The separated bosonic loss constructions in \cite{twoterm,quad,orbit} provide our examples. Complementary-channel fidelity and purification formulations of recovery are established \cite{beny,uhlmann,afham}. We derive the asymptotic coefficient and a simultaneous recovery that attains it.
+
+\section{Exact recovery formulation}
+The channel has an isometric dilation \(\ket n\mapsto\ket n\otimes e^{i\epsilon n Z}\) in the environment \(\mathcal E=L^2(\nu)\). Let \(V_j\) be its output vector for logical word \(j\), in \(\mathcal H_j\otimes\mathcal E\), where \(\mathcal H_j=\operatorname{span}\{\ket n:n\in A_j\}\). Regard \(V_j\) as a row array of environment vectors, with norm one. For diagonal input probabilities \(\pi_j\), let \(F_{\rm opt}(\epsilon;\pi)\) denote optimal entanglement fidelity. Applying a recovery Stinespring isometry and projecting onto the input purification shows that the objective is \(\|\sum_j\pi_j B_jV_j\|^2\), where \(B_j\) is the contraction from \(\mathcal H_j\) to the ancillary output after projection onto the correct logical label. Replace each contraction by an isometry \(W_j\) by adding its defect in a private orthogonal space. Cross inner products stay fixed and the squared self norms increase to one. Conversely independent isometries \(W_j\) give a single recovery by mapping each \(x\in\mathcal H_j\) to \(\ket j\otimes W_jx\) and extending on the unused space. Thus
+\begin{equation}\label{eq:pairs}
+ 1-F_{\rm opt}(\epsilon;\pi)
+ =\min_{W_j}\sum_{i<j}\pi_i\pi_j\|W_iV_i-W_jV_j\|^2 .
+\end{equation}
+The ancillary space can be restricted to dimension \(kr\) by taking the span of the images, so the extrema are attained. This is a direct form of fixed-input complementary-channel duality \cite{beny} for environment states conditioned on logical labels. Purification alignment \cite{uhlmann} also expresses the optimal root fidelity as the maximum over common environment states of the weighted mean of root fidelities to the word environments \cite{afham}.
+
+\section{The sharp weak-noise coefficient}
+Let \(p_a(n)\), \(0\le a\le r-1\), be the orthonormal polynomials for \(L\), each with positive leading coefficient. They define a physical basis in each \(\mathcal H_j\) by attaching their values to the occupation amplitudes. Write
+\[
+ c_j=\mathbb E_{\mu_j}[p_{r-1}(n)n^r],\qquad
+ H_\nu=\|Z^r-\Pi_{<r} Z^r\|_{L^2(\nu)}^2,
+\]
+with \(\Pi_{<r}\) the projection onto polynomials in \(Z\) of degree less than \(r\).
+\begin{theorem}\label{thm:asymptotic}
+For fixed diagonal input probabilities \(\pi\), as \(\epsilon\to0\),
+\[
+ 1-F_{\rm opt}(\epsilon;\pi)
+ = \frac{H_\nu\,\operatorname{Var}_\pi(c_j)}{(r!)^2}\epsilon^{2r}
+   +O(|\epsilon|^{2r+1}).
+\]
+For worst-case entanglement fidelity, optimized over a single recovery before varying the logical input, replace the variance by \((\max_j c_j-\min_j c_j)^2/4\). When \(H_\nu=0\), both infidelities are \(O(|\epsilon|^{2r+2})\). In particular \(H_\nu=0\) for a phase law on exactly \(r\) points. For standard Gaussian \(Z\), \(H_\nu=r!\), so the coefficient of \(\gamma^r\) is \(\operatorname{Var}_\pi(c_j)/r!\) at fixed input.
+\end{theorem}
+\begin{proof}
+The environment row at index \(a\) is \((V_j)_a=\mathbb E_{\mu_j}[p_a(n)e^{i\epsilon nZ}]\). Taylor expansion through degree \(r\) holds in \(L^2(\nu)\), with remainder \(O(|\epsilon|^{r+1})\) by the moment hypothesis and the finite occupation range. Row \(a\) starts at \(\epsilon^a b_a\), where
+\[
+ b_a=\mathbb E_{\mu_j}[p_a(n)n^a]\,\frac{i^a Z^a}{a!}.
+\]
+Its expectation factor is positive and common by orthogonality and moment matching. All Taylor entries through order \(r\) agree between words except at order \(r\) in the last row: only there does the required degree exceed \(2r-2\). Relative to a reference word \(0\) this gives
+\[
+ V_j-V_0=\epsilon^r(c_j-c_0)e_{r-1}\,\frac{i^rZ^r}{r!}
+        +O(|\epsilon|^{r+1}),
+\]
+with \(e_{r-1}\) selecting the last row. Decompose \(i^rZ^r/r!\) into its projection onto the \(b_a\)'s and orthogonal residue \(d(Z)\), of squared norm \(H_\nu/(r!)^2\). The projection coefficients in the \(b_a\) basis are real multiples of \(i^{r-a}\). In particular the coefficient on \(b_{r-1}\) is purely imaginary.
+
+Choose a skew-Hermitian row matrix \(K_j\). For \(a<r-1\), use a \((r-1,a)\) entry of order \(\epsilon^{r-a}\), with coefficient chosen to cancel the last-row projection along \(b_a\), and the conjugate-negative transposed entry. Use an imaginary \((r-1,r-1)\) entry of order \(\epsilon\) for the \(b_{r-1}\) coefficient. Changes in earlier rows are \(O(|\epsilon|^{r+1})\), because they multiply the last row of order \(\epsilon^{r-1}\) by at least two powers of \(\epsilon\). Here \(\|K_j\|=O(|\epsilon|)\) and \(\|K_jV_j\|=O(|\epsilon|^r)\), so the higher exponential terms cost \(O(|\epsilon|^{r+1})\). With \(W_j=\exp K_j\) we obtain simultaneously
+\[
+ W_j V_j=V_0+\epsilon^r(c_j-c_0)e_{r-1}d(Z)+O(|\epsilon|^{r+1}).
+\]
+Squaring pair differences gives the desired upper bound on infidelity, since \(\sum_{i<j}\pi_i\pi_j(c_i-c_j)^2=\operatorname{Var}_\pi(c_j)\). If \(d=0\) the pair differences themselves are \(O(|\epsilon|^{r+1})\).
+
+For necessity, restrict to labels of positive weight. The construction bounds each optimizing pair distance by \(O(|\epsilon|^r)\) at those fixed weights. Since \(V_i-V_j=O(|\epsilon|^r)\), this implies \((W_i-W_j)V_j=O(|\epsilon|^r)\). Restrict its environment columns to polynomials of degree less than \(r\), with an orthonormal basis ordered by degree. The \(r\)-by-\(r\) block of \(V_j\) has smallest singular value at least a constant times \(|\epsilon|^{r-1}\), since dividing row \(a\) by \(\epsilon^a\) gives a limiting triangular invertible matrix with rows \(b_a\). Hence \(W_i-W_j=O(|\epsilon|)\). Project the pair difference onto the environment orthogonal complement of polynomials of degree less than \(r\). The projected \(V_j\) is \(O(|\epsilon|^r)\), so the projected difference is
+\[
+ \epsilon^r(c_i-c_j)W_i e_{r-1}d(Z)+O(|\epsilon|^{r+1}).
+\]
+Its squared norm bounds the full distance below with the same leading coefficient because \(W_i\) is isometric. Equation~\eqref{eq:pairs} proves the fixed-input claim.
+
+The constructed recovery is a logical Schur channel with matrix multipliers given by inner products of \(W_jV_j\). Its fidelity on any logical density matrix depends only on diagonal probabilities, and the attained upper bound on infidelity is uniform over inputs. The maximum variance is the squared range divided by four, attained by equal weights on the two extremes. The fixed-input bound for those weights proves the sharp worst-case result. For Gaussian \(\nu\), the monic degree-\(r\) Hermite polynomial has squared norm \(r!\) \cite{hermite}. For exactly \(r\) support points, interpolation places \(Z^r\) in the lower polynomial span.
+\end{proof}
+
+\section{Computable coefficients and examples}
+Let \(Q\) be the monic polynomial of degree \(r-1\) orthogonal for \(L\) to lower degrees, and \(h=L(Q^2)\). Then \(p_{r-1}=Q/\sqrt h\) and
+\[
+ \operatorname{Var}_\pi(c_j)
+ =\frac{\operatorname{Var}_\pi(\mathbb E_{\mu_j}[n^{2r-1}])}{h}.
+\]
+The lower terms of \(n^rQ(n)\) agree between words. These top moments differ for any two distinct words, since equality through degree \(2r-1\) would force the difference of two probability laws on their \(2r\) distinct nodes to vanish by interpolation. In the quadrature pencil \(P-\lambda_jQ\) of \cite{quad,orbit}, multiplying the nodal equation by \(n^{r-1}\) shows that \(c_j=\mathrm{const}+\sqrt h\,\lambda_j\). Thus the coefficient can also be read from the pencil parameters.
+
+For two equally weighted words, \eqref{eq:pairs} gives an exact finite-noise formula. If their nodes and probabilities are \(n_a,m_b\) and \(u_a,v_b\), let
+\[
+ M_{ab}=\sqrt{u_av_b}\ \mathbb E[e^{i\epsilon(n_a-m_b)Z}].
+\]
+The maximum overlap in \eqref{eq:pairs} is \(\|M\|_1\), where \(\|\cdot\|_1\) is the sum of singular values, by maximization over the relative purification isometry. Thus \(F_{\rm opt}=(1+\|M\|_1)/2\). For the known nine-photon binomial qubit \cite{cly,binomial}, the occupations are \((0,6),(3,9)\), with weights \((1,3)/4,(3,1)/4\). For Gaussian \(\nu\), set \(g=9\gamma\). Evaluating the two-by-two trace norm gives
+\[
+ F_{\rm opt}=\frac{1+\sqrt{(21e^{-g}-6e^{-5g}+e^{-9g})/16}}2,\qquad
+ 1-F_{\rm opt}=\frac{243}{8}\gamma^2+O(\gamma^3).
+\]
+For the symmetric two-point law \(Z=\pm1\) the same calculation replaces the Gaussian kernel by cosines. With \(x=3\epsilon\), the squared trace norm is \(3\cos^2 x-3\cos^4 x+\cos^6 x=1-\sin^6 x\). Hence \(1-F_{\rm opt}=(729/4)\epsilon^6+O(\epsilon^8)\). The Gaussian has leading order \(\epsilon^4\) at the same phase variance \(\epsilon^2\).
+
+For the four-loss qutrit on grid triples \((0,6,9),(4,7,10),(5,8,14)\) \cite{quad}, the grid monic quadratic is \(Q(x)=(x-7)^2-7/3\) with \(h=140/9\). The nodal sums differ by six, so the three center-relative pencil parameters are \(-6,0,6\). The Gaussian coefficient at equal logical weights on the grid is \(560/9\); the worst-case coefficient is \(280/3\). At physical pitch five and \(N=70\) these become \(8750000/9\) and \(4375000/3\), respectively, multiplying by \(5^6\) because the phase acts on the physical occupation. The expansions concern fixed occupations as the phase variance tends to zero. All values and comparisons are predictions of the specified phase models.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
