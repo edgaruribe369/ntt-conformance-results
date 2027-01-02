@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\title{Exact Mismatch-Noise Thresholds for Quantum Shareability}
+\author{Edgar Uribe}
+\hypersetup{pdftitle={Exact Mismatch-Noise Thresholds for Quantum Shareability},pdfauthor={Edgar Uribe}}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute the least probability of unequal local basis outcomes compatible with a \(k\)-fold symmetric extension when the equal-outcome block is a prescribed pure state. The threshold is an integer allocation with a greedy algorithm, an attaining pure extension, and a finite-copy rounding correction. Occupation constraints characterize prescribed mismatch tables and give the exact extension depths of the two-qutrit Horodecki family. A second qutrit example extends to three copies of one party and only one copy of the other. These are ideal-state predictions.
+\end{abstract}
+
+\section{Occupation criterion}
+Consider states on two \(d\)-level systems of the form
+\begin{equation}
+ \rho=\sum_{ij}C_{ij}\ket{ii}\langle jj|+\sum_{i\ne j}D_{ij}\ket{ij}\langle ij|,
+ \quad C\succeq0,\quad D_{ij}\ge0,\quad
+ \tr C+\sum_{i\ne j}D_{ij}=1 .
+ \label{eq:state}
+\end{equation}
+These are invariant under diagonal phase rotations \(U\otimes\overline U\). A \(k\)-extension on Bob is a density operator on \(AB_1\cdots B_k\) invariant under permutation of the \(B\) registers with \(AB_1\) marginal \(\rho\). A Bose-symmetric extension is supported on their symmetric subspace. Exchanging the parties transposes \(D\) and preserves \(C\).
+Symmetric extensions underpin the hierarchy of Doherty, Parrilo and Spedalieri \cite{dps}. Ranade's Theorem~1 gives the two-copy decomposition for \eqref{eq:state} \cite{ranade}. Britz and Laurent give block diagonalization of semidefinite hierarchies under diagonal-unitary symmetry \cite{britz}. We use direct occupation counting for permutation-invariant extensions without partial-transpose constraints. Bose support is generally a stronger condition \cite{li}. It is equivalent in the class considered here.
+
+\begin{theorem}\label{thm:occ}
+There is a \(k\)-extension if and only if there are positive semidefinite \(d\times d\) matrices \(X_n\) indexed by occupations \(n\in\mathbb Z_{\ge0}^d\) with \(\sum_i n_i=k-1\) such that
+\begin{equation}
+ \sum_n X_n=C,\qquad
+ \sum_n\frac{n_j}{n_i+1}X_n(ii)\le D_{ij}\quad(i\ne j).
+ \label{eq:sdp}
+\end{equation}
+The same test gives Bose-symmetric extendibility.
+\end{theorem}
+\begin{proof}
+For a residual string \(c\) on \(B_2,\ldots,B_k\), take the principal submatrix of the extension on the vectors \(\ket{i,i,c}\) for all \(i\). Sum these submatrices over strings of histogram \(n\) to get \(X_n\). Tracing gives \(\sum_n X_n=C\). Fix \(A=i\) and the full \(B\)-histogram \(n+e_i\), where \(e_i\) is a unit coordinate vector. Permutation invariance makes the diagonal entries constant over the strings with this histogram. The proportions starting with \(i\) and \(j\) are \((n_i+1)/k\) and \(n_j/k\), respectively. Hence the contribution to \(D_{ij}\) from these strings is \(n_j X_n(ii)/(n_i+1)\). Histograms without \(i\) can only add nonnegative terms.
+
+Conversely let \(\ket{h}_{\rm sym}\) be the normalized sum of strings of histogram \(h\). Define
+\[ V_ne_i=\sqrt{k/(n_i+1)}\ket{i}\ket{n+e_i}_{\rm sym}. \]
+Resolving the first label \(a\) of \(\ket{h}_{\rm sym}\) gives a coefficient \(\sqrt{h_a/k}\) and residual histogram \(h-e_a\) when \(h_a>0\). For \(i\ne j\), the residual histograms agree only if the first labels are \(i,j\) on their respective sides. The identity \(e_i-e_a=e_j-e_b\) for \(i\ne j\) forces these labels. Therefore \(\sum_n V_n X_n V_n^\dagger\) has equal-outcome block \(C\) and the unequal populations on the left of \eqref{eq:sdp}. Fill each remaining deficit by its weight on the projector onto \(\ket{i}\ket{j}^{\otimes k}\). Positivity and the normalized marginal give a Bose-symmetric density operator.
+\end{proof}
+
+\section{Minimum mismatch odds}
+Let \(C=mss^\dagger\), \(s^\dagger s=1\), \(m>0\), and \(p_i=|s_i|^2\). Put \(E_{ij}=D_{ij}/m\), \(L=(1-m)/m\), \(I=\{i:p_i>0\}\), and \(r=|I|\). We allow contamination only in the unequal populations. Generalized robustness instead allows arbitrary noise \cite{steiner,eriksson}. Adding white noise generally changes the rank of \(C\) as well. This receiver-state model can be applied to a pure equal-outcome branch, while earlier Weyl assistance work used a model for the helper effect itself \cite{uribe}.
+
+\begin{theorem}\label{thm:pure}
+A prescribed table is feasible if and only if there is an occupation probability vector \(q\) such that
+\begin{equation}
+ E_{ij}\ge\sum_n q_n p_i n_j/(n_i+1)\quad(i\ne j).
+ \label{eq:lp}
+\end{equation}
+When the table is free, the minimum odds and corresponding mismatch probability are
+\begin{equation}
+ L_k(p)=\min_{\substack{t_i\in\mathbb Z_{\ge1},\,i\in I\\\sum_i t_i=k+r-1}}
+                 \left(k\sum_{i\in I}p_i/t_i-1\right),
+ \qquad \eta_k(p)=L_k(p)/(1+L_k(p)).
+ \label{eq:min}
+\end{equation}
+A single pure Bose-symmetric state realizes the optimum.
+\end{theorem}
+\begin{proof}
+Every \(X_n\) is positive and bounded by \(mss^\dagger\), so \(X_n=m q_n ss^\dagger\). This gives \eqref{eq:lp} in both directions. Summing its inequalities shows that the optimal odds equal the minimum over occupations of \(\sum_i p_i(k-1-n_i)/(n_i+1)\). Indeed the table can equal the cost for a single minimizing occupation. Allocating a unit to a zero-weight coordinate is strictly worse than giving it to a positive one. Set \(t_i=n_i+1\) on \(I\) to get \eqref{eq:min}. With \(m=(1+L_k)^{-1}\) and \(E_{ij}=p_i n_j/(n_i+1)\), there is a single rank-one term and no deficits in the constructive proof of Theorem~\ref{thm:occ}.
+\end{proof}
+
+The feasible tables form the convex hull of occupation cost vectors plus the nonnegative orthant. By separation, \eqref{eq:lp} is equivalent to requiring for every nonnegative array \(w\) that
+\[
+ \sum_{i\ne j} w_{ij}E_{ij}\ge\min_n\sum_{i\ne j}w_{ij}p_i n_j/(n_i+1).
+\]
+The separating normal must be nonnegative because all nonnegative rays from a feasible point remain feasible.
+
+\paragraph{Integer allocation.}
+Starting with every \(t_i=1\), assign each of \(k-1\) increments to a largest current \(p_i/[t_i(t_i+1)]\). The gain sequence for each coordinate is decreasing, so the algorithm selects \(k-1\) largest gains with valid precedence, including ties. This is marginal allocation \cite{fox}, equivalent to the Huntington--Hill rule with weights \(\sqrt{p_i}\) \cite{census}. At \(k=2\), \(L_2=1-\max_i p_i\), also a specialization of Ranade's criterion. With \(r\) uniform weights, write \(k+r-1=ar+b\), \(0\le b<r\). Then \(1+L_k=(k/r)[(r-b)/a+b/(a+1)]\).
+
+\paragraph{Finite-copy correction.}
+Set \(u_i=\sqrt{p_i}\) on \(I\), \(S=\sum_i u_i\), \(N=k+r-1\), and \(x_i=Nu_i/S\). For any allocation of sum \(N\), expansion of \(x_i^2/t_i\) gives
+\[
+ \sum_i p_i/t_i=S^2/N+(S^2/N^2)\sum_i (t_i-x_i)^2/t_i .
+\]
+The lower bound \(kS^2/N-1\) for the odds is exact if and only if every \(x_i\) is integral. For fixed \(p\), write \(M(N)=\min \sum_i(t_i-x_i)^2/u_i\), over positive integer allocations of sum \(N\). Then
+\[
+ L_k=kS^2/N-1+(kS^3/N^3)M(N)+O_p(k^{-3}).
+\]
+To see this, round each \(x_i\) up or down preserving the total. For large \(N\) this gives bounded deviations with \(\sum_i(t_i-x_i)^2/t_i=O_p(N^{-1})\). Every optimizer of \(L_k\) then has bounded deviations since \(t_i\le N\), and the rounded competitor also bounds the deviations of every optimizer of \(M(N)\). On both optimizers \(1/t_i=S/(Nu_i)+O_p(N^{-2})\). Comparing both values proves the expansion. For rational \(u_i/S\), \(M(N)\) is eventually periodic by translating the allocations by a common denominator times \(u_i/S\), since positivity is inactive for bounded deviations at large \(N\). At \(r=k=2\) with uniform weights, the continuous lower bound is \(1/3\), whereas the exact odds are \(1/2\).
+
+The limit \(S^2-1\) is the pure-state robustness \cite{vidal}. It is realized by separable noise of this form. Diagonal phase averaging the product projector of vectors with entries \(\sqrt{|s_i|}e^{\mathrm{i}\arg s_i}\) and \(\sqrt{|s_i|}\), then normalizing, gives \(C=ss^\dagger/S^2\) and \(D_{ij}=|s_i s_j|/S^2\). Zero entries need no phase choice. Every separable state admits all extensions, so the limit of \eqref{eq:min} proves optimality within the specified noise model.
+
+\section{A certificate from imperfect matched data}
+For arbitrary \(C\) with \(m=\tr C>0\), fix a unit vector \(s\). Write \(x=s^\dagger C s\) and \(\ell=m-x\). Every \(k\)-extendible state satisfies
+\begin{equation}
+ 1-m\ge x L_k(p)-(k-1)\sqrt{x\ell},\qquad p_i=|s_i|^2 .
+ \label{eq:robust}
+\end{equation}
+In fact, the sum of the bounds in \eqref{eq:sdp} gives \(1-m\ge\sum_n\tr(F_n X_n)\), where \(F_n\) is diagonal with entries \(k/(n_i+1)-1\) in \([0,k-1]\). Write \(x_n=s^\dagger X_n s\) and \(\ell_n=\tr X_n-x_n\). With \(P=ss^\dagger\), positivity of \(X_n\) implies \(\|(I-P)X_n s\|\le\sqrt{x_n\ell_n}\), by Cauchy--Schwarz applied to \(X_n^{1/2}\). Also \(\|(I-P)F_n s\|\le(k-1)/2\), by subtracting the midpoint of the spectral interval. The \(P\) diagonal contribution is at least \(x_n L_k(p)\) and the complementary diagonal contribution is nonnegative. Thus the cross terms subtract at most \((k-1)\sqrt{x_n\ell_n}\). Summing and applying Cauchy--Schwarz proves \eqref{eq:robust}. This condition applies even if \eqref{eq:state} was obtained by averaging the phases of a more general state. That local averaging preserves extendibility and leaves the data \(m,x\) unchanged. Basis counts give \(m\); estimating \(x\) requires a coherent measurement, such as the projector onto \(\sum_i s_i\ket{ii}\).
+
+\section{The two-qutrit Horodecki family}
+Let \(\Phi=\frac1{\sqrt3}\sum_{i=0}^2\ket{ii}\), and write \(P_\pm=\frac13\sum_i\ket{i,i\pm1}\langle i,i\pm1|\), with labels modulo 3. The family \(\rho_\alpha=(2\ket{\Phi}\langle\Phi|+\alpha P_++(5-\alpha)P_-)/7\), \(0\le\alpha\le5\), is the family used by Horodecki, Horodecki and Horodecki \cite{horodecki}. Its entanglement phases are established there on the customary half-interval \(2\le\alpha\le5\).
+
+\begin{theorem}
+Write \(k+2=3a+b\), \(0\le b<3\). The exact ordinary extension condition on either side is \(\min(\alpha,5-\alpha)\ge2g_k\), where
+\[
+ g_k=\begin{cases}
+       1-1/a & b=0,\\
+       1-\bigl(1/a+2/(a+1)\bigr)/3 & b=1,\\
+       1-1/(a+1) & b=2 .
+      \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Here \(m=2/7\), \(p_i=1/3\), and \(E_{i,i+1}/p_i=\alpha/2\) while \(E_{i,i-1}/p_i=(5-\alpha)/2\). For each orientation, the mean of the three bounds in \eqref{eq:lp} is at least \(1/3\) times the minimum of
+\(f(t)=\sum_{i=0}^2(t_{i+1}-1)/t_i\) over positive integers \(\sum_i t_i=k+2\). Reflection gives the same minimum for the reverse orientation.
+
+To minimize \(f\), sort the three values as \(a_0\le b_0\le c_0\). A cyclic rotation gives one of the orders \((a_0,b_0,c_0)\) or \((a_0,c_0,b_0)\). Suppose \(c_0\ge a_0+2\). Move one unit from \(c_0\) to \(a_0\). For brevity write \(A=a_0,B=b_0,C_0=c_0\). The decrease in the first order is
+\[
+ \frac{B-1}{A(A+1)}+\frac1B-\frac{A+C_0-1}{C_0(C_0-1)}.
+\]
+The sum of the first two terms is at least \(2/(A+1)\), since the difference is \((B-A)(B-A-1)/[A(A+1)B]\). The last term equals \(1/C_0+A/[C_0(C_0-1)]\), decreases in \(C_0\), and is strictly below \(2/(A+1)\) at \(C_0=A+2\). In the second order the decrease is
+\[
+ \frac{A+C_0-1}{A(A+1)}-\left[\frac1B+\frac{B-1}{C_0(C_0-1)}\right].
+\]
+The bracket is convex in \(B\), so it is bounded by its values at \(A,C_0\). At \(B=A\) the difference is \((C_0-2)/[A(A+1)]-(A-1)/[C_0(C_0-1)]>0\). At \(B=C_0\) the bracket is \(2/C_0\), strictly below the first term because \(C_0\ge A+2\). Thus any optimizer differs by at most one between its entries. Substitution of a balanced allocation yields \(f=3g_k\). Its reverse sum is the same because two entries coincide. Averaging its three cyclic rotations gives both orientation bounds \(g_k\) at every edge in \eqref{eq:lp}. This proves sufficiency, and reflection exchanges the parties.
+\end{proof}
+
+At \(\alpha=4\), the known PPT-entangled state has a four-copy extension on either side since \(g_4=1/2\), and no five-copy extension since \(g_5=5/9\). The extension condition here concerns ordinary (or Bose-symmetric) extensions, without imposing PPT on the extension.
+
+\section{Directional qutrit example}
+Take \(p=(1/2,1/3,1/6)\), \(s_i=\sqrt{p_i}\). For \(k=3\), the greedy allocation is \((2,2,1)\), \(L_3=3/4\), and \(m=4/7\). The attaining table has \(D_{01}=1/7\), \(D_{10}=D_{20}=D_{21}=2/21\), and the other entries zero. The construction gives a pure Bob extension using occupation \((1,1,0)\). At \(k=4\) the next gain is \(1/12\) and \(L_4=1\), excluding a four-copy Bob extension. For a two-copy Alice extension, use \(D^\mathsf T\). Its off-diagonal row 2 vanishes, so \eqref{eq:lp} forces the occupation \(e_2\) with probability one. But then \(D^\mathsf T_{02}\ge m p_0=2/7\) is required, whereas \(D^\mathsf T_{02}=2/21\). The partial transpose on \(\{\ket{02},\ket{20}\}\) has determinant \(-m^2p_0p_2<0\), so the state is entangled. Its populations and extension depths are modeled, with no hardware measurements.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
