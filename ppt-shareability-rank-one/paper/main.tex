@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\title{PPT Symmetric Extensions with a Rank-One Matched Block}
+\author{Edgar Uribe}
+\hypersetup{pdftitle={PPT Symmetric Extensions with a Rank-One Matched Block},pdfauthor={Edgar Uribe}}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give exact partial-transpose extension tests for bipartite states with a full-support rank-one matched block and diagonal mismatch populations. With partial transpose on the unextended party, a permutation-invariant extension can always be replaced by one with Bose support. At two receivers the same holds with positive partial transpose across every cut. The resulting test uses a block per label and a \(3\times3\) block per unordered triple. An exact two-qutrit example is entangled and has a fully PPT Bose two-extension, whereas the corresponding test detects every entangled state in the cyclic Horodecki slice.
+\end{abstract}
+
+\section{State model}
+Let both parties have dimension \(d\ge2\). Ignore a common normalization, and let
+\begin{equation}
+ \rho=\sum_{i,j}s_i s_j\ket{ii}\langle jj|+
+                 \sum_{i\ne j}D_{ij}\ket{ij}\langle ij|,
+ \qquad s_i>0,\quad D_{ij}\ge0,\quad p_i=s_i^2 .
+ \label{eq:rho}
+\end{equation}
+Local diagonal phases make the rank-one vector real and positive. The state is fixed by \(U\otimes\bar U\) for diagonal \(U\). We call \(ss^\mathsf{T}\) its matched block. Extensions \(R\) on \(AB_1\cdots B_k\) are invariant under permutations of the receivers and have marginal \(\rho\). Positive partial transpose on \(A\) is denoted \(A\)-PPT. In the two-copy case, fully PPT requires positivity after transposition on any one party, equivalent to positivity across every cut by total transposition. Bose support requires the receiver registers to lie in their symmetric subspace.
+
+Doherty, Parrilo and Spedalieri give the PPT extension hierarchy \cite{dps}, and Li et al.\ study ordinary versus Bose-symmetric extendibility \cite{li}. Britz and Laurent describe charge blocks from diagonal symmetry, including partial transposes in the Bose hierarchy \cite{britz}. Gulati et al.\ solve related PPT Bose tests for complete-graph Dicke states \cite{gulati}. Johnston and MacLean relate separability in the diagonal-unitary class to pairwise complete positivity \cite{pcp}. Ranade gives a two-copy decomposition without PPT \cite{ranade}; the general occupation construction in \cite{occupation} also concerns ordinary extensions. Here rank one gives stronger restrictions, leading to marginal-preserving Bose replacement under the specified PPT requirements.
+
+\section{Bose replacement for \(A\)-PPT at any level}
+\begin{proposition}\label{prop:all}
+If \eqref{eq:rho} has an \(A\)-PPT symmetric \(k\)-extension, it has one with Bose support. The exact occupation test chooses \(q_n\ge0,\ \sum q_n=1\) for \(|n|=k-1\), and \(E_{i;h}\ge0\) for \(|h|=k,\ h_i=0\), where tuples have nonnegative integer entries. Require
+\begin{equation}
+ D_{ij}\ \ge\ p_i\sum_n q_n\frac{n_j}{n_i+1}
+                  +\sum_{\substack{|h|=k\\h_i=0}}E_{i;h}\frac{h_j}{k}
+                  \quad(i\ne j).
+ \label{eq:budget}
+\end{equation}
+For each \(r\) with \(|r|=k+1\) form a matrix indexed by \(i\) with \(r_i\ge1\). Its diagonal is \(E_{i;r-e_i}\) if \(r_i=1\), and \(kp_i q_{r-2e_i}/(r_i-1)\) if \(r_i\ge2\). Its \(ij\) entry for \(i\ne j\) is \(ks_i s_j q_{r-e_i-e_j}/\sqrt{r_i r_j}\). Each matrix must be positive semidefinite.
+\end{proposition}
+\begin{proof}
+Twirl an extension under \(U\otimes\bar U^{\otimes k}\). This averages local unitaries, preserving the marginal, symmetry and PPT. Let \(g_b=R^{1/2}\ket b\) be its Gram vectors. For fixed residual string \(c\) of length \(k-1\), the principal Gram matrix on \(\ket{i,i,c}\) is positive, and summing those matrices over \(c\) gives \(ss^\mathsf T\). Thus \(g_{i,i,c}=s_i u_c\) for a common vector \(u_c\). Each swap of receiver 1 with receiver \(h>1\) fixes one tuple \((i,i,c)\) by choosing \(i\) equal to the label in receiver \(h\). The swap commutes with \(R^{1/2}\), so it fixes \(u_c\) since \(s_i>0\). These swaps generate all receiver permutations. Consequently a basis string with any receiver label matching Alice's has its Gram vector in the symmetric receiver subspace, moving that receiver to first position if needed.
+
+Let \(P\) project onto that receiver subspace, tensored with identity on \(A\). It commutes with \(R\). The discarded positive operator \(R-PRP\) vanishes on every basis string with a matched receiver by the Gram property. Its one-receiver marginal is diagonal with only mismatch populations, by the phase twirl. Replacing those losses with weighted projectors on \(\ket{i}\ket{j}^{\otimes k}\) restores \(\rho\). The projection preserves \(A\)-PPT since \((PRP)^{T_A}=P R^{T_A}P\).
+
+Write \(\ket{h}_{\rm sym}\) for a unit histogram state on the receivers. With Bose support, the matched sectors are \(q_n f_n f_n^\mathsf T\) with
+\[
+ f_n=\sum_i s_i\sqrt{k/(n_i+1)}\ket{i}\ket{n+e_i}_{\rm sym}.
+\]
+Each sector's matched marginal is positive and these sum to rank one. Each is thus \(q_n ss^\mathsf T\), and the displayed factors invert the first-label marginal coefficients. If there is no match, the charge \(e_i-h\) has a unique positive entry at \(i\). That Bose sector has a single basis vector with weight \(E_{i;h}\). Tracing gives \eqref{eq:budget}, with slack filled by the repeated-label projectors.
+
+After \(T_A\), the charges correspond to total histograms \(r\), on \(\ket{i}\ket{r-e_i}_{\rm sym}\). The diagonal comes from a matched sector when \(r_i\ge2\), and an unmatched one otherwise. For \(i\ne j\) the transposed entry comes from matched occupation \(r-e_i-e_j\), giving the factors \(s_i\sqrt{k/r_i}\) and \(s_j\sqrt{k/r_j}\). This gives the test matrices. The slack projectors preserve PPT, proving both directions.
+\end{proof}
+
+\section{The two-copy test across every cut}
+For \(i\ne j\) write \(H_{ij}\) for an unmatched singleton population. For distinct labels let \(G_{i;jl}=G_{i;lj}\) be the population in each receiver order of a Bose block. Write \(q_i\) for the occupation weights with \(n=e_i\). Define a triple matrix \(M_{\{i,j,l\}}\) by diagonal \(G_{i;jl},G_{j;il},G_{l;ij}\) and off-diagonal \(M_{ij}=q_l s_i s_j\) with the remaining entries given by permutation of indices. Define \(L_i\) on the other labels by \(L_i(j,j)=H_{ij}\) and \(L_i(j,l)=G_{i;jl}\) for \(j\ne l\). Write \(q_{\bar i}\) for the vector after excluding \(i\).
+
+\begin{theorem}\label{thm:two}
+For \eqref{eq:rho}, ordinary fully PPT two-extendibility and fully PPT Bose two-extendibility are equivalent. The exact test is feasibility of
+\begin{align}
+ &q_i\ge0,\quad \sum_i q_i=1,\qquad
+ D_{ij}=p_i q_j+H_{ij}+\sum_{l\ne i,j}G_{i;jl},\\
+ &M_{\{i,j,l\}}\succeq0\quad\text{for every unordered triple},\qquad
+ \begin{pmatrix}q_i&s_i q_{\bar i}^\mathsf T\\ s_i q_{\bar i}&L_i\end{pmatrix}
+ \succeq0\quad\text{for every }i .
+ \label{eq:two}
+\end{align}
+In particular all \(q_i>0\). For just \(A\)-PPT, the last matrix condition is replaced by the \(2\times2\) conditions with lower diagonal \(H_{ij}\) and off-diagonal \(s_i q_j\) for every \(j\ne i\).
+\end{theorem}
+
+\begin{proof}
+Use the phase twirl and swap invariance without initially imposing Bose support. The Gram argument of Proposition~\ref{prop:all} shows that the matched charge sectors are Bose. For charge \(-e_l\) the vector is
+\[
+ f_l=s_l\ket{lll}+\sum_{i\ne l}s_i(\ket{iil}+\ket{ili})
+\]
+with projector weight \(q_l\). The remaining sectors are singleton populations \(H_{ij}\) on \(\ket{ijj}\) and \(2\times2\) blocks on \(\ket{ijl},\ket{ilj}\) for \(i,j,l\) distinct. In the latter pairs write the common diagonal \(G_{i;jl}\) and the real off-diagonal \(Z_{i;jl}\); the swap forces this form with \(|Z_{i;jl}|\le G_{i;jl}\). Their marginal costs are \(G_{i;jl}\) in each of \(D_{ij},D_{il}\), giving the equality in the test.
+
+After \(T_A\), a multiset \(ijj\) has a singleton on Alice \(i\) and both orders on Alice \(j\). The symmetric part is
+\[
+ \begin{pmatrix}
+ H_{ij}&\sqrt2 q_j s_i s_j\\
+ \sqrt2 q_j s_i s_j&2q_i p_j
+ \end{pmatrix},
+\]
+and the antisymmetric part is zero. The blocks for \(iii\) are already positive. Since some \(q_j>0\) and every \(s_i>0\), the repeated-label conditions force all \(q_i>0\), and reduce to \(H_{ij}\ge p_i q_j^2/q_i\). On a distinct triple, in the symmetric receiver coordinates and after dividing the block by two, the diagonal is \((G_{i;jl}+Z_{i;jl})/2\) and the off-diagonal is \(q_l s_i s_j\). The antisymmetric block is diagonal with entries \(G_{i;jl}-Z_{i;jl}\).
+
+After \(T_{B_1}\) the charge of \(\ket{abc}\) is \(e_a+e_b-e_c\). The charge \(e_i\) has carriers \(\ket{a,i,a}\) for all \(a\), and residual vectors \(\ket{i,j,j}\) for \(j\ne i\). The carrier block is \(q_i ss^\mathsf T\). The cross column to residual \(j\) is \(q_j s_i s\). The residual block has diagonal \(H_{ij}\) and off-diagonal \(Z_{i;jl}\). Positivity is exactly the last condition of \eqref{eq:two} with \(Z\) instead of \(G\), since the carrier block has support spanned by \(s\). Equivalently the residual block must dominate \((p_i/q_i)q_{\bar i}q_{\bar i}^\mathsf T\). A charge \(e_i+e_j-e_l\) on distinct labels gives a \(2\times2\) block with diagonal \(G_{i;jl},G_{j;il}\) and off-diagonal \(q_l s_i s_j\); a charge \(2e_i-e_l\) with \(i\ne l\) is a nonnegative singleton. These exhaust the charges. Swap symmetry gives the same tests for \(T_{B_2}\).
+
+To impose Bose support, in every distinct receiver pair set
+\[
+ \delta=(G_{i;jl}-Z_{i;jl})/2,\qquad
+ G'_{i;jl}=Z'_{i;jl}=(G_{i;jl}+Z_{i;jl})/2 .
+\]
+Increase \(H_{ij}\) and \(H_{il}\) each by \(\delta\). This preserves the marginal. The symmetric \(A\)-PPT triple block retains its entries, its antisymmetric part vanishes, and the repeated-label test improves. The distinct-label \(B_1\)-PPT block is now a principal submatrix of one half of the retained symmetric \(A\)-PPT triple block. The charge \(e_i\) residual block gains the positive matrix \(\delta(e_j+e_l)(e_j+e_l)^\mathsf T\) on its residual indices, since its off-diagonal increases by \(\delta\) as well. Therefore \(B_1\)-PPT and \(B_2\)-PPT are preserved. The same replacement works under only \(A\)-PPT. Conversely, matrices satisfying \eqref{eq:two} construct the twirled Bose extension by these blocks with \(Z=G\). The last condition implies the singleton bounds, and \(M\succeq0\) supplies the remaining distinct-label minors. Thus all stated requirements are necessary and sufficient.
+\end{proof}
+
+\section{Cycle criterion and an exact entangled qutrit}
+\begin{proposition}\label{prop:cycles}
+A state \eqref{eq:rho} is separable exactly when
+\[
+ \prod_{i\to j\text{ on }\mathcal C} D_{ij}/p_i\ \ge 1
+\]
+on every directed simple cycle \(\mathcal C\) of two or more distinct labels.
+\end{proposition}
+\begin{proof}
+In a positive sum of product projectors, each contribution to the matched block is an outer product on \(s\) or zero. For a nonzero contribution of weight \(\lambda\), write the receiver amplitudes' squared magnitudes as \(r_i>0\). The product vector has squared magnitudes on \(\ket{ij}\) equal to \(\lambda p_i r_j/r_i\). The matched weights sum to 1. Hence \(D_{ij}/p_i\) dominates the weighted arithmetic mean of \(r_j/r_i\); it also dominates their weighted geometric mean. The latter telescopes around every cycle, proving necessity.
+
+For sufficiency all \(D_{ij}>0\) by the two-cycles. Assign edge weight \(\log(D_{ij}/p_i)\). The cycle inequalities imply no negative-weight directed cycle, so shortest path distances \(u_j\) from a fixed source are finite and satisfy \(u_j-u_i\le\log(D_{ij}/p_i)\). Indeed any walk with a repeated vertex can have a closed subwalk of nonnegative weight removed without increasing cost, so it suffices to minimize over finitely many simple paths. Put \(r_i=e^{u_i}\). The product of vectors with coordinates \(s_i/\sqrt{r_i}\) and \(\sqrt{r_i}\) has the required matched block after diagonal phase averaging. Its mismatches \(p_i r_j/r_i\) are bounded by \(D_{ij}\). Fill the deficits with basis product projectors.
+\end{proof}
+
+For the example take \(d=3\), \(s=(1,1,1)\), \(q=(9/10,1/20,1/20)\) and \(G_{0;12}=1/120,\ G_{1;02}=9/20,\ G_{2;01}=27/10\). The row pairs of \(H\), with diagonal omitted, are
+\[
+ (H_{01},H_{02})=(1/120,1/120),\quad
+ (H_{10},H_{12})=(243/10,3/40),\quad
+ (H_{20},H_{21})=(18,37/20).
+\]
+The triple \(M\) is congruent by positive diagonal scaling to
+\(\left(\begin{smallmatrix}3&1&1\\1&1/2&1\\1&1&3\end{smallmatrix}\right)\),
+whose Schur complement at the middle index is zero. The three Schur remainders \(L_i-(1/q_i)q_{\bar i}q_{\bar i}^\mathsf T\) are rank-one positive matrices. At labels 0 and 2 their entries are all \(1/180\) and \(9/5\), respectively; at label 1 it is
+\(\left(\begin{smallmatrix}81/10&-9/20\\-9/20&1/40\end{smallmatrix}\right)\).
+The implied marginal has
+\[
+ D=\begin{pmatrix}
+ -&1/15&1/15\\
+ 513/20&-&23/40\\
+ 108/5&23/5&-
+ \end{pmatrix},
+ \qquad Z_{\rm tr}=\tr\rho=6667/120 .
+\]
+The extension from Theorem~\ref{thm:two}, divided by \(Z_{\rm tr}\), is fully PPT and Bose. The forward cycle product is \(207/250<1\), so its two-qutrit marginal is entangled by Proposition~\ref{prop:cycles}. This is a finite exact separation between fully PPT two-extendibility and separability within the rank-one matched class.
+
+For an observable separating this example from every separable state, take
+\[
+ W=2\sum_i\ket{ii}\langle ii|+\sum_i\ket{i,i+1}\langle i,i+1|
+       -\ket{\Omega}\langle\Omega|,\qquad
+ \Omega=\sum_i\ket{ii},
+\]
+with indices modulo 3. This is the cyclic Choi witness \cite{choi}. To see its positivity on products, let \(x_i\) be the squared first-party amplitudes. Weighted Cauchy--Schwarz reduces the assertion to \(\sum_i x_i/(2x_i+x_{i-1})\le1\). For \(x_i>0\), the ratios \(u_i=x_{i-1}/x_i\) have product 1. Clearing positive denominators reduces \(\sum_i1/(2+u_i)\le1\) to \(\sum_{i<j}u_i u_j\ge3\), by AM--GM. Zero coordinates follow by continuity of product-state expectations. Choose positive \(r_i\) so \(D_{i,i+1}r_{i+1}/r_i=g=(207/250)^{1/3}\); these ratios are consistent because their product is 1. A filter \(F=\diag(r_i^{-1/2})\otimes\diag(r_i^{1/2})\), with \(\diag\) denoting a diagonal matrix, keeps the matched block and equalizes the forward populations of the unnormalized example. Thus \(F^\dagger W F\) has expectation \(3(g-1)/Z_{\rm tr}<0\) on the normalized example. This is a linear witness in basis populations and matched coherences, with a strict gap and no pure-block assumption on a state tested by the witness. The example, construction, and witness expectation are modeled.
+
+\section{Cyclic qutrit comparison}
+For \(C=J\) and cyclic \(D\) at \(d=3\), average any candidate extension over simultaneous cyclic shifts. Then \(q_i=1/3\) and the three diagonal entries of the single triple matrix agree. Its off-diagonal entries are \(1/3\), so \(A\)-PPT implies \(G_{i;jl}\ge1/3\). Repeated-label bounds give \(H_{ij}\ge1/3\). Thus \(D_{ij}\ge1\) is necessary, and it is sufficient by Proposition~\ref{prop:cycles} or by phase averaging a single product projector and filling the diagonal. After scaling the Horodecki family \cite{horodecki} to matched block \(J\), the two directed populations are \(\alpha/2,(5-\alpha)/2\). Therefore its \(A\)-PPT two-copy interval is exactly \([2,3]\), the separable interval. Tracing receivers shows that no entangled point of this slice has an \(A\)-PPT extension at any \(k\ge2\). The ordinary extension intervals \cite{terhal,soga} concern a different condition. The asymmetric example above exhibits the distinction even with all cuts of its extension PPT.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
