@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Odd Loss Sectors in Weak Bosonic Dephasing},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\ket}[1]{|#1\rangle}
+\title{Odd Loss Sectors in Weak Bosonic Dephasing}
+\author{Edgar Uribe}
+\date{2 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine optimal weak-noise recovery for separated two-mode occupation codes under simultaneous photon loss and Gaussian dephasing. When loss probability and phase standard deviation vanish proportionally, the leading infidelity is a sum over odd total-loss sectors, including sectors the code corrects exactly under pure loss. Their coefficients are variances of square roots of conditioned polynomial norms. One recovery attains all fixed-input coefficients, and an equal mixture of two extremal words gives the worst case. We also give the coefficient when loss scales as phase variance.
+\end{abstract}
+
+\section{Model}
+Write \(\ket n=\ket{n,N-n}\) at fixed total photon number \(N\). Let \(k\ge2\) logical words use disjoint sets of \(r\ge2\) occupation levels, all globally separated by at least \(2r\). Their probabilities \(\mu_j\) have common moments through degree \(2r-2\). These conditions imply correction through \(2r-2\) losses by the error-product tests \cite{kl,cly,binomial}. Examples appear in \cite{twoterm,orbit}.
+
+Each mode loses photons independently with transmissivity \(1-p\), and the first mode has Gaussian random phase of standard deviation \(\epsilon\). Its coherence multiplier at number difference \(n-m\) is \(e^{-\epsilon^2(n-m)^2/2}\). The loss and phase channels commute since each loss pattern shifts the phase coordinate by a constant. We work at fixed \(N\) as \(\epsilon\downarrow0\). Loss-dephasing channel models and optimized recoveries precede this analysis \cite{leviant,ahmed,ouyang}. The preceding weak-dephasing result gives the sharp coefficient for matched even moments in the absence of loss \cite{dephase}. Here we derive the conditioned odd-moment coefficient and use it to resolve the mixed channel.
+
+\section{Recovery for odd moment agreement}
+For diagonal input probabilities \(\pi_j\), pure dephasing has the exact optimal infidelity
+\begin{equation}\label{eq:pairs}
+ \min_{U_j}\sum_{i<j}\pi_i\pi_j\|U_iV_i-U_jV_j\|^2 .
+\end{equation}
+Here \(V_j\) is the physical-environment vector obtained by the dilation \(\ket n\mapsto\ket n\otimes e^{i\epsilon nZ}\), \(Z\) standard Gaussian, and \(U_j\) are isometries into a common ancillary space \cite{dephase,beny}. Projection of a recovery dilation onto the correct logical labels gives contractions. Completing those contractions with private orthogonal defects preserves cross products and can only improve fidelity. Conversely, on each disjoint physical support, output the corresponding logical label times its chosen isometry. The induced logical channel multiplies entries by scalar overlaps, so its fidelity for any input depends only on the diagonal probabilities.
+
+\begin{lemma}\label{lem:odd}
+Let disjoint occupation laws agree in moments through degree \(2R-1\), \(R\ge1\). With \(P_R\) their common monic degree-\(R\) polynomial orthogonal to lower degrees, put \(h_j=\mathbb E_j[P_R(n)^2]\). Optimal Gaussian dephasing infidelity at \(\pi\) is
+\[
+ \operatorname{Var}_\pi(\sqrt{h_j})\,\epsilon^{2R}/R!
+     +O(\epsilon^{2R+1}).
+\]
+One recovery attains the coefficient for all \(\pi\), including if \(h_j=0\) for some words. Agreement through degree \(2R-2\) suffices for \(O(\epsilon^{2R})\) infidelity with a common recovery.
+\end{lemma}
+\begin{proof}
+The common moments are positive on squares of nonzero polynomials of degree at most \(R-1\), since a word with fewer than \(R\) points would force all others onto those points by testing its squared nodal polynomial. Use the common orthonormal polynomial rows \(a=0,\ldots,R-1\) in each physical support. Append the normalized \(P_R\) row when \(h_j>0\). If \(h_j=0\), that law lives on exactly the \(R\) roots and we pad with a zero row. Higher rows are successive orthogonal polynomials as available.
+
+The row of degree \(a\) has leading term \(\epsilon^a i^a Z^a\mathbb E_j[p_a(n)n^a]/a!\), by Taylor expansion in \(L^2\). Under odd matching, low rows \(a<R\) agree through Taylor order \(R\) since \(a+R\le2R-1\). Row \(R\) starts at \(\epsilon^R\sqrt{h_j}i^R Z^R/R!\), and higher rows are \(O(\epsilon^{R+1})\). In a common padded space use skew-Hermitian rotations from the low rows \(a\) into row \(R\) of order \(\epsilon^{R-a}\). Choose the entries to cancel the projection of the leading row-\(R\) term onto the environment polynomials below degree \(R\). This is possible because the low leading rows are nonzero multiples of \(Z^a\). Changes in low rows from transposed entries are \(O(\epsilon^{R+1})\). The generator is \(O(\epsilon)\), its first action on \(V_j\) is \(O(\epsilon^R)\), and the higher exponential terms are \(O(\epsilon^{R+1})\). The leading difference of two aligned words is then proportional in row \(R\) to \(\epsilon^R(\sqrt{h_i}-\sqrt{h_j})i^R/R!\) times the monic degree-\(R\) Hermite polynomial. That polynomial's squared norm is \(R!\). Equation~\eqref{eq:pairs} and the variance identity give the upper bound.
+
+For the lower bound each optimizing pair of positive input weights has distance \(O(\epsilon^R)\). The higher rows have this size. Restricting the low rows to environment polynomials below \(R\) implies that the two isometries agree to \(O(\epsilon)\) on the low columns: dividing row \(a\) by \(\epsilon^a\) yields an invertible triangular limit, hence least singular value \(\Omega(\epsilon^{R-1})\). Project the pair difference onto the environment orthogonal complement of degrees below \(R\). The common leading low-row terms now differ by \(O(\epsilon^{R+1})\). The leading high-row term is the Hermite polynomial times \(\epsilon^R i^R/R!\) and physical factor \(\sqrt{h_i}\,U_i e_R-\sqrt{h_j}\,U_j e_R\). Its physical norm is at least \(|\sqrt{h_i}-\sqrt{h_j}|\), by the reverse triangle inequality, including a zero row. Squaring and summing gives the matching coefficient. With even matching only, low rows agree through order \(R-1\) and higher rows are \(O(\epsilon^R)\); a common embedding alone proves the bound.
+\end{proof}
+
+\section{The joint weak-noise law}
+For total loss \(q\) and first-mode loss \(u\), put \(W_{qu}(n)=\binom n u\binom{N-n}{q-u}\) and \(T_{qu,j}=\mathbb E_j[W_{qu}(n)]\). Pattern ranges through order \(2r-1\) are mutually orthogonal. Distinct totals land in different number sectors, and distinct \(u\) cannot collide because the original gaps are at least \(2r\). A recovery can therefore read these patterns by projectors. The unresolved mass is \(O(p^{2r})\), uniformly by the binomial total-loss law.
+
+For each odd \(q\le 2r-1\), put \(R=(2r-1-q)/2\). When \(R\ge1\), the pattern norm \(T_{qu,j}=T_{qu}\) is common, and the normalized tilted laws \(\mu_j(n)W_{qu}(n)/T_{qu}\) agree through degree \(2R-1\). Let \(P_{qu}\) be their common monic degree-\(R\) orthogonal polynomial. When \(R=0\), set \(P_{qu}=1\), including for zero-mass words. Define
+\[
+ A_{qu,j}=\mathbb E_j[W_{qu}(n)P_{qu}(n)^2],\qquad
+ B_q(\pi)=\sum_{u=0}^q\frac{\operatorname{Var}_\pi(\sqrt{A_{qu,j}})}{R!},
+ \qquad
+ B_0(\pi)=\frac{\operatorname{Var}_\pi(c_j)}{r!},
+\]
+where \(c_j=\mathbb E_j[p_{r-1}(n)n^r]\) for the common normalized occupation polynomial before loss. A shift of conditioned occupations by \(u\) leaves dephasing and the monic residual norm unchanged.
+
+\begin{theorem}\label{thm:joint}
+For fixed diagonal input weights \(\pi\) positive on at least two words, let
+\[
+ \mathcal M_\pi(p,\epsilon)
+ =B_0(\pi)\epsilon^{2r}
+   +\sum_{\substack{1\le q\le 2r-1\\q\ {\rm odd}}}
+       B_q(\pi)\,p^q\epsilon^{2r-1-q}.
+\]
+Uniformly as \(p,\epsilon\downarrow0\), optimal entanglement infidelity is
+\[
+ 1-F_{\rm opt}(p,\epsilon;\pi)=
+ \mathcal M_\pi(p,\epsilon)+O\big((p+\epsilon)\mathcal M_\pi(p,\epsilon)\big).
+\]
+For the corresponding optimal worst-case fidelity over logical inputs, use equal weights on the words with the smallest and largest degree-\((2r-1)\) moments. The same recovery attains the leading expression for all input weights.
+\end{theorem}
+\begin{proof}
+For \(q<2r-1\), pattern probability is \((1-p)^{N-q}p^q T_{qu}\). At odd \(q\), Lemma~\ref{lem:odd} gives the coefficient \(\operatorname{Var}_\pi(\sqrt{A_{qu,j}/T_{qu}})/R!\) at order \(\epsilon^{2R}\) of conditional infidelity. For \(q=2r-1\), the zero-phase branch is a diagonal filter into orthogonal supports with norms \(\sqrt{T_{qu,j}}\), before the common factor. Reversing the pattern isometry attains branch fidelity \((\sum_j\pi_j\sqrt{T_{qu,j}})^2\) by the triangle bound on recovered amplitudes. Its branch probability minus that fidelity is the variance in \(B_q\). At nonzero phase both optimal and explicit-recovery terms differ by \(O(\epsilon)\), since each fixed environment vector \(e^{i\epsilon nZ}\) differs by \(O(\epsilon)\) from \(1\) in \(L^2\). Thus the odd sectors contribute the terms shown, up to relative order \(O(p+\epsilon)\), including the survival factors. The no-loss coefficient is the even-moment dephasing result of \cite{dephase}.
+
+For each positive even \(q\le2r-2\), the matched degree is \(2r-2-q\). The even part of Lemma~\ref{lem:odd} gives contribution \(O(p^q\epsilon^{2r-q})\), exactly \(p\) times the monomial of the preceding odd sector. The tail bound \(O(p^{2r})\) is \(p\) times the final odd monomial. The coefficients at every odd sector and at no loss are positive for at least two positive weights. Indeed the raw moments \(m_j=\mathbb E_j[n^{2r-1}]\) differ for all distinct words by interpolation on their \(2r\) nodes. Each \(A_{qu,j}\) is affine in \(m_j\) with nonzero slope \((-1)^{q-u}/[u!(q-u)!]\) from the monic polynomial. Variance of its square roots is therefore positive. Common pattern norms for \(q\le2r-2\) are positive because a degree-\(q\) nonzero polynomial cannot vanish on those \(2r\) distinct nodes. The no-loss \(c_j\) is affine with nonzero slope in \(m_j\) as well. This makes the stated relative remainder uniform.
+
+For the worst-case input, replacing mass on an interior \(m_j\) by a mixture of the extremes with the same mean keeps every \(\mathbb E_\pi[A_{qu,j}]\) fixed and decreases every \(\mathbb E_\pi[\sqrt{A_{qu,j}}]\) by concavity. It increases the odd-sector variances. It also increases the variance of the affine \(c_j\). All variances on the resulting two-point mixture maximize at equal weights on the two extremes. This diagonal input lower bounds the worst-case infidelity of any recovery. The common construction on the resolved sectors gives a matching leading upper bound uniform over all logical input states, since its fidelity there depends only on diagonal weights and the remaining loss mass is uniformly negligible.
+\end{proof}
+
+For \(p=\lambda\epsilon^\beta\), \(\lambda,\beta>0\), the odd exponents are \(2r-1+(\beta-1)q\). Comparing with \(2r\) gives
+\[
+\begin{array}{c|c|l}
+ \beta&\text{power of }\epsilon&\text{leading coefficient}\\ \hline
+ \beta<1 & (2r-1)\beta & \lambda^{2r-1}B_{2r-1}\\
+ \beta=1 & 2r-1 & \sum_{q\ {\rm odd}}\lambda^q B_q\\
+ 1<\beta<2 & 2r-2+\beta & \lambda B_1\\
+ \beta=2 & 2r & B_0+\lambda B_1\\
+ \beta>2 & 2r & B_0
+\end{array}
+\]
+The intermediate window is controlled by the channel conditioned on one lost photon, which is exactly correctable when the phase noise vanishes.
+
+For the balanced scaling \(\beta=2\), the spacing condition can be weakened to \(r+1\). Then patterns through total loss \(r\) remain resolvable. The discarded probability is \(O(p^{r+1})=O(\epsilon^{2r+2})\), and resolved sectors with \(q\ge2\) are already of that order or smaller. The leading coefficient therefore remains \(B_0+\lambda B_1\).
+
+\section{Worked code}
+Use the binomial qubit with \(N=12\), occupations \((0,8),(4,12)\), and probabilities \((1,3)/4,(3,1)/4\). The common mean is 6 and its variance is 12. For uniform logical input, which is also worst case to leading order, \(B_0=96\) by the even-moment formula. At total loss one the unnormalized degree-one squared residuals \(A_{1u,j}\) are \((96,0)\) and \((0,96)\) for the two patterns. Thus \(B_1=48\). In particular the proof covers the zero residual that occurs when a conditioned word collapses to one occupation. The four total-loss-three branches have masses
+\[
+ (58,42),\quad(36,84),\quad(84,36),\quad(42,58).
+\]
+Consequently \(B_3=110-2\sqrt{609}-12\sqrt{21}\). The two transition regimes are
+\[
+ \begin{split}
+ p=\lambda\epsilon:\quad
+ 1-F_{\rm opt}&=\left[48\lambda+(110-2\sqrt{609}-12\sqrt{21})\lambda^3\right]
+                  \epsilon^3+O(\epsilon^4),\\
+ p=\lambda\epsilon^2:\quad
+ 1-F_{\rm opt}&=(96+48\lambda)\epsilon^4+O(\epsilon^5).
+ \end{split}
+\]
+At pitch three the original nine-photon occupations \((0,6),(3,9)\) have a collision at total loss three, yet meet the relaxed balanced-scaling spacing. That coefficient becomes \(243/8+(81/4)\lambda\). The estimates are model predictions. The supplied tests compare the coefficients with high-precision upper and lower recovery bounds on the full channel, including a three-word code.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
