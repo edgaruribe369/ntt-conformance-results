@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Quadrature and Integer Supports for Four-Loss Codes},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Quadrature and Integer Supports for Four-Loss Codes}
+\author{Edgar Uribe}
+\date{2 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study fixed-total-photon two-mode codes with three Fock occupations per word that correct four losses. Common moments place the occupation triples in a cubic quadrature family. An integer resultant bounds logical dimension by a subpolynomial function of photon number, even with unspaced supports. Rational orbits of an order-three fractional linear map give dimension at least proportional to the square of the logarithmic photon budget. An exact qutrit illustrates the leading recovery infidelity under modeled attenuation.
+\end{abstract}
+
+\section{Model and common moments}
+In a two-mode space of total photon number \(N\), use \(\ket n=\ket{n,N-n}\), \(0\le n\le N\). Let \(a,b\) be the annihilation operators. The span of \(a^u b^v\) with \(u+v\le4\) is correctable if all error-product compressions are scalar \cite{kl}. Constant excitation, separated supports, and moment tests are established in bosonic loss coding \cite{cly,binomial,oc,convex,abc}. Aydin, Albert and Barg give a three-term, 21-photon qubit correcting four losses by phase cancellation \cite[Example 2]{convex}. Prior work treats two-term support arithmetic and overlap \cite{twoterm,phase}. We study arithmetic constraints and constructions using three-node quadrature.
+
+Assume an orthonormal basis with at most three occupations per word. First-mode losses give scalar compressions of \((n)_q\), \(0\le q\le4\), hence of every polynomial of degree at most four. Occupation probabilities agree in moments \(m_j=\mathbb E[n^j]\), \(0\le j\le4\). On the shared occupations of two words, interpolate a polynomial of degree at most two selecting any one shared point. Zero off-diagonal compression would force the product of its two nonzero amplitudes to vanish. Thus supports are disjoint. In dimension at least two, a word with at most two nodes would force all others onto those nodes by testing the square of its node polynomial. Every word then has exactly three nodes. The common functional \(L\) given by \(L(n^j)=m_j\) is strictly positive on squares of nonzero polynomials of degree at most two.
+
+If occupied levels are at least five apart, equality of the four moments suffices. Differing total losses land in orthogonal number spaces. At equal total order first-mode shifts differ by at most four, so distinct patterns have orthogonal images. Identical patterns give the diagonal operator \((n)_u(N-n)_v\) of degree at most four, with zero off-diagonal logical entries by disjoint support. These are all error-product tests. Relative phases are free in this separated construction.
+
+\section{The quadrature family and an integer bound}
+The following reduction is the degree-four instance of the classical characterization of positive quadrature by quasi-orthogonal polynomials \cite{xu}. We give the argument to specify which conditions enter the arithmetic bound.
+
+\begin{theorem}\label{thm:pencil}
+Let \(P\) be the monic cubic of one support and \(Q_2\) the monic quadratic with \(L(Q_2)=L(xQ_2)=0\). All three-point laws with moments \(L\) have nodal polynomial
+\[
+ P_\lambda=P-\lambda Q_2\qquad(\lambda\in\mathbb R).
+\]
+Conversely every \(P_\lambda\) has three distinct real roots, one in each interval cut out by the roots of \(Q_2\). Its weights are uniquely given by \(w_i=L(\ell_i)>0\), where \(\ell_i\) are its three Lagrange polynomials. Distinct parameters have disjoint supports.
+\end{theorem}
+\begin{proof}
+The moment matrix on \(1,x\) is positive definite, so \(Q_2\) exists uniquely. Each three-node rule polynomial \(Z\) satisfies \(L(Z)=L(xZ)=0\). The difference \(P-Z\) is a quadratic or a lower-degree polynomial orthogonal to \(1,x\), and must be a scalar multiple of \(Q_2\).
+
+If \(x_i\) are the three reference roots of \(P\), the corresponding \(w_i Q_2(x_i)\) are proportional to \(1/P'(x_i)\), where the prime denotes differentiation. Indeed both vectors annihilate the rows \(1,x_i\) and are nonzero. On testing \(x_i^2\), the derivative vector yields one by Lagrange interpolation, whereas the former yields \(L(x^2Q_2)=L(Q_2^2)>0\). Thus \(Q_2(x_i)\) has signs \(+,-,+\) in increasing order. Its roots strictly interlace those of \(P\). The signs of \(P_\lambda\) on the two roots of \(Q_2\) are those of \(P\), positive then negative, independent of \(\lambda\). Signs at infinity show one root in each of the three open intervals. These exhaust the cubic roots and also prove no common root with \(Q_2\). Two different parameters cannot share a root.
+
+For each \(\lambda\), a quadrature functional defined by \(w_i=L(\ell_i)\) evaluates every polynomial of degree at most two exactly. Division of any degree-at-most-four polynomial by \(P_\lambda\) leaves such a remainder, and the quotient has degree at most one. Both functionals annihilate the divided term. Therefore the rule is exact through degree four. In particular \(w_i=L(\ell_i^2)>0\) and their sum is one. Interpolation gives uniqueness.
+\end{proof}
+
+\begin{theorem}\label{thm:bound}
+Let \(D_3(N)\) be the largest dimension of a two-mode, fixed-\(N\), four-loss-correcting code admitting an orthonormal basis of words with at most three occupations. Then
+\[
+ \log D_3(N)\le(10\log 2+o(1))\,\frac{\log N}{\log\log N}.
+\]
+More precisely, for \(D\ge2\) words with common moments choose the integer reference cubic \(P\) and let \(Q=dQ_2\) be primitive integral with \(d>0\). Then \(D\le2\tau(|d\,\operatorname{Res}(P,Q)|)\) and \(0<|d\,\operatorname{Res}(P,Q)|\le3N^{10}\), where \(\tau\) counts positive divisors.
+\end{theorem}
+\begin{proof}
+Two different supports give integer monic cubics \(P,F\). Their difference is a nonzero multiple of \(Q_2\), with leading coefficient an integer of magnitude at most \(3N\) by the root-sum formula. Dividing this difference by the greatest common divisor of its coefficients and choosing the sign gives \(Q\), so \(d\le3N\). At any code node \(n\), the parameter \(\lambda\) is an integer by the difference of the leading subcoefficients. Thus \(dP(n)=\lambda Q(n)\). The resultant \(R=\operatorname{Res}(P,Q)\) is nonzero by interlacing and equals \(\prod_{P(r)=0}Q(r)\). Each factor has absolute value at most \(N^3\), because \(Q\) is the primitive reduction of \(P-F\), and \(F(r)\) is the product of three differences of nodes in \([0,N]\). The integer resultant identity \(R=U P+V_1 Q\) for integral polynomials \(U,V_1\) now implies \(Q(n)\mid dR\). Each rule supplies one middle-interval root with \(Q(n)<0\). There are at most \(\tau(|dR|)\) strictly negative divisors and at most two nodes for each quadratic value. This gives the finite estimate. The maximal-order bound for the divisor count \cite{ramanujan} with \(|dR|\le3N^{10}\) yields the stated asymptotic upper bound. This argument counts admissible occupations even without spacing.
+\end{proof}
+
+\section{A growing separated family}
+Let \(T(x)=-1/(1+x)\) on the real projective line, of order three. For \(x>0\) the orbit \(x,T(x),T^2(x)\) contains one point in each of \((0,\infty),(-1,0),(-\infty,-1)\). Its nodal cubic is
+\[
+ F_s(X)=X^3-sX^2-(s+3)X-1,\qquad s=x+T(x)+T^2(x),
+\]
+the classical simplest-cubic form \cite{shanks}. These orbits give quadrature rules for the common moments
+\[
+ (m_0,m_1,m_2,m_3,m_4)=(1,-1/2,1/2,-1/2,1).
+\]
+For a direct verification, the corresponding \(L\) annihilates \(X(X+1)\), \(X^2(X+1)\), \(X^3-3X-1\), and \(X(X^3-3X-1)\). To verify positivity, the orbit of \(x=1\) represents \(L\) on \((-2,-1/2,1)\) with weights \((1,16,1)/18\); all are positive and the three nodes are distinct. In Theorem~\ref{thm:pencil} this gives \(Q_2=X(X+1)\). For \(x=a/b>0\) in lowest terms, the weights on \(x,T(x),T^2(x)\) are proportional to \(b^4,(a+b)^4,a^4\). Indeed for any orbit root \(r\), \(Q_2(r)F_s'(r)=(r^2+r+1)^2\) by substituting \(s=(r^3-3r-1)/(r^2+r)\). The quadrature weights are proportional to the reciprocals of these values by the annihilation of \(1,X\) by the weighted \(Q_2\) evaluations.
+
+Let \(Q\ge2\) be an integer and take every coprime \(a,b>0\) with \(a+b\le Q\). Put \(J_Q=\operatorname{lcm}(1,\ldots,Q)\). Every rational orbit node has denominator dividing \(J_Q\) and lies in \([-Q,Q]\). The affine map \(r\mapsto 5J_Q(r+Q)\) gives nonnegative integer occupations divisible by five, with maximum at most \(10QJ_Q\). Distinct orbits are disjoint since they each have exactly one positive representative. Thus all of these words form one exact code at any \(N\ge10QJ_Q\). Affine transport preserves the moment equalities.
+
+There are \(\sum_{j=2}^Q\varphi(j)=(3/\pi^2+o(1))Q^2\) coprime pairs. To see the constant, apply M\"obius inversion to all positive pairs \(a+b\le Q\). For each common divisor \(d\) the pair count is \(\lfloor Q/d\rfloor(\lfloor Q/d\rfloor-1)/2\), giving main term \((Q^2/2)\sum_{d\ge1}\mu(d)/d^2=3Q^2/\pi^2\) and error \(O(Q\log Q)\). Also \(\log J_Q=\sum_{p^j\le Q}\log p\sim Q\) by the prime number theorem \cite{pnt}, since the higher powers contribute \(o(Q)\). Thus \(Q=\lfloor(1-\epsilon)\log N\rfloor\) fits the photon budget for any fixed \(0<\epsilon<1\) and all sufficiently large \(N\). Letting \(\epsilon\downarrow0\) proves
+\[
+ \liminf_{N\to\infty}\frac{D_3(N)}{(\log N)^2}\ \ge\ \frac3{\pi^2}.
+\]
+The constant applies also to the separated subclass. The upper bound in Theorem~\ref{thm:bound} leaves a gap in the exact growth rate.
+
+\section{Finite qutrit examples}
+A compact common-lattice example has grid triples \((0,6,9),(4,7,10),(5,8,14)\), with weights
+\[
+ (1,105,56)/162,\qquad (7,40,7)/54,\qquad (56,105,1)/162 .
+\]
+Their grid moments are \((1,7,154/3,392,3108)\). Pitch five uses \(N=70\); pitch six uses \(N=84\). The accompanying exact grid enumeration shows that span \(14\) is minimal for a qutrit on a common lattice in this support class. Its finite certificate follows from the pencil: any two words on six ordered nodes interlace, and the signed difference of their laws lies in the one-dimensional nullspace of the evaluation rows of degrees zero through four. That nullspace has coefficients proportional to \(1/\prod_{y\ne x}(x-y)\), by interpolation. After shifting the smallest occupied node to zero, select its word and one other by enumerating the remaining five nodes and assigning the alternating triples. Their moments fix \(L\). The third word must lie in one integer fiber of the pencil through those two cubics. Checking the exact weights on all such fibers gives the certificate.
+
+Without requiring a common lattice, but retaining separation at least five, the minimum three-word span is \(68\). The attaining supports
+\[
+ (0,29,46),\quad(16,35,51),\quad(21,40,68)
+\]
+have shared moments \((1,952/27,107576/81,473144/9,175865816/81)\). To certify the lower bound, the second enumeration checks each width from \(40\) through \(67\). At least width \(40\) is needed for nine distinct occupations with gap five. After translation, the smallest and largest occupations are fixed at zero and the width. The three ordered roots of \(P_\lambda\) each strictly increase with \(\lambda\), since implicit differentiation gives \(Q_2(r)/P_\lambda'(r)>0\) in each lane. Thus the only possible partition assigns the first node of each of the three lanes to word one, the second to word two, and the third to word three. The exact enumeration tests collinearity of the three cubics' coefficient vectors by integer cross-products. No candidate passes below \(68\). At \(68\), positive Lagrange weights for the displayed triples verify the moment list and hence exact four-loss correction. These minima concern separated supports.
+
+\section{The first uncorrectable loss order}
+The fifth moments separate the rules of Theorem~\ref{thm:pencil} exactly. Indeed each rule vanishes on \(x^2P_\lambda(x)\). Expanding its monic cubic shows that the rule's fifth moment is an affine function of \(\lambda\) with slope \(L(x^2Q_2)=L(Q_2^2)>0\). A first-mode five-loss norm therefore distinguishes any two words, because the degree-five falling factorial is monic and lower moments agree. No code of dimension at least two in this three-term class can exactly correct five losses.
+
+For lattice pitch at least six, five-loss outputs with different first-mode loss count \(u\) are orthogonal by residue. Under independent pure loss of equal transmissivity \(\eta\), define \(T_{uj}=\mathbb E_j[\binom n u\binom{N-n}{5-u}]\) for \(u=0,\ldots,5\). For maximally mixed logical input on a code of dimension \(k\), optimal recovered entanglement fidelity has expansion
+\[
+ 1-F_{\rm opt}(\eta)=C_5(1-\eta)^5+O((1-\eta)^6),
+ \qquad C_5=\frac1{k^2}\sum_{u=0}^{5}\sum_{i<j}
+           (\sqrt{T_{ui}}-\sqrt{T_{uj}})^2>0 .
+\]
+To see optimality, for each correctable or five-loss pattern the restricted Kraus operator factors as an isometry (on its nonzero columns) times a diagonal matrix with nonnegative entries \(d_j\). For recovery Kraus operators \(R_s\) and pattern isometry \(V\), the vector \((\langle j|R_sV|j\rangle)_s\) has norm at most one. The triangle inequality on the entanglement fidelity trace sum bounds the branch contribution by \((\sum_j d_j)^2/k^2\). An inverse isometry attains it, simultaneously for all patterns through order five because their output ranges are orthogonal. Lower orders have equal \(d_j\) at each pattern. At order five, \(\sum_uT_{uj}=\binom N5\), so the difference between branch probability and recovered contribution is the displayed sum. Higher orders have total probability \(O((1-\eta)^6)\) at fixed \(N\) and can affect fidelity by at most that order. Strict positivity follows from the first-mode fifth-moment test.
+
+For the pitch-six qutrit at \(N=84\), the first three rows of \(T\) are
+\[
+ \begin{pmatrix}
+ 1349656&1343608&1337560\\
+ 5051760&5082000&5112240\\
+ 9070880&9010400&8949920
+ \end{pmatrix},
+\]
+and the last three are their column reflections in reverse row order. In this model \(C_5\simeq204.37592\), and conditional on exactly five losses the optimal infidelity is \(C_5/\binom{84}{5}\simeq6.62010\times10^{-6}\). All occupations, branch probabilities, and fidelities in these examples are generated from the model.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
