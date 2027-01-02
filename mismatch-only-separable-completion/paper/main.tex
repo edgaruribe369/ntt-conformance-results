@@ -1,0 +1,127 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\title{Separable Completion by Mismatch Populations}
+\author{Edgar Uribe}
+\hypersetup{pdftitle={Separable Completion by Mismatch Populations},pdfauthor={Edgar Uribe}}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We ask how much population must be added to unequal basis outcomes to make a shareable state separable while holding its unnormalized matched block fixed. For conjugate diagonal-unitary invariant states with an ordinary \(k\)-extension, the sharp worst-case added trace is \((d-1)/k\), even allowing asymmetric additions. For a full-support rank-one matched block with a PPT Bose extension, a cycle argument gives a mismatch-only completion with a \(k^{-2}\) coefficient. For PPT qutrits we compute the exact optimal correction by increasing the smallest populations of at most one directed cycle.
+\end{abstract}
+
+\section{Setting and prior work}
+In fixed bases of two \(d\)-level systems write
+\begin{equation}
+ \rho=\sum_{ij} C_{ij}\ket{ii}\langle jj|+
+             \sum_{i\ne j}D_{ij}\ket{ij}\langle ij|,\qquad
+ C\succeq0,\quad D_{ij}\ge0,\quad \tr\rho=1 .
+ \label{eq:state}
+\end{equation}
+This is the conjugate local diagonal-unitary invariant class, fixed by \(U\otimes\bar U\) for diagonal \(U\). Set \(A_i=C_{ii}+\sum_{j\ne i}D_{ij}\). A completion adds \(\Delta_{ij}\ge0\) only to mismatches \(i\ne j\) to produce a separable positive operator. Its cost is \(\sum_{i\ne j}\Delta_{ij}\). Dividing by the new trace gives a density operator; the matched block before this normalization is exactly \(C\).
+
+Doherty, Parrilo and Spedalieri developed symmetric-extension tests \cite{dps}. Johnston and MacLean identify separability in \eqref{eq:state} with pairwise complete positivity \cite{pcp}. Ranade's two-copy criterion and the general occupation test in \cite{ranade,occupation} are starting points for the ordinary completion below. Navascu\'es, Owari and Plenio give separable corrections by local depolarization, with scales \(1/k\) and \(1/k^2\) for Bose and PPT Bose extensions respectively \cite{nop}; Zeiss and Berta establish sharp generic rates \cite{zeiss}. Those depolarizing corrections add matched diagonal populations. We fix the entire unnormalized matched block and allow only the mismatch populations to change.
+
+\section{Sharp bound for ordinary shareability}
+An ordinary \(k\)-extension is a positive normalized operator on \(AB_1\cdots B_k\), invariant under receiver permutations, with marginal \(\rho\) on \(AB_1\). We take \(k\ge2\). The occupation criterion is
+\begin{equation}
+ X_n\succeq0,\qquad \sum_{|n|=k-1}X_n=C,\qquad
+ L_{ij}:=\sum_n\frac{n_j}{n_i+1}X_n(ii)\le D_{ij}\quad(i\ne j).
+ \label{eq:occ}
+\end{equation}
+Here \(n\) runs over nonnegative integer tuples. For necessity, fix a residual receiver string \(c\) and take the extension's principal block on \(\ket{i,i,c}\). Sum over strings of histogram \(n\) to get \(X_n\). Conditional on Alice's label \(i\) and receiver histogram \(n+e_i\), permutation invariance fixes the ratio of first labels \(j\) to \(i\) at \(n_j/(n_i+1)\). Strings without a match only add population. For sufficiency, embed \(X_n\) by sending its \(i\)-th basis vector to \(\sqrt{k/(n_i+1)}\ket{i}\ket{n+e_i}_{\rm sym}\), with a normalized receiver histogram vector. Tracing the residual registers gives the desired matched block and costs \(L_{ij}\); for distinct \(i,j\) residual histograms agree only if the two first labels are \(i,j\). Fill deficits with weighted projectors on \(\ket{i}\ket{j}^{\otimes k}\). This also gives an extension supported in the Bose subspace.
+
+\begin{theorem}\label{thm:ordinary}
+For \eqref{eq:state} with an ordinary \(k\)-extension, adding \(\Delta_{ij}=A_i/k\) for \(i\ne j\) gives a separable completion. The worst-case optimal added trace is exactly \((d-1)/k\), even allowing asymmetric additions.
+\end{theorem}
+\begin{proof}
+For each \(n\), decompose \(X_n=\sum_\alpha v_\alpha v_\alpha^\dagger\). Phase twirl the product projectors with amplitudes \(v_{\alpha,i}/\sqrt{n_i+1}\) on Alice and \(\sqrt{n_i+1}\) on Bob under \(U\otimes\bar U\). Their matched contribution is \(X_n\) and their mismatch cost on \(ij\) is \((n_j+1)X_n(ii)/(n_i+1)\). Summing gives mismatch costs \(L_{ij}+B_i\) with \(B_i=\sum_n X_n(ii)/(n_i+1)\). Since \(\sum_{j\ne i}L_{ij}=kB_i-C_{ii}\), \eqref{eq:occ} gives \(B_i\le A_i/k\). Fill \(D_{ij}+A_i/k-L_{ij}-B_i\) with basis product projectors. The sum is separable and has the required block and populations. This construction can also use the smaller entrywise additions \([L_{ij}+B_i-D_{ij}]_+\) when the occupation matrices are known.
+
+For sharpness put \(\sigma=1/[dk(k+d-1)]\). Use only occupations \((k-1)e_j\) with \(X_{(k-1)e_j}=\sigma v_jv_j^\mathsf T\), where \(v_j\) has entry \(k\) at \(j\) and 1 elsewhere. Put \(D_{ij}=\sigma(k-1)\). Then \(C_{ii}=\sigma(k^2+d-1)\) and \(C_{ij}=\sigma(2k+d-2)\) for \(i\ne j\). These satisfy \eqref{eq:occ}, have \(A_i=1/d\), and give \(C_{ij}-D_{ij}=1/(dk)\). A separable completion must be PPT, so each partial-transpose minor on \(ij,ji\) requires \((D_{ij}+\Delta_{ij})(D_{ji}+\Delta_{ji})\ge |C_{ij}|^2\). Arithmetic--geometric mean lower bounds the two additions by \(2/(dk)\) in total. Summing over pairs proves sharpness.
+\end{proof}
+
+At \(d=k=3\), the sharp example has \(C_{ii}=11/45,\ C_{ij}=7/45,\ D_{ij}=2/45\). Adding \(1/9\) to each of six mismatches makes the operator separable at total cost \(2/3\).
+
+\section{Rank one and cyclic witnesses}
+Suppose \(C=ss^\dagger\) with \(p_i=|s_i|^2>0\), and use local phases to set \(s_i=\sqrt{p_i}\). Write \(E_{ij}=D_{ij}/p_i\). A directed cycle below is simple and has at least two labels. The rank-one separability criterion \cite{rankone} says that every cycle product of \(E_{ij}\) must be at least one, and this suffices. To recall the proof, in a separable sum of pure products each nonzero matched component is proportional to \(s\) by rank one. Its contribution to \(E_{ij}\) is \(\lambda r_j/r_i\), with \(\lambda\) its matched weight and \(r_i>0\) the receiver amplitudes squared. The weights sum to one. Weighted arithmetic--geometric mean gives a product bound along a cycle since the ratios telescope. Other terms only add populations. For sufficiency all \(E_{ij}>0\) by the two-cycles. Edge weights \(\log E_{ij}\) have no negative directed cycle. Shortest path distances \(u_i\) from a fixed source satisfy \(u_j-u_i\le\log E_{ij}\), with finite minima obtained by deleting nonnegative cycles from walks. Then \(r_i=e^{u_i}\) gives a phase-twirled product with amplitudes \(s_i/\sqrt{r_i}\) and \(\sqrt{r_i}\) whose mismatch populations lie below \(D_{ij}\). Fill the deficits diagonally.
+
+On a cycle of length \(r\) in cyclic order, consider the generalized Choi witness \cite{tanahashi}
+\[
+ W=(r-1)\sum_i\ket{ii}\langle ii|+
+       \sum_{i\to j}\ket{ij}\langle ij|-\ket{\Omega}\langle\Omega|,
+       \qquad \ket{\Omega}=\sum_i\ket{ii}.
+\]
+With positive first-party squared amplitudes \(x_i\), weighted Cauchy--Schwarz proves product positivity if \(\sum_i1/(r-1+u_i)\le1\) with \(u_i=x_{\rm prev(i)}/x_i\). Put \(c=r-1\) and \(Q(t)=\prod_i(t+u_i)\). The inequality is \(Q(c)-Q'(c)\ge0\); the coefficient of \(e_j(u)\) in this difference is \((j-1)c^{r-j-1}\). The \(e_0\) term is fixed, the \(e_1\) term vanishes, and \(e_j\ge\binom rj\) by arithmetic--geometric mean since \(\prod_i u_i=1\). At all \(u_i=1\) there is equality. Zero amplitudes follow by continuity. Reciprocal diagonal filters on the two parties keep each \(\ket{ii}\) fixed and multiply the mismatch coefficients by ratios of squared filter magnitudes. These ratios realize any positive edge weights \(w_i\) with \(\prod_i w_i=1\) around the cycle, so the weighted witness remains block positive.
+
+\section{Completion from a PPT Bose extension}
+Write \(\eta=g/[2(d-1)-dg]\) with \(g=1-x_{\max}\), where \(x_{\max}\) is the largest zero of
+\[
+ P_{\lfloor k/2\rfloor+1}^{(d-2,\,k\bmod2)}.
+\]
+The theorem of Navascu\'es, Owari and Plenio \cite[Theorem 3]{nop} states that \(\rho+\eta\rho_A\otimes I\) is separable if \(\rho\) has a Bose \(k\)-extension PPT across the cut separating \(\lfloor k/2\rfloor\) receivers from the other systems. In particular a fully PPT Bose extension qualifies. The marginal \(\rho\) is itself PPT by tracing to Alice and one of the transposed receivers. For fixed \(d\), the Jacobi root bound gives \(\eta=O_d(k^{-2})\) \cite{nop}. We use this mixed-matched-block separable operator only as an intermediate certificate.
+
+\begin{theorem}\label{thm:ppt}
+Under the preceding extension assumption with full-support rank-one \(C\), put \(q_i=A_i/p_i\), \(\Gamma=(1-2/d)\sum_i q_i\). A separable completion is
+\begin{equation}
+ \Delta_{ij}=\eta A_i+\eta\Gamma\sqrt{p_i p_j}\quad(i\ne j).
+ \label{eq:repair}
+\end{equation}
+Its cost is
+\(\eta[(d-1)+\Gamma((\sum_i\sqrt{p_i})^2-\sum_i p_i)]\).
+For equal \(p_i\) the cost is \((d-1)^2\eta\).
+\end{theorem}
+\begin{proof}
+Restrict the separable operator \(\rho+\eta\rho_A\otimes I\) to the cycle labels and filter Alice by \(\operatorname{diag}(p_i^{-1/2})\). The matched block becomes \(J+\eta\operatorname{diag}(q_i)\), where \(J\) is the all-ones matrix, and mismatch populations become \(E_{ij}+\eta q_i\). The weighted witness from the previous section gives for every directed \(r\)-cycle
+\begin{equation}
+ \sum_{i\to j} w_i(E_{ij}+\eta q_i)
+ \ge r-\eta(r-2)\sum_{i\in\mathcal C}q_i,\qquad
+ w_i>0,\quad\prod_{i\in\mathcal C}w_i=1 .
+ \label{eq:weighted}
+\end{equation}
+The \(J\) part contributes \(-r\) since the witness diagonal on the matched subspace is \(r-2\) and the off-diagonal is \(-1\). Adding the second term of \eqref{eq:repair}, in \(E\) units, contributes \(\eta\Gamma\sum_{i\to j} w_i\sqrt{p_j/p_i}\). This sum of positive terms is at least \(\eta\Gamma r\) because their factors other than \(\eta\Gamma\) have product one. Also \(r\Gamma\ge(r-2)\sum_{i\in\mathcal C}q_i\). Hence every weighted sum is at least \(r\). Taking weights that equalize the corrected entries gives a cycle product of at least one. If an entry were zero, the infimum of the weighted sums with product-one weights would be zero instead. By the rank-one cycle criterion, the completed operator is separable. Summing additions gives the stated cost.
+\end{proof}
+
+The balancing factor in \eqref{eq:repair} is trace optimal within the reciprocal-ratio choice \(\eta\Gamma p_i r_j/r_i\) with arbitrary \(r_i>0\). Its total before the common factor is \((\sum_i p_i/r_i)(\sum_i r_i)-\sum_i p_i\), minimized by \(r_i\) proportional to \(\sqrt{p_i}\) by Cauchy--Schwarz. All choices in this family give the same AM--GM lower bound on each directed cycle. Theorem~\ref{thm:ppt} is a sufficient completion; it does not prescribe the state-specific optimum.
+
+\section{Optimal and certified costs for PPT qutrits}
+In dimension three the two-cycles of \(E\) already satisfy the product constraints when \(\rho\) is PPT. The products of the two three-cycle orientations multiply to the product of the three two-cycles, which is at least 1. Thus at most one directed triangle can fail.
+
+\begin{proposition}\label{prop:optimal}
+For a PPT qutrit state with full-support rank-one matched block, if neither triangle fails, the optimal cost is zero. Otherwise let \(D_i\) be its three raw populations on the failing triangle. Let \(\lambda\) solve
+\[
+ \prod_{i=0}^2\max(D_i,\lambda)=p_0p_1p_2 .
+\]
+The unique solution above \(\min_i D_i\) gives the minimum added trace \(\sum_i[\lambda-D_i]_+\), with additions only on that triangle.
+\end{proposition}
+\begin{proof}
+All other cycles already pass and remain valid under nonnegative additions. No change outside the failing triangle can help its product. All \(D_i>0\) by the PPT pair tests. The product in the equation is continuous and strictly increasing after the smallest \(D_i\), giving existence and uniqueness. Put \(s_i'=\max(D_i,\lambda)\). Any feasible \(x_i\ge D_i\) has product at least \(\prod_i s_i'\), so
+\[
+ 0\le\sum_i\log(x_i/s_i')\le
+ \sum_i (x_i-s_i')/s_i'\le \lambda^{-1}\sum_i(x_i-s_i').
+\]
+The middle bound uses \(\log t\le t-1\), and the last uses that only entries with \(s_i'=\lambda\) can decrease. The prescribed additions attain this minimum and give a separable completion.
+\end{proof}
+
+For a qutrit satisfying the extension assumption of Theorem~\ref{thm:ppt}, apply \eqref{eq:weighted} only to the failing triangle. Adding
+\[
+ \Delta_{ij}=\eta\left[A_i+\frac{q_0+q_1+q_2}{3}(p_0p_1p_2)^{1/3}\right]
+\]
+on its edges suffices: in \(E\) units the second contribution has geometric mean \(\eta(\sum_i q_i)/3\), so the same weighted AM--GM argument gives the product condition. When all \(p_i\) coincide, this adds trace \(2\eta\). For comparison, applying the ordinary completion only on that triangle gives \(1/k\) for any PPT input with an ordinary \(k\)-extension, since the two-cycles and reverse triangle already pass. At \(k=7,d=3\), \(P_4^{(1,1)}(13/17)<0<P_4^{(1,1)}(1)\). Thus \(g<4/17\) and \(2\eta<1/7\), so the targeted PPT guarantee improves on this targeted ordinary guarantee there. The Jacobi asymptotic gives the same improvement for all sufficiently large \(k\) at fixed dimension.
+
+\paragraph{Exact modeled repair.}
+Use the fully PPT two-extendible qutrit example in \cite{rankone}, in its unnormalized form \(C=J\), with
+\[
+ (D_{01},D_{12},D_{20})=(1/15,23/40,108/5),\quad
+ (D_{02},D_{10},D_{21})=(1/15,513/20,23/5).
+\]
+Its trace is \(6667/120\) and the forward product is \(207/250\). The solution of Proposition~\ref{prop:optimal} is \(\lambda=50/621<23/40\), so only \(D_{01}\) increases, by \(43/3105\). The normalized added trace is \(344/1380069\), about \(0.0002493\). The Jacobi bound provides a uniform sufficient cost conditional on extension level, while the exact answer uses the measured populations within the model. Basis counts and matched-coherence estimates specify the relevant parameters. The example and its extension are synthetic states.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
