@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Divisor Laws for Two-Term Bosonic Loss Codes},pdfauthor={Edgar Uribe}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Divisor Laws for Two-Term Bosonic Loss Codes}
+\author{Edgar Uribe}
+\date{2 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study fixed-total-photon two-mode codes with two Fock occupations per logical word. Two-loss correction on a spaced lattice reduces to matching means and variances, and allowable supports are indexed by divisors in one congruence class. At photon budget \(N\), the logarithm of the maximal dimension is asymptotic to \(2\log 2\,\log N/\log\log N\), even allowing arbitrary two-term supports. We also compute the optimal leading three-loss infidelity when the lattice separates the loss patterns.
+\end{abstract}
+
+\section{Model and classification}
+Let \(\mathcal H_N=\operatorname{span}\{\ket{n,N-n}:0\le n\le N\}\) for bosonic annihilation operators \(a,b\). Require correction of the span of \(a^u b^v\) with \(u+v\le2\). The Knill--Laflamme condition requires scalar error-product compressions on the code \cite{kl}. Fixed total number, separated error outputs, and moment matching are established in bosonic amplitude damping \cite{cly,binomial,oc,convex}. Recent algebraic codes use moment geometry across growing mode counts \cite{abc}, and finite-group constructions study other two-mode families \cite{manes}.
+
+Initially let occupied levels lie in \(n_*+g\{0,\ldots,M\}\), with integer \(g\ge3\), \(n_*\ge0\) and \(n_*+gM\le N\). Each logical word has two nonzero Fock coefficients, on levels disjoint from all other words. Write \(x=(n-n_*)/g\).
+\begin{theorem}\label{thm:classification}
+Two-loss correction holds precisely when the distributions of \(x\) agree in mean \(\mu\) and variance \(V\). For at least two words, write \(\mu=A/B\) in lowest terms with \(B>0\). Then \(K=B^2V\) is a positive integer. The possible pairs \(0\le l<\mu<h\le M\) correspond to positive divisors \(d\mid K\) satisfying
+\[
+ d\equiv A\pmod B,\qquad d\le A,\qquad K/d\le BM-A,
+ \qquad d=A-Bl,\quad K/d=Bh-A .
+\]
+Distinct retained divisors give disjoint pairs. The probabilities at \(l,h\) are \((h-\mu)/(h-l)\) and \((\mu-l)/(h-l)\).
+\end{theorem}
+\begin{proof}
+Different total loss orders give orthogonal outputs by total photon number. At fixed order \(q\le2\), distinct first-mode losses yield distinct residues modulo \(g\). The remaining error-product entries are falling factorials \((n)_u(N-n)_{q-u}\), with vanishing off-diagonal logical entries by disjoint support. These tests have degree at most two, and first-mode tests at \(u=q=1,2\) force matching mean and variance. An affine coordinate change preserves the condition.
+
+The weights follow from the mean and give \(V=(\mu-l)(h-\mu)\). Two different pairs with these moments satisfy \(\mu(l+h)-lh=\mu(l'+h')-l'h'\). Their sums differ, since equal sums and products give the same pair. Thus \(\mu=A/B\) with \(B\le2M\), and \(K=(A-Bl)(Bh-A)\) satisfies \(K\equiv-A^2\pmod B\), hence \(\gcd(K,B)=1\). A selected divisor has \(K/d\equiv-A\pmod B\); for \(B=1\) the congruences are automatic. The two divisor bounds give the interval bounds on the levels. As \(d\) increases both endpoints strictly decrease and lie on opposite sides of \(\mu\), giving disjointness.
+\end{proof}
+
+\section{Sharp dimension growth}
+Let \(D_N\) be the maximum dimension of a two-loss-correcting code in \(\mathcal H_N\) admitting an orthonormal basis of words with at most two occupied levels each. Let \(D_{\rm grid}(M)\) be the maximum dimension on a lattice of span \(M\) and fixed pitch at least three.
+\begin{theorem}\label{thm:asymptotic}
+With natural logarithms,
+\[
+ \log D_N=(2\log 2+o(1))\frac{\log N}{\log\log N},
+ \qquad
+ \log D_{\rm grid}(M)=(2\log 2+o(1))\frac{\log M}{\log\log M}.
+\]
+\end{theorem}
+\begin{proof}
+For a code of dimension at least two, scalar compression of \(n\) and \(n^2\) forces matching first and second moments even without the lattice. A one-term word would force zero variance, precluding a second orthogonal word. Sharing exactly one occupied level violates orthogonality. Sharing two levels would make the two words span their coordinate plane, on which the compressed number operator has distinct eigenvalues. Thus the supports are disjoint. The number-theoretic part of Theorem~\ref{thm:classification} applies with integer coordinate \(n\in[0,N]\). It suffices to bound the number of retained divisors uniformly for a range \([0,M]\).
+
+Set \(L=\log M\) and fix \(0<\delta<1\). We have \(B\le2M\), \(K\le B^2M^2\), and every retained divisor at most \(BM\). Partition these divisors into groups by the exponent choices of those full prime powers of \(K\) with logarithmic weight larger than \(\delta L\), and by intervals of width \(\delta L\) for their logarithms. There are at most \(O_\delta(1)\) large prime powers and log intervals, and the former each have \(O(L)\) exponent choices. Thus the number of groups is \(\exp(O_\delta(\log L))\).
+
+In a group discard a collection of the remaining prime-power coordinates of total weight \(W\) as follows. If \(2\log B-2\delta L\le0\), discard none. Otherwise add coordinates until their total reaches within \(\delta L\) below \(2\log B-2\delta L\), or until all are exhausted. This can be done because each remaining weight is at most \(\delta L\). When two divisors in the group agree on retained coordinates, their quotients by their greatest common divisor are congruent modulo \(B\), since both divisors are congruent to \(A\) and coprime to \(B\). The product of these two quotients has log at most \(W\), and their log ratio has absolute value at most \(\delta L\). In the nontrivial deletion case the larger quotient is therefore at most \(\exp((W+\delta L)/2)<B\), so the quotients are equal. If nothing was discarded, agreement already identifies the divisor. The retained coordinates give an injection from each group.
+
+The integer formed from the full prime powers of the retained small coordinates has log at most \((2+3\delta)L\). Indeed if all were discarded it is one. If the threshold was positive and not exhausted, subtract \(W\ge2\log B-3\delta L\) from \(\log K\le2\log B+2L\). If the threshold was nonpositive the original bound on \(\log K\) is at most \((2+2\delta)L\). The classical maximal-order divisor bound \cite{ramanujan} now bounds the log of each group's size by
+\[
+ ((2+3\delta)\log 2+o(1))\,L/\log L .
+\]
+For this upper estimate one may split prime powers of an integer of log size \(O(L)\) at prime base \(L/(\log L)^3\). Small bases contribute \(O(L/(\log L)^2)\) to the log divisor count, since each exponent supplies \(O(\log L)\). For larger bases use \(e+1\le2^e\) and \(\sum e\le\log K_{\rm ret}/(\log L-3\log\log L)\), where \(K_{\rm ret}\) is the retained integer. Adding the log number of groups and letting \(\delta\downarrow0\) proves the uniform upper bound. The use of congruence and prime powers here is a cardinality estimate on the allowable supports.
+
+For the lower bound fix \(0<\delta<1\), put \(y=2(1-\delta)\log M\), and take \(K=\prod_{p\le y}p\) with mean \(\mu=\lfloor M/2\rfloor\). Under the uniform measure on divisors, \(\log d\) is a sum of independent Bernoulli selections of \(\log p\), with mean \(\frac12\log K\) and variance \(O(y\log y)\). The prime number theorem \cite{pnt} gives \(\log K\sim y\) and \(\pi(y)\sim y/\log y\). By Chebyshev's inequality, all but an \(o(1)\) fraction of divisors have both \(\log d\) and \(\log(K/d)\) at most \(\frac12\log K+y^{3/4}\). This lies below \(\log\lfloor M/2\rfloor\) for sufficiently large \(M\). They therefore give distinct admissible pairs, of number \((1-o(1))2^{\pi(y)}\). Let \(\delta\downarrow0\). Taking the pitch-three lattice with \(M=\lfloor N/3\rfloor\) proves the same lower bound at fixed total photon number \(N\).
+\end{proof}
+
+\section{Small codes}
+At \(M=3\) the pairs \((0,2),(1,3)\) recover the nine-photon qubit of Chuang, Leung and Yamamoto on the pitch-three lattice \cite[Example 7]{cly}. Aydin, Albert and Barg give a seven-photon example by cancellation between overlapping loss outputs \cite[Example 1]{convex}. The next minimum below imposes separation of every pair of occupied levels.
+
+\begin{proposition}\label{prop:qutrit}
+For three logical words with all occupied physical levels separated by at least \(g\ge3\), the minimal photon number is \(8g\). The attaining supports, in units of \(g\), are \((0,5),(2,6),(3,8)\), with respective lower-level weights \(1/5,1/2,4/5\).
+\end{proposition}
+\begin{proof}
+The product expression for \(V\) orders the lower levels and upper levels increasingly in the same pair order. Write the two lower-side consecutive gaps \(A_1,A_2\) and two upper-side gaps \(B_1,B_2\), each at least \(g\), with sum \(S\). Write \(u=\mu-l_3\) and \(v=h_1-\mu\). Equal products give \(A_1 v=B_1(u+A_2)\) and \(A_2(v+B_1)=B_2 u\). Solving gives the central gap \(u+v=A_2B_1 S/(A_1 B_2-A_2B_1)\), with positive denominator. Since \(A_2B_1\ge g^2\) and \(A_1 B_2\le(S-2g)^2/4\), the central gap is at least \(4g^2/(S-4g)\). The full width \(S+u+v\) is therefore at least \(8g\) by the arithmetic--geometric mean, with equality at \(S=6g\), \(A_1=B_2=2g,\ A_2=B_1=g\). The displayed pairs have grid mean \(4\) and variance \(4\); their pitch ensures exact correction by Theorem~\ref{thm:classification}.
+\end{proof}
+
+A rational-mean example outside one common pitch-three lattice uses \(N=35\), \(\mu=35/2\), \(V=315/4\) in physical occupations. The retained divisors of \(315\) are \(9,15,21,35\), giving ordered pairs \((0,22),(7,25),(10,28),(13,35)\). All occupied levels are at least three apart, so shifting them by two or fewer photons gives the same pattern orthogonality as the lattice. This is a ququart. An exact finite search in the accompanying code checks the minimum within the separated four-word class: enumerate the eight sorted occupations at each \(N\le35\), pair the lower and upper lists in their unique increasing order, and use the first two pairs to determine \(\mu\), then test all four products.
+
+\section{Fidelity under bosonic attenuation}
+Take independent pure-loss channels of common transmissivity \(\eta\) on the modes. For total loss \(q\) and first-mode loss \(u\), the squared norm of the corresponding Kraus output of logical word \(j\) is
+\[
+ \eta^{N-q}(1-\eta)^q T_{uj}^{(q)},\qquad
+ T_{uj}^{(q)}=\mathbb E_j\!\left[\binom n u\binom{N-n}{q-u}\right].
+\]
+Let \(F_{\rm opt}\) be entanglement fidelity for a maximally mixed logical input, optimized over recovery channels into the logical space. Write \(k\) for logical dimension.
+\begin{theorem}\label{thm:fidelity}
+For a pitch \(g\ge4\) code of Theorem~\ref{thm:classification}, holding \(N\) fixed as \(\eta\uparrow1\),
+\[
+ 1-F_{\rm opt}(\eta)=C(1-\eta)^3+O((1-\eta)^4),\qquad
+ C=\frac{1}{k^2}\sum_{u=0}^3\sum_{j<\ell}
+   \big(\sqrt{T_{uj}^{(3)}}-\sqrt{T_{u\ell}^{(3)}}\big)^2 .
+\]
+For \(k>1\), \(C>0\).
+\end{theorem}
+\begin{proof}
+Within one pattern the different logical outputs are orthogonal because equal shifts preserve disjoint supports. Thus that branch has the form \(VA\), with \(A\) diagonal nonnegative and \(V\) a partial isometry (arbitrarily extended on zero entries if needed). For any recovery Kraus family \(R_s\), the branch contributes \(k^{-2}\sum_s|\tr(R_s VA)|^2\) to fidelity. The vectors of diagonal entries \((\langle j|R_sV|j\rangle)_s\) each have norm at most one on the nonzero branch support. The triangle inequality bounds the contribution by \(k^{-2}(\sum_j A_{jj})^2\). An inverse isometry of the branch achieves this bound if the recovery can distinguish its range. For \(q\le3\), the pattern ranges are mutually orthogonal by total photon number and first-mode output residues. Hence a single recovery can simultaneously attain the branch bounds there. The total probability of higher orders is \(O((1-\eta)^4)\) by the fixed \(N\) binomial law, which also bounds any higher-order contribution to entanglement fidelity by the trace of that branch on a maximally mixed input.
+
+At \(q\le2\) the corresponding \(T_{uj}^{(q)}\) are independent of \(j\). The binomial identity \(\sum_u T_{uj}^{(q)}=\binom N q\) gives total probability, and subtracting the sum of the branch fidelity bounds at \(q=3\) gives the displayed coefficient. For a two-point law with mean \(\nu=\mathbb E n\), variance \(\sigma^2\), and physical endpoints \(a_j,b_j\), the third central moment is \(\sigma^2(a_j+b_j-2\nu)\). These sums differ for distinct pairs. Thus \(T_{3j}^{(3)}\) differs between words, and \(C>0\). This also proves that exact correction of three losses is impossible in any dimension greater than one within the two-term architecture, since the diagonal first-mode third falling-factorial test already fails.
+\end{proof}
+
+For the qutrit of Proposition~\ref{prop:qutrit} at pitch four, use \(N=32\), supports \((0,20),(8,24),(12,32)\) in first-mode photons. In increasing \(u\) the exact rows of \(T^{(3)}\) are
+\[
+ \begin{pmatrix}
+ 1168&1040&912\\1056&1440&1824\\1824&1440&1056\\912&1040&1168
+ \end{pmatrix}.
+\]
+They give \(C\simeq40.08865706\). The optimal conditional infidelity at exactly three losses is \(C/\binom{32}{3}\simeq0.00808239\). These are modeled quantities from the pure-loss Kraus law.
+
+For unequal transmissivities \(\eta_A\ne\eta_B\) in \((0,1]\), even the heralded no-loss branch has unequal logical output norms. Its squared norms are \(\eta_B^N\mathbb E_j[e^{\epsilon n}]\), with \(\epsilon=\log(\eta_A/\eta_B)\). For two distinct words the difference of their laws on four distinct nodes annihilates polynomials of degree at most two, so the difference functional is a nonzero multiple of the third divided difference. Applied to \(e^{\epsilon n}\) this cannot vanish, by the divided-difference mean-value theorem. The branch optimum used in the proof also gives the conditional fidelity \((\sum_j\sqrt{w_j})^2/(k\sum_j w_j)\), where \(w_j=\mathbb E_j[e^{\epsilon n}]\). Since the first two moments agree, the first differing term of \(\sqrt{w_j}\) is \(\epsilon^3 \mathbb E_j[n^3]/12\) up to a common term. Thus the conditional infidelity is \(\epsilon^6\operatorname{Var}_j(\mathbb E_j[n^3])/144+O(\epsilon^7)\), with the variance over uniformly weighted logical labels. No hardware data enter these predictions.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
