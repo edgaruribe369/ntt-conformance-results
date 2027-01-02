@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\SEP}{\mathrm{SEP}}
+\newcommand{\PPT}{\mathrm{PPT}}
+\title{Separable Weight and Tensor Products of Rank-One Matched States}
+\author{Edgar Uribe}
+\hypersetup{pdftitle={Separable Weight and Tensor Products of Rank-One Matched States},pdfauthor={Edgar Uribe}}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute the best separable approximation and the largest positive-partial-transpose substate for bipartite states with a full-support rank-one matched block and diagonal mismatch populations. The separable fraction is determined by a minimum geometric mean over directed population cycles, and the residual is pure. Both free fractions multiply on untwirled tensor products, even when the product leaves the single-state symmetry class. A circulation condition characterizes when a bounded witness attains the exact entanglement weight, and an explicit witness bound accommodates imperfect matched-block purity.
+\end{abstract}
+
+\section{State class and weights}
+In local bases of size \(d\ge2\), take a normalized state
+\begin{equation}
+ \rho=C_{\rm mat}+\sum_{i\ne j}D_{ij}\ket{ij}\langle ij|,\qquad
+ C_{\rm mat}=\ket{s_{\rm mat}}\langle s_{\rm mat}|,\quad
+ \ket{s_{\rm mat}}=\sum_i s_i\ket{ii},\quad p_i=|s_i|^2>0 .
+ \label{eq:state}
+\end{equation}
+Use local phases to take \(s_i=\sqrt{p_i}\). Write \(m=\sum_i p_i\), so \(\sum D_{ij}=1-m\). The state is fixed by \(U\otimes\bar U\) for diagonal \(U\). Define
+\[
+ w_{\mathcal K}(\rho)=\max\{\tr S:0\preceq S\preceq\rho,\ S\in\mathcal K\},
+ \qquad \mathcal K\in\{\SEP,\PPT\},
+\]
+where the cones are separable and positive-partial-transpose positive operators. The entanglement weight is \(E_{\rm W}=1-w_{\SEP}\). Lewenstein and Sanpera introduced the best separable approximation \cite{ls}; Karnas and Lewenstein prove its uniqueness generally and separately consider an optimization with PPT residual \cite{kl}. Here \(w_{\PPT}\) maximizes the PPT substate with an arbitrary positive residual. The normalized witness formulation is due to Brand\~ao \cite{brandao}. Johnston and MacLean give a general separability framework for the diagonal-unitary invariant class \cite{pcp}. The rank-one cycle test is recalled below \cite{cycles,completion}. We compute the two optima, their tensor laws and the finite witness attainment condition.
+
+\section{Single-state formulas}
+Set \(E_{ij}=D_{ij}/p_i\) for \(i\ne j\) and \(E_{ii}=1\). Let
+\[
+ t_{\SEP}=\min\left(1,\min_{\mathcal C}
+         \left(\prod_{(i,j)\in\mathcal C} E_{ij}\right)^{1/|\mathcal C|}\right),
+ \qquad
+ t_{\PPT}=\min\left(1,\min_{i<j}\sqrt{E_{ij}E_{ji}}\right),
+\]
+where \(\mathcal C\) ranges over simple directed cycles of length at least two.
+\begin{theorem}\label{thm:single}
+For either cone,
+\[
+ S_{\mathcal K}^*=t_{\mathcal K} C_{\rm mat}
+                +\sum_{i\ne j}D_{ij}\ket{ij}\langle ij|,\qquad
+ w_{\mathcal K}(\rho)=1-m+mt_{\mathcal K}.
+\]
+The optimal substate is unique and the residual equals \((1-t_{\mathcal K})C_{\rm mat}\).
+\end{theorem}
+\begin{proof}
+Conjugate-diagonal twirling of any feasible \(S\) preserves the cone, trace and order below \(\rho\). Its matched block equals \(t C_{\rm mat}\) for \(t\in[0,1]\) since it is positive and dominated by rank one. Its mismatch populations can all be increased to \(D_{ij}\) by adding basis product projectors. Thus it suffices to maximize \(t\) with these populations.
+
+For \(t>0\), every product term in a separable substate has matched vector proportional to \(\sqrt t\,s\) or zero, by rank one. A nonzero matched contribution of weight \(\lambda\) gives mismatch \(t\lambda p_i r_j/r_i\), with \(r_i>0\) receiver amplitudes squared up to scale. The weights of nonzero matched terms sum to one. Weighted arithmetic--geometric mean gives \(\prod E_{ij}\ge t^{|\mathcal C|}\) on every cycle, since the geometric ratios telescope. Terms with zero matched contribution can only add mismatch populations. Conversely those inequalities imply \(E_{ij}>0\). Edge weights \(\log(E_{ij}/t)\) have no negative cycles, so shortest path potentials \(u_i\) satisfy \(u_j-u_i\le\log(E_{ij}/t)\). The phase average of the product with amplitudes \(\sqrt t\,s_i/\sqrt{r_i}\) and \(\sqrt{r_i}\), with \(r_i=e^{u_i}\), realizes the matched block and mismatch populations \(t p_i r_j/r_i\le D_{ij}\). Fill the deficits diagonally. At \(t=0\) the mismatches alone are separable. For PPT the block on \(ij,ji\) under partial transpose requires exactly \(D_{ij}D_{ji}\ge t^2p_i p_j\).
+
+For uniqueness, any optimizer must saturate the mismatch diagonals. Otherwise its twirl could be increased strictly by adding one basis projector. The positive residual has zero mismatch diagonals and therefore zero corresponding rows and columns. Its remaining block is dominated by rank one and must equal \((1-t_{\mathcal K})C_{\rm mat}\).
+\end{proof}
+
+\section{Tensor products and composite diagonal twirling}
+\begin{theorem}\label{thm:tensor}
+For any finite list of states of the form \eqref{eq:state}, both free fractions multiply on the ordinary tensor product with the parties grouped:
+\[
+ w_{\mathcal K}\left(\bigotimes_{\nu=1}^L\rho_\nu\right)
+       =\prod_{\nu=1}^L w_{\mathcal K}(\rho_\nu).
+\]
+After a conjugate-diagonal twirl on complete composite labels, the free fraction is \(1-\prod_\nu m_\nu+\prod_\nu(m_\nu t_{\mathcal K,\nu})\).
+\end{theorem}
+\begin{proof}
+The composite twirl has a matched rank-one block of mass \(\prod_\nu m_\nu\). On composite labels \(I,J\) its normalized population ratio is \(\prod_\nu E^{(\nu)}_{I_\nu J_\nu}\). A composite cycle projects to a closed walk in each factor graph. Decomposing these walks into simple cycles and loops of weight 1 bounds their products below by the corresponding powers of \(t_{\SEP,\nu}\). Conversely synchronize a minimizing cycle in every factor with \(t_{\SEP,\nu}<1\), fixing a label in the other factors. The joint path closes after the least common multiple of active lengths, with no earlier repeated tuple. Its geometric mean is \(\prod_\nu t_{\SEP,\nu}\), including zero. If all factors equal 1 the upper bound is already the cap 1. For PPT each composite pair mean is the product of factor pair means or 1 for coincident factor labels. Choose minimizing pairs in the active factors and fix the others. Theorem~\ref{thm:single} gives the twirled formula.
+
+For the ordinary product, tensoring the optimal substates is feasible. For the converse, partition the diagonal trace of a feasible substate by the set \(S\) of coordinates with unequal labels. For each fixed assignment of unequal pairs on \(S\), compress by locally projecting onto those labels. This compression is in \(\mathcal K\) and dominated by the tensor product on remaining coordinates times \(\prod_{\nu\in S}D^{(\nu)}_{i_\nu j_\nu}\). The trace term for this assignment is the all-matched trace of the compression on remaining coordinates. Composite-diagonal twirling there preserves this trace and the cone and gives the upper bound, by the first part and Theorem~\ref{thm:single},
+\[
+ \left(\prod_{\nu\in S}D^{(\nu)}_{i_\nu j_\nu}\right)
+ \left(\prod_{\nu\notin S} m_\nu t_{\mathcal K,\nu}\right).
+\]
+For no remaining coordinates, use scalar order. Sum assignments and subsets using \(\sum_{i\ne j}D^{(\nu)}_{ij}=1-m_\nu\). The resulting bound is \(\prod_\nu(1-m_\nu+m_\nu t_{\mathcal K,\nu})\).
+\end{proof}
+
+\paragraph{Exact qubit example.}
+Take the matched block \((4/13)J\), \(J\) the \(2\times2\) all-ones matrix, and mismatches \(D_{01}=1/13,\ D_{10}=4/13\). Then \(m=8/13,\ t_{\SEP}=t_{\PPT}=1/2\), and both fractions are \(9/13\). On the ordinary square they are \(81/169\); on the composite-twirled square they are \(121/169\). A direct PPT certificate for the ordinary square uses \(Y=I+Q^{T_B}\) with \(Q=\tfrac12\ket v\langle v|\) and \(v=-2\ket{01}+\ket{10}\). Here \(Y\succeq0,\ Y^{T_B}\succeq I,\ \tr(Y\rho)=9/13\). Thus \(Y\otimes Y\) has the same inequalities on the grouped cut and upper bounds every PPT substate trace by \(81/169\). The product optimum attains it.
+
+\section{Bounded witnesses and attainment}
+A Hermitian witness \(W\) is block positive if it is nonnegative on product vectors. If \(W\succeq-I\), then \(E_{\rm W}(\rho)\ge-\tr(W\rho)\), by testing any separable substate and bounding the positive residual. This is the standard witnessed BSA bound \cite{brandao}. We determine when it is exact here.
+
+On a cycle of length \(r\), the cyclic Choi witness \cite{tanahashi,completion} has matched block \((r-1)I-J\), and unit populations on its directed edges. Its block positivity follows from weighted Cauchy--Schwarz on a product vector with squared Alice amplitudes \(x_i>0\): it suffices that \(\sum_i 1/(r-1+u_i)\le1\) for \(u_i=x_{\rm prev(i)}/x_i\). Indeed for \(Q(z)=\prod_i(z+u_i)\) and \(c=r-1\), \(Q(c)-Q'(c)\) has coefficient \((j-1)c^{r-j-1}\) on the elementary symmetric \(e_j(u)\). The \(j=0\) term is fixed, \(j=1\) vanishes and \(e_j\ge\binom rj\) by \(\prod_i u_i=1\). Their bound gives equality at all \(u_i=1\); zero amplitudes follow by continuity. Apply reciprocal local diagonal filters to give the edge weights \(w_i>0\), \(\prod_i w_i=1\), then filter Alice on the cycle by \(1/\sqrt{p_i}\). Denote the resulting witness by \(W_{\mathcal C}\). Its matched block is
+\[
+ M_{\mathcal C}=(r-1)\operatorname{diag}_{\mathcal C}(1/p_i)
+                   -\ket{\omega}\langle\omega|,\qquad
+ \omega=\sum_{i\in\mathcal C}p_i^{-1/2}\ket{ii},
+\]
+and its mismatch coefficients are \(w_i/p_i\) on the directed edges. All other entries are zero.
+
+\begin{theorem}\label{thm:dual}
+Let \(t=t_{\SEP}\). For \(0<t<1\), there exists a block-positive \(W\succeq-I\) with \(-\tr(W\rho)=E_{\rm W}(\rho)\) if and only if nonnegative weights \(\lambda_{\mathcal C}\) on the cycles of geometric mean \(t\) can satisfy
+\begin{equation}
+ \sum_{\mathcal C\ni i}\lambda_{\mathcal C}=p_i\qquad\text{for every }i .
+ \label{eq:cover}
+\end{equation}
+For \(t=0\), such a witness exists exactly if the directed graph of zero mismatch populations contains a directed cycle. For \(t=1\), \(W=0\) attains the weight.
+\end{theorem}
+\begin{proof}
+Suppose \(0<t<1\) and \eqref{eq:cover} holds. For each critical cycle choose \(w_i=t/E_{ij}\) on the edge \(i\to j\). These weights have product one and give \(\tr(W_{\mathcal C}\rho)=-r(1-t)\). The matched block \(M_{\mathcal C}+\operatorname{diag}_{\mathcal C}(1/p_i)\) is positive, by Cauchy--Schwarz or by its congruence to \(rI-J\) on the cycle. For \(W=\sum_{\mathcal C}\lambda_{\mathcal C}W_{\mathcal C}\), \eqref{eq:cover} makes the sum of the added diagonal terms the matched identity. The mismatch terms are nonnegative, so \(W\succeq-I\). Its expectation is \(-m(1-t)\).
+
+Conversely twirl an attaining witness so its matched block is \(M\) and its mismatch entries are diagonal coefficients \(a_{ij}\ge0\). Tightness on the optimal substate and residual forces \(\tr(WS_\SEP^*)=0\) and \(M s=-s\), using positivity of \(W+I\). Choose the feasible potential \(r_i\) at \(t\) from the proof of Theorem~\ref{thm:single}. The optimal substate is the phase-averaged product with positive amplitudes \(x_i=\sqrt t\,s_i/\sqrt{r_i}\), \(y_i=\sqrt{r_i}\), plus nonnegative mismatch deficits. Each term has nonnegative expectation. Thus the product expectation vanishes and \(a_{ij}=0\) wherever the deficit is positive. Set \(f_{ij}=a_{ij}t p_i r_j/r_i\). At this product the nonnegative product expectation is stationary under every independent change of \(\log x_i,\log y_i\). The respective derivatives are \(-2t p_i+2\sum_j f_{ij}\) and \(-2t p_i+2\sum_j f_{ji}\), because the matched vector is \(\sqrt t\,s\) and \(M s=-s\). Hence \(f/t\) is a nonnegative circulation with row and column sums \(p_i\). Its edges are tight population constraints. Decompose it into simple cycles by following positive-flow edges and subtracting the least flow on a resulting cycle until all flow is exhausted. Each such cycle has geometric mean \(t\) by telescoping the tight ratios, giving \eqref{eq:cover}.
+
+For \(t=0\), the same tightness argument gives \(M s=-s\) and all \(a_{ij}=0\) except on zero mismatch entries. If their directed graph is acyclic, choose a topological potential \(u_i\) with \(u_j<u_i\) on its edges. Products with \(y_i^2=e^{L u_i}\) and \(x_i=s_i/y_i\) give expectations tending to \(-m\) as \(L\to\infty\), contradicting block positivity. Conversely suppose there is a zero cycle of length \(r\). Set \(\psi=s_{\rm mat}/\sqrt m\), let \(P\) project onto its orthogonal complement inside the matched subspace, and set \(h=\min_i|\psi_i|^2>0\) in matched coordinates. Use matched block \(-\ket\psi\langle\psi|+(4/h)P\) and mismatch coefficient \(4/(rh)\) on the zero cycle only. For a product's matched vector \(z=\alpha\psi+v\), \(v\perp\psi\), a negative matched expectation implies \(\|v\|<|\alpha|\sqrt h/2\), so \(|z_i|\ge |\alpha|\sqrt h/2\) along the cycle. The geometric mean of its mismatch populations equals the geometric mean of the matched \(|z_i|^2\) on that cycle. Thus the edge expectation is at least \(|\alpha|^2\) by AM--GM, establishing block positivity. The operator is bounded below by \(-I\) and yields expectation \(-m\) on \(\rho\).
+\end{proof}
+
+\section{Certification with matched-block leakage}
+For a critical cycle \(\mathcal C\) of positive mean \(t<1\), use the \(W_{\mathcal C}\) above with \(w_i=t/E_{ij}\); write \(W_0=W_{\mathcal C}\) and \(P\) as in the proof. Set
+\[
+ a=r/m,\qquad T=\sum_{i\in\mathcal C}p_i^{-1},\qquad
+ B=T/m-a^2 .
+\]
+Then \(\langle\psi|W_0|\psi\rangle=-a,\ \|P W_0\psi\|^2=B\), and the matched compression to \(P\) is bounded below by \(-T P\). For \(\zeta\ge T\), the Schur complement on \(\psi\oplus P\) gives
+\[
+ W_0+\zeta P\succeq-\kappa_\zeta I,\qquad
+ \kappa_\zeta=a+B/(\zeta+a-T).
+\]
+Indeed the lower-right block after shifting by \(\kappa_\zeta\) is bounded below by \(\zeta+a-T>0\), so the upper-left shift \(B/(\zeta+a-T)\) covers the off-diagonal column. Off the matched subspace the witness has nonnegative entries. The sum remains block positive. Hence for any measured state \(\tau\), without a rank-one assumption on \(\tau\),
+\[
+ E_{\rm W}(\tau)\ge
+ \frac{[-\tr(W_0\tau)-\zeta\,\tr(P\tau)]_+}{\kappa_\zeta}.
+\]
+Tracing \(P\) measures matched weight orthogonal to the reference vector. If this leakage is \(\ell>0\), taking \(\zeta=T+\ell^{-1/2}\) adds at most \(T\ell+\sqrt\ell\) to the numerator penalty and \(B\sqrt\ell\) to the denominator. On ideal rank-one data, the bound tends to \(m(1-t)\) as \(\zeta\) grows. If \(t=0\), weights of product one can be chosen to make the weighted cycle sum tend to zero on a cycle with a zero edge, by moving weight onto its zero edges. The same argument then recovers the value \(m\) as a supremum. These are linear measurements for each fixed choice of \(W_0,P,\zeta\), with coefficients chosen from the reference model.
+
+For a nonattainment example, take unnormalized matched block \(J\) in dimension three, \(D_{01}=D_{10}=1/2\), and all four other mismatch populations equal to 2. After normalization \(m=1/4\); the only critical cycle joins labels 0 and 1 with mean \(1/2\). The entanglement weight is \(1/8\) but \eqref{eq:cover} cannot cover label 2. Here \(a=8,\ T=24,\ B=32\), and the finite penalty \(\zeta=48\) certifies \(1/9\) on ideal data, approaching \(1/8\) at larger penalties.
+
+\section{Horodecki family and the residual constraint}
+For the two-qutrit family of Horodecki et al.\ \cite{horodecki}, \(C=(2/21)J\) and the two oriented mismatch populations per edge are \(\alpha/21\) and \((5-\alpha)/21\). At \(3\le\alpha\le5\), \(t=(5-\alpha)/2\) and Theorem~\ref{thm:single} gives \(w_{\SEP}=(10-\alpha)/7\), with pure residual of trace \((\alpha-3)/7\). The earlier calculation in Akhtarshenas and Jafarizadeh \cite[Sec.~4.9, Eq.~(4-118)]{akhtar} maximizes within a one-parameter choice of residual and gives the smaller separable fraction \((5-\alpha)/2\) for \(\alpha>3\). Its residual includes a diagonal separable summand which can be moved into the separable substate. The cycle bound proves optimality of the resulting larger fraction.
+
+At \(\alpha=4\) the unrestricted separable fraction is \(6/7\), with a pure entangled residual, whereas the largest PPT substate is the entire state. Requiring a PPT residual as in \cite{kl} instead gives zero separable fraction at this point. In fact, every pair saturates \(D_{ij}D_{ji}=p_i p_j\). If a separable substate and a PPT residual sum to \(\rho\), twirl them and write their matched fractions as \(t\) and \(1-t\), and their population tables as \(S\) and \(R\). For each pair,
+\[
+ \sqrt{p_i p_j}\le\sqrt{S_{ij}S_{ji}}+\sqrt{R_{ij}R_{ji}}
+ \le\sqrt{D_{ij}D_{ji}}=\sqrt{p_i p_j}.
+\]
+The first inequality is PPT on each summand; the second is Cauchy--Schwarz. Equality forces each pair split proportional to its original populations, and the tight PPT bounds force \(S_{ij}=tD_{ij}\) throughout. The separable suboperator would then be \(t\rho\), which is possible only for \(t=0\) since the reverse cycle product is below one. This distinguishes the two optimizations on a concrete PPT-entangled state. All examples and checks concern modeled states.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
